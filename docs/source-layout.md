@@ -304,7 +304,9 @@ folded tori and counts fixed singular lines on explicit rational summands.
 `OuterTorusWeights.ts` owns signed-cycle statistics, keys and normalized Weyl
 weights. `OuterGreenColumns.ts` supplies complete certified element columns.
 `OuterGreenAverages.ts` tests the remaining functionals against the five
-known averages, separately for each character argument. `OuterCuspidal.ts`
+known averages, separately for each character argument. Remaining split
+entries use `OuterPrincipalGreen.ts`, the cached exact factorization exposed
+by `OuterSpringer.greenValue`. `OuterCuspidal.ts`
 certifies character-side coefficients by their integral kernel, norm and parity.
 The character-side guard also applies when a complete Green column is available.
 

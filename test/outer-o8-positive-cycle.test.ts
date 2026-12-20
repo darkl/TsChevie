@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
+import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 
 const group = a.rootdatum('so', 8);
 const symmetry = { kind: 'even-field', cycles: [], fixed: 'reflection' } as const;
@@ -140,7 +142,7 @@ it('recognizes the split fixed four-space independently of plane order and decom
   }
 });
 
-it('keeps other torus entries and rows requiring an unresolved combination guarded', () => {
+it('normalizes all toral routes and the already certified cuspidal expansion', () => {
   const cusp = a.unipotentCharacters(group).characters.findIndex((c) => c.name === 'D4');
   expect(cusp).toBeGreaterThanOrEqual(0);
   const otherTypes = [
@@ -154,7 +156,7 @@ it('keeps other torus entries and rows requiring an unresolved combination guard
     [1, -1, -1],
     [-1, -1, -1],
   ];
-  const unresolved: a.EvenOrthogonalCharacteristicTwoCharacter[] = otherTypes.map((cycles) => ({
+  const characters: a.EvenOrthogonalCharacteristicTwoCharacter[] = otherTypes.map((cycles) => ({
     characteristic: 2,
     factors: cycles.map((cycle, i) => ({
       degree: Math.abs(cycle),
@@ -167,17 +169,38 @@ it('keeps other torus entries and rows requiring an unresolved combination guard
       form: cycles.filter((c) => c < 0).length % 2 === 0 ? 'split' : 'nonsplit',
     },
   }));
-  unresolved.push({
+  const data = a.evenOrthogonalOuterSpringerData(group);
+  for (const [i, character] of characters.entries()) {
+    const cycles = otherTypes[i];
+    const torus: a.Bipartition = [
+      cycles.filter((c) => c > 0),
+      cycles.filter((c) => c < 0).map((c) => -c),
+    ];
+    const sign = (-1) ** (3 - torus[0].length);
+    for (const extension of [1, -1] as const) {
+      const f = a.evenOrthogonalOuterCharacterExpression(group, character, point, extension);
+      expect(f.terms).toHaveLength(1);
+      expect(
+        rationalValue(f.terms[0].coefficient).equals(
+          polynomialCombination([[data.greenValue(torus, point), sign * extension]]),
+        ),
+      ).toBe(true);
+    }
+  }
+  // The character-side inversion in the guide separately proves these three weights.
+  const expected = polynomialCombination([
+    [data.greenValue([[], [1, 1, 1]], point), new a.Rational(-4, 48)],
+    [data.greenValue([[], [2, 1]], point), new a.Rational(2, 8)],
+    [data.greenValue([[], [3]], point), new a.Rational(-1, 6)],
+  ]);
+  const cuspRow = {
     characteristic: 2,
     factors: [],
     residual: { rank: 4, form: 'split', characterIndex: cusp },
-  });
-  for (const character of unresolved)
-    for (const extension of [1, -1] as const) {
-      expect(() =>
-        a.evenOrthogonalOuterCharacterExpression(group, character, point, extension),
-      ).toThrow(/Green/);
-    }
+  } as const;
+  const f = a.evenOrthogonalOuterCharacterExpression(group, cuspRow, point, 1);
+  expect(f.terms).toHaveLength(1);
+  expect(rationalValue(f.terms[0].coefficient).equals(expected)).toBe(true);
 });
 
 it('does not apply the split certificate to a nonsplit ambient form', () => {
@@ -193,13 +216,20 @@ it('does not apply the split certificate to a nonsplit ambient form', () => {
   ).toThrow(/Green/);
 });
 
-it('keeps the partial certificate tied to the four-chain family', () => {
+it('uses the general comparison beyond the four-chain family', () => {
   const larger = {
     ...point,
     fixed: [{ kind: 'cyclic', length: 6, form: 'split' }, point.fixed[1], point.fixed[2]],
   } as const;
   const largerRow = { ...row, factors: [{ ...row.factors[0], degree: 4 }] };
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(a.rootdatum('so', 10), largerRow, larger, 1),
-  ).toThrow(/Green/);
+  const G = a.rootdatum('so', 10);
+  const f = a.evenOrthogonalOuterCharacterExpression(G, largerRow, larger, 1);
+  expect(f.terms).toHaveLength(1);
+  expect(
+    rationalValue(f.terms[0].coefficient).equals(
+      polynomialCombination([
+        [a.evenOrthogonalOuterSpringerData(G).greenValue([[4], []], larger), -1],
+      ]),
+    ),
+  ).toBe(true);
 });

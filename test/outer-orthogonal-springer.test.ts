@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
 
 const sum = (fixed: readonly a.OrthogonalOuterSummand[]): a.EvenFieldOrthogonalOuterClass => ({
   kind: 'even-field',
@@ -148,7 +149,7 @@ it('quotients rational marks by the component relations without collapsing epsil
   expect(data.geometricClasses[cyclic.geometricClass].epsilonZeroParts).toEqual([]);
 });
 
-it('preserves the proved D4 value without enabling higher unproved numerical traces', () => {
+it('preserves the proved D4 value and resolves higher principal toral traces', () => {
   const G = a.rootdatum('so', 8);
   const data = a.evenOrthogonalOuterSpringerData(G);
   const point = data.classInfo(sum([V(4), W(1), W(1)]));
@@ -165,9 +166,20 @@ it('preserves the proved D4 value without enabling higher unproved numerical tra
   const bigger = a.evenOrthogonalOuterSpringerData(a.rootdatum('so', 10));
   const higher = bigger.classInfo(sum([V(6), W(1), W(1)]));
   const higherRow = { ...row, factors: [{ ...row.factors[0], degree: 4 }] };
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(bigger.group, higherRow, higher.parameter, 1),
-  ).toThrow(/Green/);
+  const value = a.evenOrthogonalOuterCharacterExpression(
+    bigger.group,
+    higherRow,
+    higher.parameter,
+    1,
+  );
+  const raw = bigger.greenValue([[4], []], higher.parameter);
+  expect(value.terms).toHaveLength(1);
+  const coefficient = rationalValue(value.terms[0].coefficient);
+  expect(
+    new a.RationalLaurentPolynomial(coefficient.numerator.neg(), coefficient.denominator).equals(
+      raw,
+    ),
+  ).toBe(true);
 });
 
 it('rejects the wrong lattice, Witt form, component and nonunipotent inputs', () => {

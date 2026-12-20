@@ -1,4 +1,10 @@
 import { ONE, q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  evenOrthogonalOuterSpringerData,
+  type EvenOrthogonalOuterSpringerData,
+} from './OuterSpringer.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
@@ -11,6 +17,8 @@ import { OrthogonalCharacterTerms } from '../orthogonal/OrthogonalCharacterTerms
 import { fixedLineTraces } from './SingularLines.js';
 import type { EvenFieldData } from './OuterTypes.js';
 import { outerCycleStatistics, outerCycleKey } from './OuterTorusWeights.js';
+
+const principalData = new Map<number, EvenOrthogonalOuterSpringerData>();
 
 interface Pivot {
   readonly key: string;
@@ -123,6 +131,7 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
 /**
  * A fixed primary with certified averages and individual entries. Keep each
  * character argument separate until its entire torus functional is known.
+ * Remaining entries on a split fixed primary use the principal comparison.
  */
 export class OuterGreenAverages {
   #basis: Pivot[] | undefined;
@@ -155,7 +164,7 @@ export class OuterGreenAverages {
     this.#requests.set(id, request);
   }
 
-  /** Reject any part of a request not certified by the known entries and averages. */
+  /** Resolve certified averages, then use principal Green entries on a split fixed primary. */
   collect(terms: OrthogonalCharacterTerms): void {
     const individual = positiveFullCycleEntry(this.#data);
     const individualKey = String(this.#data.fixedRank - 1);
@@ -185,8 +194,36 @@ export class OuterGreenAverages {
         }
         terms.add(argument, valueProduct([pivot.trace, scale]), new Rational(1));
       }
-      if ([...weights.values()].some((x) => !x.isZero)) {
+      const remaining = [...weights].filter(([, x]) => !x.isZero);
+      if (remaining.length === 0) {
+        continue;
+      }
+      const fixed = this.#data.parameter.fixed;
+      if (
+        typeof fixed === 'string' ||
+        fixed.filter((b) => b.form === 'nonsplit').length % 2 !== 0
+      ) {
         throw new RangeError('The requested twisted Green trace is outside the proved averages');
+      }
+      const rank = this.#data.fixedRank;
+      let data = principalData.get(rank);
+      if (data === undefined) {
+        data = evenOrthogonalOuterSpringerData(rootdatum('so', 2 * rank));
+        principalData.set(rank, data);
+      }
+      const parameter = { kind: 'even-field', cycles: [], fixed } as const;
+      for (const [key, coefficient] of remaining) {
+        // Keys here come solely from outerCycleKey and the internal pivot rows.
+        const parts = key.split(',').map(Number);
+        const torus: Bipartition = [
+          parts.filter((x) => x > 0).sort((a, b) => b - a),
+          parts
+            .filter((x) => x < 0)
+            .map((x) => -x)
+            .sort((a, b) => b - a),
+        ];
+        const trace = data.greenValue(torus, parameter, this.#budget);
+        terms.add(argument, valueProduct([trace, coefficient]), new Rational(1));
       }
     }
   }

@@ -613,8 +613,9 @@ and require a regular torus character for the ordinary row.
 Run the exact reproducer with the local Vitest runner on
 `test/outer-principal-comparison.test.ts`.
 It combines the public labels and the internal factorization for
-research checks. The principal theorem computes individual torus
-Green traces. It does not enable new production routes by itself.
+research checks. The public method `EvenOrthogonalOuterSpringerData.greenValue` now
+implements the principal formula. The ordinary evaluator uses these
+entries with its independently certified character-side coefficients.
 
 In rank nine at $(10,6,2)$ the defect-three local system has pattern
 $(1,-1,1,-1)$ in the [ordered marks](outer-orthogonal-traces.md#rational-marks-and-their-proof).

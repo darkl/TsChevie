@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
+import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 
 const forms = ['split', 'nonsplit'] as const;
 const reflection = { kind: 'even-field', cycles: [], fixed: 'reflection' } as const;
@@ -624,7 +626,7 @@ it('localizes the twisted line coefficients with a free GL factor and both recip
   }
 });
 
-it('keeps the negative three-cycle guarded beyond the known positive entry', () => {
+it('evaluates the negative three-cycle with its positive-at-a-symmetry extension', () => {
   const p: a.EvenFieldOrthogonalOuterClass = {
     ...reflection,
     fixed: [
@@ -638,5 +640,13 @@ it('keeps the negative three-cycle guarded beyond the known positive entry', () 
     factors: [{ degree: 3, sign: -1, partition: [1], character: 'xi' }],
     residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
   } as const;
-  expect(() => outer(vector(4, 'split'), row, p, 1)).toThrow(/Green/);
+  const G = vector(4, 'split'),
+    data = a.evenOrthogonalOuterSpringerData(G);
+  const f = outer(G, row, p, 1);
+  expect(f.terms).toHaveLength(1);
+  expect(
+    rationalValue(f.terms[0].coefficient).equals(
+      polynomialCombination([[data.greenValue([[], [3]], p), -1]]),
+    ),
+  ).toBe(true);
 });

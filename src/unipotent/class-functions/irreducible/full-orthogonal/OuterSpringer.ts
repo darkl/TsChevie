@@ -1,3 +1,5 @@
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { outerPrincipalGreenValue } from './OuterPrincipalGreen.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import {
@@ -47,7 +49,7 @@ export interface EvenOrthogonalOuterSpringerClass {
   readonly componentCharacters: readonly (readonly bigint[])[];
 }
 
-/** A structural generalized Springer series, without a numerical trace comparison. */
+/** A generalized Springer series; numerical Green comparison is available for defect one. */
 export interface EvenOrthogonalOuterSpringerSeries {
   /** Positive odd symbol defect d. */
   readonly defect: number;
@@ -101,8 +103,9 @@ function componentTable(length: number): readonly (readonly bigint[])[] {
 /**
  * Classes, rational component marks and Springer labels for the characteristic-two
  * outer component of split O(2n). Uses Lusztig II, 12.8–13.11 and the rational
- * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. Numerical Green traces
- * and ordinary extension comparisons are separate capabilities.
+ * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. The principal Green
+ * values use the proved disconnected Frobenius comparison. Higher sources
+ * and ordinary extension coefficients retain their separate domains.
  */
 export class EvenOrthogonalOuterSpringerData {
   /** Native split SO vector datum of the identity component. */
@@ -239,6 +242,26 @@ export class EvenOrthogonalOuterSpringerData {
   }
 
   /**
+   * Evaluate a raw twisted torus Green function on a supplied outer unipotent class.
+   * Uses the principal series in every rank and at every even field size, with
+   * the input torus extension equal to +1 on a symmetry. An ordinary character
+   * extension can require a further sign, as applied by the ordinary evaluator.
+   * @param torus Positive and negative cycle lengths, with total n-1.
+   * @param parameter Rational orthogonal summands or regular/reflection shorthand.
+   * @param maximumTerms Bound on the number of entries of the principal matrix, default 100,000.
+   * @returns An exact polynomial in q in the catalog's ordered component frame.
+   * @throws RangeError for an invalid torus, incompatible class or resource budget.
+   * @example evenOrthogonalOuterSpringerData(rootdatum('so', 4)).greenValue([[1], []], { kind: 'even-field', cycles: [], fixed: 'regular' }).toString(); // '1'
+   */
+  greenValue(
+    torus: Bipartition,
+    parameter: EvenFieldOrthogonalOuterClass,
+    maximumTerms: number = 100_000,
+  ): ValuePolynomial {
+    return outerPrincipalGreenValue(this, torus, this.classInfo(parameter), maximumTerms);
+  }
+
+  /**
    * Resolve an existing orthogonal-sum input to its rational Springer label.
    * @param parameter An outer unipotent sum, including regular/reflection shorthands.
    * @returns The catalog representative of the same rational class.
@@ -268,7 +291,7 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, EvenOrthogonalOuterSpringe
 /**
  * Inspect characteristic-two outer classes and generalized Springer labels in any rank.
  * @param input Split even SO in its vector lattice.
- * @returns Cached immutable structural data, without asserting numerical trace normalization.
+ * @returns Cached immutable class and Springer data with normalized principal Green evaluation.
  * @example evenOrthogonalOuterSpringerData(rootdatum('so', 10)).rationalClasses.length; // 20
  */
 export function evenOrthogonalOuterSpringerData(

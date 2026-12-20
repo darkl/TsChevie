@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
+import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 import * as a from '../src/index.js';
 import { signedCharacterData } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import { springerSymbols } from '../src/unipotent/classical/springer/ClassicalSpringer.js';
-import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 import { springerGreenBlock } from '../src/unipotent/green/SpringerGreen.js';
 
 // Reproduce the principal comparison in docs/outer-principal-comparison.md
@@ -23,14 +23,7 @@ function principal(n: number) {
     dimensions: series.localSystems.map(([c]) => data.geometricClasses[c].dimBu),
   });
   function raw(row: number, point: a.EvenOrthogonalOuterRationalClass): a.ValuePolynomial {
-    const table = data.geometricClasses[point.geometricClass].componentCharacters;
-    return polynomialCombination(
-      series.localSystems.flatMap(([c, k], i) =>
-        c === point.geometricClass
-          ? [[block.green[row][i], table[k][point.componentClass]] as const]
-          : [],
-      ),
-    );
+    return data.greenValue(weyl.partitions[row], point.parameter);
   }
   function point(length: number, marked: boolean = false): a.EvenOrthogonalOuterRationalClass {
     const form = marked ? 'nonsplit' : 'split';

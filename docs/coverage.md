@@ -1475,10 +1475,11 @@ The public outer Springer API supplies the independent class,
 component-group and relative $B_{n-d^2}$ labels in arbitrary rank.
 The [principal-series proof](outer-principal-comparison.md) identifies
 the normalized raw Green entries for every signed torus and every
-marked outer unipotent class in the split form. The general matrix
-is tested separately from the public evaluator, which retains its
-existing guards. Higher cuspidal extension coefficients still need
-a character-side comparison.
+marked outer unipotent class in the split form. The public Springer method `greenValue` returns these exact raw
+polynomials. The ordinary evaluator uses the cached matrix for
+remaining split fixed primaries with certified twisted coefficients.
+Higher cuspidal extension coefficients still need a character-side
+comparison; nonsplit fixed primaries retain their existing trace domain.
 
 The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
 checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal

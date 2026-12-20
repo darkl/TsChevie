@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
+import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 
 const one = a.symbolicConstant(1);
 
@@ -104,8 +106,9 @@ it('checks exact rank-five coefficients and the marked rank-four regression', ()
   }
 });
 
-it('keeps other torus allocations and other nontrivial chain lengths guarded', () => {
-  const G = a.rootdatum('so', 10);
+it('extends the same ordinary toral route to the complete principal Green columns', () => {
+  const G = a.rootdatum('so', 10),
+    data = a.evenOrthogonalOuterSpringerData(G);
   const fixed = [
     { kind: 'cyclic', length: 4, form: 'split' },
     ...Array.from(
@@ -113,43 +116,36 @@ it('keeps other torus allocations and other nontrivial chain lengths guarded', (
       (): a.OrthogonalOuterSummand => ({ kind: 'paired', length: 1, form: 'split' }),
     ),
   ] as const;
-  const p = { kind: 'even-field', cycles: [], fixed } as const;
-  const row = {
-    characteristic: 2,
-    factors: [{ degree: 4, sign: -1, partition: [1], character: 'xi' }],
-    residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
-  } as const;
-  expect(() => a.evenOrthogonalOuterCharacterExpression(G, row, p, 1)).toThrow(/Green/);
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(
-      G,
-      {
-        ...row,
-        factors: [
-          { degree: 3, sign: 1, partition: [1], character: 'xi' },
-          { degree: 1, sign: 1, partition: [1], character: 'eta' },
-        ],
-        residual: { rank: 1, characterIndex: 0 },
-      },
-      p,
-      1,
-    ),
-  ).toThrow(/Green/);
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(
-      G,
-      {
-        ...row,
-        factors: [{ degree: 4, sign: 1, partition: [1], character: 'xi' }],
-        residual: { rank: 1, characterIndex: 0 },
-      },
-      {
-        ...p,
-        fixed: [{ kind: 'cyclic', length: 6, form: 'split' }, fixed[1], fixed[2]],
-      },
-      1,
-    ),
-  ).toThrow(/Green/);
+  const parameter = { kind: 'even-field', cycles: [], fixed } as const;
+  for (const [torus, p, sign] of [
+    [[[], [4]], parameter, 1],
+    [[[3, 1], []], parameter, 1],
+    [
+      [[4], []],
+      { ...parameter, fixed: [{ kind: 'cyclic', length: 6, form: 'split' }, fixed[1], fixed[2]] },
+      -1,
+    ],
+  ] as const) {
+    const row = {
+      characteristic: 2,
+      factors: torus.flatMap((parts, i) =>
+        parts.map((degree, k) => ({
+          degree,
+          sign: i === 0 ? (1 as const) : (-1 as const),
+          partition: [1],
+          character: 'xi' + i + k,
+        })),
+      ),
+      residual: { rank: 1, form: torus[1].length % 2 ? 'nonsplit' : 'split', characterIndex: 0 },
+    } as const;
+    const f = a.evenOrthogonalOuterCharacterExpression(G, row, p, 1);
+    expect(f.terms).toHaveLength(1);
+    expect(
+      rationalValue(f.terms[0].coefficient).equals(
+        polynomialCombination([[data.greenValue(torus, p), sign]]),
+      ),
+    ).toBe(true);
+  }
 });
 
 it('uses the proved individual entry without enumerating all relative torus types', () => {

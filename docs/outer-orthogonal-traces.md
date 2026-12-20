@@ -48,6 +48,12 @@ even q and the square subgroup at odd q, retaining every outer trace guard.
   [paired length-two chains](#a-cyclic-block-and-paired-length-two-chains)
   admits all twisted torus traces with their rational marks.
   The nonfixed element primaries can have any Jordan partitions.
+- For a split 1-primary at even q, the [principal Green provider](#principal-green-values)
+  evaluates every signed torus type on every rational unipotent label.
+  This supplies all element-side terms for the ordinary rows with the
+  certified twisted coefficients listed above, including the dual line
+  rows and split D₄ cuspidal row. A nonsplit 1-primary retains the preceding
+  domain.
 - At even q on **every** supplied outer class the trivial and Steinberg
   extensions, both nonconstant singular-line rows, the split and
   anisotropic singleton series with trivial residual, and induction
@@ -2138,8 +2144,8 @@ bound or an inference from a finite table.
 
 The implementation adds this individual full-cycle entry, resolving
 it before enumerating other torus types. The rank-25 test uses a
-four-term budget. Other entries and unresolved ordinary combinations
-retain their existing guards.
+four-term budget. The general principal provider supplies the other split entries.
+Unproved ordinary coefficients retain their guards.
 
 At n=4 the ordinary polynomials are (q²−1)² and 1−q⁴. At n=5 they
 are (q³−1)(q²−1)(q⁴−1) and −(q³+1)(q²−1)(q⁴−1), giving 315 and
@@ -2188,6 +2194,46 @@ console.log(value.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).
 -405
 ```
 
+## Principal Green values
+
+Use the existing outer Springer data to request a raw Green value.
+The bipartition lists positive cycles first and negative cycles second,
+with total length n−1. The returned polynomial applies at every even q.
+The input torus extension has value +1 at a symmetry. The ordinary
+evaluator applies its own extension sign after this raw value.
+
+```ts
+import { rootdatum, evenOrthogonalOuterSpringerData, q } from 'tschevie';
+
+const data = evenOrthogonalOuterSpringerData(rootdatum('so', 10));
+const point = data.classInfo({
+  kind: 'even-field',
+  cycles: [],
+  fixed: [
+    { kind: 'cyclic', length: 4, form: 'split' },
+    { kind: 'paired', length: 1, form: 'split' },
+    { kind: 'paired', length: 1, form: 'split' },
+    { kind: 'paired', length: 1, form: 'split' },
+  ],
+});
+const raw = data.greenValue([[], [4]], point.parameter);
+const expected = q.pow(3).neg().add(1).mul(q.pow(2).sub(1)).mul(q.pow(4).sub(1));
+console.log(raw.equals(expected), raw.evaluate(2).toString());
+```
+
+```text
+true -315
+```
+
+The catalog retains its rational component order and its separate
+higher-defect Springer labels. Only the defect-one block enters
+this operation. The matrix and requested entries are cached. The
+optional third argument bounds the number of entries in the
+principal matrix, defaulting to 100,000. Existing explicit columns
+and certified averages still bypass that matrix when the ordinary
+evaluator can use them. Class enumeration and external table
+numbering have their existing APIs.
+
 ## Principal comparison and remaining traces
 
 The [principal Green comparison](outer-principal-comparison.md) proves
@@ -2203,8 +2249,9 @@ and the incidence complex, including the passage to small fields.
 For example in rank five the full negative four-cycle on
 $V(4)\perp W(1)^3$ has raw value $(1-q^3)(1-q^2)(1-q^4)$.
 Marking the four-chain and one plane replaces $1-q^3$ by $1+q^3$.
-The research test evaluates the factorization directly. The public
-ordinary evaluator still guards this request pending integration.
+The public Green method preserves this component order. The
+ordinary evaluator uses the comparison whenever its remaining
+fixed primary is split and its character-side coefficients are certified.
 
 For $d>1$ the numerical normalization of the cuspidal input and
 the comparison with ordered ordinary extensions remain separate.

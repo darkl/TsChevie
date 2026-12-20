@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
 
 const forms = ['split', 'nonsplit'] as const;
 type Form = (typeof forms)[number];
@@ -321,30 +322,35 @@ it('restricts an induced O row to its two SO conjugates and vanishes on the oute
   expect(g.terms).toEqual([]);
 });
 
-it('preserves the unresolved outer trace guard and the nonsquare multiplier guard', () => {
+it('transports the principal outer trace while retaining the odd-field nonsquare guard', () => {
   const row = {
     characteristic: 2,
     factors: [{ degree: 3, sign: -1, partition: [1], character: 'eta' }],
     residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
   } as const;
-  expect(() =>
-    evaluate(
-      { kind: 'go', specialOrthogonal: group(4, 'split') },
-      { orthogonal: row, extension: 1, scalarCharacter: 'sigma' },
-      {
-        orthogonal: {
-          kind: 'even-field',
-          cycles: [],
-          fixed: [
-            { kind: 'cyclic', length: 4, form: 'split' },
-            { kind: 'paired', length: 1, form: 'split' },
-            { kind: 'paired', length: 1, form: 'split' },
-          ],
-        },
-        multiplier: mu,
-      },
+  const S = group(4, 'split');
+  const parameter = {
+    kind: 'even-field',
+    cycles: [],
+    fixed: [
+      { kind: 'cyclic', length: 4, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+    ],
+  } as const;
+  const f = evaluate(
+    { kind: 'go', specialOrthogonal: S },
+    { orthogonal: row, extension: 1, scalarCharacter: 'sigma' },
+    { orthogonal: parameter, multiplier: mu },
+  );
+  const raw = a.evenOrthogonalOuterSpringerData(S).greenValue([[], [3]], parameter);
+  expect(f.terms).toHaveLength(1);
+  const coefficient = rationalValue(f.terms[0].coefficient);
+  expect(
+    new a.RationalLaurentPolynomial(coefficient.numerator.neg(), coefficient.denominator).equals(
+      raw,
     ),
-  ).toThrow(/Green/);
+  ).toBe(true);
   expect(() =>
     evaluate(
       { kind: 'gso', specialOrthogonal: group(3, 'split') },

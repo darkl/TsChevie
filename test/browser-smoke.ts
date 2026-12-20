@@ -298,6 +298,27 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     'outer orthogonal Springer labels, rational marks and normalized full-cycle value',
   );
 
+  const rawOuter = outer.greenValue([[], [4]], markedOuter.parameter);
+  const negativeOuter = library.evenOrthogonalOuterCharacterExpression(
+    outerGroup,
+    {
+      characteristic: 2,
+      factors: [{ degree: 4, sign: -1, partition: [1], character: 'eta' }],
+      residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
+    },
+    markedOuter.parameter,
+    1,
+  );
+  check(
+    rawOuter.equals(new library.LaurentPolynomial([1, 0, -1, 1, -1, -1, 1, -1, 0, 1])) &&
+      rawOuter.evaluate(2).equals(405) &&
+      negativeOuter.terms[0].coefficient.equals(
+        new library.LaurentPolynomial([1, 0, -1, 1, -1, -1, 1, -1, 0, 1]),
+      ) &&
+      negativeOuter.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).value.equals(405),
+    'outer principal Green polynomial and ordinary negative four-cycle normalization',
+  );
+
   const unitary = library.unitaryClassTypes(rootdatum('u', 8));
   const formula = unitary.expression([0], {
     primary: [
