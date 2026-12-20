@@ -77,10 +77,10 @@ export function outerFixedParameter(
  * generator. The split form imposes even total parity. Coordinates use
  * s_i+s_last for the ordered generator blocks (Lusztig 13.4, GLO 3.1–3.2).
  */
-export function outerFixedComponent(
+export function outerFixedComponentCoordinates(
   fixed: readonly OrthogonalOuterSummand[],
   blocks: readonly (readonly number[])[],
-): number {
+): readonly boolean[] {
   const vector = Array<boolean>(blocks.length).fill(false);
   for (const b of fixed) {
     if (b.form === 'split') {
@@ -95,7 +95,18 @@ export function outerFixedComponent(
   if (vector.filter(Boolean).length % 2 !== 0) {
     throw new RangeError('Split outer classes require even total Witt marking');
   }
-  return vector.slice(0, -1).reduce((code, bit) => 2 * code + Number(bit), 0);
+  return Object.freeze(vector.slice(0, -1));
+}
+
+/** Lexicographic component index on supports whose catalog has a safely representable order. */
+export function outerFixedComponent(
+  fixed: readonly OrthogonalOuterSummand[],
+  blocks: readonly (readonly number[])[],
+): number {
+  return outerFixedComponentCoordinates(fixed, blocks).reduce(
+    (code, bit) => 2 * code + Number(bit),
+    0,
+  );
 }
 
 /** Actual rational representatives relative to the all-unmarked split origin. */

@@ -43,8 +43,8 @@ $(q^8,-q^8,q^8,-q^8)$. There are three useful conventions here.
   on this line. The numerical source and the coefficients of
   individual extensions are separate inputs.
 
-Throughout, Roman numerals refer to Lusztig, *Character sheaves on
-disconnected groups*. We use characteristic-zero $\ell$-adic coefficients
+Throughout, Roman numerals refer to Lusztig, _Character sheaves on
+disconnected groups_. We use characteristic-zero $\ell$-adic coefficients
 with $\ell\ne2$ and the trace convention in III, §15.12(a).
 
 ## Marks, support and norm
@@ -75,12 +75,12 @@ twisting since the component group is abelian.
 For $d=3$ the dual bits are $(0,1)$. In the catalog the first bit
 is most significant. Marks in the table refer to block sizes.
 
-| Component index | Marked sizes | $Y$ |
-| --- | --- | --- |
-| 0 | none | $+1$ |
-| 1 | $6,10$ | $-1$ |
-| 2 | $2,10$ | $+1$ |
-| 3 | $2,6$ | $-1$ |
+| Component index | Marked sizes | $Y$  |
+| --------------- | ------------ | ---- |
+| 0               | none         | $+1$ |
+| 1               | $6,10$       | $-1$ |
+| 2               | $2,10$       | $+1$ |
+| 3               | $2,6$        | $-1$ |
 
 Listing the marked pairs in lexicographic order by size
 gives indices $0,3,2,1$. The two exchanged entries both have sign
@@ -116,8 +116,8 @@ relative marks decide $\xi_A$.
 
 Write $\sigma$ for the last sign change in $W(B_n)$ and $w_p$ for
 the consecutive negative cycles with lengths $p_1,\ldots,p_d$ in
-[Lusztig, *From conjugacy classes in the Weyl group to unipotent
-classes III*, §§3.2–3.6](https://arxiv.org/pdf/1104.3112#page=19).
+[Lusztig, _From conjugacy classes in the Weyl group to unipotent
+classes III_, §§3.2–3.6](https://arxiv.org/pdf/1104.3112#page=19).
 Set $x=w_p\sigma\in W(D_n)$, of length $L$ by §3.4. For $g\in D^F$
 let $t_x(g)$ count rational Borels $B$ of $H$ with
 $\mathrm{pos}(B,gBg^{-1})=x$. We claim that
@@ -338,6 +338,31 @@ open the coefficients on nonprincipal Harish-Chandra extensions.
 Even on the flag part one must transport the extension convention
 before using a label defined by positivity at a symmetry. No
 identification with a full ordered ordinary Fourier row is assumed.
+
+## Runtime stalk convention
+
+The source evaluator uses the same origin as the existing outer
+Springer catalog. In `OuterClassMarks.ts` the active sizes are
+increasing, the component generators are the pairs [i,last], and a
+nonsplit summand toggles its size cluster. On the staircase every
+size is its own cluster, so the returned binary coordinates identify
+precisely the marks in this note. The last size has odd index d
+and contributes sign +1. The even one-based coordinate positions
+therefore give the component character Y.
+
+The public `unitNormalizedTrace` method multiplies Y by q^a. Its
+metadata declares characteristic two and unit coset norm. At rank
+nine the existing principal Borel-fiber dimension is four, whereas
+the normalized source exponent is eight. The perverse alternating
+trace has the further sign (−1)^e. These comparisons justify the
+positive source stalk without changing the catalog, raw torus
+Green values or ordinary extension conventions.
+
+The selector computes a using integer arithmetic and represents its
+monomial by one coefficient and a Laurent valuation. It validates the
+supplied rational class before returning a clean-support zero. It
+does not build component-character tables or enumerate ambient
+classes, and it does not enable induction to positive relative rank.
 
 ## Exact checks
 

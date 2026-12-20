@@ -1480,6 +1480,9 @@ polynomials. The ordinary evaluator uses the cached matrix for
 remaining split fixed primaries with certified twisted coefficients.
 The [cuspidal source comparison](outer-cuspidal-frobenius.md) proves
 the split outer Frobenius multiplier at all odd-square sources.
+The public `evenOrthogonalOuterCuspidalSource` selector evaluates
+these unit-normalized traces on supplied rational unipotent classes
+at source rank, with exact coefficients and component signs.
 Full ordinary extension coefficients still need a character-side
 comparison. Nonsplit fixed primaries retain their existing trace domain.
 

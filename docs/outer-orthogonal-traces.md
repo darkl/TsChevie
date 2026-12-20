@@ -2233,6 +2233,49 @@ and certified averages still bypass that matrix when the ordinary
 evaluator can use them. Class enumeration and external table
 numbering have their existing APIs.
 
+## Unit-normalized cuspidal sources
+
+Use `evenOrthogonalOuterCuspidalSource(d)` for odd defects d≥3 at
+source rank n=d² in split O₂ₙ⁺, over every even q. The selector returns
+the rank, characteristic and exact stalk exponent a=d(d²−1)/3 without
+constructing a root datum or enumerating its classes.
+
+```ts
+import { evenOrthogonalOuterCuspidalSource, type OrthogonalOuterSummand } from 'tschevie';
+
+const source = evenOrthogonalOuterCuspidalSource(3);
+const fixed: OrthogonalOuterSummand[] = [
+  { kind: 'cyclic', length: 10, form: 'split' },
+  { kind: 'cyclic', length: 6, form: 'split' },
+  { kind: 'cyclic', length: 2, form: 'split' },
+];
+const positive = source.unitNormalizedTrace({ kind: 'even-field', cycles: [], fixed });
+const marked = source.unitNormalizedTrace({
+  kind: 'even-field',
+  cycles: [],
+  fixed: [{ ...fixed[0], form: 'nonsplit' }, { ...fixed[1], form: 'nonsplit' }, fixed[2]],
+});
+console.log(source.rank, source.stalkExponent, String(positive), String(marked));
+```
+
+```text
+9 8 q^8 -q^8
+```
+
+The input uses the existing rational summands and all-split origin.
+The value is q^a times the cuspidal component character, with a minus
+for each marked staircase size congruent to 6 modulo 8. The
+[proof and runtime convention comparison](outer-cuspidal-frobenius.md#runtime-stalk-convention)
+fix the multiplier at +1. These values define a class function of unit coset norm.
+It is zero on other valid unipotent supports at the same source rank.
+Invalid rational marks and nonunipotent inputs reject.
+
+The source operation has relative rank zero. Positive relative rank,
+raw torus Green values and individual ordinary extension coefficients
+retain their existing evaluation domains. The shared polynomial
+representation requires a safe integer exponent, computed exactly
+before that check.
+
 ## Principal comparison and remaining traces
 
 The [principal Green comparison](outer-principal-comparison.md) proves

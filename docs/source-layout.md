@@ -306,7 +306,9 @@ weights. `OuterGreenColumns.ts` supplies complete certified element columns.
 `OuterGreenAverages.ts` tests the remaining functionals against the five
 known averages, separately for each character argument. Remaining split
 entries use `OuterPrincipalGreen.ts`, the cached exact factorization exposed
-by `OuterSpringer.greenValue`. `OuterCuspidal.ts`
+by `OuterSpringer.greenValue`. `OuterCuspidalSource.ts` evaluates
+the unit-normalized odd-defect source trace using the shared rational
+marks, without constructing the full class catalog. `OuterCuspidal.ts`
 certifies character-side coefficients by their integral kernel, norm and parity.
 The character-side guard also applies when a complete Green column is available.
 

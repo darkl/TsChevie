@@ -17,8 +17,8 @@ import type {
   OuterClassData,
 } from './OuterTypes.js';
 
-// Accept actual orthogonal sums. These need not be canonical representatives.
-function fixedPrimary(
+/** Validate rational fixed summands against their dimension, Dickson parity and Witt sign. */
+export function outerFixedPrimary(
   fixed: EvenFieldOrthogonalOuterClass['fixed'],
   rank: number,
   sign: number,
@@ -113,7 +113,7 @@ export function outerClassData(
   const conditions = nonSelfDualCycleConditions(cycles, unit);
   if (parameter.kind === 'even-field') {
     const sign = (1 - 2 * Number(domain.form === 'nonsplit')) * orthogonalWittSign(cycles);
-    const { fixed, shape } = fixedPrimary(parameter.fixed, rank - freeRank, sign);
+    const { fixed, shape } = outerFixedPrimary(parameter.fixed, rank - freeRank, sign);
     return {
       elements,
       linear,

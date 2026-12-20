@@ -434,6 +434,10 @@ export {
   EvenOrthogonalOuterSpringerData,
   evenOrthogonalOuterSpringerData,
 } from './class-functions/irreducible/full-orthogonal/OuterSpringer.js';
+export {
+  EvenOrthogonalOuterCuspidalSource,
+  evenOrthogonalOuterCuspidalSource,
+} from './class-functions/irreducible/full-orthogonal/OuterCuspidalSource.js';
 export type {
   EvenOrthogonalOuterSpringerClass,
   EvenOrthogonalOuterSpringerSeries,

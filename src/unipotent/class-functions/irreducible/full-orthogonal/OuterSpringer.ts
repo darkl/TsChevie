@@ -49,7 +49,7 @@ export interface EvenOrthogonalOuterSpringerClass {
   readonly componentCharacters: readonly (readonly bigint[])[];
 }
 
-/** A generalized Springer series; numerical Green comparison is available for defect one. */
+/** A generalized Springer series with principal torus and separate cuspidal-source evaluators. */
 export interface EvenOrthogonalOuterSpringerSeries {
   /** Positive odd symbol defect d. */
   readonly defect: number;
@@ -104,8 +104,9 @@ function componentTable(length: number): readonly (readonly bigint[])[] {
  * Classes, rational component marks and Springer labels for the characteristic-two
  * outer component of split O(2n). Uses Lusztig II, 12.8–13.11 and the rational
  * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. The principal Green
- * values use the proved disconnected Frobenius comparison. Higher sources
- * and ordinary extension coefficients retain their separate domains.
+ * values use the proved disconnected Frobenius comparison. Unit-normalized
+ * cuspidal sources have their own selector. Positive relative rank in those
+ * series and ordinary extension coefficients retain their separate domains.
  */
 export class EvenOrthogonalOuterSpringerData {
   /** Native split SO vector datum of the identity component. */
