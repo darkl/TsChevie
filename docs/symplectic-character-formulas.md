@@ -36,7 +36,9 @@ equivalent representatives. In particular the small-field ordering below
 continues a specified cuspidal convention. It does not identify an independently
 numbered pair in an ordinary character table or prescribe a Gelfand–Graev pinning.
 For the specified Cayley map and trace-compatible additive character,
-the Gelfand–Graev comparisons compute the ordered multiplicities in
+the [staircase GGGR proof](symplectic-gggr-staircase.md) computes the
+ordered multiplicities for the pure negative cuspidal pair in symplectic
+rank $k^2$. The public selectors cover
 [Sp₈ at (4,2,2)](symplectic-gelfand-graev-ordering.md) and
 [Sp₁₈ at (6,4,4,2,2)](sp18-gelfand-graev-ordering.md).
 The mathematical statements have no rank bound. An implementation can still

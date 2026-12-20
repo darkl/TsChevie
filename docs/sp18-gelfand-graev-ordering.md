@@ -6,7 +6,9 @@ additive character then select one row, with multiplicity one. We
 compute the order by Fourier transformation on the symplectic Lie algebra.
 The calculation requires no enumeration of the inducing subgroup.
 We also recover the [Sp₈ ordering](symplectic-gelfand-graev-ordering.md)
-as a check on the phase.
+as a check on the phase. The [staircase argument](symplectic-gggr-staircase.md)
+proves the minimum and component sums for every $k$ in symplectic
+rank $k^2$.
 
 ## Using the selector
 
