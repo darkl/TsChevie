@@ -711,8 +711,9 @@ Other invariant outer GO rows remain outside this entry point. The
 the certified graph-noninvariant GSO family. On semisimple classes
 one can use ordered disconnected torus scalar products or compute
 the intertwiner directly, as in the following proof.
-On mixed classes one also
-needs the corresponding nonuniform trace on the odd return space.
+For general mixed classes a nonuniform trace on the odd return
+space can also be needed. The [polar calculation](#polar-traces-on-mixed-nonsquare-outer-classes)
+avoids that step for two specific rows.
 The two Steinberg extensions already distinguish the ordering on a
 regular GL₂ norm in dimension four.
 
@@ -725,7 +726,8 @@ The two labels refer to the eigenvalues of the nonperpendicular-line
 matrix in the theorem below. They do not denote external table numbers.
 Both Witt forms and every odd field are supported for vector rank
 $n\ge3$. A nonidentity unipotent part raises `RangeError`, even when
-the corresponding semisimple trace is zero.
+the corresponding semisimple trace is zero. The [mixed-class theorem](#polar-traces-on-mixed-nonsquare-outer-classes)
+below gives the mathematical extension beyond this API guard.
 
 Keep the multiplier character formal. The following nonsplit example
 uses a repeated quadratic norm primary and its exchanged line.
@@ -1044,9 +1046,205 @@ simultaneous zeros and the two rational eigenline sets gives
 | One exchanged plane and two split singleton planes | $(129,8)$     | $(33,8)$         | $(4,3)$  |
 | One exchanged plane and two norm planes            | $(33,0)$      | $(129,0)$        | $(2,-3)$ |
 
-These counts check the pencil and ordering. The proofs use no
-sampling or field-size bound. The deduction only concerns semisimple
-outer elements with nonsquare multiplier.
+These counts check the semisimple pencil and the row order.
+
+### Polar traces on mixed nonsquare outer classes
+
+The two permutation extensions admit an evaluation on **every**
+Jordan class in the nonsquare outer domain. The proof uses the
+permutation operators directly, without any uniformity assumption
+on mixed class indicators.
+
+**Theorem.** Let $g\in\mathrm{GO}_{2n}^{\epsilon}(q)$ with $n\ge3$,
+$q$ odd and $\epsilon=\pm1$. Assume $\nu(g)=-1$ and nonsquare
+multiplier $\mu$. Write $g=su$ for the commuting semisimple and
+unipotent parts. Use the [marked primary data](#nonsquare-class-marks)
+of $s$ and the partition $\lambda_i$ of $m_i$ on each GL or unitary
+return. Put $k_i=\ell(\lambda_i)$, the number of Jordan blocks on
+**one** member of the pair. Split the degree-one primaries by sign and put
+
+$$
+ P_u=\sum_{(d_i,\tau_i)=(1,+1)}[k_i]_q,\qquad
+ U_u=\sum_{(d_i,\tau_i)=(1,-1)}[k_i]_{-q}.
+$$
+
+In the nonperpendicular-line order $R,S$ of the
+[permutation extensions](#the-two-polar-constituents-on-nonsquare-outer-classes),
+the canonical values are
+
+$$
+ \boxed{ R(g)=P_u-U_u,\qquad S(g)=P_u+U_u-1. }
+$$
+
+With component and multiplier twists each value acquires the factor
+$(-1)^a\omega(\mu)$ as above. The formula allows arbitrary rational
+unipotence on the exchanged odd return space and arbitrary partitions
+on the longer cycles. None of those labels affects these two traces.
+At $\lambda_i=(1^{m_i})$ one has $k_i=m_i$, recovering the semisimple
+formula.
+
+**Proof.** The action on lines fixes the extension on the entire group.
+In particular both trace equations for $F,J$ hold at $su$, by taking
+the traces of the permutation matrix and its product with $D$.
+The only rational eigenvalues occur on split singleton pairs. Each
+eigenspace there is totally singular, since $x^2\ne\mu$. Its dimension
+is $k_i$ on either side, as the unipotent operators are contragredient.
+Thus $F=2P_u$.
+
+As before let $T=g+\mu g^{-1}$, self-adjoint for $B$. Decompose
+orthogonally by the **semisimple** operator $T_0=s+\mu s^{-1}$.
+The multiplier of $s$ is $\mu$ and $u$ is an isometry since the
+multiplier group has order prime to the characteristic. Thus $s$
+has adjoint $\mu s^{-1}$. On an $s$-eigenspace of eigenvalue $x$,
+$T$ has sole eigenvalue $t=x+\mu/x$, even if it has a nilpotent part.
+In particular $\det(aI+bT)=\det(aI+bT_0)$ for every $a,b$.
+The exchanged eigenvalues $2c,-2c$ of $T_0$ are nonrational and have
+equal odd multiplicity $M$ since $\nu(g)=(-1)^M$. All the others
+occur with even multiplicity.
+Each rational eigenvalue $t$ determines a Frobenius-stable pair of
+distinct roots of $X^2-tX+\mu$, hence a single degree-one primary.
+Consequently the nonsingular projective directions
+still have sign $\epsilon\kappa(a^2-4\mu b^2)$.
+
+**Singular direction.** Fix such a $t$, write $m=m_i$, $k=k_i$ and
+$\delta=\kappa(t^2-4\mu)=\tau_i$. Put $W=\ker(T_0-tI)$ of dimension
+$2m$ and $L=T-tI$. The pencil at $[-t:1]$ has polar form
+$B_L(v,w)=B(v,Lw)$. The operator $L$ is invertible on $W^\perp$.
+On the $x$-half of $W$ over the splitting field,
+
+$$
+ L=(u-I)\big(xI-(\mu/x)u^{-1}\big).
+$$
+
+The second factor has sole eigenvalue $x-\mu/x\ne0$, so the kernel
+has dimension $\dim\ker(u-I)=k$ on this half. The other half gives
+the same dimension by duality or Frobenius. Thus the radical is
+$\ker(L|_W)$, of base-field dimension $2k$. In odd
+characteristic the quadratic form vanishes on this radical. Its
+nonsingular quotient on $W$ has dimension $2(m-k)$. It carries the
+pairing $B_L$, even when the kernel is degenerate for the original $B$.
+
+The original form and the quotient have Witt signs
+
+$$
+ \epsilon(W)=\delta^m,\qquad
+ \epsilon\big(W/\ker(L|_W),B_L\big)=\delta^{m-k}.
+$$
+
+For a split pair, each half is totally singular for both forms
+because $L$ preserves the halves. Modulo the radical the two
+$(m-k)$-spaces pair perfectly. For a norm pair, $K=\mathbb F_q[s|_W]$
+is quadratic and the adjoint sends $s$ to $\mu s^{-1}=s^q$ on $W$.
+Thus $B(av,w)=B(v,\bar a w)$ for $a\in K$. Since $L$ commutes with
+$K$, its kernel is a $K$-space and the quotient form has the same
+adjoint rule. For either nonsingular pairing $C$, choose $v$ with
+$C(v,v)\ne0$ if the space is nonzero. The form on $Kv$ is a
+nonzero multiple of the norm, since $C(av,av)=N_{K/\mathbb F_q}(a)C(v,v)$.
+Its perpendicular is $K$-stable. Induction gives one anisotropic plane
+per $K$-dimension, proving both signs, including the empty quotient.
+
+For a nondegenerate symmetric Gram matrix $C$ of size $2h$ the Witt
+sign is $\kappa((-1)^h\det C)$, as one sees on hyperbolic and norm
+planes. On $W^\perp$ the original sign is $\epsilon\delta^m$ and the
+determinant character of $L$ is $\delta$, from the factor
+$(t^2-4\mu)^M$ on the exchanged spaces. Every other Frobenius orbit
+in this complement contributes a nonzero square. Multiplying the
+sign on the complement by the local quotient sign gives total
+nonsingular sign $\epsilon\delta^{1+k}$, since $2m-k$ and $k$
+have the same parity. The vector sum at this direction is therefore
+
+$$
+ q^{2k}\,\epsilon\delta^{1+k}q^{n-k}
+   =\epsilon\delta^{1+k}q^{n+k}.
+$$
+
+**Summation.** The generic projective sum still vanishes by the
+same factorization of $t^2-y^2=4\mu$. At each rational eigenvalue
+replace the formal generic value
+$\epsilon\delta q^n$ by the singular sum just computed. Additive
+orthogonality, with the zero pencil included, gives
+
+$$
+ \begin{aligned}
+ N&=q^{2n-2}+(q-1)\epsilon q^{n-2}
+       \sum_{d_i=1}\tau_i\big((\tau_i q)^{k_i}-1\big)\\
+  &=q^{2n-2}+(q-1)\epsilon q^{n-2}
+       \big((q-1)P_u+(q+1)U_u\big).
+ \end{aligned}
+$$
+
+Here $N$ counts vectors satisfying $Q(v)=B(v,gv)=0$, including zero.
+Using $J=|X|-(N-1)/(q-1)$ yields $R-qS=q-(q-1)P_u-(q+1)U_u$.
+Together with $R+S=2P_u-1$ this proves the ordered result.
+
+A scalar relift multiplies the eigenvalues by the scalar and leaves
+$u$ unchanged. Hence all $k_i$, primary signs and the component
+character are unchanged. The twisted character descends to full PGO
+precisely when $\omega(z^2)=1$ for every scalar $z$, equivalently
+$2b\equiv0\pmod{q-1}$ for multiplier residue $b$. Its value is
+computed at any one lift.
+
+**Reading the class data.** Count the parts of the normalized
+`unipotentPartition` once per distinct singleton. When the same
+primary is supplied in several slots, concatenate the partitions
+before forming the geometric sum. Validate all primaries and the
+exchanged label even when a trace vanishes. Both the rank bound and
+the intrinsic row order agree with the semisimple case.
+
+**Exact mixed checks.** With one exchanged line over $K$ and one
+other primary the following table gives $(R,S)$ before twisting.
+
+| Partition on the primary | Split singleton | Norm singleton |
+| ------------------------ | --------------- | -------------- |
+| $(2)$                    | $(1,0)$         | $(-1,0)$       |
+| $(2,1)$                  | $(q+1,q)$       | $(q-1,-q)$     |
+| $(3)$                    | $(1,0)$         | $(-1,0)$       |
+| $(2,2)$                  | $(q+1,q)$       | $(q-1,-q)$     |
+
+A split $(2,1)$ and a norm $(2)$ together give $(q,q+1)$ in rank
+six. Interchanging the partitions gives $(q,1-q)$. With only an
+exchanged three-space over $K$ and a regular unipotent return,
+the values are $(0,-1)$ even though $g^2\ne\mu I$.
+
+For independent vector counts take $q=3$, $\mu=2$, $K=\mathbb F_3[c]$
+as above, $z=1+c$. Use the following orthogonal summands.
+
+- The exchanged line has $Q(v)=\operatorname{Tr}(a v^2)/2$ and
+  action $cv$. Choose $a=1$ or $1+c$ for sign $+1$ or $-1$ of
+  this summand, respectively.
+- For split $(2)$ take $Q(v,w)=v^t w$ on two base-field two-spaces,
+  with action $(J_2v,2J_2^{-t}w)$ for the upper unipotent block $J_2$.
+- For norm $(2)$ take $Q(v,w)=\operatorname{Tr}(\bar v w)$ on $K^2$,
+  with action $z(v+cw,w)$. The shear preserves $Q$ since $\bar c=-c$.
+- For $(2,1)$ add the corresponding singleton plane from the
+  semisimple check with the same eigenvalues. The additional norm
+  plane reverses the sign, so switch $a$ to keep the ambient form.
+- For the exchanged three-space alone take
+  $Q(v,w,l)=\operatorname{Tr}(a(2vl+w^2))/2$ and action
+  $c(v-w-l/2,w+l,l)$. Its return has a single block of size three.
+
+Counting vectors at $q=3$ gives the following pairs $(N,F)$.
+For each summand record $Q(v)$, $B(v,gv)=Q(v+gv)-(1+\mu)Q(v)$
+and the rational eigenvalue if present. In a direct sum add the
+two form values and require a common eigenvalue on every nonzero
+component when counting fixed lines. Divide the number of nonzero
+vectors on these lines by $q-1$.
+
+| Free primary or return       | Split $(N,F)$ | Nonsplit $(N,F)$ | $(R,S)$  |
+| ---------------------------- | ------------- | ---------------- | -------- |
+| Split $(2)$                  | $(93,2)$      | $(69,2)$         | $(1,0)$  |
+| Norm $(2)$                   | $(105,0)$     | $(57,0)$         | $(-1,0)$ |
+| Split $(2,1)$                | $(873,8)$     | $(585,8)$        | $(4,3)$  |
+| Norm $(2,1)$                 | $(585,0)$     | $(873,0)$        | $(2,-3)$ |
+| Split $(2,1)$ and norm $(2)$ | $(60993,8)$   | $(57105,8)$      | $(3,4)$  |
+| Exchanged $(3)$ alone        | $(81,0)$      | $(81,0)$         | $(0,-1)$ |
+
+At $q=5$ the same recipe with $c^2=2$, $z=2c$ and $a=c,1$ for the
+two signs of the exchanged line gives $(N,F)=(705,2),(545,2)$ for
+split $(2)$ and $(745,0),(505,0)$ for norm $(2)$, in ambient split
+then nonsplit order. These checks use the line traces directly.
+The proof applies to all odd prime powers, including when the
+characteristic divides a Jordan block size.
 
 ## Projective orthogonal values at odd q
 
