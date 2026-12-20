@@ -1750,3 +1750,57 @@ orthogonal to every known saturated column requires further data
 unless the norm comparison rules it out. Knowing a Green column
 also supplies no new cuspidal extension coefficients without a
 separate character-side argument.
+
+### An unsupported ordinary family
+
+A concrete next formula gap is the canonical extension of the regular
+toral SO₈⁺ row with a degree-three positive GL factor and trivial
+split rank-one residual, on the characteristic-two outer class
+C₄ perpendicular to a split identity four-space. Its folded torus
+type is (+3). This requires the individual normalized
+$Q_{(+3)}(C_4\perp E_4)$, which the five averages above
+do not determine. It is a character-value input, separate from
+external labels or class enumeration.
+
+The following supplied-label request reaches that mathematical guard:
+
+```ts
+import { evenOrthogonalOuterCharacterExpression, rootdatum } from 'tschevie';
+
+try {
+  evenOrthogonalOuterCharacterExpression(
+    rootdatum('so', 8),
+    {
+      characteristic: 2,
+      factors: [{ degree: 3, sign: 1, partition: [1], character: 'xi' }],
+      residual: { rank: 1, form: 'split', characterIndex: 0 },
+    },
+    {
+      kind: 'even-field',
+      cycles: [],
+      fixed: [
+        { kind: 'cyclic', length: 4, form: 'split' },
+        { kind: 'paired', length: 1, form: 'split' },
+        { kind: 'paired', length: 1, form: 'split' },
+      ],
+    },
+    1,
+  );
+} catch (error) {
+  if (!(error instanceof RangeError)) throw error;
+  console.log(error.message);
+}
+```
+
+```text
+The requested twisted Green trace is outside the proved averages
+```
+
+The class has natural Jordan partition (4,1,1,1,1) and nontrivial
+Dickson invariant, so lies on the outer component. At q=2, a primitive
+order-seven ξ has the required six-element reciprocal/Frobenius orbit;
+there is no character-domain obstruction. All character arguments at
+this unipotent class are one. A normalized computation of this specific
+Green entry would therefore supply an ordinary value that is currently
+unavailable. The guard remains in place; no value is inferred from
+the natural partition or the known moment averages.

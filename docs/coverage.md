@@ -1481,6 +1481,12 @@ polynomials with GL primary ranks one through four, higher-return-rank Steinberg
 values, mixed unipotence and a single scalar-trivial PGSp descent condition.
 These are coefficient/argument checks, separate from external row-number matching.
 
+The [defect-five B₆ check](symplectic-character-formulas.md#higher-defect-ordinary-induction-from-a-known-unipotent-column)
+adds independently pinned unipotent inputs and a finite parabolic proof
+for actual GSp/PGSp ordinary series with allocated GL₂ cycles. A concrete
+next unsupported value is the [outer O₈⁺ (+3) family](outer-orthogonal-traces.md#an-unsupported-ordinary-family)
+on C₄ perpendicular to a split fixed four-space in characteristic two.
+
 ### External labels and ordered correspondence
 
 | External convention                              | Internal data and verified match                                                                                                                                                                    | Unfinished correspondence                                                                                                                |

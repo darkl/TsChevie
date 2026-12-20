@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { baseFieldOrdinaryTerms as coefficients } from './fixtures/BaseFieldOrdinaryTerms.ts';
 
 type Mark = '2(11)' | '2(2)';
-type Powers = readonly [number, number];
 
 function point(partition: readonly number[], label: Mark): a.SymplecticSemisimpleCycleParameter {
   const mu = a.symbolicElement('mu', { fieldDegree: 1 });
@@ -44,61 +44,6 @@ function row(m: number, steinberg: boolean = false): a.SymplecticJordanCharacter
   };
 }
 
-/** Test-only base-field identities: F(x)=x and N_(q^d/q)(x)=x^d.
- * This reads typed trees; it neither parses display text nor calls a matcher. */
-function powers(value: a.EigenvalueExpression, xName: string = 'x'): Powers {
-  switch (value.kind) {
-    case 'constant':
-      expect(value.value).toBe(1);
-      return [0, 0];
-    case 'eigenvalue':
-      expect(value.degree).toBe(1);
-      if (value.name === xName) return [1, 0];
-      if (value.name === 'mu') return [0, 1];
-      throw new Error('Unexpected ordinary character argument ' + value.name);
-    case 'power': {
-      const [x, mu] = powers(value.value, xName);
-      return [x * value.exponent, mu * value.exponent];
-    }
-    case 'frobenius':
-      return powers(value.value, xName);
-    case 'norm': {
-      const [x, mu] = powers(value.value, xName);
-      expect(value.fromDegree % value.toDegree).toBe(0);
-      const d = value.fromDegree / value.toDegree;
-      return [d * x, d * mu];
-    }
-    case 'product':
-      return value.factors.reduce<Powers>(
-        (sum, factor) => {
-          const next = powers(factor, xName);
-          return [sum[0] + next[0], sum[1] + next[1]];
-        },
-        [0, 0],
-      );
-    default:
-      throw new Error('The odd-field parabolic calculation uses no scalar square-root argument');
-  }
-}
-function coefficients(expression: a.SymplecticCharacterExpressionData, xName: string = 'x') {
-  const values = new Map<string, a.Rational[]>();
-  for (const term of expression.terms) {
-    expect(term.orthogonalPhase).toBeUndefined();
-    expect(term.qMod4).toBeUndefined();
-    expect(term.theta.argument).toHaveLength(2);
-    expect(powers(term.theta.argument[1], xName)).toEqual([0, 1]);
-    const key = JSON.stringify(powers(term.theta.argument[0], xName));
-    const old = values.get(key) ?? [];
-    for (let d = 0; d <= term.coefficient.degree; d++) {
-      old[d] = (old[d] ?? new a.Rational(0)).add(a.Rational.of(term.coefficient.coefficient(d)));
-    }
-    values.set(key, old);
-  }
-  for (const [key, value] of values) {
-    if (value.every((coefficient) => coefficient.equals(0))) values.delete(key);
-  }
-  return values;
-}
 function check(
   expression: a.SymplecticCharacterExpressionData,
   counts: readonly (readonly number[])[],

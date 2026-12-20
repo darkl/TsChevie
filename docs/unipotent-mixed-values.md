@@ -336,6 +336,13 @@ have the same regular Green values; those uniform inputs alone do not
 determine these ordinary values. The proof fixes the nonuniform sign.
 This example does not assign an external ordinary-table row number.
 
+The [higher-defect ordinary check](symplectic-character-formulas.md#higher-defect-ordinary-induction-from-a-known-unipotent-column)
+uses the pinned B₆ cuspidal unipotent column of Sp₁₂ with a degree-one
+symplectic return and allocated GL₁/GL₂ cycles. It compares complete formal
+arguments and exact coefficients, including nonuniform rational marks and
+PGSp scalar descent. This is a separate check from the quadratic-return
+family above; it uses a finite parabolic construction and no new runtime API.
+
 ## Even-characteristic ordinary characters
 
 `symplecticCharacterExpression` computes an actual ordinary irreducible on a
