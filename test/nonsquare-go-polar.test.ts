@@ -221,23 +221,23 @@ it('preserves PGO values under rational scalar relifting and the opposite square
   }
 });
 
-it('rejects nonsemisimple free and exchanged parts instead of applying the polar formula', () => {
+it('retains partition, native-label and rank validation for the polar rows', () => {
   for (const name of ['polar-r', 'polar-s'] as const) {
     for (const form of ['split', 'nonsplit'] as const) {
       expect(() =>
         a.goNonsquareOuterCharacterExpression(vector(3, form), row(name), {
           ...point(1),
-          cycles: [{ ...point(1).cycles[0], unipotentPartition: [2] }],
+          cycles: [{ ...point(1).cycles[0], unipotentPartition: [1] }],
         }),
-      ).toThrow(/semisimple/);
+      ).toThrow(/partition/);
       expect(() =>
         a.goNonsquareOuterCharacterExpression(vector(3, form), row(name), {
           multiplier: mu,
           scalarRoot: c,
           cycles: [],
-          exchanged: { rank: 1, unipotentLabel: '2' },
+          exchanged: { rank: 1, unipotentLabel: 'not-a-label' },
         }),
-      ).toThrow(/semisimple/);
+      ).toThrow(/native/);
       expect(() =>
         a.goNonsquareOuterCharacterExpression(vector(2, form), row(name), point(1, 1)),
       ).toThrow(/rank.*three|rank.*3/);
