@@ -4,7 +4,7 @@ For odd q, [full connected GSO](#full-connected-gso-at-odd-q) accepts
 either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
 covers the trivial and Steinberg extensions and multiplier twists on
 the nonsquare coset. The [two polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes)
-are also available on semisimple classes in rank at least three.
+also cover arbitrary supplied Jordan classes in rank at least three.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -19,7 +19,7 @@ the rational image of SO/O use different input data and scalar conditions.
 | Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
 | Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
 | Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions; polar rows on semisimple classes in rank at least three       | Adjoint datum, 2b divisible by q−1                                            |
+| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions; polar rows on arbitrary Jordan classes in rank at least three | Adjoint datum, 2b divisible by q−1                                            |
 | [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
 | Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
 
@@ -725,12 +725,15 @@ Use `row: 'polar-r'` or `row: 'polar-s'` with
 The two labels refer to the eigenvalues of the nonperpendicular-line
 matrix in the theorem below. They do not denote external table numbers.
 Both Witt forms and every odd field are supported for vector rank
-$n\ge3$. A nonidentity unipotent part raises `RangeError`, even when
-the corresponding semisimple trace is zero. The [mixed-class theorem](#polar-traces-on-mixed-nonsquare-outer-classes)
-below gives the mathematical extension beyond this API guard.
+$n\ge3$, with arbitrary supplied rational unipotent parts.
+The [mixed-class theorem](#polar-traces-on-mixed-nonsquare-outer-classes)
+proves the formula using the number of Jordan blocks on each singleton.
+Class and scalar conditions are checked even when the trace vanishes.
 
-Keep the multiplier character formal. The following nonsplit example
-uses a repeated quadratic norm primary and its exchanged line.
+Keep the multiplier character formal. The following nonsplit mixed
+example uses a quadratic norm primary with partition $(2,1)$ and
+its exchanged line. Two Jordan blocks give the same coefficients
+as two identity blocks, although the ambient dimensions differ.
 
 ```ts
 import { projectiveOrthogonalOuterCharacterExpression, rootdatum, symbolicElement } from 'tschevie';
@@ -740,13 +743,13 @@ const c = symbolicElement('c', { fieldDegree: 2 });
 const z = symbolicElement('z', { fieldDegree: 2, norm: mu });
 for (const row of ['polar-r', 'polar-s'] as const) {
   const f = projectiveOrthogonalOuterCharacterExpression(
-    rootdatum('pso-', 6),
+    rootdatum('pso-', 8),
     { row, extension: 1, multiplierCharacter: 'omega' },
     {
       multiplier: mu,
       scalarRoot: c,
       exchanged: { rank: 0 },
-      cycles: [{ length: 1, sign: -1, multiplicity: 2, element: z }],
+      cycles: [{ length: 1, sign: -1, multiplicity: 3, unipotentPartition: [2, 1], element: z }],
     },
   );
   console.log(row, String(f.terms[0].coefficient), f.terms[0].theta.argument[0].kind);
@@ -1429,8 +1432,9 @@ zero and retains every source outer-trace guard.
 
 Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
 datum for the canonical trivial and Steinberg GO extensions and
-the semisimple polar rows on the nonsquare outer component of full
-rational PGO. The polar rows require vector rank at least three.
+the polar rows on arbitrary supplied Jordan classes in the nonsquare
+outer component of full rational PGO. The polar rows require vector
+rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
@@ -1606,8 +1610,9 @@ root. Finite specializations verify these translations and the rejected
 nonsquare input in the scalar-only interface. The tests exercise the public exports.
 
 The polar regressions assert the exact coefficients, degrees and formal
-multiplier arguments in both Witt forms. They cover repeated split and
-norm primaries, longer cycles, the ordered involution values, the two
-extension signs, scalar relifting and the opposite quadratic root.
-They also check scalar descent and class conditions on zero values and
-reject mixed classes for the polar rows.
+multiplier arguments in both Witt forms. They cover split and norm
+singletons with nontrivial partitions, unequal mixed allocations,
+repeated primary slots, longer signed cycles, distinct exchanged
+rational labels and the semisimple involution control. They retain
+both extension signs and PGO scalar relifting, and validate partitions,
+native labels, fields and descent conditions even on a zero trace.

@@ -12,9 +12,11 @@ const c = a.symbolicElement('c', { fieldDegree: 2 });
 const x = a.symbolicElement('x', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 
-function datum(n: number, form: Form, projective = false) {
-  const name = projective ? 'pso' : 'so';
-  return a.rootdatum(form === 'split' ? name : name + '-', 2 * n);
+function datum(n: number, form: Form, projective: boolean = false) {
+  if (projective) {
+    return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
+  }
+  return form === 'split' ? a.rootdatum('so', 2 * n) : a.rootdatum('so-', 2 * n);
 }
 function character(row: PolarRow, extension: 1 | -1 = 1) {
   return { row, extension, multiplierCharacter: 'omega' } as const;
@@ -34,7 +36,7 @@ function parameter(...cycles: readonly a.SignedJordanCycle[]): a.GONonsquareOute
 function expectTrace(
   f: Pick<a.GONonsquareOuterCharacterExpression, 'terms'>,
   expected: a.LaurentPolynomial,
-  argument = mu.expression,
+  argument: a.EigenvalueExpression = mu.expression,
 ) {
   if (expected.isZero) {
     expect(f.terms).toEqual([]);

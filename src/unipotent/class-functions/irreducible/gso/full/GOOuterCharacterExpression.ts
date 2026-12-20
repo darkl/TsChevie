@@ -70,9 +70,6 @@ export class GONonsquareOuterCharacterExpression {
     const semisimple =
       fixed.identity &&
       blocks.every((block) => block.unipotentPartition.length === block.multiplicity);
-    if (polar && !semisimple) {
-      throw new RangeError('Polar GO rows require a semisimple class');
-    }
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
@@ -116,7 +113,8 @@ export class GONonsquareOuterCharacterExpression {
       }
     } else {
       // The actual permutation action fixes both extension intertwiners.
-      // See the quadratic-pencil proof in docs/orthogonal-similitudes.md.
+      // The mixed pencil has radical dimension twice the number of Jordan blocks.
+      // See docs/orthogonal-similitudes.md#polar-traces-on-mixed-nonsquare-outer-classes.
       let positive = ZERO,
         negative = ZERO;
       for (const block of blocks) {
@@ -124,7 +122,8 @@ export class GONonsquareOuterCharacterExpression {
           continue;
         }
         const t = q.mul(block.sign);
-        const lines = t.pow(block.multiplicity).sub(1).divExact(t.sub(1));
+        const fixedDimension = block.unipotentPartition.length;
+        const lines = t.pow(fixedDimension).sub(1).divExact(t.sub(1));
         if (block.sign === 1) {
           positive = positive.add(lines);
         } else {
@@ -164,7 +163,7 @@ export class GONonsquareOuterCharacterExpression {
 }
 
 /** Evaluate a canonical GO trivial, Steinberg or polar extension on the odd-field nonsquare outer coset.
- * Polar rows require vector rank at least three and a semisimple class.
+ * Polar rows accept arbitrary supplied Jordan classes in vector rank at least three.
  * @throws RangeError for unsupported characters or inconsistent primary data. */
 export function goNonsquareOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,

@@ -58,7 +58,7 @@ export interface GONonsquareOuterClass {
 export interface GONonsquareOuterCharacter {
   /** polar-r and polar-s are the singular-line summands with nonperpendicular
    * adjacency eigenvalues epsilon*q^(n-2) and -epsilon*q^(n-1), respectively.
-   * They require n >= 3 and a semisimple class; these are intrinsic labels. */
+   * These intrinsic labels accept arbitrary supplied Jordan classes for n >= 3. */
   readonly row: 'trivial' | 'steinberg' | 'polar-r' | 'polar-s';
   /** +1 selects the canonical trace, using the actual singular-line permutation
    * action for polar rows. −1 tensors by the component character. */
