@@ -1,3 +1,4 @@
+import { checkSp8GelfandGraevSelector } from './browser/Sp8GelfandGraevSelector.ts';
 import { checkTrialityOrdinaryCharacters } from './browser/TrialityOrdinaryCharacters.ts';
 import { checkLinearOrdinaryCharacters } from './browser/LinearOrdinaryCharacters.ts';
 import { checkOrthogonalSimilitudeInduction } from './browser/OrthogonalSimilitudeInduction.ts';
@@ -443,6 +444,7 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkPGSpCharacterWorkflow());
   checks.push(...checkLinearOrdinaryCharacters());
   checks.push(...checkEvenSymplecticCharacters());
+  checks.push(...checkSp8GelfandGraevSelector());
   checks.push(...checkOrthogonalPolarCharacters());
   checks.push(...checkEvenOrthogonalClasses());
   checks.push(...checkOrthogonalSimilitudeInduction());

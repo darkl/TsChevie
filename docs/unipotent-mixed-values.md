@@ -655,8 +655,9 @@ including the chosen Gauss root when the reflection parameter is one.
 The cuspidal choice is the continuation of §5.1. For the Sp₈ pair
 `[[0,1,2,3],[]]` and its transpose, the
 [marked Gelfand–Graev comparison](symplectic-gelfand-graev-ordering.md)
-identifies the selected row at every odd q. Other sources or table
-numberings require their own comparison.
+identifies the selected row at every odd q. Use `sp8GelfandGraevSelector`
+with the three marked signs to obtain the existing character label.
+Other sources or table numberings require their own comparison.
 The [proof of continuation](symplectic-character-formulas.md#continuation-to-all-odd-fields)
 uses the prime-degree base change and Glauberman preprints cited there.
 The comparison needs

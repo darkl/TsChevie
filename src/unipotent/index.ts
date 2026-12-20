@@ -522,6 +522,12 @@ export {
 } from './class-functions/irreducible/odd-symplectic/InvolutionSeries.js';
 
 export {
+  sp8GelfandGraevSelector,
+  type Sp8GelfandGraevDatum,
+  type Sp8GelfandGraevSelection,
+} from './class-functions/irreducible/odd-symplectic/Sp8GelfandGraev.js';
+
+export {
   OrthogonalVariantCharacterExpression,
   orthogonalVariantCharacterExpression,
 } from './class-functions/irreducible/orthogonal-variants/OrthogonalVariantExpression.js';

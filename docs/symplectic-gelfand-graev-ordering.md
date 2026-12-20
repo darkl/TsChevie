@@ -7,6 +7,37 @@ depends on the ratio of two Gauss roots. This note computes both
 multiplicities directly for all odd prime powers. It uses the library's
 ordered ordinary characters as inputs and leaves their ordering unchanged.
 
+## Using the selector
+
+Import `sp8GelfandGraevSelector` from `tschevie` or `tschevie/unipotent`.
+Supply an odd prime power in the library's safe-integer field domain
+and all three square-class signs from the conventions below.
+
+```ts
+import { sp8GelfandGraevSelector } from 'tschevie';
+
+const selection = sp8GelfandGraevSelector(25, {
+  lengthFourSquareClass: 1,
+  lengthTwoDeterminantSquareClass: -1,
+  additiveSquareClass: 1,
+});
+console.log(selection.multiplicities.join(','), selection.gaussRootRatio);
+```
+
+```text
+1,0 -1
+```
+
+The returned `characters` are in the fixed order $A,A^t$.
+Pass `selectedCharacter` to `symplecticInvolutionSeriesExpression`
+for a symbolic value at any supplied Sp₈ class. Selection is tied to the
+specified field and additive datum. The ordinary expression retains the
+existing $G_0$ normalization. A split length-two form gives multiplicities
+`[0,0]` and no `selectedCharacter`. This records the GGGR support of
+the pair, independently of the ordinary value at an evaluation class.
+The adapter uses the [small-field continuation hypotheses](#inputs-and-scope)
+and covers precisely this pair and partition.
+
 ## Statement and conventions
 
 Let $q=p^f$ be odd, $\eta$ the quadratic character with $\eta(0)=0$,
