@@ -63,6 +63,7 @@ export interface SymplecticCharacterCoordinate {
 
 /** Inspectable conditions for the marked dual centralizer and scalar descent. */
 export type SymplecticCharacterCondition =
+  | { readonly kind: 'nontrivial-character'; readonly coordinate: number }
   | {
       readonly kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic';
       readonly coordinate: number;

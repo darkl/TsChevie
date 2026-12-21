@@ -17,7 +17,11 @@ import type {
   OrthogonalExtension,
 } from '../../full-orthogonal/OuterTypes.js';
 import { GONonsquareOuterCharacterExpression } from '../full/GOOuterCharacterExpression.js';
-import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from '../GSOTypes.js';
+import type {
+  GONonsquareOuterCharacter,
+  GONonsquareOuterClass,
+  GOWeightedLineCharacter,
+} from '../GSOTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
   projectiveOrthogonalDescent,
@@ -126,7 +130,7 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   readonly rootOrder: readonly number[];
   readonly coveringWeights: Matrix;
   readonly lift: GONonsquareOuterCharacterExpression;
-  readonly character: GONonsquareOuterCharacter;
+  readonly character: GONonsquareOuterCharacterExpression['character'];
   readonly parameter: GONonsquareOuterClass;
   readonly degree: GONonsquareOuterCharacterExpression['degree'];
   readonly characterCoordinates: GONonsquareOuterCharacterExpression['characterCoordinates'];
@@ -139,7 +143,7 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
-    character: GONonsquareOuterCharacter,
+    character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
     parameter: GONonsquareOuterClass,
   ) {
     const domain = projectiveOrthogonalDomain(input);
@@ -160,9 +164,10 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
     this.degree = source.degree;
     this.characterCoordinates = source.characterCoordinates;
     this.characterConditions = Object.freeze([
+      ...source.characterConditions,
       Object.freeze({
         kind: 'scalar-trivial' as const,
-        weights: Object.freeze([2]),
+        weights: Object.freeze(character.row === 'weighted-line' ? [1, 2] : [2]),
         modulus: q.sub(1),
       }),
     ]);
@@ -202,11 +207,11 @@ export function fullOrthogonalImageCharacterExpression(
   );
 }
 
-/** Descend a canonical nonsquare outer trivial, Steinberg or polar GO trace to full rational PGO.
+/** Descend a canonical nonsquare outer GO trace, including weighted lines, to full rational PGO.
  * @throws RangeError for a character outside this proved source scope or invalid class data. */
 export function projectiveOrthogonalOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,
-  character: GONonsquareOuterCharacter,
+  character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
   parameter: GONonsquareOuterClass,
 ): ProjectiveOrthogonalOuterCharacterExpression {
   return new ProjectiveOrthogonalOuterCharacterExpression(input, character, parameter);

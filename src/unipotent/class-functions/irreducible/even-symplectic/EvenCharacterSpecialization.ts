@@ -41,6 +41,14 @@ function characterOrbits(data: CharacterDomain, q: bigint, exponents: readonly b
     return new Set(values);
   });
   for (const condition of data.characterConditions) {
+    if (condition.kind === 'nontrivial-character') {
+      const modulus = data.characterCoordinates[condition.coordinate].modulus
+        .evaluate(q)
+        .toBigInt();
+      if (exponents[condition.coordinate] % modulus === 0n) {
+        throw new RangeError('The selected line character must be nontrivial');
+      }
+    }
     if (condition.kind === 'scalar-trivial') {
       const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
       const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;

@@ -7,6 +7,7 @@ import type {
   SymbolicElement,
   SymbolicClassCondition,
 } from '../../../symbolic/SymbolicElementTypes.js';
+import { elementPower, elementProduct } from '../../../symbolic/SymbolicElementArithmetic.js';
 import { selectOrthogonalBlock } from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import {
@@ -15,22 +16,29 @@ import {
 } from '../../orthogonal/OrthogonalCharacterTerms.js';
 import type {
   OrthogonalCharacterCoordinate,
+  OrthogonalCharacterCondition,
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { nonsquarePrimaries } from '../GSOClass.js';
-import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from '../GSOTypes.js';
+import type {
+  GONonsquareOuterCharacter,
+  GONonsquareOuterClass,
+  GOWeightedLineCharacter,
+} from '../GSOTypes.js';
 
-/** Odd-q GO traces for the canonical trivial, Steinberg and polar extensions and their twists. */
+/** Odd-q GO traces for canonical trivial, Steinberg, polar and weighted-line rows and their twists. */
 export class GONonsquareOuterCharacterExpression {
   /** The original vector frame of SO. */
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
-  readonly character: GONonsquareOuterCharacter;
+  readonly character: GONonsquareOuterCharacter | GOWeightedLineCharacter;
   readonly parameter: GONonsquareOuterClass;
   readonly degree: LaurentPolynomial;
-  /** Single free generator on the rational multiplier. */
+  /** The line character when present, followed by the rational multiplier character. */
   readonly characterCoordinates: readonly OrthogonalCharacterCoordinate[];
+  /** Nontriviality of the line character, checked even when no fixed line occurs. */
+  readonly characterConditions: readonly OrthogonalCharacterCondition[];
   readonly conditions: readonly SymbolicClassCondition[];
   readonly terms: readonly OrthogonalCharacterTerm[];
   readonly #elements: readonly SymbolicElement[];
@@ -39,14 +47,14 @@ export class GONonsquareOuterCharacterExpression {
    * @throws RangeError for any other row, dimension or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
-    character: GONonsquareOuterCharacter,
+    character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
     parameter: GONonsquareOuterClass,
   ) {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const n = domain.rank;
     const { row, extension, multiplierCharacter: name } = character;
     if (
-      !['steinberg', 'trivial', 'polar-r', 'polar-s'].includes(row) ||
+      !['steinberg', 'trivial', 'polar-r', 'polar-s', 'weighted-line'].includes(row) ||
       (extension !== 1 && extension !== -1) ||
       typeof name !== 'string' ||
       !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name)
@@ -56,9 +64,18 @@ export class GONonsquareOuterCharacterExpression {
       );
     }
     const polar = row === 'polar-r' || row === 'polar-s';
-    if (polar && n < 3) {
-      throw new RangeError('Polar GO rows require vector rank at least three');
+    if ((polar || row === 'weighted-line') && n < 3) {
+      throw new RangeError('Singular-line GO rows require vector rank at least three');
     }
+    const names: string[] = [];
+    if (character.row === 'weighted-line') {
+      const line = character.lineCharacter;
+      if (typeof line !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(line) || line === name) {
+        throw new RangeError('Choose a valid line character name distinct from the multiplier');
+      }
+      names.push(line);
+    }
+    names.push(name);
     const r = parameter.exchanged?.rank;
     if (!Number.isSafeInteger(r) || r < 0 || 2 * r + 1 > n || 'form' in parameter.exchanged) {
       throw new RangeError(
@@ -75,9 +92,14 @@ export class GONonsquareOuterCharacterExpression {
       this.coset = domain.coset;
     }
     this.character = Object.freeze({ ...character });
-    this.characterCoordinates = Object.freeze([
-      Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) }),
-    ]);
+    this.characterCoordinates = Object.freeze(
+      names.map((name) => Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) })),
+    );
+    this.characterConditions = Object.freeze(
+      row === 'weighted-line'
+        ? [Object.freeze({ kind: 'nontrivial-character' as const, coordinate: 0 })]
+        : [],
+    );
     this.conditions = conditions;
     this.#elements = elements;
     this.parameter = Object.freeze({
@@ -110,6 +132,24 @@ export class GONonsquareOuterCharacterExpression {
           q.pow(exponent),
           new Rational(extension * (-1) ** (n - 1 - splitRank)),
         );
+      }
+    } else if (row === 'weighted-line') {
+      const epsilon = 1 - 2 * Number(domain.form === 'nonsplit');
+      this.degree = q
+        .pow(n)
+        .sub(epsilon)
+        .mul(q.pow(n - 1).add(epsilon))
+        .divExact(q.sub(1));
+      // Each fixed line contributes its actual scalar in the induced monomial action.
+      for (const block of blocks) {
+        if (block.length !== 1 || block.sign !== 1) {
+          continue;
+        }
+        const k = block.unipotentPartition.length;
+        const lines = q.pow(k).sub(1).divExact(q.sub(1));
+        const opposite = elementProduct([mu, elementPower(block.element, -1)]);
+        terms.add([block.element.expression, mu.expression], lines, new Rational(extension));
+        terms.add([opposite.expression, mu.expression], lines, new Rational(extension));
       }
     } else {
       // The actual permutation action fixes both extension intertwiners.
@@ -155,19 +195,19 @@ export class GONonsquareOuterCharacterExpression {
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
     return specializeOrthogonalCharacter(
-      { ...this, character: { factors: [] }, characterConditions: [] },
+      { ...this, character: { factors: [] } },
       this.#elements,
       options,
     );
   }
 }
 
-/** Evaluate a canonical GO trivial, Steinberg or polar extension on the odd-field nonsquare outer coset.
- * Polar rows accept arbitrary supplied Jordan classes in vector rank at least three.
+/** Evaluate a canonical GO row on the odd-field nonsquare outer coset.
+ * Polar and weighted-line rows accept supplied Jordan classes in vector rank at least three.
  * @throws RangeError for unsupported characters or inconsistent primary data. */
 export function goNonsquareOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,
-  character: GONonsquareOuterCharacter,
+  character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
   parameter: GONonsquareOuterClass,
 ): GONonsquareOuterCharacterExpression {
   return new GONonsquareOuterCharacterExpression(input, character, parameter);

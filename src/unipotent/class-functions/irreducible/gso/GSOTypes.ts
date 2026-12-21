@@ -66,3 +66,15 @@ export interface GONonsquareOuterCharacter {
   /** Name of the free character of the multiplier. */
   readonly multiplierCharacter: string;
 }
+
+/** Canonical induction from a singular-line stabilizer of full GO at odd q. */
+export interface GOWeightedLineCharacter {
+  readonly row: 'weighted-line';
+  /** Name of the nontrivial base-field character on the line scalar.
+   * Quadratic characters are allowed. This is a GSO irreducible label. */
+  readonly lineCharacter: string;
+  /** Name of the independent base-field multiplier character. */
+  readonly multiplierCharacter: string;
+  /** +1 uses the induced monomial action. −1 tensors by the component character. */
+  readonly extension: 1 | -1;
+}
