@@ -68,12 +68,14 @@ export class GONonsquareOuterCharacterExpression {
       throw new RangeError('Singular-line GO rows require vector rank at least three');
     }
     const names: string[] = [];
+    const characterConditions: OrthogonalCharacterCondition[] = [];
     if (character.row === 'weighted-line') {
       const line = character.lineCharacter;
       if (typeof line !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(line) || line === name) {
         throw new RangeError('Choose a valid line character name distinct from the multiplier');
       }
       names.push(line);
+      characterConditions.push(Object.freeze({ kind: 'nontrivial-character', coordinate: 0 }));
     }
     names.push(name);
     const r = parameter.exchanged?.rank;
@@ -95,11 +97,7 @@ export class GONonsquareOuterCharacterExpression {
     this.characterCoordinates = Object.freeze(
       names.map((name) => Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) })),
     );
-    this.characterConditions = Object.freeze(
-      row === 'weighted-line'
-        ? [Object.freeze({ kind: 'nontrivial-character' as const, coordinate: 0 })]
-        : [],
-    );
+    this.characterConditions = Object.freeze(characterConditions);
     this.conditions = conditions;
     this.#elements = elements;
     this.parameter = Object.freeze({

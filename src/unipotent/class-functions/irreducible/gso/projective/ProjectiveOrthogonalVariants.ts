@@ -163,11 +163,15 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
     this.parameter = source.parameter;
     this.degree = source.degree;
     this.characterCoordinates = source.characterCoordinates;
+    const weights = [2];
+    if (character.row === 'weighted-line') {
+      weights.unshift(1);
+    }
     this.characterConditions = Object.freeze([
       ...source.characterConditions,
       Object.freeze({
         kind: 'scalar-trivial' as const,
-        weights: Object.freeze(character.row === 'weighted-line' ? [1, 2] : [2]),
+        weights: Object.freeze(weights),
         modulus: q.sub(1),
       }),
     ]);
