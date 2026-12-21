@@ -1388,8 +1388,9 @@ GO stabilizer, so it intertwines the two canonical extensions,
 including their common component twist. For nontrivial quadratic
 $\lambda$ one also sees the nonsquare zero directly from
 $\lambda(\mu/a)=-\lambda(a)$. The free-character expression retains
-its two terms until specialization. A torus miss and this character
-cancellation are therefore inspectably different.
+its two terms until specialization. A class with no rational eigenline
+has an empty formal sum. Quadratic cancellation occurs between the
+retained terms.
 
 Scalars act on the induced module by $\lambda(z)\omega(z^2)$.
 Thus full PGO descent is exactly the coupled condition
