@@ -141,6 +141,7 @@ export class GONonsquareOuterCharacterExpression {
         .mul(q.pow(n - 1).add(epsilon))
         .divExact(q.sub(1));
       // Each fixed line contributes its actual scalar in the induced monomial action.
+      // See docs/orthogonal-similitudes.md#weighted-singular-line-characters.
       for (const block of blocks) {
         if (block.length !== 1 || block.sign !== 1) {
           continue;

@@ -5,6 +5,8 @@ either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
 covers the trivial and Steinberg extensions and multiplier twists on
 the nonsquare coset. The [two polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes)
 also cover arbitrary supplied Jordan classes in rank at least three.
+The [weighted singular-line construction](#weighted-singular-line-characters)
+adds nontrivial line characters with the same mixed-class domain.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -19,7 +21,7 @@ the rational image of SO/O use different input data and scalar conditions.
 | Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
 | Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
 | Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions; polar rows on arbitrary Jordan classes in rank at least three | Adjoint datum, 2b divisible by q−1                                            |
+| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar and weighted-line rows for n≥3                         | Adjoint datum, scalar condition on the supplied character coordinates         |
 | [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
 | Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
 
@@ -706,7 +708,7 @@ for split norm and exchanged for nonsplit norm. Subtracting the
 constant gives $+1,-1$ respectively, just as for AB. These checks
 fix the extension sign independently in both forms.
 
-Other invariant outer GO rows remain outside this entry point. The
+General invariant outer GO rows retain the trace boundary below. The
 [Clifford-induced route](#clifford-induced-full-go-and-pgo) separately covers
 the certified graph-noninvariant GSO family. On semisimple classes
 one can use ordered disconnected torus scalar products or compute
@@ -714,6 +716,8 @@ the intertwiner directly, as in the following proof.
 For general mixed classes a nonuniform trace on the odd return
 space can also be needed. The [polar calculation](#polar-traces-on-mixed-nonsquare-outer-classes)
 avoids that step for two specific rows.
+The [weighted line inductions](#weighted-singular-line-characters)
+also give mixed values through their canonical monomial action.
 The two Steinberg extensions already distinguish the ordering on a
 regular GL₂ norm in dimension four.
 
@@ -1249,6 +1253,228 @@ then nonsplit order. These checks use the line traces directly.
 The proof applies to all odd prime powers, including when the
 characteristic divides a Jordan block size.
 
+### Weighted singular-line characters
+
+Use `row: 'weighted-line'` in the existing GO or PGO entry point.
+A `GOWeightedLineCharacter` supplies two distinct coordinate names,
+`lineCharacter` and `multiplierCharacter`, in that order. The free
+character $\lambda$ on the line must be nontrivial. Its typed
+`nontrivial-character` condition requires a nonzero residue modulo
+$q-1$. The free multiplier character $\omega$ has no such restriction.
+Both even Witt forms and every odd $q$ are supported for $n\ge3$,
+on the nonsquare outer Jordan classes described above.
+
+This label specifies induction from a singular-line stabilizer.
+Its restriction to GSO is irreducible. Quadratic $\lambda$ is
+allowed, including when the restriction from GSO to SO splits.
+The input carries the canonical GO extension of that GSO row.
+
+**Theorem.** Let $G=\mathrm{GO}_{2n}^{\epsilon}(q)$, $H=\mathrm{GSO}_{2n}^{\epsilon}(q)$,
+$q$ odd, $n\ge3$ and $\epsilon=\pm1$. Fix a rational singular line
+$L_0$ and let $P=G_{L_0}$. If $p$ acts on $L_0$ as the scalar
+$\alpha(p)$, put
+
+$$
+ \theta_{\lambda,\omega}(p)=\lambda(\alpha(p))\omega(\mu(p)),\qquad
+ \Pi_{\lambda,\omega}=\operatorname{Ind}_P^G\theta_{\lambda,\omega}.
+$$
+
+Assume $\lambda\ne1$. Then $\Pi_{\lambda,\omega}|_H$ is irreducible.
+The induced action is the canonical positive extension. Its component
+twist is $\nu\Pi_{\lambda,\omega}$, where $\nu=\det/\mu^n$.
+
+For a supplied $g=su$ with $\nu(g)=-1$ and nonsquare multiplier $\mu$,
+sum over the distinct split degree-one primary pairs
+$(a_i,\mu/a_i)$ of $s$. With $\rho_i$ denoting the unipotent
+partition on one side and $k_i=\ell(\rho_i)$,
+
+$$
+ \boxed{
+ (\nu^e\Pi_{\lambda,\omega})(g)
+  =(-1)^e\omega(\mu)
+       \sum_{(d_i,\tau_i)=(1,+1)}
+       [k_i]_q\big(\lambda(a_i)+\lambda(\mu/a_i)\big).
+ }
+$$
+
+Here $e=0,1$ records the component twist and $[k]_q=(q^k-1)/(q-1)$.
+The row has degree
+
+$$
+ \Pi_{\lambda,\omega}(1)
+   =\frac{(q^n-\epsilon)(q^{n-1}+\epsilon)}{q-1}.
+$$
+
+These are evaluations on supplied rational classes. External ordinary
+table numbers and choices of individual SO constituents are separate
+labels.
+
+To prove irreducibility, first note that $P$ contains an improper
+reflection fixing $L_0$. A reflecting vector can be chosen
+nonsingular in $L_0^\perp$. Hence $G=HP$, and restriction of the
+induced module to $H$ is induction from $P_0=P\cap H$ of
+$\theta_{\lambda,\omega}|_{P_0}$. The three ordered line-pair
+orbits from the polar proof are also the $P_0$ double cosets in $H$.
+They are equality, distinct perpendicularity and nonperpendicularity.
+
+An intertwining matrix on this monomial module has one possible
+entry per ordered orbit. Equivariance allows that entry precisely
+when the two stabilizer characters agree on the common stabilizer.
+This is the double-coset intertwining form of Mackey's formula.
+The equality orbit contributes one dimension.
+
+For perpendicular distinct lines choose a Witt basis extending
+them. A determinant-one isometry can scale the first line by any
+$t\in\mathbb F_q^\times$ and fix the second, scaling the dual line
+by $t^{-1}$. Its multiplier is one. The two characters on the
+common stabilizer have ratio $\lambda(t)$, so this orbit contributes
+zero since $\lambda\ne1$.
+
+For a nonperpendicular pair use their hyperbolic plane. Scale its
+two lines by $1,t$. This has multiplier $t$ and determinant $t$.
+On the perpendicular complement choose a proper similitude of
+multiplier $t$. Such a map exists in either form by decomposing into
+hyperbolic planes, with action $(x,y)\mapsto(x,ty)$, and, when
+present, an anisotropic norm plane with action $v\mapsto bv$,
+$N(b)=t$. The norm map is onto. Each plane has determinant $t$,
+so the complete map lies in $H$. The two stabilizer characters
+are $\omega(t)$ and $\lambda(t)\omega(t)$. This orbit likewise
+contributes zero. Thus the endomorphism space on restriction to $H$
+has dimension one. Over $\mathbb C$ this proves irreducibility,
+and also proves that the full induced $G$-module is irreducible.
+
+For quadratic $\lambda$, the restriction further to SO has
+endomorphism dimension two. In the last common stabilizer,
+$\mu=1$ forces opposite line scalars $\alpha,\alpha^{-1}$,
+whose quadratic characters agree. The perpendicular contribution
+remains zero. Consequently that restriction has two distinct
+irreducible constituents. This explains the GSO scope of the input.
+
+The extension and its traces are fixed directly by the induced
+monomial action. Choose a nonzero vector $v_L$ on each singular
+line. If $gv_L=b_{g,L}v_{gL}$, let $g$ send the corresponding basis
+vector to $\lambda(b_{g,L})\omega(\mu(g))$ times the basis vector
+of $gL$. The identity
+$b_{gh,L}=b_{g,hL}b_{h,L}$ proves that these are actual group
+operators. Changing the selected vectors conjugates the operators
+by a diagonal matrix and preserves every trace. The negative
+extension multiplies the operators by $\nu$.
+
+A fixed rational line has eigenvalue in $\mathbb F_q^\times$.
+When $\mu$ is nonsquare every such line is singular, since
+$(a^2-\mu)Q(v)=0$ and $a^2\ne\mu$. The primitive primary conditions
+place these eigenvalues exactly in the split singleton pairs.
+In each pair the two eigenspaces of $su$ have dimensions
+$\dim\ker(u-I)=k_i$ on the contragredient halves. Each therefore
+contains $[k_i]_q$ rational lines, all with its given eigenvalue.
+Taking the monomial trace proves the formula for every Jordan
+partition. Longer primaries, norm primaries and exchanged unipotent
+labels have no rational eigenlines. They remain part of class
+validation. Taking $g=1$ in the induced construction gives its
+degree as the number of singular lines.
+
+The same opposite-line intertwining argument gives
+
+$$
+ \Pi_{\lambda,\omega}
+    =\Pi_{\lambda^{-1},\,\omega\lambda}.
+$$
+
+Indeed on the common stabilizer the scalars satisfy
+$\alpha\beta=\mu$. The two inducing characters agree there,
+because $\lambda^{-1}(\beta)(\omega\lambda)(\mu)
+=\lambda(\alpha)\omega(\mu)$. This agreement holds in the full
+GO stabilizer, so it intertwines the two canonical extensions,
+including their common component twist. For nontrivial quadratic
+$\lambda$ one also sees the nonsquare zero directly from
+$\lambda(\mu/a)=-\lambda(a)$. The free-character expression retains
+its two terms until specialization. A torus miss and this character
+cancellation are therefore inspectably different.
+
+Scalars act on the induced module by $\lambda(z)\omega(z^2)$.
+Thus full PGO descent is exactly the coupled condition
+
+$$
+ k_\lambda+2k_\omega\equiv0\pmod{q-1}.
+$$
+
+It is retained as a typed scalar condition with weights $(1,2)$.
+A scalar relift replaces $a_i,\mu$ by $za_i,z^2\mu$ and leaves
+the unipotent partitions unchanged. Its effect on the displayed
+sum is precisely $\lambda(z)\omega(z^2)$, proving lift independence
+when the scalar condition holds. Each lift is used once.
+
+The following mixed-class example constructs the expression before
+choosing the finite field or either character residue.
+
+```ts
+import {
+  projectiveOrthogonalOuterCharacterExpression,
+  rootdatum,
+  symbolicElement,
+  symbolicConstant,
+  Rational,
+  type GOWeightedLineCharacter,
+} from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const c = symbolicElement('c', { fieldDegree: 2 });
+const row: GOWeightedLineCharacter = {
+  row: 'weighted-line',
+  lineCharacter: 'lambda',
+  multiplierCharacter: 'omega',
+  extension: 1,
+};
+const f = projectiveOrthogonalOuterCharacterExpression(rootdatum('pso', 6), row, {
+  multiplier: mu,
+  scalarRoot: c,
+  exchanged: { rank: 0 },
+  cycles: [
+    {
+      length: 1,
+      sign: 1,
+      element: symbolicConstant(1),
+      multiplicity: 2,
+      unipotentPartition: [2],
+    },
+  ],
+});
+console.log(
+  f.terms.length,
+  String(f.terms[0].coefficient),
+  f.characterCoordinates.map((c) => c.name).join(','),
+);
+console.log(
+  String(
+    f.specialize({
+      fieldSize: 7,
+      character: [2, 2],
+      eigenvalues: { mu: new Rational(1, 6), c: new Rational(1, 12) },
+    }).value,
+  ),
+);
+```
+
+```text
+2 1 lambda,omega
+-1
+```
+
+For an independent matrix check at $q=7$, use $\mu=3$ with the
+primitive scalar $3$ and $\lambda(3)=\omega(3)=\zeta_3$.
+On the exchanged plane take
+$Q(x,y)=x^2+3y^2+\delta xy$, $\delta=0$ or $6$, and map
+$(x,y)\mapsto(3y,x)$. Its Witt sign is respectively $+1$ or $-1$.
+The other four-space is hyperbolic with $Q(u,v,w,z)=uv+wz$.
+Use either $(u,3v,w,3z)$ or $(u+w,3v,w,3z-3v)$ for its action.
+The latter has partition $(2)$ on both eigenspaces. Both actions
+have multiplier three and component minus one. The fixed-line
+counts at eigenvalues $1,3$ are respectively $(8,8)$ and $(1,1)$
+in both ambient forms. Their weighted traces are $-8$ and $-1$,
+because $\zeta_3(1+\zeta_3)=-1$. The component twist negates them.
+These direct counts verify the stated generator and extension
+convention. They assign no external table row number.
+
 ## Projective orthogonal values at odd q
 
 For $n\ge2$ the adjoint datum $\mathrm{PSO}_{2n}$ denotes the
@@ -1436,6 +1662,8 @@ the polar rows on arbitrary supplied Jordan classes in the nonsquare
 outer component of full rational PGO. The polar rows require vector
 rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
+The weighted-line rows use the two coordinates $\lambda,\omega$
+with $k_\lambda+2k_\omega=0\pmod{q-1}$ as proved above.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
 
@@ -1616,3 +1844,11 @@ repeated primary slots, longer signed cycles, distinct exchanged
 rational labels and the semisimple involution control. They retain
 both extension signs and PGO scalar relifting, and validate partitions,
 native labels, fields and descent conditions even on a zero trace.
+
+The weighted-line tests assert the two ordered character arguments,
+mixed block-count coefficients and singular-line degree. They include
+quadratic cancellation, a class with no rational eigenline, distinct
+exchanged labels, scalar relifts and the opposite-line equivalence.
+Direct matrix counts over F7 fix the positive monomial extension in
+both Witt forms, with values −8 and −1. The PGO tests enforce the
+coupled scalar condition even on a zero value.
