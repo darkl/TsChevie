@@ -806,6 +806,9 @@ pair sums, including the nonuniform part at every defect.
 For the cuspidal symbol in the pure series the
 [signed formula](signed-cuspidal.md) gives the individual
 characters on and off their single mixed difference support.
+The [relative signs](relative-signs.md) then give every
+higher-defect difference for this quadratic return, also with
+additional exchanged slots.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns
