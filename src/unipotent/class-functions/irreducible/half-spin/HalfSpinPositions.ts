@@ -1,3 +1,5 @@
+import { freeSources, type HalfSpinAddition } from '../assembly/HalfSpinFree.js';
+import type { HalfSpinFreePosition } from './HalfSpinTypes.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -39,6 +41,8 @@ export interface HalfSpinVector {
   readonly free: readonly Orbit[];
   readonly weight: Sign;
   readonly supported: boolean;
+  readonly addition: HalfSpinAddition | undefined;
+  readonly cut: HalfSpinPoint['cut'];
 }
 
 /** Resolve an actual class for the obstruction F(ŝ)=v ŝ. */
@@ -47,6 +51,7 @@ export function halfSpinVector(
   rank: number,
   omega: Sign,
   point: HalfSpinPoint,
+  addition?: HalfSpinAddition,
 ): HalfSpinVector {
   const weight = spinWeight(point.spinor, checkedSign(point.lift, 'Kernel translate'), omega);
   let fixed: SignedSpinFixed | undefined;
@@ -104,7 +109,16 @@ export function halfSpinVector(
   if (total !== rank) {
     throw new RangeError('The exchanged spaces and reciprocal pairs must fill the half-spin rank');
   }
-  return { fixed, dimension, determinant, free, weight, supported: allowed };
+  return {
+    fixed,
+    dimension,
+    determinant,
+    free,
+    weight,
+    supported: allowed,
+    addition,
+    cut: point.cut?.bind(point),
+  };
 }
 
 interface Cycle {
@@ -121,6 +135,7 @@ export interface PositiveRefinement {
 
 /** The fixed and free permutations of two-blocks resulting from a single covering point. */
 export interface HalfSpinIntersection {
+  readonly paired?: HalfSpinFreePosition;
   readonly refinement: HalfSpinRefinement | undefined;
   readonly scalars: readonly HalfSpinScalar[];
   readonly fixed: Bipartition;
@@ -148,6 +163,32 @@ export function* halfSpinPositions(
 
   function* visit(i: number, needed: number): Generator<HalfSpinIntersection, void, undefined> {
     if (i === cycles.length) {
+      if (vector.addition !== undefined) {
+        for (const source of freeSources(
+          vector,
+          vector.addition,
+          vector.cut,
+          remaining,
+          needed,
+          count,
+        )) {
+          let free = source.coefficient;
+          for (const [index, orbit] of vector.free.entries()) {
+            free = free.mul(orbit.green([sorted([...linear[index], ...source.linear[index]]), []]));
+          }
+          yield {
+            paired: source.paired,
+            refinement: prefix?.at(scalars),
+            scalars: Object.freeze([...scalars]),
+            fixed: [
+              sorted([...fixed[0], ...source.fixed[0]]),
+              sorted([...fixed[1], ...source.fixed[1]]),
+            ],
+            free,
+          };
+        }
+        return;
+      }
       if (needed !== 0 || remaining.some((x) => x !== 0)) {
         return;
       }
@@ -206,7 +247,15 @@ export function halfSpinTuple(
   twist?: HalfSpinPosition['twist'],
 ): HalfSpinPosition {
   const { scalars, refinement } = position;
-  const tuple = { cycles, scalars, opposite };
+  const tuple: {
+    cycles: Bipartition;
+    scalars: readonly HalfSpinScalar[];
+    opposite: boolean;
+    paired?: HalfSpinFreePosition;
+  } = { cycles, scalars, opposite };
+  if (position.paired !== undefined) {
+    tuple.paired = position.paired;
+  }
   if (refinement !== undefined) {
     return Object.freeze({ ...tuple, refinement });
   }

@@ -1,3 +1,8 @@
+import type {
+  PairedSpinBlock,
+  PairedSpinCut,
+  PairedSpinPrimary,
+} from '../paired/PairedSpinTypes.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
@@ -21,6 +26,8 @@ import type { HalfSpinCalibration } from './HalfSpinCalibration.js';
 
 /** Split half-spin quotient of even rank with a marked lift of the dual torus point. */
 export interface HalfSpinParameter extends Omit<DominoSpinParameter, 'form' | 'end'> {
+  /** Chosen free sides, including optional scalar extensions and cut conventions. */
+  readonly blocks: readonly PairedSpinBlock[];
   /** Weight lattice D_n + Z(h + η e₁). Defaults to η = 0. */
   readonly quotient?: 0 | 1;
   /** Orientation of the dual eigenvalue pairs. A negative sign reverses the first coordinate. */
@@ -49,6 +56,16 @@ export interface HalfSpinRefinement {
   readonly residualLift?: Sign;
 }
 
+/** The free part of a position in (34.2), before and after removing its central scalar. */
+export interface HalfSpinFreePosition {
+  /** Actual scalars in the ambient negative Frobenius frame. The exchanged sign block follows the free primaries. */
+  readonly primaries: readonly PairedSpinPrimary[];
+  /** Rational positions of d⁻¹y used by the GL or GU trace. */
+  readonly rational: readonly PairedSpinPrimary[];
+  /** One cycle list per rational position, in the order of primaries. */
+  readonly cycles: readonly (readonly number[])[];
+}
+
 /** A transported tuple of (21.2) or (29.5), before the external spinor and lift signs. */
 export interface HalfSpinPosition {
   /** Split and dual cycles on the distinguished slot in the chosen order. */
@@ -57,6 +74,8 @@ export interface HalfSpinPosition {
   readonly twist?: DominoSpinTwist;
   /** Section 31 positive refinement, when present. */
   readonly refinement?: HalfSpinRefinement;
+  /** Additional exchanged primaries in Theorem 34.5. */
+  readonly paired?: HalfSpinFreePosition;
   /** Actual scalar positions in cycle order. */
   readonly scalars: readonly HalfSpinScalar[];
   /** Second covering point in Section 21 when both vector signs occur. */
@@ -73,6 +92,8 @@ export interface HalfSpinPoint {
   readonly lift: Sign;
   /** Spinor sign of the proper rational vector conjugator. */
   readonly spinor: Sign;
+  /** Determinant or Hermitian cut of each additional rational factor of d⁻¹y. */
+  cut?(tuple: PairedSpinCut): Sign;
   /** Common transport of the source references if constant throughout the local sum. */
   readonly transport?: Sign;
   /** Transport from the ordered source to the local references, relative to the lifting normalization. */

@@ -63,6 +63,8 @@ export function pairedLifts(
 // A single twisted two-block orbit uses size one. A paired Levi may
 // have any positive size and further rational orbits within that return.
 interface AssignmentDomain {
+  /** The volume cocycle adds 1/2 on each Frobenius step. */
+  readonly negativeFrobenius?: boolean;
   readonly field: { readonly q: bigint };
   readonly dimension: number;
   readonly residualDimension?: number;
@@ -101,6 +103,7 @@ interface Candidate extends Omit<PairedSpinPrimary, 'size'> {
 // inside a ground-field reciprocal pair. Both orientations are kept.
 function candidates(domain: AssignmentDomain, target: readonly SignedSpinPrimary[]): Candidate[] {
   const entries: Candidate[] = [];
+  const shift = new Rational(Number(domain.negativeFrobenius === true), 2);
   for (const [primary, f] of target.entries()) {
     if ('eigenvalue' in f) {
       const phase = new Rational(1 - f.eigenvalue, 4);
@@ -122,7 +125,7 @@ function candidates(domain: AssignmentDomain, target: readonly SignedSpinPrimary
             degree = 0;
           do {
             seen.add(String(current));
-            current = moduloOne(current.mul(step));
+            current = moduloOne(current.mul(step).add(shift.mul(row.degree)));
             degree++;
           } while (!current.equals(phase));
           entries.push({
@@ -133,7 +136,7 @@ function candidates(domain: AssignmentDomain, target: readonly SignedSpinPrimary
             consumption: (row.degree * degree) / f.degree,
           });
         }
-        a = moduloOne(a.mul(domain.field.q));
+        a = moduloOne(a.mul(domain.field.q).add(shift));
       }
     }
   }

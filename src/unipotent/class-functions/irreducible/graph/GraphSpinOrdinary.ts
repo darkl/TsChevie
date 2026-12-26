@@ -1,3 +1,5 @@
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import type { GSOCharacterExpression } from '../gso/GSOCharacterExpression.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
@@ -178,15 +180,24 @@ export function graphOrdinary(
   });
   return rows.map((row) => {
     const sum = orthogonalCharacterExpression(group, row, parameter, limit);
-    const terms = sum.specialize({ fieldSize, eigenvalues, character }).terms;
-    let result = new Polynomial([]);
-    for (const [i, term] of sum.terms.entries()) {
-      let factor = terms[i].theta;
-      if (term.quadraticMinusOne === true) {
-        factor = factor.mul(vector.minus);
-      }
-      result = result.add(Polynomial.of(term.coefficient).scale(factor));
-    }
-    return result;
+    return markedVectorValue(sum, { fieldSize, eigenvalues, character });
   });
+}
+
+/** Specialize the torus pairings of an SO or GSO expression and retain the exact Green polynomials. */
+export function markedVectorValue(
+  sum: ReturnType<typeof orthogonalCharacterExpression> | GSOCharacterExpression,
+  point: DeligneLusztigExpressionSpecialization,
+): Polynomial {
+  const { terms, fieldSize } = sum.specialize(point);
+  const { minus } = quadraticSigns(fieldSize);
+  let result = new Polynomial([]);
+  for (const [i, term] of sum.terms.entries()) {
+    let factor = terms[i].theta;
+    if (term.quadraticMinusOne === true) {
+      factor = factor.mul(minus);
+    }
+    result = result.add(Polynomial.of(term.coefficient).scale(factor));
+  }
+  return result;
 }

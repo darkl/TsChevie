@@ -1,3 +1,4 @@
+import type { HalfSpinAddition } from '../assembly/HalfSpinFree.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import {
@@ -5,10 +6,6 @@ import {
   type EvenSignedParameter,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { signedCycleCentralizer } from '../../../classical/characters/SignedCharacters.js';
-import {
-  integerPartitions,
-  partitionCentralizer,
-} from '../../../classical/characters/SymmetricCharacters.js';
 import { evenSignedCharacterValue } from '../../../type-d/EvenSignedCharacters.js';
 import { evenSignedClassWord, evenSignedWordImage } from '../../../type-d/EvenSignedWords.js';
 import { halfSpinFrame } from '../half-spin/HalfSpinSeries.js';
@@ -19,7 +16,12 @@ import {
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinExpansion, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { spinFrame, type SpinFrame } from '../spin/SpinFrame.js';
-import { preservesLift, returnImage, spinReturnMultiplicity } from '../spin/SpinPairCentralizer.js';
+import {
+  preservesLift,
+  returnImage,
+  returnFactors,
+  visitReturnTori,
+} from '../spin/SpinPairCentralizer.js';
 import type { SpinTorusData } from '../spin/SpinUniformity.js';
 
 type Partition = readonly number[];
@@ -32,7 +34,8 @@ export interface ForkDatum {
   readonly partition: Partition;
   readonly lambda: Partition;
   readonly a: number;
-  /** First frame reversal, equal to the lattice index on the quotient. */
+  readonly addition?: HalfSpinAddition | undefined;
+  /** Index of the full quotient lattice after the free factors have been added. */
   readonly quotient: 0 | 1;
   readonly dualLift: Sign;
   readonly fork: Sign;
@@ -54,31 +57,65 @@ function oriented(image: number[], eta: 0 | 1): number[] {
   return image;
 }
 
-function forkLogarithm({ r, a }: ForkDatum): Rational[] {
+function frameIndex(data: ForkDatum): 0 | 1 {
+  return ((data.quotient + (data.addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
+}
+
+function forkLogarithm({ r, a, addition }: ForkDatum): Rational[] {
   return [
     ...Array<Rational>(r).fill(new Rational(0)),
     ...Array<Rational>(r).fill(new Rational(1, 2)),
     ...Array<Rational>(a).fill(new Rational(1, 4)),
+    ...(addition?.domain.logarithm ?? []),
   ];
 }
 
-function exchange({ r, a, quotient }: ForkDatum, sign: Sign): number[] {
+function linearFactors(data: ForkDatum, frame: SpinFrame) {
+  const partitions = [...(data.addition?.domain.partitions ?? [])];
+  if (data.a > 0) {
+    partitions.unshift(data.lambda);
+  }
+  return returnFactors(frame, partitions, 2 * data.r);
+}
+
+function exchange(data: ForkDatum, sign: Sign, frame: SpinFrame, returning: boolean): number[] {
+  const { r, a, addition } = data;
   const image = [
     ...Array.from({ length: r }, (_, i) => i + r + 1),
     ...Array.from({ length: r }, (_, i) => i + 1),
     ...Array.from({ length: a }, (_, i) => sign * (2 * r + i + 1)),
   ];
-  return oriented(image, quotient);
+  if (returning) {
+    for (const f of linearFactors(data, frame)) {
+      returnImage(image, f, Array<number>(f.slots[0].length).fill(1));
+    }
+  } else if (addition !== undefined) {
+    for (const { size, degree } of addition.domain.returns) {
+      for (let i = 0; i < degree; i++) {
+        const k = image.length + 1;
+        for (let j = 0; j < size; j++) {
+          image.push(k + size + j);
+        }
+        for (let j = 0; j < size; j++) {
+          image.push(k + j);
+        }
+      }
+    }
+  }
+  return oriented(image, frameIndex(data));
 }
 
 /** Check the matching exchange and the marked Frobenius in the actual quotient lattice. */
 export function forkFrame(data: ForkDatum): { frame: SpinFrame; logarithm: readonly Rational[] } {
   const { field, quotient, dualLift, coveringSign, minus } = data;
   const result = halfSpinFrame(field, forkLogarithm(data), quotient, dualLift, coveringSign);
-  if (!preservesLift(result.frame, exchange(data, -1), 1n)) {
+  if (!preservesLift(result.frame, exchange(data, -1, result.frame, false), 1n)) {
     throw new Error('The matching exchange must preserve the quotient lift');
   }
-  if (coveringSign === -1 && !preservesLift(result.frame, exchange(data, -minus as Sign), field)) {
+  if (
+    coveringSign === -1 &&
+    !preservesLift(result.frame, exchange(data, -minus as Sign, result.frame, true), field)
+  ) {
     throw new RangeError('The exchanged frames do not descend to this quotient lattice');
   }
   return result;
@@ -160,34 +197,29 @@ export function forkSum(
   frame: SpinFrame,
   onSpin: boolean = false,
 ): FaithfulSpinCharacter {
-  const { r, a, lambda, minus, quotient, limit, coveringSign } = data;
+  const { limit } = data;
   const factors = orthogonalTori(data);
   const tori: SpinTorusData[] = [];
-  const slots = [Array.from({ length: a }, (_, i) => 2 * r + i + 1)];
-  const last = { slots, partition: lambda, sign: (minus * coveringSign) as Sign };
-  for (const cycle of integerPartitions(a)) {
-    const character = spinReturnMultiplicity(last.sign, cycle, lambda);
-    const order = partitionCentralizer(cycle);
-    for (const term of frames(data, factors)) {
+  const linear = linearFactors(data, frame);
+  for (const term of frames(data, factors)) {
+    const { image } = term;
+    visitReturnTori(linear, image, (order, character) => {
       if (tori.length >= limit) {
         throw new RangeError('Fork torus expansion exceeds maximumTerms');
       }
-      const { image } = term;
-      returnImage(image, last, cycle);
       const multiplicities = [term.trace * character];
       if (onSpin) {
         multiplicities.push(term.other * character);
       }
       tori.push({
-        word: orthogonalImageWord(frame, frame.rootOrder, oriented(image, quotient)),
+        word: orthogonalImageWord(frame, frame.rootOrder, oriented([...image], frameIndex(data))),
         normalizerOrder: term.order * order,
         multiplicities,
       });
-    }
+    });
   }
-  // Both the split pair and the single quadratic return have
-  // even split rank r or 2r. Only x can change the parity.
-  const rankSign = orthogonalInductionSign(frame, [last]);
+  // The two c factors have even total split rank, also after exchange.
+  const rankSign = orthogonalInductionSign(frame, linear);
   let componentOrder = 2;
   if (onSpin) {
     componentOrder = 4;

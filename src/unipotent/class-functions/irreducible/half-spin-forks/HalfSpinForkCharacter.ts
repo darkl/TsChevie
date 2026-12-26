@@ -1,3 +1,4 @@
+import { halfSpinAddition } from '../assembly/HalfSpinFree.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
@@ -48,9 +49,13 @@ export function halfSpinForkCharacter(
   const fork = checkedSign(parameter.fork ?? 1, 'Simultaneous fork');
   const { minus } = quadraticSigns(q);
   const limit = enumerationBudget(parameter.maximumTerms ?? 100000, 'maximumTerms');
+  const blocks = parameter.blocks ?? [];
+  const addition = halfSpinAddition(q, new Rational(0), blocks, limit);
+  const frameIndex = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
   const common = matchingSeries(
     {
       coveringSign: 1,
+      addition,
       field: q,
       r,
       partition,
@@ -67,11 +72,11 @@ export function halfSpinForkCharacter(
 
   const symbol = ClassicalSymbol.fromBipartition([partition, partition], 0).rows;
   let matching: Sign = 1;
-  if (quotient === 1) {
+  if (frameIndex === 1) {
     matching = -1;
   }
   const label = { symbol, matching, maximumTerms: limit };
-  if (a === 0) {
+  if (a === 0 && addition === undefined) {
     const lifting = graphSpinCharacter(q, label);
     if (lifting.kind === 'forks') {
       return Object.freeze(Object.assign(common, { kind: 'graph' as const, lifting }));
@@ -79,6 +84,7 @@ export function halfSpinForkCharacter(
   } else {
     const mixed: MixedSpinParameter = {
       ...label,
+      blocks,
       multiplier: new Rational(0),
       exceptional: { phase: new Rational(1, 4), partition: lambda },
     };

@@ -36,13 +36,17 @@ function matchingSlots(values: readonly Rational[], phase: Rational): number[] {
   return slots;
 }
 
-// The normalized Frobenius is y ↦ κ(μ)y^q in multiplicative coordinates.
-function returnFactors(frame: SpinFrame, labels?: readonly Partition[]): ReturnFactor[] {
+/** Type A orbits under y ↦ κ(μ)y^q, starting after any fixed orthogonal factors. */
+export function returnFactors(
+  frame: SpinFrame,
+  labels?: readonly Partition[],
+  offset: number = 0,
+): ReturnFactor[] {
   const values = frame.normalized;
   const factors: ReturnFactor[] = [];
   const used = new Set<number>();
   for (const [i, start] of values.entries()) {
-    if (used.has(i)) {
+    if (i < offset || used.has(i)) {
       continue;
     }
     if (start.equals(0) || start.equals(half)) {
@@ -202,6 +206,32 @@ export function halfSpinPairTest(frame: SpinFrame, labels: readonly Partition[])
   return negatingComponent(frame, factors) !== undefined;
 }
 
+/** Expand actual GL and unitary rational return permutations in an existing signed frame. */
+export function visitReturnTori(
+  factors: readonly ReturnFactor[],
+  image: number[],
+  emit: (order: bigint, trace: bigint, other: bigint) => void,
+  negation?: readonly number[],
+): void {
+  function visit(index: number, z: bigint, trace: bigint, other: bigint): void {
+    if (index === factors.length) {
+      emit(z, trace, other);
+      return;
+    }
+    const f = factors[index];
+    for (const cycle of integerPartitions(f.slots[0].length)) {
+      returnImage(image, f, cycle);
+      const m = spinReturnMultiplicity(f.sign, cycle, f.partition);
+      let second = m;
+      if (negation !== undefined) {
+        second = spinReturnMultiplicity(f.sign, cycle, factors[negation[index]].partition);
+      }
+      visit(index + 1, z * partitionCentralizer(cycle), trace * m, other * second);
+    }
+  }
+  visit(0, 1n, 1n, 1n);
+}
+
 /** Equations (5)–(7) for all type A returns without exceptional eigenspaces. */
 export function spinPairCentralizer(
   frame: SpinFrame,
@@ -214,8 +244,10 @@ export function spinPairCentralizer(
     true;
   const image = Array<number>(frame.rank);
   const tori: SpinTorusData[] = [];
-  function visit(index: number, z: bigint, trace: bigint, other: bigint): void {
-    if (index === factors.length) {
+  visitReturnTori(
+    factors,
+    image,
+    (z, trace, other) => {
       const multiplicities = [trace];
       if (moved) {
         multiplicities.push(other);
@@ -225,20 +257,9 @@ export function spinPairCentralizer(
         normalizerOrder: z,
         multiplicities,
       });
-      return;
-    }
-    const f = factors[index];
-    for (const cycle of integerPartitions(f.slots[0].length)) {
-      returnImage(image, f, cycle);
-      const m = spinReturnMultiplicity(f.sign, cycle, f.partition);
-      let second = m;
-      if (moved && negation !== undefined) {
-        second = spinReturnMultiplicity(f.sign, cycle, factors[negation[index]].partition);
-      }
-      visit(index + 1, z * partitionCentralizer(cycle), trace * m, other * second);
-    }
-  }
-  visit(0, 1n, 1n, 1n);
+    },
+    negation,
+  );
   return {
     rankSign: orthogonalInductionSign(frame, factors),
     componentOrder: 1 + Number(negation !== undefined),

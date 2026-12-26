@@ -159,7 +159,14 @@ function faithfulSeries(
     throw new RangeError('Choose a nonempty marked spectrum');
   }
   const common = { dimension, coveringSign: -1 as const, scalarExponent: exponent.numerator };
-  const domain = { field, dimension, maximumTerms, freeFactors, multiplier };
+  const domain = {
+    field,
+    dimension,
+    maximumTerms,
+    freeFactors,
+    multiplier,
+    ordinaryFrame: 1 as const,
+  };
   if (odd) {
     if (label.orientation !== undefined) {
       throw new RangeError('Only even dimension has a frame orientation');

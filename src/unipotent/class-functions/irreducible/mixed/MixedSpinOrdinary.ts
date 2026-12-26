@@ -11,6 +11,7 @@ import type {
   OrthogonalJordanCharacter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { ordinaryQuadraticReturn } from '../quadratic/QuadraticSpinSum.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
 import type { MixedOrder } from './MixedSpinOrder.js';
 
@@ -63,7 +64,7 @@ export function mixedOrdinary(
   if (order.odd) {
     rows.push(oddRow(symbol, factors));
   } else {
-    for (const row of graphRows(q, symbol, delta, matching)) {
+    for (const row of graphRows(q, symbol, delta, (matching * domain.ordinaryFrame) as Sign)) {
       rows.push({ ...row, factors });
     }
   }

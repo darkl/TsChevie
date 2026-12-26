@@ -54,7 +54,7 @@ type ReturnSpectrum = Pick<
 > & {
   readonly domain: Pick<
     ReturnOrder['domain'],
-    'dimension' | 'field' | 'maximumTerms' | 'freeFactors' | 'multiplier'
+    'dimension' | 'field' | 'maximumTerms' | 'freeFactors' | 'multiplier' | 'ordinaryFrame'
   >;
 };
 
@@ -127,7 +127,8 @@ export function ordinaryReturn(order: ReturnSpectrum): {
     },
     delta,
   } = order;
-  const { freeFactors, multiplier } = order.domain;
+  const { freeFactors, multiplier, ordinaryFrame } = order.domain;
+  const orientation = (order.orientation * ordinaryFrame) as Sign;
   let residual: 'split' | 'nonsplit' = 'split';
   if (delta === -1) {
     residual = 'nonsplit';
@@ -159,7 +160,7 @@ export function ordinaryReturn(order: ReturnSpectrum): {
         source: { height, form: initial },
         cycles,
       } = term;
-      const local = returnIntersections(target, q, order.orientation, height, cycles, count);
+      const local = returnIntersections(target, q, orientation, height, cycles, count);
       if (local.isZero) {
         continue;
       }

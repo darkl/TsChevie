@@ -36,6 +36,8 @@ export interface PairedSpectrum {
   readonly returns: readonly Orbit[];
   /** Connected type A factors in order of first occurrence, with their actual return degrees. */
   readonly freeFactors: readonly Pair[];
+  /** Determinant of the change from paired coordinates to the full rational type A list. */
+  readonly ordinaryFrame: Sign;
   /** Rank sign ε_G ε_C for the fixed Weyl average and the ordinary induction. */
   readonly inductionSign: Sign;
   /** Sum of the two normalized logarithms on a distinguished two-space. */
@@ -115,6 +117,7 @@ export function pairedSpectrum(
   }
   const partitions: (readonly number[])[] = [];
   const returns: Orbit[] = [];
+  let ordinaryFrame: Sign = 1;
   const freeFactors: Pair[] = [];
   const factors: Pick<Pair, 'sign' | 'partition'>[] = [];
   let relativeRank = Math.floor(dimension / 2);
@@ -191,6 +194,11 @@ export function pairedSpectrum(
     }
     returns.push({ degree, sign, partition, phase: x, size: d, exchanged });
     if (exchanged) {
+      // A unitary exchange returns to μ/(−x). Straightening its
+      // second half inverts degree·d coordinates in the paired frame.
+      if (sign === -1 && (degree * d) % 2 !== 0) {
+        ordinaryFrame = -ordinaryFrame as Sign;
+      }
       freeFactors.push({ degree: 2 * degree, sign: 1, partition, phase: x });
     } else {
       for (const phase of [x, moduloOne(x.add(half))]) {
@@ -220,6 +228,7 @@ export function pairedSpectrum(
     partitions,
     returns,
     freeFactors,
+    ordinaryFrame,
     exceptionalPhase,
     inductionSign: orthogonalInductionSign({ rank: relativeRank, form: 'split' }, factors),
   };

@@ -1,3 +1,4 @@
+import type { PairedSpinBlock } from '../paired/PairedSpinTypes.js';
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { GraphSpinForks } from '../graph/GraphSpinTypes.js';
 import type { HalfSpinPair } from '../half-spin/HalfSpinTypes.js';
@@ -9,6 +10,8 @@ import type { HalfSpinBranching, HalfSpinForkWeight } from './HalfSpinBranching.
 /** Matching orthogonal frames in a square-multiplier half-spin series, normalized to c=1, x=i. */
 export interface HalfSpinForkParameter
   extends Pick<MixedSpinParameter, 'calibrationPoint' | 'maximumTerms'> {
+  /** Further exchanged factors, using the normalized square multiplier μ=1. */
+  readonly blocks?: readonly PairedSpinBlock[];
   /** Common partition ν of the two equal rows on each c factor. The rank of one factor is 2|ν|. */
   readonly partition: readonly number[];
   /** Partition λ on x, of even size. Omit for the pure graph series. */

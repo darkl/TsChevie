@@ -129,7 +129,13 @@ export function forkDifference(
   weights: () => readonly HalfSpinForkWeight[],
 ): HalfSpinForkTrace {
   const { field, r, a, dualLift, limit, fork, minus } = data;
-  const vector = halfSpinVector(field, 2 * r + a, data.coveringSign, point);
+  const vector = halfSpinVector(
+    field,
+    2 * r + a + (data.addition?.domain.dimension ?? 0) / 2,
+    data.coveringSign,
+    point,
+    data.addition,
+  );
   const terms: HalfSpinForkTerm[] = [];
   if (!vector.supported || vector.determinant !== 1) {
     return spinTrace(field, data.coveringSign, terms);

@@ -1,3 +1,4 @@
+import type { HalfSpinAddition } from '../assembly/HalfSpinFree.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
@@ -34,9 +35,10 @@ export function nonliftingStaircase(
   point: HalfSpinPoint,
   calibration: () => HalfSpinCalibration,
   limit: number,
+  addition?: HalfSpinAddition,
 ): StaircaseSpinTrace {
   const { fieldSize: q, dimension, coveringSign: omega } = lifting;
-  const vector = halfSpinVector(q, dimension / 2, omega, point);
+  const vector = halfSpinVector(q, dimension / 2, omega, point, addition);
   const count = spinTermCounter(limit, 'Half-spin flags and scalar positions exceed maximumTerms');
   return halfSpinStaircaseSource(lifting, point, calibration, vector, count)();
 }
@@ -84,7 +86,7 @@ export function halfSpinStaircaseSource(
         continue;
       }
       let transport: Sign = 1;
-      if (relativeRank > 0 || prefix !== undefined) {
+      if (relativeRank > 0 || prefix !== undefined || position.paired !== undefined) {
         transport = halfSpinTransport(point, halfSpinTuple(position, cycles, false));
       }
       result = result.add(value.scale(transport * (position.refinement?.theta ?? 1)));

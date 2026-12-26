@@ -2,6 +2,8 @@ import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra
 import type { EvenOrthogonalConnectedLabels } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import { graphPullback, resolveGraph } from '../graph/GraphSpinCharacter.js';
 import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
+import { freeVolume } from '../paired/PairedDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { mixedCalibration } from './MixedSpinCalibration.js';
@@ -128,7 +130,7 @@ export function mixedSpinCharacter(
     form,
     coveringSign: 1 as const,
     delta: order.delta,
-    centralSign: central(order, rank, order.delta),
+    centralSign: (central(order, rank, order.delta) * freeVolume(order.domain)) as Sign,
     trace(point: MixedSpinPoint): MixedSpinGraphTrace {
       return trace(vector(point), point);
     },

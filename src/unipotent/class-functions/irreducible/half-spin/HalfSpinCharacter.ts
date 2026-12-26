@@ -1,3 +1,4 @@
+import { halfSpinAddition } from '../assembly/HalfSpinFree.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { dominoRows } from '../domino/DominoSpinCharacter.js';
 import { fixedWeylDomain } from '../domino/DominoWeyl.js';
@@ -91,9 +92,11 @@ export function halfSpinCharacter(
     });
   }
 
-  if (blocks.length !== 0 || exceptional === undefined) {
-    throw new RangeError('Section 29 uses a pure self-opposite slot for a nonempty staircase');
+  if (exceptional === undefined) {
+    throw new Error('The nonempty core requires an order-four slot');
   }
+  const addition = halfSpinAddition(field.q, input.multiplier, blocks, maximumTerms);
+  const residualIndex = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
 
   const lifting = staircaseSpinCharacter(field.q, { ...input, exceptional });
   let test: HalfSpinCalibration | undefined;
@@ -102,12 +105,12 @@ export function halfSpinCharacter(
     // the volume by z^m. After removing the block scalars the rank
     // has dropped by 2m, so η and the first-coordinate lift persist.
     return (test ??= calibrate(
-      { field: field.q, omega: coveringSign, core, eta: quotient },
+      { field: field.q, omega: coveringSign, core, eta: residualIndex },
       dualLift,
     ));
   }
   function nonlifting(point: HalfSpinPoint): StaircaseSpinTrace {
-    return nonliftingStaircase(lifting, point, calibration, maximumTerms);
+    return nonliftingStaircase(lifting, point, calibration, maximumTerms, addition);
   }
 
   return Object.freeze({

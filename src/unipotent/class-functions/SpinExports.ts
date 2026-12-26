@@ -217,3 +217,21 @@ export {
   type GeneralSpinPoint,
 } from './irreducible/assembly/GeneralSpinCharacter.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';
+
+export {
+  halfSpinLeviValues,
+  type HalfSpinObstruction,
+} from './irreducible/assembly/HalfSpinLevi.js';
+export type { HalfSpinFreePosition } from './irreducible/half-spin/HalfSpinTypes.js';
+
+export {
+  halfSpinObstruction,
+  type HalfSpinDeterminant,
+} from './irreducible/assembly/HalfSpinLevi.js';
+export {
+  regularSpinValue,
+  stableHalfSpinValues,
+  type SpinCentralPairing,
+  type RegularSpinArgument,
+  type StableHalfSpinMark,
+} from './irreducible/assembly/RegularSpin.js';

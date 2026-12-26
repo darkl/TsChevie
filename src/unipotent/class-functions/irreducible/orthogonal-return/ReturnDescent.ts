@@ -1,3 +1,4 @@
+import { returnAddition } from '../assembly/HalfSpinFree.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { halfSpinVector } from '../half-spin/HalfSpinPositions.js';
 import type { HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
@@ -109,13 +110,17 @@ export function inducedReturn(
 function datum(
   order: ReturnOrder,
   parameter: ReturnForkParameter,
+  target: 'spin' | 'half-spin',
 ): ForkDatum & { coveringSign: -1 } {
   const { domain, symbol, lambda, a, minus, orientation } = order;
   let quotient: 0 | 1 = 0;
   if (orientation === -1) {
     quotient = 1;
   }
+  const addition = returnAddition(domain, target === 'half-spin');
+  quotient = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
   return {
+    addition,
     field: domain.field.q,
     r: symbol.rank,
     partition: order.sector.ordered[0],
@@ -132,7 +137,7 @@ function datum(
 
 /** Compute the connected fork sum before passing to the quotient. */
 export function connectedReturnFork(order: ReturnOrder): FaithfulSpinCharacter {
-  return returnForkSum(datum(order, { dualLift: 1 }));
+  return returnForkSum(datum(order, { dualLift: 1 }, 'spin'));
 }
 
 /** Use the unique exchange surviving the chosen lattice, with a single linear selection over q². */
@@ -141,7 +146,7 @@ export function returnExtensions(
   parameter: ReturnForkParameter,
 ): HalfSpinReturnFork {
   const quotient = quotientIndex(order);
-  const data = datum(order, parameter);
+  const data = datum(order, parameter, 'half-spin');
   if (data.quotient !== quotient) {
     throw new Error('The frame exchange must preserve the quotient lift');
   }

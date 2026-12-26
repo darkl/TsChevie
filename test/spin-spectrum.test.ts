@@ -56,6 +56,39 @@ it('attaches a matched orbit without changing the residual order of either Spin 
   }
 });
 
+it('straightens the inverse second half of an exchanged unitary orbit in the proper frame', () => {
+  for (const [q, n, d] of [
+    [5, 7, 24],
+    [7, 5, 24],
+    [9, 13, 80],
+    [27, 5, 91],
+  ] as const) {
+    const multiplier = new Rational(1, q - 1);
+    const phase = new Rational(n, d);
+    const symbol = [[1], [0]] as const;
+    const partition = [1];
+    const row = orthogonalSpinReturn(q, {
+      symbol,
+      multiplier,
+      blocks: [{ phase, sign: -1, degree: 1, partition }],
+    });
+    if (row.kind !== 'ordered') {
+      throw new Error('Expected two ordered pairs');
+    }
+    const ordinary = api.generalSpinCharacter(q, {
+      kind: 'faithful',
+      multiplier,
+      symbol,
+      orientation: -1,
+      factors: [{ phase, sign: 1, degree: 2, partition }],
+    });
+    const x = row.values(point(8));
+    const y = point(8, -1);
+    expect(row.values(y).flat()).toEqual(x.flat().map((v) => v.scale(row.beta)));
+    expect(row.ordinary.value(y).total).toEqual(ordinary.values(y).reduce((a, b) => a.add(b)));
+  }
+});
+
 it('adjoins a free pair to the cyclic four-member packet over either Witt form', () => {
   for (const q of [5, 7, 9, 27]) {
     const label = {
