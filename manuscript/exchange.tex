@@ -1,0 +1,1101 @@
+\section{The two conjugate eigenspaces of a proper similitude}\label{sec:proper}
+For an even-dimensional quadratic space $V$ over $\F_q$ of Witt
+sign $\epsilon$ write $\GO(V)$ for all similitudes with multiplier
+$\mu$, and $\GSO(V)$ for the kernel of $\det/\mu^n$, where $\dim V=2n$.
+For a square multiplier write $g=ch$ with $h$ an isometry. The square
+subgroup is a quotient of the product of scalars and isometries by
+$(c,c^{-1}I)$ for $c^2=1$. Thus a scalar character and an isometry
+character descend precisely when they agree on the intersection.
+In characteristic two this gives a direct product. For the rest of
+this section take $q$ odd. On nonsquares, dividing by a square root
+no longer gives a rational isometry. We need to find the rational
+return class and the action of the interchange on the coefficient
+system.
+
+Let $B$ denote the negative fixed dual symbol, of rank $b_-$ and
+Witt bit $e_B=(1-\epsilon_B)/2$. Use zero for both when absent.
+Let $e_V=(1-\epsilon)/2$ and let $j=0,1$ record an optional spinor
+twist. Put
+\[
+ A(q)= b_-(q-1)/2+e_B+j\bigl(n(q-1)/2+e_V\bigr).
+\]
+The negative cycles of a torus contribute an extra one each modulo
+two to the exponent on $-I$, since
+$q^l\equiv1+l(q-1)\pmod4$. Their parity is $e_B$. This proves
+the negative part of this offset modulo two, and the spinor part
+is $\kappa(\det B_V)$. Each free determinant twist adds $m_i k_i$.
+We fix the actual integer lift of the offset by the torus calculation
+below. In this section $[x]$ again denotes the fixed complex lift of
+a prime-to-$p$ root.
+
+\begin{thm}[Connected similitudes]
+The marked lifts and the induced rows described below exhaust the
+irreducible characters of $\GSO_{2n}^{\epsilon}(q)$ for $n\ge2$.
+In the nonsquare branch, an even positive height $h$ contributes
+the shifted return Green function with factor
+$\sigma_h\delta^{h/2}\xi$, with $\xi$ the return Witt sign,
+$\sigma_2=-1$ and the higher signs determined uniquely by the
+recursion below.
+\end{thm}
+\subsection{Nonsquare class marks}
+
+Put $K=\mathbb F_{q^2}$ and choose $c\in K^\times$ with $c^2=\mu$ and
+$c^q=-c$. In a rational basis $h=g/c$ satisfies $F(h)=-h$.
+Use the eigenvalues of $g$ for this branch. Match $x$ to $\mu/x$.
+The nonfixed primaries are signed cycles of degree $d$, multiplicity $m$,
+and sign $\tau$. The return satisfies $x^{q^d}=x$ or $\mu/x$
+respectively. They use the same primitive-orbit, disjointness and
+partition conditions as the signed-cycle construction.
+A positive block is hyperbolic and a negative one has Witt sign
+$(-1)^m$, by the GL pair and Hermitian descriptions.
+
+The remaining two eigenspaces for $c,-c$ are nondegenerate, exchanged,
+and each has dimension $M$. Taking determinants on the pairs gives
+
+\[
+\det(g)/\mu^n=(-1)^M.
+\]
+
+For GSO write $M=2r$. Use one $K$-form of rank $r$ and one rational SO label for its unipotent part.
+Omit it for $r=0$. To see the form rule, descend the two spaces by
+the trace of the $K$-bilinear form. Each diagonal line of coefficient $b$
+gives determinant of square class $\Delta N(b)$, where $\Delta$ is
+a nonsquare (the trace pairing has determinant $4\Delta$ in the basis
+$1,\sqrt\Delta$). Thus in even $K$-dimension the Witt sign is unchanged.
+Multiply it by the free-block signs to get the prescribed ambient sign.
+A simultaneous determinant change on both members is proper and
+rational. Consequently the return unipotent mark is taken up to
+\emph{full} $K$-isometry, including fusion of a very-even pair. All base
+multipliers are squares in $K$, so they add no further fusion on this
+block. The nonfixed centralizer factors are GL or unitary, where
+partitions suffice.
+
+There is still an ambient orientation. Write
+$K_0=\mathbb F_q^\times\mathrm{SO}(q)$ and use orientation and
+multiplier square class as coordinates on $\mathrm{GO}(q)/K_0$.
+Both bits occur independently by reflections and surjectivity of
+the multiplier on GSO (Lang's theorem for SO). A square-multiplier
+element centralizing $g$ rescales to an isometry. It has determinant
+one on every reciprocal pair, and equal determinants on the two
+conjugate fixed spaces, hence determinant one in total. Since $g$
+itself centralizes $g$, the image of its centralizer is precisely
+$\langle gK_0\rangle$. Thus each nonsquare GO class gives two
+$K_0$-orbits. For proper $g$ these are the two GSO classes exchanged
+by graph conjugation. For improper $g$ the two orbits fuse under GSO.
+
+Use orientation zero for forward Frobenius lists with the marked $x$
+on each copy. On the exchanged block mark $r$ double-length cycles
+starting at $c$, all positive except one negative if the return is
+nonsplit. The other orientation reverses one hyperbolic pair.
+Witt extension gives an isometry realizing any identification of the
+primary data, and the determinant argument proves that the two
+choices differ by exactly this orientation. Changing $c$ to $-c$
+requires toggling that bit precisely on a nonsplit return, since
+moving the start across a negative wrap reverses one pair.
+
+\subsection{Choosing the extension}
+
+Choose an SO Jordan row,
+including its embedding mark. Write $A$ and $B$ for the dual positive
+and negative symbols, counting an absent space as degenerate.
+If both symbols are nondegenerate, choose either SO constituent and induce from the square subgroup. Otherwise choose $+1$ for the marked lift or
+$-1$ for its twist by the quadratic multiplier. In all cases append
+one multiplier character $\omega$ with exponent $b$. These labels
+allow equivalent presentations.
+
+Here is the justification. The inclusion of SO in GSO is a regular
+embedding. The dual map from GSpin to SO has connected central
+kernel, and the derived group upstairs is simply connected. The
+centralizer of a lifted parameter is connected. Its projection is
+the identity component of the projected centralizer, since the
+commutator on the inverse image of that component takes values in
+the finite intersection of the central kernel with the derived group.
+Lang's theorem gives rational lifts. The component outside the
+connected centralizer exists exactly when both fixed spaces occur.
+It reverses their two orientations simultaneously. It takes a lift
+to its translate by the nontrivial central element of order two,
+because the commutator is nontrivial and its square is trivial.
+In character terms this is the quadratic multiplier twist.
+
+By connected-centre Jordan decomposition and equivariance under
+central twists (\cite[\S4.7]{GM}),
+the twist stabilizes the row exactly when both fixed labels are
+nondegenerate. Indeed it fixes the unordered nondegenerate symbols
+and exchanges each degenerate fork. No larger multiplier self-twist
+is possible since scalar multipliers include all squares. The
+SO stabilizer calculation
+then gives the same constituents on restriction. Equivalently
+Clifford theory for the cyclic multiplier quotient gives multiplicity
+one, and the squared restriction norm is the self-twist order. In
+the pair case the two constituents are interchanged by a nonsquare
+similitude. The induced trace vanishes on nonsquares and adds both rows on the square subgroup.
+
+For a square multiplier put $h=g/c$ over the base field. Multiply the
+SO value or sum by the scalar character of exponent
+
+\[
+A(q)+\sum_i m_i k_i+2b
+\]
+
+on $c$ with the offset given above. The choice of root changes both factors
+by the same sign. This recovers every permitted central character,
+since $2b$ ranges over the even residues.
+
+\subsection{Torus phase and connected reduction}
+
+Use the common multiplier lattice. On a unitary dual primary of
+degree $d$, size $m$, the determinant generator to power $q^d+1$ is
+$\mu^m$. Hence changing its residue by $q^d+1$ also changes $b$ by $m$.
+Positive primaries have modulus $q^d-1$ with no shift. On a relative
+cycle of length $j$ use the norm for GL and for a unitary factor use
+
+\[
+\prod_{i=0}^{j-1}
+  \mu^{[i\ \mathrm{odd}]}x^{(-1)^i q^{di}} .
+\]
+
+This follows by taking determinants on one half of the pairs along
+the signed return. On the dual side each odd turn exchanges $d$ pairs,
+contributing parity $d\lfloor j/2\rfloor$. In the SO signed-word
+convention a negative cycle of length $l$ reads the other $l-1$
+entries in the reciprocal half, relative to the forward list. Add
+that conversion for every negative free cycle when using forward
+coordinates. At relative length one this gives the original SO
+character frame. The same alternating-turn correction is required in
+SO on either characteristic branch. Omitting it separates two tori
+in a single unitary factor into different embeddings.
+
+For a fixed negative space $B$ of Witt bit $e_B$ (one for nonsplit)
+put, on its marked torus with $k$ negative cycles,
+
+\[
+\lambda_B=\mu^{(e_B-k)/2}\prod_{(l,\tau,x)} x^{(q^l-\tau)/2}.
+\]
+
+These powers are formal multiplicative character arguments in the
+common root-of-unity chart. A fork reversal multiplies the phase
+by $\kappa(\mu)$. The lattice calculation for the spin lift
+applies word for word because the coordinates here are also the
+chosen vector half and the multiplier. Applying $q\phi-1$ to
+the half mark on $B$ gives the displayed powers and evaluating at
+$cI$ gives the $B$ part of $A(q)$. For a spinor twist apply the
+analogous $\lambda_V$ on the marked element torus, once. When $B$
+is evaluated by a nonuniform term, use its complement $J$ instead,
+
+\[
+\lambda_B=\lambda_V\lambda_J^{-1}\mu^{e_B e_J}.
+\]
+
+This follows by adding the half marks and using
+$e_V=e_B+e_J-2e_Be_J$. Use the complement fork in this division.
+The ambient orientation of the chosen row is applied to the torus
+embedding. A separate spinor twist always uses the original element
+frame.
+
+Expand each free dual row in its GL/U torus basis. Apply the
+SO single-symbol transform
+to each fixed label. Its uniform part uses both $D$ fork indices,
+with ordinary torus multiplicity divided by the rational Weyl
+centralizer. A plane contributes just its one signed cycle. In the
+extension case at most one fixed symbol has higher terms because
+a degenerate symbol is uniform. Thus one may expand the other fixed
+factor entirely into tori. Connected-centre compatibility with
+Lusztig induction (Geck--Malle, Theorem 4.7.2) proves this substitution
+by applying it to the Levi retaining the remaining fixed space.
+For a remaining negative space first use the full spin twist and
+inverse complementary phase just computed. The overall sign is
+$\epsilon_G\epsilon_{C^*}$ with $\epsilon$ equal to minus one to
+the rational split rank. The two intermediate Levi signs cancel.
+The common scalar torus cancels too. The fixed factors contribute
+ranks $r-e$ each and the free factors contribute $m$ or
+$\lfloor m/2\rfloor$ for GL or $U$. This gives the induction sign
+used in the ordinary SO formula.
+
+For positive even height $h$, expand the remaining almost column
+as the signed-cycle average of induction from its cuspidal almost
+column in rank $h^2$. The weight on $w$ is its bipartition character
+divided by the signed centralizer order, with the same Fourier
+weight $2F$ as for the isometry group. To justify this class-function identity
+use \cite[\S\S3.1--3.3, 3.7--3.8, Theorem 5.1]{W}
+first over sufficiently large odd fields. The rank sign cancels the
+induction shift as in SO.
+The identity of coefficients is field independent. Indeed successive
+restrictions at signed cycles on these graph-invariant symbols have
+the hook and cohook matrices
+by Asai's rule and the positive-length restriction argument there,
+which uses only unipotent Harish--Chandra series and works also at
+odd $q$. All remaining ranks are at least $h^2$. Equivalently one can
+apply signed base change and the SO comparison on these unipotent
+rows. Restriction from GSO to SO identifies the unipotent bases
+(\cite[Lemma 4.4]{GeckR}).
+It commutes with these inductions since the Levi maps onto the same
+multiplier torus, with connected kernel. In the induction variety
+the rational multiplier fibres are permuted transitively by right
+Levi multiplication and the fibre at one is the SO variety. Taking
+the Levi tensor product therefore gives precisely the restricted
+induction. This proves the expansion upstairs.
+
+\subsection{Return Green function and its sign}
+
+The next argument determines the exchange sign. It is a deduction
+using the cited cuspidal-sheaf and SO results. Write
+$\delta=\kappa(-1)$, $E_h=(h^3-h)/3$ and let $\xi$ be the Witt
+sign of the whole return block.
+
+Allocate signed cycles to primary blocks with each distinct starting
+value counted once. GL/U blocks keep their usual Green coefficients.
+On the exchanged block only even lengths can occur. Divide the
+length by two and keep the sign, since the first step exchanges $c$ and
+$-c$ and the reciprocal map fixes each of them.
+
+\par\smallskip\noindent$\bullet$~At height zero the return cycles must have product sign $\xi$.
+  Select the ambient parity by comparing the marked lists. A
+  changed start on a negative cycle changes this parity. Sum the
+  direct and reversed SO Green transports over $K$. Even when the
+  two numbers agree they are separate terms.
+\par\smallskip\noindent$\bullet$~At positive height $h$ reserve $h^2$ dimensions of the $K$-space
+  for the cuspidal seed. Insufficient space gives zero. Allow either
+  sign for the remaining torus. Use one shifted generalized Green
+  function $\mathcal G_h$ on the supplied rational label, evaluated
+  over $K$, multiplied by
+  \[
+\sigma_h\,\delta^{h/2}\,\xi .
+\]
+  Use the full-isometry normalization
+  in $\mathcal G_h$. The identity and very-even supports give zero
+  at positive height. The recursion below specifies $\sigma_h$.
+
+\smallskip\noindent\textbf{Seed comparison.} Work in the adjoint group on the image of
+the semisimple element. Unipotent characters pull back along the
+central torus quotient with their labels, as also follows by
+restriction of the torus rows, whose multiplicities separate the
+unipotents. Use \cite[\S\S3.1(b)(iii), 3.2 and 4.2--4.4]{Sh}
+for the odd-characteristic cuspidal datum and rank-one order-two
+local systems, and the almost-character comparison of Shoji
+(\cite[Theorem 2.7 and the paragraph following it]{G},
+including the nonsplit case). The adjoint group has connected centre
+and simple quotient, and odd $p$ is good. The unipotent cuspidal
+sheaf in split rank $h^2$ has two orthogonal spaces of dimension
+$h^2$ with partition $(2h-1,2h-3,\ldots,1)$ on each, modulo central
+scalars. Cleanness gives zero off this support. The same sheaf is
+graph stable by uniqueness. Its trace spans the cuspidal almost
+line also for the graph Frobenius. Indeed the other unipotent
+almost columns are obtained by relative induction from smaller
+ranks or from tori, by the preceding expansion. The orthogonal
+complement is one-dimensional at this source rank in either form.
+The cuspidal trace belongs to that complement by cuspidality and the
+unipotent comparison. This argument does not require the existence
+of a cuspidal \emph{irreducible} of the twisted form at that rank.
+
+At the split origin take two identical split representatives with
+the same ordered chains. By the
+SO local signs
+the almost trace there is $\delta^{h/2}q^{E_h}$. The plain exchange
+$P$ of the two spaces has determinant one, order two and centralizes
+the projective point. It acts on the stalk by a sign $\sigma_h$,
+independent of the power of Frobenius for fixed characteristic.
+Indeed the same geometric unipotent sheaf and the same exchange
+are used for each power. The arbitrary scalar of a Frobenius
+isomorphism cancels in the ratio to the origin. Lang's theorem
+realizes this twist in the adjoint group. The two-step return has
+unchanged split mark since $P^2=1$. On lifting to GSO its scalar
+satisfies $c^q=-c$, as required.
+
+For the nonsplit form compose Frobenius at the origin with the
+reflection $R$ on the shortest chain of the second space. The SO
+trace there acquires a minus sign. Twisting this Frobenius by $P$
+has the \emph{same} stalk ratio $\sigma_h$, and the return now acts by
+$R$ on both members since $(PR)^2$ is their pair of shortest-chain
+reflections. This is exactly the nonsplit return origin. More
+generally twists on the two spaces enter the return by their
+product. Their common alternating chain mask selects the first,
+third and subsequent alternate sizes in increasing order. The
+product of the two signs is its value on the return twist. This
+proves the seed formula since $(q^2)^{E_h/2}=q^{E_h}$.
+
+\smallskip\noindent\textbf{Induction at a marked point.} Apply
+\cite[Theorem 2.1]{MR}
+with the torus slots and residual seed. A matched point determines
+the remaining $K$-form by orthogonal subtraction. At height zero
+there are two components in the semisimple centralizer if the
+exchanged block is present. A determinant reversal over $K$ has base
+determinant one and represents the additional component. The
+torus has connected centralizer within itself, so the two transports
+both contribute. Without the exchanged block the ordinary oriented
+GL/U rule applies. At positive height an isometry of the remaining
+space permits determinant correction over the algebraic closure,
+and the torus assignment determines one rational class in the
+inducing group. More explicitly, of the two orientations
+in the inducing group exactly one agrees with the given ambient
+orientation after inserting the marked tori. Both produce the same
+seed value since this unipotent almost column is graph invariant.
+The simultaneous reversal on the two seed spaces represents the
+extra centralizer component already in the Levi. Thus the component
+indices cancel and each point contributes once.
+
+On the connected centralizer the two-step induction is ordinary
+induction over $K$. Write $F(x,y)=(F_2(y),F_1(x))$ on the exchanged
+product and take radicals $U_1=F_2(U_2)$. In the induction variety
+$y=F_1(x)v$ for $v\in U_2$, and $x^{-1}F_2F_1(x)\in U_1$.
+Projection has affine fibre $U_2$, contributing its degree-one
+action in even top compactly supported cohomology. The common
+multiplier cancels by the same fibre argument as above. A negative
+relative cycle lifts with a reversal on the \emph{longest} seed
+chain, unselected by the positive mask. Thus the initial Witt
+factor is that of the whole $K$-block. Applying the full-isometry
+lift on each rational support gives precisely $\xi\mathcal G_h$,
+including the change of shortest chain at the nonsplit origin.
+This also proves independence of the residual orientation.
+
+\subsection{Determining the geometric exchange}
+
+At $h=2$ use the split $D_{4}$ cuspidal irreducible on the return
+$(3,1)$ class at its split origin. In its uniform projection only
+$(-2,-2)$ can contribute, with weight $-1/8$. Two starts survive
+the parity condition and each gives two regular Green values one.
+The higher Fourier entry is $1/2$. Hence the trace is
+$(-1+\sigma_2\delta q^2)/2$. The projective semisimple part has
+order two, so reduction modulo two of this trace gives the trace
+at $u$ alone. This follows by decomposing into its two eigenspaces,
+which are stable under $u$. On restriction of scalars $u$ has partition
+$(3,3,1,1)$. Each primitive multiplicity line of square class $b$
+over $K$ becomes a plane of sign $-\delta\kappa_K(b)$ by the trace
+determinant above. On the chosen mark both lines are square since
+$-1$ is square over $K$. Thus both planes are nonsplit if $\delta=1$
+and split otherwise. The split $\mathrm{SO}_{8}$ unipotent column calculation
+gives $q^3$ for two nonsplit primitive planes and zero for two split ones.
+One obtains these values by using the ordinary torus projection of the cuspidal row at $u$ in SO and omitting
+the positive height, since the opposite fixed space is empty.
+Consequently the value is odd exactly when $\delta=1$. Since
+$q^2\equiv1\bmod4$, this forces $\sigma_2=-1$ in each odd
+characteristic. Changing the rational return mark changes both primitive signs.
+
+For even $h\ge4$ use the split special row with singles
+$0,\ldots,2h-1$ and alternating rows. The Fourier denominator is
+$2^{h-1}$, all signs positive. Take the split exchanged origin in
+rank $h^2$. For even $0\le d<h$ let $S_d$ be the bipartitions
+obtained by distributing those singles with row-length difference
+$2d$ and subtracting staircases. Keep both orders when $d=0$.
+For a signed partition $x$ let $D x$ double lengths retaining signs,
+and let $z_B(x)$ be its full signed Weyl centralizer. Compute
+
+\[
+L_h=\sum_{d=0,2,\ldots,h-2}\sigma_d
+ \sum_{|x|=(h^2-d^2)/2}
+ \frac{\sum_{\rho\in S_d}\operatorname{tr}\rho(Dx)}{z_B(x)}
+ \mathcal G_d(x,u;1),
+ \qquad \sigma_0=1.
+\]
+
+For $d=0$ retain only positive total sign and use one ordinary
+return Green value. To verify the weights, if $x$ has $l$ cycles then
+$z_B(Dx)=2^l z_B(x)$. At positive $d$ there are $2^l$ starts and
+one transport. At zero height with a negative cycle half the starts
+survive, the $D$ centralizer is half as large, and there are two
+transports. If all cycles are positive only one fork survives with
+all starts, the full centralizer, and two transports. Both counts
+at zero height give the factor two accounted for by the two
+orders. The remaining top contribution at formal $q=1$ is just
+$\sigma_h$.
+
+For each fixed odd $p$ take $q=p^{2^j}$, $j\to\infty$. These tend
+to one 2-adically and have $\delta=1$ for $j>0$. At each $q$ take
+a fresh nonsquare and the same split geometric marking. The
+special-row trace is rational by the formula, hence an integer by
+character integrality. The rational polynomials in the lower
+terms have fixed denominators. Passing to the limit gives
+
+\[
+(L_h+\sigma_h)/2^{h-1}\in\mathbb Z_2 .
+\]
+
+Exactly one sign can work since their difference is $2^{2-h}$.
+Existence follows from the geometric comparison. Induction now
+determines the same sign in every odd characteristic. This is a
+finite rational recursion, with no specialization of the requested
+formula. For example $L_4=3-4=-1$, forcing $\sigma_4=1$.
+
+\section{The odd-height exchange on the outer component}\label{sec:exchange}
+For an improper similitude of nonsquare multiplier the two returning
+spaces are odd dimensional. The action on their product is a signed
+interchange. Counting the starts of torus cycles determines the
+coefficients, but leaves the scalar on the cuspidal local system.
+We first locate the trace in the correct space of ordinary extensions
+by convolution. A rectangular Schur function calculation will then
+determine the scalar at every height. In this section put
+$E_h=(h^3-h)/3$ and write $\mathcal Q_h$ for $\mathcal G_h$ on
+odd orthogonal spaces.
+\begin{thm}[Odd exchange]\label{thm:exchange}
+For either Witt sign, $q$ odd, and the positive ordered extension of a graph-invariant unipotent GSO row,
+on the outer component with nonsquare multiplier, the contribution
+of the exchanged block at height $h$ is
+
+\[
+\boxed{\displaystyle
+ \mathcal X_h(x,u_0;q)=
+ \epsilon_0^{(h-1)/2}\,\mathcal Q_h(x,u_0;q^2).}
+ \tag{X1}
+\]
+
+Here $\epsilon_0$ is the Witt sign of the \emph{whole exchanged summand over
+the base field}. The return has its original odd SO mark $u_0$.
+The geometric signed exchange acts by $+1$ at every positive odd height $h$.
+There is no new change of local-system basis. Equation (X1) is per marked
+torus point, in the normalization of the
+ordered $O$ formula.
+
+\end{thm}
+\subsection{Ordered character formula}
+
+Let $q$ be any odd prime power, $n\ge2$ and $V$ a quadratic space of
+dimension $2n$ and Witt sign $\epsilon$. Write $G=\mathrm{GO}(V)$,
+$H=\mathrm{GSO}(V)$ for the rational groups and $\nu=\det/\mu^n$ for
+the component character. Use a nondegenerate unipotent $D$ symbol $A$ of
+the given form, in the marked order.
+Take its unipotent $H$ lift. Order its two extensions to $G$ by requiring
+the positive one on $O$ to be the positive extension of Section~\ref{sec:orth}. There is no
+negative dual space, free dual factor or spinor twist.
+
+For $g=su$ with $\nu(g)=-1$ and $\mu(g)$ nonsquare use the
+marked primaries of $g$.
+At $c^2=\mu(g)$ with $c^q=-c$, one return space has dimension $2r+1$
+over $K=\mathbb F_{q^2}$. Each remaining primary $i$ has length $d_i$,
+sign $\tau_i$, multiplicity $m_i$ and partition $\alpha_i$. Thus
+
+\[
+n=2r+1+\sum_i d_i m_i,\qquad
+ \epsilon_0=\epsilon\prod_i\tau_i^{m_i}.
+\]
+
+With $\kappa_q$ and $\kappa_K$ the two quadratic characters, the return
+bilinear form $B_0$ satisfies
+\[
+ \epsilon_0=-\kappa_q(-1)\kappa_K(\det B_0).
+\]
+Indeed the trace pairing has
+nonsquare determinant and the return dimension is odd. The first
+description requires no extra input.
+
+Use the ordered Fourier transform
+of $A$. Keep columns $C$ of positive odd height $h=\operatorname{def}(C)/2$
+with $h^2\le 2r+1$. Let $\rho_C$ be the irreducible representation
+of the signed permutation group labelled by the bipartition obtained
+by subtracting staircases, longer row first.
+Set $t_h=(h^2-1)/2$. Sum over signed partitions $x$ of $r-t_h$ and
+ordinary partitions $y_i$ of $m_i$. Form a signed partition $w$ of $n-h^2$
+by adjoining
+
+\par\smallskip\noindent$\bullet$~for each part of $x$, twice its length with its sign unchanged,
+\par\smallskip\noindent$\bullet$~for each part $j$ of $y_i$, length $d_i j$ with sign $\tau_i^j$.
+
+Write $z(y)=\prod_j j^{m_j(y)}m_j(y)!$ and
+$z_B(x)=2^{\ell(x)}z(x_+)z(x_-)$. Let $Q_{i,y_i}$ be the ordinary GL
+or unitary Green value over $q^{d_i}$ on $\alpha_i$. Use the
+shifted odd SO Green function
+$\mathcal Q_h$ of defect $h$, including its cuspidal power. At $h=1$
+it is the ordinary Green function, with value one on a line.
+
+Then the positive untwisted value is
+
+\[
+\boxed{\displaystyle
+ \sum_C 2F(A,C)\,\epsilon_0^{(h-1)/2}
+ \sum_{x,(y_i)}
+ \frac{\operatorname{tr}\rho_C(w)}{z_B(x)}
+ \mathcal Q_h(x,u_0;q^2)
+ \prod_i\frac{Q_{i,y_i}}{z(y_i)}.}
+ \tag{X2}
+\]
+
+All sums use exact polynomials and rational weights.
+The second extension multiplies the value by $\nu(g)$. A multiplier
+twist multiplies it by $\omega(\mu(g))$. The untwisted action is scalar-trivial,
+so the PGO condition
+is $2k_\omega=0\bmod(q-1)$. On a square multiplier one simply uses the
+ordered $O$ extension on $g/c$, with $c$ now rational. Changing either
+square root preserves the value.
+
+The proof identifies the finite character space
+containing a geometric cuspidal trace.
+The trace on $O$ fixes its normalization on $G$.
+Local induction gives (X2)
+up to one geometric sign per height. A
+calculation on a special row
+determines every sign.
+
+\subsection{Identifying the ordered extension space}
+
+Unipotent characters of $H$ are trivial on scalars and identified with
+the unipotents of the rational adjoint group. The scalar quotient is
+surjective by Lang's theorem, and the flag varieties and torus inductions
+at trivial parameter agree. Restriction from $H$ to SO gives the
+corresponding irreducible unipotents by the regular embedding theorem
+(see the \cite[Lemma 4.4]{GeckR}).
+These restrictions are distinct. Indeed the unipotent bases have the
+same size by the common symbol parametrization, and every SO unipotent
+occurs. Restriction is graph equivariant, so every nondegenerate label
+is stable. It has two extensions through the index-two quotient, which
+restrict to the two extensions on $O$. A reflection acts by an intertwiner
+of square one. The ordered $O$ condition fixes which one to take.
+
+Write $U$ for the span on $G-H$ of the positive extensions of these
+unipotents. Restriction to \emph{any one} coset $x\,\mathrm{SO}(V)$ in
+$G-H$ is injective on $U$. In unitary realizations the functions
+$y\mapsto\operatorname{Tr}(T_A V_A(y))$, $T_A=\widetilde V_A(x)$,
+where $V_A$ and $\widetilde V_A$ afford the row and its extension,
+are orthonormal on SO by matrix coefficient orthogonality. This works
+separately at a square and a nonsquare multiplier. It will both locate
+the geometric support and transport a known $O$ expansion.
+
+For a family with $2m>0$ singles the matrix $2F(A,C)$ in (X2), before
+the dimension cutoff, is square orthogonal. To spell out the
+convention of \cite[\S\S2.1--2.2 and Theorem 5.1]{W},
+start with every second single in the upper row, counting from the
+second smallest. For sets I and $J$ of singles moved between rows
+to give $A$ and $C$ respectively, the entry is
+$2^{1-m}(-1)^{|I||J|+|I\cap J|}$. The toggles of $A$ relative
+to the special symbol have prescribed parity, those of $C$ odd parity.
+In both cases take one representative modulo complementation. There are
+$2^{2m-2}$ choices on each side. In the scalar product of two rows
+the weight product is a constant times the subset character of the
+symmetric difference of their toggles.
+That difference is even. The sum over the odd subsets modulo complement
+vanishes unless the two rows agree modulo complement. Thus each $O$ almost
+column has a unique lift in $U$ by the inverse transform, including the
+column of height $h$ in rank $h^2$ with no torus slots.
+
+\subsubsection{A convolution argument}
+
+Work geometrically on $\mathbf{PGO}$ with connected adjoint group
+$\mathbf J=\mathbf{PSO}$ and outer component $D$. In this paragraph the
+rank is an odd square $h^2\ge9$. We use Lusztig's \emph{Character sheaves on
+disconnected groups}, cited by part and section.
+
+\smallskip\noindent\textbf{Claim.} The trace $f$ of an $F$-stable unipotent character sheaf on $D$
+pulls back into $U$, for either rational form.
+
+Take its compactly supported convolution with itself. By
+\cite[VII, 32.5 and Corollary 32.21(b)]{Dis}
+with the full set of simple roots and trivial torus local system, the
+perverse constituents on $\mathbf J$ are unipotent character sheaves.
+Here the parabolic is the whole connected group, so the convolution
+map is multiplication. The trace formula gives ordinary group convolution
+$f*f$ on $\mathbf J^F$. It is a linear combination of the traces of
+$F$-stable constituents. Indeed take perverse cohomology and the canonical
+socle filtration in each degree. Frobenius orbits of length greater than
+one on the simple types give zero trace, and a fixed type contributes its
+trace times a multiplicity-space scalar. By the \emph{connected} comparison
+of Shoji (\cite[Theorem 2.7 and the nonsplit comment following it]{G}),
+$f*f$ lies in the span of unipotent characters. The group is adjoint
+simple of type $D$ and the characteristic is odd.
+
+For clarity, extend $f$ by zero on $\mathbf J^F$. A function on the outer
+coset invariant under $\mathbf J^F$ is invariant under the whole finite
+group. Indeed for an outer point $x$ every outer conjugator is of
+the form $y x$ with $y\in\mathbf J^F$, giving the same conjugate of $x$
+as $y$. The space of these functions has one coset trace $e_\chi$ for each
+graph-stable irreducible $\chi$ of $\mathbf J^F$ as a basis by Clifford theory.
+For unnormalized convolution, Schur orthogonality gives on $\mathbf J^F$
+
+\[
+e_\chi*e_\psi
+   =\mathbf{1}_{\chi=\psi}\frac{|\mathbf J^F|}{\chi(1)}\,\chi.
+\]
+
+Indeed the zero extension is half the difference of the two extension
+characters. Thus a nonzero coefficient of $f$ has nonzero square on its
+own connected row. The connected comparison excludes every other series.
+This proves the claim without an almost-character comparison theorem
+on the disconnected group.
+
+\subsection{The geometric seed and its sign ambiguity}
+
+For $h\ge3$ odd, \cite[X, 46.12--46.14(c), 46.24(a) and Theorem 46.25]{Dis}
+give a clean cuspidal unipotent character sheaf on $D$ in rank $h^2$.
+We use the particular sheaf of 46.24 with singles $0,\ldots,2h-1$ and
+functional counting the even entries modulo two. The count in 46.23
+is specific to characteristic two and is unnecessary here. The projective
+group has trivial center, adjoint identity component and two components
+acting by the indicated $D$ diagram symmetry, as required in 46.12.
+
+Here are details concerning this choice. For split Frobenius the position
+complexes are defined over the field and the formal $R_E$ of X, 44.6 are
+fixed. Their coefficients distinguish the sheaves by X, 44.18 and
+46.14(c). Within the indicated cell, differences of half-sets give every
+two-element change and hence span the even subsets. Thus the chosen
+sheaf is $F$-stable. Conjugation by an outer element $z$ preserves every
+$\mathbf J$-equivariant sheaf on $D$ up to isomorphism. Pull back the
+equivariance along $x\mapsto(zx^{-1},x)$. This also gives stability for
+the graph Frobenius.
+
+One can check the anisotropy criterion in X, 44.14(a) and 46.24 directly.
+A nonanisotropic twisted Weyl element has a positive signed cycle, since
+a proper stable parabolic fixes a nonzero vector in the folded chamber.
+In the sum of 46.24(b) remove such a cycle of length $j$ by a beta-set
+hook move. The two rows partition the consecutive singles. Swap the start
+and end of the move between the rows and remove the hook in the other
+row. The remaining pair is identical. The two leg lengths sum to $j-1$,
+and the parity weight of 46.24 changes by $(-1)^j$. The contributions
+therefore cancel. This is the vanishing required outside the anisotropic
+classes. This verification fixes the eigenvalue convention at the end of 46.24, since a positive signed cycle has eigenvalue one.
+
+By \cite[VI, Lemma 30.2 and Corollary 31.15]{Dis}
+and \cite[I, 2.1 and 3.3(a)]{Dis}
+we have a strongly cuspidal complex on an isolated stratum, a single
+geometric orbit since the connected group is adjoint. Its trace is
+zero off that orbit by cleanness and is nonzero somewhere on it.
+Indeed an $F$-stable orbit has a rational point by Lang's theorem.
+All component twists a occur, and the traces of $T\rho(a)$ cannot
+all vanish for an invertible Frobenius operator $T$ in an irreducible
+stabilizer representation $\rho$, since the matrices $\rho(a)$ span
+the full matrix algebra.
+
+Lift the semisimple part to an improper isometry over the closure.
+Only the eigenvalues $1,-1$ occur. Another reciprocal pair would give
+a central torus in the connected semisimple centralizer, fixed by the
+commuting unipotent, contradicting isolation. Both spaces are odd.
+By the convolution claim and injectivity on a nonsquare coset, this
+orbit contains an element represented by a nonsquare similitude.
+Frobenius there exchanges the two spaces. Their dimensions must
+therefore both equal $h^2$.
+
+The connected centralizer is the product of the two odd SO groups.
+\cite[V, 23.4(b)]{Dis} gives strong
+cuspidality on the unipotent section of this product. Each irreducible
+summand there must use the unique cuspidal pair on each factor
+(\cite[3.1(b), 3.5--3.8]{S}).
+With this normalization
+the partition is $\pi_h=(2h-1,2h-3,\ldots,1)$. On primitive multiplicity
+lines of sizes $2j+1$ the character is the product of the signs for odd $j$.
+The signs have product one, so the complementary mask is equivalent.
+Put $a_h=(h-1)/2$ and $E_h=(h^3-h)/3$. A shifted seed over a field
+of size $Q$ has value $Q^{E_h/2}$ at the split origin.
+
+\subsubsection{The proper signed exchange}
+
+Use two identical split odd models with the same unmarked chains. Take
+$s_0=\operatorname{diag}(I,-I)$ and identical unipotents on the two
+spaces. The projective centralizer of $s_0$ inside $\mathbf J$ is the
+product above extended by the class of
+
+\[
+J=\begin{pmatrix}0&I\\-I&0\end{pmatrix}.
+\]
+
+Indeed a proper lift conjugates $s_0$ to itself or its negative.
+In the first case simultaneous determinant reversal is absorbed by
+the scalar $-I$. In the second, multiplication by $J$ reduces to the
+first. The plain swap has determinant $-1$. The signed exchange $J$
+is proper and $J^2=-I$, hence its projective class has square one.
+It exchanges the identical chains. At the full point the component
+group is consequently the two primitive sign groups of product one,
+extended by this swap. The product mask is invariant and extends by
+either sign. Every irreducible over it is one-dimensional, since the
+remaining quotient is cyclic of order two. Write $\sigma_h=\pm1$ for
+the action of $J$.
+
+Normalize the sheaf trace on isometries to the height-$h$ column of
+the $O$ formula. At these two mirrors of signed discriminants
+$\alpha,\beta$ its unmarked value is
+
+\[
+(\kappa_q(-1)\alpha\beta)^{a_h}q^{E_h}
+   =\epsilon^{a_h}q^{E_h}.
+\]
+
+This normalization is possible on the entire isometry branch.
+The two choices of the individual discriminants for fixed product
+are interchanged by scaling both odd forms by a nonsquare. This is
+conjugacy by a similitude, which can be made proper by the central
+minus identity on one mirror. Scaling keeps the rational marks.
+All rational twists multiply the two values by the same product mask,
+and both functions vanish off the indicated support. Injectivity on
+$O$ identifies this normalized trace with the lift of that individual
+almost column.
+
+For the initial equal models the ambient sign is $\kappa_q(-1)$.
+For the opposite form replace Frobenius $F$ by $RF$ on vectors, where
+$R=\operatorname{diag}(I,-I)$. This scales the second rational odd
+form by a nonsquare, leaving its normalized unipotent mark unchanged.
+In either model twist Frobenius by $J$. Lang's theorem on SO realizes
+the twist in the same rational ambient form. The isometric lift $s_0$
+is now carried to $-s_0$, so $cs_0$ is rational and has nonsquare
+multiplier. The stalk trace relative to the isometric origin is
+multiplied by exactly $\sigma_h$ in both models. Indeed $RJR^{-1}=-J$
+has the same projective class, and we compare the same equivariant
+stalk with its own Frobenius structure in each model.
+
+On vectors the two-step return has extra operator $J^2=-I$ or
+$(JR)^2=I$. In the former case use a scalar $z$ with $z^{q^2}=-z$
+to identify the return with the original $K$-space. This changes
+the form by $z^2$, a nonsquare in $K$, uniformly on all chains. In
+the latter case there is no scaling. Both are the original unmarked
+return after scaling the odd form. Additional twists on the two
+copies enter the two-step return by their product with Frobenius
+transport. The sign groups are constant at the split chains and
+the two masks agree, so their product is exactly the mask on that
+return. Every mark occurs by twisting just one member. This also
+proves invariance under exchanging $c$ and $-c$.
+
+Thus the seed value on the nonsquare branch is
+$\sigma_h\epsilon^{a_h}$ times the single shifted $K$-value,
+since $(q^2)^{E_h/2}=q^{E_h}$. For $h=1$ take the constant
+extension on the residual plane. Its outer $O$ column is one, the
+odd return is a line and $\sigma_1=1$.
+
+\subsection{Propagation to every relative torus}
+
+Use \cite[Definition 2.4 and Proposition 2.5(ii)]{DM15}
+for component induction with signed torus slots $w$ and residual
+space of dimension $2h^2$. The orthogonal torus blocks of signs
+$\tau$ have Witt signs $\tau$. Thus the residual form has sign
+$\epsilon_L=\epsilon\prod_{j\in w}\operatorname{sign}(j)$.
+An improper reflection in the residual space normalizes the
+geometric parabolic and Levi and can be chosen rational. In the
+connected Levi, projection to the residual GSO has connected torus
+kernel, the isometric torus slots. Use the seed pulled back by
+this projection, trivial on the slots.
+
+\smallskip\noindent\textbf{Why the induction stays in $U$.} Each extension character used in
+the seed gives a trace in the simultaneous left and right action
+on the connected Deligne--Lusztig cohomology, tensoring over the
+connected rational Levi with the seed module. Its alternating
+trace is Definition 2.4. Every individual degree on restriction to $H$
+has only unipotent constituents. To see this, the connected Levi
+module is unipotent by the trivial torus kernel and the identical
+residual flag varieties. Realize it in some degree of a
+trivial-parameter torus induction there. For a geometric parabolic
+radical $N$ and Borel radical $M$ inside its Levi, multiplication identifies
+
+\[
+Y_N\times_{\mathbf L^{\circ F}}Y_M\simeq Y_{NM},
+ \qquad Y_N=\{x:x^{-1}F(x)\in N\}.
+\]
+
+Indeed for a product point $z$ solve $y^{-1}F(y)$ equal to the Levi
+projection of $z^{-1}F(z)$ by Lang's torsor, and take $x=zy^{-1}$.
+This gives the asserted quotient with the left and right actions.
+$K$ünneth and characteristic-zero exactness give a direct summand in
+an individual degree of the torus cohomology. Apply geometric
+disjointness (Rouquier, \emph{Six lectures on Deligne--Lusztig theory}, Theorem 5.6 \cite{Rou}).
+Graph-interchanged pairs have zero outer trace. This proves membership
+in $U$ even in the presence of cancellations in the alternating sum.
+
+On $O$ the induction agrees with the isometric calculation. In
+$Y_N$ for the connected group the multiplier of $x$ is rational. For an
+outer isometry acting on the left, only multiplier-one terms on the
+right preserve those fibres. They are precisely the isometric Levi
+terms. All $q-1$ fibres give the same sum by right translation using
+rational connected Levi lifts of the multipliers and invariance of
+the seed. Their number cancels the extra factor in the denominator.
+The fibre at one is the SO variety. The calculation below identifies
+the restriction on $O$ for each $w$ with the corresponding induction in
+the ordered formula.
+After averaging with $\operatorname{tr}\rho_C(w)/z_B(w)$ this is
+the $O$ column with defects $(h,h)$. Injectivity identifies each
+induction in $U$, and hence also the averaged column.
+
+\subsubsection{Localization and transport}
+
+In Proposition 2.5(ii) work in GO itself. At the outer semisimple
+point the full centralizer \emph{inside GSO} is connected. Over the
+closure it is scalars times the two odd SO factors and the GL
+factors, with trivial intersection of the scalars with this product.
+Indeed simultaneous determinant reversal on the odd factors is
+absorbed by $-I$. The same argument applies inside the connected
+Levi. For each marked torus point matching $s$ there is one rational
+Levi class of the remaining semisimple part. The remaining forms are
+fixed by orthogonal subtraction, and the two odd spaces allow determinant
+correction geometrically. Connectedness gives rational conjugacy by
+Lang's theorem. Conversely a matching assignment embeds by the same
+form classification. Thus the transporter count is the product of the
+rational connected group orders of the centralizer and Levi divided
+by the order of their intersection. It cancels the weight in 2.5(ii).
+There is one term per marked point. Only a residual
+semisimple part supported on the two mirrors can contribute, by the
+seed support (also on a plane at $h=1$).
+
+The unipotent part lies in the connected centralizer. Translation by $s$
+leaves ordinary connected induction there. The common scalar factor
+cancels. In this connected calculation one can choose the parabolics
+for the local Levis freely, by the Bonnafé--Michel Mackey formula, main theorem (X3) \cite{BM} since $q$
+is odd. Indeed induction on dimension in that formula gives the
+same inner product for any two choices at a fixed proper Levi,
+as all inductions in the Mackey sum are inside the smaller Levis.
+The squared norm of the difference is zero.
+
+On the exchanged product the result is ordinary induction over $K$,
+as in the proper calculation.
+For example with $F(x,y)=(F_2(y),F_1(x))$ choose the first radical
+$N_1=F_2(N_2)$. Then $y=F_1(x)v$ with $v\in N_2$ and
+$x^{-1}F_2F_1(x)\in N_1$. The affine fibre contributes in even
+top compactly supported degree with trivial group action. The
+other factors have the usual GL/U return fields and Green functions.
+
+Let $v$ be the product of the signs of torus cycles assigned to the
+exchanged block. Write $v_i$ for the product on primary $i$, so
+$v_i=\tau_i^{m_i}$. The residual seed sign is
+$\epsilon_L=\epsilon_0 v$. To compare the chosen seed on the
+residual odd $K$-space with the relative lift on the whole odd $K$-space,
+use the longest-chain lift.
+After scaling the whole odd space to its split model, this lift
+changes just the longest primitive sign by $v$. The chosen model on
+the residual odd form scales \emph{every} primitive sign by $v$ instead.
+The mask selects $a_h$ chains with odd $j$, omitting the longest
+$j=h-1$. Hence the ratio is $v^{a_h}$. This comparison is on the
+cuspidal local system, so by linearity of induction the same ratio
+holds on the entire shifted Green row, including every rational
+mark. The net coefficient is
+
+\[
+\sigma_h\epsilon_L^{a_h}v^{a_h}
+   =\sigma_h\epsilon_0^{a_h}.
+\]
+
+On $O$ perform this comparison on two separately rational mirrors.
+Here $\alpha,\beta$ are their signed discriminants as in the
+odd-field convention.
+Their sign products $v_+,v_-$ give $(v_+v_-)^{a_h}$ and the
+residual sign is $\kappa_q(-1)\alpha\beta v_+v_-$. Thus one recovers
+$(\kappa_q(-1)\alpha\beta)^{a_h}$, precisely the ordered $O$ factor.
+This verifies the induction normalization independently of the choice
+of relative torus.
+
+At the exchanged block the possible starts are $c,-c$, each fixed by
+reciprocity $x\mapsto\mu/x$. A cycle has even length, with half that
+length and unchanged sign over $K$. A primary $i$ receiving a cycle of
+relative length $j$ has $2d_i$ distinct starts and requires ambient sign
+$\tau_i^j$. The usual point allocation
+keeps one occurrence per distinct point, including when multiplicities
+are greater than one. In the average, distributing identical cycles
+gives multinomial coefficients cancelling the corresponding factorials
+in $z_B(w)$. A return cycle of length $2j$ leaves $2/(4j)=1/(2j)$,
+a primary cycle of length $d_i j$ leaves $2d_i/(2d_i j)=1/j$.
+Restoring the factorials within each factor gives exactly the
+denominators in (X2). We have now proved (X1) and (X2) with the possible
+additional sign $\sigma_h$ on height $h$.
+
+\subsection{Determining the exchange at all odd heights}
+
+Use the split special symbol of rank $h^2$ with upper row
+$1,3,\ldots,2h-1$ and lower row $0,2,\ldots,2h-2$. Evaluate its
+positive extension at a nonsquare outer class with no other primary
+and unmarked return $\pi_h$. Such a class exists over every odd
+field by taking the $K$-form of the required discriminant and descending
+by the trace pairing. Here $\epsilon_0=1$. All retained Fourier
+weights are $2^{1-h}$.
+
+We prove that the numerator at height $d$, for $1\le d\le h$ odd,
+before its exchange sign, is
+
+\[
+\boxed{\displaystyle
+ L_{h,d}=\binom h{(h-d)/2}q^{E_h-t_h+t_d}.}
+ \tag{X3}
+\]
+
+For $d=h$ this is the shifted seed itself. Assuming (X3), the
+character value is the rational number
+
+\[
+2^{1-h}\sum_{d=1,3,\ldots,h}\sigma_d L_{h,d}.
+\]
+
+It is an algebraic integer, hence an integer. All exponents in
+(X3) are even, so their powers of odd $q$ are one modulo four. Start
+with $\sigma_1=1$. If all previous signs are positive, the sum with
+the positive top sign is congruent to
+$\sum_{b=0}^{(h-1)/2}\binom hb=2^{h-1}$ modulo four.
+Changing just the top sign subtracts two modulo four. For $h\ge3$
+the denominator is divisible by four, forcing $\sigma_h=1$.
+This works field by field. The preceding geometric comparison
+transports the same sign to the other Witt form.
+
+\subsubsection{A rectangular character calculation}
+
+We give the details of (X3). Put $a=(h+d)/2$, $b=(h-d)/2$,
+$k=2ab=(h^2-d^2)/2$ and let $R=(b^a)$ be the rectangle with a rows
+of length $b$. Assume $b>0$. Use the Frobenius characteristic, Schur
+functions $s_\lambda$ and the Hall inner product as in Macdonald,
+\emph{Symmetric Functions and Hall Polynomials}, second edition \cite{Mac},
+Chapter I, \S\S3, 5 and 7. Write $\lambda^c$ for the rotated complement
+in $R$ and $\lambda'$ for transposition.
+
+The height-$d$ columns have upper and lower beta sets partitioning
+$\{0,\ldots,2h-1\}$ into sizes $2a,2b$. For a signed partition $x$
+of $k$ let $D x$ double each cycle length without changing signs.
+Set $S_d(D x)=\sum_C\operatorname{tr}\rho_C(D x)$ over these columns.
+We claim
+
+\[
+S_d(D x)=
+ \begin{cases}
+ 0 & x_+\ne\varnothing,\\
+ 2^{\ell(y)}\,\langle s_R^2,p_y\rangle
+      & x=(\varnothing,y).
+ \end{cases}
+ \tag{X4}
+\]
+
+If a positive cycle has length $2j$ after doubling, remove it first.
+The paired beta-set moves of the anisotropy calculation above now
+have equal weights. Their leg lengths sum to $2j-1$, giving cancellation.
+
+Suppose all cycles are negative. For even hook removals to reach
+the empty partitions each row must have equally many beads of each
+parity. Separate the two runners, sending position $2i+e$ to $i$ on
+runner $e$. The upper partitions on the runners are independent
+$\lambda_0,\lambda_1\subseteq R$. The lower bead sets are the
+complements, so the lower partitions are $(\lambda_0^c)'$ and
+$(\lambda_1^c)'$.
+
+We spell out the signs in this two-runner computation. A move by
+$2j$ gives a hook of length $j$ on its runner. The additional leg
+parity counts crossed beads on the other runner of the same row.
+Over a full removal this is the parity change in sorting the row
+by runner, relative to its empty partition. The product of the
+two row signs equals $(-1)^{|\lambda_0|+|\lambda_1|}$. Indeed it
+is positive at the two empty upper runners, where both original
+rows have consecutive beads starting at an even position. Adding
+one upper runner box interchanges upper and lower beads two
+positions apart. The intervening position belongs to exactly one
+row, changing exactly one sorting parity.
+
+The total runner size $k$ is even. Thus the product sign also equals
+$(-1)$ to the total size of the lower runners. Each cycle assigned
+to a lower runner gives one further minus sign by the signed character
+rule. Together these are the ordinary permutation sign on each
+lower runner, transposing its partition. Distributing the cycles
+among the four runners is ordinary symmetric group induction, since
+each hook move stays on its runner. Consequently the characteristic
+for this sum on $y$ is
+
+\[
+\left(\sum_{\lambda\subseteq R}s_\lambda s_{\lambda^c}\right)^2
+   =s_R[X+X]^2.
+\]
+
+Here $X+X$ repeats the alphabet. The equality is Schur addition with
+$s_{R/\lambda}=s_{\lambda^c}$ by rectangular complementation
+(equivalently, duality into the determinant power for $\mathrm{GL}_a$).
+Every power sum is doubled, proving (X4).
+
+\subsubsection{Why only diagonal Springer terms survive}
+
+Insert (X4) in the average from (X2),
+\[
+ \sum_x S_d(Dx)\mathcal Q_d(x,u_0;q^2)/z_B(x).
+\]
+On the
+negative cycles $y$ the signed Weyl character of a bipartition
+$(\lambda,\mu)$ is $(-1)^{|\mu|}$ times the ordinary character
+of characteristic $s_\lambda s_{\mu'}$. Therefore the multiplier
+of its shifted Springer IC row is
+
+\[
+(-1)^{|\mu|}m_{\lambda,\mu},\qquad
+ m_{\lambda,\mu}=\langle s_\lambda s_{\mu'},s_R^2\rangle
+  =\sum_{\alpha,\beta\subseteq R}
+    c_{\alpha\beta}^{\lambda}
+    c_{(\alpha^c)'(\beta^c)'}^{\mu}.
+ \tag{X5}
+\]
+
+Here $c$ denotes a Littlewood--Richardson coefficient. The last
+equality expands $s_R[X+Y]^2$ in two alphabets and transposes
+both partitions on the $Y$ side.
+
+We use the odd orthogonal Springer symbols \cite{S}
+and the triangular Green normalization.
+Choose $l\ge0$ large enough to write the decreasing symbol rows as
+
+\[
+\lambda_i+2(a+l-i)\quad(1\le i\le a+l),\qquad
+ \mu_j+2(b+l-j)\quad(1\le j\le b+l)
+\]
+
+with zero padding. For the seed orbit $\pi_h$ the merged multiset is
+
+\[
+\{2l,2l+2,\ldots,2l+2(h-1)\}
+ \ \sqcup\ \bigsqcup_{0\le i<l}\{2i,2i\}.
+ \tag{X6}
+\]
+
+Indeed the unshifted distinguished list $0,2,\ldots,2h-2$
+gives the successive odd sizes $1,3,\ldots,2h-1$.
+For sorted decreasing entries $z_i$ the Springer fibre dimension
+is $\sum_i(i-1)z_i$ minus a constant depending only on the common
+list length.
+For length $N$ the provisional Jordan parts in the same order are
+$p_i=2(z_i-N+i)+1$, with $i=1,\ldots,N$. For each
+double entry replace the corresponding $L-1,L+1$ by $L,L$ by orthogonal partition inversion.
+This leaves $\sum_i(2i-1)p_i$ minus the number of odd parts unchanged.
+The corrected list is weakly decreasing. By the orthogonal centralizer
+formula the difference is twice the centralizer dimension, and
+subtracting twice the rank and dividing by four gives the claimed
+fibre dimension. Zero padding has no effect.
+
+Consequently strict dominance by (X6) makes the fibre dimension
+strictly larger than at $\pi_h$. Such an IC row vanishes there,
+since an orbit of smaller dimension cannot have $\pi_h$ in its
+closure.
+
+Suppose (X5) is nonzero and choose a contributing $\alpha,\beta$.
+Write $\lambda_{\le r}$ for the sum of the first $r$ parts. By
+Littlewood--Richardson dominance, for $r\le a$, $s\le b$,
+
+\[
+\lambda_{\le r}+\mu_{\le s}
+ \le\sum_{\gamma=\alpha,\beta}
+    \left(\gamma_{\le r}+((\gamma^c)')_{\le s}\right)
+ \le 2(rb+sa-rs).
+ \tag{X7}
+\]
+
+The sum counts the two factors with multiplicity. For each one
+count its boxes in the first $r$ rows and its missing boxes in the
+last $s$ columns. They are disjoint and contained in the union
+of those strips. If $r+s\le h$ and either bound on $r$ or $s$ is exceeded,
+the same last inequality holds strictly since $rb+sa-rs>ab$ and
+the total size is $2ab$.
+
+If the largest $r+s\le h$ entries come from $r$ upper and $s$ lower
+positions, adding the two staircases to (X7) bounds their sum by
+
+\[
+2(r+s)(h+l)-(r+s)(r+s+1),
+\]
+
+exactly the corresponding sum in (X6). For longer prefixes compare
+the complementary tails. Two nonnegative rows with gaps at least
+two have smallest possible successive entries $0,0,2,2,\ldots$,
+which (X6) attains throughout these tails. The total sums agree.
+Thus (X6) dominates, and only equality can contribute.
+
+In equality the bottom $l$ pairs of equal entries force zero padding
+in both rows. The $h$ remaining entries are distinct and even.
+Choosing which a of them lie above gives exactly
+
+\[
+\lambda=2\gamma,\qquad \mu=2(\gamma^c)',\qquad \gamma\subseteq R.
+\]
+
+Indeed after halving and removing the common shift the two bead
+sets are complementary. Each such pair has multiplicity one in
+(X5). To see uniqueness, follow the decreasing merged list. At the
+step adding upper entry $i$ suppose $s$ lower entries have already
+appeared. Equality for $(i-1,s)$ in (X7) forces the last $s$ boxes
+of row $i$ to be missing in both $\alpha$ and $\beta$. Equality for
+$(i,s)$ forces the first $b-s$ boxes to be present. Thus both
+partitions have row length $b-s=\gamma_i$. Conversely
+$\alpha=\beta=\gamma$ gives the two highest-weight sums, each
+with Littlewood--Richardson coefficient one. The sign in (X5) is
+positive since $|\mu|$ is even.
+
+There are $\binom hb$ choices. Each is on the seed support and its
+local system takes value one at the unmarked point. The diagonal
+power over $K$ is $(q^2)^{(E_h-t_h)/2}$ times the series shift
+$(q^2)^{t_d/2}$. This proves (X3), completing the sign argument
+and the ordered formula at all odd $q$. The only use of the
+isometry comparison is in its all-odd-field form.

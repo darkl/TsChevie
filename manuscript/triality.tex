@@ -1,0 +1,279 @@
+\section{Triality with two integral lattices}\label{sec:tri}
+Triality provides an example where two finite groups are canonically
+isomorphic but the same numerical labels in their character formulas
+need not correspond. The table itself is known. We use Spaltenstein
+\cite[\S1 and Table 2]{Spalt} for the unipotent rows and
+Deriziotis--Michler \cite[Proposition 2.3, Theorem 4.3 and Table 4.4]{DMT}
+for the classification and reconstruction of the other rows. We describe
+the passage to the integral pairing of \S\ref{sec:base}. This also explains
+the distinction between a cyclic permutation of three simple factors and
+a central quotient coupling two return factors.
+
+Let $a,b,c$ be the arms of $D_4$, $d$ its central node and $\tau$ the
+permutation $a\mapsto b\mapsto c\mapsto a$. This naming convention
+accommodates either orientation. Characters act on the right by the
+unscaled action $E\in W\tau$, so the finite character lattice is
+$X/X(qE-1)$. Use the simply laced pairing with roots of squared length
+two. Write $Q_0$ for the root lattice and $P$ for the weight lattice.
+We take $X=Q_0$ or $P$ throughout this section.
+
+\subsection{Rational transport and the nonprincipal value}
+\begin{prop}\label{prop:trifusion}
+The central isogeny induces isomorphisms on the two rational groups,
+on corresponding rational tori and on corresponding connected
+semisimple centralizers on rational points. Every stable geometric
+semisimple class has one rational class, and the rational component
+group acts trivially on the connected unipotent labels. In particular
+each point in Proposition~\ref{prop:points} contributes just one
+ordinary Green function.
+\end{prop}
+\begin{proof}
+At odd $q$, the kernel has three nonidentity elements permuted
+cyclically by Frobenius, even after a Weyl twist. Its fixed group
+and first cohomology vanish. At even $q$ the map is bijective on
+geometric points. For a semisimple lift $\tilde s$, its connected
+centralizer maps onto the connected centralizer below, as is seen
+on the torus and root groups. The centralizer upstairs is connected
+by Steinberg \cite[Theorem 8.1]{StEnd}. The component group below
+injects into the kernel by $x\mapsto[\tilde x,\tilde s]$, since
+elements with trivial commutator are exactly the image of the
+upstairs centralizer. For rational $s$ this injection commutes with
+Frobenius. Any stable subgroup of the geometric kernel is trivial or
+the entire group. Hence both fixed components and the cohomology
+set are trivial. The assertions follow by Lang's theorem, including
+existence of the rational representative. The ordinary Green functions
+agree across the isogeny because the corresponding flag varieties and
+their relative-position loci are identified, with the same actions
+on cohomology.
+\end{proof}
+
+For the centralizer with three cycled $A_1$ factors there are just
+two rational unipotent labels. Indeed in the adjoint frame the three
+arm roots span a primitive sublattice, so the center is connected.
+There are two stable geometric supports, with all factors trivial or
+all regular. In a group of type $A$ with connected center each such
+support gives one rational class (use general linear groups modulo
+a central torus, or the connected centralizers of Jordan blocks).
+Proposition~\ref{prop:trifusion} transfers this conclusion to the
+other frame. Green values for a cycled factor are those over $q^3$
+with the Weyl word obtained by going all the way round the cycle.
+
+\begin{prop}\label{prop:trimark}
+For odd $q$ the involution centralizer has five rational unipotent
+classes. On the support regular in both return factors, use the root
+parameters $b_3\in\F_{q^3}^\times$ of $2\alpha+\beta$ and
+$b_1\in\F_q^\times$ of $\beta$ in the relative-root convention of
+\cite[Tables A.9, A.11 and A.12]{Him}. Write $\kappa_r$ for the
+quadratic character of $\F_{q^r}^\times$. In the order of the two
+columns $c_{2,3},c_{2,4}$ the signs of
+\[
+ \Delta=\kappa_3(-b_3)\kappa_1(b_1)
+\]
+are $+,-$. The unit vector orthogonal to the seven unipotent
+Deligne--Lusztig functions, in Spaltenstein's normalization,
+\[
+ A=\tfrac12\bigl([\rho_1]-[\rho_2]+{}^3D_4[-1]-{}^3D_4[1]\bigr),
+\]
+takes the value $\Delta q^2$ there and is zero elsewhere. At even
+$q$ its two nonzero values are $q^2,-q^2$ on the split and twisted
+regular unipotents respectively.
+\end{prop}
+\begin{proof}
+Work upstairs. The four mutually orthogonal roots may be taken as
+$a,b,c,h$ with $h=a+b+c+2d$. The coroot sublattice has index two
+in $Q_0$ and adjoining $(h-a-b-c)/2$ gives $d$. Thus the simply
+connected covering group of the centralizer has kernel the simultaneous
+sign on all four factors. Its fixed group is
+$\SL_2(q^3)\times\SL_2(q)$. The image has index two by the fixed-point
+sequence. An element in the other coset lifts with cocycle the negative
+sign, still negative after three returns. In each $\SL_2$ factor it
+therefore acts by a nonsquare diagonal automorphism modulo inner
+automorphisms. Indeed scaling the lifting matrix by a scalar with
+Frobenius quotient $-1$ makes it rational with nonsquare determinant.
+
+Each unipotent has a unique unipotent lift, hence a rational one.
+The two regular classes of each rank-one group are parametrized by
+the square class of the upper entry, and the extra coset reverses
+both signs. This gives one trivial class, one on each single-regular
+support and two on the double-regular support. On the latter the
+centralizer has order $(2q^3)(2q)/2=2q^4$. To orient the product of
+the signs use the representatives
+$h_4x_\beta(1)x_{2\alpha+\beta}(-z)$ with $z=1$ and $z$ a nonsquare
+in $\F_q$. Tables A.11 and A.12 of \cite{Him} give the representatives
+and their fusions, respectively. The cubic extension preserves the
+square class. This proves the displayed mark, including its factor
+$\kappa_3(-1)$.
+
+The character input in \cite[Table 2]{Spalt}, also
+\cite[Table A.35]{Him} for odd $q$, gives on this pair the four
+values in the order of the displayed combination
+\[
+ \tfrac12(1+\Delta q^2,\ 1-\Delta q^2,\ \Delta q^2-1,\ -1-\Delta q^2).
+\]
+For even $q$ use the split and twisted values of
+\cite[\S1 and Table 2]{Spalt}, with centralizer order $2q^4$.
+In either case the pair exhausts the squared norm of $A$, since
+$2q^4/(2q^4)=1$. This recovers the support argument of \cite{Spalt}.
+\end{proof}
+Thus for a unipotent row $\chi$ add $\pair{\chi}{A}A$ to its uniform
+projection. Equivalently, for each rational torus class compute
+$R_T^G(1)$ by Proposition~\ref{prop:points}, multiply by the multiplicity
+of $\chi$ in the expansion of \cite[\S1]{Spalt}, divide by the
+rational Weyl group order and sum, before adding this last coordinate.
+This is orthogonal projection by Deligne--Lusztig orthogonality. It
+keeps both signs even when the local Green vectors coincide.
+
+\subsection{Common weights for the nonunipotent rows}
+Positive-rank centralizers require the \emph{same} dual point in
+several tori. A general rule convenient here is to choose its lift
+$y\in X\otimes\Q$ first, then use
+\begin{equation}\label{eq:trialweight}
+ x_E=y(qE-1)\in X
+\end{equation}
+in each summand. A reflection in a coroot pairing integrally with
+$y$ fixes $y$ modulo $X$, which proves integrality also for the
+twisted summands. Thus the central torus is twisted at the same time
+as the roots. The following details give a direct way to use the
+published series without a choice of generators on auxiliary tori.
+
+\begin{prop}
+Put $r=\sigma q$ with $\sigma=\pm1$, $E_0=\sigma\tau$,
+$N=r^2+r+1$ and $t=b-c$. The following lifts and exclusions give
+the positive-rank nonidentity series, up to rational Weyl conjugacy.
+The parameter $k$ is taken modulo the absolute denominator and up to
+sign. In the last row $q$ is odd and there is no free parameter.
+\[
+\begin{array}{c|c|l}
+ \text{root system} & y & \text{condition}\\ \hline
+ A_1^3 & kh/(r-1)&2k\not\equiv0\\
+ A_1 & k(a+rb+r^2c)/(r^3-1)&
+                 2k\not\equiv0,\quad (r-1)\nmid k\\
+ A_2 & k(-t+rt\tau^2)/N & k\not\equiv0\\
+ A_1^4 & d/2 & \sigma=1
+\end{array}
+\]
+The two signs of $r$ give respectively the pairs of series
+$(3,7),(5,10),(4,9)$ of \cite{DMT}, and the last line gives series 2.
+\end{prop}
+\begin{proof}
+In the first three lines \eqref{eq:trialweight} for $E_0$ gives
+$kh,ka,kt$ by multiplication, using $t(1+\tau+\tau^2)=0$.
+The weights have the asserted orders in the finite character
+lattice. In the root frame this follows from the coefficients of
+$y$ (the coefficients of $-t+rt\tau^2$ include $1$).
+Apply Proposition~\ref{prop:trifusion} for the other frame.
+The twelve positive roots are the three arms, $d$ plus any subset
+of arms, and $h$. Pairing with $h$ gives three zeros, eight ones
+and a two. Pairing with $a+rb+r^2c$ gives one zero, with $h$,
+and otherwise $\pm2r^i,\pm N,\pm(N-2r^i)$ for $0\le i\le2$.
+The last three expressions $N-2r^i$ are units modulo $r^3-1$.
+Multiplying respectively by $r^2+r,r+1,r^2+1$ gives $2$ modulo
+$r^3-1$, and all three expressions are odd. For $-t+rt\tau^2$
+the zero roots are $d,a+b+c+d,h$ and the remaining pairings are
+among $\pm2,\pm2r,\pm2(r+1)$, units modulo $N$. Finally the
+even pairings with $d$ select $d$ and the three roots $d$ plus
+two arms. This proves the exact root conditions. For the
+parametrization, the central lines just obtained have respectively
+$|r-1|,|r^3-1|,N$ fixed points on the root lattice modulo that
+lattice, parametrized by these lifts. Indeed the three subspaces
+perpendicular to the vanishing roots are spanned respectively by
+$h$, the arms, and differences of arms. Their determinants for
+$r\tau-1$ give these orders. The involution is the unique rational
+involution class. Using these root types and return actions in the
+classification \cite[Proposition 2.3 and Table 4.4]{DMT} gives
+the indicated series and counts, with opposite parameters conjugate
+by $-1\in W$.
+\end{proof}
+
+Here are the coefficients of \cite[Theorem 4.3]{DMT} in this convention.
+Write $R$ for $R_T^G(\theta_{x_E})$ using \eqref{eq:trialweight}.
+For either of the first two lines let $R_+,R_-$ denote split and
+nonsplit \emph{derived} return, respectively. Use $E_0$ and its
+twist by all three arm reflections, or by the reflection in $h$ in
+the second line. They occur in this order for $\sigma=1$ and in
+reverse order for $\sigma=-1$. The two rows, trivial and Steinberg
+on the return, are
+\[
+ \sigma(R_++R_-)/2,\qquad \sigma(R_+-R_-)/2.
+\]
+Indeed the split ranks of the dual centralizers are two and one
+for the two choices of $\sigma$, and the derived rank-one Fourier
+vectors are the half-sum and half-difference. For the involution,
+if $e,f$ record the nonsplit choices in degrees one and three,
+respectively, take
+$\tfrac14\sum_{e,f=0}^1(-1)^{ie+jf}R_{e,f}$ with $i,j=0,1$
+indicating Steinberg in the same order. Here the weight is
+$d(qE-1)/2$. The root pairings above prove its integrality, and
+$d/2\notin P$ proves its exact order.
+
+For $A_2$ use $E=wE_0$ with $w$ of cycle type $\mu$ in its Weyl
+group. In the order $\nu=(3),(21),(111)$ the rows are
+\[
+ c_\nu\sum_{\mu\vdash3} z_\mu^{-1}\chi^\nu(\mu)R_\mu,\qquad
+ (c_\nu)=
+ \begin{cases}(1,1,1)&\sigma=1,\\(-1,-1,1)&\sigma=-1,\end{cases}
+\]
+where $z_\mu$ is the symmetric group centralizer order. To check
+the unitary signs directly, the physical negative action on the
+subsystem is $w_0\Gamma$ for the longest element and the positive
+graph action. Thus the three physical orders are $(q+1)^2N$,
+$(q^2-1)N,N^2$. The raw degrees are the common prime-to-$p$
+numerator divided by these orders with signs $+,-,+$. Against the
+three Weyl rows $(1,1,1),(2,0,-1),(1,-1,1)$ the signs of these
+sums are $-,-,+$. Indeed after removing the common factor
+$1/(6N)$ the first equals
+$-6(q+1)/((q^2-1)(q+1)^2N)$, and the second has sign
+$N-(q+1)^2$. This fixes the positive degrees without a change
+of generator.
+
+\subsection{The elliptic torus of order \texorpdfstring{$\Phi_{12}(q)$}{Phi12(q)}}
+For the seven regular series the torus orders are
+$(q^3\pm1)(q\pm1)$ with independent signs,
+$(q^2\pm q+1)^2$ and $M=q^4-q^2+1$. Use any weight in the
+integral quotient with trivial stabilizer in $C_W(E)$, up to this
+group. The character is $\eps_G\eps_T R_T^G(\theta)$ by
+orthogonality and degree. The last order illustrates why preserving
+the weight matters even when all nonidentity points are regular.
+\begin{prop}
+Choose $E=\tau s_a s_d$ acting on rows, $s_i$ denoting a reflection.
+An adjoint cyclic weight is $\lambda_0=a$ and a simply connected one
+is $\lambda_1=(a-b)/2$. On corresponding points the coordinates
+$z_i=\lambda_i(t_i)$ and dual exponents are related by
+\[
+ z_0=z_1^{\,1-q^3},\qquad k_1\equiv (1-q^3)k_0\pmod M .
+\]
+Every nonidentity point is regular. The nonzero character parameters
+are taken modulo the actions $\pm1,\pm q^3$, and the degree is
+$(q^6-1)^2$.
+\end{prop}
+\begin{proof}
+For $U=E^{-1}$ the first four iterates of $a$ are
+$a,d,-c-d,-b$, a basis of $Q_0$, and $aU^4=aU^2-a$.
+Thus the module is $\Z[U]/(\Phi_{12}(U))$, with $U$ acting as
+$q$ on the finite quotient. In particular $U^6=-1$.
+The vector $\lambda_1=a(1+U^3)/2$ lies in $P$, and multiplication
+by $(1+U^3)/2$ has determinant $1/4$ since the eigenvalues of
+$U^3$ are $i,-i$, each twice. The iterates now span $P$, since
+$[P:Q_0]=4$. Since
+$a=\lambda_1(1-U^3)$, the two conversion formulas follow.
+The roots form two cycles of length twelve under $U$. To see this,
+$U$ has only primitive twelfth roots as eigenvalues, and $a$ and
+$c$ are in different cycles since $aU^4=-a-c-d$ and $aU^5=-b-d$.
+Their coefficients in the cyclic quotient are $1$ and $-q^2-q$,
+both units since $\Phi_{12}(0)=\Phi_{12}(\pm1)=1$.
+This proves regularity in both frames. A Weyl element commuting
+with $U$ is multiplication by an element of $\Q(\zeta_{12})$
+on this cyclic module over $\Q$. It is a root of unity by finiteness,
+hence a power of $U$ (the roots of unity in this field have order
+dividing twelve). Among the powers just the multiples of three
+are Weyl actions, by the projection to the diagram automorphisms.
+As $q^6\equiv-1\bmod M$ and $M$ is odd, none of the three
+nonidentity actions fixes a nonzero exponent. The degree follows
+from $|G|_{p'}=(q^8+q^4+1)(q^6-1)(q^2-1)$.
+\end{proof}
+
+For example, at $q=2$ we have $M=13$. Under these weights
+$z_0=\zeta_{13}$ and $k_0=1$ correspond to
+$z_1=\zeta_{13}^{11}$ and $k_1=6$. Indeed $6\cdot11\equiv1$
+modulo thirteen. The two transport rules have opposite directions,
+even on this smallest field.
