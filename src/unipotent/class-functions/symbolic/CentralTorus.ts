@@ -15,6 +15,27 @@ export function centralFrobenius(rank: number, action?: Matrix): Matrix {
   return torus(matrix).F;
 }
 
+/**
+ * Compute (qφ−1)x on a rational lift, before reducing modulo the lattice.
+ * For a weight use the transposed action. The integral part matters when
+ * reconstructing an ambient weight after a central isogeny.
+ */
+export function torusDiscrepancy(
+  q: bigint,
+  action: Matrix,
+  point: readonly Rational[],
+): readonly Rational[] {
+  return action.map((row, i) => pairing(row, point).mul(q).sub(point[i]));
+}
+
+/** A point in the supplied basis is rational exactly when its discrepancy is integral. */
+export function rationalTorusPoint(q: bigint, action: Matrix, point: readonly Rational[]): boolean {
+  return (
+    point.length === action.length &&
+    torusDiscrepancy(q, action, point).every((x) => x.denominator === 1n)
+  );
+}
+
 /** Pair a torus weight with a rational point or with a lift of prescribed discrepancy. */
 export function centralPairing(
   q: bigint,
@@ -30,16 +51,14 @@ export function centralPairing(
   ) {
     throw new RangeError('Supply one point and weight coordinate per central direction');
   }
-  let phase = new Rational(0);
-  for (const [i, row] of action.entries()) {
-    const error = pairing(row, point)
-      .mul(q)
-      .sub(point[i])
-      .sub(discrepancy?.[i] ?? 0);
-    if (error.denominator !== 1n) {
-      throw new RangeError('The central torus point has the wrong Frobenius discrepancy');
-    }
-    phase = phase.add(point[i].mul(integer(weight[i])));
+  const errors = torusDiscrepancy(q, action, point);
+  if (errors.some((x, i) => x.sub(discrepancy?.[i] ?? 0).denominator !== 1n)) {
+    throw new RangeError('The central torus point has the wrong Frobenius discrepancy');
   }
+
+  const phase = point.reduce(
+    (total, x, i) => total.add(x.mul(integer(weight[i]))),
+    new Rational(0),
+  );
   return moduloOne(phase);
 }

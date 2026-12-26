@@ -416,7 +416,7 @@ on the three primitive forms. `SignedSpinInduction.ts` transports the
 residual difference in the chosen tensor order.
 `SignedSpinStartingPair.ts` supplies marked residual traces through
 `TypeAStartingPair.ts` and `WeilStartingPair.ts`. The former uses
-`type-a/OrderedTracePolynomial.ts` to evaluate phases while keeping
+`type-a/ordered/OrderedTracePolynomial.ts` to evaluate phases while keeping
 the Green and Gauss powers symbolic.
 
 For [exchanged pairs](paired-spin.md), `irreducible/paired/PairedSpectrum.ts`
@@ -515,7 +515,7 @@ The signed and paired evaluators share rational vector validation in
 `signed/SignedSpinDomain.ts`. The sum and difference use the same lift
 from `spin/SpinEvaluation.ts`. Each trace keeps its own geometric terms
 and uses `spin/SpinTrace.ts` for Clifford reconstruction and signed
-column products. `type-a/OrderedTracePolynomial.ts` supplies the
+column products. `type-a/ordered/OrderedTracePolynomial.ts` supplies the
 compressed GL or GU value.
 
 The ordinary similitude implementation in `irreducible/gso` keeps connected
@@ -537,8 +537,11 @@ quotient helper applies the additional central-character condition.
 
 [Central descent](central-descent.md) uses `symbolic/CentralTorus.ts` for
 the Frobenius discrepancy and weight pairing. In `irreducible/type-a/`,
-`IntermediateTypeA.ts` selects the determinant subgroup and reuses the
-ordered GL and GU traces. In `irreducible/triality/`, `TrialityCentral.ts`
+`IntermediateTypeA.ts` selects the determinant subgroup. In `type-a/ordered/`,
+`TraceComponents.ts` compresses both the class and dual slots for each
+supported divisor. `TraceWeights.ts` keeps the split and Hermitian signs
+separate. `TraceEvaluation.ts` transports the residues for both the formal
+polynomial and its exact specialization. In `irreducible/triality/`, `TrialityCentral.ts`
 splits rational tori in the paired lattices and `TrialityMarks.ts` uses
 the rational normalizer to test common changes of generators.
 

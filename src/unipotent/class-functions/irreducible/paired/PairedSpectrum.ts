@@ -52,9 +52,9 @@ export function oppositeSlot(multiplier: Rational, partition: readonly number[])
 /** Vector dimension of the free four-sets, the self-opposite pair and the two fixed factors. */
 export function pairedDimension(
   blocks: readonly Pick<Pair, 'degree' | 'partition'>[],
-  exceptionalSize = 0,
-  fixedRank = 0,
-  odd = false,
+  exceptionalSize: number = 0,
+  fixedRank: number = 0,
+  odd: boolean = false,
 ): number {
   let rank = fixedRank;
   for (const block of blocks) {

@@ -24,11 +24,19 @@ import {
 } from '../../symbolic/signed-cycles/TypeACycles.js';
 import type { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
 import { linearCharacterResidues } from './LinearCharacterDomain.js';
-import { determinantFourierWeight, linearTraceComponents } from './LinearTraceComponents.js';
-import { orderedTraceDegree, orderedLinearDomain } from './LinearTraceDomain.js';
-import { tracePolynomials } from './OrderedTracePolynomial.js';
+import { determinantFourierWeight } from './ordered/TraceWeights.js';
+import { linearTraceComponents, unitaryTraceComponents } from './ordered/TraceComponents.js';
+import {
+  additiveScale,
+  orderedTraceDegree,
+  orderedLinearDomain,
+  powerPermutation,
+} from './ordered/LinearTraceDomain.js';
+import { tracePolynomials } from './ordered/OrderedTracePolynomial.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
-import { unitaryTraceComponents } from './UnitaryTraceComponents.js';
+
+import type { OrderedUnitaryConstituent } from './ordered/OrderedUnitaryTypes.js';
+import type { OrderedLinearConstituent } from './ordered/OrderedLinearTypes.js';
 
 type Source = GeneralLinearCharacterExpression | UnitaryCharacterExpression;
 type Integers = readonly (bigint | number)[];
@@ -112,22 +120,30 @@ export interface IntermediateTypeACharacter {
   values(point: IntermediateTypeAPoint): readonly Polynomial[];
 }
 
+/** Keep the determinant, signed Frobenius and compression rule in the same frame. */
+function determinantFrame(source: Source, limit: number) {
+  if (source instanceof UnitaryCharacterExpression) {
+    return {
+      step: -1 as const,
+      determinant: specialUnitarySpectrum(source.parameter).determinant,
+      components: (selection: OrderedUnitaryConstituent) =>
+        unitaryTraceComponents(source, selection, limit),
+    };
+  }
+  return {
+    step: 1 as const,
+    determinant: specialLinearSpectrum(source.parameter).determinant,
+    components: (selection: OrderedLinearConstituent) =>
+      linearTraceComponents(source, selection, limit),
+  };
+}
+
 function geometricOrder(order: number, field: FiniteField): number {
   let m = order;
   while (m % field.characteristic === 0) {
     m /= field.characteristic;
   }
   return m;
-}
-
-function powerPermutation(generator: readonly number[], power: number): number[] {
-  return generator.map((_, i) => {
-    let j = i;
-    for (let k = 0; k < power; k++) {
-      j = generator[j];
-    }
-    return j;
-  });
 }
 
 /**
@@ -156,14 +172,7 @@ export function intermediateTypeACharacter(
     throw new RangeError('Supply the central kernel in the torus basis');
   }
   const coordinates = source.characterCoordinates;
-  let step: 1 | -1 = 1;
-  let determinant: EigenvalueExpression;
-  if (source instanceof UnitaryCharacterExpression) {
-    step = -1;
-    determinant = specialUnitarySpectrum(source.parameter).determinant;
-  } else {
-    determinant = specialLinearSpectrum(source.parameter).determinant;
-  }
+  const { step, determinant, components } = determinantFrame(source, limit);
   const scalarCoefficients = Object.freeze(source.character.factors.map(primaryBlockSize));
   const centralConditions = Object.freeze({
     scalarCoefficients,
@@ -265,10 +274,7 @@ export function intermediateTypeACharacter(
     ) {
       throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
     }
-    const square = point.additiveCharacterSquareClass ?? 1;
-    if (square === -1 && field.characteristic === 2) {
-      throw new RangeError('Every additive scale in characteristic two is a square');
-    }
+    const square = additiveScale(q, point.additiveCharacterSquareClass);
     // Translation by 1/h₀ on the decorated slots is the h/h₀ power
     // of the rational generator. The stored permutation is geometric.
     const selection = orderedLinearDomain(source.character, {
@@ -281,14 +287,8 @@ export function intermediateTypeACharacter(
         stabilizer.geometricOrder / order,
       ),
     });
-    let components;
-    if (source instanceof UnitaryCharacterExpression) {
-      components = unitaryTraceComponents(source, selection, limit);
-    } else {
-      components = linearTraceComponents(source, selection, limit);
-    }
     const traces = tracePolynomials(
-      components,
+      components(selection),
       source.character,
       field,
       phases,

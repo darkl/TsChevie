@@ -10,10 +10,13 @@ import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import {
   compressedLinearValue,
   type CompressedLinearRow,
-} from '../type-a/OrderedTracePolynomial.js';
+} from '../type-a/ordered/OrderedTracePolynomial.js';
 import { linearCharacterDomain, linearCharacterResidues } from '../type-a/LinearCharacterDomain.js';
-import { compressLinearCharacter, compressedLinearResidues } from '../type-a/LinearTraceDomain.js';
-import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
+import {
+  compressLinearCharacter,
+  compressedLinearResidues,
+} from '../type-a/ordered/LinearTraceDomain.js';
+import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import { OrdinaryFlags, columnLengths } from './OrdinaryFlags.js';
 import type { SignedDomain, SignedOrbit } from './SignedSpinDomain.js';
 import type { SignedSpinProduct } from './SignedSpinTypes.js';

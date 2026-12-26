@@ -1,19 +1,19 @@
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type {
   DeterminantJordanClass,
   SpecializedDeterminantJordanClass,
-} from '../../catalogs/DeterminantClassLabels.js';
-import { linearCharacterResidues } from './LinearCharacterDomain.js';
-import { Rational } from '../../../../algebra/Rational.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+} from '../../../catalogs/DeterminantClassLabels.js';
+import { linearCharacterResidues } from '../LinearCharacterDomain.js';
+import { Rational } from '../../../../../algebra/Rational.js';
+import { moduloOne } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type {
   GeneralLinearJordanCharacter,
   LinearCharacterFactor,
   LinearCharacterCoordinate,
   LinearCharacterCondition,
-} from './LinearCharacterTypes.js';
+} from '../LinearCharacterTypes.js';
 import type { OrderedLinearConstituent, CompressedLinearCoordinate } from './OrderedLinearTypes.js';
 
 interface DualSlot {
@@ -114,6 +114,17 @@ interface CompressedLinearCharacter {
   readonly coordinates: readonly CompressedLinearCoordinate[];
 }
 
+/** Power of a certified translation on the expanded geometric dual slots. */
+export function powerPermutation(generator: readonly number[], power: number): number[] {
+  return generator.map((_, i) => {
+    let j = i;
+    for (let k = 0; k < power; k++) {
+      j = generator[j];
+    }
+    return j;
+  });
+}
+
 /** Quotient dual slots by an order-d scalar and follow their induced Frobenius cycles. */
 export function compressLinearCharacter(
   character: GeneralLinearJordanCharacter,
@@ -122,13 +133,7 @@ export function compressLinearCharacter(
 ): CompressedLinearCharacter {
   const domain = slots(character),
     h = selection.order;
-  const permutation = domain.map((_, i) => {
-    let x = i;
-    for (let j = 0; j < h / d; j++) {
-      x = selection.determinantPermutation[x];
-    }
-    return x;
-  });
+  const permutation = powerPermutation(selection.determinantPermutation, h / d);
   const blocks = cycles(permutation);
   const blockOf = Array<number>(domain.length);
   blocks.forEach((block, i) =>
@@ -266,6 +271,14 @@ export function orderedTraceConditions(
   ]);
 }
 
+/** Resolve the square class of the scale in the fixed absolute-trace character. */
+export function additiveScale(fieldSize: bigint, square: 1 | -1 = 1): 1 | -1 {
+  if (fieldSize % 2n === 0n && square === -1) {
+    throw new RangeError('Every additive scale in characteristic two is a square');
+  }
+  return square;
+}
+
 /** Validate both original domains before any zero Fourier weight can suppress evaluation.
  * The same determinant-fibre and central-descent checks apply to GL/SL and GU/SU.
  * The step selects ordinary or inverse-q Frobenius, with the respective cyclic moduli. */
@@ -277,9 +290,7 @@ export function orderedTraceSpecialization(
 ): OrderedTraceSpecialization {
   const label = data.parameter.specialize(options);
   const fieldSize = label.fieldSize;
-  if (fieldSize % 2n === 0n && selection.additiveCharacterSquareClass === -1) {
-    throw new RangeError('Every additive scale in characteristic two is a square');
-  }
+  additiveScale(fieldSize, selection.additiveCharacterSquareClass);
   const { residues, stabilizer } = linearCharacterResidues(
     data.character,
     data.characterCoordinates,

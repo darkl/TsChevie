@@ -14,8 +14,11 @@ import type { Sign, SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { spinFrame } from '../spin/SpinFrame.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
-import { compressedLinearResidues, compressLinearCharacter } from '../type-a/LinearTraceDomain.js';
-import type { CompressedLinearRow } from '../type-a/OrderedTracePolynomial.js';
+import {
+  compressedLinearResidues,
+  compressLinearCharacter,
+} from '../type-a/ordered/LinearTraceDomain.js';
+import type { CompressedLinearRow } from '../type-a/ordered/OrderedTracePolynomial.js';
 import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
 
 const half = new Rational(1, 2);

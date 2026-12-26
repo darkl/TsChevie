@@ -26,8 +26,8 @@ import type {
 } from './LinearCharacterTypes.js';
 import { linearCharacterResidues } from './LinearCharacterDomain.js';
 import { specializeLinearCharacter } from './GeneralLinearCharacter.js';
-import { OrderedSpecialUnitaryCharacterExpression } from './OrderedUnitaryCharacter.js';
-import type { OrderedUnitaryConstituent } from './OrderedUnitaryTypes.js';
+import { OrderedSpecialUnitaryCharacterExpression } from './ordered/OrderedUnitaryCharacter.js';
+import type { OrderedUnitaryConstituent } from './ordered/OrderedUnitaryTypes.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 
 /** Exact full PGU value with its decorated norm-one scalar-orbit identity. */

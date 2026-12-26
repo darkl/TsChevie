@@ -1,11 +1,10 @@
-import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { CyclotomicHalfPolynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { orderedTracePolynomial } from './OrderedTracePolynomial.js';
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import type { LinearCharacterCondition } from './LinearCharacterTypes.js';
-import type { SpecialUnitaryCharacterExpression } from './UnitaryCharacterDescent.js';
+import { enumerationBudget } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import type { LinearCharacterCondition } from '../LinearCharacterTypes.js';
+import type { SpecialUnitaryCharacterExpression } from '../UnitaryCharacterDescent.js';
 import type {
   OrderedUnitaryConstituent,
   OrderedUnitaryComponent,
@@ -16,11 +15,9 @@ import {
   orderedLinearDomain,
   orderedTraceConditions,
   orderedTraceDegree,
-  orderedTraceSpecialization,
-  compressedLinearResidues,
 } from './LinearTraceDomain.js';
-import { linearCoefficientProduct } from './LinearTraceComponents.js';
-import { unitaryTraceComponents, unitaryRegularScalar } from './UnitaryTraceComponents.js';
+import { unitaryTraceComponents } from './TraceComponents.js';
+import { orderedTerms, specializeOrderedTrace } from './TraceEvaluation.js';
 
 /** One SU or PSU irreducible in the regular-datum ordering, with a certified norm-one self-twist. */
 export class OrderedSpecialUnitaryCharacterExpression {
@@ -64,21 +61,10 @@ export class OrderedSpecialUnitaryCharacterExpression {
     this.components = unitaryTraceComponents(
       source.lift,
       this.selection,
-      maximumTerms,
+      this.#maximumTerms,
       source.parameter.labelPower,
     );
-    this.terms = Object.freeze(
-      this.components.flatMap((component) =>
-        component.source.terms.map((term) =>
-          Object.freeze({
-            order: component.order,
-            coefficient: linearCoefficientProduct(term.coefficient, component.coefficient),
-            ...(component.regularScalar && { regularScalar: component.regularScalar }),
-            theta: term.theta,
-          }),
-        ),
-      ),
-    );
+    this.terms = orderedTerms(this.components);
     Object.freeze(this);
   }
 
@@ -86,57 +72,15 @@ export class OrderedSpecialUnitaryCharacterExpression {
    * The field selects the Frobenius phases and the absolute-trace Gauss normalization.
    * @throws RangeError for incompatible class, self-twist or descent data. */
   polynomialValue(options: DeligneLusztigExpressionSpecialization): CyclotomicHalfPolynomial {
-    return orderedTracePolynomial(this, options, -1);
+    return orderedTracePolynomial(this, options);
   }
 
   /** Validate the marked SU class, full signed self-twist permutation and optional PSU central descent.
    * Evaluate the signed compression and finite-field scalars with the selected additive character.
    * @throws RangeError for a failed domain, wrong origin label or an excessive exact Gauss sum. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedOrderedUnitaryCharacter {
-    const { label, residues } = orderedTraceSpecialization(this, this.selection, options, -1);
-    const fieldSize = label.fieldSize;
-    let value = CyclotomicNumber.of(0);
-    const terms: SpecializedOrderedUnitaryCharacter['terms'][number][] = [];
-    for (const component of this.components) {
-      const selected = compressedLinearResidues(
-        this.character,
-        component.coordinates,
-        component.source.character.factors.map((f) => f.degree),
-        fieldSize,
-        residues,
-        -1,
-      );
-      const smaller = component.source.specialize({ ...options, character: selected });
-      let scalar = CyclotomicNumber.of(1);
-      if (component.regularScalar) {
-        scalar = unitaryRegularScalar(
-          component.regularScalar,
-          fieldSize,
-          this.selection.additiveCharacterSquareClass ?? 1,
-          this.#maximumTerms,
-        );
-      }
-      const scale = component.coefficient.evaluate(fieldSize);
-      for (const term of smaller.terms) {
-        const coefficient = scale.mul(term.coefficient),
-          contribution = term.theta.mul(coefficient).mul(scalar);
-        value = value.add(contribution);
-        terms.push(
-          Object.freeze({
-            order: component.order,
-            coefficient,
-            theta: term.theta,
-            regularScalar: scalar,
-            contribution,
-          }),
-        );
-      }
-    }
-    return Object.freeze({
-      ...label,
-      value,
-      degree: this.degree.evaluate(fieldSize),
-      terms: Object.freeze(terms),
-    });
+    return specializeOrderedTrace(this, options, this.#maximumTerms, (regularScalar) => ({
+      regularScalar,
+    }));
   }
 }

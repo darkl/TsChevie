@@ -24,7 +24,11 @@ import {
   pairing,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { hasTrialityRootAction } from '../../../levi/shared/TrialityLevi.js';
-import { centralPairing } from '../../symbolic/CentralTorus.js';
+import {
+  centralPairing,
+  rationalTorusPoint,
+  torusDiscrepancy,
+} from '../../symbolic/CentralTorus.js';
 import { rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
@@ -133,17 +137,13 @@ function coordinates<T>(point: TrialityProduct<T>, r: number): readonly T[] {
   return [...point.central, ...point.derived];
 }
 
-function frobenius(q: bigint, action: Matrix, v: Point): Point {
-  return action.map((row) => pairing(row, v).mul(q));
-}
-
 // On either lattice obstruction, F=q wφ kills the group for even q.
 // For odd q it satisfies 1+F+F²=0. Thus (1−F)⁻¹ is 1 or F, respectively.
 function correction(q: bigint, action: Matrix, v: Point): Point {
   if (q % 2n === 0n) {
     return v;
   }
-  return frobenius(q, action, v);
+  return action.map((row) => pairing(row, v).mul(q));
 }
 
 function polynomial(row: TrialityDerivedRow, options: TrialityCentralSpecialization): Polynomial {
@@ -225,14 +225,11 @@ export function trialityCentralTransport(input: RootDatumCoset): TrialityCentral
       },
       split(fieldSize: number | bigint, point: Point): TrialityProduct<Rational> {
         const { q } = finiteField(fieldSize, 0);
-        if (
-          point.length !== W.rank ||
-          frobenius(q, ambient.inputF, point).some((x, i) => x.sub(point[i]).denominator !== 1n)
-        ) {
+        if (!rationalTorusPoint(q, ambient.inputF, point)) {
           throw new RangeError('Expected a rational point of the supplied ambient torus');
         }
         const lift = transpose(rationalMultiply(back, transpose([point])))[0];
-        const error = frobenius(q, product, lift).map((x, i) => x.sub(lift[i]));
+        const error = torusDiscrepancy(q, product, lift);
         const delta = correction(q, product, error);
         return parts(
           lift.map((x, i) => moduloOne(x.add(delta[i]))),
@@ -247,8 +244,8 @@ export function trialityCentralTransport(input: RootDatumCoset): TrialityCentral
         const w = coordinates(weight, r).map((x) => new Rational(integer(x)));
         const lift = rationalMultiply([w], back)[0];
         const delta = correction(q, dual, lift);
-        const image = frobenius(q, dual, delta);
-        return Object.freeze(lift.map((x, i) => x.add(image[i]).sub(delta[i]).toBigInt()));
+        const change = torusDiscrepancy(q, dual, delta);
+        return Object.freeze(lift.map((x, i) => x.add(change[i]).toBigInt()));
       },
     });
   }

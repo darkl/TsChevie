@@ -242,7 +242,7 @@ export type {
   SpecializedSpecialLinearCharacter,
   SpecializedProjectiveLinearCharacter,
 } from './irreducible/type-a/LinearCharacterDescent.js';
-export { OrderedSpecialLinearCharacterExpression } from './irreducible/type-a/OrderedLinearCharacter.js';
+export { OrderedSpecialLinearCharacterExpression } from './irreducible/type-a/ordered/OrderedLinearCharacter.js';
 export type {
   OrderedLinearConstituent,
   CompressedLinearCoordinate,
@@ -250,7 +250,7 @@ export type {
   OrderedLinearComponent,
   OrderedLinearTerm,
   SpecializedOrderedLinearCharacter,
-} from './irreducible/type-a/OrderedLinearTypes.js';
+} from './irreducible/type-a/ordered/OrderedLinearTypes.js';
 export {
   UnitaryCharacterExpression,
   unitaryCharacterExpression,
@@ -266,14 +266,14 @@ export type {
   SpecializedProjectiveUnitaryCharacter,
   SpecializedSpecialUnitaryCharacter,
 } from './irreducible/type-a/UnitaryCharacterDescent.js';
-export { OrderedSpecialUnitaryCharacterExpression } from './irreducible/type-a/OrderedUnitaryCharacter.js';
+export { OrderedSpecialUnitaryCharacterExpression } from './irreducible/type-a/ordered/OrderedUnitaryCharacter.js';
 export type {
   OrderedUnitaryConstituent,
   UnitaryRegularScalar,
   OrderedUnitaryComponent,
   OrderedUnitaryTerm,
   SpecializedOrderedUnitaryCharacter,
-} from './irreducible/type-a/OrderedUnitaryTypes.js';
+} from './irreducible/type-a/ordered/OrderedUnitaryTypes.js';
 
 export {
   intermediateTypeACharacter,

@@ -1,6 +1,6 @@
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
+import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
+import { CyclotomicHalfPolynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { finiteField, type FiniteField } from '../../../../../algebra/FiniteField.js';
 
 function quadraticScale(field: FiniteField, power: number, squareClass: 1 | -1): number {
   return (-1) ** ((field.exponent - 1) * power) * squareClass ** power;

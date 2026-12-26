@@ -1,9 +1,9 @@
-import type { Rational } from '../../../../algebra/Rational.js';
-import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import type { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
-import type { LinearCharacterTerm } from './LinearCharacterTypes.js';
-import type { SpecializedDeterminantJordanClass } from '../../catalogs/DeterminantClassLabels.js';
+import type { Rational } from '../../../../../algebra/Rational.js';
+import type { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
+import type { GeneralLinearCharacterExpression } from '../GeneralLinearCharacter.js';
+import type { LinearCharacterTerm } from '../LinearCharacterTypes.js';
+import type { SpecializedDeterminantJordanClass } from '../../../catalogs/DeterminantClassLabels.js';
 
 /** A q-free domain for the ordered constituents in the fixed Whittaker convention. */
 export interface OrderedLinearConstituent {

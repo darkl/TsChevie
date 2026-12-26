@@ -1,10 +1,10 @@
-import type { Rational } from '../../../../algebra/Rational.js';
-import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { UnitaryCharacterExpression } from './UnitaryCharacter.js';
+import type { Rational } from '../../../../../algebra/Rational.js';
+import type { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
+import type { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { UnitaryCharacterExpression } from '../UnitaryCharacter.js';
 import type { CompressedLinearCoordinate } from './OrderedLinearTypes.js';
-import type { LinearCharacterTerm } from './LinearCharacterTypes.js';
-import type { SpecializedDeterminantJordanClass } from '../../catalogs/DeterminantClassLabels.js';
+import type { LinearCharacterTerm } from '../LinearCharacterTypes.js';
+import type { SpecializedDeterminantJordanClass } from '../../../catalogs/DeterminantClassLabels.js';
 
 /** Cyclic row ordering in the regular-datum convention of docs/unitary-clifford-traces.md. */
 export interface OrderedUnitaryConstituent {

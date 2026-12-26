@@ -1,5 +1,5 @@
-import { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
-import type { OrderedLinearConstituent } from './OrderedLinearTypes.js';
+import { OrderedSpecialLinearCharacterExpression } from './ordered/OrderedLinearCharacter.js';
+import type { OrderedLinearConstituent } from './ordered/OrderedLinearTypes.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';

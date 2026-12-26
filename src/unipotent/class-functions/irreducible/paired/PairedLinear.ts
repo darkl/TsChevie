@@ -11,13 +11,12 @@ import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters
 import { typeAFactorization } from '../../../type-a/TypeAFactorization.js';
 import { typeAEnnola } from '../../../type-a/TypeADegrees.js';
 import { typeAGreenValue } from '../../../type-a/TypeAGreenValues.js';
-import { linearTraceStatistics } from '../type-a/LinearTraceComponents.js';
-import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
+import { linearTraceStatistics, unitaryTraceWeight } from '../type-a/ordered/TraceWeights.js';
+import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import {
   applyUnitaryRegularScalar,
   compressedLinearValue,
-} from '../type-a/OrderedTracePolynomial.js';
-import { unitaryTraceWeight } from '../type-a/UnitaryTraceComponents.js';
+} from '../type-a/ordered/OrderedTracePolynomial.js';
 import type { Sign, SignedSpinFree } from '../signed/SignedSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { PairedReturn } from './PairedDomain.js';

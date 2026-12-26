@@ -2,6 +2,7 @@ import { finiteField } from '../../../../algebra/FiniteField.js';
 import { gcd, integer, lcm, modularInverse, type Rational } from '../../../../algebra/Rational.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import { pairing } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { rationalTorusPoint } from '../../symbolic/CentralTorus.js';
 import { trialityTorusDomain } from './toral/TrialityTorusDomain.js';
 
 type Coordinates = readonly Rational[];
@@ -53,12 +54,7 @@ function images(q: bigint, mark: TrialityPowerMark): readonly Coordinates[] {
     return mark.orbit ?? [];
   }
   const { normalizer } = trialityTorusDomain(torus.parent, torus);
-  if (
-    coordinates.length !== torus.W.rank ||
-    torus.inputF.some(
-      (row, i) => pairing(row, coordinates).mul(q).sub(coordinates[i]).denominator !== 1n,
-    )
-  ) {
+  if (!rationalTorusPoint(q, torus.inputF, coordinates)) {
     throw new RangeError('Supply rational coordinates on the specified triality torus');
   }
   if (torus.parent.W.roots.some((root) => pairing(root, coordinates).denominator === 1n)) {

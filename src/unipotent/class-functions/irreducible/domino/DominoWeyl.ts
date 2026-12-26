@@ -15,7 +15,7 @@ import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { pairedSpectrum, type PairedSpectrum } from '../paired/PairedSpectrum.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
+import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import type { DominoSpinCycle, DominoSpinParameter, DominoSpinTwist } from './DominoSpinTypes.js';
 
 /** Fixed-Weyl data in the marked similitude lift. */

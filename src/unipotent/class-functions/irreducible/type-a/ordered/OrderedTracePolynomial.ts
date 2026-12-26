@@ -1,28 +1,29 @@
-import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
-import type { Rational } from '../../../../algebra/Rational.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { characterTermPhase } from '../even-symplectic/EvenCharacterSpecialization.js';
+import { CyclotomicHalfPolynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { finiteField, type FiniteField } from '../../../../../algebra/FiniteField.js';
+import type { Rational } from '../../../../../algebra/Rational.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
+import { characterTermPhase } from '../../even-symplectic/EvenCharacterSpecialization.js';
 import {
   symbolicConstant,
   symbolicElement,
   symbolicFrobenius,
-} from '../../symbolic/SymbolicElements.js';
-import { unitaryPhases } from '../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
-import { linearCharacterTerms } from './LinearCharacterExpansion.js';
+} from '../../../symbolic/SymbolicElements.js';
+import { unitaryPhases } from '../../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
+import { linearCharacterTerms } from '../LinearCharacterExpansion.js';
 import type {
   GeneralLinearJordanCharacter,
   LinearCharacterTerm,
   LinearJordanPrimary,
-} from './LinearCharacterTypes.js';
+} from '../LinearCharacterTypes.js';
 import type { OrderedLinearComponent } from './OrderedLinearTypes.js';
 import type { OrderedUnitaryComponent, UnitaryRegularScalar } from './OrderedUnitaryTypes.js';
-import { compressedLinearResidues, orderedTraceSpecialization } from './LinearTraceDomain.js';
+import { traceResidues, traceStep } from './TraceEvaluation.js';
+import { orderedTraceSpecialization } from './LinearTraceDomain.js';
 import { linearGaussPolynomial, quadraticGaussPower } from './LinearTraceGauss.js';
 import type { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
 import type { OrderedSpecialUnitaryCharacterExpression } from './OrderedUnitaryCharacter.js';
-import { unitaryRegularSign } from './UnitaryTraceComponents.js';
+import { unitaryRegularSign } from './TraceWeights.js';
 
 /** Evaluate only the roots of unity in an ordinary GL or GU expansion on a validated domain. */
 function linearPhasePolynomial(
@@ -103,8 +104,8 @@ export function applyUnitaryRegularScalar(
 export function orderedTracePolynomial(
   row: OrderedSpecialLinearCharacterExpression | OrderedSpecialUnitaryCharacterExpression,
   options: DeligneLusztigExpressionSpecialization,
-  step: 1 | -1,
 ): CyclotomicHalfPolynomial {
+  const step = traceStep(row);
   const { label, residues } = orderedTraceSpecialization(row, row.selection, options, step);
   const field = finiteField(label.fieldSize, 0);
   const square = row.selection.additiveCharacterSquareClass ?? 1;
@@ -141,14 +142,7 @@ export function tracePolynomials(
     if (part.coefficient.isZero) {
       continue;
     }
-    const smaller = compressedLinearResidues(
-      character,
-      part.coordinates,
-      part.source.character.factors.map((f) => f.degree),
-      field.q,
-      residues,
-      step,
-    );
+    const smaller = traceResidues(part, character, field.q, residues, step);
     let weight = CyclotomicHalfPolynomial.of(part.coefficient);
     if ('gauss' in part && part.gauss !== undefined) {
       weight = weight.mul(linearGaussPolynomial(field, part.gauss.order, part.gauss.power, square));
