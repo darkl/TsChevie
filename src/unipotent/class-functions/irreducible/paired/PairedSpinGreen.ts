@@ -39,7 +39,7 @@ export function transportSign(mark: PairedSpinTransport): Sign {
 }
 
 /** Compute one rational flag function per transported family and reuse it for all twists. */
-function spinTarget(
+export function spinTarget(
   block: SignedSpinFixed,
   primary: number,
   field: QuadraticSigns,

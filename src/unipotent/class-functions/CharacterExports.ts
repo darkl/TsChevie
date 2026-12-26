@@ -348,6 +348,19 @@ export type {
   DominoSpinTwist,
   SpinWeylDifference,
 } from './irreducible/domino/DominoSpinTypes.js';
+export { halfSpinCharacter } from './irreducible/half-spin/HalfSpinCharacter.js';
+export type { HalfSpinCalibration } from './irreducible/half-spin/HalfSpinCalibration.js';
+export type {
+  HalfSpinCharacter,
+  HalfSpinColumn,
+  HalfSpinDomino,
+  HalfSpinIndividual,
+  HalfSpinParameter,
+  HalfSpinPoint,
+  HalfSpinPosition,
+  HalfSpinScalar,
+  HalfSpinStaircase,
+} from './irreducible/half-spin/HalfSpinTypes.js';
 export { staircaseSpinCharacter } from './irreducible/staircase/StaircaseSpinCharacter.js';
 export type {
   StaircaseSpinCharacter,

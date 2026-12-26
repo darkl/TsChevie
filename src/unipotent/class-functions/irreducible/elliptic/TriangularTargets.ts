@@ -96,7 +96,8 @@ export function seed(index: number, side?: Sign, primitive?: Sign): Seed {
   };
 }
 
-function charge(block: SignedSpinFixed): number {
+/** Difference of the two odd residue counts on a triangular sign space. */
+export function charge(block: SignedSpinFixed): number {
   let result = 0;
   for (const length of block.partition) {
     if (length % 4 === 1) {
@@ -108,9 +109,8 @@ function charge(block: SignedSpinFixed): number {
   return result;
 }
 
-// The terminal reference is one rational vector class, with its actual
-// primitive signs. A simultaneous rescaling on the two spaces is harmless.
-function triangularTarget(
+/** Evaluate one triangular return with the specified terminal primitive signs. */
+export function triangularTarget(
   field: QuadraticSigns,
   block: SignedSpinFixed,
   primary: number,

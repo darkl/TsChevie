@@ -5,6 +5,7 @@ import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
   staircaseSpinCharacter,
+  halfSpinCharacter,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
   quadraticSpinSeries,
@@ -407,6 +408,38 @@ const staircase: import('tschevie/unipotent').StaircaseSpinCharacter = staircase
   3n,
   staircaseLabel,
 );
+const halfSpinLabel: import('tschevie').HalfSpinParameter = {
+  dimension: 12,
+  multiplier: new Rational(1, 2),
+  end: 1,
+  dualLift: 1,
+  exceptional: { phase: new Rational(1, 2), partition: [3, 2, 1] },
+  blocks: [],
+};
+const halfSpin: import('tschevie/unipotent').HalfSpinCharacter = halfSpinCharacter(
+  3n,
+  halfSpinLabel,
+);
+const exchangedPoint: import('tschevie').HalfSpinPoint = {
+  fixed: { partition: [5, 1], signs: [1, 1] },
+  spinor: 1,
+  lift: 1,
+  free: [],
+  transportTuple(tuple: import('tschevie').HalfSpinPosition): 1 | -1 {
+    if (tuple.opposite) {
+      return -1;
+    }
+    return 1;
+  },
+};
+if (halfSpin.kind === 'staircase') {
+  const calibration: import('tschevie/unipotent').HalfSpinCalibration = halfSpin.calibration;
+  const exchangedTrace: import('tschevie').StaircaseSpinTrace = halfSpin.nonlifting(exchangedPoint);
+}
+// @ts-expect-error The two dual lifts give different extensions.
+halfSpinCharacter(3, { dimension: 12, multiplier: new Rational(1, 2), end: 1, blocks: [] });
+// @ts-expect-error Only a surviving pair has an ordered difference.
+halfSpin.nonlifting(exchangedPoint);
 const corePoint: import('tschevie').StaircaseSpinPoint = {
   ...staircase.reference,
   transportTuple(tuple: import('tschevie/unipotent').StaircaseSpinTuple): 1 | -1 {

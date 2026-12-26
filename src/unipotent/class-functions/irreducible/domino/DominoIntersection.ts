@@ -55,10 +55,9 @@ export function dominoTrace(
   vector: SpinLift,
 ): DominoSpinTrace {
   const { field, dimension, coveringSign, maximumTerms, residualDimension } = domain;
-  const terms: DominoSpinTerm[] = [];
   const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.maximalFamily);
   if (lifts.length === 0) {
-    return spinTrace(field.q, coveringSign, terms);
+    return spinTrace<DominoSpinTerm>(field.q, coveringSign, []);
   }
 
   const count = spinTermCounter(maximumTerms, 'Signed Weyl induction exceeds maximumTerms');
@@ -123,6 +122,17 @@ export function dominoTrace(
     return points;
   }
 
+  return normalizedDomino(domain, twists, intersections);
+}
+
+/** Apply the pinning and fixed Weyl weights to covering or quotient intersections. */
+export function normalizedDomino(
+  domain: DominoDomain,
+  twists: readonly DominoSpinTwist[],
+  intersections: (twist: DominoSpinTwist) => readonly SpinGreenPoint[],
+): DominoSpinTrace {
+  const { dimension, residualDimension, field, coveringSign } = domain;
+  const terms: DominoSpinTerm[] = [];
   const rank = Math.floor(dimension / 2);
   const relativeRank = Math.floor(rank / 2);
   for (const twist of twists) {

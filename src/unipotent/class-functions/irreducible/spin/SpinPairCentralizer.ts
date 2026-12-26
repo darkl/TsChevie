@@ -96,6 +96,18 @@ function returnFactors(frame: SpinFrame, labels?: readonly Partition[]): ReturnF
   return factors;
 }
 
+// Test c·bw − b ∈ X on the actual weight lattice, for either
+// the component word or a signed representative of Frobenius.
+function preservesLift(frame: SpinFrame, image: readonly number[], scale: bigint): boolean {
+  const { normalized, lattice } = frame;
+  const difference = normalized.map((x) => x.neg());
+  for (const [i, slot] of image.entries()) {
+    const j = Math.abs(slot) - 1;
+    difference[j] = difference[j].add(normalized[i].mul(scale * BigInt(Math.sign(slot))));
+  }
+  return rationalMultiply([difference], lattice)[0].every((x) => x.denominator === 1n);
+}
+
 // The extra component, when present, takes y to -y. The signed
 // matching is unique modulo W_0. Test its difference in the actual X,
 // using the same basis change as in the character pairing.
@@ -103,7 +115,7 @@ function negatingComponent(
   frame: SpinFrame,
   factors: readonly ReturnFactor[],
 ): number[] | undefined {
-  const { group, rank, even, normalized, lattice } = frame;
+  const { group, rank, even, normalized } = frame;
   if (group.rank !== rank || (even && rank % 2 !== 0)) {
     return undefined;
   }
@@ -134,12 +146,7 @@ function negatingComponent(
   if (even && image.filter((x) => x < 0).length % 2 !== 0) {
     return undefined;
   }
-  const difference = normalized.map((x) => x.neg());
-  for (const [i, slot] of image.entries()) {
-    const j = Math.abs(slot) - 1;
-    difference[j] = difference[j].add(normalized[i].mul(Math.sign(slot)));
-  }
-  if (rationalMultiply([difference], lattice)[0].some((x) => x.denominator !== 1n)) {
+  if (!preservesLift(frame, image, 1n)) {
     return undefined;
   }
   return targets;
@@ -182,6 +189,19 @@ function returnImage(image: number[], factor: ReturnFactor, cycle: Partition): v
     }
     base += length;
   }
+}
+
+/** Check rationality and the negating component in X before enumerating any torus classes. */
+export function halfSpinPairTest(frame: SpinFrame, labels: readonly Partition[]): boolean {
+  const factors = returnFactors(frame, labels);
+  const image = Array<number>(frame.rank);
+  for (const f of factors) {
+    returnImage(image, f, Array<number>(f.slots[0].length).fill(1));
+  }
+  if (!preservesLift(frame, image, frame.field.q)) {
+    throw new RangeError('The marked dual lift must be rational on the half-spin quotient');
+  }
+  return negatingComponent(frame, factors) !== undefined;
 }
 
 /** Equations (5)–(7) for all type A returns without exceptional eigenspaces. */

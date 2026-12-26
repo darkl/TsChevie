@@ -103,7 +103,11 @@ export function dominoSpinCharacter(
   fieldSize: number | bigint,
   parameter: DominoSpinParameter,
 ): DominoSpinCharacter {
-  const domain = dominoDomain(fieldSize, parameter);
+  return dominoRows(dominoDomain(fieldSize, parameter));
+}
+
+/** Assemble the Spin rows from the same marked domain as a half-spin pair. */
+export function dominoRows(domain: DominoDomain): DominoSpinCharacter {
   const difference = fixedWeylDifference(domain);
   let ordinary: FaithfulSpinCharacter | undefined;
   function sum(): FaithfulSpinCharacter {

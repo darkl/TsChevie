@@ -27,6 +27,9 @@ squares of its eigenvalues against the multiplier $\mu$.
 | One slot has $x^2=-\mu$ and staircase core of height at least two    | Use [`staircaseSpinCharacter`](domino-spin.md#staircase-cores) with its marked mixed reference.                                  |
 | Frobenius exchanges the two spaces at $x^2=\mu$ with nonsquare $\mu$ | [Choose the symplectic return by its defect](quadratic-spin.md).                                                                 |
 
+For a [half-spin quotient](half-spin.md) use `halfSpinCharacter` to test the
+chosen dual lift and evaluate a pair on both rational cosets.
+
 For an irreducible rational parabolic product with a quadratic self-twist
 on each factor, [signed induction](signed-spin-induction.md) uses the
 ordered difference on its residual factor. In all these calculations,

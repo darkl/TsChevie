@@ -7,6 +7,9 @@ $x^2=-\mu$. Negation sends this space to its dual. Choose
 Both allow [additional exchanged pairs](paired-spin.md) with arbitrary
 common partitions. The slots at $x^2=\mu$ belong to separate series.
 
+For the quotient by a central volume, use the [half-spin selector](half-spin.md)
+to keep the lift of the dual point and evaluate a class outside the Spin image.
+
 The ordinary torus calculation gives the sum $S$ of the two characters.
 For minimal cores, [Theorem 19.1](classical-theory/exceptional-slots.md#choosing-a-formula)
 computes the difference $\Delta$ using a signed permutation group.

@@ -32,6 +32,11 @@ ordinary sum is available on every odd defect. The ordered formulas
 cover defect one with additional exchanged factors and every higher
 odd defect on a pure return.
 
+In split even rank, [half-spin characters](half-spin.md) keep the dual lift
+modulo the weight lattice of the quotient. For the empty core and for a
+pure self-opposite staircase, the selector also evaluates the ordered
+difference on the nonlifting coset.
+
 ## From a dual logarithm to a row
 
 Use exact phases in turns. In Spin or half-spin the entries are logarithms

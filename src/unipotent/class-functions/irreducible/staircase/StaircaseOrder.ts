@@ -62,7 +62,8 @@ function inversion(positive: Seed, negative: Seed, omega: Sign, minus: Sign): Si
   return (spinor * omega ** volume) as Sign;
 }
 
-function centralizer(space: SignedSpinFixed): number {
+/** Orthogonal unipotent centralizer dimension for a distinct odd staircase. */
+export function staircaseCentralizer(space: SignedSpinFixed): number {
   return space.partition.reduce((d, n, i) => d + (n - 1) / 2 + i * n, 0);
 }
 
@@ -113,7 +114,7 @@ export function staircaseOrder(
   const { minus } = quadraticSigns(field.q);
   const inversionSign = inversion(positive, negative, coveringSign, minus);
   const chains = first.space.partition.length + second.space.partition.length;
-  const degree = centralizer(first.space) + centralizer(second.space);
+  const degree = staircaseCentralizer(first.space) + staircaseCentralizer(second.space);
   let phase = 0;
   if (inversionSign === -1) {
     phase++;

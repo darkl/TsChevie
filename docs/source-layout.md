@@ -444,6 +444,14 @@ exchanged factors with the signed cycles on each target primary.
 It shares `elliptic/TriangularTargets.ts` and `elliptic/SpinCycleExpansion.ts`
 with the higher-defect symplectic series.
 
+The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
+tests the quotient lattice before choosing the ordered formula.
+`HalfSpinPositions.ts` enumerates the covering points under negative
+Frobenius. Both `HalfSpinDomino.ts` and `HalfSpinStaircase.ts` use
+one Green return on the exchanged sign spaces. `HalfSpinCalibration.ts`
+and `RotationGreen.ts` compute the multiplicity that orders the
+staircase extensions.
+
 `irreducible/quadratic/QuadraticSpinCharacter.ts` uses the same average and intersections
 for [exchanged symplectic spaces](quadratic-spin.md), with a diagonal
 Weyl label and quadratic scalar on each exceptional cycle.

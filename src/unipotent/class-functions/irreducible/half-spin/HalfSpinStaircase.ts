@@ -1,0 +1,92 @@
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  cycleTerms,
+  orbits,
+  type QuadraticSpinSeriesTerm,
+} from '../elliptic/SpinCycleExpansion.js';
+import { triangularCorrection } from '../elliptic/SpinGreenSeries.js';
+import { charge, sameChains, seed, triangularTarget } from '../elliptic/TriangularTargets.js';
+import { quadraticSigns, spinWeight } from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import { spinTermCounter } from '../spin/SpinEvaluation.js';
+import { spinTrace } from '../spin/SpinTrace.js';
+import type {
+  StaircaseSpinCharacter,
+  StaircaseSpinTrace,
+} from '../staircase/StaircaseSpinCharacter.js';
+import type { HalfSpinCalibration } from './HalfSpinCalibration.js';
+import {
+  exchangedGreen,
+  halfSpinPositions,
+  halfSpinTransport,
+  halfSpinVector,
+} from './HalfSpinPositions.js';
+import type { HalfSpinPoint } from './HalfSpinTypes.js';
+
+/** Normalize the nonlifting sum (29.5) at the Section 25 reference on the spin image. */
+export function nonliftingStaircase(
+  lifting: StaircaseSpinCharacter,
+  point: HalfSpinPoint,
+  calibration: () => HalfSpinCalibration,
+  limit: number,
+): StaircaseSpinTrace {
+  const { fieldSize: q, dimension, coveringSign: omega, core, relativeRank, coefficient } = lifting;
+  const vector = halfSpinVector(q, dimension / 2, omega, point);
+  const { fixed } = vector;
+  const start = seed(core, 1, -omega as Sign);
+  const extra = vector.dimension - start.size;
+  const zero = spinTrace<QuadraticSpinSeriesTerm>(q, omega, []);
+  if (
+    !vector.supported ||
+    fixed === undefined ||
+    vector.determinant !== 1 ||
+    extra < 0 ||
+    extra % 4 !== 0 ||
+    charge(fixed) !== charge(start.space)
+  ) {
+    return zero;
+  }
+  if (extra === 0 && (!sameChains(fixed, start.space) || fixed.signs[0] !== -omega)) {
+    return zero;
+  }
+
+  const count = spinTermCounter(limit, 'Half-spin flags and scalar positions exceed maximumTerms');
+  const green = triangularTarget(
+    quadraticSigns(q * q),
+    fixed,
+    0,
+    start,
+    point.complete?.bind(point),
+    count,
+  );
+  function ratio(cycles: Bipartition): Polynomial {
+    let result = new Polynomial([]);
+    for (const position of halfSpinPositions(vector, start.size, orbits(cycles), count)) {
+      const value = exchangedGreen(green(position.fixed)).mul(position.free);
+      if (value.isZero) {
+        continue;
+      }
+      let transport: Sign = 1;
+      if (relativeRank > 0) {
+        transport = halfSpinTransport(point, {
+          cycles,
+          scalars: position.scalars,
+          opposite: false,
+        });
+      }
+      result = result.add(value.scale(transport));
+    }
+    // At y_m every block lies on the positive space. The regular
+    // factors g_(q^j) cancel, leaving just the inverse correction.
+    return result.scale(triangularCorrection(core, relativeRank, cycles));
+  }
+
+  // The inversion phases agree. The absolute residual ratio is
+  // 2^(t/2) / 2^(t−1), independent of q and of the returning cycles.
+  const { sign, chains } = calibration();
+  const factor = new Rational(sign, 2n ** BigInt(chains / 2 - 1));
+  const mark = spinWeight(vector.weight, lifting.reference.lift, omega);
+  return spinTrace(q, omega, cycleTerms(lifting.weights, coefficient.scale(factor), mark, ratio));
+}
