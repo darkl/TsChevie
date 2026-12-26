@@ -289,7 +289,7 @@ export function intermediateTypeACatalog(
     full = unitaryOrderProduct(dimension).shift((dimension * (dimension - 1)) / 2);
   }
 
-  const kernel = centralKernel(dimension, input);
+  const kernel = centralKernel(dimension, step, input);
   const group = { ...input, ...kernel };
   const centralOrder = characteristicPolynomial(kernel.frobenius);
   const groupOrder = full.divExact(q.sub(step)).mul(centralOrder);

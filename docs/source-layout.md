@@ -603,6 +603,10 @@ the Frobenius discrepancy and weight pairing. In `irreducible/type-a/`,
 `IntermediateTypeAExpression.ts` checks the full generator before descent.
 The [quotient catalog](central-descent.md#quotient-families-and-representatives)
 in `type-a/intermediate/` shares the same kernel conditions.
+`CentralPresentation.ts` reads the [based datum](central-descent.md#from-a-based-root-datum)
+using the saturated central basis and the type A chain from the Levi
+calculation. A single Smith decomposition gives the kernel and both
+directions of transport on points and weights.
 `OrbitProfiles.ts` recovers the signed Frobenius rotations on either side.
 `OrbitCounts.ts` counts the exact stabilizers in each determinant residue.
 `CentralLattice.ts` uses Smith coordinates on the torus and its dual.

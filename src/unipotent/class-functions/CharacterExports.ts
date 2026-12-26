@@ -296,6 +296,12 @@ export type {
   TypeACentralFactor,
 } from './irreducible/type-a/IntermediateTypeAExpression.js';
 export { intermediateTypeACatalog } from './irreducible/type-a/intermediate/IntermediateCatalog.js';
+export {
+  intermediateTypeAPresentation,
+  type IntermediateTypeAPresentation,
+  type IntermediateTypeAPresentationOptions,
+  type IntermediateTypeAProduct,
+} from './irreducible/type-a/intermediate/CentralPresentation.js';
 export type {
   IntermediateTypeAForm,
   IntermediateTypeAPrimary,

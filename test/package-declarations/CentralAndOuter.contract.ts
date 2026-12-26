@@ -8,6 +8,7 @@ import {
   evenOrthogonalOuterSpringerData,
   intermediateTypeACharacter,
   intermediateTypeACatalog,
+  intermediateTypeAPresentation,
   trialityCentralTransport,
   trialityPowerChoices,
   trialityJordanUnipotentValue,
@@ -25,6 +26,16 @@ const centralPacket: import('tschevie').IntermediateTypeACharacter = intermediat
   centralLift,
   { kernelOrder: 2 },
 );
+const coordinates: import('tschevie').IntermediateTypeAPresentationOptions = { firstRoot: 0 };
+const presentation: import('tschevie/unipotent').IntermediateTypeAPresentation =
+  intermediateTypeAPresentation(rootdatum('slmod', 4, 2), coordinates);
+const paired: import('tschevie').IntermediateTypeAProduct<bigint> = presentation.restrictWeight([
+  0, 1, 0,
+]);
+const weight: readonly bigint[] = presentation.liftWeight(paired);
+const inferred: import('tschevie').IntermediateTypeACatalog = presentation.catalog;
+void [weight, inferred, intermediateTypeACharacter(centralLift, presentation)];
+
 const centralInput: import('tschevie').IntermediateTypeAPoint = {
   fieldSize: 3,
   character: [0],

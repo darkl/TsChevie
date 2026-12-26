@@ -1533,7 +1533,7 @@ is indicated, supply the dual label including its local unipotent choices.
 | [GL, GU](type-a-character-values.md), all                                                                | Formal · `generalLinearCharacterExpression`, `unitaryCharacterExpression`                                                                                                                                       | GL Jordan types and `unitaryClassTypes`. Choose primary orbits, partitions and eigenvalues.                                                         |
 | [SL, SU, PSL, PSU](type-a-character-values.md#what-to-supply), all                                       | Formal · `specialLinearCharacterExpression` or `specialUnitaryCharacterExpression`, with `orderedConstituent` for a split restriction and optional central descent                                              | Special-group catalogs retain the determinant fibre. Supply the Jordan or Hermitian origin and self-twist permutation. Projective images use lifts. |
 | PGL, PGU, all                                                                                            | Formal · `projectiveLinearCharacterExpression`, `projectiveUnitaryCharacterExpression`                                                                                                                          | Both projective catalogs include mixed classes and decorated scalar stabilizers.                                                                    |
-| [Intermediate A and central tori](central-descent.md#quotient-families-and-representatives), all         | Formal · `intermediateTypeACatalog` gives ordered row expressions, degrees and multiplicities. `intermediateTypeACharacter` descends an existing GL or GU expression.                                           | All cosets, scalar fusion and dual twist orbits. Specify the kernel, central action and determinant reference.                                      |
+| [Intermediate A and central tori](central-descent.md#from-a-based-root-datum), all                       | Formal · `intermediateTypeAPresentation` recovers the kernel and central action. Its `catalog` gives ordered expressions, degrees and multiplicities. `intermediateTypeACharacter` descends a full-group row.   | All cosets, scalar fusion and dual twist orbits. Use the based datum or an explicit kernel. Keep the determinant reference.                         |
 | [Sp, PSp](unipotent-mixed-values.md#individual-sp-and-psp-rows), all                                     | Formal · `symplecticCharacterExpression`, also `symplecticInvolutionSeriesExpression` for an odd-field negative symbol                                                                                          | `symplecticClassTypes` on Sp. Keep fixed-space labels, the order of the negative symbol and the central sign for PSp.                               |
 | [GSp, PGSp](symplectic-character-formulas.md), all                                                       | Formal · `symplecticCharacterExpression`, including exchanged returns and scalar descent                                                                                                                        | GSp and projective symplectic catalogs. Supply the multiplier branch and simultaneous rational marks.                                               |
 | [Odd-dimensional SO, O, GO](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), all | Formal · `orthogonalCharacterExpression`, `orthogonalVariantCharacterExpression` for scalar extensions. Odd-dimensional GSO equals GO and PGO reduces to SO.                                                    | Odd fields use `oddOrthogonalClassTypes`. In characteristic two use `oddOrthogonalPolarClass` from Sp.                                              |
@@ -1561,10 +1561,10 @@ The audit identifies no missing ordinary coefficient on their specified
 marked domains. For the classical families above, the remaining work is
 primarily input preparation and comparison.
 
-1. **Group and class recognition.** The type A catalog accepts the central
-   presentation. Recovering it from arbitrary based lattices is separate.
-   Starting from matrices also requires constructing the rational Jordan or
-   Hermitian frame. Spin packets may need actual comparison flags, Levi
+1. **Matrix recognition.** The [type A lattice](central-descent.md#from-a-based-root-datum)
+   determines the central presentation. A matrix still requires primary
+   orbit and Jordan decomposition and comparison with the chosen Jordan
+   basis or Hermitian cut. Spin packets may need comparison flags, Levi
    lifts and diagonal transports even after the class orbit is known.
 2. **Label transport.** The [triality square test](central-descent.md#triality-with-a-central-torus)
    identifies the two exceptional columns on their support.
@@ -1582,8 +1582,11 @@ from compressed spectra, inverse cubic rotations and the two adjoint
 realizations of $S_4$. `test/intermediate-type-a-masses.test.ts` checks
 both class equations and degree masses for all kernels in dimension six,
 the independent $D_3$ counts and a two-dimensional central torus.
-The full orthogonal
-checks in `test/go-ordinary.test.ts` cover all four odd-field branches.
+`test/intermediate-type-a-presentation.test.ts` checks both actions on
+reordered chains, coupled central tori, integral weight descent and
+geometric lifts in defining characteristic.
+The full orthogonal checks in `test/go-ordinary.test.ts` cover all four
+odd-field branches.
 In characteristic two `test/outer-orthogonal/even-full-catalog.test.ts` checks the two
 symbolic component masses and the CTblLib fusion fibres in dimension
 twelve. `test/signed-spin-packet-expression.test.ts` checks the marked

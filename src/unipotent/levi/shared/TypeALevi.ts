@@ -13,7 +13,8 @@ export interface TypeAStandardLevi {
   readonly blockRoots: Matrix;
 }
 
-function chainOrder(group: RootDatum): readonly number[] {
+/** The connected type A chain starting at the lower numbered endpoint. */
+export function typeAChain(group: RootDatum): readonly number[] {
   const n = group.semisimpleRank;
 
   if (n <= 1) {
@@ -45,7 +46,7 @@ function chainOrder(group: RootDatum): readonly number[] {
  * coupled central quotients and every ambient lattice direction intact.
  */
 export function typeAStandardLevi(group: RootDatum, indices: readonly number[]): TypeAStandardLevi {
-  const chain = chainOrder(group);
+  const chain = typeAChain(group);
   const selected = new Set(indices);
   const sizes: number[] = [];
   const roots: number[][] = [];

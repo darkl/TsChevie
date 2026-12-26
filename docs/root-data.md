@@ -52,6 +52,11 @@ The derived datum is SL₃, so its character/root quotient has order three.
 This construction saturates the coroot span inside Y and changes to the dual
 character basis before removing central directions, preserving the isogeny form.
 
+For a single type A component, [`intermediateTypeAPresentation`](central-descent.md#from-a-based-root-datum)
+retains the connected centre and the embedding of the finite kernel in
+both factors. It recovers the split or unitary class and character catalog
+from the original integral datum, including the action on any central torus.
+
 ## Even GSpin and central quotients
 
 `rootdatum('gspin', 2*n)` constructs standard even GSpin as the dual of the

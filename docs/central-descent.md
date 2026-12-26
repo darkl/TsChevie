@@ -7,7 +7,9 @@ of roots of unity can affect the names of torus generators.
 
 ## Intermediate type A groups
 
-Use `intermediateTypeACatalog` to construct the families, or
+Start [from a based root datum](#from-a-based-root-datum) or supply an
+explicit central presentation. Use `intermediateTypeACatalog` to construct
+the families, or
 `intermediateTypeACharacter` to descend an existing
 [GL or GU expression](type-a-character-values.md#what-to-supply)
 on a full matrix $g$. Both apply to
@@ -22,6 +24,97 @@ weight congruences before choosing a field. Then `restriction` gives the number 
 and their individual degree. To call `values`, supply the phase of
 the correcting scalar, the determinant origin and the relative class
 label in that same frame. The relative label defaults to zero.
+
+### From a based root datum
+
+`intermediateTypeAPresentation` accepts a `RootDatum`, a `RootDatumCoset`
+or their explicit product with tori. Use the returned `catalog` directly,
+or pass the presentation as the second argument of `intermediateTypeACharacter`
+for a GL or GU expression in the same dimension and form. The construction
+uses both paired lattices and the full finite Frobenius. It applies to a
+single A-chain with any connected central torus, including the empty chain
+for a torus alone.
+
+```ts
+import { intermediateTypeAPresentation, rootdatum } from 'tschevie';
+
+const frame = intermediateTypeAPresentation(rootdatum('u', 5));
+console.log(frame.form, frame.kernelOrder, frame.kernelCoordinates);
+const restricted = frame.restrictWeight([1, 0, 0, 0, 0]);
+console.log(restricted.central, restricted.derived);
+console.log(frame.liftWeight(restricted));
+
+const branch = frame.catalog.branch(5); // gcd(10, q+1) = 5
+console.log(branch.obstructionCount, String(frame.catalog.centralOrder));
+```
+
+```text
+unitary 5 [ 4n ]
+[ 1n ] [ 1n, 0n, 0n, 0n ]
+[ 1n, 0n, 0n, 0n, 0n ]
+5 q + 1
+```
+
+The kernel here identifies inverse scalars on the two factors.
+Identical root systems and group orders need not give the same identification.
+For example `rootdatum('tgl', 5, 2)` has $b=2$ in the default central
+basis, whereas `rootdatum('gl', 5)` has $b=4$. For `rootdatum('slmod', n, k)`
+the coweight index is $k$ and the kernel order is $n/k$.
+
+**Conventions.** The chain starts at the lower numbered endpoint in the
+input. `firstRoot` selects the other orientation when desired. Reversal
+dualizes the defining weights and negates $b$ modulo $m$. The default
+`centralBasis` consists of the Hermite basis rows of the saturated central
+cocharacter lattice. An alternative integral basis must span exactly this
+lattice. In dimension at least three the root permutation determines the
+linear or unitary form. On an empty chain or a single node these actions
+coincide. The default is linear and `form: 'unitary'` selects unitary
+labels. Either choice retains the actual central action.
+
+**Certificate.** Let $Y$ be the ambient cocharacter lattice. Write $C$
+for the columns of the central basis and $H$ for the simple coroot
+columns in chain order. Then `coveringMatrix` is $B=[C\ H]$. It sends
+product cocharacter columns to $Y$ and restricts character rows by right
+multiplication. If $F$ is the finite matrix on ambient character rows,
+then $FB=B\,\mathrm{diag}(M,P)$ where $P$ is the identity or reversal
+on the chain. The central block $M$ is returned as `frobenius`.
+
+The kernel of $B$ on turns projects injectively into the derived factor
+because $C$ is saturated. Every simple root vanishes on the projection,
+so it lies in the cyclic scalar centre of $\mathrm{SL}_n$. Its order $m$
+is the index of $B$. Equivalently, pairing $Y$ with the simple roots
+identifies $Y/\operatorname{im}C$ with a sublattice of $\mathbb Z^{n-1}$ of index
+$|\operatorname{tors}(X/Q_{\rm root})|$ by Smith reduction. The image of
+$H$ is the Cartan lattice of index $n$. Hence
+$m=n/|\operatorname{tors}(X/Q_{\rm root})|$.
+
+For $UBV=\mathrm{diag}(1,\ldots,1,m)$ with $m>1$, the last column of
+$V$ divided by $m$ generates the kernel. Its first derived entry is a
+unit modulo $m$ before division, since the first diagonal entry determines
+the whole scalar. Normalizing this entry to one gives the generator
+$(b,1,2,\ldots,n-1)/m$. This determines both the sign and the central
+coordinates. A product weight $(w,\lambda)$ lifts integrally exactly when
+$b\cdot w+\sum i\lambda_i=0\bmod m$. The test uses the entire lattice
+index, including in defining characteristic.
+
+**Points and rational marks.** `combine` maps a pair of points in turns
+to a `SemisimpleElement` in the original datum. `split(x, p)` selects a
+geometric lift with order prime to $p$. Omitting $p$ works in $\mathbb Q/\mathbb Z$.
+For $u$ the prime-to-$p$ part of $m$, the first derived coordinate is
+chosen in $[0,1/u)$. Indeed, if $m$ times this coordinate is $a/d$ in
+lowest terms, divide the least residue of $a(m/u)^{-1}\bmod d$ by $ud$.
+The change from $B^{-1}x$ is a kernel shift. Any remaining $p$-part would
+be in the kernel with zero first derived coordinate, hence trivial.
+Thus `combine(split(x, p))` recovers $x$. A geometric lift can have
+nontrivial Frobenius discrepancy. The [catalog](#quotient-families-and-representatives)
+retains this obstruction on rational classes.
+
+The lattice provides the cyclic orders and actions. A particular matrix
+requires its rational primary orbits, Jordan lengths and the determinant
+comparison to the reference Jordan basis or Hermitian cut. Translating
+external labels also requires the chosen cyclic generators and compatible
+root-of-unity convention. The intrinsic catalog can be used throughout
+without external table numbers.
 
 ### Quotient families and representatives
 

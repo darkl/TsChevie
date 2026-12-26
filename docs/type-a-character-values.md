@@ -17,10 +17,13 @@ option additionally requires trivial action of the SL center.
 The rational image PSL and full rational adjoint PGL have separate
 character conditions and class descriptions.
 
-For an intermediate quotient or a connected central torus,
+For an intermediate quotient or a connected central torus, use
+[`intermediateTypeAPresentation`](central-descent.md#from-a-based-root-datum)
+to recover the quotient from the paired lattices and Frobenius. Its
+`catalog` and the explicit constructor
 [`intermediateTypeACatalog`](central-descent.md#quotient-families-and-representatives)
-gives both sets of symbolic families, their multiplicities and the ordered
-projector. It reduces central translates and determinant twists, including
+give both sets of symbolic families, their multiplicities and the ordered
+projector. Both reduce central translates and determinant twists, including
 on nonlifting classes. [`intermediateTypeACharacter`](central-descent.md#intermediate-type-a-groups)
 accepts a GL or GU expression on a full-determinant lift, including
 classes with nontrivial scalar discrepancy. Its [ordered selector](central-descent.md#one-row-before-choosing-a-field)

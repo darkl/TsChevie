@@ -11,7 +11,14 @@ interface Kernel {
 }
 
 /** Normalize the central embedding in the cocharacter basis of T. */
-export function centralKernel(dimension: number, group: TypeACentralQuotient) {
+export function centralKernel(dimension: number, step: 1 | -1, group: TypeACentralQuotient) {
+  if (group.dimension !== undefined && group.dimension !== dimension) {
+    throw new RangeError('The central presentation has a different natural dimension');
+  }
+  if ((group.form === 'linear' && step !== 1) || (group.form === 'unitary' && step !== -1)) {
+    throw new RangeError('The central presentation has a different linear or unitary form');
+  }
+
   const { kernelOrder: m } = group;
   if (!Number.isSafeInteger(m) || m < 1 || dimension % m !== 0) {
     throw new RangeError('The central kernel order must divide the dimension');
@@ -39,12 +46,17 @@ export function requiredPrimePart(
   return kernelOrder / Number(divisor);
 }
 
+/** Remove the infinitesimal part for geometric points in characteristic p. */
+export function primeToCharacteristic(order: number, p: number): number {
+  while (p > 1 && order % p === 0) {
+    order /= p;
+  }
+  return order;
+}
+
 /** Only the prime-to-characteristic kernel acts on geometric points. */
 export function geometricOrder(kernel: Kernel, step: 1 | -1, field: FiniteField): number {
-  let m = kernel.kernelOrder;
-  while (m % field.characteristic === 0) {
-    m /= field.characteristic;
-  }
+  const m = primeToCharacteristic(kernel.kernelOrder, field.characteristic);
   if ((kernel.kernelOrder / m) % requiredPrimePart(kernel, step) !== 0) {
     throw new RangeError('The central kernel must be Frobenius stable');
   }

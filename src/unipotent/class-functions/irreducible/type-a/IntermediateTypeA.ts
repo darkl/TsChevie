@@ -42,6 +42,7 @@ import {
   type IntermediateTypeASelection,
   type TypeACentralFactor,
 } from './IntermediateTypeAExpression.js';
+import type { IntermediateTypeAForm } from './intermediate/CatalogTypes.js';
 import { centralKernel, geometricOrder, compatibleWeight } from './intermediate/CentralKernel.js';
 import type { OrderedUnitaryConstituent } from './ordered/OrderedUnitaryTypes.js';
 import type { OrderedLinearConstituent } from './ordered/OrderedLinearTypes.js';
@@ -51,6 +52,10 @@ type Integers = readonly (bigint | number)[];
 
 /** Presentation (T × SL_n)/D in geometric coordinates, including the unitary form. */
 export interface TypeACentralQuotient {
+  /** If present, require this natural dimension on the source. */
+  readonly dimension?: number;
+  /** If present, require this signed Frobenius convention on the source. */
+  readonly form?: IntermediateTypeAForm;
   /** Order m dividing n. Only its prime-to-characteristic part acts on points. */
   readonly kernelOrder: number;
   /** Coordinates b for the generator (b/m, 1/m) of D in turns. Omit for zero coordinates. */
@@ -176,12 +181,12 @@ export function intermediateTypeACharacter(
   group: TypeACentralQuotient,
 ): IntermediateTypeACharacter {
   const dimension = source.naturalWeights.length;
-  const kernel = centralKernel(dimension, group);
+  const limit = enumerationBudget(group.maximumTerms ?? 100_000, 'maximumTerms');
+  const { step, determinant, components } = determinantFrame(source, limit);
+  const kernel = centralKernel(dimension, step, group);
   const { kernelOrder: m, kernelCoordinates: b, frobenius } = kernel;
   const rank = frobenius.length;
-  const limit = enumerationBudget(group.maximumTerms ?? 100000, 'maximumTerms');
   const coordinates = source.characterCoordinates;
-  const { step, determinant, components } = determinantFrame(source, limit);
   const scalarCoefficients = Object.freeze(source.character.factors.map(primaryBlockSize));
   const centralConditions = Object.freeze({
     scalarCoefficients,
