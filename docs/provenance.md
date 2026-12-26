@@ -1264,3 +1264,14 @@ coordinate before comparing coefficients and formal arguments. No GPL-covered
 implementation, raw generic table or full row is bundled. The
 [G₂ guide](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)
 records the scope and distinguishes these three checks. Runtime code is unchanged.
+
+## Orthogonal singular-line Steinberg induction
+
+The [Steinberg-quotient line formula](orthogonal-line-steinberg.md) combines
+standard Alvis–Curtis compatibility with Harish–Chandra induction and the
+Digne–Michel canonical disconnected Steinberg formula. Its mixed image-line
+support criterion and multiplicities are derived there by elementary quotient
+linear algebra. The implementation shares the existing GO Steinberg
+centralizer arithmetic and primary normalization. Exact degree checks use
+the existing stored Julia split/twisted D fixtures; the quotient-sign control
+is a symbolic fixed-flag count. No new external character table is copied.

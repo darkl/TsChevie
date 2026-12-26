@@ -124,6 +124,13 @@ three fast lanes retain their existing triggers and checks.
 
 ## Independent symbolic comparisons
 
+`test/nonsquare-go-line-steinberg.test.ts` checks the
+[canonical Steinberg-quotient line induction](orthogonal-line-steinberg.md)
+with exact coefficient polynomials in both Witt forms, mixed support,
+return powers and scalar descent. Stored Julia split/twisted D degree
+fixtures pin its connected quotient labels. An independent fixed-flag
+alternating sum gives the rank-three quotient trace q symbolically.
+
 These fixtures retain exact q coefficients and formal theta arguments. The
 source notes linked below give the literal row, class and generator alignment,
 character domain and Deligne–Lusztig normalization.

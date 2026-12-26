@@ -67,14 +67,15 @@ export interface GONonsquareOuterCharacter {
   readonly multiplierCharacter: string;
 }
 
-/** Canonical induction from a singular-line stabilizer of full GO at odd q. */
+/** Canonical singular-line induction, with trivial or Steinberg quotient fibre, at odd q. */
 export interface GOWeightedLineCharacter {
-  readonly row: 'weighted-line';
+  readonly row: 'weighted-line' | 'weighted-line-steinberg';
   /** Name of the nontrivial base-field character on the line scalar.
    * Quadratic characters are allowed. This is a GSO irreducible label. */
   readonly lineCharacter: string;
   /** Name of the independent base-field multiplier character. */
   readonly multiplierCharacter: string;
-  /** +1 uses the induced monomial action. −1 tensors by the component character. */
+  /** +1 uses induction with the canonical quotient action. For weighted-line-steinberg
+   * the fibre is the Steinberg extension on L-perp/L. −1 applies the component twist. */
   readonly extension: 1 | -1;
 }

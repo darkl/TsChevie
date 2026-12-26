@@ -7,6 +7,8 @@ the nonsquare coset. The [two polar constituents](#the-two-polar-constituents-on
 also cover arbitrary supplied Jordan classes in rank at least three.
 The [weighted singular-line construction](#weighted-singular-line-characters)
 adds nontrivial line characters with the same mixed-class domain.
+Their [Steinberg-quotient partners](orthogonal-line-steinberg.md) have
+canonical ordered extensions on every supplied Jordan class as well.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -21,7 +23,7 @@ the rational image of SO/O use different input data and scalar conditions.
 | Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
 | Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
 | Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar and weighted-line rows for n≥3                         | Adjoint datum, scalar condition on the supplied character coordinates         |
+| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar, weighted-line and Steinberg-quotient rows for n≥3     | Adjoint datum, scalar condition on the supplied character coordinates         |
 | [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
 | Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
 
@@ -1663,7 +1665,7 @@ the polar rows on arbitrary supplied Jordan classes in the nonsquare
 outer component of full rational PGO. The polar rows require vector
 rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
-The weighted-line rows use the two coordinates $\lambda,\omega$
+The weighted-line rows and their [Steinberg-quotient partners](orthogonal-line-steinberg.md) use the two coordinates $\lambda,\omega$
 with $k_\lambda+2k_\omega=0\pmod{q-1}$ as proved above.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
@@ -1853,3 +1855,9 @@ exchanged labels, scalar relifts and the opposite-line equivalence.
 Direct matrix counts over F7 fix the positive monomial extension in
 both Witt forms, with values −8 and −1. The PGO tests enforce the
 coupled scalar condition even on a zero value.
+
+The [Steinberg-quotient tests](orthogonal-line-steinberg.md#independent-checks-and-remaining-scope)
+add exact semisimple and image-line coefficients, arbitrary-rank
+return powers and mixed-support zeros. Stored Julia residual-degree
+fixtures and an independent symbolic fixed-flag sum check the labels
+and quotient extension sign.

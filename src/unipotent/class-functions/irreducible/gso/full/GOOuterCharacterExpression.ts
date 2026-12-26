@@ -21,6 +21,7 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { nonsquarePrimaries } from '../GSOClass.js';
+import { goOuterSteinbergData, goOuterLineCoefficients } from './GOOuterSteinberg.js';
 import type {
   GONonsquareOuterCharacter,
   GONonsquareOuterClass,
@@ -53,8 +54,16 @@ export class GONonsquareOuterCharacterExpression {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const n = domain.rank;
     const { row, extension, multiplierCharacter: name } = character;
+    const weighted = row === 'weighted-line' || row === 'weighted-line-steinberg';
     if (
-      !['steinberg', 'trivial', 'polar-r', 'polar-s', 'weighted-line'].includes(row) ||
+      ![
+        'steinberg',
+        'trivial',
+        'polar-r',
+        'polar-s',
+        'weighted-line',
+        'weighted-line-steinberg',
+      ].includes(row) ||
       (extension !== 1 && extension !== -1) ||
       typeof name !== 'string' ||
       !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name)
@@ -64,12 +73,12 @@ export class GONonsquareOuterCharacterExpression {
       );
     }
     const polar = row === 'polar-r' || row === 'polar-s';
-    if ((polar || row === 'weighted-line') && n < 3) {
+    if ((polar || weighted) && n < 3) {
       throw new RangeError('Singular-line GO rows require vector rank at least three');
     }
     const names: string[] = [];
     const characterConditions: OrthogonalCharacterCondition[] = [];
-    if (character.row === 'weighted-line') {
+    if (character.row === 'weighted-line' || character.row === 'weighted-line-steinberg') {
       const line = character.lineCharacter;
       if (typeof line !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(line) || line === name) {
         throw new RangeError('Choose a valid line character name distinct from the multiplier');
@@ -86,9 +95,7 @@ export class GONonsquareOuterCharacterExpression {
     }
     const { mu, c, blocks, conditions, elements } = nonsquarePrimaries(parameter, n - (2 * r + 1));
     const fixed = selectOrthogonalBlock(r, parameter.exchanged.unipotentLabel);
-    const semisimple =
-      fixed.identity &&
-      blocks.every((block) => block.unipotentPartition.length === block.multiplicity);
+    const steinberg = goOuterSteinbergData(n, r, blocks, fixed.identity);
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
@@ -112,43 +119,35 @@ export class GONonsquareOuterCharacterExpression {
       terms.add([mu.expression], ONE, new Rational(extension));
     } else if (row === 'steinberg') {
       this.degree = q.pow(n * (n - 1));
-      // Digne–Michel, Prop. 2.13. The common split multiplier cancels in the rank difference.
-      let splitRank = r,
-        exponent = 2 * r * r;
-      for (const block of blocks) {
-        const m = block.multiplicity;
-        exponent += (block.length * m * (m - 1)) / 2;
-        if (block.sign === 1) {
-          splitRank += m;
-        } else {
-          splitRank += Math.floor(m / 2);
-        }
-      }
-      if (semisimple) {
+      // Digne–Michel, Prop. 2.13; the common multiplier cancels in the rank sign.
+      if (steinberg.exchangedIdentity && steinberg.mixedBlocks.length === 0) {
         terms.add(
           [mu.expression],
-          q.pow(exponent),
-          new Rational(extension * (-1) ** (n - 1 - splitRank)),
+          q.pow(steinberg.exponent),
+          new Rational(extension * steinberg.sign),
         );
       }
-    } else if (row === 'weighted-line') {
+    } else if (weighted) {
       const epsilon = 1 - 2 * Number(domain.form === 'nonsplit');
-      this.degree = q
+      let degree = q
         .pow(n)
         .sub(epsilon)
         .mul(q.pow(n - 1).add(epsilon))
         .divExact(q.sub(1));
-      // Each fixed line contributes its actual scalar in the induced monomial action.
-      // See docs/orthogonal-similitudes.md#weighted-singular-line-characters.
-      for (const block of blocks) {
-        if (block.length !== 1 || block.sign !== 1) {
-          continue;
-        }
-        const k = block.unipotentPartition.length;
-        const lines = q.pow(k).sub(1).divExact(q.sub(1));
+      const quotientSteinberg = row === 'weighted-line-steinberg';
+      if (quotientSteinberg) {
+        degree = degree.mul(q.pow((n - 1) * (n - 2)));
+      }
+      this.degree = degree;
+      // Each fixed line carries its scalar and the selected quotient-fibre trace.
+      for (const { block, coefficient } of goOuterLineCoefficients(
+        blocks,
+        steinberg,
+        quotientSteinberg,
+      )) {
         const opposite = elementProduct([mu, elementPower(block.element, -1)]);
-        terms.add([block.element.expression, mu.expression], lines, new Rational(extension));
-        terms.add([opposite.expression, mu.expression], lines, new Rational(extension));
+        terms.add([block.element.expression, mu.expression], coefficient, new Rational(extension));
+        terms.add([opposite.expression, mu.expression], coefficient, new Rational(extension));
       }
     } else {
       // The actual permutation action fixes both extension intertwiners.
