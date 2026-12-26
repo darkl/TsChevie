@@ -437,6 +437,13 @@ rank signs in the semisimple and regular terms.
 For a [self-opposite slot](domino-spin.md), `irreducible/domino/DominoWeyl.ts`
 forms the two runners and the fixed Weyl average. `DominoIntersection.ts`
 evaluates the normalized terms at the marked central points.
+For [larger cores](domino-spin.md#staircase-cores),
+`irreducible/staircase/StaircaseOrder.ts` fixes the mixed reference and
+the diagonal character. `StaircaseIntersections.ts` combines the
+exchanged factors with the signed cycles on each target primary.
+It shares `elliptic/TriangularTargets.ts` and `elliptic/SpinCycleExpansion.ts`
+with the higher-defect symplectic series.
+
 `irreducible/quadratic/QuadraticSpinCharacter.ts` uses the same average and intersections
 for [exchanged symplectic spaces](quadratic-spin.md), with a diagonal
 Weyl label and quadratic scalar on each exceptional cycle.

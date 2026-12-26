@@ -275,7 +275,8 @@ The multiplier and eigenvalues are phases in turns. Use one
 [exchanged block](paired-spin.md) of degree $e_i$ per additional
 orbit of four distinct phases. Its common partition has size $d_i$.
 The dimension is $4(r+\sum e_i d_i)+1$. The other exceptional case,
-$x^2=-\mu$, has its own [minimal-core formula](domino-spin.md).
+$x^2=-\mu$, uses the [minimal-core](domino-spin.md) and
+[staircase](domino-spin.md#staircase-cores) formulas.
 
 The longer symbol row gives the positive colour. The two symplectic
 factors use matching bases, so each term in `twists` retains the

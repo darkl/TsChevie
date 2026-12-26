@@ -24,6 +24,7 @@ squares of its eigenvalues against the multiplier $\mu$.
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Every orbit has four distinct entries                                | Use [`pairedSpinCharacter`](#a-faithful-pair-over-the-field-of-three-elements) and combine `trace(point)` with the ordinary sum. |
 | One slot has $x^2=-\mu$ and minimal 2-core                           | Use [`dominoSpinCharacter`](domino-spin.md) with the two runners of its partition.                                               |
+| One slot has $x^2=-\mu$ and staircase core of height at least two    | Use [`staircaseSpinCharacter`](domino-spin.md#staircase-cores) with its marked mixed reference.                                  |
 | Frobenius exchanges the two spaces at $x^2=\mu$ with nonsquare $\mu$ | [Choose the symplectic return by its defect](quadratic-spin.md).                                                                 |
 
 For an irreducible rational parabolic product with a quadratic self-twist

@@ -4,6 +4,7 @@ import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
+  staircaseSpinCharacter,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
   quadraticSpinSeries,
@@ -396,6 +397,29 @@ dominoPair[0] = signedColumn;
 dominoSpinCharacter(5, { ...dominoLabel, exceptional: { partition: [3] } });
 // @ts-expect-error Negation in even rank forces the split vector form in this domain.
 dominoSpinCharacter(5, { ...dominoLabel, form: 'nonsplit' });
+const staircaseLabel: import('tschevie').StaircaseSpinParameter = {
+  dimension: 7,
+  multiplier: new Rational(1, 2),
+  exceptional: { phase: new Rational(1, 2), partition: [2, 1] },
+  blocks: [],
+};
+const staircase: import('tschevie/unipotent').StaircaseSpinCharacter = staircaseSpinCharacter(
+  3n,
+  staircaseLabel,
+);
+const corePoint: import('tschevie').StaircaseSpinPoint = {
+  ...staircase.reference,
+  transportTuple(tuple: import('tschevie/unipotent').StaircaseSpinTuple): 1 | -1 {
+    return tuple.primitive;
+  },
+};
+const coreTrace: import('tschevie').StaircaseSpinTrace = staircase.trace(corePoint);
+const coreValues: readonly [typeof signedColumn, typeof signedColumn] = staircase.values(corePoint);
+const coreCycles: readonly import('tschevie').QuadraticSpinSeriesTerm[] = coreTrace.terms;
+// @ts-expect-error A staircase label requires its self-opposite pair.
+staircaseSpinCharacter(3, { dimension: 7, multiplier: new Rational(0), blocks: [] });
+// @ts-expect-error The two primitive comparisons are signs.
+staircase.trace({ ...corePoint, transportTuple: () => 0 });
 const spinSeed: import('tschevie').SignedSpinStart = {
   dimension: 6,
   index: 0,

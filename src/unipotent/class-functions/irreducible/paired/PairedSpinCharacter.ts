@@ -26,9 +26,10 @@ import type {
   PairedSpinTrace,
 } from './PairedSpinTypes.js';
 
-function* sources(
+/** Expand all exchanged factors together, with the extension and induction signs once. */
+export function* pairedSources(
   domain: PairedDomain,
-  point: PairedSpinClass,
+  cut: PairedSpinClass['cut'],
   primaries: readonly PairedSpinPrimary[],
 ): Generator<SourceCoefficient, void, undefined> {
   const factors = domain.blocks.map((row, i) =>
@@ -36,7 +37,7 @@ function* sources(
       i,
       row,
       Object.freeze(primaries.filter((f) => f.block === i)),
-      (tuple) => point.cut(tuple),
+      cut,
       domain.maximumTerms,
     ),
   );
@@ -84,7 +85,7 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
   const count = spinTermCounter(domain.maximumTerms, 'Paired induction exceeds maximumTerms');
   const targets = pairedTargets(vector, point, count);
   for (const primaries of semisimpleAssignments(domain, vector.primary, count)) {
-    for (const { cycles, coefficient } of sources(domain, point, primaries)) {
+    for (const { cycles, coefficient } of pairedSources(domain, point.cut.bind(point), primaries)) {
       const returns = transportedCycles(domain, vector.primary, primaries, cycles);
       for (const { opposite, sign } of lifts) {
         count();

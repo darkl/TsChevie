@@ -2,19 +2,25 @@ import type {
   CyclotomicHalfPolynomial as Polynomial,
   CyclotomicHalfInput,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
-import {
-  bipartitions,
-  type Bipartition,
-  type ClassicalSymbol,
+import type {
+  Bipartition,
+  ClassicalSymbol,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import {
-  signedCharacter,
-  signedCycleCentralizer,
-} from '../../../classical/characters/SignedCharacters.js';
+  expansion,
+  cycleTerms,
+  type QuadraticSpinWeight,
+  type QuadraticSpinSeriesTerm,
+} from '../elliptic/SpinCycleExpansion.js';
+import type { QuadraticSpinFlag } from '../elliptic/TriangularTargets.js';
+export type {
+  QuadraticSpinWeight,
+  QuadraticSpinSeriesTerm,
+} from '../elliptic/SpinCycleExpansion.js';
+export type { QuadraticSpinFlag } from '../elliptic/TriangularTargets.js';
 import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
 import type { PairedSpinPrimary } from '../paired/PairedSpinTypes.js';
-import type { Sign, SignedSpinColumn, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { SpinTrace } from '../spin/SpinTrace.js';
 import {
   orderedQuadraticPair,
@@ -36,18 +42,6 @@ export interface QuadraticSpinSeriesParameter
   extends Pick<QuadraticSpinSumParameter, 'multiplier' | 'symbol' | 'maximumTerms'> {
   /** Sign of the chosen lift x_m relative to the marked positive lift. Defaults to +1. */
   readonly referenceLift?: Sign;
-}
-
-/** A surviving split flag on one of the two sign spaces of Section 24. */
-export interface QuadraticSpinFlag {
-  /** Position in the input list of vector primaries. */
-  readonly primary: number;
-  /** Triangular seed index i, equal to d or d−1. */
-  readonly index: number;
-  /** Ordered two-chain frames (Lw,w) in the successive perpendicular quotients. */
-  readonly columns: readonly SignedSpinColumn[];
-  /** Final triangular class in the prescribed primitive signs. */
-  readonly residual: SignedSpinFixed;
 }
 
 /** One distinct tuple in (24.10), in the supplied vector frame. */
@@ -82,22 +76,6 @@ export interface QuadraticSpinSeriesPoint extends CuspidalSpinPoint {
    * weights with lift, spinor and referenceLift all set to +1.
    */
   localRatio?(cycles: Bipartition): CyclotomicHalfInput;
-}
-
-/** A nonzero Fourier coefficient in the signed cycle basis. */
-export interface QuadraticSpinWeight {
-  /** Linear and dual return lengths of w, before squaring. */
-  readonly cycles: Bipartition;
-  /** φ_{α,β}(w) / |C(w)|. */
-  readonly coefficient: Rational;
-}
-
-/** One normalized column of the signed expansion, with its Fourier coefficient. */
-export interface QuadraticSpinSeriesTerm extends QuadraticSpinWeight {
-  /** P_w on the actual marked lift, before Fourier averaging. */
-  readonly normalized: Polynomial;
-  /** Product of the normalized column and its Fourier coefficient. */
-  readonly contribution: Polynomial;
 }
 
 /** Signed Fourier expansion with Clifford reconstruction in the faithful sector. */
@@ -136,22 +114,6 @@ export interface QuadraticSpinSeries {
     point: QuadraticSpinSeriesPoint,
     column?: QuadraticSpinColumn,
   ): readonly [Polynomial, Polynomial];
-}
-
-function expansion(pair: Bipartition, rank: number, limit: number): readonly QuadraticSpinWeight[] {
-  const result: QuadraticSpinWeight[] = [];
-  for (const cycles of bipartitions(rank)) {
-    const multiplicity = signedCharacter(pair, cycles);
-    if (multiplicity === 0n) {
-      continue;
-    }
-    if (result.length >= limit) {
-      throw new RangeError('Signed cycle weights exceed maximumTerms');
-    }
-    const coefficient = new Rational(multiplicity, signedCycleCentralizer(cycles));
-    result.push(Object.freeze({ cycles, coefficient }));
-  }
-  return Object.freeze(result);
 }
 
 /**
@@ -194,14 +156,7 @@ export function quadraticSpinSeries(
       if (ratio === undefined) {
         return [];
       }
-      return weights().map((weight) => {
-        const normalized = coefficient.mul(ratio(weight.cycles)).scale(mark);
-        return Object.freeze({
-          ...weight,
-          normalized,
-          contribution: normalized.scale(weight.coefficient),
-        });
-      });
+      return cycleTerms(weights(), coefficient, mark, ratio);
     },
   );
   return Object.freeze({

@@ -50,6 +50,42 @@ export function fixedWeylDifference(domain: DominoDomain): {
   };
 }
 
+/** The ordinary sum on the same marked Spin column in Sections 19 and 25. */
+export function pairedSumValue(
+  domain: Pick<DominoDomain, 'dimension' | 'coveringSign'>,
+  sum: FaithfulSpinCharacter,
+  point: SpinLift,
+  column: DominoSpinColumn,
+): Polynomial {
+  if (typeof column === 'string') {
+    const [block] = point.primary;
+    if (point.primary.length !== 1 || !('eigenvalue' in block) || block.eigenvalue !== 1) {
+      throw new RangeError('A unipotent column requires the positive fixed space alone');
+    }
+    const table = sum.unipotent;
+    const index = table.columnNames.indexOf(column);
+    if (index < 0) {
+      throw new RangeError('Choose a rational column of the Spin Green table');
+    }
+    // The canonical type A and product providers may describe
+    // a different representation. Check the shape in the vector frame.
+    const [geometric] = table.classes[index];
+    const orbit = unipotentClasses(sum.group).classes[geometric];
+    if (
+      primaryBlockSize(orbit) === domain.dimension &&
+      orbit.partition.join(',') !== block.partition.join(',')
+    ) {
+      throw new RangeError('Choose a Green column with the same vector Jordan partition');
+    }
+    let result = table.values[index];
+    if (domain.coveringSign === -1) {
+      result = result.scale(point.lift);
+    }
+    return result;
+  }
+  return sum.mixedValue(column.mixed, column.selected, column.options);
+}
+
 /**
  * Compute the two ordered characters of Theorem 19.1 for every odd field.
  * The slot x² = −μ may have any partition with minimal 2-core. Supply
@@ -73,35 +109,6 @@ export function dominoSpinCharacter(
   function sum(): FaithfulSpinCharacter {
     return (ordinary ??= pairedOrdinary(domain));
   }
-  function value(point: SpinLift, column: DominoSpinColumn): Polynomial {
-    if (typeof column === 'string') {
-      const [block] = point.primary;
-      if (point.primary.length !== 1 || !('eigenvalue' in block) || block.eigenvalue !== 1) {
-        throw new RangeError('A unipotent column requires the positive fixed space alone');
-      }
-      const table = sum().unipotent;
-      const index = table.columnNames.indexOf(column);
-      if (index < 0) {
-        throw new RangeError('Choose a rational column of the Spin Green table');
-      }
-      // The canonical type A and product providers may describe
-      // a different representation. Check the shape in the vector frame.
-      const [geometric] = table.classes[index];
-      const orbit = unipotentClasses(sum().group).classes[geometric];
-      if (
-        primaryBlockSize(orbit) === domain.dimension &&
-        orbit.partition.join(',') !== block.partition.join(',')
-      ) {
-        throw new RangeError('Choose a Green column with the same vector Jordan partition');
-      }
-      let result = table.values[index];
-      if (domain.coveringSign === -1) {
-        result = result.scale(point.lift);
-      }
-      return result;
-    }
-    return sum().mixedValue(column.mixed, column.selected, column.options);
-  }
   return Object.freeze({
     ...difference.common,
     quotient: domain.quotient,
@@ -113,7 +120,9 @@ export function dominoSpinCharacter(
     },
     values(point: DominoSpinClass, column: DominoSpinColumn): readonly [Polynomial, Polynomial] {
       const vector = spinLift(point, domain.field.q, domain.dimension);
-      return difference.traceAt(point, vector).constituents(value(vector, column));
+      return difference
+        .traceAt(point, vector)
+        .constituents(pairedSumValue(domain, sum(), vector, column));
     },
   });
 }

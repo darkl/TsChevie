@@ -24,10 +24,13 @@ parabolic products with factorwise quadratic self-twist, use
 [signed induction](signed-spin-induction.md) with the chosen embedding
 and residual trace to recover the ordered pair. For a free paired
 spectrum with negation-stable partitions, [paired Spin rows](paired-spin.md)
-also handle elliptic returns. The [minimal-core formula](domino-spin.md)
-allows an additional self-opposite pair with $x^2=-\mu$.
+also handle elliptic returns. The [minimal-core](domino-spin.md) and
+[staircase](domino-spin.md#staircase-cores) formulas allow an
+additional self-opposite pair with $x^2=-\mu$ and any partition.
 For two [exchanged symplectic factors](quadratic-spin.md), the
-complete sum is available on every odd defect and the ordered rows on defect one.
+ordinary sum is available on every odd defect. The ordered formulas
+cover defect one with additional exchanged factors and every higher
+odd defect on a pure return.
 
 ## From a dual logarithm to a row
 

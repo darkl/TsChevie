@@ -1,9 +1,14 @@
 # Ordered Spin characters for a self-opposite pair
 
-Use `dominoSpinCharacter(q, label)` when the negation-stable dual
-spectrum has a slot $\{x,-x\}$ with $x^2=-\mu$. Negation sends
-this space to its dual. The ordinary torus calculation gives the
-sum $S$ of the two characters. [Theorem 19.1](classical-theory/exceptional-slots.md#choosing-a-formula)
+A negation-stable dual spectrum can have a pair $\{x,-x\}$ with
+$x^2=-\mu$. Negation sends this space to its dual. Choose
+`dominoSpinCharacter(q, label)` for an empty or one-box 2-core and
+[`staircaseSpinCharacter(q, label)`](#staircase-cores) for larger cores.
+Both allow [additional exchanged pairs](paired-spin.md) with arbitrary
+common partitions. The slots at $x^2=\mu$ belong to separate series.
+
+The ordinary torus calculation gives the sum $S$ of the two characters.
+For minimal cores, [Theorem 19.1](classical-theory/exceptional-slots.md#choosing-a-formula)
 computes the difference $\Delta$ using a signed permutation group.
 The returned order is $(S+\Delta)/2,(S-\Delta)/2$. For a semisimple
 label the first character is $\rho_1$ for the chosen pinning.
@@ -53,7 +58,7 @@ element multiplies both by `coveringSign`, the quadratic sign of $\mu$.
 
 ## Choosing the spectrum and the order
 
-Write $m=2k+l$ with $l=0$ or $1$ for the multiplicity of the
+For `dominoSpinCharacter`, write $m=2k+l$ with $l=0$ or $1$ for the multiplicity of the
 self-opposite pair. Its partition must reduce to $l$ boxes by
 successive rim-domino removals. For example $(3)$ and $(1,1,1)$
 are allowed and $(2,1)$ has larger core. To get `quotient`, pad to
@@ -182,3 +187,114 @@ For intermediate results, `trace(point)` retains the normalized terms
 and their contributions to $\Delta$. Use `trace(point).constituents(S)`
 when $S$ has already been evaluated on the same marked lift. `column`
 pairs differences at two points and is unchanged by reversing both rows.
+
+## Staircase cores
+
+For a partition with 2-core $\delta_k=(k,k-1,\ldots,1)$ of height
+$k\ge2$, use `staircaseSpinCharacter` over any odd field.
+[Theorem 25.1](classical-theory/staircase-cores.md) starts the order
+at a mixed class with two triangular partitions. Both the linear
+return $x^q=x$ and the unitary return $x^q=-x$ use the given type A
+partition. The multiplier decides the covering sign
+$\omega=\kappa(\mu)$.
+
+For example, the core $(2,1)$ in type B has a positive line and
+negative chains $(5,1)$. At the specified lift in $\mathrm{Spin}_7(3)$
+the ordered difference is $2q^{3/2}$. The central sign is negative
+and a reflection on each space reverses the volume, so the ordinary
+sum vanishes.
+
+```ts
+import { Rational, staircaseSpinCharacter } from 'tschevie';
+
+const row = staircaseSpinCharacter(3, {
+  dimension: 7,
+  multiplier: new Rational(1, 2),
+  exceptional: { phase: new Rational(1, 2), partition: [2, 1] },
+  blocks: [],
+});
+for (const value of row.values(row.reference)) {
+  console.log(JSON.stringify(value.toCanonical(1)));
+}
+```
+
+```text
+[[3,["1"]]]
+[[3,["-1"]]]
+```
+
+For $m$ removed dominoes, `quotient` reads the runner of parity
+$k-1$ first. The reference $y_m$ lengthens the first triangular
+partition's largest chain by $4m$. The two seed indices are
+$k+1,k-1$ in B and $k,k$ in D. In B the odd-dimensional space
+is positive. In D the lengthened space is positive and the split
+form requires even rank. `coefficient` gives $C_m$ before the
+signed character average. Only the first single-row quotient
+has nonzero difference on the pure reference for $m>0$.
+
+### Marking the two patterns
+
+Take the primitive signs to be $\sigma$ on the positive space and
+$\omega\sigma$ on the negative space. The reference uses $\sigma=1$
+in the square-determinant model. Rescaling both spaces in B preserves
+the comparison. In D the two choices are distinct. Use the cocycle
+$h=(1/2,\ldots,1/2)$ to transport the reference to the second
+pattern. `volumeSign` is the pairing of the dual commutator with $h$.
+In these coordinates negation inverts the self-opposite entries
+and swaps each free pair. The latter have zero total change, so
+the sign is `end` times $(-1)^{n/2}$ for the self-opposite
+multiplicity $n$. Changing the cocycle to $h+e_1$ reverses the
+comparison, recorded by changing `spinor`. Changing `lift`
+multiplies both values by $\omega$.
+
+In this example the second pattern has a single flag model.
+Take its completion in the transported frame. The two signed cycles
+contribute local ratios $q^3(1+q)$ and $q^3(1-q)$ before the volume
+sign. Their average gives $-2i q^{13/2}$ after normalization.
+
+```ts
+import { Rational, staircaseSpinCharacter } from 'tschevie';
+
+const row = staircaseSpinCharacter(9, {
+  dimension: 16,
+  form: 'split',
+  end: -1,
+  multiplier: new Rational(1, 8),
+  exceptional: { phase: new Rational(5, 16), partition: [5, 2, 1] },
+  blocks: [],
+});
+const trace = row.trace({
+  primary: [
+    { eigenvalue: 1, partition: [5, 2, 2, 1], signs: [-1, -1] },
+    { eigenvalue: -1, partition: [5, 1], signs: [1, 1] },
+  ],
+  lift: 1,
+  spinor: 1,
+  transport: 1,
+});
+console.log(row.volumeSign, JSON.stringify(trace.difference.toCanonical(4)));
+```
+
+```text
+-1 [[13,["0","-2"]]]
+```
+
+### Additional exchanged factors
+
+Supply the [paired blocks and determinant cuts](paired-spin.md#marking-an-input-class)
+in `blocks` and `cut`. The reference and $C_m$ belong to the
+staircase factor alone. Evaluate the induced pair on the full
+vector class. Each `transportTuple` receives the primitive pattern
+and all the semisimple primaries. Block indices count the extra
+factors first, then the split and dual staircase cycles. Each
+`sourceCycles` entry gives the actual return permutation on its
+primary. The staircase cycles have trivial connected scalar character.
+
+Give the relative source sign in the prescribed primitive frame
+before the volume, spinor and covering signs. Use `transport` for a
+common sign. Include a unique flag completion in that sign or give
+`complete` for the individual flags. Multiple surviving models on a
+space require their relative completion signs. The evaluator assembles
+the local Green factors on each full primary, including shared ones.
+Use `values(point, column)` with the ordinary Spin column on the same
+lift or `trace(point).constituents(sum)` with a known sum.

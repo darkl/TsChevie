@@ -97,8 +97,12 @@ function returnRow(
 }
 
 /** Check the entire decorated spectrum before evaluating any class support condition. */
-export function pairedDomain(q: number | bigint, label: PairedSpinParameter): PairedDomain {
-  const spectrum = pairedSpectrum(q, label);
+export function pairedDomain(
+  q: number | bigint,
+  label: PairedSpinParameter,
+  exceptional?: Pick<PairedSpinBlock, 'phase' | 'partition'>,
+): PairedDomain {
+  const spectrum = pairedSpectrum(q, label, exceptional);
   const { field, multiplier } = spectrum;
   let parity = 0;
   const blocks = spectrum.returns.map((orbit, index) => {

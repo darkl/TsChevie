@@ -348,6 +348,14 @@ export type {
   DominoSpinTwist,
   SpinWeylDifference,
 } from './irreducible/domino/DominoSpinTypes.js';
+export { staircaseSpinCharacter } from './irreducible/staircase/StaircaseSpinCharacter.js';
+export type {
+  StaircaseSpinCharacter,
+  StaircaseSpinParameter,
+  StaircaseSpinPoint,
+  StaircaseSpinTrace,
+  StaircaseSpinTuple,
+} from './irreducible/staircase/StaircaseSpinCharacter.js';
 export { quadraticSpinSeries } from './irreducible/quadratic/QuadraticSpinSeries.js';
 export type {
   QuadraticSpinFlag,

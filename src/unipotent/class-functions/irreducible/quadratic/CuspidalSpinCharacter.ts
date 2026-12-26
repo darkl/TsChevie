@@ -2,8 +2,9 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { safeNumber } from '../../../../algebra/Rational.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import { matchesReference, triangularSpace } from '../elliptic/TriangularTargets.js';
 import { checkedSign, spinWeight, supported } from '../signed/SignedSpinDomain.js';
-import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
+import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace, type SpinTrace } from '../spin/SpinTrace.js';
 import type { QuadraticSpinColumn, QuadraticSpinPoint } from './QuadraticPoint.js';
@@ -72,27 +73,6 @@ export interface CuspidalSpinCharacter {
   values(point: CuspidalSpinPoint, column?: QuadraticSpinColumn): readonly [Polynomial, Polynomial];
 }
 
-/** Triangular seed in the square-determinant form, with its largest chain extended by extra. */
-export function triangularSpace(index: number, extra: number): SignedSpinFixed {
-  const dimension = (index * (index + 1)) / 2;
-  let eigenvalue: Sign = 1;
-  if (dimension % 2 === 0) {
-    eigenvalue = -1;
-  }
-  const partition: number[] = [];
-  for (let length = 2 * index - 1; length > 0; length -= 4) {
-    partition.push(length);
-  }
-  partition[0] += extra;
-  // With square ambient determinant the primitive sign at length 2i+1
-  // is (−1)^(h+i), hence + on the odd space and − on the even space.
-  return Object.freeze({
-    eigenvalue,
-    partition: Object.freeze(partition),
-    signs: Object.freeze(partition.map(() => eigenvalue)),
-  });
-}
-
 /** Initial order and phase for the pure higher-defect return of Sections 23–24. */
 export function quadraticSpinOrder(
   ordinary: QuadraticSpinSum,
@@ -123,31 +103,6 @@ export function quadraticSpinOrder(
   const scalar = CyclotomicNumber.rootOfUnity(4, phase % 4).mul(2n ** BigInt(h));
   const degree = safeNumber((BigInt(d) ** 3n - BigInt(d)) / 12n);
   return { reference, coefficient: new Polynomial([scalar], degree + m / 2) };
-}
-
-/** Compare the chain lengths on one fixed space, independent of primitive marks. */
-export function sameChains(x: SignedSpinFixed, y: SignedSpinFixed): boolean {
-  return (
-    x.partition.length === y.partition.length && x.partition.every((n, i) => y.partition[i] === n)
-  );
-}
-
-/** Match both sign partitions in either input order and allow simultaneous rescaling. */
-export function matchesReference(
-  primary: readonly SignedSpinPrimary[],
-  reference: QuadraticSpinReference,
-): boolean {
-  return (
-    primary.length === 2 &&
-    reference.primary.every((space) =>
-      primary.some(
-        (block) =>
-          'eigenvalue' in block &&
-          space.eigenvalue === block.eigenvalue &&
-          sameChains(space, block),
-      ),
-    )
-  );
 }
 
 /** Common lift, transporter and reflection rules for the pure higher-defect series. */
