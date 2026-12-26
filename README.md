@@ -92,6 +92,9 @@ Here `individual` means that the torus calculation gives a single
 irreducible. The other possible results are a constituent sum and its
 uniform projection. For a split pair, the [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-over-the-field-of-three-elements)
 combines the full sum with an ordered difference to recover each value.
+For a marked unipotent class in a semisimple centralizer,
+[twist a local Spin Green function](docs/spin-local-green.md) and
+compute the regular and semisimple coefficients of an individual term.
 
 ## From a class to a symbolic formula
 

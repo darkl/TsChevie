@@ -420,11 +420,19 @@ the Green and Gauss powers symbolic.
 For [exchanged pairs](paired-spin.md), `irreducible/paired/PairedDomain.ts`
 derives the determinant rows and scalar weights. `PairedIntersection.ts`
 enumerates rational Levi representatives. `PairedLinear.ts` inverts
-the local type A transform and `PairedSpinGreen.ts` calibrates the
-twisted Spin Green values using rational two-chain flags.
+the local type A transform and `PairedSpinGreen.ts` selects the
+maximal family for the two-chain flags in residual dimensions zero and one.
 `PairedSpinCharacter.ts` combines these with the ordinary torus sum.
 On the determinant support, `SignedCharacters.ts` supplies the signed
 cycle polynomial directly.
+
+The [marked local Green functions](spin-local-green.md) in
+`irreducible/elliptic/` share `SpinGreenFlags.ts` and the signed Weyl
+transform in `SpinGreenSeries.ts` with the paired evaluator.
+`SpinLineFlags.ts` computes the isotropic line quotients and projects
+onto the individual interval characters for the residual four-space.
+`SpinLocalGreen.ts` handles the regular mark of a twist and the two
+rank signs in the semisimple and regular terms.
 
 Both inductions use `signed/SignedSpinDomain.ts` for the rational vector
 class, `type-a/OrderedTracePolynomial.ts` for the compressed GL or GU

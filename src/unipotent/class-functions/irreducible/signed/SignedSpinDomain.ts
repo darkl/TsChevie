@@ -77,7 +77,7 @@ export function signedOrientation(
 }
 
 /** Square class signs for the two odd-field constants used in the column formula. */
-function constants(q: bigint): QuadraticSigns {
+export function quadraticSigns(q: bigint): QuadraticSigns {
   let minus: Sign = 1,
     two: Sign = 1;
   if (q % 4n === 3n) {
@@ -120,7 +120,8 @@ export function supported(
   return lines.size <= 1;
 }
 
-function fixedDeterminant(block: SignedSpinFixed): number {
+/** Validate orthogonal chains and return the determinant square class in Cayley coordinates. */
+export function fixedDeterminant(block: SignedSpinFixed): number {
   checkedSign(block.eigenvalue, 'Fixed eigenvalue');
   let odd = 0;
   for (const [length, dimension] of chainCounts(block.partition)) {
@@ -181,7 +182,7 @@ export function signedVectorClass(
   mark: SignedSpinClass['orientation'],
   expectedDimension?: number,
 ): SignedVectorClass {
-  const { minus, two } = constants(q);
+  const { minus, two } = quadraticSigns(q);
   const seen = new Set<string>();
   const fixed = new Set<number>();
   const free: SignedSpinFree[] = [];

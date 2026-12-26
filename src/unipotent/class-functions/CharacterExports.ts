@@ -322,3 +322,14 @@ export type {
   SignedSpinStartingPoint,
   SignedSpinStartingValue,
 } from './irreducible/signed/StartingPairTypes.js';
+
+export { spinLocalGreen, spinGreenTerm } from './irreducible/elliptic/SpinLocalGreen.js';
+export type {
+  SpinGreenFlag,
+  SpinGreenParameter,
+  SpinGreenPoint,
+  SpinGreenTerm,
+  SpinGreenTermInput,
+  SpinGreenValue,
+  SpinLocalGreen,
+} from './irreducible/elliptic/SpinGreenTypes.js';

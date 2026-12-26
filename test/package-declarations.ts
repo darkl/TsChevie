@@ -6,6 +6,8 @@ import {
   pairedSpinCharacter,
   signedSpinInduction,
   signedSpinStartingPair,
+  spinGreenTerm,
+  spinLocalGreen,
   ProjectiveUnitaryClassCatalog,
   ProjectiveUnitaryJordanCatalog,
   type ProjectiveUnitaryJordanInfo,
@@ -319,6 +321,45 @@ const signedPair: readonly [typeof signedColumn, typeof signedColumn] =
 pairedTrace.column(signedTrace);
 // @ts-expect-error The ordered pair retains its immutable tuple type.
 signedPair[0] = signedColumn;
+const greenParameter: import('tschevie').SpinGreenParameter = {
+  residualDimension: 6,
+  form: 'nonsplit',
+  primitive: 1,
+  cutZeroSign: 1,
+  spinor: 1,
+  partition: [5, 2, 2, 1],
+  signs: [1, 1],
+  complete(flag: import('tschevie').SpinGreenFlag): 1 | -1 {
+    const residual: import('tschevie/unipotent').SignedSpinFixed = flag.residual;
+    return residual.signs[0];
+  },
+};
+const marked: import('tschevie').SpinLocalGreen = spinLocalGreen(3n, greenParameter);
+const twist: import('tschevie/unipotent').SpinGreenValue = marked.twist([[], [1]], 3);
+const mixedPoint: import('tschevie').SpinGreenPoint = {
+  theta: 1,
+  transport: twist.regularValue,
+  factors: [twist.value],
+};
+const greenCoefficient: import('tschevie').SpinGreenTerm = spinGreenTerm(twist, {
+  gaussProduct: signedColumn,
+  centralizerRankSign: -1,
+  points: [mixedPoint],
+});
+const regularTerm: import('tschevie/unipotent').CyclotomicHalfPolynomial = greenCoefficient.regular;
+// @ts-expect-error A quartic return requires its primitive and reference cut.
+spinLocalGreen(3, {
+  residualDimension: 6,
+  form: 'nonsplit',
+  spinor: 1,
+  complete: () => 1,
+  partition: [5, 1],
+  signs: [1, 1],
+});
+// @ts-expect-error Two-block returns require a frame completion.
+spinLocalGreen(9, { residualDimension: 3, spinor: 1, partition: [3], signs: [1] });
+// @ts-expect-error Local twisted values are immutable.
+twist.value = marked.untwisted;
 const spinSeed: import('tschevie').SignedSpinStart = {
   dimension: 6,
   index: 0,

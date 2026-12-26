@@ -403,6 +403,10 @@ signs, with individual values on the marked SL, SU and Sp models.
 [Exchanged eigenvalue pairs](paired-spin.md) allow arbitrary compatible
 partitions on free four-sets in dimensions $4m$ of plus type and
 $4m+1$, with linear or unitary returns.
+[Marked local Spin Green functions](spin-local-green.md) cover two-space
+flags with a residual three- or six-space and line flags with a residual
+four-space. The relative rank is arbitrary. The local values include the
+regular correction and the supplied transport of the Levi mark.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared
@@ -1612,9 +1616,12 @@ both factors admit the quadratic self-twist. The
 [starting pairs](signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
 give explicit initial values in all four dimension residues.
 [Paired Spin rows](paired-spin.md) handle exchanged free spectra
-including cuspidal unitary staircases. General semisimple and regular
-labels beyond this domain require the additional local calculations
-of [Theorem 17.4](classical-theory/elliptic-induction.md).
+including cuspidal unitary staircases. For
+[Theorem 17.4](classical-theory/elliptic-induction.md),
+[local Green values](spin-local-green.md) give individual semisimple
+and regular terms with supplied Gauss products and marked intersections.
+Computing the intersections and pinned weights from a general dual label
+and taking the component averages remain separate steps.
 The [exceptional slots and half-spin formulas](classical-theory/exceptional-slots.md)
 describe the additional local data for minimal 2-cores, exchanged symplectic
 factors and signed values on the other half-spin coset. These formulas are

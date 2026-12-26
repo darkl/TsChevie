@@ -113,6 +113,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/so8-minus-class-columns.md',
     'docs/source-layout.md',
     'docs/sp18-gelfand-graev-ordering.md',
+    'docs/spin-local-green.md',
     'docs/split-sl-traces.md',
     'docs/su3-split-labels.md',
     'docs/symbolic-deligne-lusztig.md',
