@@ -289,3 +289,9 @@ export {
   type TypeACentralConditions,
   type TypeARestriction,
 } from './irreducible/type-a/IntermediateTypeA.js';
+export type {
+  IntermediateTypeAExpression,
+  IntermediateTypeAPhases,
+  IntermediateTypeASelection,
+  TypeACentralFactor,
+} from './irreducible/type-a/IntermediateTypeAExpression.js';

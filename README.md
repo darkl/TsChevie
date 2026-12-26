@@ -50,8 +50,9 @@ q^3; q^2 + q; 1
 ## Find a character value
 
 Choose a character label and a rational class in the same group. The
-[coverage guide](docs/coverage.md) lists the available isogenies,
-twists and characteristics. When a restriction splits, the extra data
+[ordinary value matrix](docs/coverage.md#remaining-classical-ordinary-character-scope)
+shows which formulas accept a formal field size and which require phases
+over a chosen field. When a restriction splits, the extra data
 that distinguish rational classes also help order the values.
 
 | Family                          | Calculation                                                                                                                                                                                                                                   | Data to keep with the class                                                                       |

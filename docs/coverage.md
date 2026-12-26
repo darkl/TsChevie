@@ -6,7 +6,8 @@ tracks geometric classes, character records and ICC data separately by form.
 See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
-For a character value on a marked class, start with the appropriate guide.
+Use the [ordinary value matrix](#remaining-classical-ordinary-character-scope)
+to find the input requirements for each group. The guides give worked examples.
 
 - [Linear and unitary groups](type-a-character-values.md#coverage) and [intermediate central quotients](central-descent.md#intermediate-type-a-groups)
 - [Symplectic mixed classes](unipotent-mixed-values.md) and [orthogonal characters](#ordinary-orthogonal-characters)
@@ -1513,21 +1514,74 @@ lists the rational refinements of a partition.
 
 ## Remaining classical ordinary-character scope
 
-This checklist concerns values on arbitrary supplied rational classes,
-including character labels. It is separate from full-table construction,
-class-family enumeration and matching an external table's row numbers.
+Choose the **finite group** first. A finite central image and all rational
+points of the adjoint group can have different classes and characters.
+For example, `rootdatum('psp', 2*n)` gives rational PGSp, while a lift
+to Sp with `descent: 'psp'` gives the finite image PSp.
 
-| Route                                          | Current value formula and implementation                                                                                                                                                                                                                                                                                                                                                                                                                                | Remaining work and evidence                                                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Type A, including central quotients            | Supplied GL/GU rows and Jordan classes, including [ordered intermediate restrictions](central-descent.md#intermediate-type-a-groups) in both forms                                                                                                                                                                                                                                                                                                                      | External row names and matrix-origin conversions need explicit matches. See the Type A guide and trace notes           |
-| Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                                                                                                                                                                                                                                                               | Mixed cuspidal sources and arbitrary external row numberings still need an independent convention match                |
-| Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                                                                                                                                                                                   | External database numbering and native isogeny frames are separate matching work                                       |
-| Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component                                                                                                                                                           | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
-| Full O, characteristic two                     | [Ordered ordinary extensions](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two) and induced pairs on all supplied outer classes in either form                                                                                                                                                                                                                                                                                                       | Matching an external table order requires a choice of sign                                                             |
-| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [all self-opposite 2-cores](domino-spin.md#staircase-cores), [quadratic symplectic returns](quadratic-spin.md), [graph pairs](graph-spin.md), [mixed slots](mixed-spin.md), [nonsquare returns](orthogonal-spin-return.md) and [half-spin extensions](half-spin.md) | Recognition of marked Jordan data from matrices                                                                        |
-| Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                                                                                                                                                                                | Native external character numbering requires matching to the returned pinned root frame                                |
-| Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                                                                                                                                                                              | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
-| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows on all published column strata and [central and torus transport](central-descent.md#triality-with-a-central-torus)                                                                                                                                                                                             | The square test orders the exceptional pair. Unmarked generators can have several compatible origins.                  |
+**Formal** means the expression, including its field and orbit conditions,
+can be built before choosing $q$. **Phases** means the indicated route
+takes a prime power and rational phases or a marked finite column, keeping
+the polynomial powers of $q^{1/2}$ exact. These descriptions refer to
+ordinary values on supplied inputs. Unless specified, both Witt forms
+and both characteristics apply where defined. The last column describes
+class families available before specialization. Ordinary dual labels are supplied
+even where `unipotentCharacters` lists every local unipotent choice.
+
+| Group and field                                                                                          | Value on a supplied label                                                                                                                                                                                       | Class families and required marks                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [GL, GU](type-a-character-values.md), all                                                                | Formal · `generalLinearCharacterExpression`, `unitaryCharacterExpression`                                                                                                                                       | GL Jordan types and `unitaryClassTypes`. Choose primary orbits, partitions and eigenvalues.                                                           |
+| [SL, SU, PSL, PSU](type-a-character-values.md#what-to-supply), all                                       | Formal · `specialLinearCharacterExpression` or `specialUnitaryCharacterExpression`, with `orderedConstituent` for a split restriction and optional central descent                                              | Special-group catalogs retain the determinant fibre. Supply the Jordan or Hermitian origin and self-twist permutation. Projective images use lifts.   |
+| PGL, PGU, all                                                                                            | Formal · `projectiveLinearCharacterExpression`, `projectiveUnitaryCharacterExpression`                                                                                                                          | Both projective catalogs include mixed classes and decorated scalar stabilizers.                                                                      |
+| [Intermediate A and central tori](central-descent.md#intermediate-type-a-groups), all                    | Formal · `intermediateTypeACharacter` with `orderedConstituent`. The packet method `values` also discovers the order from residues.                                                                             | Supply the kernel and torus action, full-group lift and determinant mark. The relative fibre precedes central fusion.                                 |
+| [Sp, PSp](unipotent-mixed-values.md#individual-sp-and-psp-rows), all                                     | Formal · `symplecticCharacterExpression`, also `symplecticInvolutionSeriesExpression` for an odd-field negative symbol                                                                                          | `symplecticClassTypes` on Sp. Keep fixed-space labels, the order of the negative symbol and the central sign for PSp.                                 |
+| [GSp, PGSp](symplectic-character-formulas.md), all                                                       | Formal · `symplecticCharacterExpression`, including exchanged returns and scalar descent                                                                                                                        | GSp and projective symplectic catalogs. Supply the multiplier branch and simultaneous rational marks.                                                 |
+| [Odd-dimensional SO, O, GO](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), all | Formal · `orthogonalCharacterExpression`, `orthogonalVariantCharacterExpression` for scalar extensions. Odd-dimensional GSO equals GO and PGO reduces to SO.                                                    | Odd fields use `oddOrthogonalClassTypes`. In characteristic two use `oddOrthogonalPolarClass` from Sp.                                                |
+| Even-dimensional SO and O, odd                                                                           | Formal · `orthogonalCharacterExpression` on SO, [outer traces](outer-orthogonal-traces.md) and [scalar transport](orthogonal-similitudes.md#scalar-transport) for O                                             | `evenOrthogonalClassTypes` retains SO orientations. Supply the O extension or induction and the discriminant on an outer class.                       |
+| [GSO, GO, rational PSO and PGO](orthogonal-similitudes.md#route-map), even dimension, odd field          | Formal · `gsoCharacterExpression`, `goCharacterExpression`, `projectiveOrthogonalCharacterExpression`, `pgoCharacterExpression`                                                                                 | `goClassTypes` and `pgoClassTypes` fuse full orbits. Keep the connected lift for GSO and PSO. `goCharacterParameters` starts with an SO row.          |
+| Finite SO and O images, even dimension, odd field                                                        | Formal · `orthogonalImageCharacterExpression` and `fullOrthogonalImageCharacterExpression`                                                                                                                      | Use SO or O lifts and test the character at $-I$.                                                                                                     |
+| [Even-dimensional SO, O, GSO, GO, PSO and PGO](even-outer-classes.md), even field                        | Formal · connected SO, `evenOrthogonalSimilitudeCharacterExpression` and the full catalog's `expression`                                                                                                        | `evenOrthogonalFullClassTypes` retains the SO fibre and both Dickson components. Keep the native twisted D marks.                                     |
+| [Spin, Ω and GSpin](spin-assembly.md), odd                                                               | Phases · `generalSpinCharacter`, `spinPacket` and `regularSpinValue` for the two-centre embedding                                                                                                               | Supply the decorated spectrum, lift, signs and local transport. Ω uses the positive covering sector. For PΩ also check the remaining rational centre. |
+| [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`                                                                                               | Supply the kernel, volume character, diagonal orbit and lifting bit. The separate Levi obstruction uses marked determinants.                          |
+| Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                                |
+| [Triality](triality-character-values.md#supported-rows-and-supplied-classes), both orientations          | Formal · eight unipotent rows and seven toral and seven positive-rank series, including the odd-field involution series. [Central transport](central-descent.md#triality-with-a-central-torus) resolves phases. | Supply the owned torus or marked Jordan class. The square centralizer orders the exceptional pair.                                                    |
+
+### Priorities for symbolic evaluation
+
+The source map in `docs/classical-theory/scope.md` and the papers in
+`papers/odd/` and `papers/even/` describe the mathematical inputs.
+No further ordinary coefficient is identified for their marked domains.
+The main implementation gaps concern how those inputs are represented.
+
+1. **Separate odd-field Spin spectra from specialization.** Start with
+   vector restrictions and norm twists. Expose the negation permutation,
+   orbit conditions and signs before substituting phases. For paired
+   spectra retain the actual covering column, cuts and transport choices.
+   A [uniform projection or a sum](faithful-spin.md) cannot stand for an
+   individual character.
+2. **Connect the finite images and quotient choices.** Expose the central
+   test for PΩ and the diagonal action on the marked half-spin packet.
+   Today the caller supplies this information. Check both volume kernels,
+   central translates and the two independent obstruction bits.
+3. **Enumerate only when families are needed.** For intermediate A, fuse
+   determinant marks under kernel translates and divide the dual labels by
+   the allowed determinant twists. For Spin, retain the cover and spinor
+   marks of each vector class. Raw-matrix recognition and
+   [external names](#external-labels-and-ordered-correspondence) require
+   additional origins.
+
+### Checks on the value routes
+
+The determinant checks in `test/intermediate-type-a.test.ts` include a
+nonlifting pair of three-chains, an order-four generator descending to
+order two and independent unitary plane traces. The full orthogonal
+checks in `test/go-ordinary.test.ts` cover all four odd-field branches.
+In characteristic two `test/even-full-catalog.test.ts` checks the two
+symbolic component masses and the CTblLib fusion fibres in dimension
+twelve. `test/spin-packet.test.ts` checks four ordered members, and
+`test/half-spin-fork-oracle.test.ts` checks the nonlifting half norm.
+
+### Triality and local column checks
 
 For **triality**, check the row, the class and any external numbering separately.
 

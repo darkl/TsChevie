@@ -40,8 +40,8 @@ constituent is independent of selecting an SO embedding orientation.
 
 This is coverage in the supplied internal conventions. The
 [classical scope and label checklist](coverage.md#remaining-classical-ordinary-character-scope)
-records the remaining Spin, full outer GO and triality work, together
-with external ordering and matrix-label correspondences.
+distinguishes symbolic formulas from routes that take fixed phases,
+including Spin, full outer GO and triality.
 
 Enumeration has a separate scope.
 

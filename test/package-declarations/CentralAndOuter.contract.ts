@@ -33,6 +33,20 @@ const centralInput: import('tschevie').IntermediateTypeAPoint = {
 };
 const centralValues: readonly import('tschevie').CyclotomicHalfPolynomial[] =
   centralPacket.values(centralInput);
+const orderedSelection: import('tschevie').IntermediateTypeASelection = {
+  order: 1,
+  determinantPermutation: [0],
+  index: 0,
+  originPower: 0,
+};
+const constituent: import('tschevie/unipotent').IntermediateTypeAExpression =
+  centralPacket.orderedConstituent(orderedSelection);
+const centralFactor: import('tschevie').TypeACentralFactor = constituent.centralFactor;
+const phases: import('tschevie').IntermediateTypeAPhases = centralInput;
+const individual: import('tschevie').CyclotomicHalfPolynomial = constituent.polynomialValue(phases);
+// @ts-expect-error A supplied order alone does not fix the translation of the dual slots.
+centralPacket.orderedConstituent({ order: 1, index: 0, originPower: 0 });
+void [centralFactor, individual];
 const trialityFrame: import('tschevie').TrialityCentralTransport = trialityCentralTransport(
   rootdatum('3gpin8'),
 );

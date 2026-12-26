@@ -3400,7 +3400,9 @@ have one supplied-class entry point covering all 29 even-q and 33 odd-q
 published column strata. Native rational labels, exceptional involution
 phases and regular-point conditions retain their existing normalization.
 Uncertified inputs retain their explicit guards.
-Central extensions such as `3gpin8` also need central-character transport.
+For central extensions such as `3gpin8`, use
+[`trialityCentralTransport`](central-descent.md#triality-with-a-central-torus)
+with the derived formula and central coordinates in the returned frame.
 
 **Class inputs.** The type-A bridge covers certified proper nonempty
 connected-center centralizers and the native cyclic A1³ comparison. The

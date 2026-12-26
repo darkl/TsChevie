@@ -52,6 +52,15 @@ it('uses full determinant traces on both nonlifting classes of the linear and un
     expect(row.restriction(point)).toMatchObject({ order: 3, fullOrder: 3, kernelOrder: 2 });
     const a = one.add(q.mul(q).scale(2)).scale(new Rational(step, 3));
     const b = one.add(q.mul(q).scale(-1)).scale(new Rational(step, 3));
+    const formula = row.orderedConstituent({
+      order: 3,
+      determinantPermutation: [1, 2, 0, 4, 5, 3],
+      originPower: 0,
+      index: 0,
+    });
+    expect(formula.centralFactor.scalarDiscrepancy.equals(api.q.mul(-step).add(1))).toBe(true);
+    expect(formula.polynomialValue(point)).toEqual(a);
+    expect(() => formula.polynomialValue({ ...point, scalar: zero })).toThrow(/determinant/);
     const values = row.values(point);
     expect(values).toEqual([a, b, b]);
     expect(row.values({ ...point, labelPower: 1 })).toEqual([b, a, b]);
@@ -108,6 +117,18 @@ it('tests the two independent central relations and the actual torus cocycle bef
     frobenius: [[1]],
   });
   const x = { ...point, torus: [new Rational(1, 4)], torusWeight: [1] };
+  const formula = extension.orderedConstituent({
+    order: 2,
+    determinantPermutation: [1, 0],
+    originPower: 0,
+    index: 0,
+  });
+  expect(formula.order).toBe(1);
+  expect(formula.centralFactor.frobenius).toEqual([[1]]);
+  expect(formula.centralFactor.kernelCoordinates).toEqual([-1n]);
+  expect(formula.polynomialValue(x)).toEqual(extension.values(x)[0]);
+  expect(() => formula.polynomialValue({ ...x, torus: [zero] })).toThrow(/Frobenius/);
+  expect(() => formula.polynomialValue({ ...x, torusWeight: [0] })).toThrow(/kernel/);
   expect(extension.restriction(x).order).toBe(1);
   const nonzero = {
     ...x,
@@ -118,6 +139,17 @@ it('tests the two independent central relations and the actual torus cocycle bef
   };
   const i = api.CyclotomicNumber.rootOfUnity(4);
   const expected = one.scale(i.add(1));
+  const regular = extension.orderedConstituent({
+    order: 1,
+    determinantPermutation: [0, 1],
+    originPower: 0,
+    index: 0,
+  });
+  expect(regular.polynomialValue(nonzero)).toEqual(expected);
+  expect(regular.polynomialValue({ ...nonzero, torus: [new Rational(3, 8)] })).toEqual(
+    expected.scale(i),
+  );
+  expect(() => formula.polynomialValue(nonzero)).toThrow(/full rational stabilizer/);
   expect(extension.values(nonzero)).toEqual([expected]);
   expect(extension.values({ ...nonzero, torus: [new Rational(3, 8)] })).toEqual([
     expected.scale(i),
@@ -150,6 +182,19 @@ it('retains nontrivial Frobenius on the central torus and ignores infinitesimal 
     torusWeight: [1, 0],
     originPower: 0,
   };
+  const formula = row.orderedConstituent({
+    order: 1,
+    determinantPermutation: [0, 1, 2],
+    index: 0,
+    originPower: 0,
+  });
+  expect(formula.centralFactor.frobenius).toEqual([
+    [0, 1],
+    [1, 0],
+  ]);
+  expect(formula.polynomialValue(point)).toEqual(
+    one.scale(api.CyclotomicNumber.rootOfUnity(8).neg()),
+  );
   expect(row.restriction(point)).toMatchObject({ order: 1, kernelOrder: 1 });
   expect(row.values(point)).toEqual([one.scale(api.CyclotomicNumber.rootOfUnity(8).neg())]);
 });
@@ -176,7 +221,14 @@ it('descends the three independently counted GU4 plane traces, including a mixed
       scalar: zero,
       originPower: 0,
     };
+    const formula = packet.orderedConstituent({
+      order: 2,
+      index: 0,
+      determinantPermutation: [1, 0],
+      originPower: 0,
+    });
     const [a, b] = packet.values(data);
+    expect(formula.polynomialValue(data)).toEqual(a);
     const difference = a.add(b.scale(-1));
     let power = 1;
     if (i === 1) {
@@ -208,6 +260,13 @@ it('uses the cubic projector on a regular twelve-chain in both families and smal
       ]);
     }
     const packet = intermediateTypeACharacter(lift, { kernelOrder: 2 });
+    const formula = packet.orderedConstituent({
+      order: 3,
+      index: 1,
+      determinantPermutation: [1, 2, 0],
+      originPower: 0,
+    });
+    expect(formula.terms.some((term) => term.order === 3)).toBe(true);
     for (const fieldSize of fields) {
       const t = (fieldSize - step) / 3;
       const data = {
@@ -220,6 +279,9 @@ it('uses the cubic projector on a regular twelve-chain in both families and smal
       const [a, b, c] = packet.values(data);
       expect(a.add(b).add(c)).toEqual(one);
       expect(b).toEqual(c);
+      expect(formula.polynomialValue(data)).toEqual(
+        one.add(new CyclotomicHalfPolynomial([-1], 4)).scale(new Rational(1, 3)),
+      );
       expect(a.add(b.scale(-1))).toEqual(new CyclotomicHalfPolynomial([1], 4));
     }
   }
@@ -230,4 +292,73 @@ it('chooses a compatible scalar extension when the full inverse weight needs adj
   const input = { fieldSize: 5, character: [0, 1, 2] };
   expect(row.restriction(input).scalarWeight).toBe(-3n);
   expect(row.restriction({ ...input, character: [0, 1, 3] }).scalarWeight).toBe(0n);
+});
+
+// The full generator (0123) and its inverse have the same square. They select
+// the same two compressed slots but only one translates the given residues by 1/4.
+it('builds the intermediate projector over Q[q] and tests the full generator even after descent', () => {
+  const selection = { order: 4, determinantPermutation: [1, 2, 3, 0], index: 0, originPower: 0 };
+  for (const [step, fieldSize] of [
+    [1, 5],
+    [-1, 3],
+  ] as const) {
+    const packet = intermediateTypeACharacter(principal(step, [[4]]), { kernelOrder: 2 });
+    const formula = packet.orderedConstituent(selection);
+    expect(formula.order).toBe(2);
+    expect(formula.stride).toBe(2);
+    expect(
+      new api.RationalLaurentPolynomial(
+        formula.degree.numerator.mul(2),
+        formula.degree.denominator,
+      ).equals(packet.source.degree),
+    ).toBe(true);
+    expect(formula.characterConditions.at(-1)).toEqual({
+      kind: 'determinant-self-twist',
+      order: 4,
+      permutation: selection.determinantPermutation,
+    });
+    const [identity, other] = formula.components;
+    expect(identity.coefficient.equals(new api.RationalLaurentPolynomial(1, 2))).toBe(true);
+    expect(other.coordinates.map((x) => x.sourceCoordinate)).toEqual([0, 1]);
+    expect(other.order).toBe(2);
+    if (step === 1) {
+      expect(other.coefficient.equals(new api.RationalLaurentPolynomial(1, 2))).toBe(true);
+      expect(other).toMatchObject({ gauss: { order: 2, power: 2 } });
+    } else {
+      expect(other.coefficient.equals(new api.RationalLaurentPolynomial(api.q, 2))).toBe(true);
+      expect(other).toMatchObject({
+        regularScalar: { order: 2, minusOnePower: 1, quadraticGauss: false },
+      });
+    }
+    const point = { fieldSize, character: [0, 1, 2, 3], scalar: zero, eigenvalues: { b0: zero } };
+    const first = one.add(q.scale(step)).scale(new Rational(1, 2));
+    const second = one.add(q.scale(-step)).scale(new Rational(1, 2));
+    expect(formula.polynomialValue(point)).toEqual(first);
+    for (const change of [{ labelPower: 1 }, { originPower: -1 }, { index: 1 }]) {
+      const alternate = packet.orderedConstituent({ ...selection, ...change });
+      expect(alternate.polynomialValue(point)).toEqual(second);
+      expect(
+        alternate.components[1].coefficient.equals(
+          new api.RationalLaurentPolynomial(
+            other.coefficient.numerator.mul(-1),
+            other.coefficient.denominator,
+          ),
+        ),
+      ).toBe(true);
+    }
+    expect(() => formula.polynomialValue({ ...point, labelPower: 1 })).toThrow(/marks/);
+    const inverse = packet.orderedConstituent({
+      ...selection,
+      determinantPermutation: [3, 0, 1, 2],
+    });
+    expect(() => inverse.polynomialValue(point)).toThrow(/translation/);
+    const subgroup = packet.orderedConstituent({
+      ...selection,
+      order: 2,
+      determinantPermutation: [2, 3, 0, 1],
+    });
+    expect(() => subgroup.polynomialValue(point)).toThrow(/full rational stabilizer/);
+    expect(() => packet.orderedConstituent({ ...selection, index: 2 })).toThrow(/index/);
+    expect(() => packet.orderedConstituent({ ...selection, labelPower: 2 })).toThrow(/label/);
+  }
 });

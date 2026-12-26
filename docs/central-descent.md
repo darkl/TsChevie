@@ -21,6 +21,38 @@ and their individual degree. To call `values`, supply the phase of
 the correcting scalar, the determinant origin and the relative class
 label in that same frame. The relative label defaults to zero.
 
+### One row before choosing a field
+
+Supply the order $h$ of the **full rational** GL or GU determinant
+self-twist group and its permutation of the expanded dual slots under
+translation by $1/h$. Use the same ordering as for
+[SL and SU](type-a-character-values.md#what-to-supply). With $\epsilon=1$
+for GL and $-1$ for GU, the determinant subgroup of the quotient has index
+$\ell=\gcd(q-\epsilon,n/m)$. Since $h\mid q-\epsilon$ on this domain,
+
+$$
+h_0=\gcd(h,\ell)=\gcd(h,n/m).
+$$
+
+Thus `orderedConstituent` can take the $h/h_0$ power of the supplied
+permutation immediately. Choose `index` from zero to $h_0-1$ in the
+order of this power of the normalized intertwiner. For example, an
+order-four self-twist in dimension four gives two rows for $m=2$.
+Its generator and inverse have the same square. Specialization checks
+the original order and translation so that a wrong generator is detected
+even in this case.
+
+Read `components` for the compressed GL or GU expressions and their dual
+coordinates. The flattened `terms` include the Fourier coefficients
+for the chosen index, the class origin and the relative mark, together
+with the formal Gauss or unitary factors. Multiply their sum by the
+single `centralFactor` described below. The class and dual conditions
+are separate. The relative mark must be less than `classIndex` at the
+chosen field. The method `polynomialValue` checks these conditions and
+the central relations, resolves the phases and keeps the powers of $q$
+and $\sqrt q$ exact. Alternatively, `packet.values` recovers the full order and
+permutation from the residues and evaluates all rows together.
+
 ### A nonlifting class
 
 In $(\mathrm{SL}_6/\mu_2)(19)$ take a scalar $\xi$ of order $36$ and the
@@ -49,6 +81,17 @@ const lift = generalLinearCharacterExpression(rootdatum('gl', 6), { factors }, [
   { degree: 1, partition: [3], element: symbolicElement('x', { fieldDegree: 1 }) },
 ]);
 const packet = intermediateTypeACharacter(lift, { kernelOrder: 2 });
+const row = packet.orderedConstituent({
+  order: 3,
+  determinantPermutation: [1, 2, 0, 4, 5, 3],
+  originPower: 0,
+  index: 0,
+});
+console.log(row.order, row.stride, String(row.centralFactor.scalarDiscrepancy));
+for (const part of row.components) {
+  console.log(part.order, String(part.coefficient));
+}
+
 const point = {
   fieldSize: 19,
   character: [0, 6, 12, 2, 8, 14],
@@ -57,15 +100,21 @@ const point = {
   eigenvalues: { x: new Rational(1, 18) },
   originPower: 0,
 };
+console.log(row.polynomialValue(point).evaluate(19).toBigInt());
 console.log(...packet.values(point).map((v) => v.evaluate(19).toBigInt()));
 ```
 
 ```text
+3 1 -q + 1
+1 (1)/3
+3 (2)/3
+241n
 241n -120n -120n
 ```
 
 The polynomials are $(1+2q^2)/3,(1-q^2)/3,(1-q^2)/3$. Setting `labelPower`
-to one moves the first value to the second position. In the unitary example
+to one when constructing the expression moves the first value to the
+second position. For `packet.values`, give that mark on the point. In the unitary example
 at $q=17$, take `unitaryCharacterExpression` with `rootdatum('u',6)` and
 the two norm-one eigenvalues of the same phases. All three polynomials
 acquire a minus sign.

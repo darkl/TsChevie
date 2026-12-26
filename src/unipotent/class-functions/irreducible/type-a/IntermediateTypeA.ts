@@ -2,7 +2,7 @@ import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/Cycl
 import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
 import { q as variable, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
-import { gcd, integer, Rational, safeNumber } from '../../../../algebra/Rational.js';
+import { integer, Rational } from '../../../../algebra/Rational.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import {
   enumerationBudget,
@@ -28,13 +28,20 @@ import { determinantFourierWeight } from './ordered/TraceWeights.js';
 import { linearTraceComponents, unitaryTraceComponents } from './ordered/TraceComponents.js';
 import {
   additiveScale,
-  orderedTraceDegree,
   orderedLinearDomain,
   powerPermutation,
 } from './ordered/LinearTraceDomain.js';
 import { tracePolynomials } from './ordered/OrderedTracePolynomial.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 
+import {
+  intermediateExpression,
+  intermediateRestriction,
+  type IntermediateTypeAExpression,
+  type IntermediateTypeAPhases,
+  type IntermediateTypeASelection,
+  type TypeACentralFactor,
+} from './IntermediateTypeAExpression.js';
 import type { OrderedUnitaryConstituent } from './ordered/OrderedUnitaryTypes.js';
 import type { OrderedLinearConstituent } from './ordered/OrderedLinearTypes.js';
 
@@ -114,6 +121,10 @@ export interface IntermediateTypeACharacter {
   readonly classIndex: DeterminantCount;
   /** Formal determinant of the marked linear or Hermitian matrix. */
   readonly determinant: EigenvalueExpression;
+  /** Build one symbolic quotient row before choosing a field or character exponents.
+   * Give the full self-twist order and permutation and an index in the reduced packet.
+   * @throws RangeError for an invalid certificate, index or determinant label. */
+  orderedConstituent(selection: IntermediateTypeASelection): IntermediateTypeAExpression;
   /** Validate both character congruences and compute the actual splitting order. */
   restriction(character: TypeACentralCharacter): TypeARestriction;
   /** Evaluate the h₀ individual polynomials in eigenvalue order for A^(h/h₀),
@@ -128,15 +139,15 @@ function determinantFrame(source: Source, limit: number) {
     return {
       step: -1 as const,
       determinant: specialUnitarySpectrum(source.parameter).determinant,
-      components: (selection: OrderedUnitaryConstituent) =>
-        unitaryTraceComponents(source, selection, limit),
+      components: (selection: OrderedUnitaryConstituent, labelPower?: number) =>
+        unitaryTraceComponents(source, selection, limit, labelPower),
     };
   }
   return {
     step: 1 as const,
     determinant: specialLinearSpectrum(source.parameter).determinant,
-    components: (selection: OrderedLinearConstituent) =>
-      linearTraceComponents(source, selection, limit),
+    components: (selection: OrderedLinearConstituent, labelPower?: number) =>
+      linearTraceComponents(source, selection, limit, labelPower),
   };
 }
 
@@ -192,6 +203,14 @@ export function intermediateTypeACharacter(
     kernelOrder: m,
     kernelCoordinates: b,
   });
+  const centralFactor: TypeACentralFactor = Object.freeze({
+    ...centralConditions,
+    kind: 'central-pairing',
+    dimension,
+    determinant,
+    frobenius,
+    scalarDiscrepancy: variable.mul(-step).add(1),
+  });
   // The p-part removed from m is coprime to q−ε, so n/m gives the same index.
   const quotient = [{ degree: 1, partition: [dimension / m] }];
   const determinantIndex = splittingIndex(step, quotient);
@@ -236,23 +255,17 @@ export function intermediateTypeACharacter(
     if ((target - scalarWeight) % modulus !== 0n) {
       throw new RangeError('The central character must kill the geometric kernel');
     }
-    const fullOrder = stabilizer.rationalOrder;
-    const order = safeNumber(gcd(BigInt(fullOrder), determinantIndex.evaluate(q).toBigInt()));
-    const degree = orderedTraceDegree(source.degree, order);
     const label = Object.freeze({
-      fullOrder,
-      order,
-      stride: fullOrder / order,
+      ...intermediateRestriction(source, m, stabilizer.rationalOrder),
       kernelOrder,
       scalarWeight,
-      degree,
     });
     return { label, field, residues, stabilizer, torusWeight };
   }
 
-  function values(point: IntermediateTypeAPoint): readonly Polynomial[] {
+  function validatePoint(point: IntermediateTypeAPhases, mark: number) {
     const { label, field, residues, stabilizer, torusWeight } = restrict(point);
-    const { order, kernelOrder, scalarWeight } = label;
+    const { kernelOrder, scalarWeight } = label;
     const { q } = field;
     const { values: phases } = validatedEigenvalues(
       source.parameter.map((p) => p.element),
@@ -260,7 +273,7 @@ export function intermediateTypeACharacter(
       point,
     );
     const xi = point.scalar;
-    const discrepancy = xi.mul(1n - BigInt(step) * q);
+    const discrepancy = xi.mul(centralFactor.scalarDiscrepancy.evaluate(q).toBigInt());
     if (discrepancy.mul(kernelOrder).denominator !== 1n) {
       throw new RangeError('The correcting scalar must have discrepancy in the central kernel');
     }
@@ -278,7 +291,6 @@ export function intermediateTypeACharacter(
         'The full matrix determinant must equal the correcting scalar to the nth power',
       );
     }
-    const mark = point.labelPower ?? 0;
     if (
       !Number.isSafeInteger(mark) ||
       mark < 0 ||
@@ -286,7 +298,15 @@ export function intermediateTypeACharacter(
     ) {
       throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
     }
-    const square = additiveScale(q, point.additiveCharacterSquareClass);
+    const theta = rootOfUnity(moduloOne(t.add(xi.mul(scalarWeight))));
+    return { field, phases, residues, stabilizer, label, theta };
+  }
+
+  function values(point: IntermediateTypeAPoint): readonly Polynomial[] {
+    const mark = point.labelPower ?? 0;
+    const { label, field, phases, residues, stabilizer, theta } = validatePoint(point, mark);
+    const { order } = label;
+    const square = additiveScale(field.q, point.additiveCharacterSquareClass);
     // Translation by 1/h₀ on the decorated slots is the h/h₀ power
     // of the rational generator. The stored permutation is geometric.
     const selection = orderedLinearDomain(source.character, {
@@ -308,7 +328,6 @@ export function intermediateTypeACharacter(
       step,
       square,
     );
-    const theta = rootOfUnity(moduloOne(t.add(xi.mul(scalarWeight))));
     return Object.freeze(
       Array.from({ length: order }, (_, index) => {
         const power = mark + selection.originPower - index;
@@ -329,6 +348,12 @@ export function intermediateTypeACharacter(
     classIndex,
     determinant,
     values,
+    orderedConstituent(selection: IntermediateTypeASelection): IntermediateTypeAExpression {
+      return intermediateExpression(
+        { source, step, centralFactor, classIndex, components, validatePoint },
+        selection,
+      );
+    },
     restriction(input: TypeACentralCharacter): TypeARestriction {
       return restrict(input).label;
     },

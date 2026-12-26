@@ -19,8 +19,9 @@ character conditions and class descriptions.
 
 For an intermediate quotient or a connected central torus use
 [`intermediateTypeACharacter`](central-descent.md#intermediate-type-a-groups).
-It accepts a GL or GU expression on a full-determinant lift and returns
-the ordered packet, including classes with nontrivial scalar discrepancy.
+It accepts a GL or GU expression on a full-determinant lift, including
+classes with nontrivial scalar discrepancy. Its [ordered selector](central-descent.md#one-row-before-choosing-a-field)
+uses the full determinant permutation and the index in the quotient packet.
 
 ## What to supply
 
