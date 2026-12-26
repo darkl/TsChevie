@@ -1,0 +1,458 @@
+\section{A self-opposite pair and removal of dominoes}\label{sec:dom}
+
+The first failure of the four-space construction of
+Section~\ref{sec:paired} is a pair $\{x,-x\}$ with $x^2=-\mu$.
+Negation exchanges a space with its dual. Even when there are
+no other eigenvalues, induction from the linear centralizer can
+give just the sum of the two desired characters. The isometry
+of Bonnaf\'e gives many more functions than the semisimple and
+regular differences used in Section~\ref{sec:ell}. The issue is
+to recognize individual differences in its image. We do this by
+comparing two inductions modulo two. The comparison also explains
+the appearance of a restriction on the partition of the exceptional
+pair.
+
+\subsection{Parameters and formula}
+
+Keep the assumptions on $\bG=\mathrm{Spin}_N$, $q$ and the
+Frobenius from Section~\ref{sec:ell}. Write the vector slots of
+the marked dual point as $\{x,\mu/x\}$ using a rational
+similitude lift. Require the following.
+\begin{itemize}
+\item There is no slot with $x^2=\mu$. Negation preserves the
+spectrum and the partitions, and is realized in the dual Weyl
+group. In type D this requires even rank. Keep the embedding
+including the end node.
+\item The slot with $x^2=-\mu$, if present, has multiplicity
+$m=2k+l$, $l=0$ or $1$. Its partition $\lambda$ has $2$-core
+of size $l$. Thus one can successively remove rim dominoes down
+to $l$ boxes. Use $m=k=l=0$ and the empty partition if the
+slot is absent.
+\end{itemize}
+The other slots come in pairs of distinct slots under negation.
+Call these the exchanged slots. For each orbit $i$ of such
+pairs under Frobenius use the common partition $\nu_i$ of
+their multiplicity $d_i$. These partitions are arbitrary.
+
+Here are precise Weyl coordinates for the calculation. The
+geometric connected centralizer has Weyl group $W$ with one
+$S_m$ and one $S_{d_i}\times S_{d_i}$ for each geometric
+pair of exchanged slots. We suppress trivial factors. Indeed the
+centralizer preserving the similitude lift is connected, by
+arbitrary linear action on each eigenspace and the forced dual
+action on its opposite. A projective centralizer element acts
+on the lift by $1$ or $-1$ by comparison of multipliers. The
+component realizing negation exists by assumption, so the geometric
+and rational component groups are both $\{1,a\}$. In type D
+negation takes an even number of inversions on every two
+exchanged slots together, and $m$ inversions on the remaining
+slot when oriented uniformly. This gives exactly the rank
+condition above.
+
+On the $m$ coordinates choose the same entry $x$ throughout.
+With $w_0$ the reversing permutation the positive-system
+representative of $a$ acts by $-w_0$. The based Frobenius acts
+on these coordinates, apart from field power, by $1$ for
+$x^q=x$ and by $-w_0$ for $x^q=-x$. In particular
+\[
+ (S_m)^a=C_{S_m}(w_0)=W_k,\qquad W_k=C_2\wr S_k,
+\]
+and Frobenius acts trivially on $W_k$. The $k$ letters are the
+two-cycles of $w_0$. Their internal swaps are the sign changes.
+On an exchanged pair choose the selected half as in
+Section~\ref{sec:paired}, so $a$ interchanges the two factors
+in matching orders. The fixed Weyl group there is diagonal
+$S_{d_i}$. Frobenius permutes these diagonal groups and can
+reverse the ordering on a dual return. For $w\in W^a$ let
+$b(w)\in W_k$ be its first coordinate. Write $r_i(w)\in S_{d_i}$
+for the permutation on the multiplicity coordinates on return
+under $wF^*$. This is the actual permutation, including the
+reversing permutation on a dual return. Equivalently follow the
+$d_i$ matched pairs of coordinates, identifying a pair with its
+opposite. The $b(w)$ coordinate is taken \emph{before} the
+based Frobenius. Thus the two conventions refer to different
+factors.
+
+Write $(\alpha,\beta)$ for the $2$-quotient of $\lambda$.
+Use beta numbers $\lambda_j+n-j$ with $n$ large and even,
+sorting them by parity, subtracting the parity and dividing
+by two on each runner. Read each resulting set as beta numbers.
+Take the runner of parity $l-1\bmod 2$ first, so $(m)$ gives
+$((k),\varnothing)$. Write $\varphi_{\alpha,\beta}$ for the
+character of $W_k$ using the positive and negative characters
+of $C_2$ respectively, and $[\nu]$ for a symmetric group
+character. Let $S$ be the ordinary pair sum for the indicated
+Jordan label.
+
+\begin{thm}\label{thm:dom}
+For these parameters put
+\begin{equation}\label{eq:dom}
+ \Delta=\frac{\epsilon_G\epsilon_C}{|W^a|}
+ \sum_{w\in W^a}\varphi_{\alpha,\beta}(b(w))
+       \prod_i[\nu_i](r_i(w))\,P_{a,w}.
+\end{equation}
+Here $C$ is the connected dual centralizer and $P_{a,w}$
+is exactly \eqref{eq:ell-scale}, with the same regular mark
+and simple-root characters. Then $(S+\Delta)/2,(S-\Delta)/2$
+are the two individual ordinary irreducibles. This specifies
+their order. For the semisimple label it is the order starting
+with $\rho_1$ of Theorem~\ref{thm:ell}. The result applies
+to every odd $q$ on all rational classes and retains the
+covering character $\kappa(\mu)$.
+\end{thm}
+
+The sum $S$ is uniform. To compute it, average the ordinary
+torus terms over $W$ with the type A coefficients for the
+connected centralizer, multiplying by $\epsilon_G\epsilon_C$.
+In these coefficients use the \emph{actual} multiplicity
+permutations on each return, including $w_0$ on the unitary
+$m$-space. Use the sign of the ordinary expansion of the
+unipotent label on each return as in Section~\ref{sec:det}.
+For an exchanged pair that returns with interchange there is
+one return of twice the length. Otherwise there are two.
+This follows from the Jordan scalar products \cite{Lu88}:
+all the type A unipotent labels are uniform, and the specified
+label is fixed by the component. Equivalently restrict the
+ordinary torus expansion in a connected-centre regular embedding.
+In particular each individual row has the same scalar products
+with every torus induction as the other. These scalar products
+are the connected-centralizer coefficients with the rank signs.
+We will use this assertion also for the intermediate Levis.
+
+\subsection{An isometry and an integral comparison}
+
+Use the characteristic map for signed permutations with
+alphabets $X,Y$. The orthonormal character basis corresponds
+to $s_\alpha(X)s_\beta(Y)$, where $s$ denotes a Schur function.
+A single cycle of length $d$ of either sign, supported on its
+class and with value its centralizer order, corresponds to
+\[
+                  p_d(X)+p_d(Y),\qquad p_d(X)-p_d(Y)
+\]
+respectively. Here $p_d$ is a power sum. Products mean induction
+on disjoint letters. These conventions follow by inducing
+the two symmetric group characters on disjoint letters, with
+the product of coordinate signs on the second set. At a cycle
+only a single set can be nonempty, which gives the two signs
+by the ordinary characteristic map \cite[Chapter I]{Mac}.
+Inducing the trivial character of the unsigned $S_j$ to
+$W_j$ gives $h_j(X\cup Y)$, the complete function on the union
+of the alphabets, by the same formula or by restriction.
+
+For any class function $f$ of $W^a F^*$ put
+\[
+       \mathcal U_G(f)=\frac{\epsilon_G\epsilon_C}{|W^a|}
+                    \sum_{w\in W^a} f(wF^*) P_{a,w}.
+\]
+The class functions here are for conjugation by $W^a$.
+The component action on them is trivial. On the diagonal
+symmetric groups the return permutations above identify the
+coset class functions isometrically with ordinary symmetric
+group class functions, one per orbit. Indeed multiplying the
+coordinates around a cycle leaves one arbitrary permutation,
+and an inner reversal is absorbed into the permutation.
+The first factor is the ordinary $W_k$ space. Measure the
+target scalar product at half the usual value. Then
+$\mathcal U_G$ is an isometry by
+\cite[Proposition 17.18]{Bonnafe}. In that notation our map is
+$2\epsilon_G\epsilon_C R_{[s^*,a]}$. Its image lies in the
+nontrivial diagonal eigenspace of the given rational series.
+This space has an orthonormal basis of differences $E_\lambda$
+of the two members over each component-fixed label, in any
+order, by \cite{Lu88,Bonnafe}. We include the remaining
+partition indices in this notation when needed. For example
+$\mathcal U_G(1)$ is the semisimple difference by
+Theorem~\ref{thm:ell}. A unit vector in this space with
+integral coefficients in the $E_\lambda$ is an individual
+difference up to sign.
+
+We use the same construction in rational Levis obtained by
+separating blocks of coordinates as below. In these Levis the
+centralizer in the identity component has the indicated smaller
+type A Weyl groups and the full centralizer still has component
+group of order two. More explicitly the ordinary stabilizer of
+the lift is obtained by permuting equal entries within each
+selected block and on the residual space. It is the connected
+Weyl group there. The word for $a$ preserves each selected
+space and its opposite, and acts by the same prescription on
+the residual factor. Thus it survives, and no new component
+can appear. This argument also applies if the residual space
+is empty. For each separated block the new two sets of equal
+entries are exchanged by $a$. Frobenius may permute the blocks
+or take them to their opposites. These assertions concern
+the stabilizers in the actual Levi of the original group, so
+there is just one simultaneous component. The statements about
+$\mathcal U$ and the semisimple difference apply verbatim by
+\cite[Propositions 17.18, 17.22]{Bonnafe}, with the Levi
+Gelfand--Graev choices of Section~\ref{sec:ell}. The field
+argument there includes these intermediate Levis.
+
+We record two rules for a passage from such a Levi $M$ to $G$.
+First, up to the common rank signs, induction of $\mathcal U_M(f)$
+is $\mathcal U_G$ of induction on the fixed Weyl cosets. This
+is \cite[Proposition 17.13]{Bonnafe} or directly transitivity
+on the summands $P_{a,w}$. Indeed one averages the same
+summands on the smaller coset, embedded with its twisting
+word. Induction of functions on the coset is adjoint to
+restriction, giving exactly that average on the larger coset.
+The component orders on both sides are two.
+
+Second, if $E'$ is an individual difference in the Levi and
+$S'$ the corresponding sum, the coefficient of $E_\lambda$
+in $R_M^G E'$ is an integer with parity
+\begin{equation}\label{eq:dom-par}
+          \pair{R_M^G S'}{\rho_\lambda^+}\pmod 2,
+\end{equation}
+where $\rho_\lambda^+$ is the first member used for
+$E_\lambda$. Indeed induction is integral on virtual characters,
+$E'\equiv S'$ modulo two there and diagonal conjugation carries
+the two members into one another compatibly with induction.
+Here the ambient nontrivial diagonal character restricts in the
+sense of the centre maps to the one in the Levi, since both
+pair with the same $a$ \cite[(8.5)--(8.6), (10.4)]{Bonnafe}.
+The right side can be computed by ordinary Weyl induction:
+expand $S'$ in tori, apply transitivity, and pair with
+$\rho_\lambda^+$ by the Jordan scalar products just described.
+The global and type A signs can be dropped \emph{after}
+computing the integral scalar product. In particular one
+never reduces a Weyl average with even denominator term by
+term modulo two.
+
+\subsection{Two cycle inductions}
+
+First keep all exchanged partitions trivial, meaning single
+rows. Work simultaneously for the original group and all
+intermediate Levis, allowing such extra blocks and arbitrary
+returns on them. We induct on $k$. At $k=0$ the assertion
+for these labels is the semisimple case. Let $1\le d\le k$
+and let $\gamma,\delta$ have total size $k-d$. Denote by
+$\lambda'$ the partition of $m-2d$ with core of size $l$
+and this quotient. We claim that
+\begin{equation}\label{eq:dom-cycle}
+ V^\pm_{d,\gamma,\delta}
+ =\mathcal U_G\big((p_d(X)\pm p_d(Y))s_\gamma(X)s_\delta(Y)\big)
+\end{equation}
+has coefficients of absolute value one exactly on the
+following labels, and zero elsewhere. Keep the exchanged
+labels trivial. Keep the same core. In the quotient either
+add a rim hook of length $d$ to $\gamma$ or add one to
+$\delta$, leaving the other partition alone. In the argument
+of $\mathcal U_G$ we suppress factors equal to one.
+
+To construct the two Levis, use $d$ letters of $W_k$.
+For each letter take the first coordinate of the corresponding
+two-cycle of $w_0$ and the \emph{opposite} of its mate.
+Their span in the dual space is an isotropic two-space with
+entries $x,-x$. Keep it and its opposite individually. The
+remaining $m-2d$ slots form the smaller residual problem.
+The element $-w_0$ preserves each selected space. Twist by a
+positive or negative $d$-cycle on the chosen letters, acting
+trivially elsewhere. Such a twist is in the connected
+centralizer Weyl group and commutes with $a$. It therefore
+gives a rational Levi in the prescribed series by Lang.
+A negative cycle takes a selected space to its opposite on
+return. On the separated letters the connected centralizer
+in the Levi has trivial Weyl group, and the component still
+acts by simultaneous exchange. On the other letters the
+based return is unchanged. Thus by induction on $k$ and
+the first rule above, \eqref{eq:dom-cycle} is up to sign
+the induction of an individual difference. Indeed on the
+$d$ letters induction from the singleton coset of the cycle
+gives the class indicator multiplied by its centralizer
+order. No factorial of repeated cycles is to be inserted
+when inducing further on the other letters.
+
+For the ordinary comparison \eqref{eq:dom-par}, the permutation
+on the $2d$ coordinates is either two $d$-cycles or one
+$2d$-cycle. Including the based reversal in the unitary case
+can interchange the two possibilities. Hence the multiplicity
+on the $m$-factor is up to sign the Schur coefficient in
+\[
+            p_d^2 s_{\lambda'}\qquad\text{or}\qquad
+            p_{2d}s_{\lambda'}
+\]
+in a single alphabet. The other factors are unchanged by
+orthogonality. These two symmetric functions agree modulo
+two by squaring in characteristic two. By the rim-hook rule
+\cite[Chapter I, \S7]{Mac}, the odd coefficients occur exactly
+on adding one rim hook of length $2d$. In beta numbers this
+moves one bead by $2d$ to a vacant place. It preserves the
+core and on the corresponding runner moves a bead by $d$.
+This is exactly the claimed list.
+
+Finally the squared norm in our scalar product is the number
+of listed labels. In fact the ordinary rim-hook rule in the
+two alphabets gives this norm on the source side, since the
+two lists are disjoint and all coefficients there are signs.
+The lower bound from the odd integral coefficients is already
+this large. This proves the claim, with no other coefficients
+even on labels with a different core.
+
+We need one further integral induction. For $1\le j\le k$,
+$|\gamma|+|\delta|=k-j$, the vector
+\begin{equation}\label{eq:dom-h}
+       \mathcal U_G\big(h_j(X\cup Y)s_\gamma(X)s_\delta(Y)\big)
+\end{equation}
+is integral. Group the $j$ selected two-spaces into one
+$2j$-space and use no twist. This replaces the $j$ letters
+by an exchanged pair of $S_j$ factors with diagonal fixed
+group $S_j$. The based Frobenius on the selected space
+either fixes the two parts or interchanges them, acting
+trivially on the diagonal permutations. Use the trivial
+label on this new pair and apply the first rule and the
+induction hypothesis. This proves integrality.
+
+For $j=k$ we will use also the parity of \eqref{eq:dom-h}.
+In the ordinary calculation the two $S_k$ factors contribute
+$h_k^2$ if fixed and $h_k[p_2]$ if exchanged, where the
+brackets mean replacing each variable by its square. In the
+second case a cycle on return gives one cycle of double length
+on the two parts. Both expressions agree modulo two. The
+remaining $l$ letters contribute $h_l$. In particular at
+$k=2$ the odd coefficients on the minimal-core labels are
+precisely those with both quotient partitions single rows or
+empty. To see this, the coefficient of $s_\lambda$ in
+$h_k[p_2]h_l$ is the average over $\tau\in S_k$ of
+$[\lambda](2\tau,1^l)$, writing $2\tau$ for doubled cycle
+lengths. Removing the even rim hooks on the two runners
+shows that this character value is, up to one sign depending
+only on $\lambda$, the value of
+$\Ind_{S_{|\alpha|}\times S_{|\beta|}}^{S_k}
+([\alpha]\boxtimes[\beta])$ at $\tau$. Indeed each cycle
+is assigned to the runner on which it is removed. The sign
+of a bead move counts crossed beads. Crossings within a
+runner give its own rim-hook sign, and the parity of all
+crossings between runners is fixed by the interleavings at
+the start and at the core. Averaging proves the assertion,
+in fact for every $k$.
+
+\subsection{Recovering the individual labels}
+
+We give the integral argument because norm one of a formal
+Fourier vector would not by itself prove irreducibility. The
+vectors \eqref{eq:dom-cycle} span the image under consideration,
+since every nonconstant power-sum monomial has a factor
+$p_d(X)$ or $p_d(Y)$. The claim just proved places this image
+inside the coordinate space of the indicated minimal-core
+differences with trivial remaining partitions. Every bipartition
+of $k$ gives exactly one such coordinate by the two runners.
+Thus the isometry is onto this coordinate space. Identify
+the two bases by their bipartitions for the rest of the proof,
+leaving freedom to reverse each target difference.
+
+Call the bipartitions of size $k-1$ parents and the result
+of adding a box in either partition a child. For $d=1$ the
+two vectors at a parent have common support its children.
+On the source side all coefficients of the plus vector are
+one. Two distinct parents have at most one common child, since
+that child must be their diagram union. Consequently if two
+parents share a child, their plus coefficients in the target
+agree by their scalar product. Choose target signs making
+all these coefficients one, also at children with only one
+parent.
+
+In a minus vector the coefficient for adding to the first or
+second partition should be $1$ or $-1$ respectively. This is
+forced at any child with two or more parents by pairing with
+the plus vector of a different parent. A child with just one
+parent is a rectangle in a single partition. For $k>1$ all such
+children of a given parent occur in the same partition, since
+that parent is nonempty. The scalar product of its own plus and
+minus vectors now forces the remaining signs: their sum has
+absolute value the number still to be assigned. At $k=1$
+the semisimple anchor $\mathcal U_G(h_1(X))$ gives the first
+coordinate, so the same conclusion holds. Thus both
+$p_1(X)s_\gamma s_\delta$ and $p_1(Y)s_\gamma s_\delta$ have
+their prescribed images.
+
+Consider a coordinate with both partitions nonempty. Its
+coefficient in any vector \eqref{eq:dom-cycle} is now
+determined. For instance if the hook was added to $\gamma$,
+the coordinate has the form $(\alpha,\delta)$. Remove any
+one box of $\delta$ to obtain $\delta^-$. The support of
+$p_1(Y)s_\alpha(X)s_{\delta^-}(Y)$ meets that of the cycle
+vector in just this coordinate. Indeed the first partition
+is forced to be $\alpha$, of size strictly larger than
+$|\gamma|$. The scalar product gives the desired coefficient.
+The other case interchanges the two partitions. Since the
+cycle vectors span, every such coordinate of the isometry
+is the prescribed coordinate functional. By orthogonality
+the corresponding basis vectors themselves are fixed.
+
+It remains to prove integrality on the two single-alphabet
+spaces. For $j<k$ put $\delta=\varnothing$ in
+\eqref{eq:dom-h}. Subtract all the mixed terms, whose images
+are already known. This gives integrality of the image of
+$h_j(X)s_\gamma(X)$ for every $\gamma$ of size $k-j$.
+Use the same argument in $Y$. For $j=k$, $h_k(X)$ is the
+semisimple anchor, and subtracting it and the mixed terms
+from the integral image of $h_k(X\cup Y)$ gives integrality
+for $h_k(Y)$. The products of complete functions span the
+integral Schur lattice by Jacobi--Trudi. Hence every Schur
+basis vector has integral image. Its norm forces it to be
+a single signed coordinate.
+
+Finally the one-box vectors determine the alphabet and every
+predecessor of each single-alphabet image. At size greater
+than two a partition is determined by its predecessor set:
+take the union if there are two predecessors, and otherwise
+restore the missing corner of a rectangle. In the latter
+case a positive row and column can share their sole predecessor
+only at size two. There the semisimple anchor singles out the
+row in $X$, and the parity of \eqref{eq:dom-h} at $j=k$
+singles out the row in $Y$. The signs agree with the chosen
+target signs by the plus vectors. This finishes the induction
+for trivial exchanged labels.
+
+\subsection{Arbitrary exchanged labels}
+
+To finish the proof of Theorem~\ref{thm:dom}, choose a Young
+subgroup on the $d_i$ matched multiplicity indices of each
+return. Separate its parts into distinct blocks along the
+whole orbit of selected spaces, with both matched sets of
+entries in each new block. This is a rational Levi after
+choosing a return that preserves each part. In detail, the
+actual ordering permutation on return can be made the identity
+by a diagonal permutation on the last step of the orbit.
+This is a twist in $W^a$ inside the connected centralizer.
+Dual return then takes each block to its own opposite.
+The fixed Weyl coset of the new Levi on this orbit is
+identified by the actual return with the chosen Young subgroup.
+Induction of its constant function corresponds to the Young
+permutation character. Indeed its scalar product with any
+return character is the average of that character over this
+subgroup. The argument applies unchanged when the two entries
+in each matched pair exchange on return.
+
+Keep the proved difference on the $m$ coordinates and use
+trivial labels on all the new blocks. By transitivity this
+proves integrality of the $\mathcal U_G$ images with any
+product of Young permutation characters on the exchanged
+slots. Jacobi--Trudi and the isometry give individual
+differences up to sign for all the products in \eqref{eq:dom}.
+To identify them use \eqref{eq:dom-par}. For a fixed target
+label the $m$ coordinates give the Kronecker delta by the
+type A scalar products. For an exchanged pair let $K_i$
+be the multiplicity of its specified common partition in
+the chosen permutation character. The ordinary scalar
+product contributes $K_i^2$ if the two sets return separately,
+and $K_i$ if they exchange, by taking the actual return
+permutations on the connected centralizer. These agree
+modulo two. Inverting the Young permutation characters over
+the integers therefore gives exactly the Kronecker delta
+modulo two on all the fixed labels. This identifies the
+single coordinate. The common covering character and the
+semisimple order follow from Section~\ref{sec:ell}.
+\hfill$\square$
+
+In particular \eqref{eq:dom} and \eqref{eq:paired-answer}
+compute the same two rows when no self-opposite slot occurs.
+The two indicated orders can be compared at any one nonzero
+difference. With a self-opposite slot, removing the core
+condition would in general increase the number of target
+labels. For example $(2,1)$ has no removable domino and is
+the extra partition already at $m=3$. The proof identifies
+the entire image of $\mathcal U_G$ here. All differences
+with larger core are orthogonal to every one of these
+minimal-Levi terms. Changing a regular mark cannot provide
+those directions.
