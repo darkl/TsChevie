@@ -1,0 +1,171 @@
+\section{Intermediate central quotients in type A}
+\label{sec:int-A}
+
+The analogous rational lifting issue in type A has a
+different solution. For instance a rational point of
+$\SL_n/\boldsymbol\mu_m$ can be represented by a linear
+matrix after a scalar correction. Its determinant may
+be impossible to remove by a rational scalar. We need
+the trace of a determinant intertwiner of arbitrary
+order on this matrix.
+
+\begin{lem}\label{lem:int-A}
+In the notation of Theorem~\ref{thm:A}, define
+$T_i(g)=\tr(A^i\rho(g))$ with that same normalized
+operator. The vanishing rule and \eqref{eq:splitA},
+\eqref{eq:unitA} hold throughout the full group,
+without the condition $\det(y)^d=1$.
+\end{lem}
+\begin{proof}
+We give the changes to the auxiliary argument of
+Lemmas~\ref{lem:all-det} and~\ref{lem:all-det-unitary}.
+Fix $\alpha=\omega^i$ of order $d>1$. Write $B_\lambda$
+for the proposed expression for a row $\lambda$
+with this self-twist and $D_\lambda$ for the actual
+trace for $\alpha$. Covariance gives vanishing unless
+$d$ divides all lengths.
+
+Choose a sufficiently large odd prime $e>n+q+1$
+and a prime $\ell$ dividing $(q^e-\epsilon)/(q-\epsilon)$.
+This quotient is coprime to $q-\epsilon$ and
+$\epsilon q$ has order $e$ modulo $\ell$, so
+$\ell\ge2e+1$. Use the auxiliary row $\sigma$ on
+$de$ letters with the $d$ translates of the orbit
+of $1/\ell$ by $j/d$, all partitions singletons.
+Its compression has one orbit of length $e$.
+On an orbit $b$ of length $e$ in the group of
+order $q^e-\epsilon$ take $h_b$ with a single
+$d$-chain. Every norm to $K$ is possible since
+the norm fibres exceed $q+1$ and $e$ is prime.
+The compressed value is nonzero: up to a nonzero
+factor it is a sum of $e$ powers of an $\ell$th
+root, since the extra phase $(d-1)/2$ is constant
+under return. Vanishing would imply $\ell\mid e$.
+
+Let $\lambda$ be the given row or the row
+$\lambda'$ of dimension $d$ with phases $j/d$
+and singleton partitions. Their spectra have
+trivial $\ell$-part. For the union $\Lambda$ of
+$\lambda,\sigma$ any scalar stabilizing the
+spectrum has trivial $\ell$-part: the set of these
+parts has size $e+1<\ell$. On each new fibre it
+is therefore translation by some $j/d$. Thus
+there are exactly $d$ determinant self-twists
+and the full projective centralizer preserves the
+two summands.
+
+Use the block Levi of the two summands, intersected
+with the special group. On this intersection the
+tensor product has $d$ distinct constituents by
+cyclic restriction, separated by the powers of the
+tensor intertwiner. As in the proof of
+Lemma~\ref{lem:all-det-unitary}, restriction commutes
+with induction and the full centralizer containment
+gives a bijection up to a common sign on these
+constituents \cite[Theorem B$'$]{BR}. This bijection
+commutes with conjugation by block elements, whose
+determinants cover $K$. The Fourier line of
+covariance $\alpha$ on these $d$ constituents
+is one-dimensional. Consequently on a block sum
+$g'\oplus h_b$ of determinant one,
+\[
+        D_\Lambda(g'\oplus h_b)
+                      =c D_\lambda(g')D_\sigma(h_b)
+\]
+with $c$ independent of both arguments. Indeed
+the new primary is longer in orbit than the entire
+old dimension, so the semisimple decomposition
+is unique and the connected centralizer is in the
+Levi. The same argument in the compressed full
+group gives multiplicativity up to a constant for
+ordinary values.
+
+The expressions $B$ satisfy the same product rule
+up to a constant $c'$. The cross terms in their
+exponents depend only on dimensions. In the split
+case concatenate chains: permuting lengths divisible
+by $d$ has sign one or $d$ is odd, when $\alpha(-1)=1$.
+In the unitary case identify the large reference cut
+with the sum of the two smaller cuts once, since
+all cut chains have length $d$. This contributes a
+constant determinant factor. Testing on a sum of
+unipotent $d$-chains and $N(b)=1$ gives $c=c'$
+by Theorem~\ref{thm:A}, with nonzero compressed
+values. Now take $N(b)=(\det y)^{-1}$ for the
+original compressed argument. Test first with
+$\lambda'$ on $(\det y)J_d$ where $J_d$ is the
+regular unipotent reference. The formula there
+holds by central translation since its compressed
+phase is the product of the $d$ phases. Cancelling
+this nonzero factor gives $D_\sigma(h_b)=B_\sigma(h_b)$.
+Apply the product rule to the original row and
+cancel the latter value.
+\end{proof}
+
+Let $\mathbf H$ be a connected reductive group
+with simply connected derived cover $\SL_n$ and
+ordinary linear or unitary Frobenius. Write it as
+$(\mathbf T\times\SL_n)/D$ with $\mathbf T$ its
+connected central torus and $D$ the kernel of
+multiplication, using geometric points. Write $J$
+for the full linear or unitary group, $K=\det J$.
+Define finite abelian data
+\[
+ P=\{(t,\xi)\in\mathbf T\times\overline{\F}_q^\times:
+            (F(t)/t,\xi^{1-\epsilon q} I)\in D\},
+   \qquad a(t,\xi)=\xi^n,\qquad K_0=a(P)\subset K.
+\]
+The data require only the torus lattices and the
+finite central kernel. In particular infinitesimal
+factors of $D$ contribute no extra points.
+
+\begin{thm}\label{thm:int-A}
+Take one character $\theta$ of $P$ extending each
+character of $\ker a$. Take one row $\chi$ of $J$
+modulo determinant twists trivial on $K_0$.
+Write $h_0$ for the order of its self-twist group
+among these twists. For $0\le j<h_0$ use
+\begin{equation}\label{eq:int-A}
+ \theta(t,\xi)\frac1{h_0}\sum_{l=0}^{h_0-1}
+          \zeta_{h_0}^{-jl}T_{lh/h_0}(g),
+       \qquad \det g=\xi^n.
+\end{equation}
+Keep just the rows with trivial central character
+whenever $(t,\xi^{-1}g)\in D$. These are all
+individual characters of $\mathbf H^F$, evaluated
+at the image of $(t,\xi^{-1}g)$.
+\end{thm}
+\begin{proof}
+The map from the fibre product of $P,J$ over $K$
+to $\mathbf H^F$ in the statement is onto. Indeed
+take a geometric lift $(t,y)$ of a rational point.
+Its Frobenius discrepancy belongs to $D$. Solve
+$\xi^{1-\epsilon q}I=F(y)y^{-1}$ and put $g=\xi y$.
+This gives the stated determinant and rationality
+in $J$. The kernel is central and is precisely the
+one tested above. Projection onto
+$J_0=\det^{-1}(K_0)$ is onto with central kernel
+$\ker a$. Each kernel character extends via $P$,
+so after removing $\theta$ one uses just the rows
+of $J_0$. These are the indicated Fourier sums by
+cyclic Clifford theory: the intertwiner
+$A^{h/h_0}$ separates the $h_0$ constituents and
+two full rows overlap exactly up to the indicated
+twists. Lemma~\ref{lem:int-A} evaluates all terms.
+\end{proof}
+
+For example take $\SL_6/\boldsymbol\mu_2$ over
+$\F_{19}$. Here $P$ is cyclic of order $36$.
+Use a generator $\xi$ and $b=\xi^2$ in the base
+field. The lift $\xi^{-1}(J_3\oplus bJ_3)$ has
+Frobenius discrepancy $-1$. Choose the six linear
+exponents $0,6,12,2,8,14$ modulo $18$, with $\theta$
+of exponent $-6$ on $P$. The exponent sum $42$
+checks the central kernel, and $h=h_0=3$.
+The ordinary flag calculation gives $1+\zeta_3$,
+the degree-three coefficient of
+$(1+X^3)(1+\zeta_3 X^3)$. Both nontrivial traces
+give $19^2(1+\zeta_3)$ by compression, since
+$G(\alpha)G(\alpha^{-1})=19$. The twist cancels
+$1+\zeta_3$, giving the three values
+$241,-120,-120$ on this marked class.
