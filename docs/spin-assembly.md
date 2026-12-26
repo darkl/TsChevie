@@ -1,8 +1,8 @@
 # From a marked spectrum to Spin character values
 
 In odd characteristic, start with the decorated dual spectrum and the rational
-Jordan class in its chosen frame. Vector rows and faithful GSpin rows with only
-type A returns admit a formula before choosing the field. For marked packets,
+Jordan class in its chosen frame. Vector rows and ordinary faithful GSpin rows
+admit a formula before choosing the field. For marked packets,
 supply the field and rational phases to fix the Frobenius orbits, signs and
 roots of unity. On a `CyclotomicHalfPolynomial`
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
@@ -12,6 +12,7 @@ specialize the polynomial.
 | ---------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Spin or GSpin with positive covering sign      | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field) | Formal SO restriction or GSpin norm twist       |
 | Faithful GSpin with only GL and U returns      | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)  | Formal phases and polynomial coefficients       |
+| Faithful GSpin with a quadratic return         | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)   | One formal row with its source signs            |
 | Standard general spin $J$                      | `generalSpinCharacter`                                                          | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$      | `spinPacket`                                                                    | One, two or four individual values              |
 | Regular embedding with two central coordinates | `regularSpinValue`                                                              | One value with the prescribed central character |
@@ -187,7 +188,7 @@ The $2d$ entries $q^j y,\mu-q^j y$ for $0\le j<d$ must be distinct modulo one,
 and the lists for different primaries must be disjoint. These are the
 `characterConditions`. In particular $2y=\mu$ is excluded, while
 $2y=\mu+1/2$ is allowed. For a quadratic return $c^2=\mu$ in multiplicative
-notation use [the marked evaluator](#ordinary-rows-and-the-splitting-test).
+notation add [the return symbol](#the-quadratic-return-in-faithful-gspin).
 
 Each `theta.powers` entry multiplies a residue indexed by `coordinate`,
 a rational polynomial `exponent` and the phase of `argument` in $[0,1)$.
@@ -209,6 +210,85 @@ leaves the value unchanged. Omit `scalar` for a Spin point.
 `polynomialValue` resolves only the phases. `specialize` also returns the
 degree, the exact value and the restriction test `splits`. On Spin a split
 row still gives the sum of the two constituents.
+
+## The quadratic return in faithful GSpin
+
+Suppose the dual multiplier is nonsquare and its two square roots occur
+in the spectrum. Frobenius interchanges these roots. Their common multiplicity
+is $2r$, and the corresponding factor is defined over $\mathbb F_{q^2}$.
+Pass its two increasing beta sets as `symbol` and keep all other returns in
+`factors`, including those with square equal to the negative multiplier.
+A rank-$r$ symbol uses $2r$ of the ambient vector rank. The remaining factors
+use $\sum_i d_i |\lambda_i|$.
+
+- In B the symbol has odd defect and gives one GSpin row.
+- In D the symbol has even defect $d$. Its Witt sign $\delta=(-1)^{d/2}$
+  times $\prod_i\epsilon_i^{|\lambda_i|}$ must equal the ambient sign.
+  Equal rows give one character. For unequal rows choose `constituent: '+'`
+  or `'-'` for $S_+$ or $S_-$ in the largest-single convention of §33.
+  This choice is independent of the dual frame `orientation` and the class lift.
+
+For example, the nonsplit six-dimensional group has a quadratic return
+of negative sign and a linear line. On the indicated connected column the
+two ordinary polynomials are $(-1-q)/2$ and $(-1+q)/2$.
+
+```ts
+import { faithfulGSpinCharacterExpression, rootdatum } from 'tschevie';
+
+const row = faithfulGSpinCharacterExpression(
+  rootdatum('so-', 6),
+  {
+    symbol: [[0, 1], []],
+    constituent: '+',
+    factors: [{ degree: 1, sign: 1, partition: [1], character: 'k' }],
+    multiplierCharacter: 'm',
+  },
+  {
+    vector: {
+      kind: 'even-orthogonal',
+      stratum: 'semisimple-cycles',
+      cycles: [],
+      orientation: 'unique',
+      plusOne: { rank: 3, form: 'nonsplit', unipotentLabel: '4(11)' },
+    },
+    lift: 1,
+  },
+);
+row.terms[0].coefficient; // (−1−q)/2
+const result = row.specialize({ fieldSize: 3, character: [1, 1], eigenvalues: {} });
+result.value.toBigInt(); // −2n
+result.splits; // true
+```
+
+Use the native connected labels for the fixed spaces. The vector class
+and its marks follow the same conventions as for [type A returns](#faithful-gspin-rows-with-type-a-returns).
+On Spin, a split value is a pair sum. Ordering its two members requires
+the [signed difference](#individual-spin-rows).
+
+### Reading the return phases
+
+A return cycle over $q^2$ doubles its length in the ambient torus.
+The normalized dual logarithms alternate between $0$ and $1/2$.
+The negative doubled cycle in D starts at $1/2$. The entries in
+`theta.powers` pair these halves with the integer edges $q b_{j-1}-b_j$
+of the marked torus, including the final edge sign. Multiplying a half
+edge by the odd residue $m$ preserves its phase. This puts all powers in
+the same multiplier coordinate. A negative residual space at odd height
+also contributes $(-1)^{(q-1)/2}$.
+
+The [symplectic sources](classical-theory/ordinary-sources.md) and
+[orthogonal sources](classical-theory/ordinary-return.md) determine
+the remaining sign by a triangular congruence. If `theta.sourceSign`
+is present, multiply the term by the unique sign $\sigma$ for which
+
+$$
+\sum_i P_i(q)\sigma_i + \sigma\,L(q) \equiv 0 \pmod M.
+$$
+
+Here `lower` gives the $P_i$ and any earlier signs, `leading` gives
+$L$ and `modulus` gives $M$. An absent sign is $+1$. Sum the rational
+coefficients before taking the residue. Both `specialize` and
+`polynomialValue` resolve this condition at the specified odd prime power.
 
 ## Ordinary rows and the splitting test
 

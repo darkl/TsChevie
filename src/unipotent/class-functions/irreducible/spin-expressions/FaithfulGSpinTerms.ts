@@ -14,21 +14,23 @@ import {
   linearMatchingBlock,
   type NormalizedLinearBlock,
 } from '../../symbolic/signed-cycles/LinearBlocks.js';
-import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import {
-  orthogonalInductionSign,
-  reverseUnitaryFrame,
-} from '../orthogonal/OrthogonalCharacterTori.js';
-import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+  signedBlockMatches,
+  type SignedMatchingBlock,
+  type RelativeSignedCycle,
+} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
+import { reverseUnitaryFrame } from '../orthogonal/OrthogonalCharacterTori.js';
+import { positiveGreen } from '../quadratic/QuadraticGreen.js';
+import { returnSignRules, type SpinReturnSign } from '../spin/SpinReturnSigns.js';
+import type { FaithfulGSpinSpectrum } from './FaithfulGSpinSpectrum.js';
 import type {
   OrthogonalCharacterFactor,
-  OrthogonalJordanCharacter,
   OrthogonalValueParameter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter } from '../spin/SpinEvaluation.js';
-import { spinFixedBlock, spinFrameEntry, spinTypeATori } from '../spin/SpinReturnTori.js';
+import { spinFixedBlock, spinFrameEntry } from '../spin/SpinReturnTori.js';
 
 /** One summand in the angle, in turns. Multiply the indicated dual residue by
  * exponent(q) and the representative in [0,1) of the argument's logarithm.
@@ -40,11 +42,16 @@ export interface FaithfulGSpinPower {
   readonly exponent: RationalLaurentPolynomial;
 }
 
-/** A polynomial times exp(2πi times the sum of the marked powers). */
+/** A polynomial times the optional source sign and exp(2πi times the sum of the marked powers). */
 export interface FaithfulGSpinTerm {
   /** Includes the covering sign of the supplied lift. */
   readonly coefficient: ValuePolynomial;
-  readonly theta: { readonly kind: 'theta'; readonly powers: readonly FaithfulGSpinPower[] };
+  readonly theta: {
+    readonly kind: 'theta';
+    readonly powers: readonly FaithfulGSpinPower[];
+    /** Multiply the torus phase by the sign selected by this congruence. Defaults to +1. */
+    readonly sourceSign?: SpinReturnSign;
+  };
 }
 
 interface ClassData {
@@ -77,13 +84,61 @@ function matching(data: ClassData) {
     }
     return block;
   });
-  if (data.plus !== undefined && data.plus.orbit.rank > 0) {
-    blocks.push(orthogonalMatchingBlock(data.plus, 1));
-  }
-  if (data.minus !== undefined) {
-    blocks.push(spinFixedBlock(data.minus, -1));
-  }
   return { blocks, frames };
+}
+
+interface Position {
+  readonly side: Sign;
+  readonly blocks: readonly SignedMatchingBlock[];
+}
+
+// The odd residual space belongs to V₊. An even one may lie on either
+// side, and reversal on V₋ always acts by the covering character.
+function positions(
+  data: ClassData,
+  free: readonly SignedMatchingBlock[],
+  height: number,
+): Position[] {
+  const even = data.marked.kind === 'even-orthogonal';
+  const sides: Sign[] = [1];
+  if (even && height > 0) {
+    sides.push(-1);
+  }
+  const result: Position[] = [];
+  for (const side of sides) {
+    let plusHeight = 0;
+    let minusHeight = 0;
+    if (side === 1) {
+      plusHeight = height;
+    } else {
+      minusHeight = height;
+    }
+    const { plus, minus } = data;
+    const required = 2 * height * (height + Number(!even));
+    if (plusHeight > 0 && (plus === undefined || plus.identity || plus.orbit.rank < required)) {
+      continue;
+    }
+    if (minusHeight > 0 && (minus === undefined || minus.identity || minus.orbit.rank < required)) {
+      continue;
+    }
+    const blocks = [...free];
+    if (plus !== undefined && plus.orbit.rank > 0) {
+      if (even) {
+        blocks.push(spinFixedBlock(plus, 1, plusHeight));
+      } else {
+        blocks.push({
+          ...orthogonalMatchingBlock(plus, 1),
+          capacity: plus.orbit.rank - required,
+          greenValue: (cycles) => positiveGreen(plus, height, cycles),
+        });
+      }
+    }
+    if (minus !== undefined) {
+      blocks.push(spinFixedBlock(minus, -1, minusHeight));
+    }
+    result.push({ side, blocks });
+  }
+  return result;
 }
 
 function frameAt(frames: ReadonlyMap<SymbolicElement, Frame>, start: SymbolicElement): Frame {
@@ -163,21 +218,49 @@ function appendCycle(
   }
 }
 
+// A c,−c cycle starts at logarithm 0 and alternates 0,1/2 in
+// the normalized frame. In D a negative edge starts at 1/2 instead.
+// Each edge q b_prev−b is integral. Multiplying its half by the
+// odd multiplier residue preserves the sign in the same power chart.
+function appendDoubled(
+  powers: Powers,
+  cycle: RelativeSignedCycle,
+  at: Frame,
+  multiplier: number,
+  even: boolean,
+): void {
+  const { length, sign } = cycle;
+  const first = Number(even && sign === -1);
+  for (let j = first; j < length; j += 2) {
+    let previous: Letter;
+    if (j === 0) {
+      const last = at(length - 1);
+      previous = { argument: last.argument, direction: sign * last.direction };
+    } else {
+      previous = at(j - 1);
+    }
+    const current = at(j);
+    powers.add(multiplier, previous.argument, q.mul(previous.direction));
+    powers.add(multiplier, current.argument, ONE.mul(-current.direction));
+  }
+}
+
 /** Collect equal torus phases after applying the kernel sign to each component transport. */
 export function faithfulGSpinTerms(
-  domain: OrthogonalCharacterDomain,
-  row: OrthogonalJordanCharacter,
+  spectrum: FaithfulGSpinSpectrum,
   data: ClassData,
   scalar: SymbolicElement,
   lift: Sign,
   twist: boolean,
   maximumTerms: number,
 ): readonly FaithfulGSpinTerm[] {
+  const { row } = spectrum;
   const { blocks, frames } = matching(data);
   const { marked } = data;
-  let sign = lift * orthogonalInductionSign(domain, row.factors);
+  const even = marked.kind === 'even-orthogonal';
+  let sign: number = lift;
   let orientation: 'even' | 'odd' | undefined;
-  if (marked.kind === 'even-orthogonal') {
+  if (even) {
     orientation = 'even';
     if ((marked.orientation === 'odd') !== (row.orientation === 'odd')) {
       orientation = 'odd';
@@ -190,35 +273,59 @@ export function faithfulGSpinTerms(
   }
   const count = spinTermCounter(maximumTerms, 'Faithful GSpin intersections exceed maximumTerms');
   const terms = new Map<string, FaithfulGSpinTerm>();
-  for (const { cycles, coefficient } of spinTypeATori(row.factors, maximumTerms)) {
-    const tori = cycles.map((c) => ({
-      ...c,
-      indices: [],
-      oddFrame: reverseUnitaryFrame(row.factors, [c]),
-    }));
+  const rules = returnSignRules(maximumTerms);
+  const byHeight = new Map<number, Position[]>();
+  const multiplier = row.factors.length;
+  for (const { source, doubled, free, coefficient } of spectrum.tori) {
+    const { height } = source;
+    let targets = byHeight.get(height);
+    if (targets === undefined) {
+      targets = positions(data, blocks, height);
+      byHeight.set(height, targets);
+    }
+    const tori = [
+      ...doubled.map((c) => ({ ...c, indices: [], oddFrame: false })),
+      ...free.map((c) => ({ ...c, indices: [], oddFrame: reverseUnitaryFrame(row.factors, [c]) })),
+    ];
     const weight = coefficient.mul(sign);
-    for (const match of signedBlockMatches(blocks, tori, maximumTerms, orientation)) {
-      count();
-      if (match.coefficient.isZero) {
-        continue;
-      }
-      const powers = new Powers();
-      for (const [i, c] of cycles.entries()) {
-        appendCycle(powers, c, row.factors, frameAt(frames, match.point[i]));
-      }
-      powers.add(row.factors.length, scalar.expression, ONE.mul(2));
-      if (twist) {
-        powers.add(row.factors.length + 1, scalar.expression, ONE.mul(4));
-      }
-      const { key, theta } = powers.finish();
-      const sum = polynomialCombination([
-        [terms.get(key)?.coefficient ?? ZERO, 1],
-        [match.coefficient, weight],
-      ]);
-      if (sum.isZero) {
-        terms.delete(key);
-      } else {
-        terms.set(key, Object.freeze({ coefficient: sum, theta }));
+    for (const target of targets) {
+      for (const match of signedBlockMatches(target.blocks, tori, maximumTerms, orientation)) {
+        count();
+        if (match.coefficient.isZero) {
+          continue;
+        }
+        const powers = new Powers();
+        for (const [i, c] of doubled.entries()) {
+          appendDoubled(powers, c, frameAt(frames, match.point[i]), multiplier, even);
+        }
+        for (const [i, c] of free.entries()) {
+          appendCycle(powers, c, row.factors, frameAt(frames, match.point[doubled.length + i]));
+        }
+        if (target.side === -1 && height % 2 !== 0) {
+          // The negative residual volume contributes κ(−1).
+          powers.add(multiplier, symbolicConstant(-1).expression, q.sub(1));
+        }
+        powers.add(multiplier, scalar.expression, ONE.mul(2));
+        if (twist) {
+          powers.add(multiplier + 1, scalar.expression, ONE.mul(4));
+        }
+        const phase = powers.finish();
+        const sourceSign = rules(height, source.form);
+        let key = phase.key;
+        let theta: FaithfulGSpinTerm['theta'] = phase.theta;
+        if (sourceSign !== undefined) {
+          key = height + ':' + String(source.form) + ':' + key;
+          theta = Object.freeze({ ...theta, sourceSign });
+        }
+        const sum = polynomialCombination([
+          [terms.get(key)?.coefficient ?? ZERO, 1],
+          [match.coefficient, weight],
+        ]);
+        if (sum.isZero) {
+          terms.delete(key);
+        } else {
+          terms.set(key, Object.freeze({ coefficient: sum, theta }));
+        }
       }
     }
   }

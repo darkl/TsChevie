@@ -24,7 +24,9 @@ import { spinReturnMultiplicity } from './SpinPairCentralizer.js';
 const half = new Rational(1, 2);
 export type Phase = (power: number) => Rational;
 
-interface Source {
+/** A torus word over q² with its cuspidal height and residual Witt sign in type D. */
+export interface SpinReturnSource {
+  readonly form?: Sign;
   readonly height: number;
   readonly cycles: Bipartition;
   readonly coefficient: Rational;
@@ -38,7 +40,7 @@ export interface MarkedCycle extends RelativeSignedCycle {
 }
 
 /** The signed return w over q² embeds with doubled lengths and the same signs. */
-export function doubledCycles(source: Source): MarkedCycle[] {
+export function doubledCycles(source: SpinReturnSource): MarkedCycle[] {
   const cycles: MarkedCycle[] = [];
   for (const sign of [1, -1] as const) {
     for (const j of source.cycles[(1 - sign) / 2]) {
@@ -48,7 +50,7 @@ export function doubledCycles(source: Source): MarkedCycle[] {
   return cycles;
 }
 
-interface Monomial<T extends Source> {
+interface Monomial<T extends SpinReturnSource> {
   readonly source: T;
   readonly cycles: readonly MarkedCycle[];
   readonly coefficient: Rational;
@@ -102,7 +104,7 @@ export function spinTypeATori(
 }
 
 /** Embed w in the ambient Levi by doubling lengths, then append all type A returns. */
-export function ordinaryMonomials<T extends Source>(
+export function ordinaryMonomials<T extends SpinReturnSource>(
   spectrum: Pick<PairedSpectrum, 'freeFactors' | 'multiplier' | 'maximumTerms'>,
   sources: readonly T[],
 ): readonly Monomial<T>[] {
@@ -140,6 +142,7 @@ export function spinFixedBlock(
   const match = traceBlock(block, eigenvalue, 2 * height);
   return {
     ...match,
+    absorbsReversal: true,
     greenValue(cycles: readonly RelativeSignedCycle[]) {
       const v = match.greenValue(cycles);
       if ('direct' in v) {

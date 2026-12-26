@@ -10,7 +10,7 @@ import { pairedSpectrum, type PairedSpectrum } from '../paired/PairedSpectrum.js
 import { spinLift, spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { sourceSigns } from './QuadraticGreen.js';
+import { sourceSigns } from '../spin/SpinReturnSigns.js';
 import {
   quadraticTarget,
   quadraticIntersections,

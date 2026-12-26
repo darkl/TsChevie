@@ -1,15 +1,10 @@
-import { Rational } from '../../../../algebra/Rational.js';
 import { ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import {
   orthogonalBlockChoices,
   type OrthogonalBlockChoice,
 } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
-import { doubledCycles } from '../spin/SpinReturnTori.js';
-import { quadraticSources } from './QuadraticSources.js';
 
 /** Shifted odd SO Green value with the sign of transport on the largest residual chain. */
 export function positiveGreen(
@@ -30,7 +25,8 @@ export function positiveGreen(
   return result;
 }
 
-function flatClass(height: number): OrthogonalBlockChoice {
+/** Marked staircase for the symplectic source congruence in §22.6. */
+export function flatClass(height: number): OrthogonalBlockChoice {
   // Section 22.6 uses ε₀ = ε₂ = −1. Omit the largest sign. On
   // three singletons the B provider uses the two D₈ quotient
   // generators instead, sending (1,0) to the point (0,1).
@@ -47,40 +43,4 @@ function flatClass(height: number): OrthogonalBlockChoice {
     throw new Error('Missing marked odd staircase for the source sign');
   }
   return block;
-}
-
-/** Determine the successive source signs from the integral congruence of Theorem 22.6. */
-export function sourceSigns(q: bigint, maximumTerms: number): (height: number) => Sign {
-  const cache: Sign[] = [1];
-  function sign(height: number): Sign {
-    if (cache[height] !== undefined) {
-      return cache[height];
-    }
-    const even = Array.from({ length: height + 1 }, (_, i) => 2 * i);
-    const special = new ClassicalSymbol([even, even.slice(1).map((x) => x - 1)]);
-    const flat = flatClass(height);
-    const sources = quadraticSources(special, maximumTerms);
-    let lower = new Rational(0);
-    for (const source of sources) {
-      const k = source.height;
-      if (k < height) {
-        const term = positiveGreen(flat, k, doubledCycles(source)).evaluate(q);
-        lower = lower.add(term.mul(source.coefficient).mul(sign(k)));
-      }
-    }
-    // Specialization only fixes this discrete sign. Clear all
-    // denominators in Q before taking the 2-adic residue.
-    const a = lower.mul(2n ** BigInt(height)).toBigInt();
-    const d = BigInt(2 * height + 1);
-    const leading = q ** ((d ** 3n - d) / 6n);
-    const modulus = 2n ** BigInt(height + 1);
-    for (const candidate of [1, -1] as const) {
-      if ((a + BigInt(candidate) * leading) % modulus === 0n) {
-        cache[height] = candidate;
-        return candidate;
-      }
-    }
-    throw new Error('The ordinary source failed its integral sign congruence');
-  }
-  return sign;
 }

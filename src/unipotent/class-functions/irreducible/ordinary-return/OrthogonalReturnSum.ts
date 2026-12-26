@@ -7,17 +7,13 @@ import type {
   OrthogonalReturnParameter,
   OrthogonalReturnPoint,
 } from '../orthogonal-return/OrthogonalReturnTypes.js';
-import { doubledCycles, ordinaryMonomials } from '../spin/SpinReturnTori.js';
+import { sourceSigns } from '../spin/SpinReturnSigns.js';
+import { ordinaryMonomials } from '../spin/SpinReturnTori.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinLift, spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
-import {
-  returnBlock,
-  returnIntersections,
-  returnTarget,
-  type ReturnTarget,
-} from './ReturnPoint.js';
-import { returnSources, referenceSymbol, type OrthogonalReturnSource } from './ReturnSources.js';
+import { returnIntersections, returnTarget, type ReturnTarget } from './ReturnPoint.js';
+import { returnSources, type OrthogonalReturnSource } from './ReturnSources.js';
 
 /** Primary data in the proper frame. Use the marked half-determinant for the chosen lift. */
 export type OrdinaryReturnPoint = Pick<OrthogonalReturnPoint, 'primary' | 'orientation' | 'lift'>;
@@ -58,60 +54,6 @@ type ReturnSpectrum = Pick<
   >;
 };
 
-function sourceSigns(order: ReturnSpectrum) {
-  const {
-    domain: {
-      field: { q },
-      maximumTerms,
-    },
-  } = order;
-  const cache = new Map<number, Sign>();
-  function sign(h: number, form: Sign): Sign {
-    if (h <= 1) {
-      return 1;
-    }
-    const key = h * form;
-    const prior = cache.get(key);
-    if (prior !== undefined) {
-      return prior;
-    }
-
-    const d = 2 * h;
-    const partition = Array.from({ length: d }, (_, i) => 2 * d - 1 - 2 * i);
-    const signs = partition.map(() => order.two);
-    signs[0] = (order.two * form) as Sign;
-    const plus = returnBlock({ eigenvalue: 1, partition, signs }, order);
-    const flat: ReturnTarget = { plus, free: [], reverse: false, lift: 1 };
-    const count = spinTermCounter(maximumTerms, 'Orthogonal sign calculation exceeds maximumTerms');
-    let lower = zero;
-    for (const source of returnSources(referenceSymbol(h, form), maximumTerms)) {
-      if (source.height === h) {
-        continue;
-      }
-      const value = returnIntersections(flat, q, 1, source.height, doubledCycles(source), count);
-      if (!value.isZero) {
-        lower = lower.add(value.scale(source.coefficient.mul(sign(source.height, source.form))));
-      }
-    }
-    // Specialization is used only for the congruence of §33.4.
-    const residue = lower
-      .scale(2n ** BigInt(h - 1))
-      .evaluate(q)
-      .toBigInt();
-    const D = BigInt(d);
-    const leading = q ** ((D ** 3n - D) / 6n);
-    const modulus = 2n ** BigInt(h);
-    for (const candidate of [1, -1] as const) {
-      if ((residue + BigInt(candidate) * leading) % modulus === 0n) {
-        cache.set(key, candidate);
-        return candidate;
-      }
-    }
-    throw new Error('The ordinary orthogonal source failed the integral sign test');
-  }
-  return sign;
-}
-
 /** Use the same normalized dual frame for the sum, the signed differences and the descent. */
 export function ordinaryReturn(order: ReturnSpectrum): {
   readonly ordinary: OrthogonalReturnSum;
@@ -141,7 +83,7 @@ export function ordinaryReturn(order: ReturnSpectrum): {
   if (form === 'nonsplit') {
     determinant = -determinant;
   }
-  const sign = sourceSigns(order);
+  const sign = sourceSigns(q, maximumTerms);
   let sources: readonly OrthogonalReturnSource[] | undefined;
   let terms: ReturnType<typeof ordinaryMonomials<OrthogonalReturnSource>> | undefined;
   function expansion(): readonly OrthogonalReturnSource[] {

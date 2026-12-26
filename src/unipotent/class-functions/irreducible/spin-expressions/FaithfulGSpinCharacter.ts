@@ -8,6 +8,10 @@ import {
   enumerationBudget,
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type {
+  ClassicalSymbol,
+  SymbolRows,
+} from '../../../classical/characters/ClassicalSymbols.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import { eigenvaluePhase, rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
@@ -24,9 +28,7 @@ import type {
 import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import { faithfulMultiplier, spinSlots } from '../assembly/SpinSlots.js';
 import {
-  normalizedOrthogonalCharacter,
   orthogonalCharacterCoordinates,
-  orthogonalCharacterDegree,
   orthogonalCharacterDomain,
   type OrthogonalCharacterDomain,
 } from '../orthogonal/OrthogonalCharacterDomain.js';
@@ -40,11 +42,18 @@ import type {
 import { scalarCoordinates } from '../orthogonal-variants/OrthogonalSimilitudeSource.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+import { returnSignAt } from '../spin/SpinReturnSigns.js';
+import { faithfulGSpinSpectrum } from './FaithfulGSpinSpectrum.js';
 import { faithfulGSpinTerms, type FaithfulGSpinTerm } from './FaithfulGSpinTerms.js';
 import { checkNorm, spinNormCondition, type VectorSpinNormCondition } from './SpinNorm.js';
 
-/** Nonsquare dual multiplier with only linear and unitary returns. */
+/** Nonsquare dual multiplier, optional quadratic return and all GL and U factors. */
 export interface FaithfulGSpinCharacter {
+  /** Symbol on c²=μ over q². Omit for rank zero. Use odd defect in B and even defect in D. */
+  readonly symbol?: SymbolRows;
+  /** Required exactly for unequal D rows. Use + for (X+Z)/√2 and − for (X−Z)/√2
+   * in the largest-single convention of §33, independently of the dual frame. */
+  readonly constituent?: '+' | '-';
   /** Coordinates k_i in the order of the GL and U factors. */
   readonly factors: readonly OrthogonalCharacterFactor[];
   /** Next coordinate m, odd and reduced to [0,q−1) before taking a half. */
@@ -145,11 +154,15 @@ function chart(character: FaithfulGSpinCharacter) {
   return { coordinates: scalarCoordinates(free, names), conditions: Object.freeze(tests) };
 }
 
-/** Formal faithful GSpin row in the nonsquare series with type-A dual centralizer. */
+/** Formal faithful GSpin row with a nonsquare dual multiplier in odd characteristic. */
 export class FaithfulGSpinCharacterExpression {
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign = -1 as const;
+  /** Normalized return symbol, including the vacuum when there is no quadratic factor. */
+  readonly symbol: ClassicalSymbol;
+  /** Witt sign of the orthogonal return in D, +1 for a symplectic or absent return. */
+  readonly returnSign: Sign;
   readonly character: FaithfulGSpinCharacter;
   readonly parameter: FaithfulGSpinPoint;
   readonly degree: ValuePolynomial;
@@ -180,20 +193,18 @@ export class FaithfulGSpinCharacterExpression {
         'Use dimension at least three and a dual orientation only in even dimension',
       );
     }
-    const orientation = checkedSign(character.orientation ?? 1, 'Dual frame');
-    let frame: 'even' | 'odd' = 'even';
-    if (orientation === -1) {
-      frame = 'odd';
-    }
-    const row = normalizedOrthogonalCharacter(
-      { factors: character.factors, orientation: frame },
-      domain,
-    );
-    this.character = Object.freeze({ ...character, factors: row.factors });
+    const spectrum = faithfulGSpinSpectrum(domain, character, limit);
+    this.symbol = spectrum.symbol;
+    this.returnSign = spectrum.delta;
+    this.character = Object.freeze({
+      ...character,
+      symbol: this.symbol.rows,
+      factors: spectrum.row.factors,
+    });
     const dual = chart(this.character);
     this.characterCoordinates = dual.coordinates;
     this.characterConditions = dual.conditions;
-    this.degree = orthogonalCharacterDegree(row, domain);
+    this.degree = spectrum.degree;
 
     const data = projection(domain, point.vector);
     const lift = checkedSign(point.lift, 'Kernel translate');
@@ -219,8 +230,7 @@ export class FaithfulGSpinCharacterExpression {
     }
     this.conditions = Object.freeze(conditions);
     this.terms = faithfulGSpinTerms(
-      domain,
-      row,
+      spectrum,
       data,
       scalar,
       lift,
@@ -258,9 +268,11 @@ export class FaithfulGSpinCharacterExpression {
         return { ...factor, phase };
       }),
     );
-    const splits = slots.matched && (this.dimension % 2 !== 0 || slots.a % 2 === 0);
+    const splits =
+      slots.matched && (this.dimension % 2 !== 0 || this.returnSign === (-1) ** slots.a);
     const scalarExponent = exponent + 2n * (residues[n + 1] ?? 0n);
     const phases = Object.freeze(slots.freeFactors.map((f) => f.phase));
+    const sign = returnSignAt(q);
     let polynomial = new CyclotomicHalfPolynomial([]);
     const terms = this.terms.map((term) => {
       let angle = new Rational(0);
@@ -268,7 +280,7 @@ export class FaithfulGSpinCharacterExpression {
         const turns = eigenvaluePhase(p.argument, q, values);
         angle = angle.add(turns.mul(p.exponent.evaluate(q)).mul(residues[p.coordinate]));
       }
-      const theta = rootOfUnity(moduloOne(angle));
+      const theta = rootOfUnity(moduloOne(angle)).mul(sign(term.theta.sourceSign));
       polynomial = polynomial.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
       return { theta, coefficient: term.coefficient };
     });
@@ -299,9 +311,9 @@ export class FaithfulGSpinCharacterExpression {
   }
 }
 
-/** Construct an individual nonsquare-multiplier GSpin row with only GL and U returns.
+/** Construct one ordinary nonsquare-multiplier GSpin row for any compatible return symbol.
  * @param input SO vector datum of the projection, including the rational twist in type D.
- * @param character Ordered free primaries, multiplier character and optional norm twist.
+ * @param character Return symbol and order, GL and U primaries, multiplier and optional norm twist.
  * @param point Marked rational Jordan class, scalar and covering sign.
  * @param maximumTerms Bound on torus expansions and intersections.
  * @example

@@ -237,6 +237,7 @@ export type {
   FaithfulGSpinPower,
   FaithfulGSpinTerm,
 } from './irreducible/spin-expressions/FaithfulGSpinTerms.js';
+export type { SpinReturnSign } from './irreducible/spin/SpinReturnSigns.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';
 
 export {

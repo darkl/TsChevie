@@ -47,6 +47,8 @@ export interface SignedMatchingBlock<Phase = SymbolicElement> {
   relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined;
   /** The product of cycle signs must match the rational form of an even orthogonal block. */
   readonly requiredSign?: 1 | -1;
+  /** A residual fixed space can absorb either determinant even when its torus sign is free. */
+  readonly absorbsReversal?: boolean;
   greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial | OrientedGreenValues;
 }
 
@@ -156,7 +158,10 @@ export function signedBlockMatches(
   orientation?: 'even' | 'odd' | 'unique',
 ): readonly SignedCycleMatch[] {
   const oriented = orientation !== undefined;
-  const fixedSpace = blocks.some((block) => block.requiredSign !== undefined && !block.phaseIsOdd);
+  const fixedSpace = blocks.some(
+    (block) =>
+      block.absorbsReversal === true || (block.requiredSign !== undefined && !block.phaseIsOdd),
+  );
   let frame: { readonly reverse: boolean } | undefined;
   if (oriented) {
     frame = {

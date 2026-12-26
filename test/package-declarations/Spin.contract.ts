@@ -322,6 +322,25 @@ const specializedFaithful: import('tschevie').SpecializedFaithfulGSpinCharacter 
   faithfulFormula.specialize({ fieldSize: 3, eigenvalues: {}, character: [0, 1] });
 // @ts-expect-error A faithful label includes the nonsquare multiplier.
 const incompleteFaithful: import('tschevie').FaithfulGSpinCharacter = { factors: [] };
+const withReturn: import('tschevie').FaithfulGSpinCharacter = {
+  symbol: [[1], [0]],
+  constituent: '+',
+  factors: [],
+  multiplierCharacter: 'm',
+};
+const returnRow = faithfulGSpinCharacterExpression(rootdatum('so', 4), withReturn, {
+  vector: {
+    kind: 'even-orthogonal',
+    stratum: 'semisimple-cycles',
+    cycles: [],
+    orientation: 'unique',
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+  },
+  lift: 1,
+});
+const signRule: import('tschevie/unipotent').SpinReturnSign | undefined =
+  returnRow.terms[0].theta.sourceSign;
+const selectedReturn: import('tschevie').ClassicalSymbol = returnRow.symbol;
 const general: import('tschevie').GeneralSpinCharacter = generalSpinCharacter(3, {
   kind: 'faithful',
   symbol: [[2], [0]],
