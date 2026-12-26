@@ -461,3 +461,296 @@ every map is injective and equality of total dimensions makes
 every map bijective. The boundary matrix is block triangular
 with the same determinant on every graph. This proves the count.
 \end{proof}
+
+\subsection{The first subspace and the boundary maps}
+
+At each $r\ge2$ choose a dimension for $A_r\subset M_r$, with
+total $d$. Include the first graph factor \eqref{eq:graph}.
+In the linear model multiply by the Gaussian binomial for each
+choice. Take a coordinate subspace. All choices give the same
+total since the multiplicity group acts transitively and $r$
+is even, so its spinor factor is trivial. When it acts on the
+first space one transports the frame and the boundary together.
+The selected chains shorten from $r$ to $r-1$ in $V'$.
+The new bottoms at $t=r-1$ map to $A_r$ by the identity and
+there are no other chains there, since the original lengths
+were even. All other bottoms map to zero. Thus Lemma~\ref{lem:signed-cancel}
+leaves a single choice at each length. In the final quotient
+shorten the selected chains by two, deleting zeros. This proves
+the linear recursion promised in Lemma~\ref{lem:signed-columns}.
+For that matrix the remaining frame weight can be computed simply
+as the determinant sign of the extracted adjacent pairs followed
+by the remaining upper chains. Moving pairs through other even
+segments introduces no sign.
+
+In the orthogonal model at odd $r$, $M_r$ is at most a line and
+$A_r$ is either zero or the line. At even $r$ the multiplicity
+space is symplectic, and in the unitary model it is Hermitian
+after a common scalar adjustment. Choose the radical dimension
+$l_r$ of $A_r$ and let $p_r=\dim A_r-l_r$. Write
+\[
+ M_r=E_r\perp R_r\perp(T_r\oplus T_r^\vee),\qquad
+                 A_r=E_r\oplus T_r,
+\]
+where $E_r$ is nondegenerate of dimension $p_r$ and $T_r$ is
+totally isotropic of dimension $l_r$ in a hyperbolic summand.
+Use this notation also for odd orthogonal $r$, with $T_r=0$,
+and for $r=1$, with $A_1=0$. In the Hermitian case the dual
+means the conjugate dual. Use only existing dimensions.
+For $r=2$ require $E_2=0$. Indeed a preimage of $A_2$ at the
+next level of its chains must be perpendicular to $A_2$,
+requiring total isotropy in $M_2$.
+
+For even $r$ the isometry group is transitive on each indicated
+choice by Witt's lemma, and has trivial spinor factor on the
+chains. Multiply by the number of choices. Explicitly, in a
+multiplicity space of dimension $m'$ with isometry groups $I_j$
+in dimension $j$, take $l=l_r$, $p=p_r$. The factor is
+\begin{equation}\label{eq:signed-first}
+ \frac{\prod_{i=0}^{l-1} k^i Z(m'-2i)}
+      {\prod_{i=0}^{l-1}(k^l-k^i)}
+ \frac{|I_{m'-2l}|}{|I_p|\,|I_{m'-2l-p}|}.
+\end{equation}
+Here $Z(j)$ counts nonzero isotropic vectors,
+$k^j-1$ in the alternating case and
+$(Q^j-(-1)^j)(Q^{j-1}-(-1)^{j-1})$ in the Hermitian case.
+For the latter formula adjoining a norm coordinate to a space
+with $z$ zeros including zero gives $z+(Q+1)(k^j-z)$ zeros
+in dimension $j+1$. The first fraction counts isotropic frames
+successively in perpendicular quotients and divides by the number
+of bases. The second chooses a nondegenerate subspace in the
+radical's perpendicular quotient. Its inverse image there
+determines $A_r$. One may use
+$|\Sp_{2a}(q)|=q^{a^2}\prod_{i=1}^a(q^{2i}-1)$ and
+$|\mathrm U_j(Q)|=Q^{j(j-1)/2}\prod_{i=1}^j(Q^i-(-1)^i)$.
+
+The first quotient removes both ends of the $E_r$ chains, the
+bottom of the $T_r$ chains and the top of the $T_r^\vee$ chains.
+Consequently its length $t$ primitive space has form
+\begin{equation}\label{eq:signed-four}
+ M'_t=D\perp R\perp(T\oplus T^\vee),\qquad
+ D=E_{t+2}\ \text{with negated pairing},\quad
+ R=R_t,\quad T=T_{t+1}.
+\end{equation}
+Use the actual primitive pairing before adjusting a skew-Hermitian
+form. The minus sign on $D$ comes from lowering the top by one.
+The two last spaces are totally isotropic and paired perfectly,
+so choose dual bases, retaining the bottom basis on $T$.
+The boundary is projection onto $D\oplus T=A(t)$, by lifting the
+new bottoms to the second vectors of their original chains.
+This verifies the hypotheses of Lemma~\ref{lem:signed-cancel}.
+For every complement below take the basis projecting to the
+specified basis of $D\oplus T$, so the boundary determinant is one.
+Use the second graph factor of that lemma once. It remains to sum
+over these complements independently at each length, keeping
+the other choices fixed.
+
+\subsection{Even lengths and Hermitian returns}
+
+For even $t$ in \eqref{eq:signed-four} one has $T=0$.
+Write $a=\dim D$, $b'=\dim R$. Keep the single complement $D$
+with factor
+\begin{equation}\label{eq:signed-even}
+    q^{ab'/2}\quad\text{in the alternating case},\qquad
+    (-Q)^{ab'}\quad\text{in the Hermitian case}.
+\end{equation}
+This is a signed sum, even when both spaces are nonzero.
+
+To prove it, write a complement as the graph of $f:D\to R$.
+If the restricted form is degenerate, an isometry on the graph
+can scale one radical vector by a nonsquare in $K$. Extend by
+Witt's lemma. Its ambient spinor factor is one at even length,
+whereas the frame changes sign. Thus $\Phi=0$ there.
+Otherwise take an isometry from $D$ to the graph and extend it.
+The ambient factor is again one. With graph bases projecting to
+the identity, the change-of-frame sign is the character of the
+following ratio for Gram matrices $J$ on $D$ and $J'$ on the graph:
+\[
+ \kappa\left(\frac{\mathrm{Pf}(J')}{\mathrm{Pf}(J)}\right)
+ \quad\text{or}\quad
+ \kappa_Q\left(\frac{\det J'}{\det J}\right),
+\]
+respectively. Indeed a matrix $C$ taking the first basis by an
+isometry to the graph basis times $C$ satisfies $C^*J'C=J$.
+Use the Pfaffian congruence formula for alternating matrices and
+$\kappa_K(\det C)=\kappa_Q(N_{K/\F_Q}\det C)$ for Hermitian ones.
+
+Sum over $f$ by adjoining the rows belonging to one hyperbolic
+pair of $R$ in the alternating case. At an invertible previous
+matrix $J_1$, the Pfaffian ratio for this update is
+$1+y^tJ_1^{-1}x$ for the update $xy^t-yx^t$. This follows by
+putting the form in symplectic coordinates and expanding, since
+the added two-form is decomposable. For $x\ne0$ the character
+sum over $y$ vanishes, and $x=0$ contributes $q^a$.
+At a singular previous matrix, changing the two new rows by a
+basis change on the domain preserving $J_1$ of nonsquare determinant
+negates the signed sum. Such a change exists by scaling a radical
+vector. Thus the sum is $q^a$ times the old signed weight even
+at singular matrices.
+
+In the Hermitian case adjoin one norm line. For nonsingular previous
+matrix the determinant ratio has the form $1+h(x,x)$ with $h$
+a nondegenerate Hermitian form in $a$ variables over $K$. For
+any $c\in\F_Q$ one has
+\[
+  \sum_{v\in K}\kappa_Q(c+N(v))
+   =\kappa_Q(c)+(Q+1)\sum_{t\in\F_Q^\times}\kappa_Q(c+t)
+   =-Q\kappa_Q(c).
+\]
+Diagonalization gives $(-Q)^a$. At a singular matrix the same
+radical argument applies since the norm is onto. Iteration
+proves \eqref{eq:signed-even}.
+
+For odd $t$ in the unitary model, $D=R=0$ since all original
+lengths are even. The complement must be totally isotropic.
+Indeed if the restriction has rank $p>0$ and $t>1$, shortening
+the corresponding nondegenerate chains by two leaves odd lengths,
+so the later sum vanishes. At $t=1$ isotropy is required already.
+Thus take the single space $T$ with factor $Q^{l^2}$,
+$l=\dim T$. The possible graphs are precisely the skew-Hermitian
+matrices, transitive under unipotent shears acting trivially on
+the projected basis. This proves the unitary rule.
+
+\subsection{The odd orthogonal lengths}
+
+At odd $t$ use the quadratic form associated to the primitive
+symmetric pairing in \eqref{eq:signed-four}. Write
+$i=\dim D$, $j=\dim R$, $l=\dim T$. The first two are zero or one.
+In coordinates $z$ on $D$, $r$ on $R$, $y$ on $T$, $w$ on
+$T^\vee$, write this form as
+\[
+                     a z^2+c r^2+2 y^t w .
+\]
+Omit missing coordinates. If $i=j=1$, the two primitive lines
+come from the same fixed eigenspace. By \eqref{eq:joint-sign}
+and the minus in \eqref{eq:signed-four} choose their bases so
+$c=-a$, choosing the bottom frame compatibly.
+
+Every table entry below means evaluation of the surviving framed
+term at the specified complement, multiplied by the stated factor.
+Sum the entries. Use the additional common factor
+\[
+                           q^{lj+\binom l2}.
+\]
+In every case discard a complement of restricted rank $p$ unless
+\begin{equation}\label{eq:odd-filter}
+      p\le1,\qquad j-i+p\le1,\qquad
+      p=0\text{ if }t=1 .
+\end{equation}
+Negative remaining dimensions are impossible. Later vanishing
+tests still apply.
+
+\begin{enumerate}
+\item If $i=0$, take $r=0$ when present and
+$w=Sy/2$. Use the following list for $S$:
+\begin{equation}\label{eq:one-rank}
+\begin{array}{c|c}
+ S &\text{factor}\\ \hline
+ 0 &1\\
+ \diag(\xi,0,\ldots,0),\quad
+       \xi=1\text{ or a fixed nonsquare},\quad l>0 &(q^l-1)/2
+       \quad\text{each}.
+\end{array}
+\end{equation}
+
+\item If $i=1$, take $r=0$ when present and $w=0$, of rank one.
+Use factor $q^l$ for $j=0$, and $-\kappa(2)q^l$ for $j=1$.
+For $i=j=1$ take also $r=z$ and $r=-z$, separately. At
+each of these take $w=Sy/2$ with exactly the list and factors
+of \eqref{eq:one-rank}. The two signs are retained even if
+the resulting Jordan partitions coincide.
+\end{enumerate}
+
+\begin{proof}[Proof of the odd rules]
+On a subspace of dimension $i+l$ with restricted rank $p$,
+the second quotient shortens $p$ nondegenerate chains by two
+and $2(i+l-p)$ paired chains by one. This follows by the
+same removal of ends as in \eqref{eq:signed-four}. Thus $j-i+p$
+unchanged chains at $t$ and $p$ at $t-2$ are forced when
+$t>1$. The odd-length multiplicity test proves
+\eqref{eq:odd-filter} and the case $t=1$ follows from isotropy.
+
+Before reduction the complement is a graph
+\[
+               r=\rho z+P y,\qquad w=fz+Zy
+\]
+with the corresponding terms absent if a coordinate is missing.
+The unipotent isometries
+\[
+ (r,y,w)\longmapsto
+ (r+Py,y,w-cP^tr-(c/2)P^tPy)
+\]
+remove $P$ by using the opposite parameter. Skew-symmetric shears
+on $Z$ then leave just $Z=S/2$ with $S$ symmetric. These
+isometries preserve the projected frame. The number removed is
+exactly the common factor, since each choice of $P$ gives a
+bijection on the remaining variables. The resulting restricted
+quadratic form is
+\begin{equation}\label{eq:odd-restr}
+              h z^2+2z f^t y + y^t S y,\qquad
+                           h=a+c\rho^2
+\end{equation}
+when $i=1$, with $h=a$ for $j=0$.
+
+With $i=0$ only $S$ occurs. If $i=1$ and $h=0$, then $f=0$
+is forced by the rank bound and $\rho=\pm1$. In all these
+cases $S$ has rank at most one. The isometry acting by $C$ on
+$T$ and $C^{-t}$ on $T^\vee$ has spinor sign
+$\kappa(\det C)$ on these odd chains, cancelled by the same
+change of projected basis. Congruent $S$ therefore contribute
+equally. Each rank-one type consists of the matrices
+$\xi b b^t$ for $b\ne0$, identifying just $b$ with $-b$.
+This proves \eqref{eq:one-rank}.
+
+If $h\ne0$, rank one requires $S=ff^t/h$. All $q^l$ choices
+of $f$ give the same contribution. To check the sign let
+$u_0=(1,\rho)$ in the first two coordinates with norm $h$.
+On its line and the hyperbolic space write a vector
+$z u_0+y+w$. Apply the shear
+\[
+    z\longmapsto z-f^ty/h,\qquad
+    w\longmapsto w+zf-f f^t y/(2h)
+\]
+fixing $y$ and the perpendicular inside $D\perp R$.
+It preserves the form, carries the graph with $f=0$ to the
+required one and acts triangularly with diagonal one on
+projected bases. This proves the factor $q^l$.
+
+It remains to sum the directions $z\ne0$ with $h\ne0$ when
+$i=j=1$. In the hyperbolic coordinates $u=z+r$, $v=z-r$
+the form on the two lines is $a u v$. Its rotation torus acts
+by $(u,v)\mapsto(\lambda u,\lambda^{-1}v)$ with spinor
+sign $\kappa(\lambda)$. Take a representative $(u,v)$ with
+$uv\ne0$ in each square class of $uv$. The parameter $\lambda$
+covers each projective direction of that type twice. Requiring
+the first projected coordinate to be one contributes the
+additional frame sign $\kappa((\lambda u+\lambda^{-1}v)/2)$.
+A zero coordinate is omitted by this same factor. Thus the total
+relative to the starting vector in its given frame is
+\[
+ \frac{\kappa(2)}2\sum_{\lambda\ne0}\kappa(u\lambda^2+v)
+       =-\frac{\kappa(2)}2\bigl(\kappa(u)+\kappa(v)\bigr).
+\]
+Indeed $\sum_{\lambda}\kappa(\lambda^2-d)=-1$ for $d\ne0$
+by counting factorizations of $d$ as a difference of squares.
+The nonsquare product orbit cancels. On the square product
+orbit take $(u,v)=(1,1)$, namely $r=0,z=1$. This proves the
+factor $-\kappa(2)$ and completes the odd calculation.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:signed}]
+Starting with a term of the column expansion, use
+\eqref{eq:graph} and \eqref{eq:signed-first} for the first
+subspace. Use \eqref{eq:signed-four} and
+Lemma~\ref{lem:signed-cancel} for the second, then the complement
+rules above, or the linear rule when the inverse orbit is distinct.
+Within one multiplicity space each comparison used isometries
+acting trivially on the others, and is valid with arbitrary further
+framed sums. Thus the local factors multiply. Take inverse images
+with the prescribed ordered frames, pass to the perpendicular
+quotient and continue with the next column. The last step evaluates
+the retained framed terms by \eqref{eq:flag-signed}.
+Every step reduces dimension. The field sums have all been
+evaluated, and only elementary linear algebra on supplied
+representatives remains in the transport of signs.
+\end{proof}
