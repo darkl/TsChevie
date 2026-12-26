@@ -206,14 +206,13 @@ $(2,1)$ ambient classes. This is a polynomial identity, not an
 interpolation from numerical fields. No new live Julia GO oracle
 is asserted.
 
-Other graph-invariant GSO rows remain outside this family. In
-particular, arbitrary quotient fibres would require their own
-ordered outer traces on the quotient Jordan classes. Connected
-restriction sums cannot choose those extensions. For the trivial line character the Steinberg-fibre induction has
-three connected constituents: Steinberg and the positive
-Alvis–Curtis partners of the two polar rows. Its total outer trace
-does not separate the two partners; an ordered separation requires
-a normalized intertwiner or a disconnected duality comparison.
+At trivial line character the induction has three summands. The
+[component duality calculation](orthogonal-polar-duality.md) proves
+that the canonical Steinberg extension occurs with positive sign and
+gives the individual ordered traces of the two Alvis–Curtis polar
+partners. The fixed-line trace alone gives only their sum after
+subtracting Steinberg. These partners require separate row labels.
+
 The [polar quotient construction](orthogonal-line-polar.md) separately
 handles nontrivial line characters with either ordered polar quotient
 fibre, using the standard centralizer-Levi criterion and general

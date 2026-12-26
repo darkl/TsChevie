@@ -220,7 +220,7 @@ Jordan branching reductions.
 
 At trivial line character the centralizer hypothesis changes and the
 induction can be reducible. It is excluded from these irreducible
-labels. Its individual constituents would require their own ordered
-extension intertwiners. The separate task of ordering the two
-Alvis–Curtis polar partners in the trivial-line Steinberg induction
-remains as described in the [Steinberg guide](orthogonal-line-steinberg.md#independent-checks-and-remaining-scope).
+labels. The [component duality calculation](orthogonal-polar-duality.md)
+separates the trivial-line induction with **Steinberg** fibre.
+It also gives the [dual polar quotient formulas](orthogonal-polar-duality.md#implementation-and-further-fibres)
+for nontrivial line character using the same Jordan branching.

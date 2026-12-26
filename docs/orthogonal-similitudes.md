@@ -11,6 +11,9 @@ Their [Steinberg-quotient partners](orthogonal-line-steinberg.md) have
 canonical ordered extensions on every supplied Jordan class as well.
 The [ordered polar quotient fibres](orthogonal-line-polar.md) add two
 further weighted-line families in ambient rank at least four.
+The [polar duality proof](orthogonal-polar-duality.md) gives the two
+individual Alvis–Curtis partners in the trivial-line Steinberg induction.
+These additional formulas await public selectors.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
