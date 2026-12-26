@@ -22,6 +22,7 @@ it('uses the two disjoint primitive patterns, the actual volume and the order-fo
     }
     expect(row.dimension).toBe(6);
     expect(row.cyclic).toBe(true);
+    expect(row.weights[0].seedSign).toBe(-1);
     expect(row.form).toBe(q % 4 === 1 ? 'split' : 'nonsplit');
     expect(row.beta.mul(row.beta).toBigInt()).toBe(-1n);
     expect(row.beta.add(opposite.beta).isZero).toBe(true);
@@ -141,8 +142,12 @@ it('recovers the degree-224 residual Gram blocks over all twenty projective colu
     regular(-1),
     { ...regular(-1), spinor: -1 as const },
   ];
-  const residual = columns.map((p) => row.trace(p).differences.map((d) => d.toCanonical(4)));
-  expect(residual[0][0]).toEqual([[3, ['0', '1']]]);
+  const residual = columns.map((p) => row.trace(p).differences);
+  for (const [index, pair] of residual.entries()) {
+    const active = Math.floor(index / 2);
+    expect(pair[active].toCanonical(4)).toEqual([[3, ['0', String((-1) ** index)]]]);
+    expect(pair[1 - active].isZero).toBe(true);
+  }
   expect(expected.mul(expected.conjugate()).toBigInt()).toBe(27n);
   const rows = [0, 1, 2, 3].map((i) => {
     const a = [224, 0, 8, 8, -10, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0].map((x) =>
@@ -166,7 +171,7 @@ it('recovers the degree-224 residual Gram blocks over all twenty projective colu
       for (const [k, c] of centralizers.entries()) {
         gram = gram.add(a[k].mul(b[k].conjugate()).div(c));
         if (k >= 15 && k <= 18) {
-          const pair = row.trace(columns[k - 15]).differences;
+          const pair = residual[k - 15];
           const product = pair[Math.floor(i / 2)].mul(pair[Math.floor(j / 2)]).scale(-1);
           reduced = reduced.add(
             new Rational(product.evaluate(3).toBigInt() * BigInt((-1) ** (i + j)), 4 * c),

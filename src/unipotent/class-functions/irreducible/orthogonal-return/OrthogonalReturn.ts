@@ -3,9 +3,21 @@ import { mixedDifference } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTrace, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
 import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
+import type { HalfSpinColumn } from '../half-spin/HalfSpinTypes.js';
+import { spinColumnValue } from '../half-spin/HalfSpinSeries.js';
+import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
+import {
+  connectedReturnFork,
+  diagonalPullback,
+  inducedReturn,
+  returnExtensions,
+  type EvaluateReturn,
+  type HalfSpinInducedReturn,
+  type HalfSpinReturnFork,
+  type ReturnForkParameter,
+} from './ReturnDescent.js';
 import { returnOrder, type ReturnOrder } from './OrthogonalReturnOrder.js';
 import type {
   OrthogonalReturnPoint,
@@ -20,6 +32,8 @@ export interface OrthogonalReturnOrdered extends ReturnSeries {
   readonly kind: 'ordered';
   /** True for the cyclic component group of order four. */
   readonly cyclic: boolean;
+  /** Induce the two orbits when the marked volume acts trivially. */
+  halfSpin(): HalfSpinInducedReturn;
   /** Evaluate both differences with the primitive support and orientation marks retained. */
   trace(point: OrthogonalReturnPoint): OrthogonalReturnTrace;
 }
@@ -27,6 +41,12 @@ export interface OrthogonalReturnOrdered extends ReturnSeries {
 /** Equal rows on the return. The connected forks restrict to the same pair. */
 export interface OrthogonalReturnFork extends ReturnSeries {
   readonly kind: 'fork';
+  /** Uniform sum on Spin from either connected fork of the single return. */
+  readonly ordinary: FaithfulSpinCharacter;
+  /** Recover both values from a column of the same marked Spin class. */
+  values(point: OrthogonalReturnPoint, column: HalfSpinColumn): Pair;
+  /** Evaluate both nonlifting extensions when the marked volume acts trivially. */
+  halfSpin(parameter: ReturnForkParameter): HalfSpinReturnFork;
   /** Evaluate the single signed difference on a marked class. */
   trace(point: OrthogonalReturnPoint): MixedSpinTrace;
 }
@@ -57,32 +77,11 @@ function diagonalTrace(trace: MixedSpinTrace, order: ReturnOrder): MixedSpinTrac
   );
 }
 
-type Evaluate = (point: OrthogonalReturnPoint, vector: SpinLift) => MixedSpinTrace;
-
-function pullback(
-  point: OrthogonalReturnPoint,
-  vector: SpinLift,
-  evaluate: Evaluate,
-  spinor: Sign,
-  lift: Sign,
-): MixedSpinTrace {
-  // On support all odd lengths are distinct. The nonsquare multiplier
-  // reverses each primitive sign, keeping all even chains and free orbits.
-  const primary = vector.primary.map((b) => {
-    if (!('eigenvalue' in b)) {
-      return b;
-    }
-    return Object.freeze({ ...b, signs: Object.freeze(b.signs.map((s) => -s as Sign)) });
-  });
-  const adjusted = { ...point, primary, spinor, lift };
-  return evaluate(adjusted, { ...vector, primary, lift });
-}
-
 function orderedTrace(
   order: ReturnOrder,
   point: OrthogonalReturnPoint,
   v: SpinLift,
-  evaluate: Evaluate,
+  evaluate: EvaluateReturn,
 ): OrthogonalReturnTrace {
   const first = evaluate(point, v);
   let second = first;
@@ -92,7 +91,7 @@ function orderedTrace(
   } else if (supported(v.primary, -1)) {
     const spinor = checkedSign(point.conjugateSpinor ?? point.spinor, 'Diagonal spinor');
     const lift = checkedSign(point.conjugateLift ?? point.lift, 'Diagonal kernel lift');
-    const translated = pullback(point, v, evaluate, spinor, lift);
+    const translated = diagonalPullback(v, evaluate, { ...point, spinor, lift });
     second = diagonalTrace(translated, order);
   }
   const differences: Pair = Object.freeze([first.difference, second.difference]);
@@ -116,9 +115,10 @@ function orderedTrace(
  * @param parameter Return symbol, optional order-four partition, orientation and volume.
  * @example
  * const row = orthogonalSpinReturn(3, { symbol: [[0, 1], []], exceptional: [1] });
- * const primary = [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }] as const;
  * if (row.kind !== 'ordered') { throw new Error('Expected two pairs'); }
- * const { first } = row.trace({ primary, spinor: 1, lift: 1 });
+ * const { first } = row.trace({
+ *   primary: [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }], spinor: 1, lift: 1,
+ * });
  * first.column(first).evaluate(3).toBigInt(); // 27n
  */
 export function orthogonalSpinReturn(
@@ -155,27 +155,44 @@ export function orthogonalSpinReturn(
     volume: order.volume,
     core: order.core,
     quotient: order.quotient,
+  };
+  if (order.equal) {
+    let cache: FaithfulSpinCharacter | undefined;
+    function ordinary(): FaithfulSpinCharacter {
+      return (cache ??= connectedReturnFork(order));
+    }
+    return Object.freeze({
+      ...common,
+      kind: 'fork' as const,
+      get weights(): readonly MixedSpinWord[] {
+        return words(symbol.defect);
+      },
+      get ordinary(): FaithfulSpinCharacter {
+        return ordinary();
+      },
+      values(point: OrthogonalReturnPoint, column: HalfSpinColumn): Pair {
+        return evaluate(point, vector(point)).constituents(spinColumnValue(ordinary(), column));
+      },
+      halfSpin(parameter: ReturnForkParameter): HalfSpinReturnFork {
+        return returnExtensions(order, parameter);
+      },
+      trace(point: OrthogonalReturnPoint): MixedSpinTrace {
+        return evaluate(point, vector(point));
+      },
+    });
+  }
+  return Object.freeze({
+    ...common,
+    kind: 'ordered' as const,
     get weights(): readonly MixedSpinWord[] {
       return words(symbol.defect);
     },
-  };
-  if (order.equal) {
-    return Object.freeze(
-      Object.assign(common, {
-        kind: 'fork' as const,
-        trace(point: OrthogonalReturnPoint): MixedSpinTrace {
-          return evaluate(point, vector(point));
-        },
-      }),
-    );
-  }
-  return Object.freeze(
-    Object.assign(common, {
-      kind: 'ordered' as const,
-      cyclic: order.oddSlot,
-      trace(point: OrthogonalReturnPoint): OrthogonalReturnTrace {
-        return orderedTrace(order, point, vector(point), evaluate);
-      },
-    }),
-  );
+    cyclic: order.oddSlot,
+    halfSpin(): HalfSpinInducedReturn {
+      return inducedReturn(order, evaluate);
+    },
+    trace(point: OrthogonalReturnPoint): OrthogonalReturnTrace {
+      return orderedTrace(order, point, vector(point), evaluate);
+    },
+  });
 }

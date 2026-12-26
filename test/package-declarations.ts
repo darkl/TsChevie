@@ -9,6 +9,7 @@ import {
   halfSpinForkCharacter,
   graphSpinCharacter,
   mixedSpinCharacter,
+  orthogonalSpinReturn,
   graphSpinCalibration,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
@@ -512,6 +513,38 @@ const forkLabel: import('tschevie/unipotent').HalfSpinForkParameter = {
   dualLift: 1,
   quotient: 1,
 };
+declare const suppliedSpinTotal: import('tschevie').CyclotomicHalfPolynomial;
+const returnLabel: import('tschevie').OrthogonalReturnParameter = { symbol: [[1], [1]] };
+const orthogonalReturn: import('tschevie/unipotent').OrthogonalSpinReturn = orthogonalSpinReturn(
+  3,
+  returnLabel,
+);
+const returnPoint: import('tschevie').OrthogonalReturnPoint = {
+  primary: [{ eigenvalue: 1, partition: [3, 2, 2, 1], signs: [1, 1] }],
+  lift: 1,
+  spinor: 1,
+};
+if (orthogonalReturn.kind === 'fork') {
+  const extension: import('tschevie').HalfSpinReturnFork = orthogonalReturn.halfSpin({
+    dualLift: 1,
+  });
+  const signed: import('tschevie/unipotent').MixedSpinTrace = orthogonalReturn.trace(returnPoint);
+  void extension;
+  void signed;
+  // @ts-expect-error The quotient extension requires the actual dual lift.
+  orthogonalReturn.halfSpin({});
+} else {
+  const packet: import('tschevie').OrthogonalReturnTrace = orthogonalReturn.trace(returnPoint);
+  const induced: import('tschevie').HalfSpinInducedReturn = orthogonalReturn.halfSpin();
+  const marks: import('tschevie').ReturnPullback = { spinor: 1, lift: -1 };
+  void packet;
+  induced.lifting(returnPoint, marks, suppliedSpinTotal);
+  // @ts-expect-error An unequal packet needs the actual four-row total on the image.
+  induced.lifting(returnPoint, marks);
+}
+// @ts-expect-error The spinor mark alone does not identify the lift.
+orthogonalReturn.trace({ primary: returnPoint.primary, spinor: 1 });
+
 const forkRow: import('tschevie').HalfSpinForkCharacter = halfSpinForkCharacter(9, forkLabel);
 const forkBranch: import('tschevie').HalfSpinBranching = forkRow.branching;
 const forkWeights: readonly import('tschevie').HalfSpinForkWeight[] = forkRow.weights;

@@ -195,3 +195,9 @@ export type {
   OrthogonalReturnPoint,
   OrthogonalReturnTrace,
 } from './irreducible/orthogonal-return/OrthogonalReturnTypes.js';
+export type {
+  HalfSpinInducedReturn,
+  HalfSpinReturnFork,
+  ReturnPullback,
+  ReturnForkParameter,
+} from './irreducible/orthogonal-return/ReturnDescent.js';

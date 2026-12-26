@@ -76,16 +76,20 @@ type ResidualSource = (refinement: PositiveRefinement) => Polynomial;
 // empty x term. Both central translates are tested in halfSpinVacuum.
 function residualSource(ctx: Frame, lift: Sign): ResidualSource {
   const { data, vector, point, count } = ctx;
-  const { field, lambda, a, minus, limit } = data;
+  const { field, lambda, a, minus, limit, coveringSign } = data;
   const { core, relativeRank, quotient } = twoRunnerData(lambda);
   if (core > 0) {
+    let multiplier = new Rational(0);
+    if (coveringSign === -1) {
+      multiplier = new Rational(1, field - 1n);
+    }
     const residual = halfSpinCharacter(field, {
       dimension: 2 * a,
       dualLift: lift,
       end: 1,
-      multiplier: new Rational(0),
+      multiplier,
       blocks: [],
-      exceptional: { phase: new Rational(1, 4), partition: lambda },
+      exceptional: { phase: multiplier.div(2).add(new Rational(1, 4)), partition: lambda },
       maximumTerms: limit,
     });
     if (residual.kind !== 'staircase') {
@@ -103,7 +107,7 @@ function residualSource(ctx: Frame, lift: Sign): ResidualSource {
   if (vector.dimension % 4 !== 0) {
     return () => new Polynomial([]);
   }
-  const local = halfSpinVacuum(field, 1, vector, point, count);
+  const local = halfSpinVacuum(field, coveringSign, vector, point, count);
   const weights = expansion(quotient, relativeRank, limit);
   const scalar = CyclotomicNumber.of(lift);
   return (prefix) => {
@@ -125,10 +129,10 @@ export function forkDifference(
   weights: () => readonly HalfSpinForkWeight[],
 ): HalfSpinForkTrace {
   const { field, r, a, dualLift, limit, fork, minus } = data;
-  const vector = halfSpinVector(field, 2 * r + a, 1, point);
+  const vector = halfSpinVector(field, 2 * r + a, data.coveringSign, point);
   const terms: HalfSpinForkTerm[] = [];
   if (!vector.supported || vector.determinant !== 1) {
-    return spinTrace(field, 1, terms);
+    return spinTrace(field, data.coveringSign, terms);
   }
   const count = spinTermCounter(
     limit,
@@ -150,5 +154,5 @@ export function forkDifference(
     const contribution = refined.scale(coefficient.mul(fork));
     terms.push(Object.freeze({ ...weight, refined, contribution }));
   }
-  return spinTrace(field, 1, terms);
+  return spinTrace(field, data.coveringSign, terms);
 }

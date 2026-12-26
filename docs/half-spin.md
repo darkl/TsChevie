@@ -7,7 +7,9 @@ central volume $v$ killed by the quotient. Such a class lies outside
 the image of the rational Spin group. Two extensions that agree on
 that image take opposite values on this coset.
 
-For two orthogonal factors with equal rows use
+For a [quadratic orthogonal return](orthogonal-spin-return.md#equal-rows-and-half-spin-descent)
+use `orthogonalSpinReturn(q, label).halfSpin` after inspecting the packet kind.
+For two separate orthogonal factors with equal rows use
 [`halfSpinForkCharacter`](#matching-orthogonal-forks).
 Use `halfSpinCharacter(q, label)` with the [paired spectrum](paired-spin.md)
 in dimension $2n$. The selector tests the rational dual point and its

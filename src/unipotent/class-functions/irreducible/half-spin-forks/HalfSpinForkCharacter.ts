@@ -3,26 +3,12 @@ import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/Tor
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { finiteField } from '../../../FiniteField.js';
 import { graphSpinCharacter } from '../graph/GraphSpinCharacter.js';
-import { halfSpinPair } from '../half-spin/HalfSpinSeries.js';
-import type { HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
 import { mixedSpinCharacter } from '../mixed/MixedSpinCharacter.js';
 import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { checkedSign, quadraticSigns, spinPartition } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
-import {
-  forkBranching,
-  forkWeights,
-  type HalfSpinBranching,
-  type HalfSpinForkWeight,
-} from './HalfSpinBranching.js';
-import { forkFrame, forkSum, type ForkDatum } from './HalfSpinForkTori.js';
-import type {
-  HalfSpinForkCharacter,
-  HalfSpinForkParameter,
-  HalfSpinForkTrace,
-} from './HalfSpinForkTypes.js';
-import { forkDifference } from './HalfSpinRefinement.js';
+import { matchingSeries } from './HalfSpinMatching.js';
+import type { HalfSpinForkCharacter, HalfSpinForkParameter } from './HalfSpinForkTypes.js';
 
 /**
  * Order the two extensions at a matching relative fork in a split half-spin group.
@@ -60,65 +46,24 @@ export function halfSpinForkCharacter(
   const quotient = parameter.quotient ?? 0;
   const dualLift = checkedSign(parameter.dualLift, 'Half-spin dual lift');
   const fork = checkedSign(parameter.fork ?? 1, 'Simultaneous fork');
-  let scalar: Sign = 1;
-  if (a === 0) {
-    scalar = dualLift;
-  }
-  const extension = checkedSign(parameter.scalarExtension ?? scalar, 'Scalar extension');
-  if (a === 0 && extension !== dualLift) {
-    throw new RangeError('Without a residual group the scalar extension is fixed by the dual lift');
-  }
-
   const { minus } = quadraticSigns(q);
   const limit = enumerationBudget(parameter.maximumTerms ?? 100000, 'maximumTerms');
-  const data: ForkDatum = {
-    field: q,
-    r,
-    partition,
-    lambda,
-    a,
-    quotient,
-    dualLift,
-    fork,
-    minus,
-    limit,
-  };
-  const { frame, logarithm } = forkFrame(data);
-
-  let sum: FaithfulSpinCharacter | undefined;
-  let lower: HalfSpinBranching | undefined;
-  let cache: readonly HalfSpinForkWeight[] | undefined;
-  function ordinary(): FaithfulSpinCharacter {
-    return (sum ??= forkSum(data, frame));
-  }
-  function branching(): HalfSpinBranching {
-    return (lower ??= forkBranching(size, minus, limit));
-  }
-  function weights(): readonly HalfSpinForkWeight[] {
-    return (cache ??= forkWeights(partition, branching(), minus));
-  }
-  function nonlifting(point: HalfSpinPoint): HalfSpinForkTrace {
-    return forkDifference(data, point, extension, weights);
-  }
-
-  const common = {
-    rank: frame.rank,
-    fieldSize: q,
-    coveringSign: 1 as const,
-    quotient,
-    logarithm,
-    fork,
-    get ordinary(): FaithfulSpinCharacter {
-      return ordinary();
+  const common = matchingSeries(
+    {
+      coveringSign: 1,
+      field: q,
+      r,
+      partition,
+      lambda,
+      a,
+      quotient,
+      dualLift,
+      fork,
+      minus,
+      limit,
     },
-    get branching(): HalfSpinBranching {
-      return branching();
-    },
-    get weights(): readonly HalfSpinForkWeight[] {
-      return weights();
-    },
-    ...halfSpinPair(ordinary, nonlifting),
-  };
+    parameter.scalarExtension,
+  );
 
   const symbol = ClassicalSymbol.fromBipartition([partition, partition], 0).rows;
   let matching: Sign = 1;

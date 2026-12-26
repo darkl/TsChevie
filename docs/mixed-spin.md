@@ -22,7 +22,9 @@ sizes of the additional blocks. All field sizes are odd prime powers.
 The Witt sign in D is $\kappa(-1)^a$. Thus the same construction
 handles the twisted form at $q\equiv3\bmod4$ and odd $a$. With only
 the $x$ slot use the [domino and staircase selectors](domino-spin.md).
-With only the $c$ slot in split D see [orthogonal graph pairs](graph-spin.md).
+With square multiplier and only the $c$ slot in split D see
+[orthogonal graph pairs](graph-spin.md). For a nonsquare multiplier
+in D use [orthogonal returns](orthogonal-spin-return.md).
 
 ## A faithful pair in dimension seven
 

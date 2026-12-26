@@ -44,7 +44,7 @@ function* fixedFactor(order: MixedSeries, d: number): Generator<AxisEntry, void,
     )) {
       yield {
         cycles,
-        seedSign: 1,
+        seedSign: delta,
         coefficient: CyclotomicNumber.of(coefficient).mul(scale(cycles, size)),
       };
     }

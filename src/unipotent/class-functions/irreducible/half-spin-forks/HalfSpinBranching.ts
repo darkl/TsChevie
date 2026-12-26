@@ -5,6 +5,7 @@ import {
   partitionCentralizer,
   symmetricCharacter,
 } from '../../../classical/characters/SymmetricCharacters.js';
+import { signedCharacter } from '../../../classical/characters/SignedCharacters.js';
 import { littlewoodRichardson } from '../../../levi/shared/LittlewoodRichardson.js';
 import { regularComparison } from '../elliptic/SpinCycleExpansion.js';
 import { graphTransform } from '../graph/GraphSpinWeights.js';
@@ -40,7 +41,7 @@ function double(parts: Partition): number[] {
 // The c-axis starts at d=0 and has only positive cycles here.
 // The same regular tensor comparison occurs in the SL refinement.
 // Use the matrix element before signed Weyl centralizer division.
-function diagonal(mu: Partition, minus: Sign, limit: number): bigint {
+function diagonal(mu: Partition, minus: Sign, limit: number, omega: Sign): bigint {
   const symbol = ClassicalSymbol.fromBipartition([mu, mu], 0);
   const transform = graphTransform(symbol, 1, minus, limit);
   const doubled = double(mu);
@@ -48,6 +49,14 @@ function diagonal(mu: Partition, minus: Sign, limit: number): bigint {
   for (const pi of integerPartitions(symbol.rank)) {
     const chi = symmetricCharacter(doubled, pi);
     if (chi === 0n) {
+      continue;
+    }
+    if (omega === -1) {
+      // In Corollary 32.4 the two regular comparisons e_π and
+      // b_c(π⁺) agree. The remaining character is the single
+      // ordered bipartition restricted to the positive permutations.
+      const entry = signedCharacter([mu, mu], [pi, []]);
+      sum = sum.add(new Rational(entry * chi, partitionCentralizer(pi)));
       continue;
     }
     const word = transform.weight([pi, []]);
@@ -63,23 +72,28 @@ function diagonal(mu: Partition, minus: Sign, limit: number): bigint {
   return sign;
 }
 
-// All rows of a fixed level and field sign use the same frozen inverse.
+// All rows of a fixed level, field sign and return use the same frozen inverse.
 const branchingByLevel = new Map<string, HalfSpinBranching>();
 
 /** Construct L and solve in dominance order using integral row operations. */
-export function forkBranching(level: number, minus: Sign, limit: number): HalfSpinBranching {
+export function forkBranching(
+  level: number,
+  minus: Sign,
+  limit: number,
+  omega: Sign,
+): HalfSpinBranching {
   const partitions = integerPartitions(level);
   if (partitions.length ** 2 > limit) {
     throw new RangeError('Half-spin branching matrix exceeds maximumTerms');
   }
-  const key = `${level}:${minus}`;
+  const key = `${level}:${minus}:${omega}`;
   const cached = branchingByLevel.get(key);
   if (cached !== undefined) {
     return cached;
   }
 
   const labels = Object.freeze([...partitions].reverse());
-  const signs = labels.map((mu) => diagonal(mu, minus, limit));
+  const signs = labels.map((mu) => diagonal(mu, minus, limit, omega));
   const matrix: (readonly bigint[])[] = [],
     inverse: (readonly bigint[])[] = [];
   for (const [i, mu] of labels.entries()) {

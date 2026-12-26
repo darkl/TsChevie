@@ -460,6 +460,13 @@ same signed exterior entries with two types of insertion.
 chain negations. `paired/PairedWords.ts` assigns all separating Levi
 scalars and return cycles together for the staircase and mixed series.
 
+The [orthogonal return](orthogonal-spin-return.md) in
+`irreducible/orthogonal-return/` shares those assignments at fixed
+defect. `OrthogonalReturnOrder.ts` pairs the marked volume with the
+rational dual character. `ReturnDescent.ts` handles both actions on
+the pair labels, using `half-spin-forks/HalfSpinMatching.ts` for the
+stable pair.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinSeries.ts` applies the dual lift in the oriented frame and

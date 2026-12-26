@@ -412,6 +412,10 @@ in split dimension $4r$. The common symbol can have any even defect.
 Both dual Witt signs and relative forks are included.
 [Mixed exceptional slots](mixed-spin.md) combine the two fixed spaces with the self-opposite pair
 and exchanged four-sets in B for both covering characters and in D for square multiplier.
+[Nonsquare orthogonal returns](orthogonal-spin-return.md) give ordered
+differences at every compatible even defect. Equal rows include the
+ordinary pair sum and both nonlifting extensions. Unequal rows use
+supplied pair sums on Spin or the four-row total on the quotient image.
 On the [half-spin quotient](half-spin.md), the empty core with free
 exchanged slots and the pure staircase series have ordered values
 on both rational cosets. For square multiplier the

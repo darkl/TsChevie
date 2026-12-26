@@ -40,6 +40,14 @@ export function halfSpinFrame(
   };
 }
 
+/** Read the complete ordinary sum on a connected or fused rational column of the same group. */
+export function spinColumnValue(sum: FaithfulSpinCharacter, column: HalfSpinColumn): Polynomial {
+  if ('semisimple' in column) {
+    return sum.connectedValue(column.semisimple, column.selected, column.unipotent, column.options);
+  }
+  return sum.mixedValue(column.mixed, column.selected, column.options);
+}
+
 /** Combine a marked difference with the ordinary column on the same quotient class. */
 export function halfSpinPair<T>(
   ordinary: () => FaithfulSpinCharacter,
@@ -48,14 +56,7 @@ export function halfSpinPair<T>(
   return {
     nonlifting,
     values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-      const sum = ordinary();
-      const trace = nonlifting(point);
-      if ('semisimple' in column) {
-        return trace.constituents(
-          sum.connectedValue(column.semisimple, column.selected, column.unipotent, column.options),
-        );
-      }
-      return trace.constituents(sum.mixedValue(column.mixed, column.selected, column.options));
+      return nonlifting(point).constituents(spinColumnValue(ordinary(), column));
     },
   };
 }

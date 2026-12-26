@@ -34,8 +34,9 @@ export interface HalfSpinForkTerm extends HalfSpinForkWeight {
 /** Ordered extension difference on the nonlifting coset. */
 export type HalfSpinForkTrace = SpinTrace<HalfSpinForkTerm>;
 
-interface Common extends HalfSpinPair<HalfSpinForkTrace> {
-  readonly coveringSign: 1;
+/** Common quotient torus, inversion and nonlifting evaluation for either Frobenius action. */
+export interface HalfSpinMatching<S extends Sign> extends HalfSpinPair<HalfSpinForkTrace> {
+  readonly coveringSign: S;
   /** Chosen simultaneous fork in the actual matching frames. */
   readonly fork: Sign;
   /** Signed triangular factor and its exact inverse. Calculated on demand. */
@@ -45,7 +46,7 @@ interface Common extends HalfSpinPair<HalfSpinForkTrace> {
 }
 
 /** The first lifting pair is stable. The other pair induces a single character vanishing off the image. */
-export type HalfSpinForkCharacter = Common &
+export type HalfSpinForkCharacter = HalfSpinMatching<1> &
   (
     | { readonly kind: 'graph'; readonly lifting: GraphSpinForks }
     | { readonly kind: 'mixed'; readonly lifting: MixedSpinForks }
