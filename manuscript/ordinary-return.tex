@@ -1,0 +1,269 @@
+\section{The ordinary graph component and the two pair sums}
+\label{sec:or}
+
+Squaring a spinor difference by convolution would
+give precisely its own pair sum. Direct use of this
+observation in Section~\ref{sec:nsreturn} left class
+multiplication coefficients to be evaluated. We compute
+the weighted product without forming that tensor. The
+two ordinary components come from alternating sets of
+square ranks. To decide which sum belongs to a difference
+we use traces on a small subgroup of a unipotent
+centralizer. This last step is necessary even if both
+sums are known as functions.
+
+\subsection{Ordinary labels and the two spaces}
+
+Throughout $q$ is odd, $\mu\in\F_q^\times$ is nonsquare
+and $c^2=\mu$. First take
+$J_r^\delta=\mathrm{GSpin}_{4r}^\delta(q)$ for $r>0$.
+Use the rational dual proper similitude with eigenvalues
+$c,-c$ each of multiplicity $2r$. The return over $q^2$
+has Witt sign $\delta$. We need both signs, even though
+the pure negative type does not itself have the spinor
+pairs. We work with actual general spin arguments.
+Write $z$ for the nontrivial vector kernel element
+of spin. Its central character is $-1$.
+
+In each type there are two orientations, related by
+a rational vector reflection $R$ of square norm. Use
+the same labels in the two by pullback. Indeed rational
+isometries centralizing the lift have matching frame
+determinants on the two spaces. The two central
+characters differ on a rational general spin lift
+of $-I$: reflection multiplies the lift by $z$.
+Such a lift exists by Lang on the scalar kernel, also
+in negative type. Distinguish the orientations by
+this torus pairing. All computations with orientations
+identified below mean transport by $R$, including
+transport of the argument. No averaging of values
+over central lifts is intended.
+
+For an unordered symbol $U$ of $\SO_{2r}^\delta(q^2)$
+use the following orthonormal bases:
+\[
+ \begin{array}{c|cc}
+      & X_U & Z_U\\\hline
+  \text{unequal rows}&(\chi_++\chi_-)/\sqrt2&
+                         (\chi_+-\chi_-)/\sqrt2\\
+  \text{equal rows}&\chi&\text{absent}.
+ \end{array}
+\]
+Here $\chi_\pm$ are the two general spin irreducibles
+at the label, temporarily unordered. At equal rows
+the two connected forks give one and the same $\chi$.
+These assertions follow by regular embedding
+\cite{Lu88,Bonnafe}: in the dual of standard general
+spin the component group of the lift consists of $1,a_0$
+in the notation of Section~\ref{sec:nsreturn}.
+The simultaneous improper action is the graph on
+the return. Thus $X,Z$ are the invariant and negative
+spaces for the diagonal action of a proper nonsquare
+similitude. The latter can be represented in any Levi
+used below, by Lang on that Levi in a regular embedding.
+On the residual group it is again the nontrivial
+diagonal action: one may use a common nonsquare
+multiplier there and on the separated hyperbolic
+blocks. On a torus factor its action is trivial.
+
+\subsection{Ordinary cycles}
+
+A cycle $(j,\tau)$ of the return now separates
+\emph{lines}, giving the ambient signed cycle
+$(2j,\tau)$. Use the successive dual entries
+$c,-c,c,-c,\ldots$ in the ambient torus. Take the
+Levi with these line pairs and the residual general
+spin group of index $r-j$ and sign $\delta\tau$.
+Use unmodified Lusztig induction, denoted by
+$I_{j,\tau}$. The Levi character uses the input
+row on the residual group and the actual marked
+torus character on the connected centre, as in
+Section~\ref{sec:sqred}. Their intersection is the
+connected scalar torus, so multiplication is onto
+on rational points. At zero residual rank use the
+torus character alone, with a formal unit vacuum
+of sign $+$ in the $X$ space.
+
+Choose frames of the embedded Levi to give the
+desired ambient orientation, transporting the residual
+input if necessary. Equivalently at positive residual
+rank take the two orientations together, identifying
+a vector with the normalized sum of its copies related
+by $R$. Insertion respects this identification since
+reflection can be taken on the residual space.
+For the vacuum use the corresponding two end choices.
+Moving the first letter of the cycle or inverting
+coordinates in a signed torus frame is allowed with
+the induced frame change on the complement. In
+particular changing the phase from $c$ to $-c$
+by one return step can reverse that frame. The
+orientation test always concerns the resulting
+\emph{whole} marked point.
+
+Use the following symbol matrices, with columns
+indexed by input.
+\begin{enumerate}
+\item $A^+_{j,\tau}$ is ordinary unipotent torus
+addition on the orthogonal return, on the subspace
+fixed by graph. Use the unit sum of the two forks
+at equality. At the vacuum use $\sqrt2$ times the
+graph projection of the torus character of type
+$(j,\tau)$. Equivalently use Asai's hook and cohook
+rule \cite[Theorem 3.2]{LM} in these unit bases,
+including the extra minus on cohooks in type D.
+\item $A^-_{j,\tau}$ uses the negative interchange
+space of Section~\ref{sec:mix} on even total bead
+number. Choose orbit signs and multiply each
+homogeneous insertion, at each input rank and
+Witt sign, by the sign giving entry $+1$ between
+the distinguished symbols $T^\delta_r$ of
+Section~\ref{sec:abacus}. Here and below rank one
+has a distinguished symbol of each sign. There is
+no vacuum on this side.
+\end{enumerate}
+
+\begin{prop}\label{prop:or-cycle}
+On $X$ the matrix of $I_{j,\tau}$ is
+$(-1)^j A^+_{j,\tau}$. On $Z$ it has precisely
+the absolute entries of $A^-_{j,\tau}$. In both
+spaces the inductions commute and satisfy
+\eqref{eq:ab-heis}. The joint kernel of the removals
+in positive rank occurs at $r=h^2$, one line for
+each Witt sign, on $X$ for even $h$ and $Z$ for
+odd $h$. The actual lines are absolutely cuspidal.
+\end{prop}
+
+\begin{proof}
+In a connected-centre embedding the connected
+centralizer calculation is ordinary induction on
+the return, since a separated orbit of $2j$ lines
+meets either geometric orthogonal factor in a
+$j$-cycle of sign $\tau$. The Jordan comparison
+\cite[Theorem 4.7.2]{GM} gives the sign $(-1)^j$:
+the ambient split rank less that of the connected
+dual centralizer is $r$, since the Witt corrections
+in $2r-[\delta=-1]$ and $r-[\delta=-1]$ cancel.
+The same difference in the Levi is $r-j$. Central
+tori contribute equally. Restriction commutes with
+induction as in Section~\ref{sec:paired}. On the
+graph-fixed subspace of the return this restriction
+of the Jordan map multiplies both kinds of unit
+vector by $\sqrt2$, since either connected fork
+restricts to $\chi$. For a torus with no residual
+group the input has norm one and there is no such
+factor in the source. This proves the $X$ formula.
+
+Here is a useful verification of the exterior signs.
+Order the beads row by row, each row increasing,
+with counts $K+s,K-s$ at the cutoff of
+Section~\ref{sec:abacus}. Multiply the configuration
+vector by
+\[
+                         (-1)^{Ks+s(s+1)/2}.
+\]
+Signed interchange now becomes ordinary interchange:
+before the change the sign was $(-1)^{K+(K+s)(K-s)}$.
+A straight move counts just the intervening beads
+of its row. For a crossing from the first row, the
+exterior exponent before the change is $K+s-1$
+minus the count below the departure position plus
+the count below the arrival position in the other
+row. The change adds $K+s$ modulo two. For a
+crossing from the second row the corresponding
+terms are $K+s$ and $K+s+1$. Thus in either case
+the exponent is the two lower counts plus one.
+This is exactly the corrected cohook sign. On unit
+orbit sums this gives the factor $\sqrt2$ at an
+equal-row endpoint. At the vacuum the single-cycle
+torus coefficients are the single removals to the
+empty symbol, with either value of $\tau$, as in
+the hook list of Proposition~\ref{prop:gr-ind}.
+For a plane the sole coefficient is one. Thus
+$A^+$ is the positive exterior model and has
+the asserted commutators and kernels.
+
+We give the Mackey check for $Z$. For a fixed
+marked torus block the product with a unit residual
+row is isometric by the connected-kernel product
+above. In restriction the only matching residual
+series has the two spaces with the remaining
+multiplicities and the forced return sign, up to
+the two orientations. Indeed the alternating labels
+are forced by Frobenius on the selected coordinates,
+and the residual form is determined by orthogonal
+subtraction over the return. A reversal on the
+residual frame exchanges the two possibilities, so
+the ambient orientation determines which one occurs.
+
+Apply Mackey \cite{BM} in a common signed frame to
+two insertions. The marked coordinate orbits are
+disjoint or coincident by transitivity. At coincidence
+the signed cycles must agree. Of the $4j$ signed
+identifications precisely $2j$ preserve the torus
+character: the starting position must have the
+same parity, and inversion fixes either dual entry
+since its opposite is $\mu/c=c$ or $-\mu/c=-c$.
+These are even signed changes, generated by even
+rotations and simultaneous reversal, so representatives
+may act trivially on the complement. The other
+identifications change the restricted torus character,
+even after the common multiplier has been fixed.
+One can check this in the dual Levi directly, where
+the line entries are unchanged by residual conjugation.
+Thus the coincidence term is $2j$ times the original
+scalar product.
+
+For disjoint orbits with unused coordinates there
+is a single position: simultaneous odd changes of
+the complement frames can be corrected on an unused
+coordinate. With one fixed character on each orbit
+the intersection pairs the two smaller removals,
+by expanding in the whole negative space on the
+unused group. Both frame choices agree under the
+reflection identification. More explicitly one can
+use the same ordered pair of line lists in the
+common Levi, with the residual point fixed by the
+ambient orientation. Omitting either list gives
+the marked residual class in the other induction.
+A required change of orientation acts also on
+the corresponding row, which is exactly the
+identification used in the smaller removal.
+With no unused coordinate the intersection is a
+torus, and every restriction from the negative
+space is zero there by diagonal equivariance.
+The counts of stable positions are rational counts
+by Lang on the connected intersection Levi. Together
+with transitivity on disjoint lists this proves
+the commutators on $Z$.
+
+On unequal-row endpoints the two-by-two ordinary
+matrix has form
+$\left(\begin{smallmatrix}a&b\\b&a\end{smallmatrix}\right)$
+with integers $a,b$, by diagonal equivariance. Thus
+the entry $a-b$ on $Z$ has the parity of $a+b$ on
+$X$. On each hook or cohook between such vertices
+this gives absolute value at least one. These are
+all edges of the negative exterior model. Inducting
+on output rank, the squared column norm is $2j$
+plus the known squared removal norm. The exterior
+model has this same norm, exhausting the lower
+bounds. Lemma~\ref{lem:mix-rigid} now supplies
+the negative exterior identification up to vertex
+signs and signs of homogeneous maps. Thus the kernel
+description on both spaces follows from
+Lemma~\ref{lem:ab-primitive} and Section~\ref{sec:mix}.
+
+Finally, every contributing proper rational Levi
+can be refined on its linear parts into line orbits.
+Indeed one first takes the specified lift into the
+dual Levi by compatibility of rational series.
+The linear centralizers there have only type A
+factors, so their labels expand on tori. Their
+separation from the residual general spin group
+uses the same connected scalar kernel. Each refined
+orbit alternates the two entries and has even length,
+hence gives one of our cycles. If all coordinates
+are used the resulting induction is uniform and
+has no negative part. Otherwise transitivity allows
+any last cycle. This proves absolute cuspidality.
+\end{proof}
