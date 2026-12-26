@@ -1,7 +1,8 @@
 # Singular-line induction with ordered polar quotient fibres
 
-`GOWeightedLineCharacter` accepts `row: 'weighted-line-polar-r'` and
-`row: 'weighted-line-polar-s'` in
+`GOWeightedLineCharacter` accepts the ordered quotient fibres
+`weighted-line-polar-r`, `weighted-line-polar-s`,
+`weighted-line-polar-r-dual` and `weighted-line-polar-s-dual` in
 `goNonsquareOuterCharacterExpression` and
 `projectiveOrthogonalOuterCharacterExpression`.
 These are canonical irreducible extensions of GSO rows to full GO,
@@ -19,8 +20,11 @@ and let $P$ stabilize a rational singular line $L_0$.
 For $p\in P$ write $a(p)$ for its scalar on $L_0$, $\mu(p)$ for
 its multiplier, and $p_W$ for its action on $W=L_0^\perp/L_0$.
 The quotient has dimension $2n-2$ and Witt sign $\epsilon$.
-Let $\rho_W^+$ be the canonical permutation extension of either
-polar constituent $R_W$ or $S_W$, in nonperpendicular-adjacency order.
+Let $\rho_W^+$ be either canonical polar constituent $R_W,S_W$,
+ordered by nonperpendicular adjacency, or its
+[ordered component dual](orthogonal-polar-duality.md) $R_W^\star,S_W^\star$.
+For the duals the positive extension is the actual summand of
+trivial-line induction with the canonical quotient Steinberg action.
 Define
 
 $$
@@ -72,8 +76,10 @@ $$
   =\frac{(q^n-\epsilon)(q^{n-1}+\epsilon)}{q-1}\,\rho_W(1).
 $$
 
-The quotient degrees are those of the existing polar rows in rank
-$n-1$. Their scalars act trivially.
+The quotient degree is that of the selected polar row in rank $n-1$.
+If $\rho_W$ is an original polar row, its dual fibre has degree
+$q^{(n-1)(n-2)}\rho_W(1;q^{-1})$. All four quotient rows have trivial
+scalar action.
 
 ## General Jordan quotient branching
 
@@ -115,7 +121,7 @@ the ambient Witt sign, multiplier and component character.
 
 ## Exact trace on arbitrary nonsquare outer Jordan classes
 
-Use the existing marked primary data for $g=su$ with nonsquare
+For the original polar fibres use the marked primary data for $g=su$ with nonsquare
 multiplier $\mu$ and $\nu(g)=-1$. On primary i write
 $k_i=\ell(\alpha_i)$ and $h_i=\#\{j:\alpha_{i,j}\ge2\}$.
 Set
@@ -167,9 +173,61 @@ so the induced coefficients are $(2q+1,q)$. This identity holds at
 every odd q. In contrast, an ambient partition $(3)$ gives $(1,0)$.
 A class without a rational eigenline gives an empty formal sum.
 
+## Dual polar quotient fibres
+
+The selectors `weighted-line-polar-r-dual` and
+`weighted-line-polar-s-dual` retain the original R/S ordering.
+Let $g_{i,h}$ be the quotient class formed by shortening a part h
+in the selected split singleton i, and let $C_{i,h}$ be its Jordan
+line count above. With $T_{R^\star}=X-Y$ and
+$T_{S^\star}=X+Y-Z$ from the
+[proved dual trace formula](orthogonal-polar-duality.md#formula-on-the-nonsquare-outer-component), put
+
+$$
+ M_i^{\rho^\star}=\sum_h C_{i,h}T_{\rho^\star}(g_{i,h}).
+$$
+
+Then
+
+$$
+ \boxed{
+ \Xi^{\rho^\star}_{\lambda,\omega}(g)
+  =\omega(\mu)\sum_{(d_i,\tau_i)=(1,1)}
+    M_i^{\rho^\star}
+    \bigl(\lambda(a_i)+\lambda(\mu/a_i)\bigr).
+ }
+$$
+
+Each quotient has vector rank $n-1$ and the same exchanged rank r.
+Recompute its centralizer p-part, split rank and mixed support.
+In particular its canonical Steinberg term is
+$Z_{i,h}=(-1)^{n-2-b_{i,h}}q^{E_{i,h}}$ on a semisimple quotient,
+and zero otherwise. The R dual uses $X_{i,h}-Y_{i,h}$; the S dual
+uses $X_{i,h}+Y_{i,h}-Z_{i,h}$. The Steinberg summand in their
+trivial-line induction has positive coefficient. These signs belong
+to the fixed extension normalization and are retained before applying
+the supplied component twist.
+
+The normalized quotient helper removes a primary when its partition
+becomes empty. It preserves every other primary and the native return
+label; thus mixed support and primary indices are recomputed together.
+The direct dual evaluator and its line fibres use the same
+Steinberg and singleton calculations. This finite induced-character
+argument applies at every odd q, including when the characteristic
+divides a Jordan size.
+
+For one split primary of partition $(2,1)$ and an exchanged line,
+the quotient traces for heights one and two are $(1,1)$ and $(q+1,1)$.
+Their counts are q and one, giving the **ordered** coefficients
+$(2q+1,q+1)$. A partition $(3)$ gives $(1,1)$, whereas $(4)$
+gives $(0,0)$. If a split primary of multiplicity one is removed
+beside a norm primary of partition $(2,1)$, the coefficients are
+$(-q,q)$. The two individual values are retained even though their
+sum is zero.
+
 ## Scalar descent and example
 
-A scalar z acts by $\lambda(z)\omega(z^2)$ because both quotient
+A scalar z acts by $\lambda(z)\omega(z^2)$ because all four quotient
 polar rows have trivial scalar action. Full rational PGO descent is
 therefore the same coupled condition as for the other weighted-line
 fibres: $k_\lambda+2k_\omega=0\pmod{q-1}$. The implementation checks
@@ -184,7 +242,12 @@ import { rootdatum, symbolicElement, goNonsquareOuterCharacterExpression } from 
 const mu = symbolicElement('mu', { fieldDegree: 1 });
 const c = symbolicElement('c', { fieldDegree: 2 });
 const x = symbolicElement('x', { fieldDegree: 1 });
-for (const row of ['weighted-line-polar-r', 'weighted-line-polar-s'] as const) {
+for (const row of [
+  'weighted-line-polar-r',
+  'weighted-line-polar-s',
+  'weighted-line-polar-r-dual',
+  'weighted-line-polar-s-dual',
+] as const) {
   const f = goNonsquareOuterCharacterExpression(
     rootdatum('so-', 8),
     { row, lineCharacter: 'lambda', multiplierCharacter: 'omega', extension: 1 },
@@ -202,6 +265,8 @@ for (const row of ['weighted-line-polar-r', 'weighted-line-polar-s'] as const) {
 ```text
 weighted-line-polar-r 2q + 1, 2q + 1
 weighted-line-polar-s q, q
+weighted-line-polar-r-dual 2q + 1, 2q + 1
+weighted-line-polar-s-dual q + 1, q + 1
 ```
 
 ## Checks and remaining boundary
@@ -211,10 +276,11 @@ line-height branches, primary merging, mixed norm contributions,
 exchanged rational labels, both Witt forms and both extension signs.
 They include mixed classes in vector rank nineteen, an exchanged
 rank-five return and projective scalar relifts. The marked connected
-GSO degrees agree through rank ten, including the sum of the two SO
-constituents for quadratic line characters. Stored Julia split and
-twisted D fixtures pin the quotient polar symbols and degrees in
-ranks four, six and nine. These fixtures verify the quotient labels;
+GSO degrees agree through rank ten for all four fibres, including the
+sum of the two SO constituents for quadratic line characters. Stored Julia
+split and twisted D fixtures pin the quotient polar symbols, their reflected
+dual symbols and degrees in ranks four, six and nine. The accidental
+rank-three quotient uses the stored A3 character degrees. These fixtures verify the quotient labels;
 the new outer trace follows from the stated finite induction and
 Jordan branching reductions.
 
@@ -222,5 +288,5 @@ At trivial line character the centralizer hypothesis changes and the
 induction can be reducible. It is excluded from these irreducible
 labels. The [component duality calculation](orthogonal-polar-duality.md)
 separates the trivial-line induction with **Steinberg** fibre.
-It also gives the [dual polar quotient formulas](orthogonal-polar-duality.md#implementation-and-further-fibres)
-for nontrivial line character using the same Jordan branching.
+The [dual polar quotient formulas](#dual-polar-quotient-fibres) implement
+its nontrivial-line continuation with the same Jordan branching.

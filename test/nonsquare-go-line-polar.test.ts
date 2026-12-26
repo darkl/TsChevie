@@ -11,10 +11,34 @@ const y = a.symbolicElement('y', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 const forms = ['split', 'nonsplit'] as const;
 const rows = ['weighted-line-polar-r', 'weighted-line-polar-s'] as const;
+const dualRows = ['weighted-line-polar-r-dual', 'weighted-line-polar-s-dual'] as const;
+const degreeFixtures = [
+  readFixture(
+    'unipotent-characters-d.json',
+    new URL('./fixtures/oracles/unipotent-characters-d.json', import.meta.url),
+  ),
+  readFixture(
+    'unipotent-characters-twisted-d.json',
+    new URL('./fixtures/oracles/unipotent-characters-twisted-d.json', import.meta.url),
+  ),
+];
+const accidentalFixtures = [
+  readFixture(
+    'unipotent-characters-a.json',
+    new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url),
+  ),
+  readFixture(
+    'unipotent-characters-unitary.json',
+    new URL('./fixtures/oracles/unipotent-characters-unitary.json', import.meta.url),
+  ),
+];
 const one = a.q.pow(0);
 const zero = a.q.mul(0);
 
-function character(row: (typeof rows)[number], extension: 1 | -1 = 1) {
+function character(
+  row: (typeof rows)[number] | (typeof dualRows)[number],
+  extension: 1 | -1 = 1,
+): a.GOWeightedLineCharacter {
   return { row, lineCharacter: 'lambda', multiplierCharacter: 'omega', extension } as const;
 }
 function primary(
@@ -266,10 +290,11 @@ it('requires a rank-three polar quotient and validates every primary even on a z
   }
 });
 
-it('matches the marked connected GSO degrees and stored Julia quotient labels', () => {
-  for (const n of [4, 5, 7, 10]) {
+it.each([4, 5, 7, 10])(
+  'matches polar and dual quotient labels with stored Julia degrees in ambient rank %i',
+  (n) => {
     const m = n - 1;
-    for (const form of forms) {
+    for (const [fi, form] of forms.entries()) {
       const record = a.unipotentCharacters(group(m, form));
       let marks: readonly a.SymbolRows[] = [
         [
@@ -297,81 +322,108 @@ it('matches the marked connected GSO degrees and stored Julia quotient labels', 
         orientation: 'even',
         cycles,
       };
-      for (const [i, row] of rows.entries()) {
-        let characterIndex = record.characters.findIndex(
-          (r) =>
-            r.parameter.kind === 'symbol' &&
-            r.parameter.symbol.equals(new a.ClassicalSymbol(marks[i])),
-        );
-        // D3 uses its accidental A3 catalog; these two generic degrees are unique.
-        if (m === 3) {
-          const evenPowers = a.q
-            .pow(2 * (m - 1))
-            .sub(1)
-            .divExact(a.q.pow(2).sub(1));
-          let degree = evenPowers.mul(a.q.pow(2));
-          if (i === 1) {
-            degree = evenPowers
-              .mul(a.q)
-              .add(a.q.pow(m - 1).mul(1 - 2 * Number(form === 'nonsplit')));
+      for (const [dual, selected] of [
+        [false, rows],
+        [true, dualRows],
+      ] as const) {
+        for (const [i, row] of selected.entries()) {
+          let mark = marks[i];
+          if (dual) {
+            const top = Math.max(...mark.flat());
+            const complement = (part: readonly number[]) =>
+              Array.from({ length: top + 1 }, (_, j) => j).filter((j) => !part.includes(top - j));
+            mark = [complement(mark[1]), complement(mark[0])];
           }
-          characterIndex = record.characters.findIndex((r) => r.degree.equals(degree));
-        }
-        expect(characterIndex).toBeGreaterThanOrEqual(0);
-        const residual = { rank: m, form, characterIndex };
-        const orthogonal: a.OrthogonalJordanCharacter = {
-          factors: [{ degree: 1, sign: 1, partition: [1], character: 'lambda' }],
-          residual,
-        };
-        const connected = a.gsoCharacterExpression(
-          group(n, form),
-          { orthogonal, multiplierCharacter: 'omega', extension: 1 },
-          connectedPoint,
-        );
-        const outer = a.goNonsquareOuterCharacterExpression(
-          group(n, form),
-          character(row),
-          point(Array<number>(m).fill(1)),
-        );
-        expect(connected.degree.equals(outer.degree)).toBe(true);
-        const quadratic = a.gsoCharacterExpression(
-          group(n, form),
-          {
-            orthogonal: {
-              factors: [],
-              residual,
-              negativePlane: { form: 'split' },
-              constituent: '+',
+          let characterIndex = record.characters.findIndex(
+            (r) =>
+              r.parameter.kind === 'symbol' &&
+              r.parameter.symbol.equals(new a.ClassicalSymbol(mark)),
+          );
+          if (m === 3) {
+            // The accidental A3 catalogue has unique degrees for these two source/dual rows.
+            let degree = a.q.pow(4).add(a.q.pow(2));
+            if (i === 1) {
+              const epsilon = 1 - 2 * Number(form === 'nonsplit');
+              degree = a.q.pow(3).add(a.q).add(a.q.pow(2).mul(epsilon));
+              if (dual) {
+                degree = a.q.pow(5).add(a.q.pow(3)).add(a.q.pow(4).mul(epsilon));
+              }
+            }
+            characterIndex = record.characters.findIndex((r) => r.degree.equals(degree));
+          }
+          expect(characterIndex).toBeGreaterThanOrEqual(0);
+          const residual = { rank: m, form, characterIndex };
+          const orthogonal: a.OrthogonalJordanCharacter = {
+            factors: [{ degree: 1, sign: 1, partition: [1], character: 'lambda' }],
+            residual,
+          };
+          const connected = a.gsoCharacterExpression(
+            group(n, form),
+            {
+              orthogonal,
+              multiplierCharacter: 'omega',
+              extension: 1,
             },
-            multiplierCharacter: 'omega',
-            extension: 'induced',
-          },
-          connectedPoint,
-        );
-        expect(quadratic.degree.equals(outer.degree)).toBe(true);
-        if (n > 4) {
-          let fixture;
-          let family = 'so';
-          if (form === 'split') {
-            fixture = readFixture(
-              'unipotent-characters-d.json',
-              new URL('./fixtures/oracles/unipotent-characters-d.json', import.meta.url),
+            connectedPoint,
+          );
+          const outer = a.goNonsquareOuterCharacterExpression(
+            group(n, form),
+            character(row),
+            point(Array<number>(m).fill(1)),
+          );
+          expect(connected.degree.equals(outer.degree)).toBe(true);
+          const quadratic = a.gsoCharacterExpression(
+            group(n, form),
+            {
+              orthogonal: {
+                factors: [],
+                residual,
+                negativePlane: { form: 'split' },
+                constituent: '+',
+              },
+              multiplierCharacter: 'omega',
+              extension: 'induced',
+            },
+            connectedPoint,
+          );
+          expect(quadratic.degree.equals(outer.degree)).toBe(true);
+          if (m === 3) {
+            const oracle = requiredFixture(
+              accidentalFixtures[fi].cases.find(
+                (entry) => entry.rootRank === 3 && entry.family === ['sl', 'su'][fi],
+              ),
+            );
+            let parts = [2, 2];
+            if (i === 1) {
+              parts = [3, 1];
+              if (dual) {
+                parts = [2, 1, 1];
+              }
+            }
+            const label = requiredFixture(
+              oracle.characters.find(
+                (entry) =>
+                  entry.parameter.kind === 'partition' &&
+                  entry.parameter.parts.join(',') === parts.join(','),
+              ),
+            );
+            expect(canonicalPolynomial(record.characters[characterIndex].degree)).toEqual(
+              label.degree,
             );
           } else {
-            family = 'so-';
-            fixture = readFixture(
-              'unipotent-characters-twisted-d.json',
-              new URL('./fixtures/oracles/unipotent-characters-twisted-d.json', import.meta.url),
+            let family = 'so';
+            if (form === 'nonsplit') {
+              family = 'so-';
+            }
+            const entry = requiredFixture(
+              degreeFixtures[fi].cases.find((e) => e.family === family && e.rank === m),
+            );
+            expect(canonicalPolynomial(record.characters[characterIndex].degree)).toEqual(
+              entry.characters[characterIndex].degree,
             );
           }
-          const entry = requiredFixture(
-            fixture.cases.find((e) => e.family === family && e.rank === m),
-          );
-          expect(canonicalPolynomial(record.characters[characterIndex].degree)).toEqual(
-            entry.characters[characterIndex].degree,
-          );
         }
       }
     }
-  }
-});
+  },
+);

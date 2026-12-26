@@ -470,8 +470,10 @@ The following comparisons use formal polynomial coefficients.
 ## Implementation and further fibres
 
 The unweighted selectors `polar-r-dual` and `polar-s-dual` implement the
-following contract. The two weighted quotient families constructed at the end
-have their formulas proved here and await public selectors.
+following contract. The weighted selectors `weighted-line-polar-r-dual`
+and `weighted-line-polar-s-dual` implement the quotient construction below;
+their [usage guide](orthogonal-line-polar.md#dual-polar-quotient-fibres) records
+the exact individual coefficients and scalar conditions.
 
 1. The two selectors are in the **unweighted** GO and PGO family with one
    multiplier coordinate and vector rank at least three. Their names retain the
@@ -498,7 +500,7 @@ have their formulas proved here and await public selectors.
    $(-q^{38},q^{38})$. The sum with Z agrees with twice the split coefficient
    sum. The tests also retain the involution signs and projective relifts.
 
-There is an immediate additional pair of irreducible families. For $n\ge4$ and $\lambda\ne1$, use
+The two weighted dual families use the same construction. For $n\ge4$ and $\lambda\ne1$, use
 $R_W^\star$ or $S_W^\star$ as the quotient fibre in the
 [weighted polar induction](orthogonal-line-polar.md#definition-and-irreducibility). By DM94, 3.11
 these are precisely the component duals of the two weighted polar rows. The same full-centralizer

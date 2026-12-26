@@ -69,23 +69,27 @@ export interface GONonsquareOuterCharacter {
   readonly multiplierCharacter: string;
 }
 
-/** Canonical singular-line induction with a trivial, Steinberg or polar quotient fibre at odd q. */
+/** Canonical singular-line induction with a trivial, Steinberg, polar or dual polar quotient fibre. */
 export interface GOWeightedLineCharacter {
   /** weighted-line and weighted-line-steinberg use trivial and Steinberg quotient fibres.
    * weighted-line-polar-r and weighted-line-polar-s use the ordered polar fibres.
-   * The first two require ambient rank at least three, the polar fibres rank at least four. */
+   * Their -dual variants use the canonical Alvis–Curtis partners on the quotient.
+   * The first two require ambient rank at least three, all polar fibres rank at least four. */
   readonly row:
     | 'weighted-line'
     | 'weighted-line-steinberg'
     | 'weighted-line-polar-r'
-    | 'weighted-line-polar-s';
+    | 'weighted-line-polar-s'
+    | 'weighted-line-polar-r-dual'
+    | 'weighted-line-polar-s-dual';
   /** Name of the nontrivial base-field character on the line scalar.
    * Quadratic characters are allowed. This is a GSO irreducible label. */
   readonly lineCharacter: string;
   /** Name of the independent base-field multiplier character. */
   readonly multiplierCharacter: string;
   /** +1 uses induction with the canonical quotient action on L-perp/L.
-   * Steinberg uses its canonical extension; polar-r/s use the ordered permutation
-   * constituents and require ambient rank at least four. −1 applies the component twist. */
+   * Steinberg uses its canonical extension. Polar fibres use the ordered permutation
+   * constituents or their canonical duals and require ambient rank at least four.
+   * −1 applies the component twist. */
   readonly extension: 1 | -1;
 }

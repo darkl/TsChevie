@@ -3,6 +3,10 @@ import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/Line
 
 /** Centralizer data for the canonical Steinberg extension on a nonsquare outer GO class. */
 export interface GOOuterSteinbergData {
+  /** Ambient vector rank, retained for singular-line quotients. */
+  readonly rank: number;
+  /** Rank of the odd return space over the quadratic field. */
+  readonly exchangedRank: number;
   readonly exponent: number;
   readonly sign: number;
   readonly exchangedIdentity: boolean;
@@ -32,6 +36,8 @@ export function goOuterSteinbergData(
     }
   }
   return Object.freeze({
+    rank,
+    exchangedRank,
     exponent,
     sign: (-1) ** (rank - 1 - splitRank),
     exchangedIdentity,

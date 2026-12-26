@@ -94,17 +94,21 @@ const steinberg = scalarRow(
 );
 const polarR = polarRow('polar-r');
 const polarS = polarRow('polar-s');
+const polarRDual = polarRow('polar-r', true);
+const polarSDual = polarRow('polar-s', true);
 const rows: Readonly<Record<GOOuterRow, GOOuterRowModel>> = Object.freeze({
   trivial,
   steinberg,
   'polar-r': polarR,
   'polar-s': polarS,
-  'polar-r-dual': polarRow('polar-r', true),
-  'polar-s-dual': polarRow('polar-s', true),
+  'polar-r-dual': polarRDual,
+  'polar-s-dual': polarSDual,
   'weighted-line': lineRow('weighted-line', trivial),
   'weighted-line-steinberg': lineRow('weighted-line-steinberg', steinberg),
   'weighted-line-polar-r': lineRow('weighted-line-polar-r', polarR),
   'weighted-line-polar-s': lineRow('weighted-line-polar-s', polarS),
+  'weighted-line-polar-r-dual': lineRow('weighted-line-polar-r-dual', polarRDual),
+  'weighted-line-polar-s-dual': lineRow('weighted-line-polar-s-dual', polarSDual),
 });
 
 /** Resolve the proved row behavior and reject an unsupported runtime selector. */

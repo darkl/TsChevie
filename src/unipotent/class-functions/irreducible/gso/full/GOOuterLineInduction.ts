@@ -1,9 +1,16 @@
-import { q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
-import type { GOWeightedLineCharacter } from '../GSOTypes.js';
-import { goOuterSteinbergLineCoefficient, type GOOuterSteinbergData } from './GOOuterSteinberg.js';
+import { ZERO, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import {
-  goOuterPolarLineCoefficient,
+  linearJordanLineQuotients,
+  type NormalizedLinearBlock,
+} from '../../../symbolic/signed-cycles/LinearBlocks.js';
+import type { GOWeightedLineCharacter } from '../GSOTypes.js';
+import {
+  goOuterSteinbergData,
+  goOuterSteinbergLineCoefficient,
+  type GOOuterSteinbergData,
+} from './GOOuterSteinberg.js';
+import {
+  goOuterPolarDualTraces,
   goOuterPolarTraces,
   type GOOuterPolarRow,
 } from './GOOuterPolar.js';
@@ -16,9 +23,65 @@ export interface GOOuterLineCoefficient {
 
 type LineFibre = (block: NormalizedLinearBlock, index: number) => LaurentPolynomial;
 
-function polarLineFibre(blocks: readonly NormalizedLinearBlock[], row: GOOuterPolarRow): LineFibre {
-  const traces = goOuterPolarTraces(blocks);
-  return (block) => goOuterPolarLineCoefficient(block, traces, row);
+interface LineQuotient {
+  readonly blocks: readonly NormalizedLinearBlock[];
+  readonly lineCount: LaurentPolynomial;
+}
+
+/** Remove one rational singular line in the selected normalized split singleton.
+ * The dual half retains its annihilator, so the same shortened partition describes both halves. */
+function lineQuotients(
+  blocks: readonly NormalizedLinearBlock[],
+  index: number,
+): readonly LineQuotient[] {
+  const block = blocks[index];
+  return Object.freeze(
+    linearJordanLineQuotients(block.unipotentPartition).map((quotient) => {
+      const remaining = blocks.flatMap((current, j) => {
+        if (j !== index) {
+          return [current];
+        }
+        if (quotient.partition.length === 0) {
+          return [];
+        }
+        return [
+          Object.freeze({
+            ...current,
+            multiplicity: current.multiplicity - 1,
+            unipotentPartition: quotient.partition,
+          }),
+        ];
+      });
+      return Object.freeze({ blocks: Object.freeze(remaining), lineCount: quotient.lineCount });
+    }),
+  );
+}
+
+function polarLineFibre(
+  blocks: readonly NormalizedLinearBlock[],
+  steinberg: GOOuterSteinbergData,
+  row: GOOuterPolarRow,
+  dual: boolean = false,
+): LineFibre {
+  return (_block, index) => {
+    let coefficient = ZERO;
+    for (const quotient of lineQuotients(blocks, index)) {
+      let trace: LaurentPolynomial;
+      if (dual) {
+        const data = goOuterSteinbergData(
+          steinberg.rank - 1,
+          steinberg.exchangedRank,
+          quotient.blocks,
+          steinberg.exchangedIdentity,
+        );
+        trace = goOuterPolarDualTraces(quotient.blocks, data)[row];
+      } else {
+        trace = goOuterPolarTraces(quotient.blocks)[row];
+      }
+      coefficient = coefficient.add(quotient.lineCount.mul(trace));
+    }
+    return coefficient;
+  };
 }
 
 function lineFibre(
@@ -32,9 +95,13 @@ function lineFibre(
     case 'weighted-line':
       return (block) => q.pow(block.unipotentPartition.length).sub(1).divExact(q.sub(1));
     case 'weighted-line-polar-r':
-      return polarLineFibre(blocks, 'polar-r');
+      return polarLineFibre(blocks, steinberg, 'polar-r');
     case 'weighted-line-polar-s':
-      return polarLineFibre(blocks, 'polar-s');
+      return polarLineFibre(blocks, steinberg, 'polar-s');
+    case 'weighted-line-polar-r-dual':
+      return polarLineFibre(blocks, steinberg, 'polar-r', true);
+    case 'weighted-line-polar-s-dual':
+      return polarLineFibre(blocks, steinberg, 'polar-s', true);
   }
 }
 

@@ -346,16 +346,21 @@ summands of trivial-line Steinberg induction on the same class domain.
 The [weighted-line row](orthogonal-similitudes.md#weighted-singular-line-characters)
 adds canonical induction from the line stabilizer, with a nontrivial
 line character and an independent multiplier character. Quadratic line
-characters are included as GSO irreducible labels.
+characters are included as GSO irreducible labels. Its quotient fibres
+are trivial, Steinberg, either ordered polar row, or either
+[ordered polar dual](orthogonal-line-polar.md#dual-polar-quotient-fibres).
+The polar and dual polar quotient families require ambient vector rank
+at least four and use full Jordan line branching.
 
 At odd q, [projective orthogonal scalar quotients](orthogonal-similitudes.md#projective-orthogonal-values-at-odd-q)
 cover full rational adjoint PSO in both Witt forms through GSO, with a
 typed scalar-triviality condition. The rational images of SO and O have
 separate entry points and order-two central conditions. Evaluation retains
 supplied rational labels. Full PGO on the nonsquare outer component inherits
-the trivial, Steinberg, mixed polar, polar dual and weighted-line scope of the GO source. General outer GO/PGO
-intertwiners and faithful odd-characteristic Spin/half-spin rows remain
-separate research gaps. These evaluators do not enumerate projective classes.
+the trivial, Steinberg, mixed polar, polar dual and weighted-line scope of the GO source. The next basis-level GO/PGO gap is the
+[odd-height exchange comparison](orthogonal-outer-exchange.md) for general
+graph-invariant unipotent rows. General ordinary outer intertwiners and
+faithful odd-characteristic Spin/half-spin rows remain separate research gaps. These evaluators do not enumerate projective classes.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared

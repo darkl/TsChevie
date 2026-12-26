@@ -132,7 +132,6 @@ share normalization and class constraints, retain immutable snapshots, and
 reject invalid return labels or partitions before specialization.
 Jordan line-quotient tests compare polynomial coefficients directly.
 
-r
 `test/nonsquare-go-polar-dual.test.ts` checks the
 [ordered polar Alvis–Curtis duals](orthogonal-polar-duality.md) through the
 public GO/PGO entry points. Exact coefficients separate norm transvections
@@ -142,11 +141,17 @@ ranks and scalar descent. `test/nonsquare-go-polar-dual-oracles.test.ts`
 compares every local norm coefficient with 92 stored Julia unipotent Green
 columns and the dual symbols/degrees with 24 stored split/twisted D rows.
 
-`test/nonsquare-go-line-polar.test.ts` and
+`test/nonsquare-go-line-polar.test.ts`,
+`test/nonsquare-go-line-polar-dual.test.ts` and
 `test/linear-jordan-line-quotients.test.ts` verify the
 [ordered polar quotient inductions](orthogonal-line-polar.md): exact
-Hall line-branch counts, mixed coefficients, quadratic line series,
-PGO descent and stored Julia quotient-label degrees.
+Hall line-branch counts, mixed coefficients, quadratic line series and
+PGO descent. The dual tests recompute support after every quotient,
+including deletion of an exhausted primary and unchanged nonidentity
+return labels. Both ordered dual coefficients, the canonical Steinberg sign
+and rank-nineteen return powers are checked separately. Stored Julia
+quotient-label degrees and reflected dual symbols are compared in ranks
+three, four, six and nine, and connected induced degrees through rank ten.
 
 `test/nonsquare-go-line-steinberg.test.ts` checks the
 [canonical Steinberg-quotient line induction](orthogonal-line-steinberg.md)

@@ -10,7 +10,8 @@ adds nontrivial line characters with the same mixed-class domain.
 Their [Steinberg-quotient partners](orthogonal-line-steinberg.md) have
 canonical ordered extensions on every supplied Jordan class as well.
 The [ordered polar quotient fibres](orthogonal-line-polar.md) add two
-further weighted-line families in ambient rank at least four.
+further weighted-line families and their Alvis–Curtis duals in ambient
+rank at least four.
 The [polar dual rows](orthogonal-polar-duality.md) give the two individual
 Alvis–Curtis partners in the trivial-line Steinberg induction, with canonical
 ordered extensions on arbitrary supplied Jordan classes in rank at least three.
@@ -23,14 +24,14 @@ These operations evaluate supplied irreducible labels and rational representativ
 in both Witt forms. Choose the finite group first: full adjoint fixed points and
 the rational image of SO/O use different input data and scalar conditions.
 
-| Finite group or route                                                    | Supplied-label coverage                                                                                                                         | Input and restriction                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                                        | Vector datum, central character trivial at −I                                 |
-| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, polar rows and their duals, plus weighted-line fibres: trivial/Steinberg quotient for n≥3, polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
-| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                                                 | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                                         | Same Frobenius, with existing O outer-trace guards                            |
+| Finite group or route                                                    | Supplied-label coverage                                                                                                                                       | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                                                               | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                                                      | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                                                         | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, polar rows and their duals, plus weighted-line fibres: trivial/Steinberg quotient for n≥3, polar or dual polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                                                               | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                                                       | Same Frobenius, with existing O outer-trace guards                            |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
@@ -46,13 +47,14 @@ Use `goNonsquareOuterCharacterExpression` with the vector SO datum, or
 `projectiveOrthogonalOuterCharacterExpression` with the corresponding adjoint
 datum for full rational PGO. Both accept the same character and class labels.
 
-| Character `row`                                  | Construction                                                                                                                  | Minimum vector rank | Character coordinates                                         |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
-| `trivial`, `steinberg`                           | Canonical trivial or Steinberg extension                                                                                      | 2                   | Multiplier $\omega$                                           |
-| `polar-r`, `polar-s`                             | The two ordered singular-line permutation summands                                                                            | 3                   | Multiplier $\omega$                                           |
-| `polar-r-dual`, `polar-s-dual`                   | Their [Alvis–Curtis partners](orthogonal-polar-duality.md)                                                                    | 3                   | Multiplier $\omega$                                           |
-| `weighted-line`, `weighted-line-steinberg`       | [Line induction](#weighted-singular-line-characters) with trivial or [Steinberg quotient fibre](orthogonal-line-steinberg.md) | 3                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
-| `weighted-line-polar-r`, `weighted-line-polar-s` | [Line induction with either ordered polar quotient fibre](orthogonal-line-polar.md)                                           | 4                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
+| Character `row`                                            | Construction                                                                                                                  | Minimum vector rank | Character coordinates                                         |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `trivial`, `steinberg`                                     | Canonical trivial or Steinberg extension                                                                                      | 2                   | Multiplier $\omega$                                           |
+| `polar-r`, `polar-s`                                       | The two ordered singular-line permutation summands                                                                            | 3                   | Multiplier $\omega$                                           |
+| `polar-r-dual`, `polar-s-dual`                             | Their [Alvis–Curtis partners](orthogonal-polar-duality.md)                                                                    | 3                   | Multiplier $\omega$                                           |
+| `weighted-line`, `weighted-line-steinberg`                 | [Line induction](#weighted-singular-line-characters) with trivial or [Steinberg quotient fibre](orthogonal-line-steinberg.md) | 3                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
+| `weighted-line-polar-r`, `weighted-line-polar-s`           | [Line induction with either ordered polar quotient fibre](orthogonal-line-polar.md)                                           | 4                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
+| `weighted-line-polar-r-dual`, `weighted-line-polar-s-dual` | [Line induction with their ordered dual quotient fibres](orthogonal-line-polar.md#dual-polar-quotient-fibres)                 | 4                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
 
 Every row accepts arbitrary supplied Jordan partitions and native exchanged
 return labels at every odd q, in either Witt form. The minimum rank records
@@ -1917,3 +1919,7 @@ The [polar quotient tests](orthogonal-line-polar.md#checks-and-remaining-boundar
 use general Jordan line branching with exact mixed coefficients through
 rank nineteen. They compare connected degrees in both generic and
 quadratic line series and pin the quotient labels to stored Julia fixtures.
+
+The [odd-height exchange comparison](orthogonal-outer-exchange.md) states the
+next all-rank mathematical target for general graph-invariant unipotent
+outer traces, with the required extension ordering and local normalization.

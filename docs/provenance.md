@@ -1296,3 +1296,12 @@ degrees by exact inversion of the existing polar degrees. Tests reuse stored
 Julia Green polynomials and split/twisted D symbol-degree fixtures. The norm
 rank-two and rank-three controls come from an independent exact Hermitian
 flag calculation in the proof. No new live GO character-table oracle is claimed.
+
+The weighted dual polar fibres apply that same proved component-dual trace
+to every Jordan line quotient. The implementation recomputes the existing
+Steinberg data on each normalized quotient and retains the R/S order and
+canonical extension sign. Both Witt forms share the branching calculation.
+Exact coefficient regressions are derived from the stated finite induced
+action; stored Julia A3 and split/twisted D data check the quotient degrees
+and dual symbol labels. No additional table data or mathematical assumption
+is introduced.

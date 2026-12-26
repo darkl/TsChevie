@@ -1,8 +1,5 @@
 import { ZERO, q, LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import {
-  linearJordanLineQuotients,
-  type NormalizedLinearBlock,
-} from '../../../symbolic/signed-cycles/LinearBlocks.js';
+import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
 import {
   goOuterSteinbergLineCoefficient,
   goOuterSteinbergTrace,
@@ -58,22 +55,6 @@ export function goOuterPolarTraces(
     'polar-r': positive.sub(negative),
     'polar-s': positive.add(negative).sub(1),
   });
-}
-
-/** Sum a chosen polar quotient trace over the fixed lines on one split singleton half. */
-export function goOuterPolarLineCoefficient(
-  block: NormalizedLinearBlock,
-  traces: Readonly<Record<GOOuterPolarRow, LaurentPolynomial>>,
-  row: GOOuterPolarRow,
-): LaurentPolynomial {
-  const before = q.pow(block.unipotentPartition.length).sub(1).divExact(q.sub(1));
-  let coefficient = ZERO;
-  for (const quotient of linearJordanLineQuotients(block.unipotentPartition)) {
-    const after = q.pow(quotient.partition.length).sub(1).divExact(q.sub(1));
-    const trace = traces[row].sub(before).add(after);
-    coefficient = coefficient.add(quotient.lineCount.mul(trace));
-  }
-  return coefficient;
 }
 
 /** Ordered polar Alvis–Curtis duals, with the extensions occurring in trivial-line Steinberg induction.
