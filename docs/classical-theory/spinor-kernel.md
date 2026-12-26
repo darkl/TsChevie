@@ -808,7 +808,9 @@ For the cuspidal symbol in the pure series the
 characters on and off their single mixed difference support.
 The [relative signs](relative-signs.md) then give every
 higher-defect difference for this quadratic return, also with
-additional exchanged slots.
+additional exchanged slots. The [staircase calculation](staircase-cores.md)
+covers every larger core on a self-opposite slot with no
+symplectic or orthogonal exceptional factors.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns

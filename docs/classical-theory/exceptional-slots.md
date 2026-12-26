@@ -20,14 +20,15 @@ the Frobenius orbit.
 
 | Centralizer data | Scope and output |
 | --- | --- |
-| No $x^2=\mu$. Negation is present in the dual Weyl group. | [Theorem 19.1](../../manuscript/domino.tex) gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. In Spin of type D require even rank. |
+| No $x^2=\mu$. Negation is present in the dual Weyl group. | [Theorem 19.1](../../manuscript/domino.tex) gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. [Theorem 25.1](staircase-cores.md) gives both rows for every larger core. In Spin of type D require even rank. |
 | Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | [Theorem 20.1](../../manuscript/square.tex) gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. [Theorems 24.1 and 24.5](relative-signs.md) give all higher-defect differences from the [cuspidal symbol](signed-cuspidal.md). |
 | Split half-spin in dimension $2n$ with even $n\ge4$. | [Theorem 21.1](../../manuscript/halfspin.tex) applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test. |
 
 In both first cases the geometric and rational component groups
 have order two. Write $a$ for the nonidentity component,
 $C$ for the connected dual centralizer and $W$ for its Weyl
-group. The difference is
+group. For the minimal-core and defect-one formulas of
+§§19 and 20 the difference is
 $$
  \Delta=\epsilon_G\epsilon_C
    \operatorname{Avg}_{w\in W^a}
@@ -72,7 +73,9 @@ The proof that the Fourier vectors are individual differences
 uses integer induction, parity, the exact norms and the
 one-box branching graph. Larger 2-cores in the first case
 and larger defects in the second are orthogonal to the
-entire specified image. They need additional inducing data.
+entire specified image. Their additional inducing data are
+given by [Section 25](staircase-cores.md) and
+[Section 24](relative-signs.md), respectively.
 
 ## Ordinary input at exchanged symplectic spaces
 
