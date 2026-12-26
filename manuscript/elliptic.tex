@@ -1,0 +1,103 @@
+\section{Signed values from elliptic tori}\label{sec:ell}
+
+An elliptic torus can have two negative cycles of the same length,
+with the two eigenvalue lists in the dual group exchanged by
+negation. The corresponding cuspidal characters have zero
+Harish--Chandra restriction to every proper rational parabolic.
+Nevertheless there is a useful Levi. Pair the two lists
+\emph{entry by entry}. This gives two-dimensional blocks whose
+return can be unitary. Their signed traces are supported on central
+translates of regular unipotents. We will recover the individual
+values by inducing these traces, keeping track of the change of
+rational regular class when the Levi is twisted.
+
+\subsection{Induction at the given field size}
+
+We first explain the field-size argument. The two-variable formula
+of Digne and Michel \cite[Proposition 3]{DMgreen} compares Lusztig
+induction on unipotently supported functions with the transport of
+generalized Green functions. For disconnected centre their
+statement assumes the field sufficiently large. We need the
+comparison on a specified cuspidal system, with the same Frobenius
+map on both sides. It suffices to descend an equality of two
+functions on a fixed finite group. We use the two congruences of
+Geck \cite[\S\S2--4]{GeckG} for this purpose.
+
+\begin{lem}\label{lem:congruence-ind}
+Let $\bL\subset\bH$ be an $F$-stable Levi subgroup of a connected
+reductive group over $\F_q$, with ordinary field Frobenius $F$
+allowing a diagram twist. Put $L_r=\bL^{F^r}$, $H_r=\bH^{F^r}$.
+Write $R_r$ for Lusztig induction to $H_r$.
+For all sufficiently large primes $r$, at a prime above $r$,
+any $F$-invariant class function $f_r$ on $L_r$ with integral
+values at that prime satisfies
+\[
+             (R_r f_r)|_{H_1}\equiv R_1(f_r|_{L_1}).
+\]
+Here and below congruences are for algebraic values and are
+understood after extending the prime as needed.
+\end{lem}
+\begin{proof}
+Exclude the primes dividing $|L_1||H_1|$. The orders upstairs
+are units by counting $F$-orbits, so all character coefficients
+of $f_r$ and $R_r f_r$ are integral at the prime. Signed
+Glauberman descent on invariant functions is signed correspondence
+on the fixed irreducibles and kills the other orbit sums. It is
+congruent to restriction by \cite[Lemma 2.2]{GeckG}, extended
+linearly over this local ring. It commutes with $R_r,R_1$ by
+\cite[Lemma 3.2]{GeckG}, using \cite[Theorem 1.2]{Cotner} for
+both induction and restriction. In particular $R_r f_r$ is
+invariant. Apply the congruence in both groups. Induction at
+the base preserves congruences since its matrix on virtual
+characters is integral and $|L_1|$ is a unit.
+\end{proof}
+
+\begin{prop}\label{prop:green-field}
+Suppose $p$ is good for $\bH$. For an $F$-stable cuspidal
+unipotent pair of $\bL$, use a finite-order extension on its
+local system, and the geometrically induced Frobenius map on
+the induced complex. Then the generalized Green function on
+$H_1$ equals $R_1$ of the corresponding cuspidal trace on
+unipotents, with the same normalization as in the large-field
+comparison of \cite[Theorem 8.4]{BW}. This holds at every $q$.
+In particular one may transport a cuspidal Green function
+through an intermediate $F$-stable Levi by transitivity, as in
+the proof of \cite[Proposition 3]{DMgreen}.
+\end{prop}
+\begin{proof}
+Use the constant system on the connected central torus and
+the cuspidal system on the unipotent class in the inducing
+datum. Use the characteristic functions on the two groups
+before restricting to unipotents, including the shifts on
+both sides. Call them $f_1,k_1$. For $F^r$ use the iterated
+isomorphisms on these same complexes, giving $f_r,k_r$.
+Induction of the isomorphism commutes with iteration, including
+when a defining parabolic moves \cite[Theorem 3.5(a) and
+proof]{GeckG}. Thus for all sufficiently large primes $r$,
+$k_r=R_r f_r$ by Lusztig's comparison
+\cite[Theorem 1.14, Proposition 9.2]{Lu90}. The functions
+are $F$-invariant. The source has integral values away from
+$p$, by cleanness and finite monodromy on its stratum
+\cite{Clean}. A common Tate scaling, if used, is a unit here.
+
+At an old point, the new stalk trace is an alternating sum
+of $r$th powers of the original eigenvalues
+\cite[(2), Proposition 4.1 and Appendix]{GeckG}. These are
+algebraic numbers, by the finite-order normalization and the
+mixed sheaf construction. For the induced complex one can
+also use its construction by middle extension of a finite
+monodromy system on the open stratum of induction. The open
+system is the finite pushforward of the transported cuspidal
+system. Take a number field containing the eigenvalues at
+the finitely many old points, and the entries of $R_1$ on
+class indicators. Choose infinitely many primes splitting
+completely in its normal closure, omitting denominators, by
+Chebotarev. At a prime above each, $f_r|_{L_1}\equiv f_1$
+and $k_r|_{H_1}\equiv k_1$. Lemma~\ref{lem:congruence-ind}
+gives $k_1\equiv R_1 f_1$. These two functions are fixed, so
+the congruences imply equality. On unipotents only the unipotent
+values of the source enter by the character formula
+\cite[Theorem 2.1]{MR}. This proves the assertion. No uniform
+denominator estimate for the irreducible expansions over the
+extension fields is required.
+\end{proof}
