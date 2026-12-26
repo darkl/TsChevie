@@ -43,7 +43,7 @@ function theta(twist: DominoSpinTwist, primaries: readonly PairedSpinPrimary[]):
   return CyclotomicNumber.rootOfUnity(safeNumber(phase.denominator), safeNumber(phase.numerator));
 }
 
-/** Evaluate the individual normalized terms of (19.1) on the marked class. */
+/** Evaluate the normalized terms of Theorems 19.1 and 20.1 on the marked class. */
 export function dominoTrace(
   domain: DominoDomain,
   twists: readonly DominoSpinTwist[],
@@ -60,7 +60,7 @@ export function dominoTrace(
   let remaining = maximumTerms;
   function count(): void {
     if (--remaining < 0) {
-      throw new RangeError('Domino induction exceeds maximumTerms');
+      throw new RangeError('Signed Weyl induction exceeds maximumTerms');
     }
   }
 

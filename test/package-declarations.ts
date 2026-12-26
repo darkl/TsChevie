@@ -4,6 +4,7 @@ import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
+  quadraticSpinCharacter,
   pairedSpinCharacter,
   signedSpinInduction,
   signedSpinStartingPair,
@@ -1703,3 +1704,26 @@ const inducedGOExtension: import('tschevie').GOOrdinaryCharacter = {
   // @ts-expect-error An induced graph pair has no ordered extension sign.
   extension: 'induced',
 };
+
+const quadraticLabel: import('tschevie').QuadraticSpinParameter = {
+  dimension: 9,
+  multiplier: new Rational(1, 2),
+  symbol: [[0, 2], [1]],
+  blocks: [],
+};
+const quadratic: import('tschevie/unipotent').QuadraticSpinCharacter = quadraticSpinCharacter(
+  3n,
+  quadraticLabel,
+);
+const quadraticDifference: import('tschevie').SpinWeylDifference = quadratic;
+const quadraticTrace: import('tschevie/unipotent').DominoSpinTrace =
+  quadraticDifference.trace(dominoPoint);
+void quadraticTrace;
+void quadratic.bipartition;
+// @ts-expect-error Both rows of the beta set are required.
+quadraticSpinCharacter(3, { ...quadraticLabel, symbol: [[1]] });
+quadraticSpinCharacter(3, {
+  ...quadraticLabel,
+  // @ts-expect-error Symplectic return and self-opposite slot cannot be combined here.
+  exceptional: { phase: new Rational(0), partition: [2] },
+});

@@ -26,6 +26,8 @@ and residual trace to recover the ordered pair. For a free paired
 spectrum with negation-stable partitions, [paired Spin rows](paired-spin.md)
 also handle elliptic returns. The [minimal-core formula](domino-spin.md)
 allows an additional self-opposite pair with $x^2=-\mu$.
+For two [exchanged symplectic factors](quadratic-spin.md), the
+ordered difference is available on all defect-one symbols.
 
 ## From a dual logarithm to a row
 

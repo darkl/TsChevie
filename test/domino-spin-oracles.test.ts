@@ -207,36 +207,40 @@ it('recovers each signed Green column before the Fourier average', () => {
 
 // The W₂ rows, read in the raw two-runner order of (19.1). The
 // columns are ++, +−, −−, the positive and the negative transposition.
-it('distinguishes the five ordered Spin₉ differences on the determinant support', () => {
+it('compares both five-row Spin₉ transforms with the signed Julia Green columns', () => {
   const oracle = principal(4);
   const index = oracle.columnNames.indexOf('22221(1)');
   const columns = ['1,1|', '1|1', '|1,1', '2|', '|2'].map((name) =>
     green(oracle, 'spin[-1]:B2:' + name, index),
   );
   const sizes = [1, 2, 1, 2, 2];
-  for (const [partition, characters] of [
-    [[4], [1, 1, 1, 1, 1]],
-    [
-      [3, 1],
-      [1, -1, 1, 1, -1],
-    ],
-    [
-      [2, 2],
-      [2, 0, -2, 0, 0],
-    ],
-    [
-      [2, 1, 1],
-      [1, 1, 1, -1, -1],
-    ],
-    [
-      [1, 1, 1, 1],
-      [1, -1, 1, -1, 1],
-    ],
+  for (const [partition, characters, bipartition, absolute] of [
+    [[4], [1, 1, 1, 1, 1], [[2], []], 243n],
+    [[3, 1], [1, -1, 1, 1, -1], [[], [2]], 2187n],
+    [[2, 2], [2, 0, -2, 0, 0], [[1], [1]], 7290n],
+    [[2, 1, 1], [1, 1, 1, -1, -1], [[1, 1], []], 2187n],
+    [[1, 1, 1, 1], [1, -1, 1, -1, 1], [[], [1, 1]], 19683n],
   ] as const) {
     const expected = columns.reduce((s, p, j) => s.add(p.scale(-sizes[j] * characters[j])), zero);
     const point = positive([2, 2, 2, 2, 1]);
     const row = pure(partition);
     const [a, b] = row.values(point, '22221(1)');
     expect(a.add(b.scale(-1)).scale(8).toCanonical(1)).toEqual(expected.toCanonical(1));
+
+    // Section 20. The covering sign changes, but the scalar ε_C c_a/q
+    // stays −1. CTblLib 1.3.9, 2.O9(3), columns 13 and 15 give
+    // the absolute differences. Their order needs the marked frame.
+    const quadratic = api.quadraticSpinCharacter(3, {
+      dimension: 9,
+      multiplier: new api.Rational(1, 2),
+      symbol: api.ClassicalSymbol.fromBipartition(bipartition).rows,
+      blocks: [],
+    });
+    expect(quadratic.bipartition).toEqual(bipartition);
+    const { difference } = quadratic.trace(point);
+    expect(difference.scale(8).toCanonical(1)).toEqual(expected.toCanonical(1));
+    expect(difference.evaluate(3).toBigInt()).toBe(-absolute);
+    const opposite = quadratic.trace({ ...point, spinor: -1 });
+    expect(opposite.difference.evaluate(3).toBigInt()).toBe(absolute);
   }
 });

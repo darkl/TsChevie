@@ -4,7 +4,7 @@ import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { pairedOrdinary } from '../paired/PairedDomain.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { dominoTrace } from './DominoIntersection.js';
-import { dominoDomain, dominoTwists } from './DominoWeyl.js';
+import { dominoDomain, dominoTwists, type DominoDomain } from './DominoWeyl.js';
 import type {
   DominoSpinCharacter,
   DominoSpinClass,
@@ -12,7 +12,35 @@ import type {
   DominoSpinParameter,
   DominoSpinTrace,
   DominoSpinTwist,
+  SpinWeylDifference,
 } from './DominoSpinTypes.js';
+
+/** Assemble the pinned difference lazily, independently of the ordinary sum. */
+export function fixedWeylDifference(domain: DominoDomain): {
+  readonly common: Omit<SpinWeylDifference, 'twists'>;
+  readonly twists: readonly DominoSpinTwist[];
+} {
+  let twists: readonly DominoSpinTwist[] | undefined;
+  function expansion(): readonly DominoSpinTwist[] {
+    return (twists ??= dominoTwists(domain));
+  }
+  const common = {
+    dimension: domain.dimension,
+    fieldSize: domain.field.q,
+    coveringSign: domain.coveringSign,
+    rankSign: domain.rankSign,
+    gaussProduct: domain.gaussProduct,
+    trace(point: DominoSpinClass): DominoSpinTrace {
+      return dominoTrace(domain, expansion(), point);
+    },
+  };
+  return {
+    common,
+    get twists(): readonly DominoSpinTwist[] {
+      return expansion();
+    },
+  };
+}
 
 /**
  * Compute the two ordered characters of Theorem 19.1 for every odd field.
@@ -32,16 +60,10 @@ export function dominoSpinCharacter(
   parameter: DominoSpinParameter,
 ): DominoSpinCharacter {
   const domain = dominoDomain(fieldSize, parameter);
+  const difference = fixedWeylDifference(domain);
   let ordinary: FaithfulSpinCharacter | undefined;
-  let twists: readonly DominoSpinTwist[] | undefined;
   function sum(): FaithfulSpinCharacter {
     return (ordinary ??= pairedOrdinary(domain));
-  }
-  function expansion(): readonly DominoSpinTwist[] {
-    return (twists ??= dominoTwists(domain));
-  }
-  function trace(point: DominoSpinClass): DominoSpinTrace {
-    return dominoTrace(domain, expansion(), point);
   }
   function value(point: DominoSpinClass, column: DominoSpinColumn): Polynomial {
     if (typeof column === 'string') {
@@ -73,21 +95,16 @@ export function dominoSpinCharacter(
     return sum().mixedValue(column.mixed, column.selected, column.options);
   }
   return Object.freeze({
-    dimension: domain.dimension,
-    fieldSize: domain.field.q,
-    coveringSign: domain.coveringSign,
-    rankSign: domain.rankSign,
+    ...difference.common,
     quotient: domain.quotient,
-    gaussProduct: domain.gaussProduct,
     get twists(): readonly DominoSpinTwist[] {
-      return expansion();
+      return difference.twists;
     },
     get ordinary(): FaithfulSpinCharacter {
       return sum();
     },
-    trace,
     values(point: DominoSpinClass, column: DominoSpinColumn): readonly [Polynomial, Polynomial] {
-      return trace(point).constituents(value(point, column));
+      return difference.common.trace(point).constituents(value(point, column));
     },
   });
 }

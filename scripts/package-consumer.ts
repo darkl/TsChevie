@@ -85,6 +85,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/coverage.md',
     'docs/deligne-lusztig.md',
     'docs/domino-spin.md',
+    'docs/quadratic-spin.md',
     'docs/even-twisted-d-normalization.md',
     'docs/faithful-spin.md',
     'docs/green-algorithm.md',

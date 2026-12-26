@@ -36,7 +36,7 @@ export interface DominoSpinParameter {
 
 /** One cycle of two-spaces in the minimal Levi, in its marked dual coordinates. */
 export interface DominoSpinCycle {
-  /** Index of the exchanged orbit, or null for a cycle on the self-opposite slot. */
+  /** Index of the exchanged orbit, or null for a cycle of the distinguished signed permutation. */
   readonly block: number | null;
   /** Cycle length over the ground field. */
   readonly degree: number;
@@ -45,7 +45,7 @@ export interface DominoSpinCycle {
   readonly weight: bigint;
 }
 
-/** One class of the fixed Weyl coset and its coefficient in (19.1). */
+/** One class of the fixed Weyl coset and its coefficient in Theorem 19.1 or 20.1. */
 export interface DominoSpinTwist {
   /** Signed permutation b(w) before the based Frobenius on the exceptional slot. */
   readonly exceptional: Bipartition;
@@ -103,23 +103,27 @@ export type DominoSpinColumn =
       readonly options?: Omit<DeligneLusztigMixedOptions, 'character'>;
     };
 
-/** Two ordered Spin characters over a minimal-core label. */
-export interface DominoSpinCharacter {
+/** Pinned Fourier difference on the minimal Levi, common to Theorems 19.1 and 20.1. */
+export interface SpinWeylDifference {
   readonly dimension: number;
   readonly fieldSize: bigint;
   readonly coveringSign: Sign;
   /** The product ε_G ε_C. */
   readonly rankSign: Sign;
-  /** The two runners with parity l−1 first, for m ≡ l modulo two. */
-  readonly quotient: Bipartition;
   /** The simple-root product c_a, with the specified pinned additive scales. */
   readonly gaussProduct: CyclotomicHalfPolynomial;
   /** Nonzero Fourier coefficients, evaluated independently of the target class. */
   readonly twists: readonly DominoSpinTwist[];
-  /** Complete ordinary pair sum on the same Spin lattice. */
-  readonly ordinary: FaithfulSpinCharacter;
   /** Compute the first row minus the second on a supplied marked point. */
   trace(point: DominoSpinClass): DominoSpinTrace;
+}
+
+/** Two ordered Spin characters over a minimal-core label. */
+export interface DominoSpinCharacter extends SpinWeylDifference {
+  /** The two runners with parity l−1 first, for m ≡ l modulo two. */
+  readonly quotient: Bipartition;
+  /** Complete ordinary pair sum on the same Spin lattice. */
+  readonly ordinary: FaithfulSpinCharacter;
   /**
    * Evaluate both rows at the same point. Supply the ordinary Green column
    * above 1, or a mixed class labelled with the actual lift.

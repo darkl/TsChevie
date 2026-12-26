@@ -18,6 +18,8 @@ all odd fields, with either sign on the vector kernel.
 When $x^2=-\mu$ on one slot, use the [minimal-core
 formula](domino-spin.md). It also accepts a free paired spectrum
 and orders the two rows by the pinned regular character.
+For $x^2=\mu$ and nonsquare $\mu$ see the
+[quadratic symplectic return](quadratic-spin.md).
 
 ## A faithful pair over the field of three elements
 

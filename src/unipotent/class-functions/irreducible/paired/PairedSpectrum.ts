@@ -20,7 +20,7 @@ interface Orbit extends Pair {
   readonly exchanged: boolean;
 }
 
-/** The common ordered dual coordinates for Theorems 18.2 and 19.1. */
+/** The common ordered dual coordinates for Theorems 18.2, 19.1 and 20.1. */
 export interface PairedSpectrum {
   readonly field: FiniteField;
   readonly dimension: number;
@@ -64,7 +64,7 @@ function checkedPartition(input: Slot): readonly number[] {
 export function pairedSpectrum(
   q: number | bigint,
   label: Input,
-  exceptional?: Slot,
+  exceptional?: Slot | { readonly symplecticRank: number },
 ): PairedSpectrum {
   const field = finiteField(q, 0);
   const { dimension } = label;
@@ -75,6 +75,10 @@ export function pairedSpectrum(
     (dimension % 2 === 0 && dimension % 4 !== 0)
   ) {
     throw new RangeError('Exchanged pairs require an odd field and even rank in type D');
+  }
+  const symplectic = exceptional !== undefined && 'symplecticRank' in exceptional;
+  if (symplectic && dimension % 4 !== 1) {
+    throw new RangeError('A quadratic symplectic return requires dimension 4m+1');
   }
   if (exceptional === undefined && dimension % 4 === 3) {
     throw new RangeError('Free pairs require an odd field and dimension 4m or 4m+1');
@@ -104,7 +108,22 @@ export function pairedSpectrum(
   const partitions: (readonly number[])[] = [];
   const returns: Orbit[] = [];
   let exceptionalReturn: Sign = 1;
-  if (exceptional !== undefined) {
+  if (symplectic) {
+    if (coveringSign !== -1) {
+      throw new RangeError('The two symplectic spaces require a nonsquare multiplier');
+    }
+    const rank = exceptional.symplecticRank;
+    if (rank < 1 || 4 * rank >= dimension) {
+      throw new RangeError('The positive rank of the symplectic return must fit the dimension');
+    }
+    // In coordinates divided by √μ the two matched spaces have
+    // eigenvalues 1 and −1. The rational return interchanges them.
+    for (const y of [new Rational(0), half]) {
+      for (let i = 0; i < rank; i++) {
+        logarithm.push(y);
+      }
+    }
+  } else if (exceptional !== undefined) {
     const phase = moduloOne(exceptional.phase);
     const partition = checkedPartition(exceptional);
     const multiplicity = primaryBlockSize(exceptional);

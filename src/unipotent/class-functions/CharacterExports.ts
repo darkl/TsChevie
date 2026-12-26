@@ -346,4 +346,10 @@ export type {
   DominoSpinTerm,
   DominoSpinTrace,
   DominoSpinTwist,
+  SpinWeylDifference,
 } from './irreducible/domino/DominoSpinTypes.js';
+export { quadraticSpinCharacter } from './irreducible/domino/QuadraticSpinCharacter.js';
+export type {
+  QuadraticSpinCharacter,
+  QuadraticSpinParameter,
+} from './irreducible/domino/QuadraticSpinCharacter.js';
