@@ -1,0 +1,84 @@
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import { gcd, integer } from '../../../../../algebra/Rational.js';
+import type { FiniteField } from '../../../../../algebra/FiniteField.js';
+import type { TypeACentralQuotient } from '../IntermediateTypeA.js';
+import { centralFrobenius } from '../../../symbolic/CentralTorus.js';
+
+interface Kernel {
+  readonly kernelOrder: number;
+  readonly kernelCoordinates: readonly bigint[];
+  readonly frobenius: Matrix;
+}
+
+/** Normalize the central embedding in the cocharacter basis of T. */
+export function centralKernel(dimension: number, group: TypeACentralQuotient) {
+  const { kernelOrder: m } = group;
+  if (!Number.isSafeInteger(m) || m < 1 || dimension % m !== 0) {
+    throw new RangeError('The central kernel order must divide the dimension');
+  }
+  const rank = group.frobenius?.length ?? group.kernelCoordinates?.length ?? 0;
+  const frobenius = centralFrobenius(rank, group.frobenius);
+  const b = Object.freeze((group.kernelCoordinates ?? Array<bigint>(rank).fill(0n)).map(integer));
+  if (b.length !== rank) {
+    throw new RangeError('Supply the central kernel in the torus basis');
+  }
+
+  return { kernelOrder: m, kernelCoordinates: b, frobenius };
+}
+
+/** The defect of Mb=εb modulo m must be killed by the characteristic. */
+export function requiredPrimePart(
+  { kernelOrder, kernelCoordinates: b, frobenius }: Kernel,
+  step: 1 | -1,
+): number {
+  let divisor = BigInt(kernelOrder);
+  for (const [i, row] of frobenius.entries()) {
+    const image = row.reduce((s, x, j) => s + BigInt(x) * b[j], 0n);
+    divisor = gcd(divisor, image - BigInt(step) * b[i]);
+  }
+  return kernelOrder / Number(divisor);
+}
+
+/** Only the prime-to-characteristic kernel acts on geometric points. */
+export function geometricOrder(kernel: Kernel, step: 1 | -1, field: FiniteField): number {
+  let m = kernel.kernelOrder;
+  while (m % field.characteristic === 0) {
+    m /= field.characteristic;
+  }
+  if ((kernel.kernelOrder / m) % requiredPrimePart(kernel, step) !== 0) {
+    throw new RangeError('The central kernel must be Frobenius stable');
+  }
+  return m;
+}
+
+/** Scalar correction killing both the rational scalars and the geometric kernel. */
+export function compatibleWeight(
+  b: readonly bigint[],
+  kernelOrder: number,
+  period: bigint,
+  exponent: bigint,
+  torusWeight: readonly bigint[],
+  supplied?: number | bigint,
+): bigint {
+  const modulus = BigInt(kernelOrder);
+  let scalarWeight = integer(supplied ?? -exponent);
+  if ((scalarWeight + exponent) % period !== 0n) {
+    throw new RangeError('The scalar weight must cancel the full central character');
+  }
+  if (torusWeight.length !== b.length) {
+    throw new RangeError('Supply one central weight per torus direction');
+  }
+  const target = b.reduce((s, x, i) => s + x * torusWeight[i], 0n);
+  if (supplied === undefined) {
+    // All extensions have the same residue on rational scalars.
+    // At most m shifts exhaust their restrictions to the geometric kernel.
+    for (let k = 1; k < kernelOrder && (target - scalarWeight) % modulus !== 0n; k++) {
+      scalarWeight += period;
+    }
+  }
+  if ((target - scalarWeight) % modulus !== 0n) {
+    throw new RangeError('The central character must kill the geometric kernel');
+  }
+
+  return scalarWeight;
+}

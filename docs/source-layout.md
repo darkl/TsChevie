@@ -601,7 +601,13 @@ quotient helper applies the additional central-character condition.
 the Frobenius discrepancy and weight pairing. In `irreducible/type-a/`,
 `IntermediateTypeA.ts` selects the determinant subgroup and
 `IntermediateTypeAExpression.ts` checks the full generator before descent.
-In `type-a/ordered/`,
+The [quotient catalog](central-descent.md#quotient-families-and-representatives)
+in `type-a/intermediate/` shares the same kernel conditions.
+`OrbitProfiles.ts` recovers the signed Frobenius rotations on either side.
+`OrbitCounts.ts` counts the exact stabilizers in each determinant residue.
+`CentralLattice.ts` uses Smith coordinates on the torus and its dual.
+`Representatives.ts` reduces the two actions before `Evaluation.ts` applies
+the ordered projector. In `type-a/ordered/`,
 `TraceComponents.ts` compresses both the class and dual slots for each
 supported divisor. `TraceWeights.ts` keeps the split and Hermitian signs
 separate. `TraceEvaluation.ts` transports the residues and

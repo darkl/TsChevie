@@ -7,6 +7,7 @@ import {
   evenOrthogonalOuterCharacterExpression,
   evenOrthogonalOuterSpringerData,
   intermediateTypeACharacter,
+  intermediateTypeACatalog,
   trialityCentralTransport,
   trialityPowerChoices,
   trialityJordanUnipotentValue,
@@ -47,6 +48,37 @@ const individual: import('tschevie').CyclotomicHalfPolynomial = constituent.poly
 // @ts-expect-error A supplied order alone does not fix the translation of the dual slots.
 centralPacket.orderedConstituent({ order: 1, index: 0, originPower: 0 });
 void [centralFactor, individual];
+const catalog: import('tschevie').IntermediateTypeACatalog = intermediateTypeACatalog(
+  4,
+  'unitary',
+  { kernelOrder: 2 },
+);
+const branch: import('tschevie/unipotent').IntermediateTypeABranch = catalog.branch(4);
+const pattern: import('tschevie').IntermediateTypeAProfile = {
+  order: 4,
+  primary: [{ degree: 1, partition: [1], residue: 0 }],
+};
+for (const row of branch.rowFamilies(pattern)) {
+  const domain: import('tschevie').IntermediateTypeADomain = row.domain;
+  for (const column of branch.classFamilies()) {
+    const formula: import('tschevie').IntermediateTypeAValue = row.expression(column);
+    const trace: import('tschevie').IntermediateTypeAExpression = formula.formula;
+    void [domain, trace];
+  }
+}
+const active: import('tschevie').IntermediateTypeAField = catalog.at(3);
+const quotientLabel: import('tschevie').IntermediateTypeARow = active.reduceRow({
+  primary: [{ degree: 1, partition: [4] }],
+  exponents: [0],
+});
+const argument: import('tschevie').IntermediateTypeAClass = active.reduceClass({
+  primary: [{ degree: 1, partition: [4] }],
+  exponents: [0],
+  scalar: new Rational(0),
+});
+const specialized: import('tschevie').CyclotomicHalfPolynomial = quotientLabel.value(argument);
+void specialized;
+
 const trialityFrame: import('tschevie').TrialityCentralTransport = trialityCentralTransport(
   rootdatum('3gpin8'),
 );

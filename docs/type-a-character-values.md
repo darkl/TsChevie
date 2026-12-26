@@ -17,9 +17,12 @@ option additionally requires trivial action of the SL center.
 The rational image PSL and full rational adjoint PGL have separate
 character conditions and class descriptions.
 
-For an intermediate quotient or a connected central torus use
-[`intermediateTypeACharacter`](central-descent.md#intermediate-type-a-groups).
-It accepts a GL or GU expression on a full-determinant lift, including
+For an intermediate quotient or a connected central torus,
+[`intermediateTypeACatalog`](central-descent.md#quotient-families-and-representatives)
+gives both sets of symbolic families, their multiplicities and the ordered
+projector. It reduces central translates and determinant twists, including
+on nonlifting classes. [`intermediateTypeACharacter`](central-descent.md#intermediate-type-a-groups)
+accepts a GL or GU expression on a full-determinant lift, including
 classes with nontrivial scalar discrepancy. Its [ordered selector](central-descent.md#one-row-before-choosing-a-field)
 uses the full determinant permutation and the index in the quotient packet.
 
@@ -620,22 +623,24 @@ the original GL term budget. The same `maximumTerms` budget bounds a
 remaining prime-field Gauss sum at exact specialization. Rational Gauss
 powers are simplified before this bound is applied. Unsupported or
 incorrectly specified self-twist domains, index ranges and origin input
-types throw explicit errors. Enumeration of all dual domains and
-automatic Jordan-basis construction from matrices are separate tasks.
+types throw explicit errors. For automatic dual families and their
+determinant permutations use the [quotient catalog](central-descent.md#quotient-families-and-representatives)
+with `kernelOrder: 1` for SL or SU. For a matrix class, supply the comparison
+with the reference Jordan basis or Hermitian cut.
 
 ## Coverage
 
-| Route                                | Supplied character and class coverage                                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                                                  |
-| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families                                               |
-| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer                                         |
-| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                                                             |
-| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                                                           |
-| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent`                                 |
-| Ordinary unitary values              | All GU rows and full PGU descent, plus SU/PSU rows with irreducible GU restriction                                          |
-| Individual SU/PSU constituents       | Explicit norm-one self-twist action, regular-datum row index and Hermitian cut origin via `orderedConstituent`              |
-| Intermediate type A groups           | [Central descent](central-descent.md#intermediate-type-a-groups) from GL or GU, with the scalar lift and determinant origin |
+| Route                                | Supplied character and class coverage                                                                                  |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                                             |
+| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families                                          |
+| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer                                    |
+| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                                                        |
+| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                                                      |
+| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent`                            |
+| Ordinary unitary values              | All GU rows and full PGU descent, plus SU/PSU rows with irreducible GU restriction                                     |
+| Individual SU/PSU constituents       | Explicit norm-one self-twist action, regular-datum row index and Hermitian cut origin via `orderedConstituent`         |
+| Intermediate type A groups           | [Families](central-descent.md#quotient-families-and-representatives), dual orbits and determinant marks on every coset |
 
 Choose the ordinary character label and rational class before evaluation.
 The symbolic coefficient tests include GL₂ principal and cuspidal

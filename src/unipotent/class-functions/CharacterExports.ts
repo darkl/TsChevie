@@ -295,3 +295,24 @@ export type {
   IntermediateTypeASelection,
   TypeACentralFactor,
 } from './irreducible/type-a/IntermediateTypeAExpression.js';
+export { intermediateTypeACatalog } from './irreducible/type-a/intermediate/IntermediateCatalog.js';
+export type {
+  IntermediateTypeAForm,
+  IntermediateTypeAPrimary,
+  IntermediateTypeAProfile,
+  IntermediateTypeACoordinate,
+  IntermediateTypeADomain,
+  IntermediateTypeARowStarts,
+  IntermediateTypeAClassStarts,
+  IntermediateTypeARowLift,
+  IntermediateTypeAClassLift,
+  IntermediateTypeAMarks,
+  IntermediateTypeAClassFamily,
+  IntermediateTypeARowFamily,
+  IntermediateTypeAValue,
+  IntermediateTypeARow,
+  IntermediateTypeAClass,
+  IntermediateTypeABranch,
+  IntermediateTypeAField,
+  IntermediateTypeACatalog,
+} from './irreducible/type-a/intermediate/CatalogTypes.js';

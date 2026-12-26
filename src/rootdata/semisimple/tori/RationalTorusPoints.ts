@@ -7,6 +7,7 @@ import { SemisimpleElement } from '../geometric/SemisimpleElement.js';
 interface FixedTorusLattice {
   readonly order: bigint;
   readonly diagonal: readonly bigint[];
+  readonly left: readonly (readonly bigint[])[];
   readonly right: readonly (readonly bigint[])[];
 }
 
@@ -23,7 +24,36 @@ export function fixedTorusLattice(F: Matrix, q: bigint): FixedTorusLattice {
   }
 
   const diagonal = Array.from({ length: F.length }, (_, i) => smith.diagonal[i][i]);
-  return { order: diagonal.reduce((product, d) => product * d, 1n), diagonal, right: smith.right };
+  return {
+    order: diagonal.reduce((product, d) => product * d, 1n),
+    diagonal,
+    left: smith.left,
+    right: smith.right,
+  };
+}
+
+/** Smith digits for the fixed torus, its translates and its dual, including rank zero. */
+export function* torusDigits(
+  diagonal: readonly bigint[],
+): Generator<readonly bigint[], void, undefined> {
+  const digits = Array<bigint>(diagonal.length).fill(0n);
+
+  while (true) {
+    yield digits.slice();
+
+    let i = diagonal.length - 1;
+    while (i >= 0) {
+      digits[i]++;
+      if (digits[i] < diagonal[i]) {
+        break;
+      }
+      digits[i] = 0n;
+      i--;
+    }
+    if (i < 0) {
+      return;
+    }
+  }
 }
 
 /** Enumerate each Smith residue tuple once, keeping all coordinates exact. */
@@ -31,9 +61,7 @@ export function* fixedTorusPoints(
   W: RootDatum,
   lattice: FixedTorusLattice,
 ): Generator<SemisimpleElement, void, undefined> {
-  const digits = Array<bigint>(W.rank).fill(0n);
-
-  while (true) {
+  for (const digits of torusDigits(lattice.diagonal)) {
     yield new SemisimpleElement(
       W,
       lattice.right.map((row) =>
@@ -43,18 +71,5 @@ export function* fixedTorusPoints(
         ),
       ),
     );
-
-    let i = W.rank - 1;
-    while (i >= 0) {
-      digits[i]++;
-      if (digits[i] < lattice.diagonal[i]) {
-        break;
-      }
-      digits[i] = 0n;
-      i--;
-    }
-    if (i < 0) {
-      return;
-    }
   }
 }

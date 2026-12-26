@@ -1525,15 +1525,15 @@ takes a prime power and rational phases or a marked finite column, keeping
 the polynomial powers of $q^{1/2}$ exact. These descriptions refer to
 ordinary values on supplied inputs. Unless specified, both Witt forms
 and both characteristics apply where defined. The last column describes
-class families available before specialization. Ordinary dual labels are supplied
-even where `unipotentCharacters` lists every local unipotent choice.
+class families available before specialization. Where no ordinary row catalog
+is indicated, supply the dual label including its local unipotent choices.
 
 | Group and field                                                                                          | Value on a supplied label                                                                                                                                                                                       | Class families and required marks                                                                                                                   |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [GL, GU](type-a-character-values.md), all                                                                | Formal · `generalLinearCharacterExpression`, `unitaryCharacterExpression`                                                                                                                                       | GL Jordan types and `unitaryClassTypes`. Choose primary orbits, partitions and eigenvalues.                                                         |
 | [SL, SU, PSL, PSU](type-a-character-values.md#what-to-supply), all                                       | Formal · `specialLinearCharacterExpression` or `specialUnitaryCharacterExpression`, with `orderedConstituent` for a split restriction and optional central descent                                              | Special-group catalogs retain the determinant fibre. Supply the Jordan or Hermitian origin and self-twist permutation. Projective images use lifts. |
 | PGL, PGU, all                                                                                            | Formal · `projectiveLinearCharacterExpression`, `projectiveUnitaryCharacterExpression`                                                                                                                          | Both projective catalogs include mixed classes and decorated scalar stabilizers.                                                                    |
-| [Intermediate A and central tori](central-descent.md#intermediate-type-a-groups), all                    | Formal · `intermediateTypeACharacter` with `orderedConstituent`. The packet method `values` also discovers the order from residues.                                                                             | Supply the kernel and torus action, full-group lift and determinant mark. The relative fibre precedes central fusion.                               |
+| [Intermediate A and central tori](central-descent.md#quotient-families-and-representatives), all         | Formal · `intermediateTypeACatalog` gives ordered row expressions, degrees and multiplicities. `intermediateTypeACharacter` descends an existing GL or GU expression.                                           | All cosets, scalar fusion and dual twist orbits. Specify the kernel, central action and determinant reference.                                      |
 | [Sp, PSp](unipotent-mixed-values.md#individual-sp-and-psp-rows), all                                     | Formal · `symplecticCharacterExpression`, also `symplecticInvolutionSeriesExpression` for an odd-field negative symbol                                                                                          | `symplecticClassTypes` on Sp. Keep fixed-space labels, the order of the negative symbol and the central sign for PSp.                               |
 | [GSp, PGSp](symplectic-character-formulas.md), all                                                       | Formal · `symplecticCharacterExpression`, including exchanged returns and scalar descent                                                                                                                        | GSp and projective symplectic catalogs. Supply the multiplier branch and simultaneous rational marks.                                               |
 | [Odd-dimensional SO, O, GO](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), all | Formal · `orthogonalCharacterExpression`, `orthogonalVariantCharacterExpression` for scalar extensions. Odd-dimensional GSO equals GO and PGO reduces to SO.                                                    | Odd fields use `oddOrthogonalClassTypes`. In characteristic two use `oddOrthogonalPolarClass` from Sp.                                              |
@@ -1557,20 +1557,32 @@ even where `unipotentCharacters` lists every local unipotent choice.
 
 The source map in `docs/classical-theory/scope.md` and the papers in
 `papers/odd/` and `papers/even/` describe the mathematical inputs.
-No further ordinary coefficient is identified for their marked domains.
-The main implementation gaps concern how those inputs are represented.
+The audit identifies no missing ordinary coefficient on their specified
+marked domains. For the classical families above, the remaining work is
+primarily input preparation and comparison.
 
-1. **Intermediate type A families.** Fuse determinant marks under kernel
-   translates and divide the dual labels by the allowed determinant twists.
-2. **Recognition and external labels.** Identify the rational marks of a
-   supplied matrix in the chosen frame. [External class names](#external-labels-and-ordered-correspondence)
-   and generator choices need independent anchors.
+1. **Group and class recognition.** The type A catalog accepts the central
+   presentation. Recovering it from arbitrary based lattices is separate.
+   Starting from matrices also requires constructing the rational Jordan or
+   Hermitian frame. Spin packets may need actual comparison flags, Levi
+   lifts and diagonal transports even after the class orbit is known.
+2. **Label transport.** The [triality square test](central-descent.md#triality-with-a-central-torus)
+   identifies the two exceptional columns on their support.
+   [External class names](#external-labels-and-ordered-correspondence) and
+   generator choices still need independent anchors when the ambiguity acts
+   nontrivially. The intrinsic labels suffice for evaluation in their own frame.
 
 ### Checks on the value routes
 
 The determinant checks in `test/intermediate-type-a.test.ts` include a
 nonlifting pair of three-chains, an order-four generator descending to
-order two and independent unitary plane traces. The full orthogonal
+order two and independent unitary plane traces.
+`test/intermediate-type-a-catalog.test.ts` checks the same ordered traces
+from compressed spectra, inverse cubic rotations and the two adjoint
+realizations of $S_4$. `test/intermediate-type-a-masses.test.ts` checks
+both class equations and degree masses for all kernels in dimension six,
+the independent $D_3$ counts and a two-dimensional central torus.
+The full orthogonal
 checks in `test/go-ordinary.test.ts` cover all four odd-field branches.
 In characteristic two `test/outer-orthogonal/even-full-catalog.test.ts` checks the two
 symbolic component masses and the CTblLib fusion fibres in dimension

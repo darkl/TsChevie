@@ -68,7 +68,7 @@ interface Selection {
 }
 
 /** One scalar cycle carries a single partition decoration on all its irreducibles. */
-function* cycleSelections(
+export function* cycleSelections(
   required: readonly number[],
   length: number,
   count: Polynomial,
