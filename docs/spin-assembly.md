@@ -571,27 +571,87 @@ The order uses the marked reference, independently of external table numbering.
 
 ## Central quotients of marked packets
 
-For an individual row $\chi$ and a central kernel $K$, check
-$\chi(z)=\chi(1)$ on generators $z$ of $K$. When this holds, the value
-at a quotient class is $\chi(g)$ for any marked lift $g$. To list each
-class once, take orbits of the lifted conjugacy classes under multiplication
-by $K$. Keep the rational marks until this action has been computed.
+All members of a restriction have the same central character. For
+an irreducible row $\chi$ and a central kernel $K$, descent amounts
+to $\chi(z)=\chi(1)$ on generators $z$ of $K$. The row can then be
+evaluated at any marked lift. The centre test is independent of the
+class, including at a zero of $\chi$.
 
-- **Ω and PΩ.** The choice `coveringSign: 1` gives rows on Ω. For the
-  finite image PΩ, check the remaining scalar centre of Ω, including
-  $-I$ when it belongs to Ω. In that case use either Spin lift of $-I$.
-  The [vector restriction](#vector-restrictions-before-choosing-a-field)
-  supplies the sum for a split row. Use [the signed packet](#signed-spin-packets-on-a-residue-class)
-  to evaluate its individual constituents. Rational PSO also has its
-  own [similitude description](orthogonal-similitudes.md#route-map).
-- **Half-spin.** In split D of even rank choose which volume $v$ the
-  quotient kills. For a faithful packet, `beta` gives the character of
-  the marked volume. The other lift of that volume has the opposite
-  character. Use the lift acting by $+1$ for descent.
+For a split restriction, `signedSpinCentre(label, residue)` takes the
+same label and odd residue modulo eight as [the signed packet](#signed-spin-packets-on-a-residue-class).
+It computes the tests without constructing a class. Its conclusions
+apply wherever the specified dual orbits exist with their full lengths.
+Both signed and faithful packet expressions expose the same result as
+`centre`, as do `spinPacket` and `generalSpinCharacter` at a finite field.
 
-The evaluators take the eligible row and marked class as inputs.
-Selecting representatives for PΩ and determining the diagonal orbit
-for each half-spin row are separate steps for the caller.
+```ts
+import { signedSpinCentre } from 'tschevie';
+
+const centre = signedSpinCentre({ symbol: [[1], [1]], coveringSign: 1 }, 3);
+centre.projectiveOmega; // true
+centre.halfSpin[0]; // { quotient: 0, volumeIndex: 0, orbits: [[0], [1], [2, 3]] }
+centre.halfSpin[1]; // { quotient: 1, volumeIndex: 1, orbits: [[0, 1], [2], [3]] }
+```
+
+Here the first two rows each extend twice for the first quotient and
+induce together for the second. The other two rows reverse these roles.
+The orbits refer to the packet's own order.
+
+- **Finite PΩ.** Require `coveringSign: 1` to pass to Ω and trivial
+  action of $-I$ whenever it lies in Ω. `projectiveOmega` combines
+  these tests. Rational PSO has its own
+  [similitude description](orthogonal-similitudes.md#route-map).
+- **Half-spin.** In split D of even rank $n\ge4$, `halfSpin` lists
+  precisely the eligible kernels, in order of the
+  [weight lattice index](half-spin.md#choosing-the-marks) $\eta$.
+  The quotient kills $V_\rho=h+\rho e_1$ in cocharacter coordinates,
+  with $h=(1/2,\ldots,1/2)$ and $\rho=\eta+n/2\bmod 2$.
+  The field `volumeIndex` records $\rho$. This selection concerns the
+  image of rational Spin. To reach the full rational half-spin group
+  use the [diagonal action](#diagonal-orbits-and-extensions).
+
+### Reading the central congruences
+
+For vector Spin and faithful GSpin expressions, `centralConditions`
+gives the four field branches before choosing the character residues.
+Each test is a boolean or a congruence
+$\text{offset}+\sum_j\text{weights}_j k_j\equiv0\pmod4$ in
+`characterCoordinates` order. Apply the usual dual conditions first.
+The `volume` exponent gives the phase at $V_0$ in quarters of a turn.
+After specialization, `centre.volumes` gives the two phases at $V_0,V_1$
+in this order. The packet property `beta` instead follows the supplied
+volume mark.
+
+In type B the vector kernel $\langle z\rangle$ is the full centre.
+In dimension $2n$, Frobenius carries $V_0$ to
+$z^{n(q-1)/2+t}V_0$, where $t$ is 0 for split and 1 for nonsplit.
+Indeed the twist changes the sign of one coordinate of $h$, and the
+parity of the integral difference distinguishes the two lifts.
+A volume occurs precisely when the exponent is even. Then
+$V_1=zV_0$ and $V_0^2=z^n$. This keeps the fourth roots in odd D rank.
+
+For a vector row the exponent is twice the SO scalar exponent at
+$-I$. For faithful GSpin with multiplier residue $m$, quadratic rank
+$r$, frame $o=\pm1$ and GL or unitary factors $(d_j,\epsilon_j,\lambda_j)$,
+the exponent at $V_0$ is
+
+$$
+  1-o + m r(q-1) + \sum_j |\lambda_j|
+  \bigl(2\epsilon_j k_j+(1-\epsilon_j-d_j)m\bigr)
+  \pmod4.
+$$
+
+To see this, use the [torus powers](#reading-the-return-phases) on
+the central argument, taking singleton cycles in the relative groups.
+Each alternating $0,1/2$ pair contributes $m(q-1)$ quarters. A free
+cycle has final edge $2\epsilon_j k_j$ and shift $-d_j m$.
+The unitary return adds $2m$. A frame reversal multiplies the
+character by the covering sign. The norm twist evaluates to one on
+Spin. Reduce $m$ modulo $q-1$ before pairing, even when the volume
+has order four. For a signed spectrum the slopes of the compressed
+determinants are even at $-1$, so only their constant terms survive.
+This recovers [the marked return formula](orthogonal-spin-return.md#the-marked-volume)
+and the square-multiplier sign in (30.1).
 
 ## Diagonal orbits and extensions
 
@@ -599,10 +659,11 @@ In split type D of even rank, fix the volume $v$ killed by the quotient.
 Use members trivial on $v$. Record the coset by $F(g)=v^e g$, with
 `volume: 0` on the rational Spin image and `volume: 1` outside it.
 
-1. For a supplied two-member orbit of $h_v$, `halfSpinOrbitValue` takes its two
-   zero-based indices in the packet. The induced character is their sum on
-   the image and zero outside. The marking certifies the action and the
-   volume character.
+1. For an exchanged orbit use
+   `halfSpinOrbitValue(packet, { quotient, member }, argument)`.
+   Choose either zero-based member. The induced character is the sum
+   on the image and zero outside. You can also supply the two indices
+   of an independently marked orbit.
 2. For a member fixed by both diagonal actions, `stableHalfSpinValues`
    evaluates (34.1) from a regular-embedding row at $t^e g$ where $F(t)=vt$.
    Supply the central value at $t^2$ and the phase of the chosen square root.
@@ -615,6 +676,23 @@ Use members trivial on $v$. Record the coset by $F(g)=v^e g$, with
    The determinant cut uses the latter. Removing free summands of total
    dimension $4j$ shifts the residual lattice index by $j$ modulo two.
    Supply the ambient quotient index. The evaluator applies the shift.
+
+The automatic orbit selection uses the [graph order](graph-spin.md)
+for a square-multiplier four-row packet. For unequal symbols the second
+difference uses the pullback by $h_0$, scaling the first maximal isotropic
+space, with cocycle $V_0$. Changing to $V_1$ reverses the spinor sign.
+For relative forks the two eigenvalues are opposite. On a single pair
+the [negating component](half-spin.md#choosing-the-marks) has sign
+$o(-1)^{a/2+\rho}$, with $a$ the size of the self-opposite slot.
+Each exchanged four-set contributes zero to the sum of coordinate
+differences. Its central character can still change the eligible lattice.
+These are the lattice tests of §§21, 31, 32 and 34 of the manuscript.
+
+An absent `orbits` field leaves the diagonal comparison to the caller.
+In particular the two differences at an unequal nonsquare orthogonal
+return use the normalized operator $H$ of (32.2). To pair them for a
+specified kernel use the [actual pullback by its cocycle](orthogonal-spin-return.md#equal-rows-and-half-spin-descent).
+The central character alone does not specify that comparison.
 
 At a separated Levi position the simultaneous kernel bit $i$ is independent
 of $e$. Compute it with `halfSpinObstruction` from the actual selected

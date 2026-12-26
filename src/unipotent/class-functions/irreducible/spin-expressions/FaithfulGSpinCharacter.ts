@@ -1,3 +1,9 @@
+import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import {
+  faithfulCentralConditions,
+  resolveCentre,
+  type SpinCentralCondition,
+} from '../spin-central/SpinConditions.js';
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { integer, Rational } from '../../../../algebra/Rational.js';
@@ -90,6 +96,8 @@ export type FaithfulGSpinCondition =
 /** An individual GSpin value with the resolved dual spectrum and its restriction test. */
 export interface SpecializedFaithfulGSpinCharacter
   extends SpecializedOrthogonalCharacterExpression {
+  /** Eligibility of both constituents when the restriction to Spin splits. */
+  readonly centre: SpinCentralCharacter;
   /** Same value with the phases resolved and q still formal in every coefficient. */
   readonly polynomial: CyclotomicHalfPolynomial;
   /** Reduced dual multiplier μ and full primary logarithms y_i in turns. */
@@ -156,6 +164,8 @@ export class FaithfulGSpinCharacterExpression {
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign = -1 as const;
+  /** Kernel tests in the normalized k,m and optional norm coordinates. */
+  readonly centralConditions: readonly SpinCentralCondition[];
   /** Normalized return symbol, including the vacuum when there is no quadratic factor. */
   readonly symbol: ClassicalSymbol;
   /** Witt sign of the orthogonal return in D, +1 for a symplectic or absent return. */
@@ -201,6 +211,14 @@ export class FaithfulGSpinCharacterExpression {
     const dual = chart(this.character);
     this.characterCoordinates = dual.coordinates;
     this.characterConditions = dual.conditions;
+    this.centralConditions = faithfulCentralConditions(
+      this.dimension,
+      this.form,
+      this.symbol.rank,
+      character.orientation ?? 1,
+      this.character.factors,
+      character.normCharacter !== undefined,
+    );
     this.degree = spectrum.degree;
 
     const data = projection(domain, point.vector);
@@ -278,7 +296,24 @@ export class FaithfulGSpinCharacterExpression {
       polynomial = polynomial.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
       return { theta, coefficient: term.coefficient };
     });
-    return { fieldSize: q, multiplier, scalarExponent, norm, phases, splits, polynomial, terms };
+    const centre = resolveCentre(
+      this.dimension,
+      this.coveringSign,
+      this.centralConditions,
+      q,
+      residues,
+    );
+    return {
+      centre,
+      fieldSize: q,
+      multiplier,
+      scalarExponent,
+      norm,
+      phases,
+      splits,
+      polynomial,
+      terms,
+    };
   }
 
   /** Resolve each rational mark and spectral phase, keeping the polynomial in q.

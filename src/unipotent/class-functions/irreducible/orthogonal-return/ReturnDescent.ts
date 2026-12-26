@@ -1,3 +1,4 @@
+import { dualVolumeIndex } from '../spin-central/SpinCentre.js';
 import { returnAddition, halfSpinFrameIndex } from '../assembly/HalfSpinFree.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { halfSpinVector } from '../half-spin/HalfSpinPositions.js';
@@ -82,7 +83,7 @@ function quotientIndex(order: ReturnOrder): 0 | 1 {
   if (order.beta.toBigInt() !== 1n) {
     throw new RangeError('The marked volume must act trivially on the chosen half-spin quotient');
   }
-  return ((order.volume + order.domain.dimension / 4) % 2) as 0 | 1;
+  return dualVolumeIndex(order.domain.dimension, order.volume);
 }
 
 /** Induce the two diagonal orbits. The graph component cancels from these two sums. */

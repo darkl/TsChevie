@@ -164,10 +164,20 @@ export function fixedDomain(
 
 /** The character at the lift of −I with determinant root (−1)^j on each selected 2j-space. */
 export function freeVolume(domain: PairedDomain): Sign {
+  return freeVolumeAt(domain.field.q, domain.multiplier, domain.returns);
+}
+
+/** Pair the selected free spaces with their common scalar before any flag completion. */
+export function freeVolumeAt(
+  q: bigint,
+  multiplier: Rational,
+  blocks: readonly PairedSpinBlock[],
+): Sign {
   let exponent = 0n;
-  for (const { phase, degree, sign, size } of domain.returns) {
-    const angle = phase.mul(2).sub(domain.multiplier).add(half);
-    const step = BigInt(sign) * domain.field.q ** BigInt(degree);
+  for (const { phase, degree, sign, partition } of blocks) {
+    const size = spinPartitionSize(partition);
+    const angle = phase.mul(2).sub(multiplier).add(half);
+    const step = BigInt(sign) * q ** BigInt(degree);
     exponent += angle.mul(step - 1n).toBigInt() * BigInt(size);
   }
   if (exponent % 2n !== 0n) {

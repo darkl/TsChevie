@@ -1,3 +1,11 @@
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { spinCentre, type SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import {
+  graphCentre,
+  negatorSign,
+  returnCentre,
+  singlePairCentre,
+} from '../spin-central/SpinOrbits.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { finiteField } from '../../../FiniteField.js';
@@ -12,7 +20,7 @@ import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { orthogonalSpinReturn } from '../orthogonal-return/OrthogonalReturn.js';
 import type { OrthogonalReturnPoint } from '../orthogonal-return/OrthogonalReturnTypes.js';
 import { oppositeSlot, pairedDimension } from '../paired/PairedSpectrum.js';
-import { pairedDomain } from '../paired/PairedDomain.js';
+import { pairedDomain, freeVolumeAt } from '../paired/PairedDomain.js';
 import { pairedRows, pairedTrace } from '../paired/PairedSpinCharacter.js';
 import type { PairedSpinClass } from '../paired/PairedSpinTypes.js';
 import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
@@ -67,6 +75,8 @@ export interface SpinPacket {
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign: Sign;
   readonly rowCount: 1 | 2 | 4;
+  /** Common central tests and the half-spin orbits fixed by this packet's order. */
+  readonly centre: SpinCentralCharacter;
   /**
    * Evaluate all individual rows on one rational lift. Each spinor pair is
    * consecutive, with the positive involution first. For a pure type A spectrum
@@ -82,10 +92,11 @@ function packet(
   row: Header,
   form: SpinPacket['form'],
   rowCount: SpinPacket['rowCount'],
+  centre: SpinCentralCharacter,
   values: SpinPacket['values'],
 ): SpinPacket {
   const { dimension, fieldSize, coveringSign } = row;
-  return Object.freeze({ dimension, fieldSize, coveringSign, form, rowCount, values });
+  return Object.freeze({ dimension, fieldSize, coveringSign, form, rowCount, centre, values });
 }
 
 function ordinary(q: bigint, label: GeneralSpinParameter): SpinPacket {
@@ -93,7 +104,7 @@ function ordinary(q: bigint, label: GeneralSpinParameter): SpinPacket {
   if (row.splits) {
     throw new RangeError('Supply a paired label to order the split restriction');
   }
-  return packet(row, row.form, row.rowCount, (point) =>
+  return packet(row, row.form, row.rowCount, row.centre, (point) =>
     row.values({ ...point, scalar: new Rational(0) }),
   );
 }
@@ -107,10 +118,21 @@ function typeA(q: bigint, label: SpinPairedLabel, odd: boolean): SpinPacket {
   if (!odd) {
     frame = { form: 'split', end: label.orientation ?? 1 };
   }
+  function centre(coveringSign: Sign): SpinCentralCharacter {
+    if (odd) {
+      return spinCentre(dimension, coveringSign);
+    }
+    const pairing = negatorSign(frame.end ?? 1, a);
+    let value = freeVolumeAt(q, multiplier, blocks);
+    if (coveringSign === -1) {
+      value = (value * pairing) as Sign;
+    }
+    return singlePairCentre(dimension, coveringSign, CyclotomicNumber.of(value), pairing);
+  }
   if (a === 0) {
     const domain = pairedDomain(q, { ...data, ...frame });
     const row = pairedRows(domain);
-    return packet(row, 'split', 2, (point) => {
+    return packet(row, 'split', 2, centre(row.coveringSign), (point) => {
       if (point.free === undefined || point.coveringColumn === undefined) {
         throw new RangeError('Supply free transport marks and the ordinary covering column');
       }
@@ -127,7 +149,7 @@ function typeA(q: bigint, label: SpinPairedLabel, odd: boolean): SpinPacket {
       exceptional,
       referenceLift: label.referenceLift ?? 1,
     });
-    return packet(row, 'split', 2, (point) => {
+    return packet(row, 'split', 2, centre(row.coveringSign), (point) => {
       const { transportTuple: _mixedTransport, ...marks } = point;
       return row.values({ ...marks, ...point.staircase }, point.coveringColumn);
     });
@@ -138,7 +160,7 @@ function typeA(q: bigint, label: SpinPairedLabel, odd: boolean): SpinPacket {
     exceptional,
     additiveScaleProduct: label.additiveScaleProduct ?? 1,
   });
-  return packet(row, 'split', 2, (point) => {
+  return packet(row, 'split', 2, centre(row.coveringSign), (point) => {
     if (point.domino === undefined || point.coveringColumn === undefined) {
       throw new RangeError('Supply domino flag marks and the ordinary covering column');
     }
@@ -180,16 +202,25 @@ export function spinPacket(fieldSize: number | bigint, label: SpinPacketParamete
   if (!odd && exponent % 2n !== 0n) {
     const row = orthogonalSpinReturn(q, label);
     if (row.kind === 'fork') {
-      return packet(row, row.form, 2, (point) => row.values(point));
+      const pairing = negatorSign(label.orientation ?? 1, spinPartitionSize(partition));
+      const centre = returnCentre(row.dimension, row.beta, row.volume, pairing);
+      return packet(row, row.form, 2, centre, (point) => row.values(point));
     }
-    return packet(row, row.form, 4, (point) => Object.freeze(row.values(point).flat()));
+    const centre = returnCentre(row.dimension, row.beta, row.volume);
+    return packet(row, row.form, 4, centre, (point) => Object.freeze(row.values(point).flat()));
   }
   const exceptional = oppositeSlot(multiplier, partition);
   const row = mixedSpinCharacter(q, { ...label, exceptional });
   if (row.kind === 'spinor') {
-    return packet(row, 'split', 2, (point) => row.values(point, point.column ?? {}));
+    return packet(row, 'split', 2, spinCentre(row.dimension, row.coveringSign), (point) =>
+      row.values(point, point.column ?? {}),
+    );
   }
-  return packet(row, row.form, 4, (point) =>
+  let pairing: Sign | undefined;
+  if (row.kind === 'forks') {
+    pairing = row.matchingSign;
+  }
+  return packet(row, row.form, 4, graphCentre(row.dimension, row.centralSign, pairing), (point) =>
     Object.freeze(row.values(point, point.column ?? {}).flat()),
   );
 }
@@ -199,24 +230,59 @@ export type HalfSpinOrbitPoint =
   | { readonly volume: 0; readonly point: SpinPacketPoint }
   | { readonly volume: 1; readonly point: HalfSpinPoint };
 
+/** Choose a half-spin quotient by its weight lattice and one member of an induced orbit. */
+export interface HalfSpinOrbitSelection {
+  /** Weight lattice index η, independent of the lifting bit on the argument. */
+  readonly quotient: 0 | 1;
+  /** Either zero-based Spin member of the exchanged pair. */
+  readonly member: number;
+}
+
+function inducedMembers(
+  row: SpinPacket,
+  selection: HalfSpinOrbitSelection,
+): readonly [number, number] {
+  const kernel = row.centre.halfSpin.find((k) => k.quotient === selection.quotient);
+  if (kernel === undefined) {
+    throw new RangeError('The row does not descend to the selected volume quotient');
+  }
+  if (kernel.orbits === undefined) {
+    throw new RangeError('Supply the marked diagonal orbit for this packet');
+  }
+  const orbit = kernel.orbits.find((members) => members.includes(selection.member));
+  if (orbit === undefined) {
+    throw new RangeError('Choose a member of this Spin packet');
+  }
+  if (orbit.length === 1) {
+    throw new RangeError('A stable member needs a half-spin extension label');
+  }
+  return orbit;
+}
+
 /**
  * Induce an exchanged orbit on the rational half-spin quotient.
- * Supply the two distinct zero-based indices exchanged by h_v, both trivial
- * on the chosen volume. The caller supplies this orbit in the order of the packet.
+ * Select one member and the quotient lattice, or supply both zero-based
+ * indices for an independently marked orbit trivial on the killed volume.
  * @returns The sum on the rational Spin image and zero on its other coset.
- * @throws RangeError for an incompatible form, dimension or orbit index.
+ * @throws RangeError for an invalid orbit, an ineligible kernel or a stable member.
  * @example
- * const row=spinPacket(3,{kind:'paired',symbol:[[2],[0]],multiplier:new Rational(1,2)});
+ * const row=spinPacket(3,{kind:'paired',symbol:[[2],[0]],multiplier:new Rational(0)});
  * const point={free:[{phase:new Rational(1,4),degree:1,sign:1,partition:[4]}],lift:1,spinor:1} as const;
- * halfSpinOrbitValue(row,[0,2],{volume:1,point}).isZero; // true
+ * halfSpinOrbitValue(row,{quotient:0,member:0},{volume:1,point}).isZero; // true
  */
 export function halfSpinOrbitValue(
   row: SpinPacket,
-  members: readonly [number, number],
+  selection: readonly [number, number] | HalfSpinOrbitSelection,
   argument: HalfSpinOrbitPoint,
 ): Polynomial {
   if (row.dimension % 4 !== 0 || row.form !== 'split') {
     throw new RangeError('Use split type D of even rank for a volume quotient');
+  }
+  let members: readonly [number, number];
+  if ('quotient' in selection) {
+    members = inducedMembers(row, selection);
+  } else {
+    members = selection;
   }
   const [i, j] = members;
   if (

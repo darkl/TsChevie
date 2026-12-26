@@ -508,6 +508,12 @@ on rational primaries, using the same orbit enumeration for fixed and free
 factors. `paired/PairedWords.ts` orders the cycles for both formal and
 specialized traces.
 
+For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
+`spin-central/SpinConditions.ts` derives the volume congruences from the
+SO scalar character and the faithful torus coordinates. `SpinCentre.ts`
+tests the vector and volume kernels. `SpinOrbits.ts` reads the diagonal
+action in the signed packet order before any class evaluation.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinSeries.ts` applies the dual lift in the oriented frame and

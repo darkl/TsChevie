@@ -13,6 +13,7 @@ import {
   faithfulSpinPacketExpression,
   exchangedSpinPacketExpression,
   signedSpinPacketExpression,
+  signedSpinCentre,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -51,6 +52,17 @@ const pinnedRow: import('tschevie').SignedSpinPacketExpression = signedSpinPacke
   pinnedPoint,
   3,
 );
+const selection: import('tschevie').SpinCentralCharacter = signedSpinCentre(signedLabel, 3);
+const kernel: import('tschevie/unipotent').EligibleHalfSpinKernel = selection.halfSpin[0];
+const orbit: import('tschevie').HalfSpinOrbit | undefined = kernel.orbits?.[0];
+const chosen: import('tschevie/unipotent').HalfSpinOrbitSelection = {
+  quotient: kernel.quotient,
+  member: 0,
+};
+// @ts-expect-error A lifting obstruction belongs to the class, separate from the quotient index.
+const wrongKernel: import('tschevie').HalfSpinOrbitSelection = { volume: 1, member: 0 };
+// @ts-expect-error The formal central character needs an odd field branch.
+signedSpinCentre(signedLabel, 4);
 const signedOptions: import('tschevie/unipotent').SignedSpinSpecialization = {
   fieldSize: 27,
   eigenvalues: {},
@@ -383,6 +395,9 @@ const normRow: import('tschevie').VectorSpinCharacterExpression = vectorSpinChar
   projection,
   vectorTwist,
 );
+const centreBranch: import('tschevie/unipotent').SpinCentralCondition =
+  normRow.centralConditions[0];
+const phase: import('tschevie').SpinVolumeCongruence | undefined = centreBranch.volume;
 const restriction: import('tschevie/unipotent').VectorSpinRestriction = normRow.restriction;
 const specialized: import('tschevie').SpecializedVectorSpinCharacter = normRow.specialize({
   fieldSize: 7,

@@ -1,3 +1,9 @@
+import { spinCentre, type SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import {
+  vectorCentralConditions,
+  faithfulCentralConditions,
+  resolveCentre,
+} from '../spin-central/SpinConditions.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, integer, safeNumber } from '../../../../algebra/Rational.js';
@@ -81,6 +87,8 @@ export interface GeneralSpinCharacter {
   readonly dimension: number;
   readonly form: Form;
   readonly coveringSign: Sign;
+  /** The common central character on restriction to Spin, independent of norm twists. */
+  readonly centre: SpinCentralCharacter;
   /** Scalar character exponent, including the norm twist. */
   readonly scalarExponent: bigint;
   /** Two for a nonsquare orthogonal return with unequal rows, one otherwise. */
@@ -121,6 +129,13 @@ function vectorSeries(
     dimension,
     form,
     splits,
+    centre: resolveCentre(
+      dimension,
+      1,
+      vectorCentralConditions(dimension, form, row, false),
+      field.q,
+      coords,
+    ),
     coveringSign: 1,
     scalarExponent: 0n,
     rowCount: 1,
@@ -182,6 +197,7 @@ function faithfulSeries(
     const sum = ordinaryQuadraticReturn({ ...domain, inductionSign }, symbol);
     return {
       ...common,
+      centre: spinCentre(dimension, -1),
       form: 'split',
       rowCount: 1,
       splits: matched,
@@ -208,6 +224,22 @@ function faithfulSeries(
     orientation,
     volume: 0 as const,
   };
+  const conditions = faithfulCentralConditions(
+    dimension,
+    form,
+    symbol.rank,
+    orientation,
+    freeFactors,
+    false,
+  );
+  const residues = freeFactors.map(({ degree, sign, phase }) => {
+    const k = phase.mul(field.q ** BigInt(degree) - BigInt(sign));
+    if (sign === -1) {
+      return k.sub(multiplier).toBigInt();
+    }
+    return k.toBigInt();
+  });
+  const centre = resolveCentre(dimension, -1, conditions, field.q, [...residues, exponent]);
   const sum = ordinaryReturn(order);
   const equal = leadingRow(symbol.rows) === 0;
   let rowCount: 1 | 2 = 1;
@@ -216,6 +248,7 @@ function faithfulSeries(
   }
   return {
     ...common,
+    centre,
     form,
     rowCount,
     splits: matched && delta === (-1) ** a,
@@ -271,6 +304,7 @@ export function generalSpinCharacter(
     dimension,
     form,
     fieldSize: q,
+    centre: series.centre,
     coveringSign,
     splits,
     rowCount,

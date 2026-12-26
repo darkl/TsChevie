@@ -210,6 +210,19 @@ export type {
 } from './irreducible/ordinary-return/OrthogonalReturnSum.js';
 export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';
 
+export type {
+  SpinCentralCharacter,
+  EligibleHalfSpinKernel,
+  HalfSpinKernel,
+  HalfSpinOrbit,
+} from './irreducible/spin-central/SpinCentre.js';
+export type {
+  SpinCentralCondition,
+  SpinVolumeCongruence,
+  HalfSpinKernelCondition,
+} from './irreducible/spin-central/SpinConditions.js';
+export { signedSpinCentre } from './irreducible/spin-central/SpinOrbits.js';
+
 export {
   generalSpinCharacter,
   type GeneralSpinParameter,
@@ -304,4 +317,5 @@ export {
   type SpinPacketParameter,
   type SpinPairedLabel,
   type HalfSpinOrbitPoint,
+  type HalfSpinOrbitSelection,
 } from './irreducible/assembly/SpinPacket.js';

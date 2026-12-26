@@ -1,3 +1,5 @@
+import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import { packetCentre } from '../spin-central/SpinOrbits.js';
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -57,6 +59,8 @@ export class ExchangedSpinPacketExpression {
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign: Sign;
+  /** Central tests on every member, with diagonal orbits when fixed by the packet. */
+  readonly centre: SpinCentralCharacter;
   /** Odd residue modulo eight on which the coefficients are defined. */
   readonly residue: SpinFieldResidue;
   /** Volume character for a faithful even-dimensional return. */
@@ -94,6 +98,7 @@ export class ExchangedSpinPacketExpression {
     this.dimension = order.domain.dimension;
     this.form = order.form;
     this.coveringSign = coveringSign;
+    this.centre = packetCentre(order, spectrum.volume);
     this.residue = residue;
     if (coveringSign === -1) {
       this.beta = order.sector?.beta.mul(spectrum.volume);
@@ -138,7 +143,7 @@ export class ExchangedSpinPacketExpression {
     const packet = this.#resolve(options);
     const degree = this.degree.evaluate(packet.fieldSize).toBigInt();
     const values = Object.freeze(packet.polynomials.map((p) => p.evaluate(packet.fieldSize)));
-    return Object.freeze({ ...packet, degree, values });
+    return Object.freeze({ centre: this.centre, ...packet, degree, values });
   }
 }
 

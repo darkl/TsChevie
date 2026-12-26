@@ -1,3 +1,9 @@
+import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import {
+  vectorCentralConditions,
+  resolveCentre,
+  type SpinCentralCondition,
+} from '../spin-central/SpinConditions.js';
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -61,6 +67,8 @@ export interface VectorSpinRestriction {
 
 /** The value on the requested group, with the restriction test at the actual dual point. */
 export interface SpecializedVectorSpinCharacter extends SpecializedOrthogonalCharacterExpression {
+  /** Eligibility of every constituent on restriction to Spin. */
+  readonly centre: SpinCentralCharacter;
   /** GSpin always gives an individual row. On Spin, a split gives both members together. */
   readonly kind: 'individual' | 'pair-sum';
   /** Whether the associated GSpin row splits on Spin. */
@@ -112,6 +120,8 @@ export class VectorSpinCharacterExpression {
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign = 1 as const;
+  /** Kernel tests on the four odd residues of q, in character coordinate order. */
+  readonly centralConditions: readonly SpinCentralCondition[];
   /** Status on the requested group before evaluating the dual residues. */
   readonly kind: VectorSpinRestriction['kind'];
   readonly restriction: VectorSpinRestriction;
@@ -140,6 +150,12 @@ export class VectorSpinCharacterExpression {
     this.form = frame.form;
     this.character = source.character;
     this.parameter = source.parameter;
+    this.centralConditions = vectorCentralConditions(
+      this.dimension,
+      this.form,
+      this.character,
+      twist !== undefined,
+    );
     this.degree = source.degree;
     this.characterConditions = source.characterConditions;
     this.conditions = source.conditions;
@@ -203,6 +219,13 @@ export class VectorSpinCharacterExpression {
     return Object.freeze({
       ...result,
       ...extra,
+      centre: resolveCentre(
+        this.dimension,
+        this.coveringSign,
+        this.centralConditions,
+        fieldSize,
+        exponents,
+      ),
       kind,
       splits: permutation !== undefined,
       norm,

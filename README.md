@@ -100,7 +100,8 @@ To compute both rows before choosing a field, give
 a splitting spectrum, a marked class and the residue of `q` modulo eight.
 The formula retains the determinant coordinates and Gauss phase. For
 [central quotients](docs/spin-assembly.md#central-quotients-of-marked-packets),
-check each row on the kernel and keep the class lift.
+use `signedSpinCentre(label, residue)` to select the PΩ and half-spin
+kernels before evaluating a class.
 
 For [exchanged symplectic spaces](docs/quadratic-spin.md), `values` returns
 both rows in order. The [Spin₉ example](docs/quadratic-spin.md#an-ordered-difference-in-spin₉)

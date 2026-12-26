@@ -1,3 +1,4 @@
+import { negatorSign } from '../spin-central/SpinOrbits.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { dominoGreen, dominoTargets } from '../domino/DominoIntersection.js';
@@ -42,7 +43,7 @@ function staircase(
   const { dimension, maximumTerms } = order.domain;
   let volume: Sign | undefined;
   if (!order.odd) {
-    volume = (embeddedEnd(spectrum) * (-1) ** (spinPartitionSize(order.lambda) / 2)) as Sign;
+    volume = negatorSign(embeddedEnd(spectrum), spinPartitionSize(order.lambda));
   }
   const shape = staircaseShape(order, dimension, coveringSign, order.minus, volume, referenceLift);
   const domain = { blocks: rows, maximumTerms, coveringSign };

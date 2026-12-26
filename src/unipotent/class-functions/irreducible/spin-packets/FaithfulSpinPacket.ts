@@ -1,3 +1,5 @@
+import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
+import { packetCentre } from '../spin-central/SpinOrbits.js';
 import type {
   CyclotomicHalfPolynomial,
   CyclotomicRadicalValue,
@@ -52,6 +54,8 @@ export function packetValues(
 
 /** The individual values in involution order at a compatible prime power. */
 export interface SpecializedFaithfulSpinPacket {
+  /** Common central character and eligible finite quotient kernels. */
+  readonly centre: SpinCentralCharacter;
   readonly fieldSize: bigint;
   /** Common degree of one constituent. */
   readonly degree: bigint;
@@ -67,6 +71,8 @@ export class FaithfulSpinPacketExpression {
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign = -1 as const;
+  /** Canonical volume order, independent of the volume chosen to display beta. */
+  readonly centre: SpinCentralCharacter;
   /** Required residue of the odd prime power q modulo eight. */
   readonly residue: SpinFieldResidue;
   /** Actual volume character in type D. */
@@ -98,6 +104,7 @@ export class FaithfulSpinPacketExpression {
     this.form = first.form;
     this.residue = residue;
     this.beta = order.sector?.beta;
+    this.centre = packetCentre(order);
     this.degree = polynomialCombination([[first.degree, new Rational(1, 2)]]);
     this.conditions = first.conditions;
     this.normCondition = first.normCondition;
@@ -124,7 +131,7 @@ export class FaithfulSpinPacketExpression {
     const { fieldSize, polynomials } = this.#resolve(options);
     const degree = this.degree.evaluate(fieldSize).toBigInt();
     const values = Object.freeze(polynomials.map((p) => p.evaluate(fieldSize)));
-    return Object.freeze({ fieldSize, degree, polynomials, values });
+    return Object.freeze({ centre: this.centre, fieldSize, degree, polynomials, values });
   }
 }
 
