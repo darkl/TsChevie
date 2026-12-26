@@ -101,7 +101,9 @@ a splitting spectrum, a marked class and the residue of `q` modulo eight.
 The formula retains the determinant coordinates and Gauss phase. For
 [central quotients](docs/spin-assembly.md#central-quotients-of-marked-packets),
 use `signedSpinCentre(label, residue)` to select the PΩ and half-spin
-kernels before evaluating a class.
+kernels before evaluating a class. On the class side,
+[`spinClassFusion(point, residue)`](docs/spin-class-fusion.md) gives the
+orbits of marked lifts and their centralizer orders in the finite images.
 
 For [exchanged symplectic spaces](docs/quadratic-spin.md), `values` returns
 both rows in order. The [Spin₉ example](docs/quadratic-spin.md#an-ordered-difference-in-spin₉)

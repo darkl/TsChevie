@@ -5,6 +5,7 @@ import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
 import {
+  rationalVolumes,
   spinCentre,
   volumeKernels,
   type HalfSpinKernel,
@@ -57,19 +58,15 @@ function condition(
   return Object.freeze({ ...volume, offset });
 }
 
-// Frobenius on the two volumes translates the first by z to the
-// power n(q−1)/2 plus the twist bit. Type B has only the vector kernel.
 function branches(
   dimension: number,
   form: Form,
   sign: Sign,
   phase: (residue: SpinFieldResidue) => Omit<SpinVolumeCongruence, 'modulus'>,
 ): readonly SpinCentralCondition[] {
-  const rank = dimension / 2;
   return Object.freeze(
     residues.map((residue): SpinCentralCondition => {
-      const exponent = rank * ((residue - 1) / 2) + Number(form === 'nonsplit');
-      if (dimension % 2 !== 0 || exponent % 2 !== 0) {
+      if (!rationalVolumes(dimension, form, residue)) {
         return Object.freeze({ residue, projectiveOmega: sign === 1, halfSpin: Object.freeze([]) });
       }
       const { offset, weights } = phase(residue);

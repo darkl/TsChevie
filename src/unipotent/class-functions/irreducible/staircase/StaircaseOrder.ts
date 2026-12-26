@@ -1,3 +1,4 @@
+import { orthogonalCentralizerDimension } from '../signed/OrdinaryFlags.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -63,7 +64,7 @@ export function seedInversion(positive: Seed, negative: Seed, omega: Sign, minus
 
 /** Orthogonal unipotent centralizer dimension for a distinct odd staircase. */
 export function staircaseCentralizer(space: SignedSpinFixed): number {
-  return space.partition.reduce((d, n, i) => d + (n - 1) / 2 + i * n, 0);
+  return orthogonalCentralizerDimension(space.partition);
 }
 
 /** Fix the mixed reference and C_m from (25.1)–(25.2), before induction. */

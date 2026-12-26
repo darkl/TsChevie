@@ -1546,8 +1546,8 @@ even where `unipotentCharacters` lists every local unipotent choice.
 | [Ordered faithful Spin](spin-assembly.md#ordered-faithful-spin-packets-before-choosing-a-field), odd     | Formal · `faithfulSpinPacketExpression` gives the individual rows for a positive-rank quadratic return with optional order-four slot.                                                                           | Specify the residue modulo eight, Cayley and lift marks, native columns in B, quadratic values on free class orbits and local transports.           |
 | [Signed Spin and Ω pairs](spin-assembly.md#signed-spin-packets-on-a-residue-class), odd                  | Formal · `signedSpinPacketExpression` handles both covering signs, fixed symbols, all self-opposite cores and exchanged GL and U four-sets.                                                                     | Supply the rational flags, cuts and transports. Later chain signs use native subgroup columns at specialization.                                    |
 | [Marked Spin, Ω and GSpin](spin-assembly.md), odd                                                        | Phases · `generalSpinCharacter`, `spinPacket` and `regularSpinValue` for the two-centre embedding                                                                                                               | Supply the spectrum, lift, signs and local transport for faithful rows or ordered pairs.                                                            |
-| [Finite PΩ](spin-assembly.md#central-quotients-of-marked-packets), odd                                   | Formal · `centralConditions` on vector rows and `signedSpinCentre` for pairs test the kernel. Evaluate an eligible row on a marked lift.                                                                        | [`spinClassFibre`](spin-assembly.md#lifts-over-one-proper-vector-class) gives stabilizers above one SO class. Volume fusion is separate.            |
-| [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Formal · both volume tests and signed orbits in the marked order. Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`.                            | Use independent lift and Levi bits. [Unequal returns](spin-assembly.md#matching-unequal-nonsquare-returns) take a cocycle or pullback.              |
+| [Finite PΩ](spin-assembly.md#central-quotients-of-marked-packets), odd                                   | Formal · `centralConditions` on vector rows and `signedSpinCentre` for pairs test the kernel. Evaluate an eligible row on a marked lift.                                                                        | [`spinClassFusion`](spin-class-fusion.md) fuses marked Spin lifts over $g$ and $-g$ and gives image centralizer orders.                             |
+| [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Formal · both volume tests and signed orbits in the marked order. Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`.                            | Both kernels retain separate lift and Levi bits. [Unequal returns](spin-assembly.md#matching-unequal-nonsquare-returns) need a cocycle or pullback. |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
 | [Triality](triality-character-values.md#supported-rows-and-supplied-classes), both orientations          | Formal · eight unipotent rows and seven toral and seven positive-rank series, including the odd-field involution series. [Central transport](central-descent.md#triality-with-a-central-torus) resolves phases. | Supply the owned torus or marked Jordan class. The square centralizer orders the exceptional pair.                                                  |
 
@@ -1558,11 +1558,11 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Form the quotient catalogs.** Transport the marks between the
-   fibres above $g$ and $-g$, including when these SO classes agree.
-   Combine the resulting central stabilizers with the kernel tests for
-   PΩ and both half-spin images. Enumerate diagonal orbits of eligible
-   rows and count the nonlifting rational half-spin coset separately.
+1. **Enumerate quotient families.** Choose one representative per central
+   orbit of SO inputs, then use `spinClassFusion` for each marked fibre.
+   Enumerate eligible rows modulo twists and their diagonal orbits. For
+   full rational half-spin groups include diagonal class fusion on the
+   image and count the nonlifting coset separately.
 2. **Enumerate only when families are needed.** For intermediate A, fuse
    determinant marks under kernel translates and divide the dual labels by
    the allowed determinant twists. For Spin, retain the cover and spinor
@@ -1580,7 +1580,9 @@ In characteristic two `test/outer-orthogonal/even-full-catalog.test.ts` checks t
 symbolic component masses and the CTblLib fusion fibres in dimension
 twelve. `test/signed-spin-packet-expression.test.ts` checks the marked
 volume, absolute Gauss phase and primitive sign tests against ordered
-values. `test/spin-packet.test.ts` checks four ordered members, and
+values. `test/spin-class-fusion.test.ts` checks the volume stabilizers,
+half determinants and symbolic centralizer orders.
+`test/spin-packet.test.ts` checks four ordered members, and
 `test/half-spin-fork-oracle.test.ts` checks the nonlifting half norm.
 
 ### Triality and local column checks

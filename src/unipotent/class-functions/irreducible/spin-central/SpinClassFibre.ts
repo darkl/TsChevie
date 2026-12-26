@@ -60,12 +60,24 @@ export function spinClassFibre(
   point: SpinClassProjection,
   residue: SpinFieldResidue,
 ): SpinClassFibre {
+  return spinClassFrame(point, residue, (b) => b).fibre;
+}
+
+/** Share the normalized primaries with the volume action. Only the
+ * fusion calculation needs eigenvalue expressions on the free factors. */
+export function spinClassFrame<B extends Omit<SpinPacketOrbit, 'element'>>(
+  point: Pick<SpinClassProjection, 'orientation'> & {
+    readonly primary: readonly (SignedSpinFixed | B)[];
+  },
+  residue: SpinFieldResidue,
+  normalize: (block: B, partition: readonly number[]) => B,
+) {
   const { minus } = quadraticSigns(checkedResidue(residue));
-  const { primary, orientation, dimension, fixed, determinant } = markedProjection(
+  const { primary, orientation, dimension, fixed, free, determinant } = markedProjection(
     point.primary,
     point.orientation,
     { minus, dimension: undefined, determinant: undefined, spinor: 1 },
-    (b) => ({ block: b, quadratic: b.quadratic }),
+    (b, _index, partition) => ({ block: normalize(b, partition), quadratic: b.quadratic }),
   );
   if (dimension < 3) {
     throw new RangeError('Use a vector space of dimension at least three');
@@ -98,7 +110,7 @@ export function spinClassFibre(
       representatives.push(pair);
     }
   }
-  return Object.freeze({
+  const fibre: SpinClassFibre = Object.freeze({
     dimension,
     form,
     orientation,
@@ -111,4 +123,5 @@ export function spinClassFibre(
       return position(pair);
     },
   });
+  return { fibre, primary, fixed, free, minus };
 }

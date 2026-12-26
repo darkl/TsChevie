@@ -8,13 +8,11 @@ import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { checkNorm, type VectorSpinNormCondition } from '../spin-expressions/SpinNorm.js';
-import { primaryQuadratic } from '../signed/SignedSpinDomain.js';
+import { spinOrbitValues } from '../spin-central/SpinClassTransport.js';
 import { packetDifferences } from './PacketDifferences.js';
 import { packetSums } from './PacketOrdinary.js';
 import {
@@ -34,20 +32,7 @@ export function packetValues(
   packet: Pick<FaithfulSpinPacketExpression, 'orbits' | 'conditions' | 'residue' | 'normCondition'>,
   options: Options,
 ) {
-  const { q, values } = validatedEigenvalues(
-    packet.orbits.map((o) => o.element),
-    packet.conditions,
-    options,
-  );
-  if (q % 8n !== BigInt(packet.residue)) {
-    throw new RangeError('The field size must have the selected residue modulo 8');
-  }
-  for (const orbit of packet.orbits) {
-    const turns = eigenvaluePhase(orbit.element.expression, q, values);
-    if (primaryQuadratic(orbit, turns, q) !== orbit.quadratic) {
-      throw new RangeError('The eigenvalue has the wrong quadratic character on its return torus');
-    }
-  }
+  const { q, values } = spinOrbitValues(packet, options);
   checkNorm(packet.normCondition, symbolicConstant(1), q, values);
   return { q, values };
 }

@@ -16,6 +16,7 @@ import {
   signedSpinCentre,
   signedSpinDiagonalCocycle,
   spinClassFibre,
+  spinClassFusion,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -60,6 +61,18 @@ const anchor: import('tschevie').SpinClassProjection = {
   orientation: 'even',
 };
 const fibre: import('tschevie/unipotent').SpinClassFibre = spinClassFibre(anchor, 5);
+const primary = [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }] as const;
+const fusion: import('tschevie').SpinClassFusion = spinClassFusion({ primary }, 3);
+const conversion: import('tschevie').SpinOppositeLift | undefined = fusion.oppositeLift;
+const translated: import('tschevie/unipotent').SpinFusionMarks = fusion.translate(
+  { side: 0, spinor: 1, lift: 1 },
+  'V0',
+);
+const columnBranch: import('tschevie').SpinClassFusionBranch = fusion.branches[0];
+const image: import('tschevie').SpinQuotientFusion = columnBranch.projectiveOmega;
+columnBranch.classIndex(translated);
+// @ts-expect-error Fusing the opposite class requires the eigenvalue on every free return.
+spinClassFusion(anchor, 5);
 const comparison: import('tschevie').SignedSpinPullback = { lift: 1, spinor: 1, transport: 1 };
 const cocycle = signedSpinDiagonalCocycle(
   diagonalLabel,

@@ -18,6 +18,7 @@ specialize the polynomial.
 | Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values              |
 | Spin classes over a class in Ω                     | [`spinClassFibre`](#lifts-over-one-proper-vector-class)                                  | Marked representatives and stabilizer           |
+| Finite PΩ and half-spin images                     | [`spinClassFusion`](spin-class-fusion.md)                                                | Central class orbits and centralizer orders     |
 | Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character |
 | Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                |
 
@@ -615,7 +616,10 @@ If the stabilizer has size $s$, its cosets give the $4/s$ entries of
 `representatives`. The kernel of the map on $C_H(g)$ lifts twice to
 the Spin centralizer, giving `centralizerRatio` $=2/s$. The indices
 are local to this SO class and its reference. Translation by a volume
-also changes the vector element from $g$ to $-g$.
+also changes the vector element from $g$ to $-g$. To compare those
+frames and fuse their classes, use [`spinClassFusion`](spin-class-fusion.md)
+with an eigenvalue on each free primary. The comparison includes the
+case where the two proper vector classes coincide.
 
 ## Central quotients of marked packets
 

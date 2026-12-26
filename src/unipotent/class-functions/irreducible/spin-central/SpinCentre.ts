@@ -37,6 +37,17 @@ export interface SpinCentralCharacter {
   readonly halfSpin: readonly EligibleHalfSpinKernel[];
 }
 
+/** Frobenius translates h by z to the power n(q−1)/2 plus the twist bit.
+ * Type B has only the vector kernel. */
+export function rationalVolumes(
+  dimension: number,
+  form: 'split' | 'nonsplit',
+  residue: number,
+): boolean {
+  const exponent = (dimension / 2) * ((residue - 1) / 2) + Number(form === 'nonsplit');
+  return dimension % 2 === 0 && exponent % 2 === 0;
+}
+
 /** Pair h+ρe₁ with h+ηe₁. Annihilation means ρ+η+n/2 is even.
  * The same involution converts either index to the other. */
 export function dualVolumeIndex(dimension: number, index: 0 | 1): 0 | 1 {

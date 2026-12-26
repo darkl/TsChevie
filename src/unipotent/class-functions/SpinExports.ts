@@ -211,6 +211,20 @@ export type {
 export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';
 
 export {
+  spinClassFusion,
+  type SpinCentralElement,
+  type SpinClassFusion,
+  type SpinClassFusionBranch,
+  type SpinFusionMarks,
+  type SpinQuotientFusion,
+} from './irreducible/spin-central/SpinClassFusion.js';
+export type {
+  SpinFusionProjection,
+  SpinNegationTest,
+  SpinOppositeLift,
+  SpinOrbitOptions,
+} from './irreducible/spin-central/SpinClassTransport.js';
+export {
   spinClassFibre,
   type SpinClassFibre,
   type SpinClassMarks,

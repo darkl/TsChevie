@@ -7,6 +7,12 @@ export function columnLengths(parts: readonly number[]): number[] {
   return Array.from({ length: parts[0] ?? 0 }, (_, i) => parts.filter((x) => x > i).length);
 }
 
+/** Dimension of the orthogonal Lie centralizer in odd characteristic,
+ * half the sum of squared column lengths less half the number of odd parts. */
+export function orthogonalCentralizerDimension(parts: readonly number[]): number {
+  return parts.reduce((d, n, i) => d + Math.floor(n / 2) + i * n, 0);
+}
+
 /** One stage in the kernel filtration, in decreasing order of chain length. */
 export interface Bottom {
   readonly length: number;
