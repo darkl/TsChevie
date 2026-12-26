@@ -407,7 +407,8 @@ $4m+1$, with linear or unitary returns. A
 2-core can accompany any such exchanged slots, including in dimension
 $4m+3$. The pinned Fourier order gives both individual values.
 [Exchanged symplectic spaces](quadratic-spin.md) at $x^2=\mu$ and
-nonsquare $\mu$ give both ordered rows for defect-one symbols.
+nonsquare $\mu$ give both ordered rows for defect-one symbols and
+[one-row cuspidal symbols](quadratic-spin.md#the-pure-cuspidal-pair) on a pure return.
 The ordinary sum includes all odd defects and nonuniform labels.
 [Marked local Spin Green functions](spin-local-green.md) cover two-space
 flags with a residual three- or six-space and line flags with a residual
@@ -1499,7 +1500,7 @@ class-family enumeration and matching an external table's row numbers.
 | Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                         | External database numbering and native isogeny frames are separate matching work                                       |
 | Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
 | Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                                                                                                          | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                  |
-| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [minimal 2-cores](domino-spin.md) and [quadratic symplectic returns](quadratic-spin.md)                   | Larger 2-cores, higher-defect differences and signed transport to nonlifting half-spin points                          |
+| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [minimal 2-cores](domino-spin.md) and [quadratic symplectic returns](quadratic-spin.md)                   | Larger 2-cores, other higher-defect differences and signed transport to nonlifting half-spin points                    |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                      | Native external character numbering requires matching to the returned pinned root frame                                |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                    | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
 | Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows through one supplied-class API on all published column strata                                                                                        | Uncertified class inputs, central extensions and unmarked matrix generators retain separate requirements               |
@@ -1631,7 +1632,9 @@ selector also computes the intersections, pinned Gauss sums and
 Fourier average. The [defect-one formula](quadratic-spin.md) uses
 the same marked terms on two symplectic factors exchanged by
 Frobenius. The [ordinary sources](classical-theory/ordinary-sources.md)
-give their full sum on every odd defect. Further signed calculations
+give their full sum on every odd defect. The [pure cuspidal pair](quadratic-spin.md#the-pure-cuspidal-pair)
+uses the adjacent triangular partitions and an oriented negative volume.
+Further signed calculations
 are described for [higher defects](classical-theory/relative-signs.md),
 [larger cores](classical-theory/staircase-cores.md) and the
 [other half-spin coset](classical-theory/exceptional-slots.md).

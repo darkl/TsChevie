@@ -443,7 +443,9 @@ Weyl label and quadratic scalar on each exceptional cycle.
 `QuadraticSources.ts` pairs signed symbol removals with the ordinary
 unit sources. `QuadraticPoint.ts` transports the lifted torus phases
 and `QuadraticGreen.ts` computes the shifted positive factor and
-the recursive source sign. The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
+the recursive source sign. `CuspidalSpinCharacter.ts` selects the adjacent
+triangular class and evaluates both lifts of the pure one-row return.
+The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
 lift, `PairedIntersection.ts` for rational assignments and covering
 signs, and `PairedSpinGreen.ts` for common centralizer factors.
 

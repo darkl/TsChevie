@@ -10,7 +10,8 @@ $\Delta=\rho_1-\rho_2$ of [Theorem 20.1](classical-theory/exceptional-slots.md)
 and both individual values, including on nonuniform labels.
 For any positive rank and any odd defect, `quadraticSpinSum`
 computes the complete ordinary sum $S=\rho_1+\rho_2$ in the
-same paired spectrum.
+same paired spectrum. For the [pure cuspidal pair](#the-pure-cuspidal-pair),
+`cuspidalSpinCharacter` also gives both individual values.
 
 ## An ordered difference in Spin₉
 
@@ -50,6 +51,57 @@ The absolute differences in the two columns agree with CTblLib
 `2.O9(3)`, columns 13 and 15. The ordering uses the pinned
 character and the marked frame. Table magnitudes alone leave the
 two choices of frame indistinguishable.
+
+## The pure cuspidal pair
+
+For a positive height $h$, the single row $(0,\ldots,2h\mid\varnothing)$
+has rank $h(h+1)$ on the return. With no other slots,
+[Theorem 23.1](classical-theory/signed-cuspidal.md) gives the individual
+characters of $\mathrm{Spin}_{(2h+1)^2}(q)$. The difference is supported
+over a single mixed vector class. The ordinary sum still uses all
+sources of that symbol.
+
+```ts
+import { cuspidalSpinCharacter, Rational } from 'tschevie';
+
+const row = cuspidalSpinCharacter(3, { height: 1, multiplier: new Rational(1, 2) });
+const point = row.reference;
+const delta = row.trace(point);
+const [first, second] = row.values(point);
+console.log(delta.column(delta).evaluate(3).toBigInt());
+console.log(first.add(second).isZero);
+const square = row.values(
+  {
+    primary: [{ eigenvalue: 1, partition: [5, 3, 1], signs: [-1, 1, -1] }],
+    spinor: 1,
+    lift: -1,
+  },
+  '531(11,2)',
+);
+console.log(square[0].evaluate(3).toBigInt(), square[1].evaluate(3).toBigInt());
+```
+
+```text
+324n
+true
+-27n -27n
+```
+
+The reference has positive partition $(3)$ and negative partition
+$(5,1)$ here. Its values are $iq^2,-iq^2$. In general `reference`
+lists the two triangular partitions in eigenvalue order $+1,-1$
+with primitive signs in the square-determinant model. A common
+rescaling of the quadratic form is allowed. On this support
+`lift` gives the covering sign in the fixed frame and `spinor`
+the spinor character of the proper transporter. Their product,
+relative to `referenceLift`, multiplies `coefficient`. Changing
+`referenceLift` interchanges the rows at a fixed point.
+
+Use `trace(point)` on any marked class. For `values`, an odd chain
+at $-1$ forces the sum to vanish by simultaneous reflection.
+Every other class needs the connected SO column or columns as
+the second argument. The [ordinary sum](#the-ordinary-terms) uses
+the same lift convention there.
 
 ## Parameters and markings
 

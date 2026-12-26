@@ -4,6 +4,7 @@ import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
+  cuspidalSpinCharacter,
   quadraticSpinCharacter,
   quadraticSpinSum,
   pairedSpinCharacter,
@@ -1739,6 +1740,26 @@ quadraticSpinCharacter(3, {
   // @ts-expect-error Symplectic return and self-opposite slot cannot be combined here.
   exceptional: { phase: new Rational(0), partition: [2] },
 });
+const cuspidalLabel: import('tschevie/unipotent').CuspidalSpinParameter = {
+  height: 2,
+  multiplier: new Rational(1, 8),
+  referenceLift: -1,
+};
+const cuspidalPair: import('tschevie').CuspidalSpinCharacter = cuspidalSpinCharacter(
+  9n,
+  cuspidalLabel,
+);
+const volume: import('tschevie').QuadraticSpinReference = cuspidalPair.reference;
+const cuspidalPoint: import('tschevie').CuspidalSpinPoint = { ...volume, spinor: -1 };
+const cuspidalTrace: import('tschevie').CuspidalSpinTrace = cuspidalPair.trace(cuspidalPoint);
+const support: readonly import('tschevie/unipotent').CuspidalSpinTerm[] = cuspidalTrace.terms;
+void support;
+void cuspidalPair.values(volume);
+// @ts-expect-error A vector lift alone does not specify a transporter.
+cuspidalPair.trace({ primary: volume.primary, lift: 1 });
+// @ts-expect-error The cuspidal return has no further slots.
+cuspidalSpinCharacter(9, { ...cuspidalLabel, blocks: [] });
+
 const ordinaryQuadraticLabel: import('tschevie/unipotent').QuadraticSpinSumParameter = {
   ...quadraticLabel,
   symbol: [[0, 1, 2], []],

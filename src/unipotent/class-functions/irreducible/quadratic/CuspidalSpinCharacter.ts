@@ -1,0 +1,214 @@
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { safeNumber } from '../../../../algebra/Rational.js';
+import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import { checkedSign, signedVectorClass, supported } from '../signed/SignedSpinDomain.js';
+import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
+import { spinTrace, type SpinTrace } from '../spin/SpinTrace.js';
+import type { QuadraticSpinColumn, QuadraticSpinPoint } from './QuadraticPoint.js';
+import {
+  quadraticSpinSum,
+  type QuadraticSpinSum,
+  type QuadraticSpinSumParameter,
+} from './QuadraticSpinSum.js';
+
+/** A single symplectic return of rank h(h+1) and its chosen covering order. */
+export interface CuspidalSpinParameter
+  extends Pick<QuadraticSpinSumParameter, 'multiplier' | 'maximumTerms'> {
+  /** Positive height h of the consecutive one-row symbol (0,…,2h | ∅). */
+  readonly height: number;
+  /** Sign of the initial oriented negative volume relative to the marked lift. Defaults to +1. */
+  readonly referenceLift?: Sign;
+}
+
+/** A marked Spin element over a rational vector class in the spinor kernel. */
+export interface CuspidalSpinPoint extends QuadraticSpinPoint {
+  /** Spinor character of the proper transporter y in z^e · ʸx₀. Use lift = (−1)^e in the fixed frame. */
+  readonly spinor: Sign;
+}
+
+/** Ordered positive and negative chain spaces and an oriented lift of their semisimple part. */
+export interface QuadraticSpinReference extends CuspidalSpinPoint {
+  readonly primary: readonly [SignedSpinFixed, SignedSpinFixed];
+  readonly spinor: 1;
+}
+
+/** The single contribution on the mixed support of Theorem 23.1. */
+export interface CuspidalSpinTerm {
+  /** Covering sign times spinor sign relative to the chosen reference. */
+  readonly mark: Sign;
+  readonly contribution: Polynomial;
+}
+
+/** Ordered difference with no contributions away from the adjacent triangular class. */
+export type CuspidalSpinTrace = SpinTrace<CuspidalSpinTerm>;
+
+/** Faithful pair in Spin of dimension (2h+1)² with its ordinary sum and relative order. */
+export interface CuspidalSpinCharacter {
+  readonly dimension: number;
+  readonly fieldSize: bigint;
+  readonly coveringSign: -1;
+  readonly height: number;
+  readonly symbol: ClassicalSymbol;
+  /** The ordinary sum of this one-row label, including all its lower sources. */
+  readonly ordinary: QuadraticSpinSum;
+  /** Positive and negative chains in the square-determinant model. */
+  readonly reference: QuadraticSpinReference;
+  /** Value of the ordered difference at the chosen reference lift. */
+  readonly coefficient: Polynomial;
+  /** Evaluate the difference at the actual lift with its rational transporter. */
+  trace(point: CuspidalSpinPoint): CuspidalSpinTrace;
+  /**
+   * Evaluate the ordered pair. The sum vanishes when the negative space contains
+   * an odd chain. Otherwise supply the connected SO columns for the ordinary sum.
+   */
+  values(point: CuspidalSpinPoint, column?: QuadraticSpinColumn): readonly [Polynomial, Polynomial];
+}
+
+function triangularSpace(index: number, extra: number): SignedSpinFixed {
+  const dimension = (index * (index + 1)) / 2;
+  let eigenvalue: Sign = 1;
+  if (dimension % 2 === 0) {
+    eigenvalue = -1;
+  }
+  const partition: number[] = [];
+  for (let length = 2 * index - 1; length > 0; length -= 4) {
+    partition.push(length);
+  }
+  partition[0] += extra;
+  // With square ambient determinant the primitive sign at length 2i+1
+  // is (−1)^(h+i), hence + on the odd space and − on the even space.
+  return Object.freeze({
+    eigenvalue,
+    partition: Object.freeze(partition),
+    signs: Object.freeze(partition.map(() => eigenvalue)),
+  });
+}
+
+/** Initial order and phase for the pure higher-defect return of Sections 23–24. */
+export function quadraticSpinOrder(
+  ordinary: QuadraticSpinSum,
+  lift: Sign,
+): {
+  readonly reference: QuadraticSpinReference;
+  readonly coefficient: Polynomial;
+} {
+  const d = ordinary.symbol.defect;
+  const h = (d - 1) / 2;
+  const m = ordinary.symbol.rank - h * (h + 1);
+  const large = triangularSpace(d, 4 * m);
+  const small = triangularSpace(d - 1, 0);
+  const primary: [SignedSpinFixed, SignedSpinFixed] = [large, small];
+  if (large.eigenvalue === -1) {
+    primary.reverse();
+  }
+  const reference: QuadraticSpinReference = Object.freeze({
+    primary: Object.freeze(primary),
+    lift: checkedSign(lift, 'Reference lift'),
+    spinor: 1 as const,
+  });
+  const b = primary[1].partition.reduce((total, length) => total + length, 0);
+  let phase = (b / 2) % 2;
+  if (ordinary.fieldSize % 4n === 3n) {
+    phase += m;
+  }
+  const scalar = CyclotomicNumber.rootOfUnity(4, phase % 4).mul(2n ** BigInt(h));
+  const degree = safeNumber((BigInt(d) ** 3n - BigInt(d)) / 12n);
+  return { reference, coefficient: new Polynomial([scalar], degree + m / 2) };
+}
+
+function onSupport(
+  primary: readonly SignedSpinPrimary[],
+  reference: QuadraticSpinReference,
+): boolean {
+  return (
+    primary.length === 2 &&
+    supported(primary, -1) &&
+    reference.primary.every((space) =>
+      primary.some(
+        (block) =>
+          'eigenvalue' in block &&
+          space.eigenvalue === block.eigenvalue &&
+          space.partition.length === block.partition.length &&
+          space.partition.every((length, index) => length === block.partition[index]),
+      ),
+    )
+  );
+}
+
+/**
+ * Order the pure one-row cuspidal pair on the quadratic symplectic return
+ * (Theorem 23.1). The multiplier is a nonsquare phase in turns. Reversing
+ * the reference volume interchanges the two rows at every fixed point.
+ * @throws RangeError for an invalid height, field, multiplier or reference sign.
+ * @example
+ * const row = cuspidalSpinCharacter(3, { height: 1, multiplier: new Rational(1, 2) });
+ * const delta = row.trace(row.reference);
+ * delta.column(delta).evaluate(3).toBigInt(); // 324n
+ */
+export function cuspidalSpinCharacter(
+  fieldSize: number | bigint,
+  parameter: CuspidalSpinParameter,
+): CuspidalSpinCharacter {
+  const { height } = parameter;
+  if (!Number.isSafeInteger(height) || height < 1) {
+    throw new RangeError('The cuspidal height must be a positive integer');
+  }
+  const dimension = safeNumber((2n * BigInt(height) + 1n) ** 2n);
+  const label = ClassicalSymbol.fromBipartition([[], []], 2 * height + 1);
+  const ordinary = quadraticSpinSum(fieldSize, {
+    ...parameter,
+    dimension,
+    symbol: label.rows,
+    blocks: [],
+  });
+  const { reference, coefficient } = quadraticSpinOrder(ordinary, parameter.referenceLift ?? 1);
+  const q = ordinary.fieldSize;
+
+  function evaluate(point: CuspidalSpinPoint): {
+    readonly trace: CuspidalSpinTrace;
+    readonly reflected: boolean;
+  } {
+    const { primary } = signedVectorClass(point.primary, q, undefined, dimension);
+    const lift = checkedSign(point.lift, 'Spin lift');
+    const spinor = checkedSign(point.spinor, 'Transporter spinor sign');
+    const terms: CuspidalSpinTerm[] = [];
+    if (onSupport(primary, reference)) {
+      const mark = (reference.lift * lift * spinor) as Sign;
+      terms.push(Object.freeze({ mark, contribution: coefficient.scale(mark) }));
+    }
+    // The positive space is odd. A reflection on each side centralizes
+    // the vector point, preserves the sum and changes the oriented volume.
+    const reflected = primary.some(
+      (block) => 'eigenvalue' in block && block.eigenvalue === -1 && block.signs.length > 0,
+    );
+    return { trace: spinTrace(q, -1, terms), reflected };
+  }
+
+  return Object.freeze({
+    dimension,
+    fieldSize: q,
+    coveringSign: ordinary.coveringSign,
+    height,
+    symbol: ordinary.symbol,
+    ordinary,
+    reference,
+    coefficient,
+    trace(point: CuspidalSpinPoint): CuspidalSpinTrace {
+      return evaluate(point).trace;
+    },
+    values(
+      point: CuspidalSpinPoint,
+      column?: QuadraticSpinColumn,
+    ): readonly [Polynomial, Polynomial] {
+      const { trace, reflected } = evaluate(point);
+      if (reflected) {
+        return trace.constituents(new Polynomial([]));
+      }
+      if (column === undefined) {
+        throw new RangeError('Supply the connected SO column for the ordinary sum');
+      }
+      return trace.constituents(ordinary.value(point, column));
+    },
+  });
+}

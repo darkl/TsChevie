@@ -348,6 +348,15 @@ export type {
   DominoSpinTwist,
   SpinWeylDifference,
 } from './irreducible/domino/DominoSpinTypes.js';
+export { cuspidalSpinCharacter } from './irreducible/quadratic/CuspidalSpinCharacter.js';
+export type {
+  CuspidalSpinCharacter,
+  CuspidalSpinParameter,
+  CuspidalSpinPoint,
+  CuspidalSpinTerm,
+  CuspidalSpinTrace,
+  QuadraticSpinReference,
+} from './irreducible/quadratic/CuspidalSpinCharacter.js';
 export { quadraticSpinCharacter } from './irreducible/quadratic/QuadraticSpinCharacter.js';
 export { quadraticSpinSum } from './irreducible/quadratic/QuadraticSpinSum.js';
 export type {
