@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import { goOuterDatum, type OrthogonalForm } from './fixtures/OrthogonalSimilitudes.ts';
 
 const forms = [
@@ -92,6 +94,46 @@ it('retains the two connected very-even tensor marks that fuse in GO', () => {
     expect(full.terms).toHaveLength(1);
     expect(full.terms[0].coefficient.equals(a.q)).toBe(true);
     expect(full.terms[0].theta.argument).toEqual([mu.expression]);
+  }
+});
+
+it('recovers the stored nonsplit SO8 row on every rational unipotent mark through PGO', () => {
+  const fixture = readFixture(
+    'twisted-d-values.json',
+    new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url),
+  );
+  const table = requiredFixture(
+    fixture.cases.find((t) => t.family === 'so-' && t.rank === 4 && t.characteristic === 0),
+  );
+  const symbol = '(1,3|)';
+  const values = requiredFixture(table.unipotent?.[table.unipotentRowNames.indexOf(symbol)]);
+  const V = goOuterDatum(4, 'nonsplit');
+  const P = goOuterDatum(4, 'nonsplit', true);
+  const catalog = a.evenOrthogonalClassTypes(V, { scope: 'all' });
+  const characterIndex = a
+    .unipotentCharacters(V)
+    .characters.findIndex(
+      (row) => row.parameter.kind === 'symbol' && String(row.parameter.symbol) === symbol,
+    );
+  const [lift] = a
+    .goCharacterParameters(
+      V,
+      { factors: [], residual: { rank: 4, form: 'nonsplit', characterIndex } },
+      'omega',
+    )
+    .projectiveCharacters(3);
+  expect(table.columnNames).toHaveLength(14);
+  for (const [column, unipotentLabel] of table.columnNames.entries()) {
+    const { parameter } = catalog.classInfo({
+      primary: [],
+      plusOne: { rank: 4, form: 'nonsplit', unipotentLabel },
+    });
+    const point = a.goClass(V, { scalarRoot: one, orthogonal: parameter });
+    expect(point.class.orthogonal.plusOne?.unipotentLabel).toBe(unipotentLabel);
+    const f = a.pgoCharacterExpression(P, lift.character, point);
+    expect(f.terms.length).toBeLessThanOrEqual(1);
+    // The stored variable is v with q = v².
+    expect(canonicalHalfPolynomial(f.terms[0]?.coefficient ?? a.q.mul(0))).toEqual(values[column]);
   }
 });
 
