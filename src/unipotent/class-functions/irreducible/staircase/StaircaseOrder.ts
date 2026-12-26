@@ -24,10 +24,11 @@ export interface StaircaseOrder {
   readonly second: Seed;
 }
 
-// The commutator wy−y pairs with h = (1/2,…,1/2). Negation swaps
-// each free pair, contributing zero to the sum. On the distinguished
-// coordinates it inverts each entry in the actual marked orientation.
-function volumeCharacter(domain: PairedDomain, size: number): Sign | undefined {
+/**
+ * Pair the order-four inversion with the half-sum coweight. Every
+ * exchanged four-set contributes zero to the coordinate sum.
+ */
+export function volumeCharacter(domain: PairedDomain, size: number): Sign | undefined {
   if (domain.dimension % 2 !== 0) {
     return;
   }
@@ -41,10 +42,8 @@ function volumeCharacter(domain: PairedDomain, size: number): Sign | undefined {
   return -1;
 }
 
-// On a (2r+1)-chain the odd levels consist of floor(r/2)
-// hyperbolic planes and, for odd r, the middle line. Negating a
-// whole positive chain corrects the determinant with spinor sign +1.
-function inversion(positive: Seed, negative: Seed, omega: Sign, minus: Sign): Sign {
+/** Spinor and lift factor of inversion in the alternating-level model with positive primitive sign +1. */
+export function seedInversion(positive: Seed, negative: Seed, omega: Sign, minus: Sign): Sign {
   let spinor = 1;
   let volume = negative.size / 2;
   for (const { space } of [positive, negative]) {
@@ -112,7 +111,7 @@ export function staircaseOrder(
     lift: checkedSign(parameter.referenceLift ?? 1, 'Reference lift'),
   });
   const { minus } = quadraticSigns(field.q);
-  const inversionSign = inversion(positive, negative, coveringSign, minus);
+  const inversionSign = seedInversion(positive, negative, coveringSign, minus);
   const chains = first.space.partition.length + second.space.partition.length;
   const degree = staircaseCentralizer(first.space) + staircaseCentralizer(second.space);
   let phase = 0;

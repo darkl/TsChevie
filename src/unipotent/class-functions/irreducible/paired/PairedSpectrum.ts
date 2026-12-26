@@ -13,6 +13,8 @@ const half = new Rational(1, 2);
 
 type Pair = Pick<PairedSpinBlock, 'degree' | 'phase' | 'sign' | 'partition'>;
 type Slot = Pick<Pair, 'phase' | 'partition'>;
+/** Self-opposite type A slot, optionally accompanied by the pair of fixed factors. */
+export type PairedSlot = Slot & { readonly fixedRank?: number };
 type Input = Omit<PairedSpinParameter, 'blocks'> & { readonly blocks: readonly Pair[] };
 
 interface Orbit extends Pair {
@@ -58,15 +60,17 @@ function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
 export function pairedSpectrum(
   q: number | bigint,
   label: Input,
-  exceptional?: Slot | { readonly symplecticRank: number },
+  exceptional?: PairedSlot | { readonly symplecticRank: number },
 ): PairedSpectrum {
   const field = finiteField(q, 0);
   const { dimension } = label;
+  const combined =
+    exceptional !== undefined && 'fixedRank' in exceptional && exceptional.fixedRank !== undefined;
   if (
     field.characteristic === 2 ||
     !Number.isSafeInteger(dimension) ||
     dimension < 3 ||
-    (dimension % 2 === 0 && dimension % 4 !== 0)
+    (!combined && dimension % 2 === 0 && dimension % 4 !== 0)
   ) {
     throw new RangeError('Exchanged pairs require an odd field and even rank in type D');
   }
@@ -78,7 +82,10 @@ export function pairedSpectrum(
     throw new RangeError('Free pairs require an odd field and dimension 4m or 4m+1');
   }
   let end: Sign = 1;
-  if (dimension % 4 === 0) {
+  if (combined && (label.form !== undefined || label.end !== undefined)) {
+    throw new RangeError('The mixed label determines the ambient form and component');
+  }
+  if (!combined && dimension % 4 === 0) {
     if (label.form !== 'split') {
       throw new RangeError('Paired slots give the split even form');
     }
@@ -99,6 +106,13 @@ export function pairedSpectrum(
   const maximumTerms = enumerationBudget(label.maximumTerms ?? 100_000, 'maximumTerms');
   const seen = new Set<string>();
   const logarithm: Rational[] = [];
+  function addPair(y: Rational, size: number): void {
+    for (const value of [y, moduloOne(y.add(half))]) {
+      for (let k = 0; k < size; k++) {
+        logarithm.push(value);
+      }
+    }
+  }
   const partitions: (readonly number[])[] = [];
   const returns: Orbit[] = [];
   const freeFactors: Pair[] = [];
@@ -117,11 +131,7 @@ export function pairedSpectrum(
     // eigenvalues 1 and −1. Sp(2r,q²) contributes split rank r once.
     relativeRank -= rank;
     exceptionalPhase = half;
-    for (const y of [new Rational(0), half]) {
-      for (let i = 0; i < rank; i++) {
-        logarithm.push(y);
-      }
-    }
+    addPair(new Rational(0), rank);
   } else if (exceptional !== undefined) {
     const phase = moduloOne(exceptional.phase);
     const { partition, size: multiplicity } = spinPartition(exceptional.partition);
@@ -134,8 +144,22 @@ export function pairedSpectrum(
     }
     const y = moduloOne(phase.sub(multiplier.div(2)));
     logarithm.push(...Array<Rational>(multiplicity).fill(y));
-    partitions.push(partition);
-    factors.push({ sign: exceptionalReturn, partition });
+    if (combined) {
+      const fixedRank = exceptional.fixedRank;
+      if (coveringSign === -1) {
+        if (dimension % 2 === 0) {
+          throw new RangeError('The mixed orthogonal pair requires a square multiplier');
+        }
+        relativeRank -= fixedRank;
+      }
+      addPair(new Rational(0), fixedRank);
+      // The two-slot ordinary sum inserts this orbit once, along
+      // with the other connected type A factors.
+      freeFactors.push({ degree: 1, sign: exceptionalReturn, phase, partition });
+    } else {
+      partitions.push(partition);
+      factors.push({ sign: exceptionalReturn, partition });
+    }
   }
 
   for (const block of label.blocks) {
@@ -151,12 +175,7 @@ export function pairedSpectrum(
     let current = x;
     for (let j = 0; j < degree; j++) {
       freeOrbit(current, multiplier, seen);
-      const y = moduloOne(current.sub(multiplier.div(2)));
-      for (const value of [y, moduloOne(y.add(half))]) {
-        for (let k = 0; k < d; k++) {
-          logarithm.push(value);
-        }
-      }
+      addPair(moduloOne(current.sub(multiplier.div(2))), d);
       current = moduloOne(current.mul(field.q));
     }
     let returned = x;

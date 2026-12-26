@@ -14,6 +14,26 @@ interface LiftWeight {
   readonly sign: number;
 }
 
+/** Quadratic scalar product relative to the indicated scalar ±1 on every two-block. */
+export function scalarRatio(
+  orders: readonly bigint[],
+  primaries: readonly PairedSpinPrimary[],
+  referenceSign: Sign,
+): Sign {
+  let exponent = 0n;
+  for (const { block, phase } of primaries) {
+    const order = orders[block];
+    exponent += phase.mul(order).toBigInt();
+    if (referenceSign === -1) {
+      exponent -= order / 2n;
+    }
+  }
+  if (exponent % 2n === 0n) {
+    return 1;
+  }
+  return -1;
+}
+
 /**
  * Restrict the signed support before assigning central scalars. The
  * two lifts are conjugate in Spin exactly when both fixed spaces occur.

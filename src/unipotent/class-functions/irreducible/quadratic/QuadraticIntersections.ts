@@ -7,6 +7,7 @@ import { triangularCorrection } from '../elliptic/SpinGreenSeries.js';
 import { orbits } from '../elliptic/SpinCycleExpansion.js';
 import { matchesReference, seed, triangularTargets } from '../elliptic/TriangularTargets.js';
 import {
+  scalarRatio,
   semisimpleAssignments,
   transportedCycles,
   twoBlockAssignment,
@@ -23,26 +24,6 @@ import type { QuadraticSpinSum } from './QuadraticSpinSum.js';
 type Ratio = (cycles: Bipartition) => CyclotomicHalfInput;
 const one = new Polynomial([1]);
 const zero = new Polynomial([]);
-
-/** Quadratic scalar product relative to the indicated scalar ±1 on every two-block. */
-export function scalarRatio(
-  orders: readonly bigint[],
-  primaries: readonly PairedSpinPrimary[],
-  referenceSign: Sign,
-): Sign {
-  let exponent = 0n;
-  for (const { block, phase } of primaries) {
-    const order = orders[block];
-    exponent += phase.mul(order).toBigInt();
-    if (referenceSign === -1) {
-      exponent -= order / 2n;
-    }
-  }
-  if (exponent % 2n === 0n) {
-    return 1;
-  }
-  return -1;
-}
 
 function transportedSign(
   point: QuadraticSpinSeriesPoint,

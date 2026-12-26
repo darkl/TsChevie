@@ -41,7 +41,9 @@ export function triangularSpace(
   for (let length = 2 * index - 1; length > 0; length -= 4) {
     partition.push(length);
   }
-  partition[0] += extra;
+  if (index > 0) {
+    partition[0] += extra;
+  }
   // The adjacent seeds of §24 use the eigenvalue as primitive sign.
   return Object.freeze({
     eigenvalue,
@@ -167,13 +169,14 @@ export function triangularTarget(
 
 type Completion = (flag: QuadraticSpinFlag) => Sign;
 
-/** Local Green systems in vector order, with both seed spaces required. */
+/** Local Green systems in vector order. Nonempty seeds must occur, empty ones can acquire two-blocks. */
 export function triangularTargets(
   vector: SpinLift,
   first: Seed,
   second: Seed,
   complete: Completion | undefined,
   count: () => void,
+  empty?: (block: SignedSpinFixed, index: number) => LocalTwist,
 ): { readonly targets: readonly LocalTwist[]; readonly referenceOnly: boolean } | undefined {
   const targets: LocalTwist[] = [];
   let fixed = 0;
@@ -184,7 +187,6 @@ export function triangularTargets(
       targets.push(linearTarget(block));
       continue;
     }
-    fixed++;
     let start = first;
     if (block.eigenvalue === second.space.eigenvalue) {
       start = second;
@@ -193,6 +195,12 @@ export function triangularTargets(
     if (excess < 0 || excess % 4 !== 0 || charge(block) !== charge(start.space)) {
       return;
     }
+    if (start.size === 0 && empty !== undefined) {
+      targets.push(empty(block, index));
+      referenceOnly = false;
+      continue;
+    }
+    fixed++;
     if (start === second && excess > 0) {
       referenceOnly = false;
     }
@@ -201,7 +209,7 @@ export function triangularTargets(
     }
     targets.push(triangularTarget(vector, block, index, start, complete, count));
   }
-  if (fixed !== 2) {
+  if (fixed !== Number(first.size > 0) + Number(second.size > 0)) {
     return;
   }
   return { targets, referenceOnly };

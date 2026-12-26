@@ -1,0 +1,158 @@
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import { twoRunnerData, type UnitaryPartitionData } from '../../../type-a/UnitaryPartitions.js';
+import { seed, type Seed } from '../elliptic/TriangularTargets.js';
+import { rootTwo } from '../graph/GraphSpinWeights.js';
+import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
+import { pairedDomain, type PairedDomain } from '../paired/PairedDomain.js';
+import {
+  checkedSign,
+  quadraticSigns,
+  spinPartitionSize,
+  type QuadraticSigns,
+} from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import {
+  seedInversion,
+  staircaseCentralizer,
+  volumeCharacter,
+} from '../staircase/StaircaseOrder.js';
+import type { MixedSpinParameter } from './MixedSpinTypes.js';
+
+/** Normalized common dual data of (30.1)–(30.5). */
+export interface MixedOrder extends UnitaryPartitionData, QuadraticSigns {
+  readonly domain: PairedDomain;
+  readonly symbol: ClassicalSymbol;
+  readonly odd: boolean;
+  readonly oddSlot: boolean;
+  readonly delta: Sign;
+  readonly matching: Sign;
+  readonly pairing: Sign;
+  readonly forks: boolean;
+  readonly firstIndex: number;
+  readonly fixedDefect: boolean;
+  readonly calibrationPoint: MixedSpinParameter['calibrationPoint'];
+}
+
+/** Rank of an exterior primitive or of a fixed-defect cuspidal symbol. */
+export function initialRank(index: number): number {
+  return Math.floor((index * index) / 4);
+}
+
+/** Check the entire dual spectrum before selecting either of the exceptional series. */
+export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter): MixedOrder {
+  const symbol = new ClassicalSymbol(parameter.symbol);
+  const odd = symbol.defect % 2 !== 0;
+  const { rank } = symbol;
+  const slots = parameter.blocks ?? [];
+  const size = spinPartitionSize(parameter.exceptional.partition);
+  const dimension =
+    4 * rank +
+    2 * size +
+    Number(odd) +
+    4 * slots.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
+  const domain = pairedDomain(
+    field,
+    { ...parameter, dimension, blocks: slots },
+    { ...parameter.exceptional, fixedRank: rank },
+  );
+  const data = twoRunnerData(domain.partitions[0]);
+  const oddSlot = size % 2 !== 0;
+  const forks = markedRows(symbol.rows).degenerate;
+  const signs = quadraticSigns(domain.field.q);
+  if (!odd && rank === 0) {
+    throw new RangeError('Choose a nonempty orthogonal factor for mixed graph pairs');
+  }
+  if (forks && oddSlot) {
+    throw new RangeError('An odd order-four multiplicity excludes relative forks');
+  }
+  if (!forks && parameter.matching !== undefined) {
+    throw new RangeError('Only relative forks admit matching frames');
+  }
+  const matching = checkedSign(parameter.matching ?? 1, 'Matching frame');
+  let pairing = matching;
+  if (forks) {
+    // The stabilizing exchange inverts every x coordinate. Use its
+    // action on the actual point when pairing with ∂h₀.
+    pairing = (matching *
+      checkedSign(volumeCharacter(domain, size), 'Order-four volume character')) as Sign;
+  }
+  const fixedDefect = domain.coveringSign === -1;
+  let delta: Sign = 1,
+    firstIndex = 1;
+  if (!odd) {
+    delta = ((-1) ** (symbol.defect / 2)) as Sign;
+    firstIndex = 2 * Number(oddSlot);
+  } else if (fixedDefect) {
+    firstIndex = symbol.defect;
+  }
+  return {
+    domain,
+    symbol,
+    odd,
+    oddSlot,
+    delta,
+    matching,
+    pairing,
+    forks,
+    firstIndex,
+    fixedDefect,
+    ...signs,
+    ...data,
+    calibrationPoint: parameter.calibrationPoint,
+  };
+}
+
+/** The central character of (30.1), applied at the indicated initial or final rank. */
+export function central(order: MixedOrder, rank: number, delta: Sign): Sign {
+  let result = delta * order.minus ** rank;
+  if (order.oddSlot) {
+    result *= order.two;
+  }
+  return result as Sign;
+}
+
+/** Large and small triangular factors together with the chosen phase of (30.3). */
+export interface MixedSeed {
+  readonly index: number;
+  readonly big: Seed;
+  readonly small: Seed;
+  readonly scale: Polynomial;
+}
+
+/** Choose the positive odd space in B and the larger positive space in D. */
+export function mixedSeed(order: MixedOrder, index: number): MixedSeed {
+  const {
+    core: k,
+    odd,
+    minus,
+    domain: { coveringSign },
+  } = order;
+  const i = k + index,
+    j = Math.max(k - index, index - k - 1);
+  let big = seed(i, 1, 1),
+    small = seed(j, -1, coveringSign);
+  let inversion: Sign = 1;
+  if (odd && big.size % 2 === 0) {
+    big = seed(i, -1, coveringSign);
+    small = seed(j, 1, 1);
+    inversion = seedInversion(small, big, coveringSign, minus);
+  } else {
+    inversion = seedInversion(big, small, coveringSign, minus);
+  }
+  const chains = big.space.partition.length + small.space.partition.length;
+  const degree = staircaseCentralizer(big.space) + staircaseCentralizer(small.space);
+  const exponent = chains - 1 - Number(!odd && index > 0);
+  if (chains === 0) {
+    return { index, big, small, scale: new Polynomial([1]) };
+  }
+  let scalar = CyclotomicNumber.of(2n ** BigInt(Math.floor(exponent / 2)));
+  if (exponent % 2 !== 0) {
+    scalar = scalar.mul(rootTwo);
+  }
+  if (inversion === -1) {
+    scalar = scalar.mul(CyclotomicNumber.rootOfUnity(4));
+  }
+  return { index, big, small, scale: new Polynomial([scalar], degree / 2) };
+}

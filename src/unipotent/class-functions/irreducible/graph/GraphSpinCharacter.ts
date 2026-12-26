@@ -1,3 +1,4 @@
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { finiteField } from '../../../FiniteField.js';
@@ -16,7 +17,6 @@ import type {
   GraphSpinEven,
   GraphSpinParameter,
   GraphSpinPoint,
-  GraphSpinTerm,
   GraphSpinTrace,
   GraphSpinValues,
 } from './GraphSpinTypes.js';
@@ -24,7 +24,13 @@ import { graphTransform, rootTwo, type GraphSpinWeight } from './GraphSpinWeight
 
 type Sums = readonly [Polynomial, Polynomial];
 
-function resolve(even: GraphSpinEven, transported: GraphSpinEven, matching?: Sign): GraphSpinTrace {
+/** Resolve both SO restrictions in the marked order, including a cyclic component of order four. */
+export function resolveGraph<T extends { readonly contribution: Polynomial }>(
+  even: GraphSpinEven<T>,
+  transported: GraphSpinEven<T>,
+  matching?: Sign,
+  cyclic: boolean = false,
+): GraphSpinTrace<T> {
   const left = even.difference,
     right = transported.difference;
   let differences: Sums;
@@ -35,12 +41,16 @@ function resolve(even: GraphSpinEven, transported: GraphSpinEven, matching?: Sig
     ]);
   if (matching === undefined) {
     differences = Object.freeze([left, right]);
+    let second = right;
+    if (cyclic) {
+      second = right.scale(CyclotomicNumber.rootOfUnity(4));
+    }
     return Object.freeze({
       even,
       transported,
       differences,
       constituents,
-      fourier: left.add(right),
+      fourier: left.add(second),
     });
   }
   const norm = rootTwo.div(2);
@@ -51,16 +61,16 @@ function resolve(even: GraphSpinEven, transported: GraphSpinEven, matching?: Sig
   return Object.freeze({ even, transported, differences, constituents });
 }
 
-// Pullback by h₀. On the support all odd multiplicities are one,
-// so the primitive signs reverse together. If there is no odd chain
-// the SO class is unchanged, but its two Ω classes need the actual
-// comparison of the proper conjugators.
-function pullback(
+/** Pull back by h₀. Without odd chains the SO class stays fixed but its two Ω classes need a comparison of proper conjugators. */
+export function graphPullback<
+  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'>,
+  T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
+>(
   vector: SpinLift,
-  point: GraphSpinPoint,
-  even: GraphSpinEven,
-  evaluate: (vector: SpinLift, point: GraphSpinPoint) => GraphSpinEven,
-): GraphSpinEven {
+  point: P,
+  even: GraphSpinEven<T>,
+  evaluate: (vector: SpinLift, point: P) => GraphSpinEven<T>,
+): GraphSpinEven<T> {
   const { primary } = vector;
   if (!supported(primary, 1)) {
     return even;
@@ -87,7 +97,7 @@ function pullback(
     );
   }
   if ('eigenvalue' in odd && odd.signs[0] === 1) {
-    return spinTrace<GraphSpinTerm>(even.fieldSize, 1, []);
+    return spinTrace<T>(even.fieldSize, 1, []);
   }
   const positive = primary.map((b) => {
     if ('eigenvalue' in b) {
@@ -155,11 +165,11 @@ export function graphSpinCharacter(
   }
   function trace(projection: SpinLift, point: GraphSpinPoint): GraphSpinTrace {
     const even = evaluate(projection, point);
-    const transported = pullback(projection, point, even, evaluate);
+    const transported = graphPullback(projection, point, even, evaluate);
     if (degenerate) {
-      return resolve(even, transported, matching);
+      return resolveGraph(even, transported, matching);
     }
-    return resolve(even, transported);
+    return resolveGraph(even, transported);
   }
   function sums(projection: SpinLift, column: EvenOrthogonalConnectedLabels): Sums {
     const [first, second] = graphOrdinary(q, projection, column, ordinary(), limit);

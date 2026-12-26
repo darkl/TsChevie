@@ -451,6 +451,12 @@ select the vacuum or a triangular starting line before enumerating cycles.
 `GraphSpinCalibration.ts` fixes the common sign of that line, and
 `GraphSpinCharacter.ts` pairs the two differences with the ordinary sums.
 
+The [mixed series](mixed-spin.md) in `irreducible/mixed/` uses the
+same signed exterior entries with two types of insertion.
+`MixedSpinCalibration.ts` tests the later primitive signs on individual
+chain negations. `paired/PairedWords.ts` assigns all separating Levi
+scalars and return cycles together for the staircase and mixed series.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinPositions.ts` enumerates the covering points under negative

@@ -7,6 +7,7 @@ import {
   staircaseSpinCharacter,
   halfSpinCharacter,
   graphSpinCharacter,
+  mixedSpinCharacter,
   graphSpinCalibration,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
@@ -419,6 +420,42 @@ const halfSpinLabel: import('tschevie').HalfSpinParameter = {
   blocks: [],
 };
 const graphLabel: import('tschevie/unipotent').GraphSpinParameter = { symbol: [[2], [0]] };
+const mixedLabel: import('tschevie').MixedSpinParameter = {
+  symbol: [[1], []],
+  multiplier: new Rational(1, 2),
+  exceptional: { phase: new Rational(1, 2), partition: [1] },
+};
+const mixedSpin: import('tschevie/unipotent').MixedSpinCharacter = mixedSpinCharacter(
+  3n,
+  mixedLabel,
+);
+const mixedSpinPoint: import('tschevie/unipotent').MixedSpinPoint = {
+  primary: [{ eigenvalue: 1, partition: [7], signs: [1] }],
+  lift: 1,
+  spinor: 1,
+  transportTuple(
+    tuple: import('tschevie').MixedSpinPosition,
+  ): import('tschevie/unipotent').PairedSpinTransport {
+    return { sign: tuple.large };
+  },
+};
+const mixedWords: readonly import('tschevie').MixedSpinWord[] = mixedSpin.weights;
+if (mixedSpin.kind === 'spinor') {
+  const difference: import('tschevie/unipotent').MixedSpinTrace = mixedSpin.trace(mixedSpinPoint);
+  const both: readonly [typeof signedColumn, typeof signedColumn] = mixedSpin.values(
+    mixedSpinPoint,
+    {
+      plusOne: '7',
+    },
+  );
+  // @ts-expect-error The cyclic even-dimensional component does not occur in type B.
+  mixedSpin.cyclic;
+} else {
+  const four: import('tschevie').GraphSpinValues = mixedSpin.values(mixedSpinPoint, {});
+  const pairTrace: import('tschevie').MixedSpinGraphTrace = mixedSpin.trace(mixedSpinPoint);
+}
+// @ts-expect-error The mixed trace requires the covering mark.
+mixedSpin.trace({ primary: mixedSpinPoint.primary, spinor: 1 });
 const graph: import('tschevie').GraphSpinCharacter = graphSpinCharacter(3, graphLabel);
 const graphPoint: import('tschevie').GraphSpinPoint = {
   primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],

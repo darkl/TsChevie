@@ -6,13 +6,13 @@ import { positiveSpinColumn } from '../elliptic/SpinGreenSeries.js';
 import { charge, seed, triangularTargets } from '../elliptic/TriangularTargets.js';
 import {
   pairedLifts,
+  scalarRatio,
   semisimpleAssignments,
   transportedCycles,
   twoBlockAssignment,
 } from '../paired/PairedIntersection.js';
 import { pairedTargets, targetProduct, transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinFlag, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { scalarRatio } from '../quadratic/QuadraticIntersections.js';
 import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
@@ -29,9 +29,8 @@ const zero = new Polynomial([]);
 type Calibration = (index: number, delta: Sign) => Sign;
 type Induce = (weight: GraphSpinWeight) => Polynomial;
 
-// Product of the regular return values g_{q^j}. The phase is pinned
-// separately on each return field, also for a nonprime ground field.
-function regular(minus: Sign, cycles: Bipartition): Polynomial {
+/** Product of the regular values g_{q^j} with the phase pinned on each return field. */
+export function regularProduct(minus: Sign, cycles: Bipartition): Polynomial {
   let size = 0,
     phase = 0;
   for (const j of cycles.flat()) {
@@ -221,7 +220,7 @@ export function evenGraph(
   for (const weight of transform.fromSeed(index)) {
     const local = induce(weight);
     if (!local.isZero) {
-      const gauss = regular(vector.minus, weight.cycles).scale(spinor);
+      const gauss = regularProduct(vector.minus, weight.cycles).scale(spinor);
       const induction = local.mul(gauss);
       // Cancel the two orbit normalizations before multiplying by i.
       const contribution = local.scale(weight.coefficient).mul(gauss);

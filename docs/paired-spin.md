@@ -31,6 +31,10 @@ For a pure square multiplier with two orthogonal spaces at $x^2=\mu$,
 use [`graphSpinCharacter`](graph-spin.md). It resolves both SO restrictions
 and keeps the two relative forks in their matching frames.
 
+When both exceptional slots occur, [`mixedSpinCharacter`](mixed-spin.md)
+combines their signed cycles with the extra exchanged factors in
+one induction.
+
 For a [half-spin quotient](half-spin.md) use `halfSpinCharacter` to test the
 chosen dual lift and evaluate a pair on both rational cosets.
 

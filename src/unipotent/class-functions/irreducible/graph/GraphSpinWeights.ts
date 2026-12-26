@@ -51,7 +51,8 @@ export interface GraphSpinExpansion extends GraphSpinTransform {
 // Work backwards from the one marked configuration. Position 2l+c
 // records both the level and the colour. No downward step can cross
 // the filled tail below zero. A primitive has a double tail followed
-// by d singles, all of whose ordered distributions have positive sign.
+// by d singles. An odd primitive in the difference colour has
+// coefficient (−1) to the number of lower singles, ignoring the tail.
 function paths(rows: SymbolRows, cycles: Bipartition, d: number): bigint {
   const steps = orbits(cycles);
   const counts = new Map<string, bigint>();
@@ -69,6 +70,12 @@ function paths(rows: SymbolRows, cycles: Bipartition, d: number): bigint {
           }
         } else if (Math.floor(x / 2) !== j - tail / 2) {
           return 0n;
+        }
+      }
+      if (d % 4 === 3) {
+        const lower = beads.slice(tail).filter((x) => x % 2 === 1).length;
+        if (lower % 2 !== 0) {
+          return -1n;
         }
       }
       return 1n;
@@ -104,10 +111,8 @@ function paths(rows: SymbolRows, cycles: Bipartition, d: number): bigint {
   return remove(initial, 0);
 }
 
-// The symplectic normalizer fixes the regular tuple. Its geometric
-// correction is sgn(π), and g_{q^j}/g_q^j is (-1)^floor(j/2)
-// at q ≡ 3 (mod 4), including odd prime powers.
-function comparison(minus: Sign, cycles: Bipartition, size: number): Sign {
+/** Regular tensor correction sgn(π)∏g_{q^j}/g_q^j, including nonprime fields. */
+export function regularComparison(minus: Sign, cycles: Bipartition, size: number): Sign {
   let sign = triangularCorrection(0, size, cycles);
   if (minus === -1) {
     for (const j of cycles.flat()) {
@@ -119,6 +124,43 @@ function comparison(minus: Sign, cycles: Bipartition, size: number): Sign {
   return sign;
 }
 
+/**
+ * Matrix element of the unscaled exterior insertions from a unit
+ * primitive in Section 30. Divide out the distinguished entries.
+ * In odd total they are +1. In even total they are τ for positive
+ * interchange, +1 for negative interchange, and −τ√2 out of rank zero.
+ */
+export function exteriorEntry(
+  symbol: ClassicalSymbol,
+  d: number,
+  cycles: Bipartition,
+  negativeInterchange: boolean,
+): CyclotomicNumber {
+  const { rows, degenerate } = markedRows(symbol.rows);
+  const multiplicity = paths(rows, cycles, d);
+  if (d % 2 !== 0) {
+    return CyclotomicNumber.of(new Rational(multiplicity, 2n ** BigInt((d - 1) / 2)));
+  }
+  let sign = 1;
+  if (!negativeInterchange && cycles[1].length % 2 !== 0) {
+    sign = -1;
+  }
+  if (d === 0) {
+    const value = CyclotomicNumber.of(multiplicity * BigInt(-sign));
+    if (!degenerate) {
+      return value.mul(rootTwo);
+    }
+    return value;
+  }
+  const value = CyclotomicNumber.of(
+    new Rational(multiplicity * BigInt(sign), 2n ** BigInt(d / 2 - 1)),
+  );
+  if (degenerate) {
+    return value.div(rootTwo);
+  }
+  return value;
+}
+
 /** Signed exterior matrix elements with the two Section 6 rows in their marked order. */
 export function graphTransform(
   symbol: ClassicalSymbol,
@@ -127,7 +169,6 @@ export function graphTransform(
   limit: number,
 ): GraphSpinExpansion {
   const { rank } = symbol;
-  const { rows, degenerate } = markedRows(symbol.rows);
   function weight(input: Bipartition): GraphSpinWeight | undefined {
     const size = spinPartitionSize(input[0]) + spinPartitionSize(input[1]);
     if (size > rank) {
@@ -143,27 +184,12 @@ export function graphTransform(
       Object.freeze([...input[0]]),
       Object.freeze([...input[1]]),
     ]);
-    const multiplicity = paths(rows, cycles, d);
-    if (multiplicity === 0n) {
+    const entry = exteriorEntry(symbol, d, cycles, false);
+    if (entry.isZero) {
       return;
     }
-    const regularSign = comparison(minus, cycles, size);
-    // The distinguished H entries are −τ√2 out of the vacuum
-    // and τ thereafter. The b ratios telescope on each line.
-    let denominator = 1n;
-    let sign = nu * regularSign;
-    if (d === 0) {
-      sign = -sign;
-    } else {
-      denominator = 2n ** BigInt(d / 2 - 1);
-    }
-    let transition = CyclotomicNumber.of(new Rational(multiplicity * BigInt(sign), denominator));
-    if (d === 0 && !degenerate) {
-      transition = transition.mul(rootTwo);
-    }
-    if (d > 0 && degenerate) {
-      transition = transition.div(rootTwo);
-    }
+    const regularSign = regularComparison(minus, cycles, size);
+    const transition = entry.mul(regularSign);
     const centralizer = signedCycleCentralizer(cycles);
     return Object.freeze({
       cycles,

@@ -66,14 +66,14 @@ export interface GraphSpinTerm extends GraphSpinWeight {
 }
 
 /** Section 28 even trace in the marked beta-set order. */
-export type GraphSpinEven = SpinTrace<GraphSpinTerm>;
+export type GraphSpinEven<T = GraphSpinTerm> = SpinTrace<T>;
 
 /** Two signed differences in the same order as the ordinary SO rows. */
-export interface GraphSpinTrace {
+export interface GraphSpinTrace<T = GraphSpinTerm> {
   /** E_U and its actual nonsquare pullback. */
-  readonly even: GraphSpinEven;
-  readonly transported: GraphSpinEven;
-  /** The unscaled component Fourier sum for a nondegenerate symbol. */
+  readonly even: GraphSpinEven<T>;
+  readonly transported: GraphSpinEven<T>;
+  /** The unscaled component Fourier sum for a nondegenerate symbol, using +i on the second difference in a cyclic component. */
   readonly fourier?: Polynomial;
   /** Even then odd for a nondegenerate symbol, matching then opposite for forks. */
   readonly differences: readonly [Polynomial, Polynomial];

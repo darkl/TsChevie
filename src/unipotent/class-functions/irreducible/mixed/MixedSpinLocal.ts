@@ -1,0 +1,259 @@
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import { positiveSpinColumn, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
+import { seed, triangularTargets } from '../elliptic/TriangularTargets.js';
+import { regularProduct } from '../graph/GraphSpinLocal.js';
+import { rootTwo } from '../graph/GraphSpinWeights.js';
+import { pairedLifts } from '../paired/PairedIntersection.js';
+import { spinTarget, targetProduct, transportSign } from '../paired/PairedSpinGreen.js';
+import type { PairedSpinFlag, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
+import { pairedWords } from '../paired/PairedWords.js';
+import { checkedSign, spinWeight, supported } from '../signed/SignedSpinDomain.js';
+import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
+import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
+import { spinTrace } from '../spin/SpinTrace.js';
+import {
+  central,
+  initialRank,
+  mixedSeed,
+  type MixedOrder,
+  type MixedSeed,
+} from './MixedSpinOrder.js';
+import type {
+  MixedSpinPoint,
+  MixedSpinPosition,
+  MixedSpinTerm,
+  MixedSpinTrace,
+  MixedSpinWord,
+} from './MixedSpinTypes.js';
+import { mixedIndices } from './MixedSpinWeights.js';
+
+const zero = new Polynomial([]);
+const one = new Polynomial([1]);
+
+interface Frame {
+  readonly order: MixedOrder;
+  readonly vector: SpinLift;
+  readonly point: MixedSpinPoint;
+  readonly count: () => void;
+}
+
+type Evaluate = (word: MixedSpinWord) => Polynomial;
+
+interface Position {
+  readonly end?: Sign;
+  readonly opposite: boolean;
+  readonly sign: number;
+}
+
+// A central residual position has two possible lifts. With two
+// nonempty triangular spaces the conjugate lifts give just one.
+function positions(frame: Frame, start: MixedSeed): readonly Position[] {
+  const {
+    order: {
+      domain: { coveringSign },
+    },
+    vector,
+  } = frame;
+  if (start.big.size === 0) {
+    return ([1, -1] as const).flatMap((end) =>
+      pairedLifts(vector, 1, coveringSign, end).map((p) => ({ ...p, end })),
+    );
+  }
+  const result: Position[] = [{ sign: 1, opposite: false }];
+  if (start.small.size === 0 && vector.primary.filter((b) => 'eigenvalue' in b).length === 2) {
+    result.push({ opposite: true, sign: coveringSign });
+  }
+  return result;
+}
+
+function transport(
+  frame: Frame,
+  tuple: MixedSpinPosition,
+  reference: boolean,
+): PairedSpinTransport {
+  const { point, vector } = frame;
+  if (point.transportTuple !== undefined) {
+    return point.transportTuple(Object.freeze(tuple));
+  }
+  if (tuple.end !== undefined && vector.primary.length === 1 && 'eigenvalue' in vector.primary[0]) {
+    return { sign: 1, positiveFamily: tuple.end, negativeFamily: tuple.end };
+  }
+  if (point.transport !== undefined) {
+    return { sign: checkedSign(point.transport, 'Common mixed transport') };
+  }
+  if (reference) {
+    return { sign: 1 };
+  }
+  throw new RangeError('Supply the transported regular sign for each mixed tuple');
+}
+
+// The two colours share one Green factor per target primary. A seed
+// of dimension zero has a maximal family that depends on the position.
+function assignment(
+  frame: Frame,
+  start: MixedSeed,
+  large: Sign,
+  sigma: Sign,
+): Evaluate | undefined {
+  const { order, vector, point, count } = frame;
+  const { domain } = order;
+  const primitive = (side: Sign): Sign => {
+    if (side === -1) {
+      return (sigma * domain.coveringSign) as Sign;
+    }
+    return sigma;
+  };
+  const first = seed(start.big.index, large, primitive(large));
+  const second = seed(start.small.index, -large as Sign, primitive(-large as Sign));
+  const empty = new Map<number, (cycles: Bipartition, mark: PairedSpinTransport) => Polynomial>();
+  function vacant(block: SignedSpinFixed, index: number): LocalTwist {
+    if (block.signs.length !== 0 && block.signs[0] === 1 && point.completeVacuum === undefined) {
+      return positiveSpinColumn(block.partition);
+    }
+    const factor = spinTarget(
+      block,
+      index,
+      vector,
+      {
+        complete(flag: PairedSpinFlag) {
+          if (point.completeVacuum === undefined) {
+            throw new RangeError('Supply the proper completion and family for the empty seed');
+          }
+          return point.completeVacuum(flag);
+        },
+      },
+      count,
+    );
+    empty.set(index, (cycles, mark) => {
+      if (block.eigenvalue === -1) {
+        return factor(cycles, mark.negativeFamily);
+      }
+      return factor(cycles, mark.positiveFamily);
+    });
+    return () => one;
+  }
+  const local = triangularTargets(
+    vector,
+    first,
+    second,
+    point.complete?.bind(point),
+    count,
+    vacant,
+  );
+  if (local === undefined) {
+    return;
+  }
+  const targets = local.targets.map((target, i) => empty.get(i) ?? target);
+  const lifts = positions(frame, start);
+  let positive = first.size,
+    negative = second.size;
+  if (large === -1) {
+    [positive, negative] = [negative, positive];
+  }
+  return (word) => {
+    let value = zero;
+    const tuples = pairedWords(
+      domain,
+      vector,
+      positive,
+      negative,
+      word.x,
+      count,
+      point.cut?.bind(point),
+      word.c,
+    );
+    for (const tuple of tuples) {
+      const { primaries, sourceCycles, coefficient, returns } = tuple;
+      for (const { sign, ...position } of lifts) {
+        const mark = transport(
+          frame,
+          { ...word, ...position, large, primaries, sourceCycles },
+          local.referenceOnly && domain.blocks.length === 0,
+        );
+        const product = targetProduct(targets, returns, mark);
+        value = value.add(product.mul(coefficient).scale(sign * transportSign(mark)));
+      }
+    }
+    if (start.big.size === 0) {
+      return value.scale(rootTwo.div(2));
+    }
+    if (!order.odd && large === -1) {
+      return value.scale(central(order, initialRank(start.index), word.seedSign));
+    }
+    return value;
+  };
+}
+
+function models(frame: Frame, start: MixedSeed): Evaluate[] {
+  const { vector, order } = frame;
+  const result: Evaluate[] = [];
+  let sigma: Sign = 1;
+  if (order.odd) {
+    const positive = vector.primary.find((b) => 'eigenvalue' in b && b.eigenvalue === 1);
+    if (positive === undefined || !('eigenvalue' in positive)) {
+      return [];
+    }
+    sigma = positive.signs[0];
+  }
+  const sides: Sign[] = [start.big.space.eigenvalue];
+  if (!order.odd && start.index !== 0) {
+    sides.push(-1);
+  }
+  for (const side of sides) {
+    const evaluate = assignment(frame, start, side, sigma);
+    if (evaluate !== undefined) {
+      result.push(evaluate);
+    }
+  }
+  return result;
+}
+
+/** Evaluate the two-colour expansion in the marked vector and covering frames. */
+export function mixedEven(
+  order: MixedOrder,
+  words: (index: number) => readonly MixedSpinWord[],
+  point: MixedSpinPoint,
+  vector: SpinLift,
+  calibrate: (d: number, delta: Sign) => Sign,
+): MixedSpinTrace {
+  const {
+    domain: {
+      field: { q },
+      coveringSign,
+      maximumTerms,
+    },
+  } = order;
+  const spinor = spinWeight(point.spinor, vector.lift, coveringSign);
+  if (
+    !supported(vector.primary, coveringSign) ||
+    (!order.odd && vector.primary.some((b) => 'eigenvalue' in b && b.signs.includes(-1)))
+  ) {
+    return spinTrace<MixedSpinTerm>(q, coveringSign, []);
+  }
+  const count = spinTermCounter(maximumTerms, 'Mixed spin induction exceeds maximumTerms');
+  const terms: MixedSpinTerm[] = [];
+  for (const index of mixedIndices(order)) {
+    const start = mixedSeed(order, index);
+    const local = models({ order, point, vector, count }, start);
+    if (local.length === 0) {
+      continue;
+    }
+    for (const word of words(index)) {
+      let sum = zero;
+      for (const evaluate of local) {
+        sum = sum.add(evaluate(word));
+      }
+      if (sum.isZero) {
+        continue;
+      }
+      const sign = spinor * calibrate(index, word.seedSign);
+      const scalar = start.scale.scale(sign);
+      const gauss = regularProduct(order.minus, word.c).mul(regularProduct(order.minus, word.x));
+      const induction = sum.mul(scalar).mul(gauss);
+      const contribution = sum.mul(scalar).scale(word.coefficient).mul(gauss);
+      terms.push(Object.freeze({ ...word, induction, contribution }));
+    }
+  }
+  return spinTrace(q, coveringSign, terms);
+}

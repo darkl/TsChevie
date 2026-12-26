@@ -2,7 +2,7 @@ import { Rational } from '../../../../algebra/Rational.js';
 import type { FiniteField } from '../../../FiniteField.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { pairedSpectrum, type PairedSpectrum } from './PairedSpectrum.js';
+import { pairedSpectrum, type PairedSlot, type PairedSpectrum } from './PairedSpectrum.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
@@ -100,7 +100,7 @@ function returnRow(
 export function pairedDomain(
   q: number | bigint,
   label: PairedSpinParameter,
-  exceptional?: Pick<PairedSpinBlock, 'phase' | 'partition'>,
+  exceptional?: PairedSlot,
 ): PairedDomain {
   const spectrum = pairedSpectrum(q, label, exceptional);
   const { field, multiplier } = spectrum;

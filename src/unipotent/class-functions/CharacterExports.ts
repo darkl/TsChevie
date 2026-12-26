@@ -428,3 +428,20 @@ export {
   type GraphSpinCalibration,
 } from './irreducible/graph/GraphSpinCalibration.js';
 export type { GraphSpinWeight, GraphSpinTransform } from './irreducible/graph/GraphSpinWeights.js';
+
+export { mixedSpinCharacter } from './irreducible/mixed/MixedSpinCharacter.js';
+export type {
+  MixedSpinCharacter,
+  MixedSpinGraphTrace,
+  MixedSpinPair,
+  MixedSpinOrdered,
+  MixedSpinForks,
+  MixedSpinTrace,
+  MixedSpinWord,
+  MixedSpinTerm,
+  MixedSpinPoint,
+  MixedSpinParameter,
+  MixedSpinPosition,
+  MixedSpinTest,
+  MixedSpinTestMarks,
+} from './irreducible/mixed/MixedSpinTypes.js';

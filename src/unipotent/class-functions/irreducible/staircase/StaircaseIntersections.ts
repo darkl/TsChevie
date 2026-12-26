@@ -1,16 +1,9 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { orbits } from '../elliptic/SpinCycleExpansion.js';
+import { pairedWords } from '../paired/PairedWords.js';
 import { triangularCorrection, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
 import { matchesReference, seed, triangularTargets } from '../elliptic/TriangularTargets.js';
-import {
-  semisimpleAssignments,
-  transportedCycles,
-  twoBlockAssignment,
-} from '../paired/PairedIntersection.js';
-import { pairedSources } from '../paired/PairedSpinCharacter.js';
 import { targetProduct } from '../paired/PairedSpinGreen.js';
-import type { PairedSpinCut } from '../paired/PairedSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
@@ -19,7 +12,6 @@ import type { StaircaseSpinPoint, StaircaseSpinTuple } from './StaircaseSpinChar
 
 const one = new Polynomial([1]);
 const zero = new Polynomial([]);
-const singleton = Object.freeze([1]);
 
 interface Pattern {
   readonly primitive: Sign;
@@ -83,7 +75,7 @@ export function staircaseRatios(
 ): ((cycles: Bipartition) => Polynomial) | undefined {
   const { domain, first, second, reference, volumeSign, relativeRank } = order;
   const { primary } = vector;
-  const { field, dimension, blocks, maximumTerms } = domain;
+  const { blocks, maximumTerms } = domain;
   const plus = primary.find((block) => 'eigenvalue' in block && block.eigenvalue === 1);
   if (plus === undefined || !('eigenvalue' in plus) || plus.signs.length === 0) {
     return;
@@ -109,45 +101,25 @@ export function staircaseRatios(
     positive = second.size;
     negative = first.size;
   }
-  function cut(tuple: PairedSpinCut): Sign {
-    if (point.cut === undefined) {
-      throw new RangeError('Supply the determinant cut for each additional exchanged return');
-    }
-    return point.cut(tuple);
-  }
-
   return (cycles) => {
-    const scalar = twoBlockAssignment(field, dimension, orbits(cycles), positive, negative);
-    const assignment = { ...scalar, blocks: [...blocks, ...scalar.blocks] };
-    // All selected multiplicities are even, so their doubled determinants
-    // give a rational lift. The residual pair has one semisimple position.
-    // Its connected block scalars have trivial character even on dual cycles.
     const correction = triangularCorrection(first.index, relativeRank, cycles);
     let value = zero;
-    for (const primaries of semisimpleAssignments(assignment, primary, count)) {
-      const exchanged = primaries.filter((f) => f.block < blocks.length);
-      for (const source of pairedSources(domain, cut, exchanged)) {
-        if (blocks.length > 0) {
-          count();
+    for (const { primaries, sourceCycles, coefficient, returns } of pairedWords(
+      domain,
+      vector,
+      positive,
+      negative,
+      cycles,
+      count,
+      point.cut?.bind(point),
+    )) {
+      for (const { targets, primitive, diagonal } of local) {
+        const product = targetProduct(targets, returns, undefined);
+        if (product.isZero) {
+          continue;
         }
-        let next = 0;
-        const sourceCycles = Object.freeze(
-          primaries.map((f) => {
-            if (f.block < blocks.length) {
-              return source.cycles[next++];
-            }
-            return singleton;
-          }),
-        );
-        const returns = transportedCycles(assignment, primary, primaries, sourceCycles);
-        for (const { targets, primitive, diagonal } of local) {
-          const product = targetProduct(targets, returns, undefined);
-          if (product.isZero) {
-            continue;
-          }
-          const sign = transportedSign(point, { cycles, primaries, sourceCycles, primitive });
-          value = value.add(source.coefficient.mul(product).scale(sign * diagonal * correction));
-        }
+        const sign = transportedSign(point, { cycles, primaries, sourceCycles, primitive });
+        value = value.add(coefficient.mul(product).scale(sign * diagonal * correction));
       }
     }
     return value;

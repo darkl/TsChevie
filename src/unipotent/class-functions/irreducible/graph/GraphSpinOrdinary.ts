@@ -1,15 +1,16 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type {
   EvenOrthogonalConnectedLabels,
   EvenOrthogonalJordanBlock,
-  EvenOrthogonalJordanParameter,
 } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
-import type { SignedJordanCycle } from '../../symbolic/ConstrainedExpressionTypes.js';
+import type {
+  SignedJordanCycle,
+  OddOrthogonalPlusBlock,
+} from '../../symbolic/ConstrainedExpressionTypes.js';
 import { symbolicConstant, symbolicElement } from '../../symbolic/SymbolicElements.js';
 import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
@@ -17,6 +18,7 @@ import { orthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacter
 import type {
   OrthogonalCharacterCore,
   OrthogonalJordanCharacter,
+  OrthogonalValueParameter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
 import {
@@ -99,13 +101,22 @@ export function graphOrdinary(
   labels: EvenOrthogonalConnectedLabels,
   rows: readonly OrthogonalJordanCharacter[],
   limit: number,
+  character: readonly bigint[] = [],
 ): Polynomial[] {
   const cycles: SignedJordanCycle[] = [];
   const eigenvalues: Record<string, Rational> = {};
+  let odd: OddOrthogonalPlusBlock | undefined;
   const blocks: { plusOne?: EvenOrthogonalJordanBlock; minusOne?: EvenOrthogonalJordanBlock } = {};
   for (const block of vector.primary) {
     if ('eigenvalue' in block) {
-      if (block.eigenvalue === 1) {
+      if (block.eigenvalue === 1 && vector.dimension % 2 === 1) {
+        const rank = (primaryBlockSize(block) - 1) / 2;
+        const { orbit } = selectOrthogonalBlock(rank, labels.plusOne);
+        if (orbit.partition.join(',') !== block.partition.join(',')) {
+          throw new RangeError('Use the native positive SO column of the specified partition');
+        }
+        odd = { rank, unipotentLabel: orbit.unipotentLabel };
+      } else if (block.eigenvalue === 1) {
         blocks.plusOne = fixed(block, vector.minus, labels.plusOne);
       } else {
         blocks.minusOne = fixed(block, vector.minus, labels.minusOne);
@@ -132,22 +143,41 @@ export function graphOrdinary(
     });
   }
   if (
-    (blocks.plusOne === undefined && labels.plusOne !== undefined) ||
+    (odd === undefined && blocks.plusOne === undefined && labels.plusOne !== undefined) ||
     (blocks.minusOne === undefined && labels.minusOne !== undefined)
   ) {
     throw new RangeError('The native SO labels must refer to occupied sign spaces');
   }
-  const parameter: EvenOrthogonalJordanParameter = {
-    kind: 'even-orthogonal',
-    stratum: 'semisimple-cycles',
-    orientation: vector.orientation,
-    cycles,
-    ...blocks,
-  };
-  const group = rootdatum('so', vector.dimension);
+  let parameter: OrthogonalValueParameter;
+  let form: 'split' | 'nonsplit' = 'split';
+  if (odd !== undefined) {
+    parameter = {
+      ...blocks,
+      kind: 'odd-orthogonal',
+      stratum: 'semisimple-cycles',
+      plusOne: odd,
+      cycles,
+    };
+  } else {
+    parameter = {
+      kind: 'even-orthogonal',
+      stratum: 'semisimple-cycles',
+      orientation: vector.orientation,
+      cycles,
+      ...blocks,
+    };
+    if (vector.minus ** (vector.dimension / 2) === -1) {
+      form = 'nonsplit';
+    }
+  }
+  const group = orthogonalCoreGroup(odd === undefined, {
+    rank: Math.floor(vector.dimension / 2),
+    form,
+    characterIndex: 0,
+  });
   return rows.map((row) => {
     const sum = orthogonalCharacterExpression(group, row, parameter, limit);
-    const terms = sum.specialize({ fieldSize, eigenvalues }).terms;
+    const terms = sum.specialize({ fieldSize, eigenvalues, character }).terms;
     let result = new Polynomial([]);
     for (const [i, term] of sum.terms.entries()) {
       let factor = terms[i].theta;
