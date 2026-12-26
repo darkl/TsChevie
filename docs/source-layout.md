@@ -434,6 +434,13 @@ onto the individual interval characters for the residual four-space.
 `SpinLocalGreen.ts` handles the regular mark of a twist and the two
 rank signs in the semisimple and regular terms.
 
+For a [self-opposite slot](domino-spin.md), `irreducible/domino/DominoWeyl.ts`
+forms the two runners and the fixed Weyl average. `DominoIntersection.ts`
+evaluates the normalized terms at the marked central points. Both
+paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
+lift, `PairedIntersection.ts` for rational assignments and covering
+signs, and `PairedSpinGreen.ts` for common centralizer factors.
+
 Both inductions use `signed/SignedSpinDomain.ts` for the rational vector
 class, `type-a/OrderedTracePolynomial.ts` for the compressed GL or GU
 value and `spin/SpinTrace.ts` for the ordered pair and signed column.

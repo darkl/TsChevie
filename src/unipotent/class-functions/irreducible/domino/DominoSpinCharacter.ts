@@ -1,4 +1,6 @@
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { unipotentClasses } from '../../../green/UnipotentClasses.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { pairedOrdinary } from '../paired/PairedDomain.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { dominoTrace } from './DominoIntersection.js';
@@ -51,6 +53,16 @@ export function dominoSpinCharacter(
       const index = table.columnNames.indexOf(column);
       if (index < 0) {
         throw new RangeError('Choose a rational column of the Spin Green table');
+      }
+      // The canonical type A and product providers may describe
+      // a different representation. Check the shape in the vector frame.
+      const [geometric] = table.classes[index];
+      const orbit = unipotentClasses(sum().group).classes[geometric];
+      if (
+        primaryBlockSize(orbit) === domain.dimension &&
+        orbit.partition.join(',') !== block.partition.join(',')
+      ) {
+        throw new RangeError('Choose a Green column with the same vector Jordan partition');
       }
       let result = table.values[index];
       if (domain.coveringSign === -1) {

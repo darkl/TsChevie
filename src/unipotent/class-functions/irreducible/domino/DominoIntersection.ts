@@ -5,10 +5,14 @@ import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoor
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { markedSpinGreen, spinGreenTerm, spinLocalGreen } from '../elliptic/SpinLocalGreen.js';
 import type { SpinGreenFlag, SpinGreenPoint, SpinLocalGreen } from '../elliptic/SpinGreenTypes.js';
-import { semisimpleAssignments, transportedCycles } from '../paired/PairedIntersection.js';
+import {
+  pairedLifts,
+  semisimpleAssignments,
+  transportedCycles,
+} from '../paired/PairedIntersection.js';
 import { pairedTargets } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinPrimary, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { checkedSign, signedVectorClass, supported } from '../signed/SignedSpinDomain.js';
+import { checkedSign, signedVectorClass } from '../signed/SignedSpinDomain.js';
 import type { SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { DominoDomain } from './DominoWeyl.js';
@@ -47,14 +51,9 @@ export function dominoTrace(
 ): DominoSpinTrace {
   const { field, dimension, coveringSign, maximumTerms, residualDimension } = domain;
   const vector = signedVectorClass(point.primary, field.q, point.orientation, dimension);
-  const spinor = checkedSign(point.spinor, 'Spinor mark');
-  const lift = checkedSign(point.lift, 'Spin lift');
   const terms: DominoSpinTerm[] = [];
-  const fixed = vector.primary.filter((f) => 'eigenvalue' in f);
-  if (
-    !supported(vector.primary, coveringSign) ||
-    (fixed.length === 0 && (vector.orientation === 'even') !== (domain.maximalFamily === 1))
-  ) {
+  const lifts = pairedLifts(vector, point, coveringSign, domain.maximalFamily);
+  if (lifts.length === 0) {
     return spinTrace(field.q, coveringSign, terms);
   }
 
@@ -79,7 +78,7 @@ export function dominoTrace(
         signs: block.signs,
         spinor: 1,
         maximumTerms,
-          complete({ columns, residual }: SpinGreenFlag): 1 | -1 {
+        complete({ columns, residual }: SpinGreenFlag): 1 | -1 {
           count();
           const frames = columns.map((c) => Object.freeze({ ...c, primary }));
           return point.complete({ primary, columns: Object.freeze(frames), residual }).spinor;
@@ -113,16 +112,10 @@ export function dominoTrace(
         transportedCycles(assignment, f, j, primaries, scalars),
       );
       const character = theta(twist, primaries);
-      // Both Spin lifts are conjugate precisely when the vector
-      // centralizer has the component reversing both fixed spaces.
-      const lifts = [false];
-      if (fixed.length === 2) {
-        lifts.push(true);
-      }
-      for (const opposite of lifts) {
+      for (const { opposite, sign } of lifts) {
         count();
         let mark: PairedSpinTransport;
-        if (fixed.length === 1 && vector.primary.length === 1) {
+        if (vector.primary.length === 1 && 'eigenvalue' in vector.primary[0]) {
           mark = {
             sign: 1,
             positiveFamily: domain.maximalFamily,
@@ -135,10 +128,6 @@ export function dominoTrace(
           mark = point.transport({ twist, primaries, opposite });
         }
         const transport = checkedSign(mark.sign, 'Transported regular mark');
-        let sign: number = spinor;
-        if (coveringSign === -1) {
-          sign *= lift * (-1) ** Number(opposite);
-        }
         const factors = targets.map((f, j) => f(cycles[j], mark));
         points.push({ theta: character.mul(sign), transport, factors });
       }

@@ -2,7 +2,10 @@ import { Rational } from '../../../../algebra/Rational.js';
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { bipartitions, type Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { signedCharacter } from '../../../classical/characters/SignedCharacters.js';
+import {
+  signedCharacter,
+  signedCycleCentralizer,
+} from '../../../classical/characters/SignedCharacters.js';
 import {
   integerPartitions,
   partitionCentralizer,
@@ -75,14 +78,6 @@ export function dominoDomain(q: number | bigint, label: DominoSpinParameter): Do
   return { ...spectrum, quotient, pairs, residualDimension, maximalFamily, rankSign, gaussProduct };
 }
 
-function signedOrder([positive, negative]: Bipartition): bigint {
-  return (
-    partitionCentralizer(positive) *
-    partitionCentralizer(negative) *
-    2n ** BigInt(positive.length + negative.length)
-  );
-}
-
 // The scalar of a two-space evaluates the sum of the two dual
 // coordinates. On an exchanged slot this is 2x−μ+1/2 in turns.
 // On a self-opposite pair the two coordinates sum to zero.
@@ -149,7 +144,7 @@ export function dominoTwists(domain: DominoDomain): readonly DominoSpinTwist[] {
         cycles.push(Object.freeze({ block: null, degree, sign, weight: 0n }));
       }
     }
-    visit(exceptional, 0, new Rational(chi, signedOrder(exceptional)));
+    visit(exceptional, 0, new Rational(chi, signedCycleCentralizer(exceptional)));
     cycles.length = 0;
   }
   return Object.freeze(output);

@@ -73,6 +73,15 @@ export interface SignedCharacterData {
 }
 const cache = new Map<number, SignedCharacterData>();
 
+/** Centralizer order of one signed cycle type in the hyperoctahedral group. */
+export function signedCycleCentralizer([positive, negative]: Bipartition): bigint {
+  return (
+    partitionCentralizer(positive) *
+    partitionCentralizer(negative) *
+    2n ** BigInt(positive.length + negative.length)
+  );
+}
+
 /** Characteristic polynomial det(qI − h) of a signed permutation in the reflection representation. */
 export function signedCyclePolynomial([positive, negative]: Bipartition): LaurentPolynomial {
   let result = ONE;
@@ -109,15 +118,7 @@ export function signedCharacterData(rank: number): SignedCharacterData {
         Object.freeze(partitions.map((cycles) => signedCharacter(pair, cycles))),
       ),
     ),
-    classSizes: Object.freeze(
-      partitions.map(
-        ([positive, negative]) =>
-          order /
-          (partitionCentralizer(positive) *
-            partitionCentralizer(negative) *
-            2n ** BigInt(positive.length + negative.length)),
-      ),
-    ),
+    classSizes: Object.freeze(partitions.map((cycles) => order / signedCycleCentralizer(cycles))),
     gradedRegular: Object.freeze(
       partitions.map((cycles) => numerator.divExact(signedCyclePolynomial(cycles))),
     ),

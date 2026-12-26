@@ -2,9 +2,46 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
-import type { SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
+import { checkedSign, supported, type SignedVectorClass } from '../signed/SignedSpinDomain.js';
+import type { Sign, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import type { PairedDomain } from './PairedDomain.js';
-import type { PairedSpinPrimary } from './PairedSpinTypes.js';
+import type { PairedSpinClass, PairedSpinPrimary } from './PairedSpinTypes.js';
+
+interface LiftWeight {
+  readonly opposite: boolean;
+  readonly sign: number;
+}
+
+/**
+ * Restrict the signed support before assigning central scalars. The
+ * two lifts are conjugate in Spin exactly when both fixed spaces occur.
+ * Retain them separately, with a reversal on each of those spaces.
+ */
+export function pairedLifts(
+  vector: SignedVectorClass,
+  point: Pick<PairedSpinClass, 'spinor' | 'lift'>,
+  coveringSign: Sign,
+  family: Sign,
+): readonly LiftWeight[] {
+  const spinor = checkedSign(point.spinor, 'Spinor mark');
+  const lift = checkedSign(point.lift, 'Spin lift');
+  const fixed = vector.primary.filter((f) => 'eigenvalue' in f).length;
+  if (
+    !supported(vector.primary, coveringSign) ||
+    (fixed === 0 && (vector.orientation === 'even') !== (family === 1))
+  ) {
+    return [];
+  }
+  let sign: number = spinor;
+  if (coveringSign === -1) {
+    sign *= lift;
+  }
+  const weights = [{ opposite: false, sign }];
+  if (fixed === 2) {
+    weights.push({ opposite: true, sign: sign * coveringSign });
+  }
+  return weights;
+}
 
 // A single twisted two-block orbit uses size one. A paired Levi may
 // have any positive size and further rational orbits within that return.

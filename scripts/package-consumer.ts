@@ -81,6 +81,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/classical-theory/spinor-kernel.md',
     'docs/coverage.md',
     'docs/deligne-lusztig.md',
+    'docs/domino-spin.md',
     'docs/even-twisted-d-normalization.md',
     'docs/faithful-spin.md',
     'docs/green-algorithm.md',

@@ -402,7 +402,10 @@ in dimensions three through six supply that trace for both covering
 signs, with individual values on the marked SL, SU and Sp models.
 [Exchanged eigenvalue pairs](paired-spin.md) allow arbitrary compatible
 partitions on free four-sets in dimensions $4m$ of plus type and
-$4m+1$, with linear or unitary returns.
+$4m+1$, with linear or unitary returns. A
+[self-opposite slot](domino-spin.md) with $x^2=-\mu$ and minimal
+2-core can accompany any such exchanged slots, including in dimension
+$4m+3$. The pinned Fourier order gives both individual values.
 [Marked local Spin Green functions](spin-local-green.md) cover two-space
 flags with a residual three- or six-space and line flags with a residual
 four-space. The relative rank is arbitrary. The local values include the
@@ -1493,7 +1496,7 @@ class-family enumeration and matching an external table's row numbers.
 | Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                         | External database numbering and native isogeny frames are separate matching work                                       |
 | Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
 | Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                                                                                                          | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                  |
-| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [free paired spectra](paired-spin.md) with arbitrary compatible partitions                                                                            | Other signed cuspidal inputs, exceptional slots and signed transport to nonlifting half-spin points                    |
+| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [minimal 2-cores](domino-spin.md)                                                                         | Larger 2-cores, exchanged symplectic slots and signed transport to nonlifting half-spin points                         |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                      | Native external character numbering requires matching to the returned pinned root frame                                |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                    | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
 | Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows through one supplied-class API on all published column strata                                                                                        | Uncertified class inputs, central extensions and unmarked matrix generators retain separate requirements               |
@@ -1620,9 +1623,9 @@ including cuspidal unitary staircases. For
 [Theorem 17.4](classical-theory/elliptic-induction.md),
 [local Green values](spin-local-green.md) give individual semisimple
 and regular terms with supplied Gauss products and marked intersections.
-Computing the intersections and pinned weights from a general dual label
-and taking the component averages remain separate steps.
-The [exceptional slots and half-spin formulas](classical-theory/exceptional-slots.md)
-describe the additional local data for minimal 2-cores, exchanged symplectic
-factors and signed values on the other half-spin coset. These formulas are
-not yet exposed by the ordered Spin evaluators.
+For the [minimal-core labels of Theorem 19.1](domino-spin.md), the
+selector also computes the intersections, pinned Gauss sums and
+Fourier average. Other dual centralizers require their own assembly.
+The [remaining exceptional slots and half-spin formulas](classical-theory/exceptional-slots.md)
+describe the extra inputs for exchanged symplectic factors and signed
+values on the other half-spin coset.

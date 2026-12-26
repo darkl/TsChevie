@@ -15,6 +15,10 @@ type. In the even case a unitary return on the selected even-dimensional
 space also gives a split orthogonal summand. The construction works over
 all odd fields, with either sign on the vector kernel.
 
+When $x^2=-\mu$ on one slot, use the [minimal-core
+formula](domino-spin.md). It also accepts a free paired spectrum
+and orders the two rows by the pinned regular character.
+
 ## A faithful pair over the field of three elements
 
 Take a primitive eighth root $x$ and $\mu=-1$. The selected side

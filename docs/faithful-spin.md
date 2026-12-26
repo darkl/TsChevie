@@ -24,7 +24,8 @@ parabolic products with factorwise quadratic self-twist, use
 [signed induction](signed-spin-induction.md) with the chosen embedding
 and residual trace to recover the ordered pair. For a free paired
 spectrum with negation-stable partitions, [paired Spin rows](paired-spin.md)
-also handle elliptic returns.
+also handle elliptic returns. The [minimal-core formula](domino-spin.md)
+allows an additional self-opposite pair with $x^2=-\mu$.
 
 ## From a dual logarithm to a row
 

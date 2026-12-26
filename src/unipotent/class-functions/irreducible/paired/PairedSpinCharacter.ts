@@ -3,7 +3,6 @@ import {
   checkedSign,
   signedVectorClass,
   type SignedVectorClass,
-  supported,
 } from '../signed/SignedSpinDomain.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { SignedSpinProduct } from '../signed/SignedSpinTypes.js';
@@ -14,7 +13,12 @@ import {
   pairedParabolic,
   type PairedDomain,
 } from './PairedDomain.js';
-import { extensionValue, semisimpleAssignments, transportedCycles } from './PairedIntersection.js';
+import {
+  extensionValue,
+  pairedLifts,
+  semisimpleAssignments,
+  transportedCycles,
+} from './PairedIntersection.js';
 import { sourceCoefficients, type SourceCoefficient } from './PairedLinear.js';
 import { pairedTargets } from './PairedSpinGreen.js';
 import type {
@@ -96,8 +100,7 @@ function targetFunction(
 function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTrace {
   const { field, coveringSign, dimension } = domain;
   const vector = signedVectorClass(point.primary, field.q, point.orientation, dimension);
-  const spinor = checkedSign(point.spinor, 'Spinor mark');
-  const lift = checkedSign(point.lift, 'Spin lift');
+  const lifts = pairedLifts(vector, point, coveringSign, domain.end);
   if (
     typeof point.cut !== 'function' ||
     typeof point.transport !== 'function' ||
@@ -106,11 +109,7 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
     throw new RangeError('Supply the determinant cut, regular transport and rational frame marks');
   }
   const terms: PairedSpinTerm[] = [];
-  const fixed = vector.primary.filter((f) => 'eigenvalue' in f);
-  if (
-    !supported(vector.primary, coveringSign) ||
-    (fixed.length === 0 && (vector.orientation === 'even') !== (domain.end === 1))
-  ) {
+  if (lifts.length === 0) {
     return spinTrace(field.q, coveringSign, terms);
   }
   let remaining = domain.maximumTerms;
@@ -120,22 +119,11 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
     }
   }
   const target = targetFunction(domain, point, vector, count);
-  // The two lifts are conjugate in G exactly when both fixed spaces
-  // occur. The vector centralizer inside M is connected, so in this
-  // case they give distinct M-classes with different transports.
-  const lifts = [false];
-  if (fixed.length === 2) {
-    lifts.push(true);
-  }
   for (const primaries of semisimpleAssignments(domain, vector.primary, count)) {
     for (const { cycles, coefficient } of sources(domain, point, primaries)) {
-      for (const opposite of lifts) {
+      for (const { opposite, sign } of lifts) {
         count();
         const source = Object.freeze({ primaries, cycles, opposite });
-        let sign: number = spinor;
-        if (coveringSign === -1) {
-          sign *= lift * (-1) ** Number(opposite);
-        }
         const weight = coefficient.scale(sign);
         const local = target(source);
         terms.push(

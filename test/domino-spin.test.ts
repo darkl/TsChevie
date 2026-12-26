@@ -242,6 +242,7 @@ it('checks the self-opposite phase, core, rationality, form and term budget', ()
     /maximumTerms/,
   );
   expect(() => pure(3, [2]).values(positive([5]), 'missing')).toThrow(/column/);
+  expect(() => pure(3, [2]).values(positive([5]), '221(1)')).toThrow(/same vector/);
   expect(pure(3, [2]).trace(positive([1, 1, 1, 1, 1])).difference.isZero).toBe(true);
 });
 
