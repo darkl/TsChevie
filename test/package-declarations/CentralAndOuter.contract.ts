@@ -2,6 +2,7 @@ import { rootdatum, Rational } from 'tschevie';
 import {
   evenOrthogonalOuterTorusExpression,
   evenOrthogonalOuterClassTypes,
+  evenOrthogonalFullClassTypes,
   evenOrthogonalOuterExtensionData,
   evenOrthogonalOuterCharacterExpression,
   evenOrthogonalOuterSpringerData,
@@ -131,3 +132,31 @@ families.recognize(liftedClass);
 scalarClasses.expression({ orthogonal: invariant, scalarCharacter: 'omega' }, member.profile);
 // @ts-expect-error A characteristic-two extension needs an explicit characteristic.
 evenOrthogonalOuterExtensionData(outerEvenGroup, { factors: [], residual: invariant.residual });
+
+const full: import('tschevie').EvenOrthogonalFullClassCatalog =
+  evenOrthogonalFullClassTypes(outerEvenGroup);
+const connected: import('tschevie').EvenOrthogonalFusion = full.classInfo({
+  primary: [],
+  plusOne: { rank: 4, form: 'nonsplit', unipotentLabel: '62(2)' },
+});
+const classParameter: import('tschevie').EvenOrthogonalCharacteristicTwoParameter =
+  connected.parameter;
+const ordinary: import('tschevie').EvenOrthogonalFullCharacterExpression = full.expression(
+  invariant,
+  classParameter,
+  1,
+);
+const goFull: import('tschevie').EvenGOFullClassCatalog = evenOrthogonalFullClassTypes(
+  outerEvenGroup,
+  'GO',
+);
+const goClass: import('tschevie').EvenGOConnectedParameter = goFull.classInfo(
+  connected.profile,
+).parameter;
+const sameFull: import('tschevie').EvenGOFullClassInfo = goFull.recognize(goClass);
+const both: Iterable<import('tschevie').NumericEvenOrthogonalFullClassInfo> = full.specialize(4);
+void [ordinary, sameFull, both];
+// @ts-expect-error The full GO parameter needs a multiplier.
+goFull.recognize(classParameter);
+// @ts-expect-error The full O expression needs the extension or induced choice.
+full.expression(invariant, classParameter);

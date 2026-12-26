@@ -2,10 +2,8 @@ import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolyn
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import { orthogonalFactorOrder } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { symbolicConstant, symbolicElement } from '../../symbolic/SymbolicElements.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import {
   orthogonalCharacterDomain,
   type OrthogonalCharacterDomain,
@@ -23,22 +21,29 @@ import type {
 } from '../../irreducible/full-orthogonal/OuterTypes.js';
 import {
   evenOrthogonalSimilitudeCharacterExpression,
-  orthogonalScalarData,
   type EvenOrthogonalSimilitudeCharacterExpression,
 } from '../../irreducible/orthogonal-variants/OrthogonalSimilitudeExpression.js';
 import { evenOrthogonalField } from '../orthogonal/CharacteristicTwoCatalog.js';
 import type { EvenOrthogonalCharacteristicTwoCharacter } from '../orthogonal/CharacteristicTwoTypes.js';
 import { orthogonalCentralizerOrder } from '../orthogonal/OrthogonalJordanData.js';
-import { rationalClassSize, realizableProfiles } from '../PrimaryCounting.js';
+import {
+  evenFamily,
+  isometryChart,
+  similitudeChart,
+  numericEvenFamilies,
+  primaryFromCycles,
+  type EvenClassChart,
+} from './ClassFamilies.js';
 import { traceOrbitCount } from '../TraceOrbitCounts.js';
-import { jordanCycles, traceOrbitKeys, traceOrbitMultiplicity } from '../TraceOrbits.js';
+import { jordanCycles, traceOrbitMultiplicity } from '../TraceOrbits.js';
 import {
   outerFamilyLabel,
   outerRefinements,
   OuterLocalLabels,
   type OuterFamilyLabel,
 } from './OuterClassLabels.js';
-import { outerClassCount, outerFixedCentralizer } from './OuterClassOrders.js';
+import { outerClassCount } from './OuterClassOrders.js';
+import { outerFixedCentralizer } from '../../symbolic/orthogonal/EvenFixedOrders.js';
 import type {
   EvenGOOuterCharacter,
   EvenGOOuterParameter,
@@ -50,10 +55,6 @@ import type {
 
 type Datum = RootDatum | RootDatumCoset;
 type OuterParameter = EvenFieldOrthogonalOuterClass | EvenGOOuterParameter;
-interface Chart<P> extends Pick<EvenFieldData, 'elements' | 'conditions'> {
-  readonly isometry: EvenFieldOrthogonalOuterClass;
-  readonly parameter: P;
-}
 
 function outerData(domain: OrthogonalCharacterDomain, parameter: OuterParameter): EvenFieldData {
   let isometry: EvenFieldOrthogonalOuterClass;
@@ -70,7 +71,7 @@ function outerData(domain: OrthogonalCharacterDomain, parameter: OuterParameter)
 }
 
 /** Common outer class families in the unique rational isometry frame at even q. */
-abstract class OuterFamilies<P extends OuterParameter> {
+export abstract class OuterFamilies<P extends OuterParameter> {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   /** Vector datum used for local marks and ordinary values, including for PGO. */
@@ -171,12 +172,7 @@ abstract class OuterFamilies<P extends OuterParameter> {
       throw new RangeError('Only GO uses a multiplier and a normalized isometry');
     }
     const data = outerData(this.#domain, parameter);
-    const primary = data.parameter.cycles.map((c) => {
-      if (c.unipotentPartition === undefined) {
-        throw new Error('Missing normalized primary partition');
-      }
-      return { degree: c.length, sign: c.sign, partition: c.unipotentPartition };
-    });
+    const primary = primaryFromCycles(data.parameter);
     const label = outerFamilyLabel(this.#domain, { primary, fixed: data.parameter.fixed });
     return this.#family(label, this.chart(data, parameter));
   }
@@ -190,98 +186,56 @@ abstract class OuterFamilies<P extends OuterParameter> {
   }
 
   /** Include the scalar relation precisely in the similitude chart. */
-  protected abstract chart(data: EvenFieldData, parameter?: P): Chart<P>;
+  protected abstract chart(data: EvenFieldData, parameter?: P): EvenClassChart<P>;
 
-  #family(label: OuterFamilyLabel, supplied?: Chart<P>): EvenOrthogonalOuterClassInfo<P> {
+  #family(label: OuterFamilyLabel, supplied?: EvenClassChart<P>): EvenOrthogonalOuterClassInfo<P> {
     const { primary, fixed, fixedRank, fixedForm, blocks, summands } = label;
     const profile = Object.freeze({ primary, fixed });
     const supply = traceOrbitMultiplicity(primary, (d, s) => this.orbitCount(d, s));
-    const scalars = this.#scalars;
-    const { numerator, denominator } = supply.multiplicity;
-    const classMultiplicity = new RationalLaurentPolynomial(numerator.mul(scalars), denominator);
-
-    const unit = symbolicConstant(1);
     const fixedClass = { kind: 'even-field', cycles: [], fixed: summands } as const;
     const local = () => this.#locals.springer(fixedRank, fixedForm).classInfo(fixedClass);
-    let source = supplied;
-    const chart = (): Chart<P> =>
-      (source ??= this.chart(
-        outerData(this.#domain, {
-          ...fixedClass,
-          cycles: jordanCycles(primary, unit),
-        }),
-      ));
-
-    let centralizer: LaurentPolynomial | undefined;
-    const order = (): LaurentPolynomial =>
-      (centralizer ??= outerFixedCentralizer(fixed, blocks, summands)
-        .mul(orthogonalCentralizerOrder(primary, undefined, undefined, 1n, false))
-        .mul(scalars));
-    const size = () => rationalClassSize(this.groupOrder, order());
-
-    return Object.freeze({
-      name: JSON.stringify({ form: this.form, primary, fixed }),
-      profile,
-      fixedRank,
-      fixedForm,
-      componentBlocks: blocks,
-      get localClass() {
-        return local();
+    return evenFamily(
+      {
+        component: 'outer' as const,
+        centralizerIndex: 2 as const,
+        name: JSON.stringify({ form: this.form, primary, fixed }),
+        profile,
+        fixedRank,
+        fixedForm,
+        componentBlocks: blocks,
+        get localClass() {
+          return local();
+        },
       },
-      get parameter() {
-        return chart().parameter;
+      {
+        groupOrder: () => this.groupOrder,
+        scalars: this.#scalars,
+        multiplicity: supply.multiplicity,
+        conditions: Object.freeze([
+          { kind: 'characteristic-is', prime: 2 } as const,
+          ...supply.conditions,
+        ]),
+        centralizer: () =>
+          outerFixedCentralizer(fixed, blocks, summands).mul(
+            orthogonalCentralizerOrder(primary, undefined, undefined, 1n, false),
+          ),
+        chart: () =>
+          supplied ??
+          this.chart(
+            outerData(this.#domain, {
+              ...fixedClass,
+              cycles: jordanCycles(primary, symbolicConstant(1)),
+            }),
+          ),
       },
-      get traceOrbits() {
-        return traceOrbitKeys(chart().isometry.cycles, unit);
-      },
-      conditions: Object.freeze([
-        { kind: 'characteristic-is', prime: 2 } as const,
-        ...supply.conditions,
-      ]),
-      get representativeConditions() {
-        return chart().conditions;
-      },
-      classMultiplicity,
-      scalarFiber: q.sub(1),
-      get centralizerOrderPolynomial() {
-        return order();
-      },
-      get classSizePolynomial() {
-        return size();
-      },
-      classExists(fieldSize: number | bigint): boolean {
-        return classMultiplicity.evaluate(evenOrthogonalField(fieldSize)).toBigInt() > 0n;
-      },
-      validateRepresentative(
-        options: Pick<DeligneLusztigExpressionSpecialization, 'fieldSize' | 'eigenvalues'>,
-      ): void {
-        const { elements, conditions } = chart();
-        validatedEigenvalues(elements, conditions, options);
-      },
-    });
+    );
   }
 
   /** Stream only nonempty families at the selected power of two. */
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericEvenOrthogonalOuterClassInfo<P>, void, undefined> {
-    return this.#numeric(evenOrthogonalField(fieldSize));
-  }
-
-  *#numeric(fieldSize: bigint): Generator<NumericEvenOrthogonalOuterClassInfo<P>, void, undefined> {
-    for (const [family, count] of realizableProfiles(this.classTypes, fieldSize)) {
-      yield Object.freeze({
-        family,
-        fieldSize,
-        classMultiplicity: count,
-        get centralizerOrder() {
-          return family.centralizerOrderPolynomial.evaluate(fieldSize).toBigInt();
-        },
-        get classSize() {
-          return family.classSizePolynomial.evaluate(fieldSize).toBigInt();
-        },
-      });
-    }
+    return numericEvenFamilies(this.classTypes, evenOrthogonalField(fieldSize));
   }
 }
 
@@ -296,13 +250,8 @@ export class EvenOrthogonalOuterClassCatalog extends OuterFamilies<EvenFieldOrth
     Object.freeze(this);
   }
 
-  protected chart(data: EvenFieldData): Chart<EvenFieldOrthogonalOuterClass> {
-    return {
-      parameter: data.parameter,
-      isometry: data.parameter,
-      elements: data.elements,
-      conditions: data.conditions,
-    };
+  protected chart(data: EvenFieldData): EvenClassChart<EvenFieldOrthogonalOuterClass> {
+    return isometryChart(data);
   }
 
   /** Evaluate either ordered extension or an induced row on a profile or marked isometry.
@@ -336,15 +285,8 @@ export class EvenGOOuterClassCatalog extends OuterFamilies<EvenGOOuterParameter>
   protected chart(
     data: EvenFieldData,
     supplied?: EvenGOOuterParameter,
-  ): Chart<EvenGOOuterParameter> {
-    const scalar = supplied ?? { multiplier: symbolicElement('mu', { fieldDegree: 1 }) };
-    const { multiplier, root, condition } = orthogonalScalarData(scalar, true);
-    return {
-      parameter: Object.freeze({ orthogonal: data.parameter, multiplier, scalarRoot: root }),
-      isometry: data.parameter,
-      elements: Object.freeze([...data.elements, multiplier, root]),
-      conditions: Object.freeze([...data.conditions, condition]),
-    };
+  ): EvenClassChart<EvenGOOuterParameter> {
+    return similitudeChart(data, supplied);
   }
 
   /** Evaluate an O row tensored with a character of the unique scalar square root.

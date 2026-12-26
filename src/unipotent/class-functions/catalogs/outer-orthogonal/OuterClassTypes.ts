@@ -52,22 +52,10 @@ export interface EvenGOOuterCharacter {
   readonly extension: OrthogonalExtension;
 }
 
-/** A symbolic family, with orders in the selected full group. */
-export interface EvenOrthogonalOuterClassInfo<Parameter = EvenFieldOrthogonalOuterClass> {
-  /** Canonical family key in the given form, independent of eigenvalue names and scalar lift. */
-  readonly name: string;
-  readonly profile: {
-    readonly primary: readonly DecoratedTraceOrbit[];
-    readonly fixed: EvenOrthogonalOuterMark;
-  };
+/** Shared isometry and scalar data on either Dickson component. */
+export interface EvenFamilyData<Parameter> {
   /** Marked input accepted by the ordinary character evaluator. */
   readonly parameter: Parameter;
-  readonly fixedRank: number;
-  readonly fixedForm: OrthogonalOuterSummand['form'];
-  /** Ordered full component generators, including the one eliminated by Witt parity. */
-  readonly componentBlocks: readonly (readonly number[])[];
-  /** Native rational Springer label of the fixed primary alone, computed on demand. */
-  readonly localClass: EvenOrthogonalOuterRationalClass;
   /** Additive traces in the order of the normalized parameter's cycles. */
   readonly traceOrbits: readonly TraceOrbitKey[];
   /** Exact field and signed-pool requirements for the family. */
@@ -91,11 +79,35 @@ export interface EvenOrthogonalOuterClassInfo<Parameter = EvenFieldOrthogonalOut
   ): void;
 }
 
+/** A symbolic Dickson-odd family with orders in the selected full group. */
+export interface EvenOrthogonalOuterClassInfo<Parameter = EvenFieldOrthogonalOuterClass>
+  extends EvenFamilyData<Parameter> {
+  readonly component: 'outer';
+  /** An outer representative itself belongs to the nonidentity centralizer coset. */
+  readonly centralizerIndex: 2;
+  /** Canonical family key in the given form, independent of eigenvalue names and scalar lift. */
+  readonly name: string;
+  readonly profile: {
+    readonly primary: readonly DecoratedTraceOrbit[];
+    readonly fixed: EvenOrthogonalOuterMark;
+  };
+  readonly fixedRank: number;
+  readonly fixedForm: OrthogonalOuterSummand['form'];
+  /** Ordered full component generators, including the one eliminated by Witt parity. */
+  readonly componentBlocks: readonly (readonly number[])[];
+  /** Native rational Springer label of the fixed primary alone, computed on demand. */
+  readonly localClass: EvenOrthogonalOuterRationalClass;
+}
+
 /** One nonempty family at a specified field size, with exact finite orders. */
-export interface NumericEvenOrthogonalOuterClassInfo<Parameter = EvenFieldOrthogonalOuterClass> {
-  readonly family: EvenOrthogonalOuterClassInfo<Parameter>;
+export interface NumericEvenFamily<Family> {
+  readonly family: Family;
   readonly fieldSize: bigint;
   readonly classMultiplicity: bigint;
   readonly centralizerOrder: bigint;
   readonly classSize: bigint;
 }
+
+/** One nonempty outer family over a particular finite field. */
+export interface NumericEvenOrthogonalOuterClassInfo<Parameter = EvenFieldOrthogonalOuterClass>
+  extends NumericEvenFamily<EvenOrthogonalOuterClassInfo<Parameter>> {}

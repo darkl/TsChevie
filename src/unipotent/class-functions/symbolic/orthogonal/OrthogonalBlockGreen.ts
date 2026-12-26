@@ -11,6 +11,7 @@ import {
 } from '../signed-cycles/SignedBlockMatching.js';
 import { symbolicConstant } from '../SymbolicElements.js';
 import type { OrthogonalBlockChoice } from './OrthogonalBlockClasses.js';
+import { connectedFixedCentralizer } from './EvenFixedOrders.js';
 import type { CharacteristicTwoBlock } from './CharacteristicTwoBlocks.js';
 
 /** The connected factor with its selected orbit of rational Green columns. */
@@ -34,6 +35,12 @@ function blockRank(block: OrthogonalGreenBlock): number {
 export function orthogonalUnipotentOrder(block: OrthogonalGreenBlock): LaurentPolynomial {
   if (block.identity) {
     return block.order;
+  }
+  if ('info' in block) {
+    const order = connectedFixedCentralizer(block.info);
+    if (order !== undefined) {
+      return order;
+    }
   }
   if (block.family === undefined) {
     throw new Error('A torus only has identity unipotence');

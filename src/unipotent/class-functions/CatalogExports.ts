@@ -208,6 +208,25 @@ export type {
   OddOrthogonalJordanProfile,
 } from './catalogs/orthogonal/OddOrthogonalJordanTypes.js';
 export {
+  evenOrthogonalFullClassTypes,
+  EvenOrthogonalFullClassCatalog,
+  EvenGOFullClassCatalog,
+} from './catalogs/outer-orthogonal/FullClassCatalog.js';
+export { EvenOrthogonalFullCharacterExpression } from './irreducible/orthogonal-variants/FullOrthogonalExpression.js';
+export type {
+  EvenGOConnectedParameter,
+  EvenGOFullCharacter,
+  EvenGOFullClassInfo,
+  EvenGOFullParameter,
+  EvenOrthogonalConnectedProfile,
+  EvenOrthogonalFullClassInfo,
+  EvenOrthogonalFullParameter,
+  EvenOrthogonalFullProfile,
+  EvenOrthogonalFusion,
+  NumericEvenGOFullClassInfo,
+  NumericEvenOrthogonalFullClassInfo,
+} from './catalogs/outer-orthogonal/FullClassTypes.js';
+export {
   evenOrthogonalOuterClassTypes,
   EvenOrthogonalOuterClassCatalog,
   EvenGOOuterClassCatalog,

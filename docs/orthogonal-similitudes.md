@@ -166,10 +166,11 @@ order.
 
 ### GO and PGO class families
 
-In characteristic two, the [outer class catalog](even-outer-classes.md)
-uses `evenOrthogonalOuterClassTypes(G, 'GO')` on a vector datum or
-`evenOrthogonalOuterClassTypes(G, 'PGO')` on an adjoint datum. The
-unique scalar square root preserves every Dickson-odd isometry mark.
+In characteristic two, the [full class catalog](even-outer-classes.md)
+uses `evenOrthogonalFullClassTypes(G, 'GO')` on a vector datum or
+`evenOrthogonalFullClassTypes(G, 'PGO')` on an adjoint datum. The
+unique scalar square root preserves the isometry marks on both components.
+The connected families record the SO classes in each full orbit.
 
 Choose `goClassTypes` on the SO vector datum or `pgoClassTypes` on the
 adjoint datum. Both catalogs cover dimension $2n$ for $n\ge2$ and odd

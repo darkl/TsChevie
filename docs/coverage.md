@@ -1504,10 +1504,12 @@ In characteristic two, `evenOrthogonalOuterExtensionData` gives the
 of every invariant residual symbol, the induction sign and the terms
 of each odd-defect series. The full evaluator combines these with all
 linear and unitary return factors in the local Witt frame.
-At even q, [`evenOrthogonalOuterClassTypes`](even-outer-classes.md)
-counts and recognizes marked outer Jordan families in O, GO and PGO.
-It lists all rational refinements of a partition, provides exact centralizer
-and class orders and evaluates the chosen extension on formal eigenvalues.
+At even q, [`evenOrthogonalFullClassTypes`](even-outer-classes.md)
+lists and recognizes marked O, GO and PGO families on both components.
+It records how SO classes fuse, computes exact multiplicities, centralizers
+and class sizes, and evaluates a full row on formal eigenvalues.
+`evenOrthogonalOuterClassTypes` specializes to the outer component and
+lists the rational refinements of a partition.
 
 ## Remaining classical ordinary-character scope
 

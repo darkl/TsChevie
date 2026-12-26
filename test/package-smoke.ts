@@ -979,6 +979,20 @@ assert.deepEqual(
   ['8', '4', '8', '8', '8'],
 );
 
+assert.equal(api.evenOrthogonalFullClassTypes, values.evenOrthogonalFullClassTypes);
+const fullTypes = values.evenOrthogonalFullClassTypes(data.rootdatum('so', 4));
+const tensorAxis = fullTypes.classInfo({
+  primary: [],
+  plusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+});
+assert.equal(tensorAxis.connectedClasses.length, 2);
+const inducedAxis = fullTypes.expression(
+  { characteristic: 2, factors: [], residual: { rank: 2, characterIndex: 1 } },
+  tensorAxis.parameter,
+  'induced',
+);
+assert.ok(inducedAxis.terms[0].coefficient.equals(api.q));
+
 assert.equal(api.evenOrthogonalOuterClassTypes, values.evenOrthogonalOuterClassTypes);
 const outerTypes = values.evenOrthogonalOuterClassTypes(data.rootdatum('pso-', 4), 'PGO');
 const symmetry = outerTypes.classInfo({ primary: [], fixed: 'reflection' });

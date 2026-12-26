@@ -1,3 +1,6 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import { OrthogonalCharacterTerms } from '../orthogonal/OrthogonalCharacterTerms.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
@@ -8,6 +11,7 @@ import {
 } from '../full-orthogonal/OuterExpression.js';
 import type {
   OrthogonalCharacterCondition,
+  OrthogonalCharacterTerm,
   OrthogonalJordanCharacter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type {
@@ -51,7 +55,7 @@ function connectedSource(
 /** Delegate outer traces with their existing guards and sum both SO rows for induction. */
 export function orthogonalSimilitudeSources(
   input: EvenOrthogonalSimilitudeInput,
-  character: EvenOrthogonalSimilitudeCharacter,
+  character: Pick<EvenOrthogonalSimilitudeCharacter, 'orthogonal' | 'extension'>,
   parameter: EvenOrthogonalSimilitudeIsometryClass,
   budget: number,
 ): readonly EvenOrthogonalSimilitudeSource[] {
@@ -98,6 +102,29 @@ export function orthogonalSimilitudeSources(
     throw new RangeError('An invariant SO label requires an extension sign');
   }
   return [source];
+}
+
+/** Collect the ordered source terms once, adjoining a scalar argument only on GO and GSO. */
+export function orthogonalSourceTerms(
+  sources: readonly EvenOrthogonalSimilitudeSource[],
+  maximumTerms: number,
+  root?: SymbolicElement,
+): readonly OrthogonalCharacterTerm[] {
+  const terms = new OrthogonalCharacterTerms();
+  let count = 0;
+  for (const source of sources) {
+    for (const t of source.terms) {
+      if (++count > maximumTerms) {
+        throw new RangeError('Orthogonal character expression exceeds maximumTerms');
+      }
+      let argument = t.theta.argument;
+      if (root !== undefined) {
+        argument = [...argument, root.expression];
+      }
+      terms.add(argument, t.coefficient, new Rational(1), t.quadraticMinusOne, t.orthogonalPhase);
+    }
+  }
+  return terms.finish();
 }
 
 /** Kernel character of (c,h) -> c*h on the scalar times isometry central product. */

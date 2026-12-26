@@ -1,5 +1,4 @@
 import { q } from '../../../../algebra/LaurentPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -15,10 +14,7 @@ import {
   immutableElement,
 } from '../../symbolic/SymbolicElementArithmetic.js';
 import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
-import {
-  OrthogonalCharacterTerms,
-  specializeOrthogonalCharacter,
-} from '../orthogonal/OrthogonalCharacterTerms.js';
+import { specializeOrthogonalCharacter } from '../orthogonal/OrthogonalCharacterTerms.js';
 import type {
   OrthogonalCharacterCondition,
   OrthogonalCharacterCoordinate,
@@ -27,6 +23,7 @@ import type {
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import {
   orthogonalSimilitudeSources,
+  orthogonalSourceTerms,
   orthogonalScalarDescent,
 } from './OrthogonalSimilitudeSource.js';
 import type {
@@ -154,23 +151,7 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
     }
     this.characterConditions = Object.freeze(conditions);
     this.conditions = Object.freeze([...source.conditions, condition]);
-    const terms = new OrthogonalCharacterTerms();
-    let count = 0;
-    for (const s of sources) {
-      for (const t of s.terms) {
-        if (++count > maximumTerms) {
-          throw new RangeError('Orthogonal similitude expression exceeds maximumTerms');
-        }
-        terms.add(
-          [...t.theta.argument, root.expression],
-          t.coefficient,
-          new Rational(1),
-          t.quadraticMinusOne,
-          t.orthogonalPhase,
-        );
-      }
-    }
-    this.terms = terms.finish();
+    this.terms = orthogonalSourceTerms(sources, maximumTerms, root);
     this.#elements = Object.freeze([
       multiplier,
       root,

@@ -1,12 +1,62 @@
-# Outer orthogonal class families in characteristic two
+# Full orthogonal class families in characteristic two
 
-`evenOrthogonalOuterClassTypes` describes Dickson-odd classes over all
-powers of two. Start with the SO vector datum for O or GO, or the
-adjoint datum for PGO. Both Witt forms use the same primary and mark
-conventions. Supply a marked profile to `classInfo`, or iterate
-`classTypes` to see the families in a given rank.
+`evenOrthogonalFullClassTypes` covers both Dickson components of O,
+GO and PGO in either Witt form over every field of characteristic two.
+Use `classInfo` for a single family, `classTypes` to iterate the families,
+or `classCountFormula` for their total number of rational classes as a
+polynomial in $q$. Only specialization requires a field size.
+
+## Connected classes and fusion
+
+In split dimension four, an isometry interchanges the two factors of
+SO. A unipotent element supported on either factor represents the same
+O class. The character induced from Steinberg on the first factor and
+the trivial character on the second has value $q$ on this class and
+vanishes on the outer component.
+
+```ts
+import { evenOrthogonalFullClassTypes, rootdatum } from 'tschevie';
+
+const classes = evenOrthogonalFullClassTypes(rootdatum('so', 4));
+const axis = classes.classInfo({
+  primary: [],
+  plusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+});
+const row = { characteristic: 2, factors: [], residual: { rank: 2, characterIndex: 1 } } as const;
+const inside = classes.expression(row, axis.profile, 'induced');
+const outside = classes.expression(row, { primary: [], fixed: 'reflection' }, 'induced');
+console.log(axis.connectedClasses.map((c) => c.plusOne?.unipotentLabel).join(' / '));
+console.log(axis.centralizerIndex, String(inside.terms[0].coefficient), outside.terms.length);
+console.log(String(classes.classCount(2)));
+```
+
+```text
+11,2 / 2,11
+1 q 0
+9
+```
+
+- On `component: 'connected'`, use an SO profile with `primary` and,
+  when present, the native `plusOne` mark. The full catalog retains the
+  selected representative in `parameter`. Its `connectedClasses` list
+  contains the one or two SO families in the full orbit, in orientation
+  order. Either choice gives the same full family `name` and multiplicity.
+  Without a 1-primary the default orientation is `'even'`.
+- On `component: 'outer'`, use `primary` and `fixed` as below. The
+  subcatalogs `classes.connected` and `classes.outer` give direct access
+  to the SO families before fusion and to the Dickson-odd families.
+- For an invariant SO row the two extensions agree on SO and have
+  opposite traces outside it. For an exchanged pair, `'induced'` sums
+  the two SO values on the connected component.
+
+Fusion uses the native SO orbit and its rational mark. For example,
+`62(11)` and `62(2)` in nonsplit dimension eight remain distinct, as
+do `3311(11)` and `3311(2)`. See the
+[twisted D normalization](even-twisted-d-normalization.md).
 
 ## From a family to a value
+
+Use `evenOrthogonalOuterClassTypes` to work only with the outer component.
 
 In $\mathrm{PGO}_4^-(q)$ take one nontrivial norm-one pair and a
 symmetry on the remaining plane. The trace of the pair has degree one,
@@ -59,8 +109,8 @@ nonzero trace $y=x+x^{-1}$. Its degree $d$ and the splitting sign of
 $X^2-yX+1$ specify a GL or unitary factor over $q^d$. A partition
 $\lambda$ occupies rank $d|\lambda|$. Each unitary factor contributes
 $(-1)^{|\lambda|}$ to the Witt sign. This determines the form of the
-remaining 1-primary, which has positive rank because the Dickson
-invariant is odd.
+remaining 1-primary. On the outer component it has positive rank
+because the Dickson invariant is odd. Here are three ways to specify it.
 
 - With actual orthogonal summands, pass `fixed` as in the
   [Springer catalog](outer-orthogonal-traces.md#principal-green-values).
@@ -148,8 +198,8 @@ to stream the nonempty families and their finite counts.
 
 ## Counting and centralizers
 
-The following coefficient gives `classCountFormula` for either form of O
-and PGO in dimension $2n$.
+The outer count $K_{\rm out}$, available as `classes.outer.classCountFormula`,
+is the following coefficient for either form of O and PGO in dimension $2n$.
 
 $$
 [t^n]\;\frac{\sum_{d>0\;\mathrm{odd}}t^{d^2}}
@@ -178,8 +228,63 @@ the remaining equal blocks in pairs. At all other sizes pair every
 block. For $a>0$ pairs use $\mathrm{Sp}_{2a}$, except that an isolated
 odd size has $\mathrm{SO}_{2a}$ of its actual marked form. Include
 one factor two per component block, counting the disconnected factors
-exactly once. The power of $q$ for the unipotent radical is the
+exactly once. When a connected label involves several component blocks
+and an isolated odd factor, the native SO column supplies the order with
+its individual rational signs. The power of $q$ for the unipotent radical is the
 centralizer dimension in
 [De Franceschi–Liebeck–O’Brien, (5.2.2)](https://arxiv.org/abs/2401.07557)
 minus the sum of the reductive dimensions. Dividing the full group
 order by this centralizer gives `classSizePolynomial`.
+
+### Fusion and the total count
+
+Write $H=\mathrm{SO}_{2n}^\eta(q)$ and $G=\mathrm O_{2n}^\eta(q)$,
+with $\eta=1$ for the split form and $-1$ otherwise. On a class
+contained in $H$, the number of $H$-classes is
+$2/[C_G(x):C_H(x)]$. Thus `centralizerIndex` is two for a single
+connected class and one for a pair. For $x$ outside $H$ it is always
+two, since $x$ itself centralizes $x$. The $H$- and $G$-orbits outside
+$H$ therefore agree. By the orbit-counting lemma their number is
+
+$$
+K_{\rm out}=\frac{1}{|H|}\sum_{h\in H}|C_G(h)\setminus C_H(h)|.
+$$
+
+The summand equals $|C_H(h)|$ exactly when the $H$-class of $h$ is
+$G$-stable, and is zero otherwise. Each stable class therefore
+contributes one. Let $S_n^\eta$ count the $G$-classes that split into
+two $H$-classes. The full class count is $2K_{\rm out}+S_n^\eta$.
+
+To compute $S_n^\eta$, the nonfixed primary centralizers are connected
+and have trivial Dickson invariant. By
+[Fulman–Saxl–Tiep, Theorem 2.5](https://arxiv.org/abs/1004.2678),
+the splitting 1-primaries are exactly the sums of paired even blocks
+$W(2j)$, including the empty sum. Their local form is split and their
+series is $\prod_{j\ge1}(1-t^{2j})^{-1}$.
+
+For the nonfixed primaries count the monics above both with and without
+their Witt sign. At even Jordan sizes the sign is always positive. At
+an odd size $j$, an irreducible trace polynomial $f$ with root $y$
+contributes the sign $(-1)^{\operatorname{Tr}_{q/2}(f'(0)/f(0))}$.
+Indeed, $X^2-yX+1$ splits over the trace field precisely when $1/y^2$
+has zero absolute trace. This trace equals that of $1/y$, and the sum
+of the conjugates of $1/y$ is $f'(0)/f(0)$ in characteristic two.
+The logarithmic derivative makes the sign multiplicative. In degree
+one the sum over nonzero constants is $-1$. In every higher degree the
+sum vanishes by varying the linear coefficient with the nonzero constant
+fixed. The signed factor at odd $j$ is therefore $1-t^j$.
+
+Multiplying by the fixed series gives the unsigned and signed products,
+respectively. Selecting the required Witt form yields
+
+$$
+2S_n^\eta=[t^n]\left(
+\frac{\prod_{j\ {\rm odd}}(1-t^j)}{\prod_{j\ge1}(1-qt^j)}
++\eta\,\frac{\prod_{j\ {\rm odd}}(1-t^j)}{\prod_{j\ge1}(1-qt^{2j})}
+\right).
+$$
+
+PGO has the same count. GO has $q-1$ times as many classes.
+For example, the two full groups $\mathrm O_{12}^{\pm}(2)$ have
+respectively 221 and 204 classes in the connected component, and 171
+in the outer component in either form.
