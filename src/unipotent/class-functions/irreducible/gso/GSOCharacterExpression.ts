@@ -135,7 +135,10 @@ export class GSOCharacterExpression {
   ) {
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const data = gsoCharacterData(input, character);
-    const { domain, negative } = data;
+    const {
+      domain,
+      symbols: { negative },
+    } = data;
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;

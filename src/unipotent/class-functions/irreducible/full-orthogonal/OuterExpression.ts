@@ -46,7 +46,14 @@ export function outerSymbols(character: OrthogonalJordanCharacter): OuterSymbols
   if ((!a.degenerate && !b.degenerate) !== (character.constituent !== undefined)) {
     throw new RangeError('Choose a constituent exactly when both fixed symbols are nondegenerate');
   }
-  return { first: a.rows, second: b.rows, negative, induced: a.degenerate && b.degenerate };
+  return {
+    first: a.rows,
+    second: b.rows,
+    negative,
+    firstDegenerate: a.degenerate,
+    secondDegenerate: b.degenerate,
+    induced: a.degenerate && b.degenerate,
+  };
 }
 
 /** An ordinary O(2n) row on the nonidentity component, in its supplied SO vector frame. */

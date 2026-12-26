@@ -3,6 +3,7 @@ import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynom
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
+import type { OuterSymbols } from '../full-orthogonal/OuterTypes.js';
 import { outerSymbols } from '../full-orthogonal/OuterExpression.js';
 import {
   normalizedOrthogonalCharacter,
@@ -12,7 +13,6 @@ import {
 } from '../orthogonal/OrthogonalCharacterDomain.js';
 import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import type {
-  OrthogonalCharacterCore,
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
@@ -22,7 +22,9 @@ import type { GSOCharacter } from './GSOTypes.js';
 export interface GSOCharacterData {
   readonly domain: OrthogonalCharacterDomain;
   readonly character: GSOCharacter;
-  readonly negative: OrthogonalCharacterCore | undefined;
+  readonly symbols: OuterSymbols;
+  /** Graph conjugation can change the SO embedding or just the GSO multiplier lift. */
+  readonly graphAction: 'invariant' | 'orientation' | 'multiplier';
   readonly degree: ValuePolynomial;
   readonly coordinates: readonly OrthogonalCharacterCoordinate[];
   readonly conditions: readonly OrthogonalCharacterCondition[];
@@ -35,7 +37,16 @@ export function gsoCharacterData(
 ): GSOCharacterData {
   const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
   const row = normalizedOrthogonalCharacter(character.orthogonal, domain);
-  const { negative } = outerSymbols(row);
+  const symbols = outerSymbols(row);
+  let graphAction: GSOCharacterData['graphAction'] = 'invariant';
+  if (symbols.induced) {
+    graphAction = 'orientation';
+  } else if (
+    (row.spinorTwist && symbols.secondDegenerate) ||
+    (!row.spinorTwist && symbols.firstDegenerate)
+  ) {
+    graphAction = 'multiplier';
+  }
   const induced = character.extension === 'induced';
   if (
     induced !== (row.constituent !== undefined) ||
@@ -57,7 +68,8 @@ export function gsoCharacterData(
   return {
     domain,
     character: Object.freeze({ ...character, orthogonal: row }),
-    negative,
+    symbols,
+    graphAction,
     degree: polynomialCombination([[orthogonalCharacterDegree(row, domain), 1 + Number(induced)]]),
     coordinates: Object.freeze([
       ...coordinates.map((coord, i) => {

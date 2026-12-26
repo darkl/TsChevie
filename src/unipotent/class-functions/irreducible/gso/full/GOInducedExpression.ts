@@ -1,5 +1,4 @@
-// Clifford induction for a GSO row with graph-noninvariant SO restriction.
-// The row certificate and the class transport are proved in docs/orthogonal-similitudes.md.
+// Graph orbits and their two transports are proved in docs/orthogonal-outer-ordinary.md.
 import { Rational } from '../../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
@@ -12,10 +11,7 @@ import type {
 } from '../../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import { immutableElement, expressionPower } from '../../../symbolic/SymbolicElementArithmetic.js';
-import {
-  EvenOrthogonalOuterCharacterExpression,
-  outerSymbols,
-} from '../../full-orthogonal/OuterExpression.js';
+import { outerClassData } from '../../full-orthogonal/OuterClasses.js';
 import {
   OrthogonalCharacterTerms,
   specializeOrthogonalCharacter,
@@ -32,7 +28,7 @@ import { gsoCharacterData } from '../GSOCharacterData.js';
 import type { GSOCharacter } from '../GSOTypes.js';
 import type { GOInducedClass } from './GOInducedTypes.js';
 
-/** An irreducible GO character induced from a GSO row whose SO restriction is graph-noninvariant. */
+/** An irreducible GO character induced from a graph-noninvariant GSO row. */
 export class GOInducedCharacterExpression {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
@@ -50,8 +46,9 @@ export class GOInducedCharacterExpression {
   readonly #elements: readonly SymbolicElement[];
 
   /** Sum the two connected traces, or construct a validated zero on an improper similitude.
-   * Both fixed dual symbols must be degenerate, including an omitted symbol.
-   * This certifies noninvariance through restriction to SO and needs no outer extension sign.
+   * After the spinor swap the positive fixed symbol must be degenerate (absence counts).
+   * For a nondegenerate negative symbol, graph conjugation changes just the multiplier lift.
+   * Otherwise it exchanges the two SO embeddings.
    * @throws RangeError for an invariant source, invalid labels, class data or a term overflow. */
   constructor(
     input: RootDatum | RootDatumCoset,
@@ -62,10 +59,8 @@ export class GOInducedCharacterExpression {
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const data = gsoCharacterData(input, character);
     const row = data.character.orthogonal;
-    if (!outerSymbols(row).induced) {
-      throw new RangeError(
-        'GO induction here requires a graph-noninvariant SO source with two degenerate fixed symbols',
-      );
+    if (data.graphAction === 'invariant') {
+      throw new RangeError('GO induction requires a graph-noninvariant GSO row');
     }
     this.group = data.domain.group;
     if (data.domain.coset) {
@@ -80,7 +75,13 @@ export class GOInducedCharacterExpression {
       const point = parameter.class;
       const first = new GSOCharacterExpression(input, this.character, point, budget);
       let second: GSOCharacterExpression;
-      if (point.kind === 'nonsquare') {
+      if (data.graphAction === 'multiplier') {
+        let extension: 1 | -1 = -1;
+        if (this.character.extension === -1) {
+          extension = 1;
+        }
+        second = new GSOCharacterExpression(input, { ...this.character, extension }, point, budget);
+      } else if (point.kind === 'nonsquare') {
         let orientation: 'even' | 'odd' = 'odd';
         if (point.orientation === 'odd') {
           orientation = 'even';
@@ -145,15 +146,9 @@ export class GOInducedCharacterExpression {
       if (mu.field.degree !== 1 || c.field.degree !== 1) {
         throw new RangeError('Square outer GO data need a base-field multiplier and scalar root');
       }
-      const validator = new EvenOrthogonalOuterCharacterExpression(
-        input,
-        row,
-        parameter.orthogonal,
-        'induced',
-        budget,
-      );
+      const validator = outerClassData(data.domain, parameter.orthogonal);
       if (validator.parameter.kind !== 'odd-field') {
-        throw new Error('Expected odd-field outer class data');
+        throw new RangeError('Expected odd-field outer class data');
       }
       this.sources = Object.freeze([]);
       this.parameter = Object.freeze({
@@ -170,11 +165,7 @@ export class GOInducedCharacterExpression {
           right: mu.expression,
         }),
       ]);
-      this.#elements = Object.freeze([
-        mu,
-        c,
-        ...validator.parameter.cycles.map((cycle) => cycle.element),
-      ]);
+      this.#elements = Object.freeze([mu, c, ...validator.elements]);
     } else {
       throw new RangeError('Select a connected, square-outer or nonsquare-outer GO class');
     }

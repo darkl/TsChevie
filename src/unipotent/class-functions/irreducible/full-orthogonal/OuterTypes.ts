@@ -54,6 +54,8 @@ export interface OuterSymbols {
   readonly first: SymbolRows;
   readonly second: SymbolRows;
   readonly negative: OrthogonalCharacterCore | undefined;
+  readonly firstDegenerate: boolean;
+  readonly secondDegenerate: boolean;
   readonly induced: boolean;
 }
 
