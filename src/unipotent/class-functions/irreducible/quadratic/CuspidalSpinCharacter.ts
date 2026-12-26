@@ -118,6 +118,13 @@ export function quadraticSpinOrder(
   return { reference, coefficient: new Polynomial([scalar], degree + m / 2) };
 }
 
+/** Compare the chain lengths on one fixed space, independent of primitive marks. */
+export function sameChains(x: SignedSpinFixed, y: SignedSpinFixed): boolean {
+  return (
+    x.partition.length === y.partition.length && x.partition.every((n, i) => y.partition[i] === n)
+  );
+}
+
 /** Match both sign partitions in either input order and allow simultaneous rescaling. */
 export function matchesReference(
   primary: readonly SignedSpinPrimary[],
@@ -130,8 +137,7 @@ export function matchesReference(
         (block) =>
           'eigenvalue' in block &&
           space.eigenvalue === block.eigenvalue &&
-          space.partition.length === block.partition.length &&
-          space.partition.every((length, index) => length === block.partition[index]),
+          sameChains(space, block),
       ),
     )
   );

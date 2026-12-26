@@ -6,17 +6,17 @@ import {
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, gcd } from '../../../../algebra/Rational.js';
-import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  partitionTuples,
+  type Bipartition,
+} from '../../../classical/characters/ClassicalSymbols.js';
 import {
   signedCharacterData,
   signedCyclePolynomial,
 } from '../../../classical/characters/SignedCharacters.js';
-import {
-  integerPartitions,
-  partitionStatistic,
-} from '../../../classical/characters/SymmetricCharacters.js';
+import { partitionStatistic } from '../../../classical/characters/SymmetricCharacters.js';
 import { spinBipartition } from '../../../classical/springer/SpinSpringer.js';
-import { springerGreenBlock, type SpringerGreenBlock } from '../../../green/SpringerGreen.js';
+import { relativeGreenColumns, type SpringerGreenBlock } from '../../../green/SpringerGreen.js';
 import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
 import { springerSymbols } from '../../../classical/springer/ClassicalSpringer.js';
 import { classicalClassParameter } from '../../../classical/springer/ClassicalClassParameters.js';
@@ -30,22 +30,27 @@ export type LocalTwist = (cycles: Bipartition) => Polynomial;
 interface SpinBlock {
   readonly origin: number;
   readonly rows: ReadonlyMap<string, number>;
-  readonly data: SpringerGreenBlock;
+  readonly data: Pick<SpringerGreenBlock, 'green'>;
 }
 
 const cache = new Map<string, SpinBlock>();
 const zero = new Polynomial([]);
 
+/** Section 24.5 correction sgn(π)ν^i for the triangular seed of index i. */
+export function triangularCorrection(index: number, rank: number, cycles: Bipartition): Sign {
+  const exponent = rank - cycles[0].length - cycles[1].length + (index % 2) * cycles[1].length;
+  if (exponent % 2 === 0) {
+    return 1;
+  }
+  return -1;
+}
+
 /** Geometric correction in Section 17.5 for the connected-centralizer lift. */
 export function regularCorrection(residual: SpinResidual, rank: number, cycles: Bipartition): Sign {
-  let exponent = 0;
   if (residual !== 4) {
-    exponent = rank - cycles[0].length - cycles[1].length;
+    return triangularCorrection(triangularIndex(residual), rank, cycles);
   }
-  if (residual === 1 || residual === 4 || residual === 6) {
-    exponent += cycles[1].length;
-  }
-  if (exponent % 2 === 0) {
+  if (cycles[1].length % 2 === 0) {
     return 1;
   }
   return -1;
@@ -58,26 +63,56 @@ function indices(relativeRank: number): ReadonlyMap<string, number> {
 }
 
 function greenBlock(
-  dimension: number,
   relativeRank: number,
   rows: ReadonlyMap<string, number>,
   dimensions: readonly number[],
 ): SpinBlock {
-  const rank = Math.floor(dimension / 2);
   const weyl = signedCharacterData(relativeRank);
   if (Object.keys(dimensions).length !== rows.size) {
     throw new Error('Incomplete local Spin Springer correspondence');
   }
-  const data = springerGreenBlock({
-    rank,
-    positiveRoots: rank * (rank - 1 + (dimension % 2)),
-    relativeRank,
+  const data = relativeGreenColumns({
     relativePositiveRoots: relativeRank ** 2,
     weyl,
     dimensions,
   });
   const origin = weyl.partitions.findIndex(([positive]) => positive.length === relativeRank);
   return { rows, origin, data };
+}
+
+function triangularIndex(dimension: number): number {
+  return (Math.sqrt(8 * dimension + 1) - 1) / 2;
+}
+
+// If a and b count odd lengths congruent to 1 and 3 modulo four,
+// their minimum total is 2a²−a+2b²+b = T_i + 4ab at fixed charge a−b.
+// The free increments on both lists and the pairs of even lengths
+// are three partitions of total size t−ab. This keeps the enumeration
+// in the relative rank t even when the cuspidal seed is large.
+function* faithfulShapes(index: number, rank: number): Generator<number[], void, undefined> {
+  let a = 0;
+  let b = 0;
+  if (index % 2 === 0) {
+    b = index / 2;
+  } else {
+    a = (index + 1) / 2;
+  }
+
+  for (; a * b <= rank; a++, b++) {
+    for (const [first, second, pairs] of partitionTuples(rank - a * b, 3)) {
+      if (first.length > a || second.length > b) {
+        continue;
+      }
+      const shape = pairs.flatMap((k) => [2 * k, 2 * k]);
+      for (let j = 0; j < a; j++) {
+        shape.push(4 * (a - j - 1 + (first[j] ?? 0)) + 1);
+      }
+      for (let j = 0; j < b; j++) {
+        shape.push(4 * (b - j - 1 + (second[j] ?? 0)) + 3);
+      }
+      yield shape.sort((x, y) => y - x);
+    }
+  }
 }
 
 // Each admissible partition carries at most one system of the chosen
@@ -90,34 +125,18 @@ function twoBlockSeries(dimension: number, relativeRank: number): SpinBlock {
   }
   const rows = indices(relativeRank);
   const dimensions: number[] = [];
-  for (const partition of integerPartitions(dimension)) {
-    let odd = 0,
-      valid = true;
-    for (let i = 0; i < partition.length; i++) {
-      if (partition[i] % 2 === 0) {
-        if (partition[i] !== partition[i + 1]) {
-          valid = false;
-          break;
-        }
-        i++;
-      } else {
-        if (partition[i] === partition[i + 1]) {
-          valid = false;
-          break;
-        }
-        odd++;
-      }
-    }
-    if (!valid) {
-      continue;
-    }
+  const seed = triangularIndex(dimension - 4 * relativeRank);
+
+  for (const partition of faithfulShapes(seed, relativeRank)) {
     const index = rows.get(JSON.stringify(spinBipartition(partition)));
-    if (index !== undefined) {
-      // Half the centralizer dimension minus half the absolute rank.
-      dimensions[index] = (2 * partitionStatistic(partition) - odd + (dimension % 2)) / 4;
+    if (index === undefined || dimensions[index] !== undefined) {
+      throw new Error('Invalid faithful Spin Springer correspondence');
     }
+    const odd = partition.filter((x) => x % 2 !== 0).length;
+    dimensions[index] = (2 * partitionStatistic(partition) - odd + (dimension % 2)) / 4;
   }
-  const result = greenBlock(dimension, relativeRank, rows, dimensions);
+
+  const result = greenBlock(relativeRank, rows, dimensions);
   cache.set(key, result);
   return result;
 }
@@ -162,7 +181,7 @@ export function vectorSeries(rank: number): VectorSeries {
       supports.set(partition.join(','), systems);
     }
   }
-  const result = { ...greenBlock(2 * rank, relativeRank, rows, dimensions), supports };
+  const result = { ...greenBlock(relativeRank, rows, dimensions), supports };
   vectorCache.set(rank, result);
   return result;
 }
@@ -225,7 +244,7 @@ export function twistColumn(
 /** Twist a single faithful local system using its rational flag value. */
 export function twoBlockTwist(
   partition: readonly number[],
-  residual: Exclude<SpinResidual, 4>,
+  residual: number,
   base: () => Polynomial,
 ): LocalTwist {
   const dimension = partition.reduce((sum, part) => sum + part, 0);
@@ -236,11 +255,7 @@ export function twoBlockTwist(
   }
   return (cycles) => {
     const value = base();
-    if (
-      value.isZero ||
-      cycles[0].length === rank ||
-      partition[0] === dimension - (1 - (dimension % 2))
-    ) {
+    if (value.isZero || cycles[0].length === rank || parameter[0][0] === rank) {
       return value;
     }
     // The determinant system on the first support needs only the ratio

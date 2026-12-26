@@ -1783,6 +1783,22 @@ const higherTrace: import('tschevie').QuadraticSpinSeriesTrace = higherSeries.tr
 const higherTerms: readonly import('tschevie').QuadraticSpinSeriesTerm[] = higherTrace.terms;
 void cycleWeights;
 void higherTerms;
+const markedCycles: import('tschevie/unipotent').QuadraticSpinSeriesPoint = {
+  ...higherPoint,
+  complete(flag: import('tschevie').QuadraticSpinFlag): 1 | -1 {
+    const columns: readonly import('tschevie').SignedSpinColumn[] = flag.columns;
+    void columns;
+    return flag.residual.signs[0];
+  },
+  transportTuple(tuple: import('tschevie/unipotent').QuadraticSpinTuple): 1 | -1 {
+    const scalars: readonly import('tschevie').PairedSpinPrimary[] = tuple.primaries;
+    void scalars;
+    return 1;
+  },
+};
+void higherSeries.trace(markedCycles);
+// @ts-expect-error Each transported mark is a sign.
+higherSeries.trace({ ...higherPoint, transportTuple: () => 0 });
 // @ts-expect-error A signed cycle has a linear or dual return.
 quadraticSpinInduction(cuspidalPair.symbol.rows, [{ length: 1, sign: 0 }]);
 // @ts-expect-error A normalized local ratio is an exact polynomial.

@@ -350,6 +350,8 @@ export type {
 } from './irreducible/domino/DominoSpinTypes.js';
 export { quadraticSpinSeries } from './irreducible/quadratic/QuadraticSpinSeries.js';
 export type {
+  QuadraticSpinFlag,
+  QuadraticSpinTuple,
   QuadraticSpinSeries,
   QuadraticSpinSeriesParameter,
   QuadraticSpinSeriesPoint,

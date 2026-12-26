@@ -13,7 +13,7 @@ computes the complete ordinary sum $S=\rho_1+\rho_2$ in the
 same paired spectrum. For the [pure cuspidal pair](#the-pure-cuspidal-pair),
 `cuspidalSpinCharacter` also gives both individual values. Use
 [normalized cycle insertion](#higher-defect-cycles) for the remaining
-pure higher-defect symbols.
+pure higher-defect symbols and evaluate their [marked local Green ratios](#marked-local-green-ratios).
 
 ## An ordered difference in Spin₉
 
@@ -164,15 +164,102 @@ reference scalar. For instance, the local factors on the enlarged
 space with seed $(7,3)$ are $1,1$ at $(11,3)$ and
 $q^4(q+1),q^4(1-q)$ at $(7,3,2,2)$ in the same orientation.
 
-**Larger relative rank.** For $m\ge2$ the reference, the joint
-central and spinor vanishing test and the dimensions of the seed
-spaces are automatic. For other surviving classes provide
-`localRatio(cycles)` returning the exact polynomial
-$B_w(x)/B_w(x_m)$ of Section 24 with the three external signs
-set to $+1$. Include all transported local Green factors and
-torus weights. The selector applies the reference coefficient,
-external signs and signed Fourier average. The general calculation
-of these local ratios from Jordan data remains separate.
+## Marked local Green ratios
+
+For every relative rank, `quadraticSpinSeries` computes
+$B_w(x)/B_w(x_m)$ in (24.10) from the vector primaries and
+rational marks. Here $d=3$ and $m=2$. Each sign space has a
+pair of two-chains in addition to its triangular seed. The
+linear and dual cycles can be assigned to either space. With
+both local frames oriented as in §24.7, the row has difference
+$2iq^8$ on the branch $q\equiv3\pmod4$.
+
+```ts
+import { quadraticSpinSeries, Rational } from 'tschevie';
+
+const row = quadraticSpinSeries(3, {
+  multiplier: new Rational(1, 2),
+  symbol: [[0, 1, 4], []],
+});
+const trace = row.trace({
+  primary: [
+    { eigenvalue: 1, partition: [3, 2, 2], signs: [1] },
+    { eigenvalue: -1, partition: [5, 2, 2, 1], signs: [-1, -1] },
+  ],
+  lift: 1,
+  spinor: 1,
+  transport: 1,
+});
+console.log(JSON.stringify(trace.difference.toCanonical(4)));
+```
+
+```text
+[[16,["0","2"]]]
+```
+
+Keep the same two-chain frames and the same oriented negative volume
+at the argument and the reference.
+
+- `transportTuple({ cycles, primaries })` gives the sign of the transported
+  source tuple relative to the reference tuple. Exclude the torus scalars,
+  geometric corrections and external signs. Each entry in `primaries`
+  records one scalar phase in turns and its target primary. The `block`
+  index counts the linear cycles first, then the dual cycles. Equal cycles
+  have distinct positions.
+- Use `transport` for a common sign, with the rank-one convention above.
+  The tuple callback takes precedence. If all cycles stay on the
+  lengthened space and the completions use the reference frame,
+  the same semisimple lift gives transport $+1$.
+- `complete({ primary, index, columns, residual })` gives the spinor
+  sign of the proper completion of the ordered frames $(Lw,w)$,
+  including the final isometry to the triangular seed of index
+  $i$. For a single surviving flag model its sign can be absorbed
+  in the tuple mark. Multiple models need their individual
+  completion signs. Only surviving models call this function.
+- The reference and vanishing tests need no extra marks. For $m\ge2$
+  a precomputed `localRatio(cycles)` can replace the local calculation.
+  It includes the full scalar and transport comparison with
+  `lift`, `spinor` and `referenceLift` all set to $+1$.
+
+The selector sums each scalar tuple once. A cycle $(j,\tau)$ has
+scalar character $a^{(q^j-\tau)/2}$ on $aI_2$. Free factors use
+the actual permutation on the linear or unitary return. On a sign
+space the rational flag sum is twisted by the ratio of Green
+columns in (17.9) and by $\operatorname{sgn}(\pi_v)\nu(v)^i$.
+The same correction and the scalar on the unique lengthened tuple
+enter the denominator.
+
+### Why the local calculation works in relative rank
+
+For a fixed faithful series with seed $\lambda_i$, let $a,b$ count
+odd lengths congruent to $1,3$ modulo four. Their difference is the
+charge of the seed in the [Spin Springer correspondence](spin-local-green.md).
+The shortest two lists have total size
+
+$$
+2a^2-a+2b^2+b = T_i+4ab.
+$$
+
+In dimension $T_i+4t$ distribute $t-ab$ among the increments
+of four in those lists and the half-lengths of paired even chains.
+This enumerates precisely the required supports. Since $i\ge2$
+the charge is nonzero. In even dimension every such support has odd
+parts, and the two faithful systems have identical bipartitions,
+fibre dimensions and geometric corrections. Their common column
+ratio factors out of the sum in Proposition 17.5, leaving the
+rational flag value with both systems included.
+
+For the Green factorization write $b_j$ for the fibre dimensions,
+$r_j=b_j-\min b$ and $R=\max r$. By the proof of Proposition 17.5,
+$X=\operatorname{diag}(q^{r_j})P^{\mathsf T}
+=U\operatorname{diag}(q^{r_j})$ after removal of the common power.
+Here $P$ is polynomial unitriangular and $U$ tends to the identity
+at infinity. Thus $X^{-1}$ has valuation at least $-R$ and is bounded
+at infinity. Scaling the graded Weyl pairing by $q^{2R}$ makes
+the middle factor polynomial of degree at most $2R+t^2$.
+These common scalars cancel in the column ratios. The exact
+factorization check therefore uses the spread of fibre dimensions
+in place of the dimension of the ambient flag variety.
 
 ## Defect-one parameters and markings
 

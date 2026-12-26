@@ -43,6 +43,29 @@ const cache = new WeakMap<WeylCharacterData, Map<string, SpringerGreenBlock>>();
 export function springerGreenBlock(input: SpringerGreenInput): SpringerGreenBlock {
   const exponent = input.positiveRoots + input.relativeRank - input.rank;
   const shift = (input.rank - input.relativeRank) / 2;
+  return factorBlock(input, exponent, shift);
+}
+
+type RelativeBlock = Pick<SpringerGreenInput, 'dimensions' | 'weyl' | 'relativePositiveRoots'>;
+
+/**
+ * Green columns for ratios within one signed Springer series, with the
+ * common smallest fibre power removed. See (17.8)–(17.9) and the proof
+ * of Proposition 17.5. The resulting rows have no absolute normalization.
+ */
+export function relativeGreenColumns(input: RelativeBlock): Pick<SpringerGreenBlock, 'green'> {
+  const minimum = input.dimensions.reduce((a, b) => Math.min(a, b));
+  const dimensions = input.dimensions.map((b) => b - minimum);
+  const span = dimensions.reduce((a, b) => Math.max(a, b));
+
+  // X = diag(q^(b_i−min b)) Pᵗ with P polynomial unitriangular. Thus
+  // X⁻¹ has valuation at least −span. Scaling the graded pairing by
+  // q^(2 span) makes Y polynomial. At infinity X = U diag(q^(b_j−min b)),
+  // U → I, so deg X ≤ span and deg Y ≤ 2 span + deg(graded pairing).
+  return factorBlock({ ...input, dimensions }, 2 * span, 0);
+}
+
+function factorBlock(input: RelativeBlock, exponent: number, shift: number): SpringerGreenBlock {
   const key = JSON.stringify([exponent, input.relativePositiveRoots, shift, input.dimensions]);
   let blocks = cache.get(input.weyl);
 

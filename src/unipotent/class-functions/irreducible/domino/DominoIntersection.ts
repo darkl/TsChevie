@@ -9,6 +9,7 @@ import {
   pairedLifts,
   semisimpleAssignments,
   transportedCycles,
+  twoBlockAssignment,
 } from '../paired/PairedIntersection.js';
 import { pairedTargets } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinPrimary, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
@@ -99,13 +100,7 @@ export function dominoTrace(
     // Each labelled cycle of two-spaces has exactly one scalar. The
     // ordinary paired assignment with capacity one therefore enumerates
     // distinct central points, even on cycles of the same signed length.
-    const blocks = twist.cycles.map(({ degree, sign }) => ({
-      degree,
-      sign,
-      size: 1,
-      field: { q: field.q ** BigInt(degree) },
-    }));
-    const assignment = { field, dimension, residualDimension, blocks };
+    const assignment = twoBlockAssignment(field, dimension, twist.cycles, residualDimension);
     for (const primaries of semisimpleAssignments(assignment, vector.primary, count)) {
       const scalars = primaries.map(() => [1]);
       const cycles = vector.primary.map((f, j) =>

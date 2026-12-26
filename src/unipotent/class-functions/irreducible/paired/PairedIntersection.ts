@@ -48,13 +48,32 @@ export function pairedLifts(
 interface AssignmentDomain {
   readonly field: { readonly q: bigint };
   readonly dimension: number;
-  readonly residualDimension?: 0 | 1 | 3;
+  readonly residualDimension?: number;
+  /** Dimension reserved for a second seed on the negative eigenspace. */
+  readonly negativeDimension?: number;
   readonly blocks: readonly {
     readonly degree: number;
     readonly sign: 1 | -1;
     readonly field: { readonly q: bigint };
     readonly size: number;
   }[];
+}
+
+/** One scalar on every labelled signed cycle of two-blocks. */
+export function twoBlockAssignment(
+  field: { readonly q: bigint },
+  dimension: number,
+  cycles: readonly { readonly degree: number; readonly sign: Sign }[],
+  residualDimension: number,
+  negativeDimension: number = 0,
+): AssignmentDomain {
+  const blocks = cycles.map(({ degree, sign }) => ({
+    degree,
+    sign,
+    size: 1,
+    field: { q: field.q ** BigInt(degree) },
+  }));
+  return { field, dimension, blocks, residualDimension, negativeDimension };
 }
 
 interface Candidate extends Omit<PairedSpinPrimary, 'size'> {
@@ -119,6 +138,8 @@ export function* semisimpleAssignments(
     }
     if (f.eigenvalue === 1) {
       n -= domain.residualDimension ?? domain.dimension % 2;
+    } else {
+      n -= domain.negativeDimension ?? 0;
     }
     return n / 4;
   });

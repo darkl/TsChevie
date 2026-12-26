@@ -447,7 +447,10 @@ the recursive source sign. `CuspidalSpinCharacter.ts` selects the adjacent
 triangular class and evaluates both lifts of the pure one-row return.
 `QuadraticHooks.ts` shares the bead moves for ordinary removals and
 signed insertions. `QuadraticSpinSeries.ts` evaluates the inverse
-signed transform and the marked relative rank-one columns.
+signed transform. `QuadraticIntersections.ts` assembles the scalar
+tuples, transported flag marks and local Green columns. The
+[relative normalization](quadratic-spin.md#why-the-local-calculation-works-in-relative-rank)
+in `green/SpringerGreen.ts` removes the common fibre power.
 The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
 lift, `PairedIntersection.ts` for rational assignments and covering
 signs, and `PairedSpinGreen.ts` for common centralizer factors.
