@@ -46,7 +46,8 @@ export async function verifyInstalledDocumentation(consumer: string): Promise<vo
   for (const file of files) {
     const markdown = await readFile(join(installed, file), 'utf8');
     for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
-      if (/^[a-z]+:/i.test(match[1])) {
+      // CommonMark encloses URLs containing parentheses in angle brackets.
+      if (/^<?[a-z]+:/i.test(match[1])) {
         continue;
       }
 

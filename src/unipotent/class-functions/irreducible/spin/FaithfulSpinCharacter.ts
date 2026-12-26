@@ -1,6 +1,9 @@
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { Rational } from '../../../../algebra/Rational.js';
+import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
+import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
+import { polynomialCombination } from '../../../green/GreenKernel.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import type { MixedClasses } from '../../../../conjugacy/MixedClasses.js';
 import type { MixedClass } from '../../../../conjugacy/MixedClassTypes.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -72,6 +75,10 @@ export interface FaithfulSpinCharacter extends SpinUniformity {
   readonly kernel: SemisimpleElement;
   /** Logarithm in the supplied integral character basis, before reducing modulo X. */
   readonly dualLogarithm: readonly Rational[];
+  /** Total degree of the fibre, computed directly from the signed torus degrees. */
+  readonly degree: ValuePolynomial;
+  /** Common degree of one constituent. This does not order a split pair. */
+  readonly constituentDegree: ValuePolynomial;
   /** Lazily computed unipotent restriction, including all rational columns. */
   readonly unipotent: SpinUniformValues;
   /**
@@ -100,6 +107,20 @@ export interface FaithfulSpinCharacter extends SpinUniformity {
 }
 
 const zero = new CyclotomicHalfPolynomial([]);
+
+// On the identity the torus weight is 1 and the product of the
+// ambient and torus rank signs is det(w). The full central directions
+// occur in both orders. This calculation needs no Green table.
+function fibreDegree(frame: SpinFrame, terms: readonly SpinTorusTerm[]): ValuePolynomial {
+  const primePart = connectedOrderPolynomial(frame.ambient).shift(-frame.group.N);
+  return polynomialCombination(
+    terms.map(({ torus, coefficient }) => {
+      const order = characteristicPolynomial(torus.F);
+      const sign = (-1n) ** BigInt(torus.twistWord.length);
+      return [primePart.divExact(order), coefficient.mul(sign)] as const;
+    }),
+  );
+}
 
 function unipotentRestriction(
   frame: SpinFrame,
@@ -139,6 +160,8 @@ export function faithfulSpinCharacter(
   const data = parameter.tori ?? spinPairCentralizer(frame, parameter.partitions);
   const uniform = spinUniformity(frame, data);
   let unipotent: SpinUniformValues | undefined;
+  let degree: ValuePolynomial | undefined;
+
   function connectedValue(
     semisimple: RationalSemisimpleClasses,
     selected: number | RationalSemisimpleClass,
@@ -172,6 +195,13 @@ export function faithfulSpinCharacter(
     fieldSize: frame.field.q,
     kernel: frame.kernel,
     dualLogarithm: Object.freeze(frame.logarithm),
+    get degree(): ValuePolynomial {
+      degree ??= fibreDegree(frame, uniform.terms);
+      return degree;
+    },
+    get constituentDegree(): ValuePolynomial {
+      return polynomialCombination([[this.degree, new Rational(1, uniform.constituentCount)]]);
+    },
     get unipotent(): SpinUniformValues {
       unipotent ??= unipotentRestriction(frame, uniform.terms);
       return unipotent;

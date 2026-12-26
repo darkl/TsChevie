@@ -30,6 +30,7 @@ export interface SpinTorusTerm {
   readonly coefficient: Rational;
 }
 
+/** Component and rank data computed from a nonexceptional marked pair system. */
 export interface SpinCentralizerData {
   readonly componentOrder: number;
   readonly rankSign: 1 | -1;
@@ -38,6 +39,7 @@ export interface SpinCentralizerData {
 
 /** A single row, the whole multiplicity-free fibre, or its proper uniform projection. */
 export interface SpinUniformity {
+  /** The norm test and stabilizer determine which of the three functions is returned. */
   readonly kind: 'individual' | 'sum' | 'projection';
   /** Number of constituents in the full fibre, also when only its projection is returned. */
   readonly constituentCount: number;
@@ -58,11 +60,25 @@ export interface SpinUniformity {
 function markedCentralizer(
   frame: SpinFrame,
   tori: readonly RootDatumSubcoset[],
+  entries: readonly SpinTorusData[],
 ): Pick<SpinCentralizerData, 'rankSign' | 'componentOrder'> {
   const dual = frame.group.dual();
   const centralizer = new SemisimpleCentralizer(dual, new SemisimpleElement(dual, frame.logarithm));
   const based = new RootDatumCoset(centralizer.connected, transpose(tori[0].F));
-  for (const torus of tori.slice(1)) {
+  const seen = new Set<string>();
+  for (const [i, torus] of tori.entries()) {
+    const key = JSON.stringify(torus.F);
+    if (seen.has(key)) {
+      throw new RangeError('Repeated ambient action in the marked connected torus list');
+    }
+    seen.add(key);
+    const order = entries[i].normalizerOrder;
+    if (order <= 0n || centralizer.connected.orderBigInt % order !== 0n) {
+      throw new RangeError('A connected normalizer order must divide the connected Weyl order');
+    }
+    if (i === 0) {
+      continue;
+    }
     const other = new RootDatumCoset(centralizer.connected, transpose(torus.F));
     if (!equalMatrices(based.F, other.F)) {
       throw new RangeError('All torus words must mark the same rational dual class');
@@ -79,6 +95,35 @@ function markedCentralizer(
     rankSign = -1;
   }
   return { componentOrder, rankSign };
+}
+
+// Every component acts by an isometry preserving the uniform subspace.
+// The projected members have a common squared norm in (0,1], and
+// each pairs with the projected sum by ||pr V||² / |O|.
+function checkOrbit(
+  entries: readonly SpinTorusData[],
+  orbitSize: number,
+  orbitNorm: Rational,
+): void {
+  const norms = Array<Rational>(orbitSize).fill(new Rational(0));
+  const pairings = [...norms];
+  for (const { multiplicities, normalizerOrder } of entries) {
+    const total = multiplicities.reduce((s, m) => s + m, 0n);
+    for (const [i, m] of multiplicities.entries()) {
+      norms[i] = norms[i].add(new Rational(m * m, normalizerOrder));
+      pairings[i] = pairings[i].add(new Rational(m * total, normalizerOrder));
+    }
+  }
+  if (
+    norms[0].equals(0) ||
+    norms[0].sub(1).numerator > 0n ||
+    norms.some((n) => !n.equals(norms[0]))
+  ) {
+    throw new RangeError('Inconsistent projected member norms in the marked orbit');
+  }
+  if (pairings.some((p) => !p.mul(orbitSize).equals(orbitNorm))) {
+    throw new RangeError('Inconsistent projected pairings with the marked orbit');
+  }
 }
 
 /** Apply the orbit norm test before interpreting any sum as a character. */
@@ -101,7 +146,7 @@ export function spinUniformity(
   if ('tori' in data) {
     centralizer = data;
   } else {
-    centralizer = markedCentralizer(frame, tori);
+    centralizer = markedCentralizer(frame, tori, entries);
   }
   const { componentOrder, rankSign } = centralizer;
   const orbitSize = entries[0].multiplicities.length;
@@ -129,6 +174,9 @@ export function spinUniformity(
   }
   if (!mass.equals(1) || orbitNorm.sub(orbitSize).numerator > 0n) {
     throw new RangeError('Inconsistent connected torus mass or orbit norm');
+  }
+  if (!('tori' in data)) {
+    checkOrbit(entries, orbitSize, orbitNorm);
   }
   const constituentCount = componentOrder / orbitSize;
   let kind: SpinUniformity['kind'] = 'projection';

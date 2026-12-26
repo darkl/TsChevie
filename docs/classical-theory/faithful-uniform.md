@@ -29,22 +29,26 @@ Theorems 1 and 3.
 
 Let $\mathbf G$ be connected reductive, $G=\mathbf G^F$ and
 $s\in\mathbf G^{*F^*}$ semisimple. Put
+
 $$
  \mathbf C=C_{\mathbf G^*}(s)^\circ,\qquad
  C=\mathbf C^{F^*},\qquad
  A=C_{\mathbf G^*}(s)^{F^*}/C.
 $$
+
 Use the rational class of $s$, including its rational structure on
 $\mathbf C$. For a unipotent $\lambda\in\operatorname{Irr} C$ set
 $\mathcal O=A\lambda$, $\Gamma=A_\lambda$, $d=|\Gamma|$,
 $V=\sum_{\nu\in\mathcal O}\nu$. The action is by conjugation.
 For each **$C$-class** of rational maximal tori $T^*$ in $\mathbf C$
 put
+
 $$
  z_T=|N_C(T^*)/T^*|,\qquad
  m_\lambda(T^*)=\langle\lambda,R_{T^*}^{C}(1)\rangle,\qquad
  m_V=\sum_{\nu\in\mathcal O}m_\nu.
 $$
+
 Here $T^*$ denotes the rational points of a specified algebraic torus.
 Use rational points of its **algebraic** normalizer throughout, including
 when the finite points alone have a larger normalizer. Let $(T,\theta_T)$
@@ -54,20 +58,26 @@ and take Deligne–Lusztig induction without the degree sign.
 
 **Theorem 1.** The following test uses only Weyl group data and the
 unipotent principal Fourier coefficients of $C$. It asks whether
+
 $$
  \sum_{[T^*]_C} m_V(T^*)^2/z_T=|\mathcal O|.                         \tag{1}
 $$
+
 If it succeeds, the function
+
 $$
  U_{s,\lambda}=\epsilon_G\epsilon_C
  \sum_{[T^*]_C}\frac{m_\lambda(T^*)}{z_T}\,R_T^G(\theta_T)            \tag{2}
 $$
+
 is the sum with multiplicity one of exactly the $d$ irreducibles
 over $(s,\mathcal O)$. For $d=1$ this is an individual ordinary row
 at **every** rational class. In general each constituent has degree
+
 $$
  \frac{|G|_{p'}}{|C|_{p'}}\frac{\lambda(1)}d .
 $$
+
 If (1) fails, (2) is only the uniform projection of this sum.
 
 **Proof.** Use Lusztig's disconnected-center Jordan decomposition
@@ -76,10 +86,12 @@ If (1) fails, (2) is only the uniform projection of this sum.
 dual side. Twists fixing that rational series correspond to $A$.
 Restriction is multiplicity-free. The fibre over $\mathcal O$ is
 one diagonal orbit of size $d$. Each character $\rho$ there has
+
 $$
  \langle R_T^G(\theta_T),\rho\rangle
        =\epsilon_G\epsilon_C\,m_V(T^*).
 $$
+
 All multiplicities in this identity are integers. Equivalently,
 a twist in the regular embedding changes the connected-center
 Jordan label by the corresponding component action. Thus the
@@ -92,10 +104,12 @@ Torus orthogonality in $C$ gives (1) exactly when $V$ belongs to
 the span of $R_{T^*}^C(1)$. For any other orbit $\mathcal O'$ with
 sum $V'$ in this series, pairing (2) with any member of the
 corresponding fibre gives
+
 $$
  \sum_{[T^*]_C} m_\lambda(T^*)m_{V'}(T^*)/z_T
  =\frac{\langle\operatorname{pr}V,V'\rangle}{|\mathcal O|},
 $$
+
 where $\operatorname{pr}$ is orthogonal projection onto that span.
 The equality uses $A$-invariance of the sum and the denominator.
 For uniform $V$ this is precisely the indicator of $\mathcal O'$ equal
@@ -118,12 +132,14 @@ without first combining terms gives a wrong answer. $\square$
 **The local trace.** For $g=tu$ with rational semisimple part $t$
 and unipotent part $u$ put $\mathbf J=C_{\mathbf G}(t)^\circ$,
 $J=\mathbf J^F$ and $B=C_G(t)/J$. Then
+
 $$
  R_T^G(\theta_T)(tu)=
  \sum_{x\in T\cap t^G}\theta_T(x)
        \sum_{b\in B}Q^J_{{}^{\dot b h_x}T}(u),
  \qquad h_x x h_x^{-1}=t,\quad h_x\in G.                           \tag{3}
 $$
+
 Here and below only one representative of each distinct point is
 used. The semisimple component group has order prime to $p$ by
 the central commutator injection after passage to a cover with
@@ -140,9 +156,11 @@ including the torus twist. Represent $s$ in this dual torus by
 a logarithm $v\in X\otimes\mathbb Q$ modulo $X$ with
 $\ell=v(qE-1)\in X$. For a column logarithm $y$ of $x$ in
 $Y\otimes(\mathbb Q/\mathbb Z)_{p'}$, the weight in (3) is
+
 $$
                   \theta_T(x)=\exp(2\pi i\,\ell y).                 \tag{4}
 $$
+
 Fix the same identification of prime-to-$p$ roots of unity on
 both sides. A change of $v$ changes $\ell$ by $X(qE-1)$, which
 pairs integrally with $y$. A change of torus uses a common dual
@@ -173,6 +191,7 @@ $\beta\vdash a$ write $z_\beta=\prod_j j^{m_j}m_j!$. Use the
 **physical** torus convention, with action $w$ or $-w$ on the
 permutation coordinates at return. If the derived root system of
 $\mathbf C$ is a product of such factors, (1) always holds and
+
 $$
  z_T=\prod_i z_{\beta_i},\qquad
  m_\lambda(T^*)=\prod_i b_{\tau_i}(\lambda_i)
@@ -180,6 +199,7 @@ $$
  b_+(\lambda)=1,\quad
  b_-(\lambda)=(-1)^{\lfloor a/2\rfloor+\sum_j\binom{\lambda_j}{2}}. \tag{5}
 $$
+
 An empty product covers a torus. Rank-one factors can equivalently
 use linear coordinates after exchanging the two torus types when
 required. In that conversion the unitary sign changes accordingly.
@@ -204,11 +224,13 @@ unipotent degree polynomial. The split rank-sign product on a cycle
 type is also $\operatorname{sgn}(w)$. Substituting $-Q$ in that
 identity shows that the unsigned unitary Weyl average at the identity
 is
+
 $$
   (-1)^{\lfloor a/2\rfloor+a}
   |\mathrm U_a(Q)|_{p'}\,D_\lambda(-Q)/
                       \prod_{j=1}^a((-Q)^j-1).
 $$
+
 The hook formula gives highest degree
 $\binom a2-\sum_j\binom{\lambda_j}2$ and the sign of the leading
 term at $-Q$ is the sign of the whole product there. Since
@@ -291,10 +313,10 @@ exactly when they give one irreducible.
    Select $\eta$ from the actual character lattice. If $w$ is any
    allowed even signed permutation taking $y=(x_i/c)_i$ to $-y$,
    write $I$ for the indices inverted at the source. Then
-$$
-                d=2\quad\Longleftrightarrow\quad
-        (-1)^{n/2}\prod_{i\in I}y_i=(-1)^\eta .                      \tag{6}
-$$
+   $$
+                   d=2\quad\Longleftrightarrow\quad
+           (-1)^{n/2}\prod_{i\in I}y_i=(-1)^\eta .                      \tag{6}
+   $$
    Otherwise $d=1$. One must first have a rational dual label
    for this quotient. In the given torus this means
    $v(qE-1)\in X_\eta$ for a lift $v$ of the logarithms, and $v$ is retained
@@ -321,12 +343,14 @@ Steinberg [St, Theorem 8.1].
 
 For a general isogeny take a torus with $s$ and use its entire
 weight lattice $X$ and logarithm $v$. Then
+
 $$
  W_1=\{w\in W:v w-v\in X\},\qquad
         A=(W_1/W_0)^{F^*},\qquad
  W_0=\langle s_\alpha:\langle v,\alpha^\vee\rangle\in\mathbb Z\rangle .
                                                                     \tag{7}
 $$
+
 Here the roots in the last formula are those of the source.
 Every component meets the normalizer by conjugacy of maximal tori
 in the connected centralizer, and the kernel of the resulting
@@ -356,9 +380,11 @@ of the row is exactly as claimed.
 For half-spin the difference $vw-v$ of a negating word is
 $h+\rho$, $\rho\in\mathbb Z^n$, in the semisimple coordinates.
 Its coordinate sum gives
+
 $$
        \sum\rho_j=-2\sum_{i\in I}v_i-n/2.
 $$
+
 The product of the $y_i$ on $I$ is a sign, since taking products
 in $yw=-y$ in multiplicative notation gives its square equal to
 $(-1)^n=1$. Exponentiating the last displayed identity with
@@ -396,10 +422,12 @@ one can still use (1) for a given orbit.
 For an orbit failing (1) neither a change of the scalar lift nor a
 second copy of the principal table supplies the missing projection.
 The defect of the squared norm is exactly
+
 $$
           d\left(1-\frac{1}{|\mathcal O|}
                  \sum_{[T^*]_C}m_V(T^*)^2/z_T\right).
 $$
+
 For $d>1$ the other missing directions, of dimension $d-1$, are
 orthogonal to **every** torus character of $G$ by the common Jordan
 scalar products. These are logically separate obstructions.
@@ -419,28 +447,30 @@ dimension for standard GSpin. In even dimension **gpin** denotes
 a regular extension with two central directions. In the two-direction
 frame denote the basis elements by $e_0,f,e_1,\ldots,e_n$.
 The initial root and coroot are
+
 $$
  f-e_1-e_2,\qquad e_0^\vee-e_1^\vee-e_2^\vee .
 $$
+
 Delete the $f$ term for standard even GSpin, and use
 $-e_1,e_0^\vee-2e_1^\vee$ in odd dimension. The remaining roots
 and coroots are successive differences in the last $n$ positions.
 These data give the following direct checks.
 
-* The derived Spin torus is $b=1$, $R^2\prod_i u_i=1$, omitting
+- The derived Spin torus is $b=1$, $R^2\prod_i u_i=1$, omitting
   the first equation if absent. Indeed its cocharacters are exactly
   the integral span of the displayed simple coroots, a saturated
   sublattice. Thus $z$ has $R=-1$ and all other coordinates one.
   In even dimension the two central lifts of $-I$ have $u_i=-1$
   and $R^2=(-1)^n$ on this torus.
-* On the dual side $A$ is the multiplier. The initial reflection
+- On the dual side $A$ is the multiplier. The initial reflection
   in even dimension sends $(x_1,x_2)$ to $(A/x_2,A/x_1)$ and
   $B$ to $Bx_1x_2/A$. The remaining simple reflections permute
   slots. In odd dimension the initial reflection sends $x_1$ to
   $A/x_1$. These formulas follow by subtracting the coroot pairing
   times the root in the row logarithm. The map forgetting $B$ is
   the dual projection to the proper vector similitude group.
-* For the ordinary nonsplit even graph action the finite part of
+- For the ordinary nonsplit even graph action the finite part of
   the source map is
   $$
    (R,b;u)\longmapsto(Ru_1/b,b^{-1};u_1^{-1},u_2/b,\ldots,u_n/b).
@@ -457,7 +487,7 @@ These data give the following direct checks.
   $b=1$ on the source and omit $B$ on the dual side. Apply the
   field power as well. For a different Frobenius on the central
   directions use its own full matrix in (4).
-* In the kernel of the dual projection to the adjoint dual of Spin
+- In the kernel of the dual projection to the adjoint dual of Spin
   one has $(A,B;x)=(a^2,d;a,\ldots,a)$. The rational kernel has
   $a\in\mathbb F_q^\times$ and $d^{q-1}=1$ in the split case,
   $d^{q+1}=a^{-n-1}$ in the graph case. Omit $d$ in standard GSpin.
@@ -500,9 +530,11 @@ representative, so no assertion of uniqueness of the marking
 is required. Equation (7) gives $W_0,W_1$ in the same frame.
 Run once over ordinary $W_0$-conjugacy orbits in the coset $W_0E_0$.
 For a representative $E$ use
+
 $$
          z_T=|C_{W_0}(E)|,\qquad \ell_E=v(qE-1).
 $$
+
 The centralizer here is taken in the indicated matrix group.
 In fact changing the torus in the connected centralizer conjugates
 it by an element whose Lang image normalizes the initial torus.
@@ -572,14 +604,14 @@ dual point. The principal rows use the adjoint images of the
 unipotents, independently of the field branch used to display
 the additional local systems.
 
-| Source | Rational columns | Distinct images under adjoint fusion | Degree at the indicated field | Regular unipotent |
-| --- | ---: | ---: | ---: | ---: |
-| $B_2$ | 7 | 5 | $80$ at $3$ | $-1$ |
-| $B_3$ | 12 | 10 | $7280$ at $3$ | $-1$ |
-| Nonsplit $D_4$ | 14 | 9 | $22960$ at $3$ | $1$ |
-| Split $D_5$ | 28 | 18 | $91840$ at $3$ | $1$ |
-| Half-spin $D_6$, first node | 47 | 37 | $98413205391236736$ at $5$ | $1$ |
-| Half-spin $D_6$, second node | 47 | 37 | $98413205391236736$ at $5$ | $1$ |
+| Source                       | Rational columns | Distinct images under adjoint fusion | Degree at the indicated field | Regular unipotent |
+| ---------------------------- | ---------------: | -----------------------------------: | ----------------------------: | ----------------: |
+| $B_2$                        |                7 |                                    5 |                   $80$ at $3$ |              $-1$ |
+| $B_3$                        |               12 |                                   10 |                 $7280$ at $3$ |              $-1$ |
+| Nonsplit $D_4$               |               14 |                                    9 |                $22960$ at $3$ |               $1$ |
+| Split $D_5$                  |               28 |                                   18 |                $91840$ at $3$ |               $1$ |
+| Half-spin $D_6$, first node  |               47 |                                   37 |    $98413205391236736$ at $5$ |               $1$ |
+| Half-spin $D_6$, second node |               47 |                                   37 |    $98413205391236736$ at $5$ |               $1$ |
 
 To reproduce the table use the principal rows in the stored
 <code>spin-b-values</code> cases 0, 1, <code>spin-values</code>
@@ -621,16 +653,16 @@ of sign at a different central lift.
 
 The first example can be compared with ordinary character tables,
 without interpolating any of its coefficients. Use the three
-double covers in [CT], whose first two data sets credit the *Atlas of Finite
-Groups* and whose nonsplit eight-dimensional data credit M. Neunhöffer. The covers here are $\mathrm{Spin}_5(3)\simeq\mathrm{Sp}_4(3)$,
+double covers in [CT], whose first two data sets credit the _Atlas of Finite
+Groups_ and whose nonsplit eight-dimensional data credit M. Neunhöffer. The covers here are $\mathrm{Spin}_5(3)\simeq\mathrm{Sp}_4(3)$,
 $\mathrm{Spin}_7(3)$ and $\mathrm{Spin}_8^-(3)$. Use GAP's table
 order, starting at one.
 
-| Table | Degree | Positions of the unipotent columns | Values in that order |
-| --- | ---: | --- | --- |
-| <code>2.U4(2)</code> | 80 | 1, 5, 7, 9, 11, 27, 29 | 80, 8, 8, 2, −4, −1, −1 |
-| <code>2.O7(3)</code> | 7280 | 1, 6, 8, 10, 12, 14, 16, 18, 52, 54, 56, 58 | 7280, 314, 80, 8, −37, −37, −10, 8, 2, −4, −1, −1 |
-| <code>2.O8-(3)</code> | 22960 | 1, 6, 8, 10, 12, 14, 16, 18, 60, 62, 64, 66, 68, 70 | 22960, 1090, 280, 280, 37, 37, 10, 64, 10, 10, 1, 1, 1, 1 |
+| Table                 | Degree | Positions of the unipotent columns                  | Values in that order                                      |
+| --------------------- | -----: | --------------------------------------------------- | --------------------------------------------------------- |
+| <code>2.U4(2)</code>  |     80 | 1, 5, 7, 9, 11, 27, 29                              | 80, 8, 8, 2, −4, −1, −1                                   |
+| <code>2.O7(3)</code>  |   7280 | 1, 6, 8, 10, 12, 14, 16, 18, 52, 54, 56, 58         | 7280, 314, 80, 8, −37, −37, −10, 8, 2, −4, −1, −1         |
+| <code>2.O8-(3)</code> |  22960 | 1, 6, 8, 10, 12, 14, 16, 18, 60, 62, 64, 66, 68, 70 | 22960, 1090, 280, 280, 37, 37, 10, 64, 10, 10, 1, 1, 1, 1 |
 
 For reproducibility, select the columns whose iterated cube map
 reaches the identity. They are precisely the $3$-elements and all
@@ -669,10 +701,10 @@ degree-80 row.
 
 ## Sources
 
-* [DL] P. Deligne and G. Lusztig, [Representations of reductive groups over finite fields](https://doi.org/10.2307/1971021), Ann. of Math. 103 (1976), 103–161.
-* [Lu] G. Lusztig, [On the representations of reductive groups with disconnected centre](https://www.numdam.org/item/AST_1988__168__157_0/), Astérisque 168 (1988), 157–166.
-* [AM] P. Arote and M. Mishra, [Pinned Jordan decomposition and Harish–Chandra induction for finite reductive groups](https://arxiv.org/abs/2605.03036), §3. We use the review of the classical results there.
-* [Gr] J. A. Green, [The characters of the finite general linear groups](https://doi.org/10.1090/S0002-9947-1955-0072878-2), Trans. Amer. Math. Soc. 80 (1955), 402–447.
-* [TV] N. Thiem and C. R. Vinroot, [On the characteristic map of finite unitary groups](https://arxiv.org/abs/math/0511220), §4.
-* [St] R. Steinberg, *Endomorphisms of linear algebraic groups*, Mem. Amer. Math. Soc. 80 (1968), Theorems 8.1 and 9.1.
-* [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.
+- [DL] P. Deligne and G. Lusztig, [Representations of reductive groups over finite fields](https://doi.org/10.2307/1971021), Ann. of Math. 103 (1976), 103–161.
+- [Lu] G. Lusztig, [On the representations of reductive groups with disconnected centre](https://www.numdam.org/item/AST_1988__168__157_0/), Astérisque 168 (1988), 157–166.
+- [AM] P. Arote and M. Mishra, [Pinned Jordan decomposition and Harish–Chandra induction for finite reductive groups](https://arxiv.org/abs/2605.03036), §3. We use the review of the classical results there.
+- [Gr] J. A. Green, [The characters of the finite general linear groups](https://doi.org/10.1090/S0002-9947-1955-0072878-2), Trans. Amer. Math. Soc. 80 (1955), 402–447.
+- [TV] N. Thiem and C. R. Vinroot, [On the characteristic map of finite unitary groups](https://arxiv.org/abs/math/0511220), §4.
+- [St] R. Steinberg, _Endomorphisms of linear algebraic groups_, Mem. Amer. Math. Soc. 80 (1968), Theorems 8.1 and 9.1.
+- [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.

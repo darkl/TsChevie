@@ -392,6 +392,14 @@ providers expose these pure capabilities through
 through independent embeddings and the shared product-column ordering,
 retaining the simultaneous action across factors.
 
+For [faithful covering characters](faithful-spin.md), `irreducible/spin/SpinFrame.ts`
+converts marked logarithms to the paired lattice. `SpinPairCentralizer.ts`
+keeps the physical return arrows and the component permutation of
+partitions. `SpinUniformity.ts` tests the norm of the unipotent orbit and
+assembles the chosen member's torus weights. `FaithfulSpinCharacter.ts` uses
+the same lattice phases and ordinary Green transports as mixed
+Deligne–Lusztig values.
+
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`
 subdirectory contains the GO Clifford-induced and canonical outer routes.

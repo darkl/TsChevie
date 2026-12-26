@@ -165,6 +165,8 @@ it('uses the connected Weyl normalizers and distinguishes a proper projection on
     2,
   ]);
   expect(sum.orbitNorm.toString()).toBe('1');
+  expect(sum.degree.toJSON()).toEqual(sum.unipotent.values[0].toRationalPolynomial().toJSON());
+  expect(sum.constituentDegree.evaluate(3).toBigInt()).toBe(2912n);
   expect(sum.terms.map((t) => String(t.coefficient))).toEqual(['1/8', '1/4', '1/8', '1/4', '1/4']);
   expect(sum.unipotent.values[0].toRationalPolynomial().toJSON()).toEqual(
     api.q.pow(2).sub(1).mul(api.q.pow(6).sub(1)).toJSON(),
@@ -177,6 +179,9 @@ it('uses the connected Weyl normalizers and distinguishes a proper projection on
     2,
     '3/4',
   ]);
+  expect(projected.degree.toJSON()).toEqual(
+    projected.unipotent.values[0].toRationalPolynomial().toJSON(),
+  );
   expect(projected.terms.map((t) => String(t.coefficient))).toEqual(['-1/4', '1/4']);
   expect(() => api.faithfulSpinCharacter(G, 3, { logarithm, tori: cusp.slice(1) })).toThrow(/mass/);
 });
@@ -220,6 +225,16 @@ it('constructs a high-rank regular label without enumerating the ambient Weyl gr
   expect(row.terms).toHaveLength(1);
   expect(row.terms[0].torus.twistWord).toEqual([]);
   expect(row.terms[0].character).toEqual(Array<bigint>(20).fill(-1n));
+  let degree = api.LaurentPolynomial.of(1);
+  for (let k = 1; k <= 20; k++) {
+    degree = degree.mul(
+      api.q
+        .pow(2 * k)
+        .sub(1)
+        .divExact(api.q.sub(1)),
+    );
+  }
+  expect(row.degree.toJSON()).toEqual(degree.toJSON());
 });
 
 it('reproduces all twenty zeros outside the fourteen central translates of Spin5(3)', () => {
@@ -288,4 +303,57 @@ it('includes the rank-one and D2/D3 boundary root data with their native Green d
     );
     expect(row.unipotent.values[0].toRationalPolynomial().toJSON()).toEqual(degree.toJSON());
   }
+});
+
+it('keeps distinct half-spin lifts of the same adjoint dual point on a nonlifting class', () => {
+  const H = api.rootdatum('halfspin', 8);
+  const point = api.ss(H, [0, r(1, 4), 0, 0]);
+  const mixed = api.mixedClasses(api.rationalSemisimpleClasses(H, point, 5));
+  expect(H.corootLattice.contains([0, 1, 0, 0])).toBe(false);
+  const rows = [0, 1].map((k) =>
+    api.faithfulSpinCharacter(H, 5, { logarithm: [8 * k - 1, -1, -1, -1].map((x) => r(x, 8)) }),
+  );
+  expect(rows.map((c) => c.kind)).toEqual(['individual', 'individual']);
+  expect(rows[0].unipotent.values).toEqual(rows[1].unipotent.values);
+  // This A3 semisimple value counts 2-spaces in dimension 4.
+  const planes = api.q
+    .pow(4)
+    .sub(1)
+    .mul(api.q.pow(3).sub(1))
+    .divExact(api.q.pow(2).sub(1).mul(api.q.sub(1)));
+  expect(rows[0].mixedValue(mixed).toRationalPolynomial().toJSON()).toEqual(planes.toJSON());
+  for (const c of mixed.classes) {
+    // Translating v by e_1 pairs with (qE−1)y outside the coroot lattice.
+    expect(rows[1].mixedValue(mixed, c)).toEqual(rows[0].mixedValue(mixed, c).scale(-1));
+  }
+});
+
+it('averages only the selected member of a two-label orbit and checks the supplied principal data', () => {
+  const G = api.rootdatum('spin', 9);
+  const logarithm = [-1, -1, 3, 3].map((x) => r(x, 8));
+  const automatic = api.faithfulSpinCharacter(G, 5, { logarithm, partitions: [[2], [1, 1]] });
+  const tori = [[], [1], [3], [1, 3]].map((word) => ({
+    word,
+    normalizerOrder: 4n,
+    multiplicities: [
+      (-1n) ** BigInt(Number(word.includes(3))),
+      (-1n) ** BigInt(Number(word.includes(1))),
+    ],
+  }));
+  const marked = api.faithfulSpinCharacter(G, 5, { logarithm, tori });
+  expect([marked.kind, marked.componentOrder, marked.orbitSize, String(marked.orbitNorm)]).toEqual([
+    'individual',
+    2,
+    2,
+    '2',
+  ]);
+  expect(marked.terms.map((t) => String(t.coefficient))).toEqual(['1/4', '1/4', '-1/4', '-1/4']);
+  expect(marked.unipotent.values).toEqual(automatic.unipotent.values);
+  // Both errors leave the mass and orbit-sum norm unchanged.
+  const repeated = tori.with(1, { ...tori[1], word: [1, 1] });
+  expect(() => api.faithfulSpinCharacter(G, 5, { logarithm, tori: repeated })).toThrow(/repeated/i);
+  const invalid = tori.with(1, { ...tori[1], multiplicities: [2n, -2n] });
+  expect(() => api.faithfulSpinCharacter(G, 5, { logarithm, tori: invalid })).toThrow(
+    /member norm/,
+  );
 });

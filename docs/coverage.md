@@ -381,9 +381,16 @@ The [odd-height exchange theorem](orthogonal-outer-exchange.md) fixes the
 general unipotent normalization. The [ordinary transport proof](orthogonal-outer-ordinary.md)
 classifies the graph stabilizers and determines the ordered outer values
 with a second fixed symbol, free GL/U primaries and spinor phases.
-Faithful odd-characteristic Spin and
-half-spin rows require separate comparisons. These evaluators do not
-enumerate projective classes.
+
+[Faithful Spin, half-spin and GSpin values](faithful-spin.md) retain the
+covering sign in the torus pairing in odd characteristic. Outside the
+exceptional dual eigenspaces, a logarithm and partitions determine the
+torus expansion. A [marked dual centralizer](faithful-spin.md#marking-the-connected-centralizer)
+also covers exceptional spaces given the connected torus list and principal
+multiplicities. The [orbit norm test](classical-theory/faithful-uniform.md)
+distinguishes individual rows, multiplicity-free sums and proper uniform
+projections. A connected rational unipotent label suffices for mixed
+values wherever the centralizer has ordinary Green rows.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared
@@ -1586,6 +1593,7 @@ intertwiner on the split rational class. Already the degree-two row
 of SO₃(3) has sum −1 on its regular unipotent class, while its two
 Ω₃(3) constituents take $\zeta_3,\zeta_3^2$ on the two A₄ classes.
 That rank-one value is available through the existing PSL₂ route.
-A rank-general Spin/Ω label bridge and the corresponding ordered
-intertwiners are still required. Faithful Spin rows cannot be reduced
-to an SO row at all, as a nontrivial covering-center value shows.
+The [spinor-kernel analysis](classical-theory/spinor-kernel.md) gives
+support tests for differences. The ordered splitting trace in higher
+rank remains open. The [faithful uniform evaluator](faithful-spin.md)
+uses the actual covering lattice for the orbit sum.

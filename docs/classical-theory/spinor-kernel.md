@@ -5,12 +5,14 @@
 Let $V$ be a nondegenerate quadratic space of dimension $N\ge3$
 over $\mathbb F_q$ with $q$ odd. Both even-dimensional Witt forms
 are allowed. Write
+
 $$
  H=\mathrm{SO}(V),\qquad \eta=\kappa_q\circ\mathrm{sn},\qquad
  \Omega=\ker\eta,\qquad S=\mathrm{Spin}(V)^F,\qquad
  1\longrightarrow\langle z\rangle\longrightarrow S
  \xrightarrow{\pi}\Omega\longrightarrow1.
 $$
+
 Here $\kappa_q$ is the quadratic character. The spinor norm of a
 reflection in a nonsingular vector $v$ is the square class of $Q(v)$.
 The exact sequence follows from the spin cover and the identification
@@ -43,13 +45,13 @@ difference can still vanish there.
 Write $g=su\in\Omega$ in rational Jordan form. Use the following
 data in the vector representation.
 
-* A free primary is a Frobenius orbit of unordered eigenvalue pairs
+- A free primary is a Frobenius orbit of unordered eigenvalue pairs
   $\{\alpha,\alpha^{-1}\}$ of $s$ with $\alpha\ne\pm1$. Keep the
   lengths of the Jordan chains of $u$ on **one** member of one pair.
   The multiplicities on its partners are the same. A return after
   $d$ steps is linear or unitary according as it fixes or exchanges
   the two members.
-* On $V_\sigma=\ker(s-\sigma)$, $\sigma=+1,-1$, put
+- On $V_\sigma=\ker(s-\sigma)$, $\sigma=+1,-1$, put
   $L=(u-1)(u+1)^{-1}$, skew for
   $B(v,w)=Q(v+w)-Q(v)-Q(w)$. At an odd length $j$ use the
   nondegenerate primitive quadratic space
@@ -65,10 +67,12 @@ data in the vector representation.
 
 **Theorem 1 (two support tests).** Fix $\omega=1$ or $-1$. There
 exists a complex function $D$ on $S$ with
+
 $$
  D(zx)=\omega D(x),\qquad D({}^h x)=\eta(h)D(x)\quad(h\in H)
  \tag{1}
 $$
+
 nonzero at a specified lift of $g$ if and only if
 
 1. every free primary has only even chain lengths,
@@ -94,10 +98,12 @@ recorded even if the vector class has only one $\Omega$-orbit.
 
 **Proof.** For $h\in C_H(g)$ let $h$ carry $x$ to $z^{r(h)}x$.
 We claim
+
 $$
               (-1)^{r(h)}=\det(h|V_{-}).
               \tag{3}
 $$
+
 To see this, first lift the semisimple part over the algebraic
 closure. The commutator sign on its vector centralizer is an algebraic
 map to a group of order two, hence trivial on the identity component.
@@ -112,10 +118,12 @@ representative commutes with the even product. Finally the lift of
 $u$ of odd order is unique, so contributes no sign. This proves (3).
 
 Consistency of (1) is now precisely
+
 $$
              \eta(h)=\omega^{r(h)}\qquad(h\in C_H(g)).
              \tag{4}
 $$
+
 If it holds, the mark in the statement defines a function with
 value one at $x_0$ and zero off the indicated inverse image.
 If it fails the value is forced to be zero. We compute (4) on
@@ -200,10 +208,12 @@ index-two class splitting condition. $\square$
 ## Applying the tests to irreducibles
 
 Let $(L_0,M)$ be one of the pairs
+
 $$
     (H,\Omega),\qquad
     (\mathrm{GSpin}(V)^F,S).
 $$
+
 In the second pair use standard GSpin in either dimension, with
 similitude norm $\nu$, equal to squaring on the scalar torus.
 Use $\epsilon=\eta$ on $H$ and $\epsilon=\kappa_q\circ\nu$
@@ -219,15 +229,19 @@ $\eta(h)$.
 $L_0$ there is a split restriction to $M$ exactly when
 $\epsilon\chi=\chi$. In this case fix a unitary representation
 $\rho$ with character $\chi$, and either intertwiner
+
 $$
        A\rho(l)=\epsilon(l)\rho(l)A,\qquad A^2=1.
 $$
+
 Put $D_\chi(x)=\operatorname{tr}(A\rho(x))$ for $x\in M$.
 The ordered constituents are
+
 $$
        \chi_\pm(x)=\tfrac12(\chi(x)\pm D_\chi(x)).
        \tag{5}
 $$
+
 Apply Theorem 1 with $\omega=1$ in the first pair, pulling functions
 back from $\Omega$, and $\omega=\chi(z)/\chi(1)$ in the second.
 If any test fails, both values are $\chi(x)/2$. If both lists in
@@ -238,11 +252,13 @@ For each fixed $\omega$, the rows $D_\chi$ for the distinct unordered
 pairs in $S$ give **all** of space (1). Count a pair only once,
 regardless of twists upstairs. With one lift $x_g$ per qualifying
 $H$-class in $\Omega$ the square matrix
+
 $$
         \left(\frac{D_\chi(x_g)}{\sqrt{|C_H(g)|}}\right)_{\chi,g}
         \quad\text{is unitary}.
         \tag{6}
 $$
+
 For $\omega=1$ the pairs can equivalently be taken from $H$.
 
 **Proof.** Frobenius reciprocity gives
@@ -356,10 +372,12 @@ Suppose $N=2n$, $n$ even, and Frobenius is split in the orthogonal
 frame. Fix a central volume lift $v$ of $-I$ in the spin group,
 so $v^2=1$ and $F(v)=v$. Use bold letters for algebraic groups.
 Set
+
 $$
  M=(\mathbf{Spin}/\langle v\rangle)^F,\qquad
  L_0=(\mathbf{GSpin}/\langle v\rangle)^F .
 $$
+
 The central element $z$ survives. The norm $\nu$ descends and
 $L_0/M=\mathbb F_q^\times$ by Lang. Its scalar torus still has
 norm squaring, so the statement and proof of (5) apply verbatim
@@ -375,17 +393,22 @@ Here is a test for the support of a difference with $z$ acting
 by minus at $x\in M$.
 It needs a geometric lift $X\in\mathbf{Spin}$ and the actual
 kernel $v$. Write
+
 $$
          F(X)=v^e X,\qquad g=\pi(X),\qquad F(g)=(-I)^e g.
 $$
+
 The bit $e=1$ is precisely the obstruction to a lift in $S$.
 Write $\pi$ also for the geometric vector map. Consider
+
 $$
  \mathcal P_g=
  \{k\in\mathbf{SO}: F(k)=(-I)^a k,\quad
       kgk^{-1}=(-I)^t g,\quad a,t\in\mathbb F_2\}.
 $$
+
 For each $k$ lift it geometrically to $Y\in\mathbf{Spin}$ and set
+
 $$
        F(Y)Y^{-1}=v^a z^b,\qquad
        YXY^{-1}X^{-1}=v^t z^r .
@@ -398,14 +421,14 @@ when $b=r$ on $\mathcal P_g$. Accordingly (5) already gives the
 two equal values when this fails. For the test it suffices to check
 the following data.
 
-* On $a=t=0$ and $e=0$, use Theorem 1 with $\omega=-1$.
-* On $a=t=0$ and $e=1$, take the free pairs as in Theorem 1 using
+- On $a=t=0$ and $e=0$, use Theorem 1 with $\omega=-1$.
+- On $a=t=0$ and $e=1$, take the free pairs as in Theorem 1 using
   the permutation $\alpha\mapsto-\alpha^q$. All free lengths must
   be even. On the $+1$ space alone work over $\mathbb F_{q^2}$.
   Each multiplicity space at an odd length
   must have dimension at most one, and **each** surviving line
   must have square primitive value over $\mathbb F_{q^2}$.
-* On the image of $(a,t)$ take representatives of any basis of
+- On the image of $(a,t)$ take representatives of any basis of
   that image and compare the two bits in (7). There are at most
   two such comparisons. For $e=1$ one basis element can be taken
   to be $g$ itself with $(a,t)=(1,0)$, for which both bits are
@@ -503,12 +526,12 @@ Let $b(N)$ count partitions of $N$ with even parts of even
 multiplicity and odd parts of multiplicity at most one. The
 dimension of this space is
 
-| Group carrying the unipotent classes | Dimension |
-| --- | ---: |
-| Spin, odd $N$ | $b(N)$ |
-| Spin, even $N=2n$, $\kappa_q(\det Q)=1$ | $2b(N)$ |
-| Spin, even $N=2n$, $\kappa_q(\det Q)=-1$ | $0$ |
-| Either split half-spin quotient | $b(N)$ |
+| Group carrying the unipotent classes     | Dimension |
+| ---------------------------------------- | --------: |
+| Spin, odd $N$                            |    $b(N)$ |
+| Spin, even $N=2n$, $\kappa_q(\det Q)=1$  |   $2b(N)$ |
+| Spin, even $N=2n$, $\kappa_q(\det Q)=-1$ |       $0$ |
+| Either split half-spin quotient          |    $b(N)$ |
 
 Here $\det Q$ is the determinant of $B/2$. In the even case its
 sign is the Witt sign times $\kappa_q(-1)^n$. Thus whenever this
@@ -562,10 +585,12 @@ of the empty and full subsets. A lift $w$ of the full subset can
 be taken to be the image of the ambient central volume, since
 minus identity on the even chains is in the connected factors.
 It satisfies
+
 $$
           w^2=z^n,\qquad F(w)=z^j w,\qquad
                            (-1)^j=\kappa_q(\det Q).
 $$
+
 Indeed normalize a product of a rational orthogonal basis by a
 square root of its product of norms. Orthogonal reversal gives
 the square and Frobenius on the square root gives the sign.
@@ -583,10 +608,12 @@ lifts of $E$ is trivial on the radical and is given by pairing
 with a member of $E$. Consequently $F$ acts by conjugation by
 some $a_0\in A$. With extension operator $\xi(a_0)$, the trace
 at $aF$ is zero off $a a_0\in Z(A)$ and otherwise equals
+
 $$
                      D\,\omega_\xi(a a_0),
                      \tag{8}
 $$
+
 where $\omega_\xi$ is the scalar central character. An extension
 with a prescribed finite order or a prescribed geometric
 normalization can differ by a scalar, to be retained in (8).
@@ -624,10 +651,12 @@ Weyl action have to be transported too.
 
 For example the coefficient of a unitary-normalized local trace
 in a class function $f$ on the above support is
+
 $$
       |A|^{-1}\sum_{a\in A} f(aF)
                  \overline{\operatorname{tr}(\xi(a)T_\xi)} .
 $$
+
 Here $T_\xi$ is unitary and the normalization follows from matrix
 coefficient orthogonality. In (8) only central translates of
 $a_0^{-1}$ are needed. This is an invertible conversion of local
@@ -635,10 +664,12 @@ data. It does not assign an ordinary row to these coefficients.
 
 As a count check, for $N=5,\ldots,16$ the numbers $b(N)$ are
 $2,1,2,5,5,3,5,10,10,7,11,20$. They are the coefficients of
+
 $$
       \prod_{j\ {\rm odd}}(1+t^j)
                \prod_{j\ {\rm even}}(1-t^{2j})^{-1}.
 $$
+
 Counting the rows with covering sign minus separately among the
 local systems and among the generalized Green functions gives
 the predicted dimensions in all eight stored <code>spin-b-values</code>
@@ -658,26 +689,32 @@ finite-group consequence of Schur orthogonality. It applies to
 all three pairs above.
 
 **Proposition 5.** For a self-twist row of degree $m=\chi(1)$ set
+
 $$
  P_\chi(x,y)=\frac{m}{|L_0|}
        \sum_{l\in L_0}\epsilon(l)\chi(xly^{-1}l^{-1})
        \qquad (x,y\in M).
        \tag{9}
 $$
+
 Then
+
 $$
      P_\chi(x,y)=D_\chi(x)\overline{D_\chi(y)}.
      \tag{10}
 $$
+
 Consequently select one marked class $a$ with $P_\chi(a,a)>0$
 and one square root $c$ of $P_\chi(a,a^{-1})$. The order
 $D_\chi(a)=c$ gives
+
 $$
  \boxed{\displaystyle
       \chi_\pm(x)=\frac12\left(\chi(x)
                     \pm\frac{P_\chi(x,a)}{\overline c}\right).}
        \tag{11}
 $$
+
 One may for instance take the root of positive real part, or the
 one of positive imaginary part if both are imaginary. This is a
 choice of order. A different named order needs one calibration
@@ -685,9 +722,11 @@ at the chosen column. There is no independent sign choice at
 other columns.
 
 **Proof.** The operator
+
 $$
       |L_0|^{-1}\sum_l\epsilon(l)\rho(l)\rho(y^{-1})\rho(l)^{-1}
 $$
+
 transforms by $\epsilon$ under conjugation and hence is scalar
 times $A$. Multiplying by $A$ and taking traces identifies the
 scalar as $D_\chi(y^{-1})/m$. Now $A$ is self-adjoint and
@@ -700,10 +739,12 @@ nor the restricted sum. $\square$
 
 For computation the only class multiplication data needed for
 (11) are the **signed** counts
+
 $$
  c_{x,a}(C)=\frac{1}{|L_0|}
       \sum_{\substack{l\in L_0\\ xla^{-1}l^{-1}\in C}}\epsilon(l)
 $$
+
 for $M$-classes $C$, or their contraction with the known restricted
 row. The same expression works after fusing classes under $L_0$
 because the restricted sum is invariant. The sum in (9) can use
@@ -739,16 +780,20 @@ sign. The sign of the conjugator carrying $u_1$ to $u_b$ is
 $\kappa_q(b)$, since the connecting map from $\mathrm{PGL}_2$
 is determinant modulo squares. In particular inversion has sign
 $\delta$. Equations (6) and (10) give
+
 $$
         D(u_b)=\kappa_q(b)G .
 $$
+
 There is one pair on each side. On $\Omega$ and on faithful $S$,
 respectively, the values are
+
 $$
    \frac{\delta\pm\kappa_q(b)G}{2},\qquad
    \frac{-\delta\pm\kappa_q(b)G}{2}.
    \tag{12}
 $$
+
 On $-u_b$ in $S$ negate the faithful answer.
 
 For the first sum take the rational torus of order $q-\delta$
@@ -791,9 +836,9 @@ Neither can be inferred from agreement of principal Green tables.
 
 ## Sources
 
-* [DF] G. De Franceschi, M. W. Liebeck and E. A. O'Brien, [Conjugacy in finite classical groups](https://arxiv.org/abs/2401.07557), especially Proposition 7.1.3.
-* [FKS] J. Fintzen, T. Kaletha and L. Spice, [A twisted Yu construction, Harish-Chandra characters and endoscopy](https://arxiv.org/abs/2106.09120), Lemma 5.2.4 and Remark 5.2.5.
-* [Lu] G. Lusztig, [Character sheaves on disconnected groups, II](https://arxiv.org/abs/math/0307268), §14.
-* [CSV] G. Lusztig, [Character sheaves, V](https://doi.org/10.1016/0001-8708(86)90071-X), Adv. Math. 61 (1986), 103–155.
-* [Shoji] T. Shoji, [Generalized Green functions and unipotent classes for finite reductive groups, I](https://arxiv.org/abs/math/0507057), §1.
-* [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.
+- [DF] G. De Franceschi, M. W. Liebeck and E. A. O'Brien, [Conjugacy in finite classical groups](https://arxiv.org/abs/2401.07557), especially Proposition 7.1.3.
+- [FKS] J. Fintzen, T. Kaletha and L. Spice, [A twisted Yu construction, Harish-Chandra characters and endoscopy](https://arxiv.org/abs/2106.09120), Lemma 5.2.4 and Remark 5.2.5.
+- [Lu] G. Lusztig, [Character sheaves on disconnected groups, II](https://arxiv.org/abs/math/0307268), §14.
+- [CSV] G. Lusztig, [Character sheaves, V](<https://doi.org/10.1016/0001-8708(86)90071-X>), Adv. Math. 61 (1986), 103–155.
+- [Shoji] T. Shoji, [Generalized Green functions and unipotent classes for finite reductive groups, I](https://arxiv.org/abs/math/0507057), §1.
+- [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.

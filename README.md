@@ -74,6 +74,12 @@ also covers native unipotent indices, weighted quotient fibres and projective
 scalar conditions. See the [transport proof](docs/orthogonal-outer-ordinary.md)
 for the extension order and the treatment of rational marks.
 
+For [faithful Spin, half-spin and GSpin values](docs/faithful-spin.md),
+a rational dual point and the covering lattice determine the torus phases.
+The result distinguishes an individual irreducible, a sum of constituents
+and a uniform projection. [Mixed-class examples](docs/faithful-spin.md#evaluating-a-supplied-class)
+include rational half-spin points without rational Spin lifts.
+
 ## From a class to a symbolic formula
 
 For a Deligne–Lusztig formula, choose a class family and a torus before choosing a field. In U₄ the Weyl

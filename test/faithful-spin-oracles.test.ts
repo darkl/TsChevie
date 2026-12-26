@@ -21,6 +21,9 @@ function verifyAverage(
   weights: Readonly<Record<string, number>>,
 ): void {
   expect(row.kind).toBe('individual');
+  expect(row.constituentDegree.toJSON()).toEqual(
+    row.unipotent.values[0].toRationalPolynomial().toJSON(),
+  );
   expect(row.orbitNorm.toString()).toBe('1');
   expect(row.unipotent.columnNames).toEqual(oracle.columnNames);
   const indices = Object.entries(weights).map(([name, weight]) => {
