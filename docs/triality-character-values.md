@@ -6,7 +6,10 @@ caller's integral lattices and full Frobenius in either triality orientation.
 The nonunipotent series follow
 [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
 The [exact sources](#exact-sources-and-ordered-labels) give the ordered
-character and class labels separately.
+character and class labels separately. For a central extension such as
+`3gpin8`, first [split the torus and choose the derived frame](central-descent.md#triality-with-a-central-torus).
+The same frame identifies either exceptional class from the centralizer
+of the square and transports the ordinary character back.
 
 ## Supported rows and supplied classes
 
@@ -227,10 +230,10 @@ individual finite-field classes.
 For the eight ambient unipotent rows, every published class stratum in
 `3D4.0`, `3D4.11` and `3D4.13` has a supplied-class route, giving
 760 ordered coefficient comparisons. This audit concerns evaluation on
-supplied labels. Class enumeration, ordinary values for central extensions,
-and conversion of arbitrary external matrix generators remain separate
-tasks. Other ordinary series retain the row domains and label evidence
-in the tables above.
+supplied labels. Other ordinary series retain the row domains and label
+evidence in the tables above. With external matrix generators, use
+[the power test](central-descent.md#which-generator-choices-remain) to
+find the residual freedom after specifying the available anchors.
 
 ## From a supplied class to an ordinary formula
 

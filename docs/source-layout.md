@@ -533,6 +533,13 @@ The `projective/` subdirectory contains the adjoint/vector quotient domains and 
 specialization. Source evaluators validate the rational class before the
 quotient helper applies the additional central-character condition.
 
+[Central descent](central-descent.md) uses `symbolic/CentralTorus.ts` for
+the Frobenius discrepancy and weight pairing. In `irreducible/type-a/`,
+`IntermediateTypeA.ts` selects the determinant subgroup and reuses the
+ordered GL and GU traces. In `irreducible/triality/`, `TrialityCentral.ts`
+splits rational tori in the paired lattices and `TrialityMarks.ts` uses
+the rational normalizer to test common changes of generators.
+
 `irreducible/triality/TrialityInput.ts` checks torus ownership and character
 names and evaluates weights in the original frame. `toral/TrialityTorusDomain.ts`
 locates the fixed node and a first arm, then caches each torus's order

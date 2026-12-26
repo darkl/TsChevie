@@ -93,6 +93,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/mixed-spin.md',
     'docs/orthogonal-spin-return.md',
     'docs/spin-assembly.md',
+    'docs/central-descent.md',
     'docs/half-spin.md',
     'docs/quadratic-spin.md',
     'docs/even-twisted-d-normalization.md',

@@ -17,6 +17,11 @@ option additionally requires trivial action of the SL center.
 The rational image PSL and full rational adjoint PGL have separate
 character conditions and class descriptions.
 
+For an intermediate quotient or a connected central torus use
+[`intermediateTypeACharacter`](central-descent.md#intermediate-type-a-groups).
+It accepts a GL or GU expression on a full-determinant lift and returns
+the ordered packet, including classes with nontrivial scalar discrepancy.
+
 ## What to supply
 
 | Input                            | Meaning                                                                                                                          |
