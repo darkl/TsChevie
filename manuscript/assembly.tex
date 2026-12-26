@@ -1,0 +1,477 @@
+\section{Adding free factors and passing to central variants}
+\label{sec:assembly}
+
+The preceding calculations distinguish two exceptional
+slots. To use them on an unrestricted spectrum we must
+check two points. Adding free factors must preserve
+the attachment of each difference to its ordinary sum.
+For a quotient one must also check the obstruction
+to lifting on the separated factors, which can be
+nontrivial even on an element with a rational lift
+to the whole spin group.
+
+\subsection{Ordinary general spin and the spin image}
+
+Use odd $q$, ordinary split or graph Frobenius in
+types B and D, and standard general spin $J$ with
+derived group $G$ and Clifford norm $\nu$. In this
+section a free slot is $\{y,\mu/y\}$ with
+$y^2\notin\{\mu,-\mu\}$ in the dual spectrum.
+Use rational marked points throughout. Here are
+the ordinary inputs with no hypothesis of symmetry
+under negation.
+
+\begin{prop}\label{prop:as-J}
+For square multiplier the $J$ rows are norm twists
+of inflated vector rows. For nonsquare multiplier
+use Section~\ref{sec:ordsource} in B and
+Theorem~\ref{thm:or} in D on the $c,-c$ part, with
+all other slots adjoined as type A returns as in
+Proposition~\ref{prop:or-x}. With no $c$ part use
+the ordinary type A torus expansion alone.
+\end{prop}
+\begin{proof}
+The kernel of the vector projection is the scalar
+torus, with $\nu(t)=t^2$ there. Its rational character
+on $-1=z$ is $\kappa(\mu)$ by torus pairing. Hence
+in the square case it can be cancelled by a norm
+twist, and Lang gives precisely the vector quotient.
+In the nonsquare case Frobenius exchanges $c,-c$.
+Their common multiplicity is even, by the alternating
+form in the dual of B and the properness determinant
+in D. Select one side of each other slot, grouping
+the choices into rational linear or unitary returns.
+The full dual centralizer of the lift preserves
+each such eigenspace and lies in this Levi. Thus
+the proof of Proposition~\ref{prop:or-x} applies to
+all these factors together. Their torus expansions
+use their own return permutations and the common
+multiplier. If there is no $c$ part the centralizer
+has only type A factors and is connected, giving
+the last assertion by ordinary Jordan scalar products.
+\end{proof}
+
+Restriction to $G$ has one or two members, since
+$J/G=\F_q^\times$ and scalar norms contain the
+squares. Use one $J$ row modulo quotient twists.
+The only possible splitting is invariance under
+$\kappa\circ\nu$, that is, negation of the dual lift
+with the decorated label preserved. With trivial
+covering sign this gives precisely the vector
+restriction to the spinor kernel $\Omega$, by
+factoring through $G/\langle z\rangle$. In particular
+one retains the spinor class mark on the vector
+argument.
+
+\begin{thm}\label{thm:as-spin}
+Suppose the restriction splits. Pair the free slots
+under negation with equal partitions and use their
+selection of Section~\ref{sec:paired}. On the
+remaining spectrum apply Sections~\ref{sec:mix}
+and~\ref{sec:nsreturn} with the ordinary sums above.
+For each individual residual pair, adjoin the selected
+factors by \eqref{eq:rel-extra} and induce with the
+sign $\epsilon_G\epsilon_M$. This gives its own
+difference on every rational class. For its sum
+adjoin the same factors by ordinary induction
+with the same sign. If only free slots occur use
+Theorem~\ref{thm:paired} directly.
+\end{thm}
+\begin{proof}
+On a free four-set select $y,-y$ together and
+the opposite entries together. All dual centralizer
+elements of the adjoint point preserve each selection,
+since they act by a common sign on the lift.
+Negation on a selection is proper on the paired
+space. In D this part has split form since the
+selected dimensions are even, including at unitary
+returns. Thus the test for a remaining negator
+is unchanged. On the exceptional slots it is exactly
+the test of Sections~\ref{sec:mix}
+and~\ref{sec:nsreturn}: the two $c$ multiplicities
+must agree, the frame determinants give the return
+conditions, and the matching of labels includes
+the fork action. Without $c$ this is the test of
+Section~\ref{sec:dom} with arbitrary core. All
+partitions at $x$ are fixed by duality. Conversely
+these tests give the splitting, using the component
+pairing there. In particular on a pair of ordinary
+rows one applies the operation separately to each
+row.
+
+Write $L_f$ for the selected free Levi in spin on
+its own summand and $G_0$ for spin on the remaining
+space. In standard general spin the corresponding
+product has connected scalar kernel, and the two
+ordinary rows have the same scalar restriction by
+the common multiplier. Their tensor descends and
+the tensor of their involutions implements the
+quadratic twist. Just as in Theorem~\ref{thm:rel-extra},
+on the rational spin Levi $M$ its difference is
+\[
+       D(yx)=D_f(y)\Delta_0(x)
+                     \quad(y\in L_f,\ x\in G_0),
+\]
+zero outside the product. Here $D_f$ is the selected
+difference of Theorem~\ref{thm:paired}. The two
+factorizations differ by the simultaneous kernel
+sign, whose characters agree. Outside the product
+the two norms are nonsquares and the two traces
+vanish by covariance. The full centralizer containment
+above gives irreducibility with the prescribed sign
+by \cite[Theorem B$'$]{BR}, both for the spin
+members and on general spin. Restriction commutes
+with induction, proving the attachment of the sum.
+Use the actual Levi label before induction to mark
+the two ordinary choices whenever necessary.
+
+For evaluation refine each residual word as in
+\eqref{eq:rel-extra-eval}, keeping any reflection
+on the residual input by transporting its Levi.
+The local calculation of Section~\ref{sec:paired}
+on the free side contributes two-block traces to
+the same primary lists as the residual word. Indeed
+the inverse image of the identity centralizer in
+the product is the product of centralizers, as in
+Theorem~\ref{thm:rel-extra}. The proof there uses
+only the connected vector centralizers on the
+linear side and transitivity. Thus the scalar and
+the marked residual trace are unchanged when the
+new two-blocks are added. For an empty residual
+seed keep the indicated end orientation, and for
+an exchanged sign factor take its full return.
+This is precisely the local operation of
+Section~\ref{sec:mix}, now with the added list.
+\end{proof}
+
+\subsection{A regular embedding with two central coordinates}
+
+In even dimension the group with connected centre
+used for Jordan decomposition can itself be a target
+of evaluation. Take the regular embedding $\mathbf E$
+with the same root convention as at the end of
+Section~\ref{sec:tri}, now with $n$ vector coordinates.
+Thus the central torus has coordinates
+$(R,t^2;t,\ldots,t)$ multiplicatively, and $b=1$
+cuts out standard general spin $\mathbf J$. Use
+split Frobenius or the ordinary graph action preserving
+$\mathbf J$ and its scalar torus $\mathbf R$.
+Write $E=\mathbf E^F$, $C=Z(\mathbf E)^F$.
+
+\begin{prop}\label{prop:as-E}
+The following operations give the ordinary rows on $E$.
+\begin{enumerate}
+\item With positive kernel sign, twist away the character
+on $\mathbf R^F$ and use the connected similitude formula.
+\item With negative kernel sign and no $c$ part or an
+equal-row return symbol, use ordinary torus projection
+in the full datum.
+\item In the remaining case the value off $CJ$ is zero.
+At $tj$, $t\in C$, $j\in J$, it is
+$\omega_E(t)(\chi_++\chi_-)(j)$ with the actual
+central character and the two ordinary rows of
+Proposition~\ref{prop:as-J}.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+In the first case $\mathbf R$ meets spin in
+$\langle z\rangle$. The scalar character therefore
+extends from its image in the finite abelian
+torus quotient by spin. After twisting, use Lang
+on $\mathbf R$. The quotient has derived group
+$\SO$ and a one-dimensional central torus $\mathbf T$
+meeting it in $\langle-I\rangle$. If the central
+Frobenius differs from that in the ordinary
+similitude group, with central torus $\mathbf T'$,
+use the common cover
+\[
+  (\SO\times\mathbf T\times\mathbf T')/
+                        \langle(-I,-1,-1)\rangle .
+\]
+The projections onto the two groups have connected
+torus kernels. Inflate to the cover and twist to
+kill the kernel $\mathbf T$ of the second projection.
+This is possible since $\mathbf T$ embeds in the
+quotient by $\SO$. Thus the procedure uses just
+abelian torus characters and Section~\ref{sec:proper}.
+The inverse twists are retained on the argument.
+
+In the other cases the multiplier on projection
+to the dual of $J$ is nonsquare. The dual
+centralizer for the regular embedding is connected.
+With just linear and unitary factors, or a fork
+on the orthogonal return, its label is uniform:
+for a fork this is the singleton Fourier family.
+Ordinary torus orthogonality and Jordan scalar
+products therefore give the individual row.
+Otherwise the diagonal action interchanges exactly
+the two ordinary rows over the symbol by the
+component calculation of Section~\ref{sec:or}.
+Indeed $CJ$ has index two in $E$: the multiplication
+kernel is $Z(\mathbf J)$, with connected part
+$\mathbf R$ and component group of order two, and
+the two larger groups in the product are connected.
+The nonidentity action is the other diagonal class,
+since the regular embedding realizes the full
+diagonal action by Lang. Clifford theory, or extension
+of either row to $CJ$ by the prescribed central
+character followed by induction, proves the last
+formula.
+\end{proof}
+
+\subsection{The index-two decision for half-spin}
+
+Use split $\mathbf G=\mathrm{Spin}_{2n}$, $n$ even,
+and $v$ and $f$ as in Section~\ref{sec:half}. Write
+$\bar G=(\mathbf G/\langle v\rangle)^F$. Retain the
+spin rows trivial on $v$ and let $h_v$ denote the
+diagonal action of cocycle $v$. An exchanged pair
+under $h_v$ induces, giving its sum on the image
+and zero on the other coset. A stable row has two
+extensions. These statements exhaust the possibilities
+by Clifford theory.
+
+If the stable row is also stable under the spinor
+action, it is stable under the whole diagonal group.
+Take any row $\widetilde\chi$ of $E$ over it. The
+restriction is irreducible by multiplicity one
+\cite{Lu88}. Choose $t\in Z(\mathbf E)$ with
+$F(t)=vt$. If $F(g)=v^e g$ for a geometric lift,
+the extensions are
+\begin{equation}\label{eq:as-ext}
+       \gamma^{-e}\widetilde\chi(t^e g),\qquad
+       \gamma^2=\omega_E(t^2),\quad e=0,1 .
+\end{equation}
+Indeed $t^e g$ is rational, the lift ambiguity acts
+trivially and the correction makes multiplication
+exact on the representation. Both square roots are
+used. This gives internal labels without identifying
+a preferred external extension.
+
+There remains a stable member of a spinor pair.
+Without free slots these are just the pure $x$
+cases of Sections~\ref{sec:half} and~\ref{sec:hc}
+and the matching forks of
+Sections~\ref{sec:mix-half} and~\ref{sec:nsreturn}.
+Indeed a nondegenerate label with $c$ present
+gives four members, with $h_v$ interchanging the
+two sums. With only free slots use
+Theorem~\ref{thm:half}. We finish the combination
+of free and exceptional slots next.
+
+\subsection{The remaining product on the nonlifting coset}
+
+Assume both parts are present in Theorem~\ref{thm:as-spin},
+and the spinor pair is stable member by member under
+$h_v$. Use the spin Levi $\mathbf M$ there. On each
+selected free space of dimension $2j$ take the
+connected scalar torus in spin, sending $a$ to the
+lift of $aI$ with determinant root $a^j$. This is
+the lift in the exterior model of
+Section~\ref{sec:signed}. Opposite selection inverts
+the parameter, so the product torus is rational.
+Write $v_f$ for its value with all coordinates $-1$
+and $v=v_f v_0$. Thus $v_f$ and $v_0$ are rational
+volumes of square one, since the free part is split
+of dimension divisible by four. Write $z_f,z_0$ for
+the kernel signs of the two factors. The quotient
+Levi $\bar{\mathbf M}$ is
+\[
+ (\mathbf L_f\times\mathbf G_0)/
+        \langle(z_f,z_0),(v_f,v_0)\rangle .
+\]
+The subscript $f$ on a factor denotes the free part.
+
+\begin{lem}\label{lem:as-vol}
+The residual pair is stable member by member under
+$h_{v_0}$. Its central value at $v_0$ is positive.
+The free pair has positive central value at $v_f$.
+\end{lem}
+\begin{proof}
+Solve $F(d)=v_f d$ in the connected scalar torus
+just used. Together with a representative of
+$h_{v_0}$ this gives $h_v$. Since $d$ acts trivially
+in the Levi, equivariance of induction and the
+bijection on the specified series give the first
+claim. The residual pair consequently has no $c$
+factor or has matching forks as above. Its $x$
+multiplicity $a$ is even. For a square multiplier
+\eqref{eq:mix-central} gives one, since at forks
+$r$ is even and the return is split. For a nonsquare
+multiplier use the frame of Corollary~\ref{cor:nr-half},
+also allowing $r=0$. Write $u$ for the dual logarithm.
+The negator fixing the label pairs positively with
+$v_0$ by stability. Its difference $ub-u$ and the
+Frobenius difference $quw_F-u$ differ by an integral
+vector of sum
+\[
+                   r(q-1)/2+a(\alpha q+1)/4
+\]
+up to sign, even since $r,a$ are even and
+$\alpha=\kappa(-\mu)$. Thus the latter difference
+also belongs to the quotient lattice, giving
+central value one. This argument uses the frame
+matching the fork and the actual kernel lattice
+in that frame. Finally the two central values
+multiply to the prescribed value one at $v$.
+\end{proof}
+
+Take $d$ as in the proof. Extend both free characters
+from $L_f/\langle v_f\rangle$ to
+$(\mathbf L_f/\langle v_f\rangle)^F$ by the same
+scalar $\gamma_f$ on the image of $d$. Its square
+is their common central character at $d^2$. This
+works because $d$ is central and represents the
+other coset. Take the two residual extensions at
+one marked lift in
+$(\mathbf G_0/\langle v_0\rangle)^F$, as just
+described (in residual dimension four use the
+rank-two convention at the end of
+Section~\ref{sec:mix-half}), with difference $\bar\Delta_0$ ordered
+on the spin image. Their sums and those of the
+free pair will be denoted by $\bar S_0,\bar S_f$.
+
+For a point of $\bar M=\bar{\mathbf M}^F$ choose
+a geometric lift $(y,x)$ in the product. Record
+\[
+           F(y,x)=(v_f^e z_f^i y,\ v_0^e z_0^i x),
+                        \qquad e,i\in\{0,1\}.
+\]
+These two bits are independent of the lift. Bars
+on arguments denote the individual volume quotients.
+
+\begin{thm}\label{thm:as-half}
+On $i=0$ put
+\begin{equation}\label{eq:as-half}
+ \bar S(y,x)=\bar S_f(\bar y)\bar S_0(\bar x),\qquad
+ \bar D(y,x)=\gamma_f^e D_f(d^{-e}y)
+                                   \bar\Delta_0(\bar x).
+\end{equation}
+Use zero for both on $i=1$. The two functions
+\[
+        \tfrac12\epsilon_{\bar G}\epsilon_{\bar M}
+            R_{\bar M}^{\bar G}(\bar S\pm\bar D)
+\]
+give the extensions in the order on the spin image
+of Theorem~\ref{thm:as-spin}. Changing $\gamma_f$
+to its negative gives the other extensions. One
+uses either choice of the common residual lift,
+changing both extension choices together having
+no effect.
+\end{thm}
+\begin{proof}
+Let $B$ be the subgroup $i=0$. The two obstruction
+bits are surjective together by Lang on the connected
+product. On $B$ multiply one extended free character
+and one extended residual character. These tensor
+representations descend because the two actions of
+the simultaneous sign cancel. They are irreducible
+and distinct already on the subgroup $e=i=0$, by
+pullback to $L_f\times G_0$. Conjugation with $i=1$,
+$e=0$ exchanges both choices simultaneously. Indeed
+on each side this is the action of the spinor
+cocycle. On the free side it fixes $d$, and on
+the residual side it exchanges the members over the
+\emph{same} marked lift, by the diagonal action
+in the quotient series. Thus induction from $B$
+gives two irreducibles, according as the two choices
+agree or disagree in their respective orders.
+Adding and subtracting gives exactly
+\eqref{eq:as-half}. On pullback to spin these are
+the tensor involution eigenspaces used above.
+Changing one extension choice tensors by the
+character $(-1)^e$.
+
+Here is a torus prescription if the ambient dual
+lift is specified first. Put
+\[
+ \mathbf M'=(\mathbf L_f\times\mathbf G_0)/
+                         \langle(v_f,v_0)\rangle .
+\]
+It maps by central isogenies to $\bar{\mathbf M}$
+and to the product of the two volume quotients.
+Take a marked maximal torus in $\bar{\mathbf M}$
+and pull its character back to the inverse image
+torus in $\mathbf M'$. This character kills the
+kernel of the second map, generated by the image
+of $(v_f,1)$, by Lemma~\ref{lem:as-vol}. Extend it
+from the rational image to the product torus.
+The image has index two and consists of equal
+obstruction bits $e$ by the torus fixed-point
+sequence. The two choices therefore change both
+coset twists together. The free central pairing
+on $\bar d$ gives $\gamma_f$, and the residual
+weight specifies the lift, retaining the connected
+fork label when present.
+
+To verify this prescription, torus induction pulls
+back by either isogeny as in \eqref{eq:ell-pull}.
+The connected labels here are all type A or
+individual forks, so their orbit sums have exact
+torus expansions by Jordan orthogonality. In the
+Levi the only nonidentity component stabilizing
+the connected label is the simultaneous negator:
+it survives by the volume test, and simultaneous
+improper action on the orthogonal return, when
+present, changes the lift. On the product the
+two individual negators give the two pairs.
+Indeed on the free factor the cocycle $v_f$
+is solved in the connected Levi centre, so every
+Levi component pairs positively with it.
+Consequently the pullback of the Levi orbit sum
+is the product of the two sums. More explicitly
+the connected Weyl groups and the rational torus
+types inside them agree under central isogeny.
+The coefficients of a full orbit sum are the
+connected coefficients summed over the orbit,
+by regular embedding, and the label here is fixed
+on each side. The rank signs agree since isogenies
+preserve split rank. This also verifies the assertion
+on $\mathbf M'^F$, whose image in $\bar M$ is $B$.
+In particular the two constituents above belong
+to the prescribed series: each has a constituent
+of this pullback on $B$, and these constituents
+induce irreducibly. Equivalently one may use the
+displayed ordinary torus expansion for the sum.
+The full dual centralizer in the quotient is in
+the selected Levi by the same free-slot argument
+as in Theorem~\ref{thm:as-spin}. Applying
+\cite[Theorem B$'$]{BR} and pullback gives the
+asserted extensions and their orders.
+\end{proof}
+
+\smallskip\noindent\textbf{Local evaluation.}
+Use the ordinary marked torus expansion for the
+sum. For the difference take a covering semisimple
+argument $\widehat s$ with obstruction $e$. As
+in \eqref{eq:hc-local} use one term per geometric
+covering Levi class in its orbit admitting this
+obstruction. This count applies also when the
+Levi positions are noncentral: the covering Levi
+centralizer is connected, so Lang gives one
+rational orbit and the stabilizer below is the
+rational identity centralizer. Omit positions
+with $i=1$. For $i=0$ pull the local unipotent
+function back to the product of connected
+centralizers. It is the product in
+\eqref{eq:as-half} at the semisimple position times
+the unipotent arguments, with the scalar $\gamma_f^e$
+outside. The free element $d^{-e}y$ is rational
+and has the same centralizer as $y$, so apply
+Proposition~\ref{prop:paired-local}. Use the residual
+refinements of Sections~\ref{sec:half}, \ref{sec:hc},
+\ref{sec:mix-half} and~\ref{sec:nsreturn} as appropriate.
+In detail one can first expand the residual extension
+difference in its inducing words, adjoining the free
+factor to each smaller Levi. This commutes with
+induction by \eqref{eq:ell-pull} on $\mathbf M'$
+and the product of quotients. Outside $B$ the result
+is zero since the obstruction $i$ is unchanged by
+Levi inclusion and conjugacy and is zero on unipotents.
+Thus transitivity adds just the free two-block
+lists to the local computations there. Keep the
+actual semisimple tuple, including the multiplier
+$d^e$ on the free entries, in allocating these
+blocks. In particular at $e=1$ the vector return
+on the whole centralizer is still
+$\alpha\mapsto-\alpha^q$.

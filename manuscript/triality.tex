@@ -277,3 +277,67 @@ $z_0=\zeta_{13}$ and $k_0=1$ correspond to
 $z_1=\zeta_{13}^{11}$ and $k_1=6$. Indeed $6\cdot11\equiv1$
 modulo thirteen. The two transport rules have opposite directions,
 even on this smallest field.
+
+\subsection{A central torus with triality}
+
+The two central coordinates of a regular embedding
+can have nontrivial Frobenius even when the finite
+derived group has trivial centre. The following rule
+keeps the character on these coordinates.
+
+\begin{prop}\label{prop:tri-ext}
+Let $\mathbf E$ be connected reductive with geometric
+derived type $D_4$ and triality Frobenius in either
+direction. Write $\mathbf T=Z(\mathbf E)^\circ$ for
+the central torus. For every $q$ multiplication gives
+\[
+         \mathbf T^F\times\mathrm{Spin}_8^{\,F}
+                           \ \simeq\ \mathbf E^F.
+\]
+A row is therefore a torus weight and a row of the
+preceding calculation, and every value is their
+product.
+\end{prop}
+\begin{proof}
+The kernel of multiplication from the geometric
+product embeds by projection in the centre of spin.
+At odd $q$ Frobenius cycles its three nonidentity
+elements, so on any stable subgroup $F-1$ is
+bijective. In characteristic two the geometric
+kernel has just one point. Thus every rational
+element has a unique rational decomposition, by
+correcting any geometric decomposition in this
+kernel. The same argument applies to each embedded
+maximal torus, since Weyl twists fix the centre.
+It gives the character correspondence by restriction
+of torus weights, or directly by the finite product.
+\end{proof}
+
+For example take the rank-six datum with additive
+point coordinates $(R,b;u_1,\ldots,u_4)$ modulo one,
+initial root $b-u_1-u_2$ and the subsequent
+differences. Take the initial coroot with coordinates
+$(1,0;-1,-1,0,0)$ and the subsequent differences.
+The central torus is $(R,2t;t,t,t,t)$. Suppose the
+finite part on its columns $(R,t)^{\rm t}$ is
+\[
+        M=\begin{pmatrix}1&3\\-1&-2\end{pmatrix}
+                   \quad\text{or}\quad M^{-1}.
+\]
+Put $N=q^2+q+1$ and $c=q-1$ or $-q-2$ respectively.
+The torus generator is $(R,t)=(c,1)/N$, since
+it is fixed and the determinant of the fixed point
+equations is $N$. The coordinate $b$ vanishes on
+the derived group by the coroot equations. Thus
+a class with coordinate $b$ has central exponent
+$m$ specified by $2m=Nb\bmod N$, unique since $N$
+is odd. Subtract this central multiple before the
+derived class calculation. A weight $(A,B;x_i)$
+contributes the factor
+\[
+                  \exp\big(2\pi i\,m
+                  (cA+2B+\textstyle\sum_i x_i)/N\big).
+\]
+In particular the original central coordinate of a
+weight can contribute even on a torus with nontrivial
+derived Weyl word.

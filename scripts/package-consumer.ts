@@ -78,6 +78,8 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/classical-theory/graph-values.md',
     'docs/classical-theory/halfspin-cores.md',
     'docs/classical-theory/mixtures.md',
+    'docs/classical-theory/ordinary-return.md',
+    'docs/classical-theory/scope.md',
     'docs/classical-theory/ordinary-sources.md',
     'docs/classical-theory/orthogonal-graph-pairs.md',
     'docs/classical-theory/relative-signs.md',

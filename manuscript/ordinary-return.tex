@@ -1,0 +1,860 @@
+\section{The ordinary graph component and the two pair sums}
+\label{sec:or}
+
+Squaring a spinor difference by convolution would
+give precisely its own pair sum. Direct use of this
+observation in Section~\ref{sec:nsreturn} left class
+multiplication coefficients to be evaluated. We compute
+the weighted product without forming that tensor. The
+two ordinary components come from alternating sets of
+square ranks. To decide which sum belongs to a difference
+we use traces on a small subgroup of a unipotent
+centralizer. This last step is necessary even if both
+sums are known as functions.
+
+\subsection{Ordinary labels and the two spaces}
+
+Throughout $q$ is odd, $\mu\in\F_q^\times$ is nonsquare
+and $c^2=\mu$. First take
+$J_r^\delta=\mathrm{GSpin}_{4r}^\delta(q)$ for $r>0$.
+Use the rational dual proper similitude with eigenvalues
+$c,-c$ each of multiplicity $2r$. The return over $q^2$
+has Witt sign $\delta$. We need both signs, even though
+the pure negative type does not itself have the spinor
+pairs. We work with actual general spin arguments.
+Write $z$ for the nontrivial vector kernel element
+of spin. Its central character is $-1$.
+
+In each type there are two orientations, related by
+a rational vector reflection $R$ of square norm. Use
+the same labels in the two by pullback. Indeed rational
+isometries centralizing the lift have matching frame
+determinants on the two spaces. The two central
+characters differ on a rational general spin lift
+of $-I$: reflection multiplies the lift by $z$.
+Such a lift exists by Lang on the scalar kernel, also
+in negative type. Distinguish the orientations by
+this torus pairing. All computations with orientations
+identified below mean transport by $R$, including
+transport of the argument. No averaging of values
+over central lifts is intended.
+
+For an unordered symbol $U$ of $\SO_{2r}^\delta(q^2)$
+use the following orthonormal bases:
+\[
+ \begin{array}{c|cc}
+      & X_U & Z_U\\\hline
+  \text{unequal rows}&(\chi_++\chi_-)/\sqrt2&
+                         (\chi_+-\chi_-)/\sqrt2\\
+  \text{equal rows}&\chi&\text{absent}.
+ \end{array}
+\]
+Here $\chi_\pm$ are the two general spin irreducibles
+at the label, temporarily unordered. At equal rows
+the two connected forks give one and the same $\chi$.
+These assertions follow by regular embedding
+\cite{Lu88,Bonnafe}: in the dual of standard general
+spin the component group of the lift consists of $1,a_0$
+in the notation of Section~\ref{sec:nsreturn}.
+The simultaneous improper action is the graph on
+the return. Thus $X,Z$ are the invariant and negative
+spaces for the diagonal action of a proper nonsquare
+similitude. The latter can be represented in any Levi
+used below, by Lang on that Levi in a regular embedding.
+On the residual group it is again the nontrivial
+diagonal action: one may use a common nonsquare
+multiplier there and on the separated hyperbolic
+blocks. On a torus factor its action is trivial.
+
+\subsection{Ordinary cycles}
+
+A cycle $(j,\tau)$ of the return now separates
+\emph{lines}, giving the ambient signed cycle
+$(2j,\tau)$. Use the successive dual entries
+$c,-c,c,-c,\ldots$ in the ambient torus. Take the
+Levi with these line pairs and the residual general
+spin group of index $r-j$ and sign $\delta\tau$.
+Use unmodified Lusztig induction, denoted by
+$I_{j,\tau}$. The Levi character uses the input
+row on the residual group and the actual marked
+torus character on the connected centre, as in
+Section~\ref{sec:sqred}. Their intersection is the
+connected scalar torus, so multiplication is onto
+on rational points. At zero residual rank use the
+torus character alone, with a formal unit vacuum
+of sign $+$ in the $X$ space.
+
+Choose frames of the embedded Levi to give the
+desired ambient orientation, transporting the residual
+input if necessary. Equivalently at positive residual
+rank take the two orientations together, identifying
+a vector with the normalized sum of its copies related
+by $R$. Insertion respects this identification since
+reflection can be taken on the residual space.
+For the vacuum use the corresponding two end choices.
+Moving the first letter of the cycle or inverting
+coordinates in a signed torus frame is allowed with
+the induced frame change on the complement. In
+particular changing the phase from $c$ to $-c$
+by one return step can reverse that frame. The
+orientation test always concerns the resulting
+\emph{whole} marked point.
+
+Use the following symbol matrices, with columns
+indexed by input.
+\begin{enumerate}
+\item $A^+_{j,\tau}$ is ordinary unipotent torus
+addition on the orthogonal return, on the subspace
+fixed by graph. Use the unit sum of the two forks
+at equality. At the vacuum use $\sqrt2$ times the
+graph projection of the torus character of type
+$(j,\tau)$. Equivalently use Asai's hook and cohook
+rule \cite[Theorem 3.2]{LM} in these unit bases,
+including the extra minus on cohooks in type D.
+\item $A^-_{j,\tau}$ uses the negative interchange
+space of Section~\ref{sec:mix} on even total bead
+number. In the same row convention as
+$A^+$ take unit \emph{differences} of ordered
+symbols and multiply each shift by $\tau$. For
+each unordered symbol choose the representative
+with the highest differing bead in the first row.
+There is no vacuum on this side. The coefficient
+between distinguished symbols $T^\delta_r$ of
+Section~\ref{sec:abacus} is then $+1$, starting
+at either rank-one symbol.
+\end{enumerate}
+
+\begin{prop}\label{prop:or-cycle}
+On $X$ the matrix of $I_{j,\tau}$ is
+$(-1)^j A^+_{j,\tau}$. On $Z$ it has precisely
+the absolute entries of $A^-_{j,\tau}$. In both
+spaces the inductions commute and satisfy
+\eqref{eq:ab-heis}. The joint kernel of the removals
+in positive rank occurs at $r=h^2$, one line for
+each Witt sign, on $X$ for even $h$ and $Z$ for
+odd $h$. The actual lines are absolutely cuspidal.
+\end{prop}
+
+\begin{proof}
+In a connected-centre embedding the connected
+centralizer calculation is ordinary induction on
+the return, since a separated orbit of $2j$ lines
+meets either geometric orthogonal factor in a
+$j$-cycle of sign $\tau$. The Jordan comparison
+\cite[Theorem 4.7.2]{GM} gives the sign $(-1)^j$:
+the ambient split rank less that of the connected
+dual centralizer is $r$, since the Witt corrections
+in $2r-[\delta=-1]$ and $r-[\delta=-1]$ cancel.
+The same difference in the Levi is $r-j$. Central
+tori contribute equally. Restriction commutes with
+induction as in Section~\ref{sec:paired}. On the
+graph-fixed subspace of the return this restriction
+of the Jordan map multiplies both kinds of unit
+vector by $\sqrt2$, since either connected fork
+restricts to $\chi$. For a torus with no residual
+group the input has norm one and there is no such
+factor in the source. This proves the $X$ formula.
+
+Here is a useful verification of the exterior signs.
+Order the beads row by row, each row increasing,
+with counts $K+s,K-s$ at the cutoff of
+Section~\ref{sec:abacus}. Multiply the configuration
+vector by
+\[
+                         (-1)^{Ks+s(s+1)/2}.
+\]
+Signed interchange now becomes ordinary interchange:
+before the change the sign was $(-1)^{K+(K+s)(K-s)}$.
+A straight move counts just the intervening beads
+of its row. For a crossing from the first row, the
+exterior exponent before the change is $K+s-1$
+minus the count below the departure position plus
+the count below the arrival position in the other
+row. The change adds $K+s$ modulo two. For a
+crossing from the second row the corresponding
+terms are $K+s$ and $K+s+1$. Thus in either case
+the exponent is the two lower counts plus one.
+This is exactly the corrected cohook sign. On unit
+orbit sums this gives the factor $\sqrt2$ at an
+equal-row endpoint. At the vacuum the single-cycle
+torus coefficients are the single removals to the
+empty symbol, with either value of $\tau$, as in
+the hook list of Proposition~\ref{prop:gr-ind}.
+For a plane the sole coefficient is one. Thus
+$A^+$ is the positive exterior model. On the
+negative space the very same change gives ordinary
+row antisymmetry. On a distinguished edge one
+moves the high bead, giving sign $+1$ before
+reordering since the cohook counts sum to $2K-1$.
+Precisely the crossing reverses the two rows
+in our order, explaining the multiplier $\tau$.
+Both models therefore have the asserted commutators
+and kernels.
+
+We give the Mackey check for $Z$. For a fixed
+marked torus block the product with a unit residual
+row is isometric by the connected-kernel product
+above. In restriction the only matching residual
+series has the two spaces with the remaining
+multiplicities and the forced return sign, up to
+the two orientations. Indeed the alternating labels
+are forced by Frobenius on the selected coordinates,
+and the residual form is determined by orthogonal
+subtraction over the return. A reversal on the
+residual frame exchanges the two possibilities, so
+the ambient orientation determines which one occurs.
+
+Apply Mackey \cite{BM} in a common signed frame to
+two insertions. The marked coordinate orbits are
+disjoint or coincident by transitivity. At coincidence
+the signed cycles must agree. Of the $4j$ signed
+identifications precisely $2j$ preserve the torus
+character: the starting position must have the
+same parity, and inversion fixes either dual entry
+since its opposite is $\mu/c=c$ or $-\mu/c=-c$.
+These are even signed changes, generated by even
+rotations and simultaneous reversal, so representatives
+may act trivially on the complement. The other
+identifications change the restricted torus character,
+even after the common multiplier has been fixed.
+One can check this in the dual Levi directly, where
+the line entries are unchanged by residual conjugation.
+Thus the coincidence term is $2j$ times the original
+scalar product.
+
+For disjoint orbits with unused coordinates there
+is a single position: simultaneous odd changes of
+the complement frames can be corrected on an unused
+coordinate. With one fixed character on each orbit
+the intersection pairs the two smaller removals,
+by expanding in the whole negative space on the
+unused group. Both frame choices agree under the
+reflection identification. More explicitly one can
+use the same ordered pair of line lists in the
+common Levi, with the residual point fixed by the
+ambient orientation. Omitting either list gives
+the marked residual class in the other induction.
+A required change of orientation acts also on
+the corresponding row, which is exactly the
+identification used in the smaller removal.
+With no unused coordinate the intersection is a
+torus, and every restriction from the negative
+space is zero there by diagonal equivariance.
+The counts of stable positions are rational counts
+by Lang on the connected intersection Levi. Together
+with transitivity on disjoint lists this proves
+the commutators on $Z$.
+
+On unequal-row endpoints the two-by-two ordinary
+matrix has form
+$\left(\begin{smallmatrix}a&b\\b&a\end{smallmatrix}\right)$
+with integers $a,b$, by diagonal equivariance. Thus
+the entry $a-b$ on $Z$ has the parity of $a+b$ on
+$X$. On each hook or cohook between such vertices
+this gives absolute value at least one. These are
+all edges of the negative exterior model. Inducting
+on output rank, the squared column norm is $2j$
+plus the known squared removal norm. The exterior
+model has this same norm, exhausting the lower
+bounds. Lemma~\ref{lem:mix-rigid} now supplies
+the negative exterior identification up to vertex
+signs and signs of homogeneous maps. Thus the kernel
+description on both spaces follows from
+Lemma~\ref{lem:ab-primitive} and Section~\ref{sec:mix}.
+
+Finally, every contributing proper rational Levi
+can be refined on its linear parts into line orbits.
+Indeed one first takes the specified lift into the
+dual Levi by compatibility of rational series.
+The linear centralizers there have only type A
+factors, so their labels expand on tori. Their
+separation from the residual general spin group
+uses the same connected scalar kernel. Each refined
+orbit alternates the two entries and has even length,
+hence gives one of our cycles. If all coordinates
+are used the resulting induction is uniform and
+has no negative part. Otherwise transitivity allows
+any last cycle. This proves absolute cuspidality.
+\end{proof}
+
+\subsection{Two sequences of cuspidal functions}
+
+For $h>0$ put $D=2h$, $E_D=(D^3-D)/3$. On the
+unipotent partition $(2D-1,2D-3,\ldots,1)$ put
+\[
+   \epsilon_i=\kappa((-1)^i)\eta_{2i+1},\qquad
+   Y_D=\prod_{\substack{0\le i<D\\i\ {\rm even}}}\epsilon_i .
+\]
+Use the bilinear top-bottom pairing of
+Section~\ref{sec:orth}, with $\eta_{2i+1}$ its square
+class sign. Use zero off this partition. The product
+of all $\epsilon_i$ is the Witt sign, by the
+antidiagonal determinant calculation.
+
+\begin{lem}\label{lem:or-source}
+The $Z$ may be ordered simultaneously so that the
+matrices of $I$ are exactly $A^-$. In both models
+take the unit joint kernel $p_{h,\delta}$ in rank
+$h^2$ with a chosen first nonzero entry positive.
+Its image $F_{h,\delta}$ in actual functions is
+\begin{equation}\label{eq:or-seed}
+ F_{h,\delta}(su)=
+ \begin{cases}
+ \sigma_{h,\delta}\,\omega(s)q^{E_D/2}Y_D(u)/\sqrt2,
+                   &s\ \text{central},\\
+ 0,                &\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here $\omega$ is the central character in the chosen
+orientation, $\sigma_{h,\delta}=\pm1$, and we may
+take $\sigma_{1,\delta}=1$ for both forms.
+\end{lem}
+
+\begin{proof}
+First take the actual kernel with either real sign.
+By absolute cuspidality, Lemma~\ref{lem:ordsource-local}
+applies. As in Proposition~\ref{prop:ordsource-sup},
+a free eigenvalue or a plane factor of the connected
+vector centralizer is excluded by its central torus.
+On the remaining sign factors the unipotent functions
+are orthogonal to all inductions from proper Levis,
+since the map onto the connected vector centralizer
+has connected scalar kernel. Thus on each nonempty
+factor only the square-dimensional cuspidal partition
+with its alternating mask is possible, by the block
+orthogonality and classification used there
+\cite{IC,S,CSV,BW}. If both factors occur, negate
+one odd chain on each. This proper isometry lifts
+rationally to general spin, fixes the unipotent
+lift and changes $s$ to $zs$ by its determinant on
+the negative factor. Hence the value vanishes.
+This leaves only central translates and exactly
+the displayed unipotent line.
+
+There are $2^{D-1}$ rational forms of this partition
+with centralizer $(q-1)2^{D-1}q^{E_D}$, by the
+distinct-chain calculation of
+Proposition~\ref{prop:ordsource-sup}. Now there are
+$2(q-1)$ central translates, including those over
+minus identity. This gives the asserted magnitude.
+Powering by an integer prime to the characteristic
+preserves each primitive square class, and one odd
+chain corrects any improper conjugator. Thus the
+ordinary irreducible values here are rational, and
+the scalar on the real kernel is real.
+
+In rank one order $Z$ by the positive sign in
+\eqref{eq:or-seed}. In rank $r$ take the regular
+class $(4r-1,1)$ with $\epsilon_0=1$. Every word
+of size $r-1$ on the rank-one input of the required
+sign has value $q/\sqrt2$ there. Indeed on unipotents
+the induction passes to the vector group. The open
+flag adds two per line to the longest chain and
+preserves the one-chain, by the bottom-line
+calculation of Section~\ref{sec:orth}. For a twist
+the permutation and inversion comparisons there are
+trivial and the correcting lift touches only the
+longest chain. This proves the assertion for every
+signed list, including changes of form.
+
+Only the distinguished symbol can contribute at
+this regular class. The duals of the Gelfand--Graev
+characters span the functions supported on the
+regular unipotents, by the regular scalar product
+and the nonzero Gauss coefficients in the proof of
+Theorem~\ref{thm:ell}. Their constituents have
+trivial connected unipotent label
+\cite[\S\S14,17]{Bonnafe}. The coefficient at
+$T_r^\delta$ in every such word has magnitude one
+by unique predecessors. Order this $Z$ by positive
+value there. All these coefficients are now $+1$,
+so every single distinguished edge has sign $+1$,
+by appending it to a word. Lemma~\ref{lem:mix-rigid}
+therefore gives the claimed simultaneous order. In
+particular the normalization of $A^-$ preserves the
+commutators. The formula for the kernels follows.
+\end{proof}
+
+\subsection{A marked Green expansion}
+
+Use signed types $w$ with norm factor $z_w$ as in
+Lemma~\ref{lem:ab-primitive}. Put $\delta_0=\delta\nu(w)$
+where $\nu$ multiplies the cycle signs. Take
+$|w|=r-h^2$, allowing $h=0$ only for $\delta_0=+$
+with $p_{0,+}$ the vacuum. Write $A_w^\pm$ for the
+products in the respective models. Define $B_{0,w}$
+to be the ordinary marked torus character
+(Deligne--Lusztig induction) on the doubled lengths
+$w^{[2]}$ of Section~\ref{sec:ordsource-transport},
+using the alternating letters in the chosen
+orientation.
+
+For $h>0$ use the same list and the residual group
+of dimension $D^2$ and sign $\delta_0$. In this
+Levi $\bL$ let $\theta_L$ be the torus pairing on
+$Z(\bL)^F$ with the marked dual point. For each
+distinct
+\[
+                 t\in Z(\bL)^F\cap s^{J_r^\delta}
+\]
+carry the list and residual space from $t$ to $s$
+by a rational conjugator. Keep distinct lifts even
+when their projections coincide. The residual space
+lies on one sign space $W$ of the vector projection
+of $s$, possibly the negative one. Write $W'$ for
+the other. With $w_W,w_{W'}$ the actual lists on
+them, set
+\begin{equation}\label{eq:or-B}
+ B_{h,w}(su)=\sum_t \theta_L(t)\,
+  \epsilon(W)\mathcal G_D(w_W,u_W)
+           Q^{\SO(W')}_{w_{W'}}(u_{W'})
+                 \prod_\gamma Q^{H_\gamma}_{T_\gamma}(u_\gamma).
+\end{equation}
+Use the Witt sign $\epsilon(W)$, the shifted Green
+function of Section~\ref{sec:orth} with its full
+isometry convention, and the free factors of
+\eqref{eq:ordsource-B}. Retain the torus and
+unipotent frames together, in particular on $W'$.
+Empty factors give one.
+
+\begin{thm}\label{thm:or}
+For the upper choice take $X$ and even $h$, for the
+lower $Z$ and odd $h$. Put $b_{0,+}=1$ and
+$b_{h,\delta_0}=\sigma_{h,\delta_0}/\sqrt2$ for $h>0$.
+Then
+\begin{equation}\label{eq:or-main}
+ \left.\begin{matrix} X_U\\ Z_U\end{matrix}\right\}
+  =\sum_{h,[w]}(\mp1)^{|w|}
+   \frac{\pair{U}{A_w^\pm p_{h,\delta_0}}}{z_w}
+                  b_{h,\delta_0} B_{h,w}.
+\end{equation}
+For $h\ge2$ determine $\sigma_{h,\delta}$ in increasing
+order, independently for either form. At rank $h^2$
+take $U$ at the chosen first coefficient of the
+kernel. On the partition of \eqref{eq:or-seed} take
+all $\epsilon_i=1$ except $\epsilon_{D-1}=\delta$.
+Use the unique sign making $(X_U+Z_U)/\sqrt2$
+integral there.
+\end{thm}
+
+\begin{proof}
+Induce the primitive functions by the whole list.
+The character formula at $su$ gives one unipotent
+induction per displayed $t$, as in
+Proposition~\ref{prop:ordsource-B}. Indeed the
+semisimple support in the Levi is central, and
+the ambient semisimple centralizer is connected,
+so rational transporters cancel its order. On
+unipotents pass through the connected scalar kernel
+to the vector product. Outside $W$ one obtains
+ordinary torus Green functions. On $W$ the input
+after removing $b_{h,\delta_0}$ is exactly the
+cuspidal trace $q^{E_D/2}Y_D$ times the torus
+identity function. Proposition~\ref{prop:green-field}
+gives the generalized Green function. To compare
+normalizations, in the split frame the origin has
+all signs positive. In the nonsplit frame the
+smallest chain changes sign. Twisting the separated
+torus changes only the largest chain, with trivial
+comparison character, by Section~\ref{sec:orth}.
+The mask selects the smallest and omits the largest.
+The ratio at the transported origin is therefore
+$\epsilon(W)$, even if $\delta_0\ne\epsilon(W)$.
+This proves \eqref{eq:or-B} with the indicated
+multiplier for the actual word.
+
+Expand the unit basis in the orthogonal word basis
+of Proposition~\ref{prop:or-cycle} and
+Lemma~\ref{lem:or-source}. The squared norms are
+$z_w$ by the commutators and the adjoint kernels.
+This gives \eqref{eq:or-main}. For $h>0$ distribute $0,\ldots,2h-1$ once each
+between the two rows, keeping the prescribed Witt
+sign. Write $B$ for the second row and $B_*$ for
+that of the chosen first symbol. Then
+\begin{equation}\label{eq:or-p}
+             p_{h,\delta_0}(U)=
+        2^{1-h}(-1)^{\sum_{i\in B} i+\sum_{i\in B_*}i}
+\end{equation}
+on this support, zero elsewhere. Indeed the ordered
+sign changes by $(-1)^h$ on row interchange. Two
+removals $j\to i$ leading to the same missing and
+doubled levels cancel: switching the rows of both
+levels multiplies the sign by $(-1)^{j-i}$ and the
+removal coefficient by $(-1)^{j-i-1}$, as in
+Lemma~\ref{lem:ordsource-N}. The extra cohook
+and $\tau$ signs are common. This proves the formula
+by the kernel dimension and the $2^{2h-2}$ free
+orbits. Thus the test symbol has unequal rows. Only one new sign
+can enter its two expansions together. The correct
+test value is a rational algebraic integer by the
+powering argument above. Reversing the sign changes
+it by
+\[
+                       \pm 2^{1-h} q^{E_D/2},
+\]
+which is nonintegral at two. This proves uniqueness.
+In fact put $C_h=2^h(X_U^{<h}+Z_U^{<h})/\sqrt2$
+at the test point, retaining just the lower terms.
+Then $C_h$ is an integer and the rule is
+\[
+             C_h+\sigma_{h,\delta}q^{E_D/2}
+                                \equiv0\pmod{2^h}.
+\]
+For a symbolic test clear the fixed denominators
+on both sides, including in the modulus.
+\end{proof}
+
+\subsection{Adjoining the second slot}
+
+Take now $r>0$ and the whole spectrum of
+Section~\ref{sec:nsreturn} in dimension $4r+2a$.
+Use $\delta=\delta_f$, $\alpha=\kappa(-\mu)$.
+Write $J$ for the ambient general spin group,
+$M$ for the Levi selecting the $x$-space and
+preserving the residual $4r$-space. Use the whole
+marked dual point in choosing frames. In particular
+the $x$-space and its opposite can be exchanged
+by Frobenius. On the linear or unitary return
+take the ordinary unipotent label $\lambda$ of
+size $a$.
+
+Apply the following operation to both $X$ and $Z$.
+In the Levi adjoin the row of this type A label,
+with central dual parameter given by the selected
+entries and multiplier $\mu$. Induce by
+$\epsilon_J\epsilon_M R_M^J$. Denote the results
+by $X_{U,\lambda},Z_{U,\lambda}$. In
+\eqref{eq:or-main} this simply appends to each line
+list the type A torus list, with the usual type A
+unipotent torus coefficients and the displayed rank
+sign. A permutation cycle of length $j$ there gives
+an ambient cycle $(j,\alpha^j)$, in the selected
+frame. Use the actual pairing on the enlarged Levi
+centre and distribute \emph{all} lines in
+\eqref{eq:or-B}. In particular even the lines of
+this second list can enlarge $W$.
+
+\begin{prop}\label{prop:or-x}
+Under \eqref{eq:nr-forms}, the pair sums on spin
+are the restrictions of
+\begin{equation}\label{eq:or-S}
+    S_\pm=(X_{U,\lambda}\pm Z_{U,\lambda})/\sqrt2
+\end{equation}
+at unequal rows, and of $X_{U,\lambda}$ alone at
+equal rows.
+\end{prop}
+\begin{proof}
+As in Theorem~\ref{thm:rel-extra}, in $M$ take
+the preimage of the type A factor and the residual
+general spin group. Multiplication is onto on
+rational points by the connected scalar kernel.
+The restrictions to the common scalars agree by
+torus pairing. On the first group the dual parameter
+is central, giving the linear twist of the inflated
+unipotent row. Indeed the roots of the linear factor
+are trivial on that parameter, so the twist comes
+from the quotient by the derived group by torus
+duality. This construction also works on the
+unitary return and requires no choice of splitting
+of the rational scalar extension. Torus expansion
+in that factor followed by transitivity gives
+the stated appended lists.
+
+The full centralizer of the general spin dual
+parameter lies in the dual Levi: it preserves the
+two $x$ eigenspaces separately, and $a_0$ acts on
+the residual space. Hence each ordinary irreducible
+in the Levi induces to an irreducible with the
+stated degree sign by \cite[Theorem B$'$]{BR}.
+The connected Jordan comparison in a regular
+embedding preserves the labels, and restriction
+commutes with induction. Thus these are exactly
+the general spin rows at the label. The packet
+calculation of Section~\ref{sec:nsreturn} gives the
+assertion on restriction.
+\end{proof}
+
+\subsection{Which sum belongs to which difference?}
+
+In a four-member packet the graph component
+$a_0$ is now known up to its order. The two
+functions \eqref{eq:or-S} must be attached to the
+two differences of \eqref{eq:nr-main}, which have
+their own ordering conventions. The following test
+needs only one starting packet for each $d,k$ and
+central sector. Use the \emph{quadratic} primitive
+signs of \eqref{eq:joint-sign} for the test arguments,
+converting to bilinear signs for \eqref{eq:or-seed}.
+
+\begin{enumerate}
+\item For $d>0$ take $l=m=0$ and the argument
+$y=su$ in \eqref{eq:nr-start}.
+\item For $d=0$ take $l=1,m=0$ and the test
+$y=su$ for the first $c$ box in
+Theorem~\ref{thm:nr}. Thus lengthen the largest
+positive chain by four, or use $(3,1)$ with
+positive signs for the formal vacuum.
+\end{enumerate}
+
+In either case use the positive signs on the
+positive space and negative signs on the negative
+space. If only one space occurs take $s=1$,
+otherwise take the volume of the negative space.
+Write $b=1,2$ for the number of nonempty spaces
+and $t$ for the total number of chains. In each
+space the number of chains is even. Put
+\[
+                  N=2^{t/2-b}.
+\]
+Call the unique difference nonzero at $y$ by the
+name $\Delta$, retaining its actual sign. For $b=2$
+take either square root $\zeta$ of
+$(-1)^{\dim V_-/2}$.
+
+\begin{thm}\label{thm:or-order}
+Exactly one of the two sums $S$ satisfies
+\begin{equation}\label{eq:or-integral}
+             S(u)\equiv 2^{t/2-1}\pmod{2^{t/2}}.
+\end{equation}
+Attach it to $\Delta$ and the other to its mate.
+Propagate this assignment by the positive unit
+insertions of Section~\ref{sec:nsreturn}, using
+only unequal-row endpoints. On each edge match the
+permutation of pairs on differences with that on
+ordinary sums, specified below. This determines the
+sum $S_\Delta$ for every difference. On the whole
+spin group $G$ it evaluates the class product of
+Section~\ref{sec:nsreturn}:
+\begin{equation}\label{eq:or-product}
+ \frac n{|G|}\sum_{C,C'}\Delta(x_C)\Delta(x_{C'})
+                     m_{C,C'}(g)=S_\Delta(g).
+\end{equation}
+The two individual values are $(S_\Delta\pm\Delta)/2$.
+\end{thm}
+
+\begin{proof}
+In positive defect \eqref{eq:nr-start} gives just
+one nonzero difference at the test point and its
+valuation at every prime over two is $t/2-1$,
+normalizing the valuation of two to one. At zero
+defect the two differences are the half sum and
+half difference of the two unit-cycle words from
+the single input, up to signs and order. At the
+enlarged point each word has the value of the
+starting difference times $g_q$ up to a sign.
+Indeed the unique open flag shortens the positive
+chain and leaves its primitive sign unchanged.
+The positive cycle gives the regular two-block
+value, and the negative twist changes only its
+reference sign and \eqref{eq:rel-twist}.
+The reflection correction can fix the point by
+negating a positive chain. At the formal vacuum
+use the regular restriction and rank-one calculation
+of Lemma~\ref{lem:gr-cal}, with the prescribed
+orientation. Thus one difference is nonzero with
+the same valuation, by \eqref{eq:core-C} or directly
+by $g_q$ in the vacuum case.
+
+If $b=2$, both sums vanish at $su$ by the simultaneous
+chain reversal in Lemma~\ref{lem:or-source}, since
+they are restrictions from general spin. Both
+differences vanish at $u$: the starting support
+requires both sign spaces, also after the single
+insertion, by the semisimple position test.
+These assertions concern values with the actual
+lifts.
+
+Take the inverse image $K$ in spin of negations
+of even numbers of chains \emph{in each space
+separately}. The chain spinor signs are constant
+within each space, so all these isometries lift
+rationally and commute upstairs with $u$. Modulo
+$z$ they give the even binary subspaces, of total
+dimension $t-b$. The commutator is $z$ to the
+binary dot product, by anticommutation of orthogonal
+odd volumes. Its radical has dimension $b$, one
+all-ones string per space. Thus every irreducible
+of $K$ with $z$ acting negatively has dimension
+$N$. Indeed fixing a compatible central character
+gives a twisted group algebra of dimension
+$2^{t-2b}$ with scalar centre by the commutator
+test, hence a full matrix algebra. On any sum of
+such isotypic spaces the trace of $u$ is $N$ times
+an algebraic integer, by acting on the multiplicity
+spaces.
+
+Apply this to the member with positive difference
+in its pair. For $b=2$ take its $s=\zeta$ space:
+$s$ is central in $K$, $s^2=z^{\dim V_-/2}$, and
+the projector is $(1+\zeta^{-1}s)/2$. Thus for each
+correct pair $(S',\Delta')$ the following is an
+algebraic integer:
+\[
+  \begin{cases}
+    (S'(u)+\Delta'(u))/(2N), & b=1,\\
+    (S'(u)+\zeta^{-1}\Delta'(y))/(4N), & b=2 .
+  \end{cases}
+\]
+Both denominators equal $2^{t/2}$. The sum values
+are rational integers by the odd-chain powering
+argument in general spin. Hence the active sum
+has valuation $t/2-1$ and the other is divisible
+by $2^{t/2}$. This proves \eqref{eq:or-integral},
+even for repeated lengths across the two spaces.
+
+Here are the two permutations used for propagation.
+The frames on every edge are those giving the fixed
+$\beta$ in Section~\ref{sec:nsreturn}. An improper
+change on the residual general spin space transports
+the row by $R$ as above. Two such transports differ
+by a proper isometry, which lifts to general spin.
+\begin{itemize}
+\item On differences use the nonzero positions
+of $K^c_{1,+}$ or $K^x_{1,+}$ in the ordered basis
+of Theorem~\ref{thm:nr}. These are computable by
+appending the cycle in \eqref{eq:nr-main} and taking
+word scalar products, using $z_wz_v$ in half norm.
+For a second starting copy use $H$ and its
+commutation rules. The edge is a permutation up
+to signs by Proposition~\ref{prop:nr-abs}.
+\item On sums for a $c$ box use the identity if
+the entry of $-A^-_{1,+}$ is positive and the
+transposition otherwise. Indeed the ordinary
+linear two-block with letters $c,-c$ is minus the
+torus induction from the two-cycle, since the
+letters are exchanged by Frobenius. Refining it
+therefore gives $-I_{1,+}$. This commutes past
+the appended type A list by transitivity, with
+unchanged relative rank sign since $r$ increases
+by one. Its $X$ entry is $+1$ by the one-hook rule,
+and its $Z$ entry is the one just specified.
+Passing to \eqref{eq:or-S} gives the assertion.
+\item On sums for an $x$ box use the identity.
+Indeed refine the two-block with letters $x,-x$
+to its regular torus, keeping the residual ordinary
+row. Reorder its two lines into the full selected
+$x$ list by taking the opposite on the second
+line. Correct properness on the residual space.
+In that frame the two new letters both belong to
+the type A calculation of Proposition~\ref{prop:or-x}.
+For $\alpha=1$ their Frobenius permutation is
+the identity, for $\alpha=-1$ the transposition
+after removing the common inversion. Thus by
+transitivity they act by $p_1^2$ or $p_2$ on the
+partition label up to the ordinary type A and
+rank signs. More explicitly the common refinement
+separates the old type A space and this torus
+inside the larger type A Levi, leaving the same
+general spin factor. The frame correction transports
+that factor exactly as above. The two ordinary
+rows therefore have the same coefficient with
+their orders preserved. It is odd for a single
+runner box: a rim domino has just one order of
+successive one-box additions and a single rim-hook
+sign.
+\end{itemize}
+These two calculations must give the same underlying
+matching of the actual pairs. In the general spin
+Levi the tensor of the linear two-block and the
+chosen ordinary row restricts to a pair with
+difference the product trace used for $J$, by
+Proposition~\ref{prop:nr-abs}. Modulo two that
+difference is its sum. Induction preserves the
+congruence and commutes with restriction. Taking
+the coefficient at either actual target member
+therefore matches the two permutations, also
+after the specified reflection.
+
+Finally the graph of these edges is connected.
+For positive defect remove boxes in the ordered
+partitions and in the quotient of $\lambda$.
+At defect zero work on unordered unequal pairs
+of partitions. First empty a smaller partition
+(break a size tie arbitrarily), then reduce the
+other to one box. No equality is encountered.
+The starting test and the congruence consequently
+give the actual assignment along any path.
+Schur orthogonality now proves \eqref{eq:or-product}.
+\end{proof}
+
+\subsection{Checks on the normalization}
+
+For $r=a=1$ at $q=3$ the regular column of
+Section~\ref{sec:nsreturn} has total $-1$ and graph
+component of magnitude $3$. Indeed the $x$ line
+here has split return and the rank-one orthogonal
+word gives the negative torus value and the signed
+source of \eqref{eq:or-seed}. The two sums are $1,-2$.
+The test with $t=2$ attaches the nonzero difference
+$3\sqrt{-3}$ up to sign to the odd sum $1$. This agrees on
+both supporting pairs of columns of \texttt{4.U4(3)}
+in \cite{CT}.
+
+A mixed check is available for every odd $q$ in
+$\mathrm{Spin}_4^+(q)=\SL_2(q)\times\SL_2(q)$.
+The two torus types in the factors are opposite,
+as Frobenius exchanges the two letters of one
+return cycle. Choose the orientation giving the
+split torus in the first factor. Write $A,B$ for
+the sums of the quadratic principal and cuspidal
+pairs respectively and $a',b'$ for their differences.
+By the rank-one formulas the total is $A\otimes B$
+and the graph component is $\pm a'\otimes b'$.
+Indeed the spinor action exchanges both signs at
+once. On a split regular element with eigenvalue
+$t$ and a nonidentity unipotent in the second
+factor the two sums both equal $-\kappa(t)$ and
+the two differences have square $\kappa(-1)q$.
+Here the single torus term of \eqref{eq:or-main}
+is the negative of the split times nonsplit torus
+induction, and its graph term vanishes off central
+translates of unipotents. Interchanging the roles
+of the factors gives the test with a nonsplit
+regular element, also available at $q=3$.
+In both tests translation by $(-1,-1)$ negates
+every value. The pair sums can differ
+only when both factor differences are nonzero.
+
+For negative type take $r=a=1$ and
+$q\equiv3\bmod4$. The $x$ selection is a rational
+isotropic line. On its hyperbolic plane use the
+spin torus point $h(b)$ over $(b^2,b^{-2})$,
+where $b^2\ne\pm1$, using the cocharacter twice
+the vector coordinate. On the remaining minus
+four-space take $u$ of type $(3,1)$. Then
+\[
+           S_\pm(h(b)u)=\kappa(b)(-1\pm q\epsilon_0),
+                 \qquad \Delta_1=\Delta_2=0 .
+\]
+Indeed in the line induction only the two
+eigenlines contribute. On a line in the four-space
+the remaining semisimple part has a split free pair,
+excluded both by the negative two-cycle torus and
+by \eqref{eq:or-seed}. Interchange of the eigenlines
+can be corrected by negating one chain. Their
+characters on $h(b)$ agree, since on the dual side
+$x^2/\mu=-1$. Each remaining value is the negative
+torus term plus or minus the graph term, divided
+by two. The differences vanish by the free-primary
+test. Equivalently the residual sums before line
+induction are the two quadratic cuspidal halves
+on $\SL_2(q^2)$, giving the same unordered values
+by the rank-one formula.
+
+There are $(q-3)/4$ inversion orbits of the
+indicated squares. For each take the two signs
+$\epsilon_0$. These give distinct projective columns.
+Indeed the free factor surjects on spinor signs,
+and the two lifts differing by $z$ are distinct
+classes since the connected vector semisimple
+centralizer fixes the lift. Volume translation
+changes the residual eigenvalue. The spin
+centralizer has order $2(q-1)q^2$, by the free
+factor and the two odd chains, so the projective
+centralizer has order $(q-1)q^2/2$. Thus these
+columns contribute to the same-sector Gram
+matrix of the two sums exactly
+\[
+       \frac{q-3}{(q-1)q^2}
+          \begin{pmatrix}q^2+1&1-q^2\\1-q^2&q^2+1\end{pmatrix}.
+\]
