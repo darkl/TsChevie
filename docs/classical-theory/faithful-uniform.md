@@ -29,22 +29,22 @@ character.
 
 Let $\mathbf G$ be connected reductive, $G=\mathbf G^F$ and
 $s\in\mathbf G^{*F^*}$ semisimple. Put
-\[
+$$
  \mathbf C=C_{\mathbf G^*}(s)^\circ,\qquad
  C=\mathbf C^{F^*},\qquad
  A=C_{\mathbf G^*}(s)^{F^*}/C.
-\]
+$$
 Use the rational class of $s$, including its rational structure on
 $\mathbf C$. For a unipotent $\lambda\in\operatorname{Irr} C$ set
 $\mathcal O=A\lambda$, $\Gamma=A_\lambda$, $d=|\Gamma|$,
 $V=\sum_{\nu\in\mathcal O}\nu$. The action is by conjugation.
 For each **$C$-class** of rational maximal tori $T^*$ in $\mathbf C$
 put
-\[
+$$
  z_T=|N_C(T^*)/T^*|,\qquad
  m_\lambda(T^*)=\langle\lambda,R_{T^*}^{C}(1)\rangle,\qquad
  m_V=\sum_{\nu\in\mathcal O}m_\nu.
-\]
+$$
 Here $T^*$ denotes the rational points of a specified algebraic torus.
 Use rational points of its **algebraic** normalizer throughout, including
 when the finite points alone have a larger normalizer. Let $(T,\theta_T)$
@@ -54,20 +54,20 @@ and take Deligne–Lusztig induction without the degree sign.
 
 **Theorem 1.** The following test uses only Weyl group data and the
 unipotent principal Fourier coefficients of $C$:
-\[
+$$
  \sum_{[T^*]_C} m_V(T^*)^2/z_T=|\mathcal O|.                         \tag{1}
-\]
+$$
 If it succeeds, the function
-\[
+$$
  U_{s,\lambda}=\epsilon_G\epsilon_C
  \sum_{[T^*]_C}\frac{m_\lambda(T^*)}{z_T}\,R_T^G(\theta_T)            \tag{2}
-\]
+$$
 is the sum with multiplicity one of exactly the $d$ irreducibles
 over $(s,\mathcal O)$. For $d=1$ this is an individual ordinary row
 at **every** rational class. In general each constituent has degree
-\[
+$$
  \frac{|G|_{p'}}{|C|_{p'}}\frac{\lambda(1)}d .
-\]
+$$
 If (1) fails, (2) is only the uniform projection of this sum.
 
 **Proof.** Use Lusztig's disconnected-center Jordan decomposition
@@ -76,10 +76,10 @@ If (1) fails, (2) is only the uniform projection of this sum.
 dual side. Twists fixing that rational series correspond to $A$.
 Restriction is multiplicity-free. The fibre over $\mathcal O$ is
 one diagonal orbit of size $d$. Each character $\rho$ there has
-\[
+$$
  \langle R_T^G(\theta_T),\rho\rangle
        =\epsilon_G\epsilon_C\,m_V(T^*).
-\]
+$$
 All multiplicities in this identity are integers. Equivalently,
 a twist in the regular embedding changes the connected-center
 Jordan label by the corresponding component action. Thus the
@@ -92,10 +92,10 @@ Torus orthogonality in $C$ gives (1) exactly when $V$ belongs to
 the span of $R_{T^*}^C(1)$. For any other orbit $\mathcal O'$ with
 sum $V'$ in this series, pairing (2) with any member of the
 corresponding fibre gives
-\[
+$$
  \sum_{[T^*]_C} m_\lambda(T^*)m_{V'}(T^*)/z_T
  =\frac{\langle\operatorname{pr}V,V'\rangle}{|\mathcal O|},
-\]
+$$
 where $\operatorname{pr}$ is orthogonal projection onto that span.
 The equality uses $A$-invariance of the sum and the denominator.
 For uniform $V$ this is precisely the indicator of $\mathcal O'$ equal
@@ -118,12 +118,12 @@ without first combining terms gives a wrong answer. $\square$
 **The local trace.** For $g=tu$ with rational semisimple part $t$
 and unipotent part $u$ put $\mathbf J=C_{\mathbf G}(t)^\circ$,
 $J=\mathbf J^F$ and $B=C_G(t)/J$. Then
-\[
+$$
  R_T^G(\theta_T)(tu)=
  \sum_{x\in T\cap t^G}\theta_T(x)
        \sum_{b\in B}Q^J_{{}^{\dot b h_x}T}(u),
  \qquad h_x x h_x^{-1}=t,\quad h_x\in G.                           \tag{3}
-\]
+$$
 Here and below only one representative of each distinct point is
 used. The semisimple component group has order prime to $p$ by
 the central commutator injection after passage to a cover with
@@ -140,9 +140,9 @@ including the torus twist. Represent $s$ in this dual torus by
 a logarithm $v\in X\otimes\mathbb Q$ modulo $X$ with
 $\ell=v(qE-1)\in X$. For a column logarithm $y$ of $x$ in
 $Y\otimes(\mathbb Q/\mathbb Z)_{p'}$, the weight in (3) is
-\[
+$$
                   \theta_T(x)=\exp(2\pi i\,\ell y).                 \tag{4}
-\]
+$$
 Fix the same identification of prime-to-$p$ roots of unity on
 both sides. A change of $v$ changes $\ell$ by $X(qE-1)$, which
 pairs integrally with $y$. A change of torus uses a common dual
@@ -173,13 +173,13 @@ $\beta\vdash a$ write $z_\beta=\prod_j j^{m_j}m_j!$. Use the
 **physical** torus convention, with action $w$ or $-w$ on the
 permutation coordinates at return. If the derived root system of
 $\mathbf C$ is a product of such factors, (1) always holds and
-\[
+$$
  z_T=\prod_i z_{\beta_i},\qquad
  m_\lambda(T^*)=\prod_i b_{\tau_i}(\lambda_i)
                         \chi^{\lambda_i}(\beta_i),\qquad
  b_+(\lambda)=1,\quad
  b_-(\lambda)=(-1)^{\lfloor a/2\rfloor+\sum_j\binom{\lambda_j}{2}}. \tag{5}
-\]
+$$
 An empty product covers a torus. Rank-one factors can equivalently
 use linear coordinates after exchanging the two torus types when
 required. In that conversion the unitary sign changes accordingly.
@@ -204,11 +204,11 @@ unipotent degree polynomial. The split rank-sign product on a cycle
 type is also $\operatorname{sgn}(w)$. Substituting $-Q$ in that
 identity shows that the unsigned unitary Weyl average at the identity
 is
-\[
+$$
   (-1)^{\lfloor a/2\rfloor+a}
   |\mathrm U_a(Q)|_{p'}\,D_\lambda(-Q)/
                       \prod_{j=1}^a((-Q)^j-1).
-\]
+$$
 The hook formula gives highest degree
 $\binom a2-\sum_j\binom{\lambda_j}2$ and the sign of the leading
 term at $-Q$ is the sign of the whole product there. Since
@@ -291,10 +291,10 @@ exactly when they give one irreducible.
    Select $\eta$ from the actual character lattice. If $w$ is any
    allowed even signed permutation taking $y=(x_i/c)_i$ to $-y$,
    write $I$ for the indices inverted at the source. Then
-   \[
+$$
                 d=2\quad\Longleftrightarrow\quad
         (-1)^{n/2}\prod_{i\in I}y_i=(-1)^\eta .                      \tag{6}
-   \]
+$$
    Otherwise $d=1$. One must first have a rational dual label
    for this quotient. In the given torus this means $v(qE-1)\in
    X_\eta$ for a lift $v$ of the logarithms, and $v$ is retained
@@ -320,12 +320,12 @@ Steinberg [St, Theorem 8.1].
 
 For a general isogeny take a torus with $s$ and use its entire
 weight lattice $X$ and logarithm $v$. Then
-\[
+$$
  W_1=\{w\in W:v w-v\in X\},\qquad
         A=(W_1/W_0)^{F^*},\qquad
  W_0=\langle s_\alpha:\langle v,\alpha^\vee\rangle\in\mathbb Z\rangle .
                                                                     \tag{7}
-\]
+$$
 Here the roots in the last formula are those of the source.
 Every component meets the normalizer by conjugacy of maximal tori
 in the connected centralizer, and the kernel of the resulting
@@ -355,9 +355,9 @@ of the row is exactly as claimed.
 For half-spin the difference $vw-v$ of a negating word is
 $h+\rho$, $\rho\in\mathbb Z^n$, in the semisimple coordinates.
 Its coordinate sum gives
-\[
+$$
        \sum\rho_j=-2\sum_{i\in I}v_i-n/2.
-\]
+$$
 The product of the $y_i$ on $I$ is a sign, since taking products
 in $yw=-y$ in multiplicative notation gives its square equal to
 $(-1)^n=1$. Exponentiating the last displayed identity with
@@ -396,13 +396,199 @@ one can still use (1) for a given orbit.
 For an orbit failing (1) neither a change of the scalar lift nor a
 second copy of the principal table supplies the missing projection.
 The defect of the squared norm is exactly
-\[
+$$
           d\left(1-\frac{1}{|\mathcal O|}
                  \sum_{[T^*]_C}m_V(T^*)^2/z_T\right).
-\]
+$$
 For $d>1$ the other missing directions, of dimension $d-1$, are
 orthogonal to **every** torus character of $G$ by the common Jordan
 scalar products. These are logically separate obstructions.
+
+## The lattice interface and checks
+
+### Coordinates for the central extensions
+
+Here is an explicit interface for (2)–(7). We spell out the coordinates
+since dropping one central direction can produce a false stabilizer.
+
+Use a torus point $(R,b;u_1,\ldots,u_n)$ in the source and
+$(A,B;x_1,\ldots,x_n)$ on the dual side. Pair the logarithms in the
+displayed order. Omit $b,B$ in standard GSpin. The names in these
+coordinates are **gspin** in even dimension and **gpin** in odd
+dimension for standard GSpin. In even dimension **gpin** denotes
+a regular extension with two central directions. In the two-direction
+frame denote the basis elements by $e_0,f,e_1,\ldots,e_n$.
+The initial root and coroot are
+$
+ f-e_1-e_2,\qquad e_0^\vee-e_1^\vee-e_2^\vee .
+$
+Delete the $f$ term for standard even GSpin, and use
+$-e_1,e_0^\vee-2e_1^\vee$ in odd dimension. The remaining roots
+and coroots are successive differences in the last $n$ positions.
+These data give the following direct checks.
+
+* The derived Spin torus is $b=1$, $R^2\prod_i u_i=1$, omitting
+  the first equation if absent. Indeed its cocharacters are exactly
+  the integral span of the displayed simple coroots, a saturated
+  sublattice. Thus $z$ has $R=-1$ and all other coordinates one.
+  In even dimension the two central lifts of $-I$ have $u_i=-1$
+  and $R^2=(-1)^n$ on this torus.
+* On the dual side $A$ is the multiplier. The initial reflection
+  in even dimension sends $(x_1,x_2)$ to $(A/x_2,A/x_1)$ and
+  $B$ to $Bx_1x_2/A$. The remaining simple reflections permute
+  slots. In odd dimension the initial reflection sends $x_1$ to
+  $A/x_1$. These formulas follow by subtracting the coroot pairing
+  times the root in the row logarithm. The map forgetting $B$ is
+  the dual projection to the proper vector similitude group.
+* For the ordinary nonsplit even graph action the finite part of
+  the source map is
+  $
+   (R,b;u)\longmapsto(Ru_1/b,b^{-1};u_1^{-1},u_2/b,\ldots,u_n/b).
+  $
+  The dual action on points is
+  $
+   (A,B;x)\longmapsto
+   \left(A,\left(AB\prod_{i>1}x_i\right)^{-1};
+                  A/x_1,x_2,\ldots,x_n\right).
+  $
+  These are the column and row actions of the same involution.
+  It interchanges the first two simple roots and their coroots and
+  preserves the indicated derived torus. For standard GSpin set
+  $b=1$ on the source and omit $B$ on the dual side. Apply the
+  field power as well. For a different Frobenius on the central
+  directions use its own full matrix in (4).
+* In the kernel of the dual projection to the adjoint dual of Spin
+  one has $(A,B;x)=(a^2,d;a,\ldots,a)$. The rational kernel has
+  $a\in\mathbb F_q^\times$ and $d^{q-1}=1$ in the split case,
+  $d^{q+1}=a^{-n-1}$ in the graph case. Omit $d$ in standard GSpin.
+  This follows by taking fixed points in the preceding display.
+  The kernel for projection just to the dual of standard GSpin
+  instead has $a=1$. These elements describe possible changes of
+  lift. A nontrivial change can twist a character of the extension.
+
+For the even root order $-e_1-e_2,e_1-e_2,\ldots$, the first two
+fundamental weights are $-h,e_1-h$. Adjoining the first or second
+to $Q_D$ gives $X_0$ or $X_1$ respectively. Use the dual lattice
+$Y_\eta$ for the source point in (4), even if it does not come
+from a rational point of Spin.
+
+Thus the character record needs the paired torus and rational
+dual point, the embedded centralizer with return data, the unipotent
+label modulo components, and the results of (1) and (7). A label
+with $d>1$ additionally needs a constituent mark for individual
+evaluation. On the class side use a true rational semisimple point
+and a rational unipotent class in its connected centralizer up to
+the rational component action. For each distinct intersection point
+keep **all** corrected transports with their component index,
+relative Weyl word and embedded centralizer torus, even for identical
+resulting matrices. This is the information of
+<code>SemisimpleTorusPoint.transports</code>. For a central point
+the formula specializes to the scalar (4) times the unipotent
+value. In particular the tags $1,z,\omega,z\omega$ when rational
+are evaluated as points. For a noncentral lift retain the actual
+logarithm. A block of generalized Springer functions with nontrivial
+kernel action on its **local systems** does not replace the ordinary
+Green function of (3). This distinction will also occur in the
+[calculation of ordered differences](spinor-kernel.md).
+
+### Exact checks on principal Green tables
+
+Write $P_m=\prod_{i=1}^m(q^i-1)$ and $Q_{\alpha\mid\beta}$ for the
+ordinary Green function with positive and negative cycles indicated.
+Take the trivial unipotent label on each dual factor.
+
+1. For a nonsquare $\mu$ take one negative pair $\{x,x^q\}$ of
+   norm $\mu$ with $x^q\ne-x$ and $n-1$ copies of $\{1,\mu\}$.
+   There are $q+1$ norm preimages and at most two excluded points.
+   Negation moves the negative pair, so $d=1$. Over $q=3$ take a
+   generator $\xi$ of $\mathbb F_9^\times$, $x=\xi$, $c=\xi^2$,
+   $\mu=-1$. In a frame with first slot inverted the logarithm
+   and weight are $v=(-1/8,-1/4,\ldots,-1/4)$ and
+   $\ell=(1/2,-1/2,\ldots,-1/2)$. The unipotent values are
+   $
+       \sigma\sum_{\beta\vdash n-1}Q_{\beta\mid 1}/z_\beta ,
+       \qquad \sigma=-1\ \text{in B},\quad
+                     \sigma=1\ \text{in nonsplit D}.
+   $
+   Indeed the dual connected rank over the field is $n-1$ on the
+   semisimple-group problem. The degrees have denominator
+   $(q+1)P_{n-1}$ and numerator
+   $\prod_{i=1}^{n-1}(q^{2i}-1)$ times $q^{2n}-1$ in B or
+   $q^n+1$ in nonsplit D.
+2. For split $D_5$ at $q=3$ take five copies of $\{1,-1\}$,
+   $\mu=-1$, all first entries $1$. Negation preserves the pair
+   but requires five inversions. The answer is
+   $\sum_{\beta\vdash5}Q_{\beta\mid\varnothing}/z_\beta$ on
+   unipotents, of degree
+   $(q^5-1)\prod_{i=1}^4(q^{2i}-1)/P_5$.
+3. For split $D_6$ take $q=5$, $\mu$ a generator, $c$ a primitive
+   eighth root with $c^2=\mu$, and entries $(1,1,1,-1,-1,-1)$.
+   Take $v=(-1,-1,-1,3,3,3)/8$. Then
+   $\ell=4v\in X_0$. Swapping the triples
+   takes $y$ to $-y$ with no inversions, so (6) fails for $X_0$.
+   This gives $d=1$ in that half-spin group and $d=2$ in Spin.
+   Invert the first slot and interchange the two nodes for the
+   other half-spin example. Both half-spin answers on unipotents are
+   $
+      \sum_{\beta,\gamma\vdash3}
+          \frac{Q_{\beta\cup\gamma\mid\varnothing}}{z_\beta z_\gamma},
+      \qquad
+      \deg=\frac{(q^6-1)\prod_{i=1}^5(q^{2i}-1)}{P_3^2}.
+   $
+   Each partition of three has an odd part, so no split torus
+   class is ambiguous here.
+
+In the following checks the polynomial variable was kept formal.
+The field in the degree column is an example admitting the stated
+dual point. The principal rows use the adjoint images of the
+unipotents, independently of the field branch used to display
+the additional local systems.
+
+| Source | Rational columns | Distinct images under adjoint fusion | Degree at the indicated field | Regular unipotent |
+| --- | ---: | ---: | ---: | ---: |
+| $B_2$ | 7 | 5 | $80$ at $3$ | $-1$ |
+| $B_3$ | 12 | 10 | $7280$ at $3$ | $-1$ |
+| Nonsplit $D_4$ | 14 | 9 | $22960$ at $3$ | $1$ |
+| Split $D_5$ | 28 | 18 | $91840$ at $3$ | $1$ |
+| Half-spin $D_6$, first node | 47 | 37 | $98413205391236736$ at $5$ | $1$ |
+| Half-spin $D_6$, second node | 47 | 37 | $98413205391236736$ at $5$ | $1$ |
+
+To reproduce the table use the principal rows in the stored
+<code>spin-b-values</code> cases 0, 1, <code>spin-values</code>
+cases 5, 8 and <code>half-spin-values</code> cases 2, 3, counting
+from zero. Sum the entries with the displayed rational weights,
+converting even powers of $\sqrt q$ to powers of $q$. Clearing
+denominators gives the degree identities coefficient by coefficient.
+Equality on each adjoint fusion fibre and the regular values also
+hold coefficient by coefficient. For example in $B_2$ the two
+columns over $311$ in table order give $-q-1,q-1$ and both
+over $221$ give $q^2-1$. In the half-spin example the column
+$51111111$ gives $q^{10}+4q^9+6q^8+8q^7+11q^6+10q^5+
+9q^4+8q^3+4q^2+2q+1$.
+
+A separate lattice check counts the signed permutations satisfying
+(7) directly. In the first example $|W_1|=1,6$ in $B_2$ and
+nonsplit $D_4$ respectively. In the second $|W_1|=120$.
+In the last $|W_1|$ on $P_{\rm wt},X_0,X_1$ is $72,36,72$
+before inverting the first slot and $72,72,36$ afterwards. This
+test only counts geometric stabilizers, including for lattices
+where the displayed point fails rationality. The two even extension
+frames above agree with all 32 stored <code>gspin-levi</code>
+records of even dimension without an extra inversion of the center.
+
+As a check independent of the tables, in rank one at $q=3$ the
+negative pair of example 1 gives the faithful degree-two character
+of $\mathrm{SL}_2(3)$ with trivial determinant. Its values at
+$1,z$, nonidentity unipotents, their negatives and elements of
+order four are $2,-2,-1,1,0$, respectively. Indeed (4) gives a
+character of order four on the nonsplit torus, so the Weyl inversion
+makes the row real. Its determinant is then real and trivial, since
+the group is generated by elements of order three. Eigenvalues at
+order four are opposite square roots of $-1$. At order three the
+eigenvalues are the two nontrivial cube roots since the unipotents
+generate and each inverse pair meets both rational upper-root
+parameters. These values agree with (2)–(4), including the change
+of sign at a different central lift.
 
 ## Sources
 
