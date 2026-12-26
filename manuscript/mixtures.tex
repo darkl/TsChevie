@@ -445,3 +445,464 @@ the decrease of the first two terms is at least
 $b(3sb/2+b^2/2+5/8)$ since $s^2\ge R$. This exceeds
 the possible change $6s/8$ of the third term.
 \end{proof}
+\subsection{The common cuspidal source}
+
+At \eqref{eq:mix-match} take the indicated sign
+spaces with partitions $\lambda_i,\lambda_j$. In B
+assign the odd dimension to the positive space.
+Use constant primitive signs $\sigma,\omega\sigma$
+on the positive and negative spaces, choosing $\sigma$
+by the ambient determinant. In D take $T_i$ positive
+and all primitive signs positive. These are quadratic
+primitive signs as in \eqref{eq:joint-sign}.
+The negative space has square determinant in each
+case. Choose an actual lift $y=su$ in spin. Put
+\[
+       M(z^l\,{}^g y)=\omega^l\eta(g)
+\]
+for proper rational vector isometries $g$. In D use
+also the central translate over $-I$ with multiplier
+\eqref{eq:mix-central}, with $r=r_d$, $a=T_k$.
+Use zero off this support. Let $t$ be the total
+number of chains and put
+\[
+       A=2^{t-1}q^{D_i+D_j},\qquad
+       b_0=\begin{cases}2 & e=0,\ d>0,\\1&\text{otherwise}.
+               \end{cases}
+\]
+For $N_0=e$ use the formal vacuum separately.
+
+\begin{prop}\label{prop:mix-source}
+The unit primitive in the actual difference space is
+\begin{equation}\label{eq:mix-source}
+                 F_{d,k}=\pm\xi \sqrt{A/b_0}\ M .
+\end{equation}
+Here and below suppress an initial Witt sign if present.
+Use $\xi=1$ or $i_{\C}$ according as $M(y^{-1})=1$
+or $-1$, computed by the alternating levels rule in
+Section~\ref{sec:cores}.
+\end{prop}
+\begin{proof}
+Use Proposition~\ref{prop:mix-ind} and
+Lemma~\ref{lem:ordsource-local}. The spin correspondence
+argument of Section~\ref{sec:triangular} applies to any
+primitive vector. Its local systems have negative
+kernel sign on both covering factors by the diagonal
+action, irrespective of $\omega$. The possible supports
+therefore have two triangular dimensions with their
+minimum partitions, including a missing space or
+a line. On each assignment the joint sign test
+\eqref{eq:joint-sign} forces the indicated primitive
+pattern in B. In D use evenness under a square
+reflection as in Proposition~\ref{prop:gr-prim} to
+obtain all positive signs. Thus each assignment gives
+at most one line, with the prescribed mark. In D
+the two assignments are related by $-I$. When they
+are distinct there is at most one line for each
+central sign. When they agree there is just one
+line in total. At a given index with $d>0$ in D
+the two choices of $\delta$ have opposite central
+signs.
+
+For every primitive the wave-front argument of
+Proposition~\ref{prop:gr-prim} gives centralizer dimension
+at least $B(d,k)$ on its ambient unipotent partitions.
+Indeed its constituents have equal degree exponents.
+The $c$ contribution to rank plus twice the exponent
+is $(d^3-d)/3$, by the odd or even symbol calculation
+of Sections~\ref{sec:triangular} and~\ref{sec:graph-values}.
+Two identical labels over $q$ give the same exponent
+as one over $q^2$. The staircase adds
+$T_k+(k^3-k)/3$. Absolute cuspidality makes duality
+scalar on the vector, so that the exponents apply
+also to the dual constituents. The linear form of
+Lemma~\ref{lem:triangular-detect} gives the asserted
+bound.
+
+Fix the dimension, $\omega$ and ambient group. In
+B use all defects together, and in D the ambient
+form is the same for all indices since
+$a\equiv N_0/2\bmod 2$. The primitive vectors for
+distinct indices are orthogonal by their distinct
+series. Start with the largest bound. By
+Lemma~\ref{lem:mix-arith} only its prescribed
+triangular decomposition is possible. The vector
+or the two vectors of different central signs use
+up its entire allowed space, by the line count above.
+Continue downwards. This proves the support for every
+index and consistency of the mark, also when the two
+assignments agree. The vector centralizer order on
+each class is $A$ by the chain calculation in
+Section~\ref{sec:cores}. There are $b_0$ such classes.
+Half norm one and inversion give \eqref{eq:mix-source}.
+\end{proof}
+
+\subsection{Calibration on the two axes}
+
+Use a fixed $k$, and in B for $\omega=-1$ a fixed
+defect. Let $d_*$ be the smallest index in this
+space. Its primitive is a single vector for each
+allowed initial sign. Start it with the plus choice
+in \eqref{eq:mix-source}. Use one of the following
+two axes at a time:
+\begin{enumerate}
+\item Hold the partition at $\delta_k$ and vary the
+$c$ label. Distinguish the trivial symbol in an
+exterior space, the first-alphabet row in a bipartition
+space.
+\item Hold the $c$ label at a single chosen smallest
+vertex, using sign $+$ if there are two. Vary the
+quotient of $\lambda$, distinguishing the first-runner
+row, that is, lengthening the first row of the
+staircase.
+\end{enumerate}
+An axis starts with the other label fixed, also for
+the empty starting vertex. Write $J_w$ for the product
+of insertions on the axis. For total length $l$ use
+a common argument $y_l$ obtained from the starting
+$y$ by lengthening the largest chain of $\lambda_i$
+by $4l$, keeping the primitive sign, and taking an
+actual lift. In D with $i=j$ choose the positive
+space. In D with empty vacuum and $l>0$ use the
+regular class of Lemma~\ref{lem:gr-cal} instead.
+In B the formal one-space has a chain of length one.
+
+For each target rank and sign use all words $w$ of
+the required size from the smallest vertices. On
+the exterior D axis the initial sign is determined
+by the final sign and $\nu(w)$. Omit a word if
+that initial vertex does not exist. Set
+\[
+       v_w=(J_w F_{d_*,k})(y_l),\qquad
+       c_l=\begin{cases}
+           \sqrt2&\text{on the exterior D axis from }
+                        d_*=0,\ l>0,\\
+           1&\text{otherwise}.
+           \end{cases}
+\]
+For the empty word take coefficient one. For positive
+length choose one word $w_*$ per target and set
+\begin{equation}\label{eq:mix-axis}
+                    b_w=c_l\,v_w/v_{w_*}.
+\end{equation}
+
+\begin{lem}\label{lem:mix-axis}
+All $v_w$ are nonzero. One can order the distinguished
+vectors so that $b_w$ is the coefficient of $J_w F_{d_*,k}$
+at that vector. In particular each single insertion
+from one distinguished vertex to another has coefficient
+$b_{w\cup(j,\tau)}/b_w$ for any path to the first.
+\end{lem}
+\begin{proof}
+The distinguished vertex has a unique predecessor at
+each step, with the appropriate initial sign. Thus
+the absolute coefficient is $c_l$. The words are
+orthogonal with squared norms $z_w$ by the commutators.
+The sum of $c_l^2/z_w$ is one, since only in the
+$\sqrt2$ case is the sum restricted to one signed
+coset. The distinguished vector is consequently in
+the span of the starting words.
+
+We must distinguish a value on this span from a value
+on the whole space, since other primitive indices may
+exist at the same target. Write $\Pi$ for orthogonal
+projection onto the span. We claim that
+$(\Pi E)(y_l)$ vanishes for each basis vector $E$
+apart from the distinguished one.
+
+First assume the starting dimension is greater than
+one. At the semisimple part of $y_l$ all separated
+blocks in a contributing starting word must be on
+the enlarged space, by the dimensions. If the two
+initial dimensions were equal, there is just one
+assignment in the source. In D with unequal dimensions
+the opposite assignment cannot fit the smaller
+space. The local argument of
+Section~\ref{sec:rel} gives the product of the two
+faithful Springer blocks with these seeds, allowing
+both systems when necessary. The lengthening is open
+with a unique flag by the same largest-chain proof.
+In particular every $v_w$ is nonzero. More explicitly,
+the untwisted flag has nonzero value and the open
+coefficient in each block is multiplied on twisting
+by the regular-reference factor and
+\eqref{eq:rel-twist}, common to the two systems.
+The connected scalar character at the prescribed
+block sign is also nonzero. For a missing factor
+omit it, and for a line use the regular calculation.
+
+Here is the projection detail in applying
+Lemma~\ref{lem:rel-detect}. The whole space is spanned
+by words from its primitives: in each rank take the
+orthogonal complement of the images of all insertions.
+The different starting spaces remain orthogonal by
+the commutators. Each word is an eigenvector of
+Alvis--Curtis duality with eigenvalue the ambient
+rank sign times the centre rank sign of its separating
+Levi, by absolute cuspidality as in
+\eqref{eq:rel-dual}. In particular $\Pi$ commutes
+with duality. At the chosen semisimple argument all
+other primitive indices contribute only to different
+local Springer blocks. Indeed their two cuspidal
+dimensions determine their index by
+\eqref{eq:mix-match}. A zero-dimensional seed on a
+factor means the two-block series there with no
+residual group. Passing to the covering centralizer
+product preserves these distinctions.
+
+In any of the starting blocks the slice calculation
+in Lemma~\ref{lem:rel-detect} therefore applies to
+$\Pi E$. If its indicated value is nonzero, the
+open-orbit traces give a nonzero pairing of the
+localized dual with some generalized Gelfand--Graev
+character for this orbit. One may take the linear
+combination for an individual open local system:
+these combinations are an invertible change of basis
+by component orthogonality, and each belongs to its
+own block by \cite[(11.15), Lemma 11.16]{TGG}.
+Thus the nonzero pairing still holds for the
+localization of $\mathsf D E$ itself. Use the
+covering product here, or equivalently its unipotent
+sets and Lie algebras with the associated gradings of
+Lemma~\ref{lem:triangular-detect}. The trace identity
+\eqref{eq:triangular-twist} supplies an ambient
+occurrence for a constituent of $\mathsf D E$.
+
+The ambient centralizer dimension at the lengthening
+is $B(d_*,k)+2l$. It equals rank plus twice the
+least degree exponent on this axis. The minimum is
+unique at the distinguished label: in a free symbol
+space the trivial character alone has exponent zero,
+at fixed odd defect use the largest-bead argument of
+Section~\ref{sec:rel}, and on partitions use the
+first-row argument of Section~\ref{sec:cores}.
+All members of the same diagonal orbit have equal
+exponent. The wave-front bound for the dual thus
+proves the claim. For a formal starting dimension
+zero or one the test is at a regular unipotent.
+All the words are nonzero there by $(G')$ of
+Section~\ref{sec:ell}, the two end values agreeing
+at the chosen fixed point of $R$. Only the semisimple
+labels can contribute there by the regular restriction
+formula for dual Gelfand--Graev characters. Equivalently
+the dual Gelfand--Graev characters span the regular
+class functions by the nonsingular diagonal pairing
+in the proof of Theorem~\ref{thm:ell}, and their
+constituents are semisimple. This gives the same
+conclusion.
+
+On the starting span, evaluation at $y_l$ is therefore
+a nonzero multiple of extraction of the distinguished
+coordinate. Choose its order by the coefficient
+$c_l$ of the designated word. This proves
+\eqref{eq:mix-axis} and the ratio assertion.
+\end{proof}
+\subsection{Putting the two axes together}
+
+Scale each reference matrix on its axis, per source
+rank and Witt sign, by the sign giving the distinguished
+entry of Lemma~\ref{lem:mix-axis}. Denote the scaled
+matrices by $A^c,A^x$ and extend each by the identity
+in the other label.
+
+\begin{prop}\label{prop:mix-identify}
+There are orders on the unit vectors $E_{U,\lambda}$
+giving an isometry $\Phi$ from the tensor of the
+two reference spaces with
+\[
+               J^\ast_{j,\tau}\Phi=\Phi A^\ast_{j,\tau}
+                    \qquad(\ast=c,x).
+\]
+Here the superscript denotes the slot. At the smallest
+vertices use the orders specified at the start of
+the axes.
+\end{prop}
+\begin{proof}
+On an exterior axis this is the rigidity theorem.
+For a bipartition axis the integral identification
+in Section~\ref{sec:rel} applies. We specify the
+inputs to that argument. The words from the smallest
+vertex give an orthogonal basis of norms squared
+$z_w$, and their row coefficients, after dividing
+each insertion by its distinguished entry, are one.
+The one-box plus and minus comparisons therefore
+apply by Proposition~\ref{prop:mix-ind}. The required
+integral operation \eqref{eq:rel-h} is obtained by
+grouping a positive permutation into a single split
+linear selection. For the quadratic $c$ axis the
+ordinary comparison is \eqref{eq:rel-group}, with the
+$x$ label fixed. For the $x$ axis it is
+$s_\rho^2 s_{\lambda'}$ or $s_\rho[p_2]s_{\lambda'}$
+as in Section~\ref{sec:cores}, with the $c$ label
+fixed. The ordinary coefficient at the target row
+is one for a row on the grouped block and a residual
+row, zero otherwise. In D with a nonempty $c$ label
+on this axis the two nondegenerate residual pair
+sums occur together in the ordinary comparison.
+At an even target the odd source contributes evenly,
+so positivity of rational parabolic induction again
+gives multiplicity one from the even source in the
+unit case and zero in the zero case. With $r=0$ in
+D use the argument separately in the two pure
+orientations and take their even sum. From an empty
+vacuum the corresponding pure axis is precisely the
+minimal-core or defect-one calculation of
+Sections~\ref{sec:dom} and~\ref{sec:sq}.
+The normalized permutation average hence gives
+\eqref{eq:rel-h} integrally by the tensor and
+transitivity argument there. Its parity at the
+empty input is unchanged by the fixed label, so
+also distinguishes the row and column of size two.
+These are all the inputs to the Schur basis argument
+of Section~\ref{sec:rel}, proving the axis assertion.
+
+Finally the ratio of actual to prescribed entries
+has product one around a square consisting of a move
+in each slot. There is only one intermediate label
+in each order, and the commutators include adjoints.
+Both underlying graphs are connected, allowing
+reverse moves. For the exterior graphs this follows
+from the matching argument of
+Theorem~\ref{thm:ab-rigid} and Lemma~\ref{lem:mix-rigid}.
+Any loop is a product of such squares and loops
+in the two axes: interchange successive moves of
+different slots, then transport loops to the axes
+by a path in the other graph. Thus the ratios are
+vertex signs, fixed from the common origin. This
+gives the simultaneous orders.
+\end{proof}
+
+\subsection{An integral test even for repeated lengths}
+
+For the other primitives in \eqref{eq:mix-source}
+one sign per line is left to determine. This arises
+only for $\omega=1$, with $d>d_*$. Work in the vector
+spinor kernel. In its fixed chain model let $V$ be the
+elementary abelian group of all even products of the
+individual chain negations. In B scale the form to
+make the common primitive sign positive. Such scaling
+does not affect proper spinor signs. Thus $V$ lies
+in the spinor kernel and centralizes $u$.
+
+\begin{thm}\label{thm:mix}
+With the above choices, for arbitrary mixed rational
+arguments the signed value is
+\begin{equation}\label{eq:mix-main}
+ E_{U,\lambda}
+   =\sum_{d,[w],[v]}
+     \frac{\pair{U\otimes[\lambda]}
+       {A^c_w A^x_v(p_d\otimes 1)}}{z_w z_v}\,
+                              J^c_w J^x_v F_{d,k}.
+\end{equation}
+Here $[\lambda]$ denotes the unit vector for the
+quotient bipartition. Use $|w|=r-r_d$, $|v|=m$,
+and each compatible initial Witt sign, with one term
+per pair of signed cycle types. In a fixed defect
+space only that $d$ occurs.
+
+Determine the signs for $d>d_*$ in increasing order,
+at $r=r_d$, $\lambda=\delta_k$. Take any symbol $U$
+in the primitive distribution of the specified sign.
+Let $\chi$ be its ordinary self-twisted row, using
+$\chi_{\kappa(2)}$ in D. Keep the unique sign for
+which
+\begin{equation}\label{eq:mix-int}
+        b\longmapsto
+       \tfrac12(\chi(bu)+E_{U,\delta_k}(bu))
+                         \qquad (b\in V)
+\end{equation}
+has algebraic integer Fourier coefficients on $V$.
+This gives the individual spinor pairs by the
+ordinary sums and the transports at the beginning
+of the section. In B with $\omega=-1$ use the actual
+spin lifts also in \eqref{eq:mix-main}.
+\end{thm}
+\begin{proof}
+The formula is orthogonal expansion by
+Proposition~\ref{prop:mix-identify}. The sign of
+$F_{d,k}=\Phi(p_d\otimes 1)$ at the smallest vertices
+was a choice of order. At any later test only the
+empty monomial of the new line occurs. An actual
+character passes \eqref{eq:mix-int}, since the
+coefficients are traces of $u$ on the $V$ weight
+spaces.
+
+Put $b'=(t-d)/2$. The two triangular lists have
+exactly $b'$ common lengths, each repeated twice
+in the union, with $d$ single lengths. Indeed for
+$k<d$ the two lists have opposite residues modulo
+four, and for $k\ge d$ the shorter is a tail of
+the longer. For a prescribed assignment to the
+sign spaces the support on $V$ has $2^{b'}$ elements.
+Choose one negative chain of each repeated length,
+keeping the singles fixed. In D take also the
+central translates, a disjoint second set since
+$d>0$. On this affine subspace the mark is a constant
+times a linear character. To see it, interchanging
+two equal chains uses a reflection on their
+multiplicity plane with primitive sign $\kappa(2)$.
+Correct determinant by one chain negation of square
+spinor sign. Thus each swap multiplies the mark by
+$\kappa(2)$, and the central translate has its fixed
+central character.
+
+The difference of the two candidates for
+\eqref{eq:mix-int} has magnitude on this support
+\[
+        2^{b'} q^{(D_i+D_j)/2}
+\]
+by the primitive coefficient and \eqref{eq:mix-source}.
+Extend the linear character just found to $V$.
+The corresponding Fourier coefficient of the
+discrepancy has absolute value
+\[
+        2^{1+[e=0]-d}q^{(D_i+D_j)/2}
+\]
+since $|V|=2^{t-1}$. It is a power of two times a
+unit at every prime above two, with negative exponent
+of two since $d\ge3$ in B and $d\ge4$ in D at this
+test. Hence both signs cannot pass. This proves
+the recursion and the theorem.
+\end{proof}
+
+\subsection{Local evaluation of a word}
+
+The following specifications suffice to use
+\eqref{eq:mix-main} and \eqref{eq:mix-axis} without
+a new two-variable Green matrix. In a nonempty
+starting group use \eqref{eq:gr-local}, with
+\eqref{eq:mix-source} in place of \eqref{eq:gr-seed}
+and the two cycle lists kept distinct. On a tuple
+of block scalars $\alpha$ the weight is
+$\prod_{c\text{ cycles}}\kappa_\tau(\alpha_{j,\tau})$,
+one factor per actual cycle, and the regular constant
+is $\prod g_{q^j}$ over both lists. Use one residual
+semisimple position per assignment, keeping both
+kernel translates separately if the residual
+semisimple point is central. In the latter case
+evaluate the actual mark at each translate.
+If both spaces are present their volume translates
+are conjugate by a reflection in each of the same
+norm class, as in Section~\ref{sec:cores}.
+A repeated assignment when $i=j$ counts just once.
+Always test conjugacy of the full tuple and transport
+the local mark by that conjugator.
+
+Indeed transitivity and the product in
+Proposition~\ref{prop:mix-ind} force exactly these
+positions, so the connected-centralizer count of
+\eqref{eq:rel-local-sum} applies. On each sign factor
+use its $\lambda_i$ or $\lambda_j$ and the assigned
+primitive signs. Both lists of cycles assigned there
+enter the same relative Weyl permutation, with twist
+\eqref{eq:rel-twist}. An empty seed on an enlarged
+space uses the corresponding two-block calculation
+of Section~\ref{sec:ell}, with both end orientations
+kept when required. The free factors use
+\eqref{eq:ell-a}. For the formal vacuum use
+\eqref{eq:ell-local} with the actual block source
+and central character, and in D the two orientations
+as specified above. This also covers the empty
+residual semisimple position. In particular
+$\omega=-1$ leaves a signed dependence on the
+covering lift in the final answer.
