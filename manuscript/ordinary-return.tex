@@ -267,3 +267,211 @@ are used the resulting induction is uniform and
 has no negative part. Otherwise transitivity allows
 any last cycle. This proves absolute cuspidality.
 \end{proof}
+
+\subsection{Two sequences of cuspidal functions}
+
+For $h>0$ put $D=2h$, $E_D=(D^3-D)/3$. On the
+unipotent partition $(2D-1,2D-3,\ldots,1)$ put
+\[
+   \epsilon_i=\kappa((-1)^i)\eta_{2i+1},\qquad
+   Y_D=\prod_{\substack{0\le i<D\\i\ {\rm even}}}\epsilon_i .
+\]
+Use the bilinear top-bottom pairing of
+Section~\ref{sec:orth}, with $\eta_{2i+1}$ its square
+class sign. Use zero off this partition. The product
+of all $\epsilon_i$ is the Witt sign, by the
+antidiagonal determinant calculation.
+
+\begin{lem}\label{lem:or-source}
+The $Z$ may be ordered simultaneously so that the
+matrices of $I$ are exactly $A^-$. In both models
+take the unit joint kernel $p_{h,\delta}$ in rank
+$h^2$ with a chosen first nonzero entry positive.
+Its image $F_{h,\delta}$ in actual functions is
+\begin{equation}\label{eq:or-seed}
+ F_{h,\delta}(su)=
+ \begin{cases}
+ \sigma_{h,\delta}\,\omega(s)q^{E_D/2}Y_D(u)/\sqrt2,
+                   &s\ \text{central},\\
+ 0,                &\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here $\omega$ is the central character in the chosen
+orientation, $\sigma_{h,\delta}=\pm1$, and we may
+take $\sigma_{1,\delta}=1$ for both forms.
+\end{lem}
+
+\begin{proof}
+First take the actual kernel with either real sign.
+By absolute cuspidality, Lemma~\ref{lem:ordsource-local}
+applies. As in Proposition~\ref{prop:ordsource-sup},
+a free eigenvalue or a plane factor of the connected
+vector centralizer is excluded by its central torus.
+On the remaining sign factors the unipotent functions
+are orthogonal to all inductions from proper Levis,
+since the map onto the connected vector centralizer
+has connected scalar kernel. Thus on each nonempty
+factor only the square-dimensional cuspidal partition
+with its alternating mask is possible, by the block
+orthogonality and classification used there
+\cite{IC,S,CSV,BW}. If both factors occur, negate
+one odd chain on each. This proper isometry lifts
+rationally to general spin, fixes the unipotent
+lift and changes $s$ to $zs$ by its determinant on
+the negative factor. Hence the value vanishes.
+This leaves only central translates and exactly
+the displayed unipotent line.
+
+There are $2^{D-1}$ rational forms of this partition
+with centralizer $(q-1)2^{D-1}q^{E_D}$, by the
+distinct-chain calculation of
+Proposition~\ref{prop:ordsource-sup}. Now there are
+$2(q-1)$ central translates, including those over
+minus identity. This gives the asserted magnitude.
+Powering by an integer prime to the characteristic
+preserves each primitive square class, and one odd
+chain corrects any improper conjugator. Thus the
+ordinary irreducible values here are rational, and
+the scalar on the real kernel is real.
+
+In rank one order $Z$ by the positive sign in
+\eqref{eq:or-seed}. In rank $r$ take the regular
+class $(4r-1,1)$ with $\epsilon_0=1$. Every word
+of size $r-1$ on the rank-one input of the required
+sign has value $q/\sqrt2$ there. Indeed on unipotents
+the induction passes to the vector group. The open
+flag adds two per line to the longest chain and
+preserves the one-chain, by the bottom-line
+calculation of Section~\ref{sec:orth}. For a twist
+the permutation and inversion comparisons there are
+trivial and the correcting lift touches only the
+longest chain. This proves the assertion for every
+signed list, including changes of form.
+
+Only the distinguished symbol can contribute at
+this regular class. The duals of the Gelfand--Graev
+characters span the functions supported on the
+regular unipotents, by the regular scalar product
+and the nonzero Gauss coefficients in the proof of
+Theorem~\ref{thm:ell}. Their constituents have
+trivial connected unipotent label
+\cite[\S\S14,17]{Bonnafe}. The coefficient at
+$T_r^\delta$ in every such word has magnitude one
+by unique predecessors. Order this $Z$ by positive
+value there. All these coefficients are now $+1$,
+so every single distinguished edge has sign $+1$,
+by appending it to a word. Lemma~\ref{lem:mix-rigid}
+therefore gives the claimed simultaneous order. In
+particular the normalization of $A^-$ preserves the
+commutators. The formula for the kernels follows.
+\end{proof}
+
+\subsection{A marked Green expansion}
+
+Use signed types $w$ with norm factor $z_w$ as in
+Lemma~\ref{lem:ab-primitive}. Put $\delta_0=\delta\nu(w)$
+where $\nu$ multiplies the cycle signs. Take
+$|w|=r-h^2$, allowing $h=0$ only for $\delta_0=+$
+with $p_{0,+}$ the vacuum. Write $A_w^\pm$ for the
+products in the respective models. Define $B_{0,w}$
+to be the ordinary marked torus character
+(Deligne--Lusztig induction) on the doubled lengths
+$w^{[2]}$ of Section~\ref{sec:ordsource-transport},
+using the alternating letters in the chosen
+orientation.
+
+For $h>0$ use the same list and the residual group
+of dimension $D^2$ and sign $\delta_0$. In this
+Levi $\bL$ let $\theta_L$ be the torus pairing on
+$Z(\bL)^F$ with the marked dual point. For each
+distinct
+\[
+                 t\in Z(\bL)^F\cap s^{J_r^\delta}
+\]
+carry the list and residual space from $t$ to $s$
+by a rational conjugator. Keep distinct lifts even
+when their projections coincide. The residual space
+lies on one sign space $W$ of the vector projection
+of $s$, possibly the negative one. Write $W'$ for
+the other. With $w_W,w_{W'}$ the actual lists on
+them, set
+\begin{equation}\label{eq:or-B}
+ B_{h,w}(su)=\sum_t \theta_L(t)\,
+  \epsilon(W)\mathcal G_D(w_W,u_W)
+           Q^{\SO(W')}_{w_{W'}}(u_{W'})
+                 \prod_\gamma Q^{H_\gamma}_{T_\gamma}(u_\gamma).
+\end{equation}
+Use the Witt sign $\epsilon(W)$, the shifted Green
+function of Section~\ref{sec:orth} with its full
+isometry convention, and the free factors of
+\eqref{eq:ordsource-B}. Retain the torus and
+unipotent frames together, in particular on $W'$.
+Empty factors give one.
+
+\begin{thm}\label{thm:or}
+For the upper choice take $X$ and even $h$, for the
+lower $Z$ and odd $h$. Put $b_{0,+}=1$ and
+$b_{h,\delta_0}=\sigma_{h,\delta_0}/\sqrt2$ for $h>0$.
+Then
+\begin{equation}\label{eq:or-main}
+ \left.\begin{matrix} X_U\\ Z_U\end{matrix}\right\}
+  =\sum_{h,[w]}(\mp1)^{|w|}
+   \frac{\pair{U}{A_w^\pm p_{h,\delta_0}}}{z_w}
+                  b_{h,\delta_0} B_{h,w}.
+\end{equation}
+For $h\ge2$ determine $\sigma_{h,\delta}$ in increasing
+order, independently for either form. At rank $h^2$
+take $U$ at the chosen first coefficient of the
+kernel. On the partition of \eqref{eq:or-seed} take
+all $\epsilon_i=1$ except $\epsilon_{D-1}=\delta$.
+Use the unique sign making $(X_U+Z_U)/\sqrt2$
+integral there.
+\end{thm}
+
+\begin{proof}
+Induce the primitive functions by the whole list.
+The character formula at $su$ gives one unipotent
+induction per displayed $t$, as in
+Proposition~\ref{prop:ordsource-B}. Indeed the
+semisimple support in the Levi is central, and
+the ambient semisimple centralizer is connected,
+so rational transporters cancel its order. On
+unipotents pass through the connected scalar kernel
+to the vector product. Outside $W$ one obtains
+ordinary torus Green functions. On $W$ the input
+after removing $b_{h,\delta_0}$ is exactly the
+cuspidal trace $q^{E_D/2}Y_D$ times the torus
+identity function. Proposition~\ref{prop:green-field}
+gives the generalized Green function. To compare
+normalizations, in the split frame the origin has
+all signs positive. In the nonsplit frame the
+smallest chain changes sign. Twisting the separated
+torus changes only the largest chain, with trivial
+comparison character, by Section~\ref{sec:orth}.
+The mask selects the smallest and omits the largest.
+The ratio at the transported origin is therefore
+$\epsilon(W)$, even if $\delta_0\ne\epsilon(W)$.
+This proves \eqref{eq:or-B} with the indicated
+multiplier for the actual word.
+
+Expand the unit basis in the orthogonal word basis
+of Proposition~\ref{prop:or-cycle} and
+Lemma~\ref{lem:or-source}. The squared norms are
+$z_w$ by the commutators and the adjoint kernels.
+This gives \eqref{eq:or-main}. The kernels can be
+computed simply by null spaces. For $h>0$ their
+support is all distributions of $0,\ldots,2h-1$
+of the prescribed sign, with absolute coefficients
+$2^{1-h}$ by Section~\ref{sec:mix}. In particular
+the test symbol has unequal rows. Only one new sign
+can enter its two expansions together. The correct
+test value is a rational algebraic integer by the
+powering argument above. Reversing the sign changes
+it by
+\[
+                       \pm 2^{1-h} q^{E_D/2},
+\]
+which is nonintegral at two. This proves uniqueness.
+The test can equally be made locally at two, clearing
+the fixed denominators in the Green expansion.
+\end{proof}
