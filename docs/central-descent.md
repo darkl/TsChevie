@@ -15,6 +15,12 @@ Set `kernelOrder` to $m$ and `kernelCoordinates` to the vector $b$.
 Omitting the central torus gives the quotient by $\mu_m$, including $m=1$
 and the full adjoint group at $m=n$.
 
+Use `centralConditions` to inspect the two weight congruences before
+choosing a field. Then `restriction` gives the number of constituents
+and their individual degree. To call `values`, supply the phase of
+the correcting scalar, the determinant origin and the relative class
+label in that same frame. The relative label defaults to zero.
+
 ### A nonlifting class
 
 In $(\mathrm{SL}_6/\mu_2)(19)$ take a scalar $\xi$ of order $36$ and the

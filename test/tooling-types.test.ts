@@ -23,10 +23,16 @@ it('rejects unchecked fixture suppressions while accepting exact named contracts
   ).not.toEqual([]);
   expect(
     toolingTypeIssues(
-      'test/package-declarations.ts',
+      'test/package-declarations/Spin.contract.ts',
       '// @ts-expect-error Negative installed API type test.\nconst value=1;',
     ),
   ).toEqual([]);
+  expect(
+    toolingTypeIssues(
+      'test/package-declarations/helper.ts',
+      '// @ts-expect-error Outside the negative contracts.',
+    ),
+  ).not.toEqual([]);
 });
 
 function toolingProgram(text: string): ts.Program {

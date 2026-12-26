@@ -1,6 +1,12 @@
 import ts from 'typescript';
 import { sourceIssues, type QualityIssue } from './source-quality.ts';
 
+/** Only the installed-package contracts test deliberate type errors. */
+function packageContract(path: string): boolean {
+  const file = path.replaceAll('\\', '/');
+  return /(?:^|\/)test\/package-(?:smoke|declarations(?:\/[a-zA-Z]+\.contract)?)\.ts$/.test(file);
+}
+
 /** Reject catch-all annotations and suppression comments in checked tooling and tests. */
 export function toolingTypeIssues(file: string, text: string): QualityIssue[] {
   const issues = sourceIssues(file, text, false).filter((issue) =>
@@ -19,9 +25,7 @@ export function toolingTypeIssues(file: string, text: string): QualityIssue[] {
       token === ts.SyntaxKind.MultiLineCommentTrivia
     ) {
       const comment = scanner.getTokenText();
-      const negativePackageTest =
-        (file === 'test/package-smoke.ts' || file === 'test/package-declarations.ts') &&
-        /@ts-expect-error\s+\S/.test(comment);
+      const negativePackageTest = packageContract(file) && /@ts-expect-error\s+\S/.test(comment);
       if (/@ts-(ignore|nocheck|expect-error)\b/.test(comment) && !negativePackageTest) {
         issues.push({
           file,
@@ -62,10 +66,7 @@ function containsAny(
 }
 
 function expectedPackageError(source: ts.SourceFile, node: ts.Node): boolean {
-  if (
-    !source.fileName.endsWith('/test/package-declarations.ts') &&
-    !source.fileName.endsWith('/test/package-smoke.ts')
-  ) {
+  if (!packageContract(source.fileName)) {
     return false;
   }
   let statement = node;

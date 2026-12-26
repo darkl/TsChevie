@@ -1,0 +1,398 @@
+import { rootdatum, Rational } from 'tschevie';
+import {
+  faithfulSpinCharacter,
+  dominoSpinCharacter,
+  staircaseSpinCharacter,
+  halfSpinCharacter,
+  halfSpinForkCharacter,
+  graphSpinCharacter,
+  mixedSpinCharacter,
+  orthogonalSpinReturn,
+  generalSpinCharacter,
+  regularSpinValue,
+  spinPacket,
+  halfSpinOrbitValue,
+  halfSpinObstruction,
+  graphSpinCalibration,
+  pairedSpinCharacter,
+  signedSpinInduction,
+  signedSpinStartingPair,
+  spinGreenTerm,
+  spinLocalGreen,
+} from 'tschevie/unipotent';
+
+const spinPair: import('tschevie').SpinPairParameter = {
+  logarithm: [new Rational(-1, 8), new Rational(-1, 4)],
+};
+const faithful: import('tschevie/unipotent').FaithfulSpinCharacter = faithfulSpinCharacter(
+  rootdatum('spin', 5),
+  3,
+  spinPair,
+);
+const conditionalKind: 'individual' | 'sum' | 'projection' = faithful.kind;
+const faithfulTerms: readonly import('tschevie').SpinTorusTerm[] = faithful.terms;
+const faithfulValues: import('tschevie').SpinUniformValues = faithful.unipotent;
+const returnBlock: import('tschevie').PairedSpinBlock = {
+  degree: 1,
+  sign: -1,
+  phase: new Rational(1, 8),
+  partition: [1],
+};
+const pairedLabel: import('tschevie/unipotent').PairedSpinParameter = {
+  dimension: 5,
+  multiplier: new Rational(1, 2),
+  blocks: [returnBlock],
+};
+const paired: import('tschevie').PairedSpinCharacter = pairedSpinCharacter(3n, pairedLabel);
+const framedPoint: import('tschevie').PairedSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+  lift: 1,
+  spinor: 1,
+  cut: (_tuple: import('tschevie').PairedSpinCut) => 1,
+  transport: (
+    _source: import('tschevie').PairedSpinSource,
+  ): import('tschevie').PairedSpinTransport => ({ sign: 1 }),
+  complete: (_flag: import('tschevie').PairedSpinFlag) => ({ spinor: 1 }),
+};
+const pairedTrace: import('tschevie/unipotent').PairedSpinTrace = paired.trace(framedPoint);
+const pairedOrdinary: import('tschevie').FaithfulSpinCharacter = paired.ordinary;
+const pairedTerms: readonly import('tschevie').PairedSpinTerm[] = pairedTrace.terms;
+const pairedColumn: import('tschevie').CyclotomicHalfPolynomial = pairedTrace.column(pairedTrace);
+// @ts-expect-error The sign of the actual spin lift is mandatory.
+paired.trace({ ...framedPoint, lift: undefined });
+// @ts-expect-error A return has a linear or unitary sign.
+const invalidReturn: import('tschevie').PairedSpinBlock = { ...returnBlock, sign: 0 };
+const signedProduct: import('tschevie').SignedSpinProduct = {
+  group: 'SO',
+  linear: { factors: [{ degree: 2, partition: [1], character: 'b' }] },
+  character: [5],
+  residualDimension: 1,
+};
+const signedPoint: import('tschevie/unipotent').SignedSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+  spinor: 1,
+  complete: (
+    frame: import('tschevie').SignedSpinFrame,
+  ): import('tschevie').SignedSpinCompletion => ({ spinor: 1 }),
+};
+const signedTrace: import('tschevie').SignedSpinTrace = signedSpinInduction(
+  9,
+  signedProduct,
+  signedPoint,
+);
+const signedColumn: import('tschevie/unipotent').CyclotomicHalfPolynomial =
+  signedTrace.column(signedTrace);
+const signedPair: readonly [typeof signedColumn, typeof signedColumn] =
+  signedTrace.constituents(signedColumn);
+// @ts-expect-error A parabolic trace has different marked terms from a paired Levi trace.
+pairedTrace.column(signedTrace);
+// @ts-expect-error The ordered pair retains its immutable tuple type.
+signedPair[0] = signedColumn;
+const greenParameter: import('tschevie').SpinGreenParameter = {
+  residualDimension: 6,
+  form: 'nonsplit',
+  primitive: 1,
+  cutZeroSign: 1,
+  spinor: 1,
+  partition: [5, 2, 2, 1],
+  signs: [1, 1],
+  complete(flag: import('tschevie').SpinGreenFlag): 1 | -1 {
+    const residual: import('tschevie/unipotent').SignedSpinFixed = flag.residual;
+    return residual.signs[0];
+  },
+};
+const marked: import('tschevie').SpinLocalGreen = spinLocalGreen(3n, greenParameter);
+const twist: import('tschevie/unipotent').SpinGreenValue = marked.twist([[], [1]], 3);
+const mixedPoint: import('tschevie').SpinGreenPoint = {
+  theta: 1,
+  transport: twist.regularValue,
+  factors: [twist.value],
+};
+const greenCoefficient: import('tschevie').SpinGreenTerm = spinGreenTerm(twist, {
+  gaussProduct: signedColumn,
+  centralizerRankSign: -1,
+  points: [mixedPoint],
+});
+const regularTerm: import('tschevie/unipotent').CyclotomicHalfPolynomial = greenCoefficient.regular;
+// @ts-expect-error A quartic return requires its primitive and reference cut.
+spinLocalGreen(3, {
+  residualDimension: 6,
+  form: 'nonsplit',
+  spinor: 1,
+  complete: () => 1,
+  partition: [5, 1],
+  signs: [1, 1],
+});
+// @ts-expect-error Two-block returns require a frame completion.
+spinLocalGreen(9, { residualDimension: 3, spinor: 1, partition: [3], signs: [1] });
+// @ts-expect-error Local twisted values are immutable.
+twist.value = marked.untwisted;
+const dominoLabel: import('tschevie').DominoSpinParameter = {
+  dimension: 7,
+  multiplier: new Rational(0),
+  exceptional: { phase: new Rational(1, 4), partition: [3] },
+  blocks: [],
+};
+const domino: import('tschevie/unipotent').DominoSpinCharacter = dominoSpinCharacter(
+  9n,
+  dominoLabel,
+);
+const dominoPoint: import('tschevie').DominoSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [3, 2, 2], signs: [1] }],
+  spinor: 1,
+  lift: 1,
+  complete(flag: import('tschevie/unipotent').DominoSpinFlag): { readonly spinor: 1 | -1 } {
+    return { spinor: flag.residual?.signs[0] ?? 1 };
+  },
+};
+const dominoTrace: import('tschevie').DominoSpinTrace = domino.trace(dominoPoint);
+const dominoCoefficient: Rational = dominoTrace.terms[0].twist.coefficient;
+const dominoPair: readonly [typeof signedColumn, typeof signedColumn] = domino.values(
+  dominoPoint,
+  '322(1)',
+);
+// @ts-expect-error The two ordered constituents are an immutable tuple.
+dominoPair[0] = signedColumn;
+// @ts-expect-error The exceptional pair has an actual similitude phase.
+dominoSpinCharacter(5, { ...dominoLabel, exceptional: { partition: [3] } });
+// @ts-expect-error Negation in even rank forces the split vector form in this domain.
+dominoSpinCharacter(5, { ...dominoLabel, form: 'nonsplit' });
+const staircaseLabel: import('tschevie').StaircaseSpinParameter = {
+  dimension: 7,
+  multiplier: new Rational(1, 2),
+  exceptional: { phase: new Rational(1, 2), partition: [2, 1] },
+  blocks: [],
+};
+const staircase: import('tschevie/unipotent').StaircaseSpinCharacter = staircaseSpinCharacter(
+  3n,
+  staircaseLabel,
+);
+const halfSpinLabel: import('tschevie').HalfSpinParameter = {
+  dimension: 12,
+  multiplier: new Rational(1, 2),
+  end: 1,
+  dualLift: 1,
+  exceptional: { phase: new Rational(1, 2), partition: [3, 2, 1] },
+  blocks: [],
+};
+const graphLabel: import('tschevie/unipotent').GraphSpinParameter = { symbol: [[2], [0]] };
+const mixedLabel: import('tschevie').MixedSpinParameter = {
+  symbol: [[1], []],
+  multiplier: new Rational(1, 2),
+  exceptional: { phase: new Rational(1, 2), partition: [1] },
+};
+const mixedSpin: import('tschevie/unipotent').MixedSpinCharacter = mixedSpinCharacter(
+  3n,
+  mixedLabel,
+);
+const mixedSpinPoint: import('tschevie/unipotent').MixedSpinPoint = {
+  primary: [{ eigenvalue: 1, partition: [7], signs: [1] }],
+  lift: 1,
+  spinor: 1,
+  transportTuple(
+    tuple: import('tschevie').MixedSpinPosition,
+  ): import('tschevie/unipotent').PairedSpinTransport {
+    return { sign: tuple.large };
+  },
+};
+const mixedWords: readonly import('tschevie').MixedSpinWord[] = mixedSpin.weights;
+if (mixedSpin.kind === 'spinor') {
+  const difference: import('tschevie/unipotent').MixedSpinTrace = mixedSpin.trace(mixedSpinPoint);
+  const both: readonly [typeof signedColumn, typeof signedColumn] = mixedSpin.values(
+    mixedSpinPoint,
+    {
+      plusOne: '7',
+    },
+  );
+  // @ts-expect-error The cyclic even-dimensional component does not occur in type B.
+  mixedSpin.cyclic;
+} else {
+  const four: import('tschevie').GraphSpinValues = mixedSpin.values(mixedSpinPoint, {});
+  const pairTrace: import('tschevie').MixedSpinGraphTrace = mixedSpin.trace(mixedSpinPoint);
+}
+// @ts-expect-error The mixed trace requires the covering mark.
+mixedSpin.trace({ primary: mixedSpinPoint.primary, spinor: 1 });
+const graph: import('tschevie').GraphSpinCharacter = graphSpinCharacter(3, graphLabel);
+const graphPoint: import('tschevie').GraphSpinPoint = {
+  primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],
+  spinor: 1,
+  transportTuple(
+    tuple: import('tschevie/unipotent').GraphSpinPosition,
+  ): import('tschevie').PairedSpinTransport {
+    if (tuple.opposite) {
+      return { sign: -1 };
+    }
+    return { sign: 1, positiveFamily: 1 };
+  },
+};
+const graphTrace: import('tschevie').GraphSpinTrace = graph.trace(graphPoint);
+const graphValues: import('tschevie/unipotent').GraphSpinValues = graph.values(graphPoint, {
+  plusOne: '71(2)',
+});
+const graphTest: import('tschevie/unipotent').GraphSpinCalibration = graphSpinCalibration(9n, 4, 1);
+if (graph.kind === 'ordered') {
+  const sigma: readonly [1, -1] = graph.sigma;
+  // @ts-expect-error Only an equal-row symbol has relative forks.
+  graph.matchingSign;
+}
+// @ts-expect-error A vector class alone does not select a proper spinor mark.
+graph.trace({ primary: graphPoint.primary });
+const halfSpin: import('tschevie/unipotent').HalfSpinCharacter = halfSpinCharacter(
+  3n,
+  halfSpinLabel,
+);
+const exchangedPoint: import('tschevie').HalfSpinPoint = {
+  fixed: { partition: [5, 1], signs: [1, 1] },
+  spinor: 1,
+  lift: 1,
+  free: [],
+  transportTuple(tuple: import('tschevie').HalfSpinPosition): 1 | -1 {
+    if (tuple.opposite) {
+      return -1;
+    }
+    return 1;
+  },
+};
+if (halfSpin.kind === 'staircase') {
+  const calibration: import('tschevie/unipotent').HalfSpinCalibration = halfSpin.calibration;
+  const exchangedTrace: import('tschevie').StaircaseSpinTrace = halfSpin.nonlifting(exchangedPoint);
+}
+// @ts-expect-error The two dual lifts give different extensions.
+halfSpinCharacter(3, { dimension: 12, multiplier: new Rational(1, 2), end: 1, blocks: [] });
+// @ts-expect-error Only a surviving pair has an ordered difference.
+halfSpin.nonlifting(exchangedPoint);
+const forkLabel: import('tschevie/unipotent').HalfSpinForkParameter = {
+  partition: [1],
+  exceptional: [2],
+  dualLift: 1,
+  quotient: 1,
+};
+declare const suppliedSpinTotal: import('tschevie').CyclotomicHalfPolynomial;
+const assembled: import('tschevie').SpinPacket = spinPacket(3, {
+  kind: 'paired',
+  symbol: [[2], [0]],
+  multiplier: new Rational(1, 2),
+});
+const suppliedPoint: import('tschevie/unipotent').SpinPacketPoint = {
+  primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],
+  lift: 1,
+  spinor: 1,
+};
+assembled.values(suppliedPoint);
+halfSpinOrbitValue(assembled, [0, 2], { volume: 0, point: suppliedPoint });
+const general: import('tschevie').GeneralSpinCharacter = generalSpinCharacter(3, {
+  kind: 'faithful',
+  symbol: [[2], [0]],
+  multiplier: new Rational(1, 2),
+  factors: [],
+});
+regularSpinValue({ kind: 'induced', row: general, coset: 'outside' });
+// @ts-expect-error A point on CJ also needs its central torus pairing.
+regularSpinValue({ kind: 'induced', row: general, coset: 'inside', point: suppliedPoint });
+// @ts-expect-error A volume coset is one bit.
+halfSpinObstruction(5, 2, []);
+const returnLabel: import('tschevie').OrthogonalReturnParameter = { symbol: [[1], [1]] };
+const orthogonalReturn: import('tschevie/unipotent').OrthogonalSpinReturn = orthogonalSpinReturn(
+  3,
+  returnLabel,
+);
+const returnPoint: import('tschevie').OrthogonalReturnPoint = {
+  primary: [{ eigenvalue: 1, partition: [3, 2, 2, 1], signs: [1, 1] }],
+  lift: 1,
+  spinor: 1,
+};
+if (orthogonalReturn.kind === 'fork') {
+  const extension: import('tschevie').HalfSpinReturnFork = orthogonalReturn.halfSpin({
+    dualLift: 1,
+  });
+  const signed: import('tschevie/unipotent').MixedSpinTrace = orthogonalReturn.trace(returnPoint);
+  void extension;
+  void signed;
+  // @ts-expect-error The quotient extension requires the actual dual lift.
+  orthogonalReturn.halfSpin({});
+} else {
+  const packet: import('tschevie').OrthogonalReturnTrace = orthogonalReturn.trace(returnPoint);
+  const induced: import('tschevie').HalfSpinInducedReturn = orthogonalReturn.halfSpin();
+  const marks: import('tschevie').ReturnPullback = { spinor: 1, lift: -1 };
+  void packet;
+  induced.lifting(returnPoint, marks, suppliedSpinTotal);
+  induced.lifting(returnPoint, marks);
+  // @ts-expect-error The diagonal pullback needs its own lift and spinor marks.
+  induced.lifting(returnPoint);
+  const components: import('tschevie').OrthogonalReturnComponents =
+    orthogonalReturn.ordinary.value(returnPoint);
+  const sources: readonly import('tschevie/unipotent').OrthogonalReturnSource[] =
+    orthogonalReturn.ordinary.sources;
+  const computed: import('tschevie').GraphSpinValues = orthogonalReturn.values(returnPoint);
+  void components;
+  void sources;
+  void computed;
+}
+// @ts-expect-error The spinor mark alone does not identify the lift.
+orthogonalReturn.trace({ primary: returnPoint.primary, spinor: 1 });
+
+const forkRow: import('tschevie').HalfSpinForkCharacter = halfSpinForkCharacter(9, forkLabel);
+const forkBranch: import('tschevie').HalfSpinBranching = forkRow.branching;
+const forkWeights: readonly import('tschevie').HalfSpinForkWeight[] = forkRow.weights;
+const forkTrace: import('tschevie/unipotent').HalfSpinForkTrace = forkRow.nonlifting({
+  ...exchangedPoint,
+  transportTuple(tuple: import('tschevie').HalfSpinPosition): 1 | -1 {
+    const selection: import('tschevie').HalfSpinRefinement | undefined = tuple.refinement;
+    return selection?.theta ?? 1;
+  },
+});
+const forkTerms: readonly import('tschevie/unipotent').HalfSpinForkTerm[] = forkTrace.terms;
+if (forkRow.kind === 'mixed') {
+  const mixedForkPair: import('tschevie').MixedSpinForks = forkRow.lifting;
+} else {
+  const pureForkPair: import('tschevie').GraphSpinForks = forkRow.lifting;
+}
+// @ts-expect-error The matching pair must retain the lift inside the selected Levi.
+halfSpinForkCharacter(3, { partition: [1] });
+// @ts-expect-error A quotient character uses the quotient column on the nonlifting coset.
+forkRow.values(exchangedPoint, '71(2)');
+const corePoint: import('tschevie').StaircaseSpinPoint = {
+  ...staircase.reference,
+  transportTuple(tuple: import('tschevie/unipotent').StaircaseSpinTuple): 1 | -1 {
+    return tuple.primitive;
+  },
+};
+const coreTrace: import('tschevie').StaircaseSpinTrace = staircase.trace(corePoint);
+const coreValues: readonly [typeof signedColumn, typeof signedColumn] = staircase.values(corePoint);
+const coreCycles: readonly import('tschevie').QuadraticSpinSeriesTerm[] = coreTrace.terms;
+// @ts-expect-error A staircase label requires its self-opposite pair.
+staircaseSpinCharacter(3, { dimension: 7, multiplier: new Rational(0), blocks: [] });
+// @ts-expect-error The two primitive comparisons are signs.
+staircase.trace({ ...corePoint, transportTuple: () => 0 });
+const spinSeed: import('tschevie').SignedSpinStart = {
+  dimension: 6,
+  index: 0,
+  cutZeroSign: 1,
+  coveringSign: 1,
+};
+const startingPair: import('tschevie/unipotent').SignedSpinStartingPair = signedSpinStartingPair(
+  9n,
+  spinSeed,
+);
+const startingProduct: import('tschevie').SignedSpinProduct = {
+  ...signedProduct,
+  form: 'split',
+  residualDimension: startingPair.dimension,
+  residual: startingPair,
+};
+const startingValue: (
+  point: import('tschevie').SignedSpinStartingPoint,
+) => import('tschevie/unipotent').SignedSpinStartingValue = startingPair.at;
+const startingDifference: typeof signedColumn = startingPair.residual(
+  [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }],
+  'unique',
+);
+// @ts-expect-error A six-dimensional cut must be calibrated against a primitive sign.
+signedSpinStartingPair(5, { dimension: 6, index: 0, coveringSign: 1 });
+// @ts-expect-error The two rooted factors in dimension four have distinct labels.
+signedSpinStartingPair(5, { dimension: 4, coveringSign: -1 });
+// @ts-expect-error Standard general spin must specify the scalar character.
+const missingSpinScalar: import('tschevie').SignedSpinProduct = {
+  ...signedProduct,
+  group: 'GSpin',
+};

@@ -1,0 +1,206 @@
+import { Coxeter, rootdatum, Rational } from 'tschevie';
+
+const heckeParameter: import('tschevie/hecke').MultivariateLaurentPolynomial = (
+  await import('tschevie/hecke')
+).MultivariateLaurentPolynomial.variable('x');
+const heckeAlgebra: import('tschevie').HeckeAlgebra = new (
+  await import('tschevie/hecke')
+).HeckeAlgebra(new Coxeter('A', 1), [[heckeParameter, -1]]);
+const heckeElement: import('tschevie/hecke').HeckeElement = heckeAlgebra.T([0, 0]);
+const heckeCoefficient: import('tschevie').MultivariateLaurentPolynomial = heckeElement.coefficient(
+  [0],
+);
+const heckeCanonical: import('tschevie').CanonicalMultivariatePolynomial =
+  heckeCoefficient.toCanonical(['x']);
+const heckeValue: Rational = heckeCoefficient.evaluate({ x: 3n });
+const heckeTerm: import('tschevie/hecke').HeckeTerm = heckeElement.terms[0];
+// @ts-expect-error Standard-basis words are immutable.
+heckeTerm.word.push(0);
+// @ts-expect-error Exact coefficients retain their polynomial type.
+const heckeApproximation: number = heckeCoefficient;
+// @ts-expect-error Quadratic parameter roots occur in pairs.
+new (await import('tschevie')).HeckeAlgebra(new Coxeter('A', 1), [[1]]);
+
+const klVariable = (await import('tschevie/hecke')).MultivariateLaurentPolynomial.variable('v');
+const klOptions: import('tschevie/hecke').KazhdanLusztigOptions = {
+  normalization: 'standard',
+  variable: 'v',
+};
+const klMode: import('tschevie').HeckeNormalization = 'normalized';
+const klParent = new (await import('tschevie')).HeckeAlgebra(
+  new Coxeter('A', 1),
+  klVariable.pow(2),
+);
+const klBasis: import('tschevie').KazhdanLusztigBasis = new (
+  await import('tschevie/hecke')
+).KazhdanLusztigBasis(klParent, [1], klOptions);
+const klElement: import('tschevie/hecke').HeckeElement = klBasis.basis([0]);
+const klBar: import('tschevie').HeckeElement = klBasis.bar(klElement);
+const klCoefficient: import('tschevie/hecke').MultivariateLaurentPolynomial =
+  klBasis.barCoefficient(new Rational(1, 3));
+const klWeight: number = klBasis.weight([0]);
+// @ts-expect-error Positive weights are a readonly public input, retained immutably.
+klBasis.weights.push(2);
+// @ts-expect-error The coefficient order and normalization are explicit named options.
+new (await import('tschevie')).KazhdanLusztigBasis(klParent, [1], { normalization: 'automatic' });
+// @ts-expect-error C-prime elements retain their exact algebra type.
+const klApproximation: number = klElement;
+
+const cellOptions: import('tschevie').KazhdanLusztigCellsOptions = { maximumElements: 8 };
+const cellData: import('tschevie/hecke').KazhdanLusztigCells = new (
+  await import('tschevie')
+).KazhdanLusztigCells(klBasis, cellOptions);
+const cellSide: import('tschevie').KazhdanLusztigCellSide = 'two-sided';
+const actionSide: import('tschevie/hecke').KazhdanLusztigActionSide = 'right';
+const cellPart: import('tschevie').KazhdanLusztigCell = cellData.cell(cellSide, []);
+const cellPartition: import('tschevie/hecke').KazhdanLusztigCellPartition = cellData.leftCells;
+const cellOrder: import('tschevie').KazhdanLusztigPreorder = cellData.cellPreorder(cellSide);
+const elementOrder: import('tschevie/hecke').KazhdanLusztigPreorder = cellData.preorder('left');
+const cellComparison: boolean = cellData.precedes('left', [0], []);
+const cellTerms: readonly import('tschevie').KazhdanLusztigCellTerm[] = cellData.action(
+  actionSide,
+  0,
+  [],
+);
+const cellCoefficient: import('tschevie').MultivariateLaurentPolynomial = cellTerms[0].coefficient;
+// @ts-expect-error Cells retain immutable reduced words.
+cellPart[0].push(0);
+// @ts-expect-error Preorder matrices are immutable.
+cellOrder[0][0] = false;
+// @ts-expect-error A simple action has one multiplication side.
+cellData.action('two-sided', 0, []);
+// @ts-expect-error C-prime coefficients retain their exact Laurent type.
+const approximateCellCoefficient: number = cellTerms[0].coefficient;
+
+const heckeCharacters: import('tschevie/hecke').HeckeCharacterTable = (
+  await import('tschevie')
+).heckeCharacterTable(klParent);
+const characterParameters: readonly import('tschevie').HeckeCharacterParameter[] =
+  heckeCharacters.rowParameters;
+const characterParameter = characterParameters[0];
+if (characterParameter.family !== 'A') {
+  throw new Error('Expected A parameter');
+}
+const characterPartition: import('tschevie/hecke').HeckePartitionParameter = characterParameter;
+const characterValues: import('tschevie').HeckeCharacterValues = heckeCharacters.values;
+const heckeTrace: import('tschevie').MultivariateLaurentPolynomial = heckeCharacters.value(0, 0);
+const heckeOrder: bigint = heckeCharacters.order;
+// @ts-expect-error Partition labels are immutable.
+characterPartition.partition.push(1);
+// @ts-expect-error Exact trace matrices are immutable.
+characterValues[0][0] = heckeTrace;
+// @ts-expect-error Hecke traces are exact polynomials.
+const approximateHeckeTrace: number = heckeTrace;
+
+const standardSchurs: import('tschevie/hecke').HeckeSchurElements = (
+  await import('tschevie')
+).schurElements(klParent);
+const rowSchur: import('tschevie').MultivariateLaurentPolynomial = heckeCharacters.schurElement(0);
+const alignedSchurs: readonly import('tschevie').MultivariateLaurentPolynomial[] =
+  heckeCharacters.schurElements;
+// @ts-expect-error Schur vectors are immutable.
+standardSchurs.push(rowSchur);
+// @ts-expect-error Schur elements retain exact Laurent coefficients.
+const approximateSchur: number = rowSchur;
+// @ts-expect-error A Schur row uses a zero-based numeric character index.
+heckeCharacters.schurElement('111');
+
+const signedHeckeCharacters = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new (await import('tschevie')).Coxeter('B', 2)),
+);
+const signedHeckeParameter = signedHeckeCharacters.rowParameters[1];
+if (signedHeckeParameter.family !== 'B') {
+  throw new Error('Expected B parameter');
+}
+const heckeBipartition: import('tschevie').HeckeBipartitionParameter = signedHeckeParameter;
+const twoHeckePartitions: readonly [readonly number[], readonly number[]] =
+  heckeBipartition.bipartition;
+// @ts-expect-error Bipartition rows retain immutable numeric parts.
+heckeBipartition.bipartition[0].push(2);
+// @ts-expect-error The family tag distinguishes partition and bipartition parameters.
+const wrongHeckeFamily: import('tschevie/hecke').HeckePartitionParameter = heckeBipartition;
+
+const signedSchurVector: import('tschevie/hecke').HeckeSchurElements =
+  signedHeckeCharacters.schurElements;
+const signedSchurElement: import('tschevie').MultivariateLaurentPolynomial =
+  signedHeckeCharacters.schurElement(1);
+// @ts-expect-error The B/C Schur vector retains the same immutable exact type.
+signedSchurVector[0] = signedSchurElement;
+
+const g2HeckeOptions: import('tschevie/hecke').HeckeCharacterTableOptions = {
+  rootProduct: (await import('tschevie')).MultivariateLaurentPolynomial.variable('q'),
+};
+const g2HeckeTable = (await import('tschevie')).heckeCharacterTable(
+  new (await import('tschevie/hecke')).HeckeAlgebra(new (await import('tschevie')).Coxeter('G', 2)),
+  g2HeckeOptions,
+);
+const g2HeckeRow = g2HeckeTable.rowParameters[0];
+if (g2HeckeRow.family !== 'G2' || g2HeckeRow.kind !== 'character') {
+  throw new Error('Expected G2 character parameter');
+}
+const g2HeckeCharacter: import('tschevie/hecke').HeckeG2CharacterParameter = g2HeckeRow;
+const g2HeckeDegree: 1 | 2 = g2HeckeCharacter.degree;
+const g2HeckePrime: 1 | 2 | undefined = g2HeckeCharacter.index;
+const g2HeckeColumn = g2HeckeTable.columnParameters[0];
+if (g2HeckeColumn.family !== 'G2' || g2HeckeColumn.kind !== 'class') {
+  throw new Error('Expected G2 class parameter');
+}
+const g2HeckeClass: import('tschevie').HeckeG2ClassParameter = g2HeckeColumn;
+const g2HeckeClassOrder: 1 | 2 | 3 | 6 = g2HeckeClass.order;
+// @ts-expect-error Exceptional characters retain their immutable degree/b-invariant labels.
+g2HeckeCharacter.bInvariant = 3;
+// @ts-expect-error Exceptional rows use exceptional labels rather than partitions.
+g2HeckeCharacter.partition;
+const invalidG2Options: import('tschevie').HeckeCharacterTableOptions = {
+  // @ts-expect-error A chosen root product has an exact polynomial or rational type.
+  rootProduct: 'sqrt(u*v)',
+};
+
+const g2SchurVector: import('tschevie/hecke').HeckeSchurElements = (
+  await import('tschevie')
+).schurElements(g2HeckeTable.algebra, g2HeckeOptions);
+const g2SelectedSchur: import('tschevie').MultivariateLaurentPolynomial =
+  g2HeckeTable.schurElement(4);
+// @ts-expect-error Exact G2 Schur vectors are immutable.
+g2SchurVector[4] = g2SelectedSchur;
+
+const f4HeckeTable = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new (await import('tschevie')).Coxeter('F', 4)),
+);
+const f4HeckeRow = f4HeckeTable.rowParameters[0];
+if (f4HeckeRow.family !== 'F4' || f4HeckeRow.kind !== 'character') {
+  throw new Error('Expected F4 character parameter');
+}
+const f4HeckeCharacter: import('tschevie/hecke').HeckeF4CharacterParameter = f4HeckeRow;
+const f4HeckeDegree: 1 | 2 | 4 | 6 | 8 | 9 | 12 | 16 = f4HeckeCharacter.degree;
+const f4HeckeColumn = f4HeckeTable.columnParameters[0];
+if (f4HeckeColumn.family !== 'F4' || f4HeckeColumn.kind !== 'class') {
+  throw new Error('Expected F4 class parameter');
+}
+const f4HeckeClass: import('tschevie').HeckeF4ClassParameter = f4HeckeColumn;
+const f4HeckeOrder: 1 | 2 | 3 | 4 | 6 | 8 | 12 = f4HeckeClass.order;
+// @ts-expect-error Native F4 character labels are immutable.
+f4HeckeCharacter.bInvariant = 0;
+const invalidF4Character: import('tschevie').HeckeF4CharacterParameter = {
+  family: 'F4',
+  kind: 'character',
+  // @ts-expect-error F4 has no native degree-three character label.
+  degree: 3,
+  bInvariant: 0,
+};
+
+const semisimpleOptions: import('tschevie/rootdata').SemisimpleClassesOptions = {
+  maximumPoints: 1000,
+};
+const semisimpleCatalog: import('tschevie/rootdata').SemisimpleClasses = (
+  await import('tschevie')
+).semisimpleClasses(rootdatum('pgl', 2), 3, semisimpleOptions);
+const semisimpleClass: import('tschevie').SemisimpleClass = semisimpleCatalog.classes[0];
+const semisimpleTorus: import('tschevie/rootdata').RationalSemisimpleTorus =
+  semisimpleCatalog.tori[0];
+const semisimpleOrder: bigint = semisimpleClass.rationalClass.centralizerOrder;
+const semisimpleCyclicFactors: readonly bigint[] = semisimpleTorus.invariants;
+// @ts-expect-error The complete rational class list is immutable.
+semisimpleCatalog.classes.push(semisimpleClass);
+// @ts-expect-error Torus Smith factors are exact immutable bigints.
+semisimpleTorus.invariants.push(2n);

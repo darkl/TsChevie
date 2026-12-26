@@ -6,10 +6,17 @@ tracks geometric classes, character records and ICC data separately by form.
 See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
-The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) adds
-ten complete exact representatives across split/unitary A, B/C and split/twisted D,
-with central-isogeny metadata controls. All ten agree with the reference; these
-were missing oracle fixtures rather than missing algorithms.
+For a character value on a marked class, start with the appropriate guide.
+
+- [Linear and unitary groups](type-a-character-values.md#coverage) and [intermediate central quotients](central-descent.md#intermediate-type-a-groups)
+- [Symplectic mixed classes](unipotent-mixed-values.md) and [orthogonal characters](#ordinary-orthogonal-characters)
+- [Orthogonal similitudes](orthogonal-similitudes.md#ordinary-rows-on-all-components) and [characteristic-two outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
+- [Spin packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
+- [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
+
+The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
+ten complete exact tables across split and unitary A, B/C and split and twisted D.
+All ten agree with the reference, including the central-isogeny metadata.
 
 ## Hecke arithmetic, C′ basis and cells
 

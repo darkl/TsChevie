@@ -624,19 +624,19 @@ automatic Jordan-basis construction from matrices are separate tasks.
 
 ## Coverage
 
-| Route                                | Supplied character and class coverage                                                                          |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                                     |
-| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families                                  |
-| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer                            |
-| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                                                |
-| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                                              |
-| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent`                    |
-| Ordinary unitary values              | All GU rows and full PGU descent, plus SU/PSU rows with irreducible GU restriction                             |
-| Individual SU/PSU constituents       | Explicit norm-one self-twist action, regular-datum row index and Hermitian cut origin via `orderedConstituent` |
+| Route                                | Supplied character and class coverage                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                                                  |
+| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families                                               |
+| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer                                         |
+| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                                                             |
+| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                                                           |
+| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent`                                 |
+| Ordinary unitary values              | All GU rows and full PGU descent, plus SU/PSU rows with irreducible GU restriction                                          |
+| Individual SU/PSU constituents       | Explicit norm-one self-twist action, regular-datum row index and Hermitian cut origin via `orderedConstituent`              |
+| Intermediate type A groups           | [Central descent](central-descent.md#intermediate-type-a-groups) from GL or GU, with the scalar lift and determinant origin |
 
-These are supplied-label evaluation APIs. They do not enumerate
-the ordinary irreducible character labels or projective class orbits.
+Choose the ordinary character label and rational class before evaluation.
 The symbolic coefficient tests include GL₂ principal and cuspidal
 rows, a GL₃ mixed induction with unequal allocations, norm transport,
 and both SL₄/PSL₄ determinant labels.

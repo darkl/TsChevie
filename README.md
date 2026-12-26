@@ -49,20 +49,20 @@ q^3; q^2 + q; 1
 
 ## Find a character value
 
-Start with the group, the character label and the rational class. The
-[coverage guide](docs/coverage.md#implemented-and-verified) lists the
-supported isogenies, twists and characteristics. When a restriction splits,
-keep the constituent order and the class marks together.
+Choose a character label and a rational class in the same group. The
+[coverage guide](docs/coverage.md) lists the available isogenies,
+twists and characteristics. When a restriction splits, the extra data
+that distinguish rational classes also help order the values.
 
-| Family                          | Choose a row and a class                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GL, GU, SL, SU and quotients    | [Supply a type-A label](docs/type-a-character-values.md#what-to-supply), [order an SU or PSU restriction](docs/type-a-character-values.md#an-ordered-supsu-value) or [evaluate an intermediate central quotient](docs/central-descent.md#intermediate-type-a-groups).                                                                                                 |
-| Symplectic                      | Evaluate on [mixed classes](docs/unipotent-mixed-values.md) or [select a cuspidal row](docs/symplectic-gggr-staircase.md#using-the-selector) by its generalized Gelfand–Graev character.                                                                                                                                                                              |
-| SO and O                        | Match [marked Jordan classes](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), [central quotients](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction), [outer traces](docs/outer-orthogonal-traces.md) and [signed tori at even q](docs/outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes). |
-| GSO, GO and PGO                 | [Construct labels over an SO row](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row), [browse class families](docs/orthogonal-similitudes.md#go-and-pgo-class-families) and [evaluate on every component at odd q](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components).                                                               |
-| Spin, half-spin and GSpin       | [Evaluate individual Spin rows](docs/spin-assembly.md) from a marked spectrum, apply norm twists on GSpin and [descend to half-spin](docs/half-spin.md). The [uniformity test](docs/faithful-spin.md) and [orthogonal return](docs/orthogonal-spin-return.md) guides explain the lattice and pair ordering.                                                           |
-| Ordered Ω and Spin restrictions | Use [signed induction](docs/signed-spin-induction.md) with a [starting pair](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six) or [choose a Spin formula by the dual spectrum](docs/paired-spin.md#choose-a-formula-by-the-dual-spectrum).                                                                                                     |
-| Triality                        | Match a [Jordan series to its class inputs](docs/triality-character-values.md#supported-rows-and-supplied-classes) and [transport the central character and torus marks](docs/central-descent.md#triality-with-a-central-torus).                                                                                                                                      |
+| Family                          | Calculation                                                                                                                                                                                                                                    | Data to keep with the class                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| GL, GU, SL and SU               | [Full rows](docs/type-a-character-values.md#what-to-supply), [ordered restrictions](docs/type-a-character-values.md#ordered-constituents-of-a-splitting-restriction), [central quotients](docs/central-descent.md#intermediate-type-a-groups)  | Primary orbits and partitions. For split restrictions, the determinant origin and relative label. |
+| Symplectic                      | [Mixed classes](docs/unipotent-mixed-values.md), [cuspidal rows](docs/symplectic-gggr-staircase.md#using-the-selector)                                                                                                                         | Rational signs on the fixed spaces.                                                               |
+| SO and O                        | [Jordan classes](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), [outer characters](docs/outer-orthogonal-traces.md), [outer tori at even q](docs/outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes) | Witt form, fixed-space labels and any orientation or summand marks.                               |
+| GSO, GO and PGO                 | [Construct a row](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row), [choose a class](docs/orthogonal-similitudes.md#go-and-pgo-class-families)                                                                           | Multiplier, component and the lift used for projective descent.                                   |
+| Spin, half-spin and GSpin       | [Individual rows](docs/spin-assembly.md#individual-spin-rows), [half-spin descent](docs/spin-assembly.md#diagonal-orbits-and-extensions), [norm twists](docs/spin-assembly.md#ordinary-rows-and-the-splitting-test)                            | Covering lift, spinor mark and, for half-spin, the selected volume coset.                         |
+| Ordered Ω and Spin restrictions | [Signed induction](docs/signed-spin-induction.md), [starting pairs](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)                                                                                                   | The determinant cuts and transports used to evaluate the signed difference.                       |
+| Triality                        | [Jordan series](docs/triality-character-values.md#supported-rows-and-supplied-classes), [central and torus transport](docs/central-descent.md#triality-with-a-central-torus)                                                                   | The square centralizer on the exceptional pair and any known generator anchors.                   |
 
 For example, take the following dual point of Spin₅(3). The two rational
 classes above the same Jordan partition (3, 1, 1) give different values.
@@ -92,7 +92,9 @@ Here `individual` means the torus calculation gives one irreducible.
 For a split pair, check for `kind === 'sum'` and `constituentCount === 2`.
 The [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-over-the-field-of-three-elements)
 combines that sum with the ordered difference on the same lift.
-The third outcome, `projection`, gives the uniform part of the sum.
+The third outcome, `projection`, gives the uniform part of the sum. The
+[uniformity criterion](docs/faithful-spin.md) explains the distinction.
+For a general split packet, [choose the formula from the dual spectrum](docs/paired-spin.md#choose-a-formula-by-the-dual-spectrum).
 
 For [exchanged symplectic spaces](docs/quadratic-spin.md), `values` returns
 both rows in order. The [Spin₉ example](docs/quadratic-spin.md#an-ordered-difference-in-spin₉)

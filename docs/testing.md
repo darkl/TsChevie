@@ -275,11 +275,15 @@ are unchanged.
 
 `npm run check:types` checks all tests, fixture verifiers and tooling with strict
 no-emit TypeScript. It also checks Node's erasable syntax and rejects loose types.
-The installed smoke and declaration programs are TypeScript modules under `test/`;
-their marked negative type tests must each produce the expected compiler error.
-Strict compiler diagnostics and the precision audit share one TypeScript program;
-semantic errors, syntax errors and unused negative-test directives retain explicit
-regressions. Native erasable-syntax validation remains a separate check.
+The installed smoke program exercises the public entry points at runtime.
+`test/package-declarations.ts` imports the type contracts by subject from
+`test/package-declarations/`. Add each new contract to that index. The package
+check compiles the same files against the installed declarations, with exact
+optional properties and checks for unresolved side-effect imports. A marked
+negative example must produce its expected type error.
+
+The strict compiler diagnostics and the precision audit share a TypeScript
+program. Native erasable-syntax validation runs separately.
 
 Named fixture contracts and recursive guards are generated from the committed
 JSON data. After changing a fixture shape, regenerate and check those contracts:

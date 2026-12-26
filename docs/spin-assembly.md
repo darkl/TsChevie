@@ -12,6 +12,11 @@ read exact coefficients and `evaluate` to specialize the polynomial.
 | Regular embedding with two central coordinates | `regularSpinValue`                                                | One value with the prescribed central character |
 | Half-spin                                      | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions) | An induced row or two extensions                |
 
+The spectrum determines which sum or pair to evaluate. The class marks
+fix the signs at the chosen lift. In particular, `lift` selects a point
+above the vector class, while `spinor` records the proper conjugator.
+Keep both choices when combining an ordinary column and a signed difference.
+
 ## Ordinary rows and the splitting test
 
 For a vector row set `kind: 'vector'`, supply the dimension, Witt form, ordinary SO
@@ -127,7 +132,9 @@ Use members trivial on $v$. Record the coset by $F(g)=v^e g$, with
    The additional `blocks` use the selected Levi frame. On the nonlifting
    coset `transportTuple` receives both the geometric positions under
    $y\mapsto-y^q$ and the rational positions after removing $d$.
-   The determinant cut uses the latter.
+   The determinant cut uses the latter. Removing free summands of total
+   dimension $4j$ shifts the residual lattice index by $j$ modulo two.
+   Supply the ambient quotient index. The evaluator applies the shift.
 
 At a separated Levi position the simultaneous kernel bit $i$ is independent
 of $e$. Compute it with `halfSpinObstruction` from the actual selected

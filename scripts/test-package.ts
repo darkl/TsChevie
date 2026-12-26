@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { repository, run, withInstalledPackage } from './package-consumer.ts';
 import type { PackedPackage } from './package-consumer.ts';
@@ -13,12 +13,17 @@ export async function verifyInstalledPackage(consumer: string, pack: PackedPacka
     join(consumer, 'declarations.ts'),
     await readFile(join(repository, 'test/package-declarations.ts'), 'utf8'),
   );
+  await cp(join(repository, 'test/package-declarations'), join(consumer, 'package-declarations'), {
+    recursive: true,
+  });
   console.log(run(process.execPath, [join(consumer, 'smoke.ts')], { cwd: consumer }).trim());
   run(
     process.execPath,
     [
       join(repository, 'node_modules/typescript/bin/tsc'),
       '--strict',
+      '--exactOptionalPropertyTypes',
+      '--noUncheckedSideEffectImports',
       '--module',
       'NodeNext',
       '--target',
