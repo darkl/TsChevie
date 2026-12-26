@@ -101,3 +101,307 @@ values of the source enter by the character formula
 denominator estimate for the irreducible expansions over the
 extension fields is required.
 \end{proof}
+
+\subsection{Which Fourier coefficients give characters?}
+
+Take $\bG=\mathrm{Spin}_N$, $N\ge3$, in odd characteristic, with
+either orthogonal Frobenius. Put $G=\bG^F$. We use the terms
+\emph{semisimple character} and \emph{regular character} in the
+sense of Alvis--Curtis duals of Gelfand--Graev constituents and
+the constituents themselves, respectively. A semisimple
+\emph{parameter} need not be regular. In this section the formulas
+give both of those sets of characters, and exhaust the series
+when the parameter is regular semisimple.
+
+Here are the labels. Fix a rational semisimple parameter $s^*$
+in the adjoint dual. Let $\mathbf C$ be its connected centralizer,
+$A$ the rational fixed subgroup of its geometric component group and
+$W$ the Weyl group of $\mathbf C$ for an $F^*$-stable Borel pair.
+Write
+\[
+ B=H^1(F,Z(\bG)),\qquad
+ \pi:B\longrightarrow\widehat A
+\]
+for the canonical surjection in \cite[(8.5)--(8.6)]{Bonnafe}.
+One can use the equivalent labels $b\in B/\ker\pi$ throughout.
+For the pairing, a component is lifted to the simply connected
+cover of the adjoint dual and commuted with a lift of $s^*$.
+The resulting central element pairs with the primal centre by
+the dual lattice pairing, with the conventions of
+\cite[\S\S4,8]{Bonnafe}. In particular the inverse convention
+for this pairing only interchanges the two generators in an
+order-four sum if used consistently.
+
+Use a rational pinned upper unipotent group $U$ and a regular
+character $\psi_U$, with one fixed nontrivial additive character
+on each simple root orbit coordinate. Write
+$\Gamma=\Ind_U^G\psi_U$ and $\mathsf D$ for Alvis--Curtis duality
+taking $1$ to Steinberg. If $g_b^{-1}F(g_b)$ represents $b$ in
+the centre, put $\tau_b f(x)=f(g_b^{-1}xg_b)$.
+Let $\chi_1$ be the unique constituent of $\Gamma$ in the rational
+series of $s^*$, and $\rho_1=\epsilon_G\epsilon_C\mathsf D\chi_1$.
+Use $\chi_{\pi(b)}=\tau_b\chi_1$ and
+$\rho_{\pi(b)}=\tau_b\rho_1$. These are actual irreducibles,
+distinct for distinct indices, by the results of Asai and
+Digne--Lehrer--Michel recalled in \cite[15.11--15.14]{Bonnafe}.
+Here $\epsilon$ is the sign of rational rank. In particular the
+order has been fixed without reference to entries of a character
+table.
+
+We recall the ingredient of Bonnaf\'e's formula that we will
+evaluate. For $a\in A$ use its representative in the Weyl group
+of the dual torus preserving the positive roots of $\mathbf C$.
+Take the dual Levi centralizing the connected fixed torus of $a$,
+so its roots vanish on the fixed space of $a$. Twist the marked
+torus and Levi by $w\in W^a$, the fixed subgroup under conjugation
+by $a$. More explicitly one conjugates by $g$ with
+$g^{-1}F^*(g)=\dot w$ inside $\mathbf C$, using a representative
+in the torus normalizer. Denote the corresponding primal
+Levi and torus by $\bL,\bT$, with rational points $L,T$.
+Write $\theta$ for the character of $T$ given by this same
+marked dual point. The parameter in the dual Levi has connected
+centralizer the marked torus \cite[8.7--8.11, (17.8)]{Bonnafe}.
+The element $a$ belongs to its component group.
+Define
+\[
+ \lambda_a(b)=\pi(b)(a)^{-1}.
+\]
+This convention records the multiplier of a function at
+$g_b x g_b^{-1}$, hence the inverse of its $\tau_b$ eigenvalue.
+
+\begin{lem}\label{lem:ell-list}
+For $a\ne1$ the Levi just described has the following possibilities
+up to geometric conjugacy. The linear groups in the table describe
+the vector projection of its hyperbolic blocks. The spin inverse
+image, including the residual spin group, is understood.
+\[
+\begin{array}{c|c|c|c}
+ \text{hyperbolic blocks}&\text{residual dimension}&
+ \text{order of }a& Z(\bL)/Z(\bL)^\circ\\ \hline
+ \GL_2^m&0,1,3&2&\mu_2\\
+ \GL_2^m&6&4&\mu_4\\
+ \GL_1^m&4&2&\mu_2
+\end{array}
+\]
+Keep the actual embedding, in particular the two possible end
+nodes in the first line. The character $\lambda_a$ factors through
+$H^1(F,Z(\bL))$. Its geometric character on the component centre
+restricts to a primitive character on the centre of every simple
+factor of $\bL_{\rm der}$.
+\end{lem}
+\begin{proof}
+We give a lattice verification that works with repeated dual
+eigenvalues. By \cite[(8.5), Proposition 8.8 and Corollary 8.11]{Bonnafe}
+the character of the component centre of $\bL$ attached to $a$
+does not come from the centre of a proper Levi of $\bL$.
+Indeed the connected centralizer in the dual Levi is a torus,
+and $a$ has no fixed subspace on the semisimple part of that
+Levi. A proper Levi there containing the torus and this component
+would give such a subspace. The restriction to $Z(\bG)$ and
+passage to rational characters are exactly (8.5)--(8.6) of that
+reference.
+
+For clarity, take a standard simple system with weights $\varpi_i$.
+Write the geometric character of $Z(\bG)$ as the class of
+$\sum c_i\alpha_i$ in the weight lattice modulo the root lattice,
+using rational simple-root coordinates. Its support modulo integers
+is the simple system of the minimal Levi. In fact the character
+group of the component centre of a Levi with roots $I$ is the
+torsion of the weight lattice modulo $\sum_{i\in I}\Z\alpha_i$.
+Its image consists of just the classes supported on $I$. Thus
+no simple root in $I$ can have integral coefficient. In type B the
+nonzero class is $(e_1+\cdots+e_n)/2$, with coefficients $i/2$,
+$n$ being the rank. This selects alternate two-slots and, in odd
+rank, the last short root. In type D the class of $e_1$ selects
+the two end roots. The two half weights
+$(e_1+\cdots+e_{n-1}\pm e_n)/2$ have coefficients $i/2$ up
+to $n-2$ and end coefficients $(n-1\mp1)/4,(n-1\pm1)/4$.
+In even rank one end root is selected. In odd rank the terminal
+three roots give $D_3=A_3$. This proves the table, since the
+torsion subgroup supported on each such set is cyclic as indicated.
+It also gives primitivity, by the half coefficient on each $A_1$
+and denominator four on $A_3$. In ranks one and two the same
+description reads $A_1$ and $D_2=A_1+A_1$ directly. Invariance
+of the generator makes Frobenius trivial on the component centre.
+\end{proof}
+
+\subsection{A common scale from a regular element}
+
+Choose $u_*$ in $U$ with all simple entries one. Use the pinning
+to identify the entry for a root orbit $i$ of length $d_i$ with
+$\F_{q^{d_i}}$. For a tuple of nonzero entries $t=(t_i)$ take the
+adjoint torus point with these simple-root coordinates and write
+$\partial(t)\in B$ for its connecting class, using the lift
+$h^{-1}F(h)$ of the cocycle in the sense that $h$ lifts the point.
+Write $\psi_U(t)$ for the product of the additive characters.
+Define the product of ordinary Gauss sums
+\begin{equation}\label{eq:ell-gauss}
+ c_a=\prod_i\left(
+   \sum_{t_i\in\F_{q^{d_i}}^\times}
+   \overline{\lambda_a(\partial(1,\ldots,t_i,\ldots,1))}
+   \,\psi_i(t_i)\right).
+\end{equation}
+Trivial multiplicative characters contribute $-1$.
+The connecting homomorphism uses only a torus isogeny.
+In particular $c_1=\epsilon_G$ and all $c_a$ are nonzero.
+
+For $a\ne1$, $w\in W^a$ choose any rational regular unipotent
+$v$ of $L$. Let $Y$ be the trace on the regular class, equal to
+one at $v$, multiplied by $\lambda_a(b)$ under $g_b$-conjugation,
+and zero on other unipotent classes. Here we can take $g_b$ in
+$\bL$ by Lang. This specifies all values by Lemma~\ref{lem:ell-list},
+since the regular classes form a torsor under $H^1(F,Z(\bL))$.
+For $H=C_G(s)$ at a rational semisimple $s$ of $G$, define
+\begin{equation}\label{eq:ell-local}
+ K_{a,w}(su)=
+ \sum_{t\in Z(\bL)^F\cap s^G}\theta(t)
+ \left(R_{{}^{h_t}L}^{H}({}^{h_t}Y)\right)(u),
+       \qquad h_t t h_t^{-1}=s,\quad h_t\in G.
+\end{equation}
+On the right the trace $Y$ is extended by zero off unipotents.
+The connected algebraic centralizer has rational points $H$ by
+simple connectedness. The intersection uses distinct torus points,
+so can use the geometric Weyl orbit and rationality test of
+Section~\ref{sec:base}. In particular it uses both spin lifts
+when they are conjugate. A procedure for the unipotent expression
+in \eqref{eq:ell-local} follows below.
+
+\begin{thm}\label{thm:ell}
+Use the above choices. For $a=1$ set $P_{1,w}=R_T^G(\theta)$.
+For $a\ne1$ put
+\begin{equation}\label{eq:ell-scale}
+       P_{a,w}(x)=\epsilon_G c_a
+                    \frac{K_{a,w}(x)}{K_{a,w}(u_*)}.
+\end{equation}
+The denominator is nonzero. For every odd $q$ and each
+$\xi\in\widehat A$,
+\begin{align}
+ \rho_\xi(x)
+  &=\frac{\epsilon_G\epsilon_C}{|A|}
+       \sum_{a\in A}\frac{\xi(a)}{|W^a|}
+                     \sum_{w\in W^a} P_{a,w}(x),\label{eq:ell-sem}\\
+ \chi_\xi(x)
+  &=\frac1{|A|}\sum_{a\in A}\frac{\xi(a)}{|W^a|}
+            \sum_{w\in W^a}\epsilon_G\epsilon_{Z(\bL)^\circ}
+                                      P_{a,w}(x).\label{eq:ell-reg}
+\end{align}
+Here $\bL=\bT$ for $a=1$. In particular for a regular semisimple
+dual point only one term per $a$ is needed.
+\end{thm}
+
+\begin{proof}
+First the regular restriction assertion $(G')$ of
+\cite[\S14.E]{Bonnafe} holds here, including for intermediate
+Levis. One can remove the field bound by using
+\cite[Theorem 15.12]{BW} over $\F_{q^r}$ in
+Lemma~\ref{lem:congruence-ind}. In evaluation form the assertion is
+\[
+           (R_L^G f)(u_*)=f(v_*),
+ \qquad [v_*]=\mathrm{dlm}^{G}_{L}[u_*].
+\]
+Use the corrected map, including the translation of
+\cite[Table 12.5]{BW}. This class over the larger field is
+represented by the same $v_*$ for $r\equiv1$ modulo a fixed
+integer. Indeed the construction in \cite[\S15]{BW} projects to
+a rational standard Levi, transports the regular point using
+representatives in the connected centralizer, and translates its
+component by the image of the relative Weyl element. The maps of
+component groups and that Weyl element are unchanged on taking
+such powers. More explicitly a transporter with cocycle $n$ has
+new cocycle $n F(n)\cdots F^{r-1}(n)$, equal to $n$ after
+including the period and order of the period product in the
+modulus. The same argument applies to all auxiliary geometric
+points, defined over finite extensions. Rational classes of old
+points remain distinct by the component test of
+Section~\ref{sec:base}. Apply the lemma to indicators of the
+upstairs classes of the old elements and use infinitely many
+primes. This proves $(G')$. Mackey holds by \cite{BM}, so $(G)$
+follows by \cite[Proposition 14.10]{Bonnafe}.
+
+Now \cite[(17.1), \S17.C, Proposition 17.22]{Bonnafe} gives
+\eqref{eq:ell-sem} with
+\[
+ P_{a,w}=R_L^G\dot\rho^L_{s_w^*,a},\qquad
+ \dot\rho^J_{y,a}=\epsilon_J\epsilon_{C^\circ_{J^*}(y)}
+                    \sum_\eta\eta(a)^{-1}\rho^J_{y,\eta}.
+\]
+The parameter $s_w^*$ is transported with the torus. The factor
+$|A|$ in the definition of the rational isometry in \S17.F of
+that reference cancels the same factor in Proposition 17.22.
+The Gelfand--Graev character of $L$ used here is the one in
+$(G)$ for our $\Gamma$. The source is absolutely cuspidal for
+$a\ne1$ by \cite[Proposition 17.4]{Bonnafe}. Equivalently, its
+diagonal character cannot occur in the restriction to any proper
+Levi. Under $\mathsf D_L$ it is therefore multiplied by the sign
+of semisimple rational rank, $\epsilon_L\epsilon_{Z(\bL)^\circ}$,
+also correct for a torus. Commuting duality through induction
+contributes $\epsilon_G\epsilon_L$ by \cite[\S10]{Bonnafe}.
+This gives \eqref{eq:ell-reg}.
+
+We explain why the source for $a\ne1$ is a scalar multiple of
+the function equal to $\theta(t)Y(v')$ on central translates
+$tv'$ of regular unipotents and zero elsewhere. Its covariance
+is (17.2) of \cite{Bonnafe}. On a cycle of simple factors
+of $\bL_{\rm der}$ the simply connected return is $\SL_d$ or
+$\SU_d$, $d=2$ or $4$, and the centre character of the local
+system is primitive. The order-four case has $4\mid q-\varepsilon$
+for linear or unitary sign $\varepsilon$, by Frobenius stability.
+The diagonal automorphisms of this return are realized by the
+general linear or full unitary group and the multiplier on
+determinants has order $d$. Indeed the connecting map on the
+cycle multiplies the central cocycles after transport to one
+factor, and Lemma~\ref{lem:ell-list} gives this order already
+on one factor. This also works when two $A_1$ factors are
+interchanged.
+
+For an element of $L$ use its projection to each adjoint return
+and any lift to the corresponding general linear or unitary
+group. A matrix centralizing this lift induces a diagonal
+automorphism fixing the original element of $L$. To see this,
+write that element geometrically as a central element times a
+product of derived elements. The selected lift on a factor differs
+from its derived component by a scalar, and the same assertion
+holds around the cycle by Frobenius. The determinant image
+calculation of Section~\ref{sec:det} therefore forces all its
+lengths to be divisible by $d$. In dimension $d$ this means a
+scalar times one regular block. Hence the original semisimple
+part is central, and its scalar is $\theta(t)$ by the common
+central character of a rational series. Covariance on the regular
+classes leaves a single line. Its coefficient is nonzero by
+orthogonality of the rows in the Fourier sum.
+
+Applying the character formula \cite[Theorem 2.1]{MR} to this
+source gives exactly the same multiple of \eqref{eq:ell-local}.
+At each central point the transporter is an $H$-torsor, cancelling
+the centralizer denominator. The chosen conjugator carries the
+local system too. Since $(G')$ evaluates at one regular class
+of $L$, $K_{a,w}(u_*)$ is a root of unity.
+
+It remains to fix the multiple. We use scalar products linear
+in the first entry. By $(G)$ and commutation with duality,
+\({}^{*}R_L^G(\mathsf D\Gamma)=\mathsf D_L\Gamma_L\),
+since the rank signs cancel.
+Consequently $\pair{P_{a,w}}{\mathsf D\Gamma}=1$, by the
+definition of the first row in the Levi and the rank signs in
+$\dot\rho^L$. On regular unipotents write $Y_\lambda$ for the
+function with value $\lambda(b)$ at \({}^{g_b}u_*\), zero elsewhere.
+The coefficient of $Y_{\lambda_a}$ in $\Gamma$ restricted to
+this set is $c_a$. Indeed the squared norm of $Y_{\lambda_a}$
+on $G$ is $q^{-n}$ for $n=\rk\bG$, by the orders
+$|Z(\bG)^F|q^n$ of the regular centralizers and
+$|B|=|Z(\bG)^F|$. Frobenius reciprocity gives the coefficient
+by averaging $\psi_U\overline{Y_{\lambda_a}}$ on $U$ and
+multiplying by $q^n$. Regularity means that all simple entries
+are nonzero, and the higher entries can be changed by
+$U$-conjugacy \cite[14.1]{Bonnafe}. This gives
+\eqref{eq:ell-gauss}. By \cite[Theorem 14.7]{Bonnafe},
+$\mathsf D\Gamma$ is supported on regular unipotents and
+\[
+ \pair{\tau_b\Gamma}{\mathsf D\Gamma}
+                   =\epsilon_G |B|\,[b=1].
+\]
+Fourier inversion gives
+$c_a\pair{Y_{\lambda_a}}{\mathsf D\Gamma}=\epsilon_G$.
+By covariance the regular part of $P_{a,w}$ is
+$P_{a,w}(u_*)Y_{\lambda_a}$. This proves \eqref{eq:ell-scale}.
+\end{proof}
