@@ -827,9 +827,22 @@ the [marked torus formula](faithful-uniform.md), the upstairs
 row is available on the stated domain and (5) applies to the
 two-member restrictions. Proposition 4 isolates the local basis
 for unipotent differences, and (9)–(11) fix a common order.
-These results leave two distinct coefficient problems. The first
-is the symbolic evaluation of the signed trace on eligible columns
-beyond cases such as (12). The second is obtaining the part
+For irreducible products with a compatible linear factor, the
+[signed parabolic recursion](signed-induction.md) evaluates (9)
+on every class, including mixed elements. In even dimension with
+nonsquare determinant the central lift of minus identity excludes
+self-twists altogether.
+
+The [cuspidal input formulas](elliptic-induction.md) give (9)
+on all classes for semisimple and regular labels, and for
+arbitrary partitions when the decorated spectrum is paired
+and negation and duality act freely together. They include
+elliptic examples with both covering signs and repeated unitary
+staircases.
+
+Two distinct coefficient problems remain. The first is the
+symbolic evaluation of the signed trace on eligible columns
+outside these domains and the recursion. The second is obtaining the part
 orthogonal to torus induction for a nonuniform connected dual
 label, including the exchanged exceptional factors over $q^2$.
 Neither can be inferred from agreement of principal Green tables.

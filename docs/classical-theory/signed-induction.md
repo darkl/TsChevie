@@ -36,8 +36,11 @@ isotropic $2m$-space. Supply
 In residual dimension zero or one take $D_0=1$ in the vector
 problem and the specified scalar character in general spin.
 Corollary 16.8 on starting pairs
-gives explicit initial data in dimensions three to six. Other
-recursive calls can themselves use this induction.
+gives explicit initial data in dimensions three to six. For
+higher dimensions the [cuspidal inputs](elliptic-induction.md)
+include elliptic pairs, semisimple and regular labels and
+arbitrary partitions on free paired spectra. Recursive calls
+can themselves use this induction.
 
 For the [marked dual labels](faithful-uniform.md) with no
 exceptional eigenvalues, a sufficient criterion for the input

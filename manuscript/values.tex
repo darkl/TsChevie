@@ -77,9 +77,12 @@ a criterion using generalized Gelfand--Graev characters for ordering
 symplectic cuspidal pairs, and a transfer from the difference of two
 connected orthogonal characters to an extension on a disconnected
 component. A signed parabolic recursion computes ordered spinor
-restrictions for a family of irreducible products. We give separate
-arguments for the field of definition of a
-class, the phase of its local system and the labelling of the character.
+restrictions for a family of irreducible products. We determine
+ordered semisimple and regular characters of spin groups in odd
+characteristic and give a further formula allowing arbitrary partitions
+on pairs of exchanged factors. We give separate arguments for the
+field of definition of a class, the phase of its local system and
+the labelling of the character.
 \end{abstract}
 \maketitle
 \section{Introduction}
@@ -105,9 +108,9 @@ We give explicit changes of coordinates, for example between primitive
 quadratic forms and component characters, whenever the answer depends
 on a convention. We prove comparison results when the known expansions
 leave an undetermined scalar, an unordered pair or a lower bound on the
-field. We claim no priority for equivalent formulations. The results
-give no reduction of a character nontrivial on the covering kernel of
-an odd-characteristic spin group to a vector group.
+field. We claim no priority for equivalent formulations. For characters
+nontrivial on the covering kernel of a spin group the formulas
+retain the lift in every central character calculation.
 
 Here is the organization of the paper. Section~\ref{sec:base}
 separates rational transport, component characters and descent in
@@ -130,10 +133,19 @@ In characteristic two we separate the connected comparison
 which extension coefficients still require additional information.
 Section~\ref{sec:tri} returns to an already known table to compare
 the two integral pairings for triality.
-Finally Theorem~\ref{thm:signed} gives a signed analogue of parabolic
+Theorem~\ref{thm:signed} gives a signed analogue of parabolic
 induction for a class of spinor restrictions. It applies to mixed
 classes with either covering sign. Corollary~\ref{cor:seeds} gives
 starting pairs for this recursion in every dimension residue.
+
+Cuspidal pairs require a different calculation.
+Theorem~\ref{thm:ell} orders the semisimple and regular characters
+by Gelfand--Graev characters. Its two normalizations use a regular
+unipotent and a rational parabolic, respectively. They apply in
+particular to all the characters of an elliptic regular series.
+Theorem~\ref{thm:paired} permits repeated eigenvalues with arbitrary
+partitions when negation and duality act freely together. This includes
+cuspidal characters attached to two equal unitary staircases.
 \tableofcontents
 \input{descent}
 \input{determinant}
@@ -145,6 +157,8 @@ starting pairs for this recursion in every dimension residue.
 \input{even}
 \input{triality}
 \input{signed}
+\input{elliptic}
+\input{paired}
 \begingroup
 \raggedright
 \input{references}
