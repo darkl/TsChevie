@@ -8,7 +8,7 @@ import { unipotentCharacters } from '../../UnipotentCharacters.js';
 import { polynomialCombination } from '../../green/GreenKernel.js';
 import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import { symplecticLeviModel, characterParameterKey } from './SymplecticLeviModel.js';
-import { valueProduct } from './even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../green/factorization/GreenPolynomials.js';
 import { symplecticCoreValues } from './odd-symplectic/CoreValues.js';
 import { primaryUnipotentValue } from './odd-symplectic/TypeAValues.js';
 import { jordanFourierSymbol } from './odd-symplectic/JordanCharacters.js';

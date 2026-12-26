@@ -10,7 +10,7 @@ import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { SymplecticSemisimpleClassData } from '../../symbolic/symplectic/SymplecticSemisimpleCycles.js';
 import { involutionBlock } from '../SymplecticInvolution.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import type { EvenClassBlock, EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { OrthogonalCharacterPower } from '../even-symplectic/EvenCharacterTypes.js';
 import { inducedLocalTraces } from './LocalTraces.js';

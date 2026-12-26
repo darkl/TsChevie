@@ -3,7 +3,7 @@ import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
   SymbolicElement,

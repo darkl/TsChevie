@@ -11,7 +11,7 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { signedTerms } from '../ClassicalSymbolExpansion.js';
 import { OrthogonalCharacterTerms } from '../orthogonal/OrthogonalCharacterTerms.js';
 import { fixedLineTraces } from './SingularLines.js';

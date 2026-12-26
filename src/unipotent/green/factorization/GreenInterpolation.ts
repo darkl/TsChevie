@@ -1,7 +1,7 @@
 // The block factorization and normalizations follow MIT Chevie.jl src/Ucl.jl
 // and GenLinearAlgebra.jl. Copyright (c) 2025 Jean Michel and contributors.
 // Finite-field sampling and rational reconstruction support the certified Green kernel.
-import { Rational, gcd } from '../../algebra/Rational.js';
+import { Rational, gcd } from '../../../algebra/Rational.js';
 
 // Finite-field operations use exact safe integers. A bound on every product
 // and sum is checked for each prime; reduction precedes the next operation.

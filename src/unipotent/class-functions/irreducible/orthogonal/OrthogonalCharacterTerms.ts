@@ -17,7 +17,7 @@ import {
   characterExponents,
   characterTermPhase,
 } from '../even-symplectic/EvenCharacterSpecialization.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import type {
   OrthogonalCharacterExpressionData,
   OrthogonalCharacterTerm,

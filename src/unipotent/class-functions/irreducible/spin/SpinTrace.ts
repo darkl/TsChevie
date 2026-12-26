@@ -33,6 +33,14 @@ export interface SpinTrace<Term> {
 
 const half = new Rational(1, 2);
 
+/** Conjugate the cyclotomic coefficients while fixing the positive square root of q. */
+export function conjugatePolynomial(value: CyclotomicHalfPolynomial): CyclotomicHalfPolynomial {
+  return new CyclotomicHalfPolynomial(
+    value.coefficients.map((coefficient) => coefficient.conjugate()),
+    value.valuation,
+  );
+}
+
 /** Common Clifford reconstruction and signed column pairing in a fixed central sector. */
 export function spinTrace<Term extends { readonly contribution: CyclotomicHalfPolynomial }>(
   fieldSize: bigint,
@@ -59,13 +67,7 @@ export function spinTrace<Term extends { readonly contribution: CyclotomicHalfPo
       throw new RangeError('Choose an anchor in the same field and covering sector');
     }
 
-    const other = anchor.difference;
-    return difference.mul(
-      new CyclotomicHalfPolynomial(
-        other.coefficients.map((c) => c.conjugate()),
-        other.valuation,
-      ),
-    );
+    return difference.mul(conjugatePolynomial(anchor.difference));
   }
 
   return Object.freeze({

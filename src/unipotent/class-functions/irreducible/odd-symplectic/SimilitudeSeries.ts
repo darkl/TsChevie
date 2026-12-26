@@ -14,7 +14,7 @@ import type {
   SymplecticJordanCharacter,
   SymplecticSquareRestriction,
 } from '../even-symplectic/EvenCharacterTypes.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import { involutionFourierSum } from './InvolutionFourier.js';
 import { jordanFourierSymbol } from './JordanCharacters.js';
 

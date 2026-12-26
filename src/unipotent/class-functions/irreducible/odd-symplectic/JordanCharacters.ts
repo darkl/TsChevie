@@ -6,7 +6,7 @@ import {
   signedFakeDegrees,
   symbolFamilyDegrees,
 } from '../../../classical/characters/ClassicalCharacterData.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import type { SymplecticUnipotentCharacterRecord } from './OddTypes.js';
 
 /**

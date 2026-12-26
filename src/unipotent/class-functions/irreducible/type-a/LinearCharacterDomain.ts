@@ -10,7 +10,7 @@ import {
   integralLeviPolynomialPower,
   rationalLeviPolynomialPower,
 } from '../../../levi/shared/LeviCharacters.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { scalarStabilizer } from '../../catalogs/projective/ScalarStabilizer.js';
 import type {
   GeneralLinearJordanCharacter,

@@ -1,11 +1,8 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import {
-  RationalLaurentPolynomial,
-  type ValuePolynomial,
-} from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { Rational, gcd } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import {
   partitionTuples,
   type Bipartition,
@@ -17,9 +14,10 @@ import {
 import { partitionStatistic } from '../../../classical/characters/SymmetricCharacters.js';
 import { spinBipartition } from '../../../classical/springer/SpinSpringer.js';
 import { relativeGreenColumns, type SpringerGreenBlock } from '../../../green/SpringerGreen.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { valueQuotient } from '../../../green/factorization/GreenPolynomials.js';
 import { springerSymbols } from '../../../classical/springer/ClassicalSpringer.js';
 import { classicalClassParameter } from '../../../classical/springer/ClassicalClassParameters.js';
+import { conjugatePolynomial } from '../spin/SpinTrace.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 export type SpinResidual = 0 | 1 | 3 | 4 | 6;
@@ -193,20 +191,7 @@ function rationalRatio(
   twisted: ValuePolynomial,
   split: ValuePolynomial,
 ): Polynomial {
-  const flag = rationalValue(base.toRationalPolynomial());
-  const numerator = rationalValue(twisted);
-  const denominator = rationalValue(split);
-  const a = flag.numerator.mul(numerator.numerator).mul(denominator.denominator);
-  const b = denominator.numerator;
-  // Divide by the primitive part. The rational leading scalar is
-  // independent of X, including when p_j(1) has a nonunit content.
-  const content = b.coefficients.reduce((g, c) => gcd(g, c), 0n);
-  return Polynomial.of(
-    new RationalLaurentPolynomial(
-      a.divExact(b.divExact(content)),
-      content * flag.denominator * numerator.denominator,
-    ),
-  );
+  return Polynomial.of(valueQuotient([base.toRationalPolynomial(), twisted], split));
 }
 
 /** Apply (17.9) componentwise over Q(i) before field specialization. */
@@ -231,10 +216,7 @@ export function twistColumn(
   }
 
   // The primitive character of the residual D3 has order four.
-  const conjugate = new Polynomial(
-    base.coefficients.map((c) => c.conjugate()),
-    base.valuation,
-  );
+  const conjugate = conjugatePolynomial(base);
   const i = CyclotomicNumber.rootOfUnity(4);
   const real = base.add(conjugate).scale(new Rational(1, 2));
   const imaginary = base.add(conjugate.scale(-1)).scale(i.mul(new Rational(-1, 2)));

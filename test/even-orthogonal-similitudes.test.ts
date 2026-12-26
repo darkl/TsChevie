@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
-import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../src/unipotent/green/factorization/GreenPolynomials.js';
 
 const forms = ['split', 'nonsplit'] as const;
 type Form = (typeof forms)[number];

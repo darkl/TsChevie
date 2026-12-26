@@ -27,7 +27,7 @@ import {
   localSymplecticInduction,
   localLinearInduction,
 } from './EvenUnipotentInputs.js';
-import { valueProduct } from './EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 
 export type EvenClassBlock =
   | {

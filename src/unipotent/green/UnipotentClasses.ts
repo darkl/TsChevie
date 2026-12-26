@@ -1,26 +1,38 @@
-import { unipotentFamilyType } from '../FamilyType.js';
 import { Coxeter } from '../../coxeter/Coxeter.js';
-import { explicitFactors, IntegralFactorizationError } from '../../rootdata/DirectFactors.js';
 import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { RootDatumProduct } from '../../rootdata/RootDatumProduct.js';
 import { finiteField, validateCharacteristic } from '../FiniteField.js';
-import { ProductUnipotentFamily } from '../products/ProductFamily.js';
-import { CentralTorusClassFamily } from '../products/CentralTorusClasses.js';
 import type {
   RootedTypeAClassParameters,
   SpringerSeries,
   UnipotentClass,
   UnipotentClassMetadata,
 } from '../UnipotentFamily.js';
-import {
-  cosetFamilyFactories,
-  providers,
-  reeFamilyFactories,
-  splitFamilyFactories,
-  type Family,
-} from './ClassProviders.js';
+import { classProvider, providers } from './ClassProviders.js';
+
+type ClassDatum = RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct;
+
+// The cache and direct construction must select the same defining prime.
+function definingPrime(input: ClassDatum, characteristic: number): number {
+  if (characteristic === 2) {
+    return 2;
+  }
+  if (input instanceof ReeFrobenius) {
+    if (characteristic !== 0) {
+      throw new RangeError('Ree F4 requires characteristic two');
+    }
+    return 2;
+  }
+  if (input instanceof RootDatumProduct && input.factors.some((f) => f instanceof ReeFrobenius)) {
+    if (characteristic !== 0) {
+      throw new RangeError('A product with a Ree factor requires characteristic two');
+    }
+    return 2;
+  }
+  return characteristic;
+}
 
 /**
  * Geometric unipotent classes and generalized Springer metadata for a root datum.
@@ -70,31 +82,15 @@ export class UnipotentClasses {
     input: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,
     characteristic: number = 0,
   ) {
-    let coset: RootDatumCoset | undefined;
-    let ree: ReeFrobenius | undefined;
-    let product: RootDatumProduct | undefined;
     let group = input;
-
     if (input instanceof RootDatumProduct) {
-      product = input;
+      this.productFrobenius = input;
       group = input.W;
-
-      if (input.factors.some((f) => f instanceof ReeFrobenius)) {
-        if (characteristic !== 0 && characteristic !== 2) {
-          throw new RangeError('A product with a Ree factor requires characteristic two');
-        }
-        characteristic = 2;
-      }
     } else if (input instanceof RootDatumCoset) {
-      coset = input;
+      this.coset = input;
       group = input.W;
     } else if (input instanceof ReeFrobenius) {
-      if (characteristic !== 0 && characteristic !== 2) {
-        throw new RangeError('Ree F4 requires characteristic two');
-      }
-
-      characteristic = 2;
-      ree = input;
+      this.frobeniusIsogeny = input;
       group = input.W;
     }
 
@@ -104,66 +100,11 @@ export class UnipotentClasses {
       );
     }
 
-    validateCharacteristic(characteristic);
-
-    let registry = splitFamilyFactories;
-
-    if (coset) {
-      registry = cosetFamilyFactories;
-    }
-
-    const component = group.components[0];
-    const familyKey = unipotentFamilyType(group, coset);
-
-    const createFamily = registry.get(familyKey);
-
-    if (createFamily === undefined) {
-      throw new RangeError(
-        'Class metadata supports split A, B/C, D, F4, G2, unitary A, supported D twists and tori',
-      );
-    }
-
-    let provider: Family;
-
-    if (product !== undefined) {
-      provider = new ProductUnipotentFamily(
-        group,
-        characteristic,
-        undefined,
-        explicitFactors(product),
-      );
-      this.productFrobenius = product;
-    } else if (ree !== undefined) {
-      const create = reeFamilyFactories.get(component.type);
-      if (create === undefined) {
-        throw new RangeError('Ree class metadata requires a supported exceptional isogeny');
-      }
-
-      provider = create(ree);
-      this.frobeniusIsogeny = ree;
-    } else {
-      try {
-        provider = createFamily(group, characteristic, coset);
-      } catch (error) {
-        if (
-          !(error instanceof IntegralFactorizationError) ||
-          group.rank <= group.semisimpleRank ||
-          group.rootLattice.quotient.torsion.length !== 0
-        ) {
-          throw error;
-        }
-        provider = new CentralTorusClassFamily(group, characteristic, coset);
-      }
-    }
-
+    this.characteristic = definingPrime(input, characteristic);
+    validateCharacteristic(this.characteristic);
+    const provider = classProvider(group, input, this.characteristic);
     providers.set(this, provider);
     this.group = group;
-
-    if (coset) {
-      this.coset = coset;
-    }
-
-    this.characteristic = characteristic;
     this.classes = provider.geometricClasses;
     Object.freeze(this);
   }
@@ -401,10 +342,8 @@ export class UnipotentClasses {
     return provider.classMetadata.rationalClassNames;
   }
 }
-const classCache = new WeakMap<
-  RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,
-  Map<number, UnipotentClasses>
->();
+
+const classCache = new WeakMap<ClassDatum, Map<number, UnipotentClasses>>();
 
 /**
  * Return cached classes for supported split, unitary, type D and Ree F4 inputs or a torus.
@@ -428,7 +367,7 @@ export function unipotentClasses(
   group: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct | Coxeter,
   characteristic: number = 0,
 ): UnipotentClasses {
-  let datum: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct;
+  let datum: ClassDatum;
 
   if (group instanceof Coxeter) {
     datum = group.datum;
@@ -436,30 +375,24 @@ export function unipotentClasses(
     datum = group;
   }
 
-  if (
-    characteristic === 0 &&
-    (datum instanceof ReeFrobenius ||
-      (datum instanceof RootDatumProduct && datum.factors.some((f) => f instanceof ReeFrobenius)))
-  ) {
-    characteristic = 2;
-  }
-
+  characteristic = definingPrime(datum, characteristic);
   let records = classCache.get(datum);
 
-  if (!records) {
+  if (records === undefined) {
     records = new Map<number, UnipotentClasses>();
     classCache.set(datum, records);
   }
 
   let result = records.get(characteristic);
 
-  if (!result) {
+  if (result === undefined) {
     result = new UnipotentClasses(datum, characteristic);
     records.set(characteristic, result);
   }
 
   return result;
 }
+
 /**
  * CHEVIE-style alias for unipotentClasses; characteristic 0 selects generic family data.
  */

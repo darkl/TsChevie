@@ -8,7 +8,7 @@ import { TwistedDUnipotentCharacterProvider } from '../../../type-d/TwistedDUnip
 import { so4CharacterAxis } from '../../../type-d/so4/SO4Data.js';
 import { typeDSymbols, type SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
 import { symbolFourier, signedTerms } from '../ClassicalSymbolExpansion.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import {
   orthogonalCoreGroup,
   type OrthogonalCharacterDomain,

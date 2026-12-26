@@ -11,7 +11,7 @@ import type {
 } from '../odd-symplectic/OddTypes.js';
 import { q, ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { classicalDOrderProduct } from '../../../type-d/ClassicalDProducts.js';
-import { valueProduct } from './EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import {
   orthogonalCharacterPhase,
   orthogonalExpansion,

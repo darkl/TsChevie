@@ -11,7 +11,7 @@ import type { SignedCycleFrame } from '../../symbolic/signed-cycles/SignedCycleF
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
-import { rationalValue, valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue, valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import type {
   OrthogonalJordanCharacter,
   OrthogonalCharacterCore,

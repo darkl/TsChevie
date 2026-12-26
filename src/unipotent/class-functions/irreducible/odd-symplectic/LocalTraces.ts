@@ -20,7 +20,7 @@ import { littlewoodRichardson } from '../../../levi/shared/LittlewoodRichardson.
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { springerGreenBlock } from '../../../green/SpringerGreen.js';
 import type { InvolutionBlockData } from '../SymplecticInvolution.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 
 const localCache = new Map<string, readonly ValuePolynomial[]>();
 

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
-import { rationalValue } from '../src/unipotent/class-functions/irreducible/even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../src/unipotent/green/factorization/GreenPolynomials.js';
 
 const sum = (fixed: readonly a.OrthogonalOuterSummand[]): a.EvenFieldOrthogonalOuterClass => ({
   kind: 'even-field',

@@ -2,6 +2,11 @@ import { twistedD2Provider } from '../type-d/so4/TwistedD2Provider.js';
 import { splitSO4Provider } from '../type-d/so4/SO4Provider.js';
 import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
+import { explicitFactors, IntegralFactorizationError } from '../../rootdata/DirectFactors.js';
+import { RootDatumProduct } from '../../rootdata/RootDatumProduct.js';
+import { unipotentFamilyType } from '../FamilyType.js';
+import { CentralTorusClassFamily } from '../products/CentralTorusClasses.js';
+import { ProductUnipotentFamily } from '../products/ProductFamily.js';
 import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
@@ -37,10 +42,7 @@ const g2Factories: ReadonlyMap<number, () => Family> = new Map<number, () => Fam
 ]);
 
 // Select a family capability once; class-only construction leaves its value matrices lazy.
-export const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<
-  string,
-  FamilyFactory
->([
+const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<string, FamilyFactory>([
   ['product', productProvider],
   ['A', typeAProvider],
   ['torus', torusProvider],
@@ -57,7 +59,7 @@ export const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<
 ]);
 
 // A Frobenius coset has its own supported families, even when its diagram action is trivial.
-export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
+const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
   ['product', productProvider],
   ['A', unitaryProvider],
   ['torus', torusProvider],
@@ -68,9 +70,54 @@ export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map(
   ['twistedD2', twistedD2Provider],
 ]);
 
-export const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map(
-  [['F', (frobenius) => new ReeF4UnipotentFamily(frobenius)]],
-);
+const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map([
+  ['F', (frobenius) => new ReeF4UnipotentFamily(frobenius)],
+]);
+
+/** Select the class capability before requesting any Green or ICC matrices. */
+export function classProvider(
+  group: RootDatum,
+  input: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,
+  characteristic: number,
+): Family {
+  let coset: RootDatumCoset | undefined;
+  let registry = splitFamilyFactories;
+  if (input instanceof RootDatumCoset) {
+    coset = input;
+    registry = cosetFamilyFactories;
+  }
+
+  const create = registry.get(unipotentFamilyType(group, coset));
+  if (create === undefined) {
+    throw new RangeError(
+      'Class metadata supports split A, B/C, D, F4, G2, unitary A, supported D twists and tori',
+    );
+  }
+
+  if (input instanceof RootDatumProduct) {
+    return new ProductUnipotentFamily(group, characteristic, undefined, explicitFactors(input));
+  }
+  if (input instanceof ReeFrobenius) {
+    const exceptional = reeFamilyFactories.get(group.components[0].type);
+    if (exceptional === undefined) {
+      throw new RangeError('Ree class metadata requires a supported exceptional isogeny');
+    }
+    return exceptional(input);
+  }
+
+  try {
+    return create(group, characteristic, coset);
+  } catch (error) {
+    if (
+      !(error instanceof IntegralFactorizationError) ||
+      group.rank <= group.semisimpleRank ||
+      group.rootLattice.quotient.torsion.length !== 0
+    ) {
+      throw error;
+    }
+    return new CentralTorusClassFamily(group, characteristic, coset);
+  }
+}
 
 /** One selected family per immutable class record, shared by metadata, ICC and value boundaries. */
 export const providers = new WeakMap<UnipotentClasses, Family>();

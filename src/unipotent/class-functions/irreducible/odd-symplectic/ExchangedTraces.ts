@@ -13,7 +13,7 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
 import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
 import { adamsSchur } from '../../../levi/shared/SchurAdams.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { inducedLocalTraces, remainingRank, type LocalComponent } from './LocalTraces.js';
 
 // The principal series and the negative two-cycle flag count fix the two initial signs.

@@ -12,7 +12,7 @@ import {
 } from '../even-symplectic/EvenMixedPositions.js';
 import type { CharacteristicTwoClassData } from '../../symbolic/orthogonal/CharacteristicTwoExpressions.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
-import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import {

@@ -204,11 +204,10 @@ metadata. `ValueTableAssembly.ts` freezes labeled matrices and specializes
 exact values. `ValueTables.ts` contains the public overloads and associated
 re-exports. These layers use the same provider instance and field branch.
 
-`GreenKernel.ts` remains the shared solver entry point. Its exact certificate
-accepts the reconstructed factors; `GreenInterpolation.ts` supplies modular
-elimination, divided differences and rational reconstruction. Family code
-supplies mathematical data and degree bounds. The
-[Green algorithm guide](green-algorithm.md) records the conventions.
+The shared solver in `green/GreenKernel.ts` takes family data and degree
+bounds. The modules in `green/factorization/` separate modular interpolation,
+exact polynomial certification and rational coefficient arithmetic.
+The [Green algorithm guide](green-algorithm.md) explains the normalization.
 
 The `products/classes` group assembles the geometric supports and component
 bases in `ProductGeometry.ts`. `ProductColumns.ts` orders the rational columns

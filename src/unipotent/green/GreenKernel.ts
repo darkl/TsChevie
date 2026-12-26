@@ -1,6 +1,5 @@
 // The block factorization and normalizations follow MIT Chevie.jl src/Ucl.jl
 // and GenLinearAlgebra.jl. Copyright (c) 2025 Jean Michel and contributors.
-// GreenInterpolation supplies modular sampling; the full polynomial certificate remains here.
 import { LaurentPolynomial, ZERO } from '../../algebra/LaurentPolynomial.js';
 import { Rational, lcm } from '../../algebra/Rational.js';
 import {
@@ -14,7 +13,9 @@ import {
   modularFactor,
   prime,
   reconstruct,
-} from './GreenInterpolation.js';
+} from './factorization/GreenInterpolation.js';
+import { certify, matrixDegree } from './factorization/GreenCertificate.js';
+import { recoveredPolynomial, valueParts } from './factorization/GreenPolynomials.js';
 
 /**
  * The two factors of the normalized Lusztig–Shoji pairing M=X*Y*transpose(X).
@@ -26,6 +27,7 @@ export interface GreenFactorization {
   /** Unnormalized scalar products of the local-system functions. */
   readonly Y: readonly (readonly ValuePolynomial[])[];
 }
+
 /**
  * Exact Weyl character data, with character rows and conjugacy-class columns aligned.
  * gradedRegular[c] is prod(q^d-epsilon_d)/det(q*I-w_c*F), using generalized
@@ -67,94 +69,6 @@ export function greenPairing(
       }),
     )
     .map((row, i, all) => row.map((v, j) => (j > i ? all[j][i] : v)));
-}
-
-function polynomial(coefficients: readonly Rational[]): ValuePolynomial {
-  const denominator = coefficients.reduce((d, c) => lcm(d, c.denominator), 1n),
-    num = new LaurentPolynomial(
-      coefficients.map((c) => c.numerator * (denominator / c.denominator)),
-    );
-
-  if (denominator === 1n) {
-    return num;
-  } else {
-    return new RationalLaurentPolynomial(num, denominator);
-  }
-}
-
-function parts(p: ValuePolynomial): [LaurentPolynomial, bigint] {
-  if (p instanceof RationalLaurentPolynomial) {
-    return [p.numerator, p.denominator];
-  } else {
-    return [p, 1n];
-  }
-}
-
-// Large relative series exceed the argument limit of Math.max(...matrix.flat()).
-function matrixDegree(matrix: readonly (readonly LaurentPolynomial[])[]): number {
-  return matrix.reduce((max, row) => row.reduce((d, p) => Math.max(d, p.degree), max), 0);
-}
-
-/**
- * Prove M=P*Y*transpose(P) by exact integer evaluation after clearing denominators.
- * A coefficient-height bound H covers each polynomial in the difference. Evaluation at
- * B>2*H+1 cannot vanish for a nonzero difference: its leading term dominates its tail.
- * The height bound makes this a deterministic certificate for the full polynomial identity.
- */
-function certify(
-  matrix: readonly (readonly LaurentPolynomial[])[],
-  P: ValuePolynomial[][],
-  Y: ValuePolynomial[][],
-): boolean {
-  const all = [P, Y],
-    den = all.map((m) => m.flat().reduce((d, p) => lcm(d, parts(p)[1]), 1n));
-  const integers = all.map((m, i) =>
-    m.map((row) =>
-      row.map((p) => {
-        const [n, d] = parts(p);
-
-        return n.mul(den[i] / d);
-      }),
-    ),
-  );
-
-  const height = (m: readonly (readonly LaurentPolynomial[])[]) =>
-    m.flat().reduce(
-      (h, p) =>
-        p.coefficients.reduce((h, c) => {
-          if (c > h) {
-            return c;
-          } else if (-c > h) {
-            return -c;
-          } else {
-            return h;
-          }
-        }, h),
-      0n,
-    );
-
-  const degree = Math.max(matrixDegree(integers[0]), matrixDegree(integers[1])),
-    n = BigInt(P.length);
-  // Each coefficient of P*Y*P^t has at most n^2*(degree+1)^2 summands.
-  // Clearing denominators gives an integer polynomial. At B>2*height+1,
-  // its leading nonzero term dominates all lower terms: evaluation is a proof.
-  const bound =
-    n * n * BigInt(degree + 1) ** 2n * height(integers[0]) ** 2n * height(integers[1]) +
-    height(matrix) * den[0] ** 2n * den[1];
-  const B = 2n * bound + 3n;
-  const [p, y] = integers.map((m) => m.map((row) => row.map((x) => x.evaluate(B).toBigInt()))),
-    m = matrix.map((row) => row.map((x) => x.evaluate(B).toBigInt()));
-  const py = p.map((row) => y.map((_, j) => row.reduce((s, x, k) => s + x * y[k][j], 0n)));
-
-  for (let i = 0; i < p.length; i++) {
-    for (let j = 0; j <= i; j++) {
-      if (py[i].reduce((s, x, k) => s + x * p[j][k], 0n) !== m[i][j] * den[0] ** 2n * den[1]) {
-        return false;
-      }
-    }
-  }
-
-  return true;
 }
 
 /**
@@ -334,7 +248,7 @@ export function greenFactorization(
         continue;
       }
 
-      const polys = recovered.map((row) => polynomial(row as Rational[])),
+      const polys = recovered.map((row) => recoveredPolynomial(row as Rational[])),
         P = Array.from({ length: n }, (_, i) => polys.slice(i * n, (i + 1) * n)),
         Y = Array.from({ length: n }, (_, i) => polys.slice(n * n + i * n, n * n + (i + 1) * n));
 
@@ -377,7 +291,7 @@ export function polynomialCombination(
     denominator = 1n;
 
   for (const [poly, weight] of terms) {
-    const [p, d] = parts(poly),
+    const [p, d] = valueParts(poly),
       w = Rational.of(weight),
       next = d * w.denominator,
       common = lcm(denominator, next);
@@ -389,9 +303,8 @@ export function polynomialCombination(
 
   if (result.denominator === 1n) {
     return result.numerator;
-  } else {
-    return result;
   }
+  return result;
 }
 
 /**

@@ -6,7 +6,7 @@ import {
   symmetricCharacter,
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { typeAMatchingBlocks } from '../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';

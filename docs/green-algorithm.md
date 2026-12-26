@@ -57,11 +57,13 @@ coupled ambient bases. The public class record keeps the original group and
 full Frobenius. Each semisimple quotient uses its existing lazy class
 provider and the shared Green solver.
 
-`green/GreenKernel.ts` contains the exact pairing, block factorization and full
-polynomial certificate shared by split A/B/C/D/F₄, supported A/D twists and the
-seven stable Ree F₄ blocks. `green/GreenInterpolation.ts` supplies finite-field
-elimination, vector interpolation and rational reconstruction. The solver keeps
-its original degree bounds, normalization and exact acceptance certificate.
+The shared solver in `green/GreenKernel.ts` handles split A/B/C/D/F₄,
+supported A/D twists and the seven stable Ree F₄ blocks. In
+`green/factorization/`, `GreenInterpolation.ts` supplies finite-field
+elimination, vector interpolation and rational reconstruction.
+`GreenCertificate.ts` certifies the complete polynomial identity.
+`GreenPolynomials.ts` keeps a common rational denominator and cancels
+exact Green column ratios before field specialization.
 Family providers supply partitions or symbols, Springer correspondences,
 relative Weyl data and labels.
 `TypeAFactorization.ts` caches one split-A mathematical decomposition per natural

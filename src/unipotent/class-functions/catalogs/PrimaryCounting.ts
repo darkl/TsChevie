@@ -1,6 +1,6 @@
-import { gcd } from '../../../algebra/Rational.js';
 import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import { valueQuotient } from '../../green/factorization/GreenPolynomials.js';
 import { factorial } from '../../classical/characters/SymmetricCharacters.js';
 
 /** Integer Mobius function on positive integers, used for primitive Frobenius orbits. */
@@ -92,9 +92,5 @@ export function rationalClassSize(
   groupOrder: LaurentPolynomial,
   centralizer: LaurentPolynomial,
 ): RationalLaurentPolynomial {
-  const content = centralizer.coefficients.reduce(
-    (factor, coefficient) => gcd(factor, coefficient),
-    0n,
-  );
-  return new RationalLaurentPolynomial(groupOrder.divExact(centralizer.divExact(content)), content);
+  return valueQuotient([groupOrder], centralizer);
 }
