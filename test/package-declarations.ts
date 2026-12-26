@@ -6,6 +6,7 @@ import {
   dominoSpinCharacter,
   staircaseSpinCharacter,
   halfSpinCharacter,
+  halfSpinForkCharacter,
   graphSpinCharacter,
   mixedSpinCharacter,
   graphSpinCalibration,
@@ -505,6 +506,32 @@ if (halfSpin.kind === 'staircase') {
 halfSpinCharacter(3, { dimension: 12, multiplier: new Rational(1, 2), end: 1, blocks: [] });
 // @ts-expect-error Only a surviving pair has an ordered difference.
 halfSpin.nonlifting(exchangedPoint);
+const forkLabel: import('tschevie/unipotent').HalfSpinForkParameter = {
+  partition: [1],
+  exceptional: [2],
+  dualLift: 1,
+  quotient: 1,
+};
+const forkRow: import('tschevie').HalfSpinForkCharacter = halfSpinForkCharacter(9, forkLabel);
+const forkBranch: import('tschevie').HalfSpinBranching = forkRow.branching;
+const forkWeights: readonly import('tschevie').HalfSpinForkWeight[] = forkRow.weights;
+const forkTrace: import('tschevie/unipotent').HalfSpinForkTrace = forkRow.nonlifting({
+  ...exchangedPoint,
+  transportTuple(tuple: import('tschevie').HalfSpinPosition): 1 | -1 {
+    const selection: import('tschevie').HalfSpinRefinement | undefined = tuple.refinement;
+    return selection?.theta ?? 1;
+  },
+});
+const forkTerms: readonly import('tschevie/unipotent').HalfSpinForkTerm[] = forkTrace.terms;
+if (forkRow.kind === 'mixed') {
+  const mixedForkPair: import('tschevie').MixedSpinForks = forkRow.lifting;
+} else {
+  const pureForkPair: import('tschevie').GraphSpinForks = forkRow.lifting;
+}
+// @ts-expect-error The matching pair must retain the lift inside the selected Levi.
+halfSpinForkCharacter(3, { partition: [1] });
+// @ts-expect-error A quotient character uses the quotient column on the nonlifting coset.
+forkRow.values(exchangedPoint, '71(2)');
 const corePoint: import('tschevie').StaircaseSpinPoint = {
   ...staircase.reference,
   transportTuple(tuple: import('tschevie/unipotent').StaircaseSpinTuple): 1 | -1 {

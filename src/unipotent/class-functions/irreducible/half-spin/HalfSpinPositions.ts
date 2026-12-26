@@ -13,7 +13,12 @@ import {
   supported,
 } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
-import type { HalfSpinPoint, HalfSpinPosition, HalfSpinScalar } from './HalfSpinTypes.js';
+import type {
+  HalfSpinPoint,
+  HalfSpinPosition,
+  HalfSpinScalar,
+  HalfSpinRefinement,
+} from './HalfSpinTypes.js';
 
 const half = new Rational(1, 2);
 const zero = new Rational(0);
@@ -107,8 +112,16 @@ interface Cycle {
   readonly sign: Sign;
 }
 
+/** Selected positive cycles preceding the residual cycles in a single induction. */
+export interface PositiveRefinement {
+  readonly cycles: readonly number[];
+  /** Pair the actual quotient character with the selected scalar tuple. */
+  at(scalars: readonly HalfSpinScalar[]): HalfSpinRefinement;
+}
+
 /** The fixed and free permutations of two-blocks resulting from a single covering point. */
 export interface HalfSpinIntersection {
+  readonly refinement: HalfSpinRefinement | undefined;
   readonly scalars: readonly HalfSpinScalar[];
   readonly fixed: Bipartition;
   readonly free: Polynomial;
@@ -119,9 +132,14 @@ export interface HalfSpinIntersection {
 export function* halfSpinPositions(
   vector: HalfSpinVector,
   seed: number,
-  cycles: readonly Cycle[],
+  residual: readonly Cycle[],
   count: () => void,
+  prefix?: PositiveRefinement,
 ): Generator<HalfSpinIntersection, void, undefined> {
+  let cycles = residual;
+  if (prefix !== undefined) {
+    cycles = [...prefix.cycles.map((degree) => ({ degree, sign: 1 as const })), ...residual];
+  }
   const remaining = vector.free.map((b) => b.size / 2);
   const linear = vector.free.map((): number[] => []);
   const fixed: [number[], number[]] = [[], []];
@@ -139,6 +157,7 @@ export function* halfSpinPositions(
         free = free.mul(orbit.green([sorted(linear[index]), []]));
       }
       yield {
+        refinement: prefix?.at(scalars),
         scalars: Object.freeze([...scalars]),
         fixed: [sorted(fixed[0]), sorted(fixed[1])],
         free,
@@ -177,6 +196,24 @@ export function* halfSpinPositions(
     }
   }
   yield* visit(0, vector.dimension - seed);
+}
+
+/** Compare both families of source cycles in the same covering frame. */
+export function halfSpinTuple(
+  position: HalfSpinIntersection,
+  cycles: Bipartition,
+  opposite: boolean,
+  twist?: HalfSpinPosition['twist'],
+): HalfSpinPosition {
+  const { scalars, refinement } = position;
+  const tuple = { cycles, scalars, opposite };
+  if (refinement !== undefined) {
+    return Object.freeze({ ...tuple, refinement });
+  }
+  if (twist !== undefined) {
+    return Object.freeze({ ...tuple, twist });
+  }
+  return Object.freeze(tuple);
 }
 
 /** Transport of the regular source tuple, before the spinor and kernel factors. */

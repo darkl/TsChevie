@@ -96,9 +96,8 @@ function returnFactors(frame: SpinFrame, labels?: readonly Partition[]): ReturnF
   return factors;
 }
 
-// Test c·bw − b ∈ X on the actual weight lattice, for either
-// the component word or a signed representative of Frobenius.
-function preservesLift(frame: SpinFrame, image: readonly number[], scale: bigint): boolean {
+/** Test c·bw − b ∈ X in the quotient lattice on a component word or Frobenius representative. */
+export function preservesLift(frame: SpinFrame, image: readonly number[], scale: bigint): boolean {
   const { normalized, lattice } = frame;
   const difference = normalized.map((x) => x.neg());
   for (const [i, slot] of image.entries()) {
@@ -169,9 +168,8 @@ export function spinReturnMultiplicity(
   return (-1n) ** BigInt(parity) * trace;
 }
 
-// Embed a permutation on the return arrow only. The other arrows
-// transport the multiplicity indices in their original oriented slots.
-function returnImage(image: number[], factor: ReturnFactor, cycle: Partition): void {
+/** Embed a permutation on the return arrow, retaining the oriented slots on earlier arrows. */
+export function returnImage(image: number[], factor: ReturnFactor, cycle: Partition): void {
   let base = 0;
   for (const length of cycle) {
     for (let k = base; k < base + length; k++) {

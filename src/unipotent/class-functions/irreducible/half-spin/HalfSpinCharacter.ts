@@ -25,7 +25,8 @@ import type {
   HalfSpinPoint,
 } from './HalfSpinTypes.js';
 
-function quotientDatum(dimension: number, eta: 0 | 1): RootDatum {
+/** Realize the chosen quotient lattice by its actual pinned root datum. */
+export function quotientDatum(dimension: number, eta: 0 | 1): RootDatum {
   const group = rootdatum('halfspin', dimension);
   if (eta === 0) {
     return group;
@@ -35,6 +36,20 @@ function quotientDatum(dimension: number, eta: 0 | 1): RootDatum {
   }
   const fork = (a: readonly (readonly number[])[]) => [a[1], a[0], ...a.slice(2)];
   return new RootDatum(fork(group.simpleroots), fork(group.simplecoroots));
+}
+
+/** Reconstruct an ordered pair from the ordinary column on the same quotient class. */
+export function halfSpinValues<T>(
+  sum: FaithfulSpinCharacter,
+  trace: SpinTrace<T>,
+  column: HalfSpinColumn,
+): readonly [Polynomial, Polynomial] {
+  if ('semisimple' in column) {
+    return trace.constituents(
+      sum.connectedValue(column.semisimple, column.selected, column.unipotent, column.options),
+    );
+  }
+  return trace.constituents(sum.mixedValue(column.mixed, column.selected, column.options));
 }
 
 /**
@@ -85,22 +100,6 @@ export function halfSpinCharacter(
     });
   }
 
-  function reconstruct<T>(
-    trace: SpinTrace<T>,
-    column: HalfSpinColumn,
-  ): readonly [Polynomial, Polynomial] {
-    if ('semisimple' in column) {
-      const value = sum().connectedValue(
-        column.semisimple,
-        column.selected,
-        column.unipotent,
-        column.options,
-      );
-      return trace.constituents(value);
-    }
-    return trace.constituents(sum().mixedValue(column.mixed, column.selected, column.options));
-  }
-
   const { core, quotient: pair, relativeRank } = twoRunnerData(exceptional?.partition ?? []);
   if (core === 0) {
     const domain = fixedWeylDomain(
@@ -121,7 +120,7 @@ export function halfSpinCharacter(
         return sum();
       },
       values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-        return reconstruct(nonlifting(point), column);
+        return halfSpinValues(sum(), nonlifting(point), column);
       },
     });
   }
@@ -156,7 +155,7 @@ export function halfSpinCharacter(
       return calibration();
     },
     values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-      return reconstruct(nonlifting(point), column);
+      return halfSpinValues(sum(), nonlifting(point), column);
     },
   });
 }

@@ -463,7 +463,12 @@ tests the quotient lattice before choosing the ordered formula.
 Frobenius. Both `HalfSpinDomino.ts` and `HalfSpinStaircase.ts` use
 one Green return on the exchanged sign spaces. `HalfSpinCalibration.ts`
 and `RotationGreen.ts` compute the multiplicity that orders the
-staircase extensions.
+staircase extensions. The [matching forks](half-spin.md#matching-orthogonal-forks)
+in `irreducible/half-spin-forks/` use the same covering positions.
+`HalfSpinForkTori.ts` embeds both split Weyl classes.
+`HalfSpinBranching.ts` computes the signed triangular inverse and
+`HalfSpinRefinement.ts` pairs the quotient scalar character with
+the common induction.
 
 `irreducible/quadratic/QuadraticSpinCharacter.ts` uses the same average and intersections
 for [exchanged symplectic spaces](quadratic-spin.md), with a diagonal

@@ -21,7 +21,10 @@ import {
   exchangedGreen,
   halfSpinPositions,
   halfSpinTransport,
+  halfSpinTuple,
   halfSpinVector,
+  type HalfSpinVector,
+  type PositiveRefinement,
 } from './HalfSpinPositions.js';
 import type { HalfSpinPoint } from './HalfSpinTypes.js';
 
@@ -32,8 +35,21 @@ export function nonliftingStaircase(
   calibration: () => HalfSpinCalibration,
   limit: number,
 ): StaircaseSpinTrace {
-  const { fieldSize: q, dimension, coveringSign: omega, core, relativeRank, coefficient } = lifting;
+  const { fieldSize: q, dimension, coveringSign: omega } = lifting;
   const vector = halfSpinVector(q, dimension / 2, omega, point);
+  const count = spinTermCounter(limit, 'Half-spin flags and scalar positions exceed maximumTerms');
+  return halfSpinStaircaseSource(lifting, point, calibration, vector, count)();
+}
+
+/** Reuse the marked triangular q² column for every positive refinement in Section 31. */
+export function halfSpinStaircaseSource(
+  lifting: StaircaseSpinCharacter,
+  point: HalfSpinPoint,
+  calibration: () => HalfSpinCalibration,
+  vector: HalfSpinVector,
+  count: () => void,
+): (prefix?: PositiveRefinement) => StaircaseSpinTrace {
+  const { fieldSize: q, coveringSign: omega, core, relativeRank, coefficient } = lifting;
   const { fixed } = vector;
   const start = seed(core, 1, -omega as Sign);
   const extra = vector.dimension - start.size;
@@ -46,13 +62,12 @@ export function nonliftingStaircase(
     extra % 4 !== 0 ||
     charge(fixed) !== charge(start.space)
   ) {
-    return zero;
+    return () => zero;
   }
   if (extra === 0 && (!sameChains(fixed, start.space) || fixed.signs[0] !== -omega)) {
-    return zero;
+    return () => zero;
   }
 
-  const count = spinTermCounter(limit, 'Half-spin flags and scalar positions exceed maximumTerms');
   const green = triangularTarget(
     quadraticSigns(q * q),
     fixed,
@@ -61,22 +76,18 @@ export function nonliftingStaircase(
     point.complete?.bind(point),
     count,
   );
-  function ratio(cycles: Bipartition): Polynomial {
+  function ratio(cycles: Bipartition, prefix?: PositiveRefinement): Polynomial {
     let result = new Polynomial([]);
-    for (const position of halfSpinPositions(vector, start.size, orbits(cycles), count)) {
+    for (const position of halfSpinPositions(vector, start.size, orbits(cycles), count, prefix)) {
       const value = exchangedGreen(green(position.fixed)).mul(position.free);
       if (value.isZero) {
         continue;
       }
       let transport: Sign = 1;
-      if (relativeRank > 0) {
-        transport = halfSpinTransport(point, {
-          cycles,
-          scalars: position.scalars,
-          opposite: false,
-        });
+      if (relativeRank > 0 || prefix !== undefined) {
+        transport = halfSpinTransport(point, halfSpinTuple(position, cycles, false));
       }
-      result = result.add(value.scale(transport));
+      result = result.add(value.scale(transport * (position.refinement?.theta ?? 1)));
     }
     // At y_m every block lies on the positive space. The regular
     // factors g_(q^j) cancel, leaving just the inverse correction.
@@ -88,5 +99,12 @@ export function nonliftingStaircase(
   const { sign, chains } = calibration();
   const factor = new Rational(sign, 2n ** BigInt(chains / 2 - 1));
   const mark = spinWeight(vector.weight, lifting.reference.lift, omega);
-  return spinTrace(q, omega, cycleTerms(lifting.weights, coefficient.scale(factor), mark, ratio));
+  return (prefix) =>
+    spinTrace(
+      q,
+      omega,
+      cycleTerms(lifting.weights, coefficient.scale(factor), mark, (cycles) =>
+        ratio(cycles, prefix),
+      ),
+    );
 }

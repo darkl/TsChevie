@@ -179,14 +179,7 @@ export function spinGreenTerm(ambient: SpinGreenValue, input: SpinGreenTermInput
   }
   let localSum = ambient.value;
   if (input.points !== undefined) {
-    localSum = zero;
-    for (const point of input.points) {
-      let contribution = one.scale(point.theta).scale(point.transport);
-      for (const factor of point.factors) {
-        contribution = contribution.mul(factor);
-      }
-      localSum = localSum.add(contribution);
-    }
+    localSum = spinLocalSum(input.points);
   }
 
   const sign = ambient.groupRankSign;
@@ -197,4 +190,17 @@ export function spinGreenTerm(ambient: SpinGreenValue, input: SpinGreenTermInput
     semisimple: normalized.scale(sign * dual),
     regular: normalized.scale(sign * ambient.centreRankSign),
   });
+}
+
+/** Sum distinct covering positions with their actual torus characters and local transports. */
+export function spinLocalSum(points: NonNullable<SpinGreenTermInput['points']>): Polynomial {
+  let localSum = zero;
+  for (const point of points) {
+    let contribution = one.scale(point.theta).scale(point.transport);
+    for (const factor of point.factors) {
+      contribution = contribution.mul(factor);
+    }
+    localSum = localSum.add(contribution);
+  }
+  return localSum;
 }

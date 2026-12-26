@@ -37,6 +37,8 @@ one induction.
 
 For a [half-spin quotient](half-spin.md) use `halfSpinCharacter` to test the
 chosen dual lift and evaluate a pair on both rational cosets.
+For two equal orthogonal forks use
+[`halfSpinForkCharacter`](half-spin.md#matching-orthogonal-forks).
 
 For an irreducible rational parabolic product with a quadratic self-twist
 on each factor, [signed induction](signed-spin-induction.md) uses the

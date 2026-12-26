@@ -30,6 +30,7 @@ import { spinFrame, type SpinFrame } from './SpinFrame.js';
 import { spinPairCentralizer } from './SpinPairCentralizer.js';
 import {
   spinUniformity,
+  type SpinCentralizerData,
   type SpinTorusData,
   type SpinTorusTerm,
   type SpinUniformity,
@@ -175,6 +176,14 @@ export function spinFibre(
   parameter: SpinPairParameter | MarkedSpinParameter,
 ): FaithfulSpinCharacter {
   const data = parameter.tori ?? spinPairCentralizer(frame, parameter.partitions);
+  return spinExpansion(frame, data);
+}
+
+/** Assemble the same lattice character from a calculated connected centralizer or a marked torus list. */
+export function spinExpansion(
+  frame: SpinFrame,
+  data: SpinCentralizerData | readonly SpinTorusData[],
+): FaithfulSpinCharacter {
   const uniform = spinUniformity(frame, data);
   let unipotent: SpinUniformValues | undefined;
   let degree: ValuePolynomial | undefined;

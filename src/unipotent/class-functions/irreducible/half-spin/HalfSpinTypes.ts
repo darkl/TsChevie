@@ -39,12 +39,24 @@ export interface HalfSpinScalar {
   readonly phase: Rational;
 }
 
+/** Positive selection on the two c factors, evaluated on the actual quotient torus. */
+export interface HalfSpinRefinement {
+  /** Permutation cycles π. The corresponding scalars precede the residual scalars. */
+  readonly cycles: readonly number[];
+  /** θ′ on this nonlifting tuple. */
+  readonly theta: Sign;
+  /** Mark of the residual dual lift after removing θ′. Absent at an empty residual group. */
+  readonly residualLift?: Sign;
+}
+
 /** A transported tuple of (21.2) or (29.5), before the external spinor and lift signs. */
 export interface HalfSpinPosition {
   /** Split and dual cycles on the distinguished slot in the chosen order. */
   readonly cycles: Bipartition;
   /** Additional return cycles in Section 21, when present. */
   readonly twist?: DominoSpinTwist;
+  /** Section 31 positive refinement, when present. */
+  readonly refinement?: HalfSpinRefinement;
   /** Actual scalar positions in cycle order. */
   readonly scalars: readonly HalfSpinScalar[];
   /** Second covering point in Section 21 when both vector signs occur. */
@@ -74,7 +86,7 @@ export interface HalfSpinPoint {
 }
 
 /** The surviving ordinary dual lift in the actual quotient lattice. */
-interface Common {
+export interface HalfSpinSeries {
   /** Half the vector dimension, even and at least four. */
   readonly rank: number;
   /** Odd prime power fixing the rational returns. */
@@ -90,7 +102,7 @@ interface Common {
 }
 
 /** The negating component fails the quotient-lattice test. The ordinary row is irreducible. */
-export interface HalfSpinIndividual extends Common {
+export interface HalfSpinIndividual extends HalfSpinSeries {
   readonly kind: 'individual';
 }
 
@@ -110,7 +122,7 @@ export type HalfSpinColumn =
       readonly options?: Connected[3];
     };
 
-interface Pair<T> extends Common {
+interface Pair<T> extends HalfSpinSeries {
   /** Evaluate the ordered difference on the other coset of the rational Spin image. */
   nonlifting(point: HalfSpinPoint): T;
   /** Evaluate the individual values on the same nonlifting class and mixed quotient column. */

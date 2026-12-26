@@ -8,6 +8,8 @@ import type {
   DominoSpinTwist,
 } from '../domino/DominoSpinTypes.js';
 import type { DominoDomain } from '../domino/DominoWeyl.js';
+import { orbits } from '../elliptic/SpinCycleExpansion.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import type { SpinGreenPoint } from '../elliptic/SpinGreenTypes.js';
 import { spinTarget } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinFlag } from '../paired/PairedSpinTypes.js';
@@ -19,9 +21,12 @@ import {
   exchangedGreen,
   halfSpinPositions,
   halfSpinTransport,
+  halfSpinTuple,
   halfSpinVector,
+  type HalfSpinVector,
+  type PositiveRefinement,
 } from './HalfSpinPositions.js';
-import type { HalfSpinPoint, HalfSpinPosition, HalfSpinScalar } from './HalfSpinTypes.js';
+import type { HalfSpinPoint, HalfSpinScalar } from './HalfSpinTypes.js';
 
 const half = new Rational(1, 2);
 
@@ -98,7 +103,6 @@ export function nonliftingDomino(
 ): DominoSpinTrace {
   const { field, coveringSign, dimension, maximumTerms } = domain;
   const vector = halfSpinVector(field.q, dimension / 2, coveringSign, point);
-  const { fixed } = vector;
   if (!vector.supported || vector.determinant !== 1 || vector.dimension % 4 !== 0) {
     return spinTrace(field.q, coveringSign, []);
   }
@@ -106,12 +110,35 @@ export function nonliftingDomino(
     maximumTerms,
     'Nonlifting scalar positions and flags exceed maximumTerms',
   );
+  const local = halfSpinVacuum(field.q, coveringSign, vector, point, count);
+  return normalizedDomino(domain, twists, (twist) =>
+    local(twist.exceptional, character(domain, twist, dualLift), twist),
+  );
+}
+
+type ScalarCharacter = (scalars: readonly HalfSpinScalar[]) => CyclotomicNumber;
+type VacuumPositions = (
+  cycles: Bipartition,
+  theta: ScalarCharacter,
+  twist?: DominoSpinTwist,
+  prefix?: PositiveRefinement,
+) => SpinGreenPoint[];
+
+/** Intersect the common empty-residual Levi of Sections 21 and 31 with the covering orbit. */
+export function halfSpinVacuum(
+  q: bigint,
+  coveringSign: Sign,
+  vector: HalfSpinVector,
+  point: HalfSpinPoint,
+  count: () => void,
+): VacuumPositions {
+  const { fixed } = vector;
   let green: ReturnType<typeof spinTarget> | undefined;
   if (fixed !== undefined) {
     green = spinTarget(
       fixed,
       0,
-      quadraticSigns(field.q ** 2n),
+      quadraticSigns(q ** 2n),
       {
         complete(flag: PairedSpinFlag) {
           if (point.completeMaximal === undefined) {
@@ -126,21 +153,23 @@ export function nonliftingDomino(
     );
   }
 
-  function intersections(twist: DominoSpinTwist): SpinGreenPoint[] {
+  return (cycles, theta, twist, prefix) => {
     const points: SpinGreenPoint[] = [];
-    const theta = character(domain, twist, dualLift);
-    for (const position of halfSpinPositions(vector, 0, twist.cycles, count)) {
-      const scalar = theta(position.scalars).mul(vector.weight);
+    for (const position of halfSpinPositions(
+      vector,
+      0,
+      twist?.cycles ?? orbits(cycles),
+      count,
+      prefix,
+    )) {
+      const scalar = theta(position.scalars)
+        .mul(vector.weight)
+        .mul(position.refinement?.theta ?? 1);
       for (const opposite of [false, true]) {
         if (opposite && fixed === undefined) {
           continue;
         }
-        const tuple: HalfSpinPosition = Object.freeze({
-          cycles: twist.exceptional,
-          twist,
-          scalars: position.scalars,
-          opposite,
-        });
+        const tuple = halfSpinTuple(position, cycles, opposite, twist);
         const factors = [position.free];
         if (green !== undefined) {
           const family = checkedSign(
@@ -157,6 +186,5 @@ export function nonliftingDomino(
       }
     }
     return points;
-  }
-  return normalizedDomino(domain, twists, intersections);
+  };
 }

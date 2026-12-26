@@ -7,6 +7,8 @@ central volume $v$ killed by the quotient. Such a class lies outside
 the image of the rational Spin group. Two extensions that agree on
 that image take opposite values on this coset.
 
+For two orthogonal factors with equal rows use
+[`halfSpinForkCharacter`](#matching-orthogonal-forks).
 Use `halfSpinCharacter(q, label)` with the [paired spectrum](paired-spin.md)
 in dimension $2n$. The selector tests the rational dual point and its
 negating component in the character lattice of $G$. Its `kind` tells
@@ -154,6 +156,102 @@ factor. Use the [Section 25 coefficient](domino-spin.md#staircase-cores)
 $C_m$, including the regular twist denominator. The residual ratio
 is the sign from the following test times $2^{1-t/2}$, with
 $t=\lceil k/2\rceil$. The matching inversion phases cancel.
+
+## Matching orthogonal forks
+
+For square multiplier use `halfSpinForkCharacter(q, label)` when
+both orthogonal factors have the same degenerate symbol.
+Give their common row partition $\nu\vdash l$ as `partition`.
+Each factor has rank $r=2l$. Optionally supply `exceptional`,
+the partition $\lambda$ at $x^2=-\mu$, of even size $a$.
+The half-spin rank is $2r+a$. The [matching-fork theorem](classical-theory/mixtures.md#nonlifting-half-spin-coset-with-square-multiplier)
+also includes the pure graph case $a=0$.
+
+For example, take $r=2$ and $a=0$ in the first quotient over
+$\mathbf F_3$. The vector lift has four coordinates of phase $1/4$.
+The corresponding quotient point has a split linear return. Both
+members have degree 40950. At its regular unipotent column the
+two choices of simultaneous forks give opposite values.
+
+```ts
+import { halfSpinForkCharacter, Rational, rationalSemisimpleClasses, ss } from 'tschevie';
+
+const phase = new Rational(1, 4);
+const free = [{ degree: 1, sign: 1, phase, partition: [4] }] as const;
+const h = new Rational(-1, 2);
+for (const fork of [1, -1] as const) {
+  const row = halfSpinForkCharacter(3, { partition: [1], dualLift: 1, fork });
+  const group = row.ordinary.group;
+  const semisimple = rationalSemisimpleClasses(group, ss(group, [h, 0, 0, h]), 3);
+  const pair = row.values(
+    { free, spinor: 1, lift: 1, transport: 1 },
+    { semisimple, selected: 0, unipotent: '4(2)' },
+  );
+  console.log(pair.map((x) => x.evaluate(3).toBigInt()).join(' '));
+}
+```
+
+```text
+-2 1
+2 -1
+```
+
+### Reading the orders
+
+Normalize $c=1$, $x=i$ and take the logarithms $0^r,(1/2)^r,(1/4)^a$
+in that order. The minus choice of `dualLift` adds $e_1$.
+For `quotient: 1` reverse the first zero coordinate in the selected
+frame. This keeps the point and changes the lattice test on the
+exchange by one parity. In fact the exchange, including inversion
+of all $x$ coordinates, gives an integer sum $-r-a$ after
+subtracting the half vector from its displacement. The reversal
+changes that sum by one. The resulting component preserves the
+lift in $X_\eta$ for either quotient.
+
+- On the image, `row.lifting.values(point, labels)[0]` is the stable
+  pair in the [graph](graph-spin.md) or [mixed](mixed-spin.md) order.
+  Use the matching point type according to `row.kind`. The two members
+  in position 1 give one induced character by addition. It vanishes
+  on the nonlifting coset.
+- Off the image, `row.nonlifting(point)` gives the first difference.
+  Supply the [marked class](#choosing-the-marks) and use `row.values`
+  with its ordinary quotient column. The covering sign is $+1$.
+  Changing the spinor mark interchanges the values. Changing
+  `dualLift` or reversing **both** forks multiplies both values by
+  $-1$. Doing both leaves them unchanged.
+
+The first choice `fork: 1` receives $2\nu$ with multiplicity one
+on both permutation parabolics. In the selected frames it has
+split Weyl index 1, the index of the positive permutation class.
+The split character difference on $2\sigma$ is then
+$2^{\ell(\sigma)}\chi^{\nu}(\sigma)$. Its pairing with $\chi^{2\nu}$
+is $+1$ by the two-runner rule. Together with total multiplicity
+one this fixes the choice. The other choice has index 0 twice.
+
+### Refinement and scalar transport
+
+The selected cycles $\pi$ carry the quadratic scalar character.
+In a nonlifting position the successive scalar phases on each
+cycle satisfy $b_{j+1}=qb_j-1/2\pmod1$. The default extension
+pairs $(q-1)/2$ with **all** these phases, by the sum $0+1/2$ of
+the two dual coordinates. The resulting weight has even coordinate
+sum since $r$ is even. Adding $(qE-1)e_1$ on this torus changes
+the pairing by a half turn. With a residual group, setting
+`scalarExtension: -1` therefore also negates the residual lift.
+The two changes cancel. At $a=0$ the dual lift itself fixes this
+character. Each `transportTuple` receives the chosen `refinement`
+and all its scalars before the residual ones. A common primary
+uses the combined Green function.
+
+Only even parts of $\pi$ survive off the image. The diagonal
+calculation (31.3) uses **all** permutation types, with the
+regular sign $e_\pi$ and the ordered Spin matrix entry.
+See `row.branching` for $L$ and its inverse, and `row.weights`
+for the coefficients of $F_\pi$ in the first difference.
+In $L_{\mu\nu}=c_{\mu_{\rm odd}\mu_{\rm even}}^\nu d_\nu$
+the two partitions select alternate positions in $\mu$.
+The Gram identity determines the absolute diagonal entries.
+The Spin calculation supplies their signs.
 
 ## One multiplicity suffices
 
