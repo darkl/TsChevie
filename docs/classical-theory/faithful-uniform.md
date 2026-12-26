@@ -45,7 +45,9 @@ put
  m_\lambda(T^*)=\langle\lambda,R_{T^*}^{C}(1)\rangle,\qquad
  m_V=\sum_{\nu\in\mathcal O}m_\nu.
 \]
-Groups in the normalizer quotient here are finite. Let $(T,\theta_T)$
+Here $T^*$ denotes the rational points of a specified algebraic torus.
+Use rational points of its **algebraic** normalizer throughout, including
+when the finite points alone have a larger normalizer. Let $(T,\theta_T)$
 be the dual pair of $(T^*,s)$ for $G$. Write
 $\epsilon_J=(-1)^{\operatorname{rk}_{\mathbb F_q}\mathbf J}$
 and take Deligne–Lusztig induction without the degree sign.
@@ -100,7 +102,7 @@ For uniform $V$ this is precisely the indicator of $\mathcal O'$ equal
 to $\mathcal O$. The pairings with other rational series vanish.
 
 For the last assertion, two terms give the same rational dual pair
-up to conjugacy exactly when the $C$-classes are in one $A$-orbit.
+up to conjugacy exactly when the $C$-classes of algebraic tori are in one $A$-orbit.
 For its stabilizer $A_T$, the ambient Deligne–Lusztig norm squared
 is $|A_T|z_T$ by the rational normalizer formula. Indeed the
 normalizer in the full rational centralizer maps onto $A_T$ with
@@ -253,6 +255,155 @@ This proof restricts a **torus character** to detect its central
 action. It makes no identification of an ordinary faithful character
 with a character of the vector group.
 
+## The individual rows without an exceptional eigenvalue
+
+Let the hypotheses of Proposition 2 hold and $\kappa_q(\mu)=-1$.
+The **exceptional spaces** will mean the eigenspaces of $\hat s$
+at $c,-c$ with $c^2=\mu$. First assume they are absent. On the
+dual side collect the distinct unordered pairs
+$P=\{x,\mu/x\}$. Mark the Frobenius orbits of these pairs by
+multiplicity $a_P$, orbit length $e_P$, return $\tau_P$ and a
+partition $\lambda_P\vdash a_P$. The return is positive for
+$x^{q^{e_P}}=x$ and negative for $x^{q^{e_P}}=\mu/x$.
+In type D retain the orientation of the embedding as well. The rank
+is $\sum e_P a_P$, summed once per orbit. The type D Witt sign is
+$\prod\tau_P^{a_P}$, obtained by taking the hyperbolic pairs and
+the transfers of hermitian lines on the negative returns.
+
+**Theorem 3.** In this domain (2)–(5) require no nonprincipal
+Fourier coefficients. In particular the following rules determine
+exactly when they give one irreducible.
+
+1. For standard GSpin in both dimensions and for the extension
+   with two central directions in even dimension they always give
+   one irreducible.
+2. For Spin in type B they give one unless $P\mapsto -P$
+   preserves the entire decorated multiset of pairs. In that
+   exceptional case $d=2$.
+3. For Spin in type D the same exception requires **also** that the
+   rank $n$ be even. Thus in odd rank every such row is individual,
+   for both Witt forms.
+4. For a half-spin quotient in even rank perform the following
+   further test in the exceptional case of (3). Use
+   $Q_D=\{a\in\mathbb Z^n:\sum a_i\equiv0\bmod2\}$,
+   $h=(1/2,\ldots,1/2)$ and
+   $X_\eta=Q_D+\mathbb Z(h+\eta e_1)$ with $\eta=0,1$.
+   Select $\eta$ from the actual character lattice. If $w$ is any
+   allowed even signed permutation taking $y=(x_i/c)_i$ to $-y$,
+   write $I$ for the indices inverted at the source. Then
+   \[
+                d=2\quad\Longleftrightarrow\quad
+        (-1)^{n/2}\prod_{i\in I}y_i=(-1)^\eta .                      \tag{6}
+   \]
+   Otherwise $d=1$. One must first have a rational dual label
+   for this quotient. In the given torus this means $v(qE-1)\in
+   X_\eta$ for a lift $v$ of the logarithms, and $v$ is retained
+   modulo **$X_\eta$**, not modulo the larger weight lattice.
+
+For other central extensions the same criterion uses the full-lattice
+test (7) below. All decisions use symbolic equalities of marked
+eigenvalues, partition data and integral congruences.
+
+**Proof.** Eigenspaces in each pair are totally isotropic and dual.
+The connected centralizer on the derived part has a type A factor for
+each pair, with precisely the stated return. In particular its Weyl
+group $W_0$ is the product of the symmetric groups on the multiplicity
+indices. The centralizer in the vector similitude group is connected
+in the absence of exceptional spaces. Indeed on a pair one can
+choose any invertible operator on the first space, with the other
+operator determined by inverse transpose and the common multiplier.
+The product determinant already has the proper sign. This proves
+the GSpin statement, since the dual is the vector similitude group.
+For a connected-center regular extension the dual derived group is
+simply connected, so all semisimple centralizers are connected by
+Steinberg [St, Theorem 8.1].
+
+For a general isogeny take a torus with $s$ and use its entire
+weight lattice $X$ and logarithm $v$. Then
+\[
+ W_1=\{w\in W:v w-v\in X\},\qquad
+        A=(W_1/W_0)^{F^*},\qquad
+ W_0=\langle s_\alpha:\langle v,\alpha^\vee\rangle\in\mathbb Z\rangle .
+                                                                    \tag{7}
+\]
+Here the roots in the last formula are those of the source.
+Every component meets the normalizer by conjugacy of maximal tori
+in the connected centralizer, and the kernel of the resulting
+component map is $W_0$. Use Lang's theorem on the identity component
+to pass to fixed points. Frobenius on the quotient is conjugation
+by the torus action, in the paired frame. In particular one must
+take fixed cosets, which need not coincide with cosets of fixed words.
+
+For Spin, $X=P_{\rm wt}=\mathbb Z^n+\mathbb Z h$, so in multiplicative
+coordinates one can take $y$ to $y$ or to $-y$. The first stabilizer
+equals $W_0$ by the description of the pairs. The second possibility
+exists in type B precisely when negation preserves the multiplicities.
+In type D consider first two distinct pairs interchanged by negation. A matching between
+them and its inverse in the reverse direction together use an even
+number of inversions. Changing the matching changes it by an element
+of $W_0$, which has even inversion parity. The only fixed pair of
+negation is $x^2=-\mu$. On that pair every coordinate must be inverted
+after orienting all its entries alike. Its multiplicity is congruent
+to $n$ modulo two, because all other pairs contribute an even total.
+This proves the additional parity condition. Whenever present this
+component of order two is automatically fixed by Frobenius. Its action
+on unipotent labels transports the partitions by negation. Inner,
+field and inverse-transpose automorphisms preserve type A partitions,
+as is also seen from the torus coefficients (5). Thus the stabilizer
+of the row is exactly as claimed.
+
+For half-spin the difference $vw-v$ of a negating word is
+$h+\rho$, $\rho\in\mathbb Z^n$, in the semisimple coordinates.
+Its coordinate sum gives
+\[
+       \sum\rho_j=-2\sum_{i\in I}v_i-n/2.
+\]
+The product of the $y_i$ on $I$ is a sign, since taking products
+in $yw=-y$ in multiplicative notation gives its square equal to
+$(-1)^n=1$. Exponentiating the last displayed identity with
+$\exp(\pi i\,\cdot)$ gives exactly (6). An ordinary stabilizing
+word belongs to $W_0$ and adds a root-lattice vector to $v$.
+Changing the logarithms or replacing all $y_i$ by $-y_i$ changes
+the difference by a root-lattice vector, since $W$ acts trivially
+on $P_{\rm wt}/Q_D$. This proves the independence of the test.
+It does not identify the values for two different lifts of $s$.
+$\square$
+
+In step 4 only graph actions preserving the chosen quotient make
+sense. The usual orthogonal graph involution exchanges the two
+half-spin kernels. An isomorphism of based data carrying a stable
+kernel to another displayed node must be applied to the paired
+lattices, including the definition of the vector kernel sign, before
+using these tests.
+
+### The rank that remains when exceptional spaces are present
+
+For nonsquare $\mu$, Frobenius exchanges the exceptional spaces.
+In type B they have equal dimension $2r$ because each is symplectic.
+In type D the same conclusion follows from proper determinant:
+if the common dimension is $m$, the determinant divided by $\mu^n$
+is $(-1)^m$. Thus the connected dual diagram outside the type A
+factors consists of two copies of $C_r$ in type B, and two copies
+of $D_r$ in type D, with one return over $q^2$. Keep the actual
+return action. For $D_1$ the root system is empty. For $D_2$ use
+the two $A_1$ factors, including any permutation, and for $D_3$
+use $A_3$. Equation (7) continues to apply, including its action on
+the two labels at a degenerate symbol. In particular (1) still
+holds for every row when $r\le1$ in B or $r\le3$ in D, by (5)
+with the corresponding type A return conventions. At larger $r$
+one can still use (1) for a given orbit.
+
+For an orbit failing (1) neither a change of the scalar lift nor a
+second copy of the principal table supplies the missing projection.
+The defect of the squared norm is exactly
+\[
+          d\left(1-\frac{1}{|\mathcal O|}
+                 \sum_{[T^*]_C}m_V(T^*)^2/z_T\right).
+\]
+For $d>1$ the other missing directions, of dimension $d-1$, are
+orthogonal to **every** torus character of $G$ by the common Jordan
+scalar products. These are logically separate obstructions.
+
 ## Sources
 
 * [DL] P. Deligne and G. Lusztig, [Representations of reductive groups over finite fields](https://doi.org/10.2307/1971021), Ann. of Math. 103 (1976), 103–161.
@@ -260,3 +411,4 @@ with a character of the vector group.
 * [AM] P. Arote and M. Mishra, [Pinned Jordan decomposition and Harish–Chandra induction for finite reductive groups](https://arxiv.org/abs/2605.03036), §3. We use the review of the classical results there.
 * [Gr] J. A. Green, [The characters of the finite general linear groups](https://doi.org/10.1090/S0002-9947-1955-0072878-2), Trans. Amer. Math. Soc. 80 (1955), 402–447.
 * [TV] N. Thiem and C. R. Vinroot, [On the characteristic map of finite unitary groups](https://arxiv.org/abs/math/0511220), §4.
+* [St] R. Steinberg, *Endomorphisms of linear algebraic groups*, Mem. Amer. Math. Soc. 80 (1968), Theorems 8.1 and 9.1.
