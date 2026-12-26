@@ -357,10 +357,13 @@ cover full rational adjoint PSO in both Witt forms through GSO, with a
 typed scalar-triviality condition. The rational images of SO and O have
 separate entry points and order-two central conditions. Evaluation retains
 supplied rational labels. Full PGO on the nonsquare outer component inherits
-the trivial, Steinberg, mixed polar, polar dual and weighted-line scope of the GO source. The next basis-level GO/PGO gap is the
-[odd-height exchange comparison](orthogonal-outer-exchange.md) for general
-graph-invariant unipotent rows. General ordinary outer intertwiners and
-faithful odd-characteristic Spin/half-spin rows remain separate research gaps. These evaluators do not enumerate projective classes.
+the trivial, Steinberg, mixed polar, polar dual and weighted-line scope
+of the GO source. The [odd-height exchange theorem](orthogonal-outer-exchange.md)
+gives the individually ordered traces of all graph-invariant unipotent
+rows with multiplier twists. The general unipotent selector remains to be
+implemented. Other ordinary outer intertwiners and faithful odd-characteristic
+Spin and half-spin rows still require separate comparisons. These evaluators
+do not enumerate projective classes.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared

@@ -1305,3 +1305,15 @@ Exact coefficient regressions are derived from the stated finite induced
 action; stored Julia A3 and split/twisted D data check the quotient degrees
 and dual symbol labels. No additional table data or mathematical assumption
 is introduced.
+
+## Odd-height exchange for orthogonal similitudes
+
+The [ordered exchange proof](orthogonal-outer-exchange.md) derives the
+nonsquare outer unipotent formula using Lusztig's disconnected character
+sheaves, Shoji's connected comparison, Digne–Michel induction and the
+ordered isometry expansion of Waldspurger. The convolution argument,
+comparison of the proper signed swap on rational marks and determination
+of its sign by a rectangular Schur-function calculation are deductions
+given in the guide. The exact checks use the existing Julia odd orthogonal
+Green tables and split and twisted D character labels. The higher GO
+values follow from the proof.

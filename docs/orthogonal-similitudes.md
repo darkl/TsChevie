@@ -38,8 +38,9 @@ and the rational class orientation. Independent tensor and Hermitian checks
 below pin the stated matrix conventions; general external GO/PGO row-number
 matching remains open. An induced zero on an outer component still validates
 the class and central character.
-General graph-invariant outer extensions retain the
-[stated trace boundary](#other-projective-variants-and-the-remaining-boundary).
+The [odd-height exchange theorem](orthogonal-outer-exchange.md) gives a
+general formula for graph-invariant unipotent rows and their multiplier
+twists. The table below lists the selectors currently implemented.
 
 ## Choosing a nonsquare outer GO row
 
@@ -757,18 +758,17 @@ for split norm and exchanged for nonsplit norm. Subtracting the
 constant gives $+1,-1$ respectively, just as for AB. These checks
 fix the extension sign independently in both forms.
 
-General invariant outer GO rows retain the trace boundary below. The
-[Clifford-induced route](#clifford-induced-full-go-and-pgo) separately covers
-the certified graph-noninvariant GSO family. On semisimple classes
-one can use ordered disconnected torus scalar products or compute
-the intertwiner directly, as in the following proof.
-For general mixed classes a nonuniform trace on the odd return
-space can also be needed. The [polar calculation](#polar-traces-on-mixed-nonsquare-outer-classes)
-avoids that step for two specific rows.
+For any graph-invariant unipotent GSO row the
+[ordered formula](orthogonal-outer-exchange.md#ordered-character-formula)
+uses one shifted odd SO Green value over K at each positive odd height h.
+Its sign is $\epsilon_0^{(h-1)/2}$ with $\epsilon_0$ the Witt sign
+of the entire exchanged summand over the base field. It preserves the
+native rational return mark. The [polar calculation](#polar-traces-on-mixed-nonsquare-outer-classes)
+gives an independent determination for two of these rows.
 The [weighted line inductions](#weighted-singular-line-characters)
-also give mixed values through their canonical monomial action.
-The two Steinberg extensions already distinguish the ordering on a
-regular GL₂ norm in dimension four.
+give mixed values through their canonical monomial action. The
+[Clifford-induced route](#clifford-induced-full-go-and-pgo) separately
+covers the certified graph-noninvariant GSO family.
 
 ### The two polar constituents on nonsquare outer classes
 
@@ -1720,10 +1720,11 @@ This is a direct central quotient of the proved
 
 See the [route map](#route-map) for the supplied-label coverage of these quotients.
 
-The connected adjoint quotient introduces no new local character
-trace. General full PGO still needs the ordered outer GO
-intertwiners described above. In particular values on GSO alone
-cannot choose between the two extensions on the other component.
+The adjoint quotient introduces no new local character trace.
+For graph-invariant unipotent rows, the [exchange theorem](orthogonal-outer-exchange.md)
+fixes the extension by its ordered restriction to O. Extending this
+comparison to general ordinary dual parameters still requires the
+transport of the second fixed symbol and free dual primaries.
 Odd-characteristic Spin and half-spin characters with nontrivial
 covering-center action also require additional character data.
 Even their center-trivial pullbacks can restrict to reducible
@@ -1920,6 +1921,7 @@ use general Jordan line branching with exact mixed coefficients through
 rank nineteen. They compare connected degrees in both generic and
 quadratic line series and pin the quotient labels to stored Julia fixtures.
 
-The [odd-height exchange comparison](orthogonal-outer-exchange.md) states the
-next all-rank mathematical target for general graph-invariant unipotent
-outer traces, with the required extension ordering and local normalization.
+The [exchange checks](orthogonal-outer-exchange.md#implementation-and-exact-checks)
+compare the general unipotent formula with the six canonical height-one
+constructions and give exact higher-column predictions using stored
+Julia Green functions and connected symbol labels.
