@@ -1,0 +1,334 @@
+\section{A regular embedding with two central coordinates}
+
+In even dimension the group with connected centre
+used for Jordan decomposition can itself be a target
+of evaluation. Take the regular embedding $\mathbf E$
+with the same root convention as at the end of
+\cite[Section 10]{I}, now with $n$ vector coordinates.
+Thus the central torus has coordinates
+$(R,t^2;t,\ldots,t)$ multiplicatively, and $b=1$
+cuts out standard general spin $\mathbf J$. Use
+split Frobenius or the ordinary graph action preserving
+$\mathbf J$ and its scalar torus $\mathbf R$.
+Write $E=\mathbf E^F$, $C=Z(\mathbf E)^F$.
+
+\begin{prop}\label{prop:as-E}
+The following operations give the ordinary rows on $E$.
+\begin{enumerate}
+\item With positive kernel sign, twist away the character
+on $\mathbf R^F$ and use the connected similitude formula.
+\item With negative kernel sign and no $c$ part or an
+equal-row return symbol, use ordinary torus projection
+in the full datum.
+\item In the remaining case the value off $CJ$ is zero.
+At $tj$, $t\in C$, $j\in J$, it is
+$\omega_E(t)(\chi_++\chi_-)(j)$ with the actual
+central character and the two ordinary rows obtained from
+Section~\ref{sec:or} and Proposition~\ref{prop:as-J}.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+In the first case $\mathbf R$ meets spin in
+$\langle z\rangle$. The scalar character therefore
+extends from its image in the finite abelian
+torus quotient by spin. After twisting, use Lang
+on $\mathbf R$. The quotient has derived group
+$\SO$ and a one-dimensional central torus $\mathbf T$
+meeting it in $\langle-I\rangle$. If the central
+Frobenius differs from that in the ordinary
+similitude group, with central torus $\mathbf T'$,
+use the common cover
+\[
+  (\SO\times\mathbf T\times\mathbf T')/
+                        \langle(-I,-1,-1)\rangle .
+\]
+The projections onto the two groups have connected
+torus kernels. Inflate to the cover and twist to
+kill the kernel $\mathbf T$ of the second projection.
+This is possible since $\mathbf T$ embeds in the
+quotient by $\SO$. Thus the procedure uses just
+abelian torus characters and \cite[Section 7]{I}.
+The inverse twists are retained on the argument.
+
+In the other cases the multiplier on projection
+to the dual of $J$ is nonsquare. The dual
+centralizer for the regular embedding is connected.
+With just linear and unitary factors, or a fork
+on the orthogonal return, its label is uniform:
+for a fork this is the singleton Fourier family.
+Ordinary torus orthogonality and Jordan scalar
+products therefore give the individual row.
+Otherwise the diagonal action interchanges exactly
+the two ordinary rows over the symbol by the
+component calculation of Section~\ref{sec:or}.
+Indeed $CJ$ has index two in $E$: the multiplication
+kernel is $Z(\mathbf J)$, with connected part
+$\mathbf R$ and component group of order two, and
+the two larger groups in the product are connected.
+The nonidentity action is the other diagonal class,
+since the regular embedding realizes the full
+diagonal action by Lang. Clifford theory, or extension
+of either row to $CJ$ by the prescribed central
+character followed by induction, proves the last
+formula.
+\end{proof}
+
+\section{Half-spin elements without rational spin lifts}\label{sec:half}
+A rational central quotient adds an entire coset.
+Extension by zero is correct for an induced row,
+but gives no information on the two extensions of
+a stable row. We treat these by keeping the dual
+lift through the induction. In this and the next
+two sections we put hats on the spin groups.
+\subsection{The two lattices and the two lifts}
+
+Take the split group $\widehat{\bG}=\mathrm{Spin}_{2n}$ with
+$n$ even, $n\ge4$, and $q$ odd. Let $z$ be the vector kernel
+sign and $v$ one of the central lifts of minus identity.
+Then $v^2=1$ and $F(v)=v$. Write
+\[
+       f:\widehat{\bG}\longrightarrow
+             \bG=\widehat{\bG}/\langle v\rangle,\qquad
+       \widehat G=\widehat{\bG}^F,\quad G=\bG^F .
+\]
+We use $z$ also for its surviving image. With the usual signed
+coordinates, put
+\[
+ Q_D=\{b\in\Z^n:\textstyle\sum b_i\ \text{even}\},\quad
+ h=(1/2,\ldots,1/2),\quad X_\eta=Q_D+\Z(h+\eta e_1).
+\]
+The weight lattice of the quotient is $X_\eta$ for one
+$\eta\in\{0,1\}$, determined by annihilating $v$. The dual
+torus point uses logarithms modulo $X_\eta$, and a primal
+point modulo its dual lattice. Projecting the dual point to
+the adjoint dual of $\widehat{\bG}$ keeps its logarithms only
+modulo $\Z^n+\Z h$. A lift through this projection, if rational,
+must be retained when evaluating characters of $G$.
+
+In particular for a dual point with logarithm $b$ the component
+test in the marked torus uses
+\[
+ W_1=\{w:bw-b\in X_\eta\},\qquad
+ W_0=\langle s_\alpha:\pair{b}{\alpha^\vee}\in\Z\rangle,
+                \qquad A=(W_1/W_0)^{F^*}.
+\]
+The roots in the second test are primal. Indeed each component
+meets the torus normalizer by conjugacy of maximal tori in the
+identity component, and the kernel on components is exactly
+the connected Weyl group. Rational representatives of fixed
+components exist by Lang. In the larger lattice $W_0$ is
+unchanged, so the component group embeds in that of the
+projected point. In the absence of slots with $x^2=\mu$ the
+only possible nonidentity component is negation, as in
+Section~\ref{sec:paired}. Its word $w$ survives precisely when
+\begin{equation}\label{eq:half-lattice}
+             (-1)^{n/2}\prod_{i\in I} y_i=(-1)^\eta ,
+\end{equation}
+where $I$ records the inverted source coordinates and
+$y_i=x_i/\sqrt\mu$ are the exponentials of $b_i$.
+Indeed $bw-b=h+\rho$ with $\rho$ integral, and
+$\sum\rho_i=-2\sum_{i\in I} b_i-n/2$. The product in
+\eqref{eq:half-lattice} is a sign by taking products in
+the negation equation. This proves the test and also its
+independence of the word modulo $W_0$. It is in addition
+to the rationality test on the dual point itself.
+
+For $su\in G$ with commuting semisimple and unipotent parts,
+choose a geometric lift $\widehat s$ of $s$. Use the unique
+unipotent lift $\widehat u$ of $u$. Write
+\[
+ F(\widehat s)=v^e\widehat s,\qquad e\in\{0,1\},\qquad
+ \widehat{\bH}=C_{\widehat{\bG}}(\widehat s),\quad
+ \bH=C_{\bG}^\circ(s).
+\]
+The bit $e$ is independent of the lift. The centralizer
+$\widehat{\bH}$ is connected by simple connectedness
+\cite[Theorem 8.1]{StEnd}, is $F$-stable, and maps onto
+$\bH$ by central isogeny. Indeed commutation modulo the
+finite kernel is commutation on the identity component.
+Also $\widehat u$ centralizes $\widehat s$, by uniqueness
+of the unipotent lift. The vector image $g$ of $\widehat s$
+satisfies $F(g)=(-1)^e g$. In particular even the two
+geometric lifts of the semisimple part fail to be rational
+when $e=1$.
+
+\subsection{The index-two decision for half-spin}
+
+Write $\bar G=G$ when emphasizing the quotient
+and use $E$ for the regular embedding of $\widehat G$
+just described. Retain the
+spin rows trivial on $v$ and let $h_v$ denote the
+diagonal action of cocycle $v$. An exchanged pair
+under $h_v$ induces, giving its sum on the image
+and zero on the other coset. A stable row has two
+extensions. These statements exhaust the possibilities
+by Clifford theory.
+
+If the stable row is also stable under the spinor
+action, it is stable under the whole diagonal group.
+Take any row $\widetilde\chi$ of $E$ over it. The
+restriction is irreducible by multiplicity one
+\cite{Lu88}. Choose $t\in Z(\mathbf E)$ with
+$F(t)=vt$. If $F(g)=v^e g$ for a geometric lift,
+the extensions are
+\begin{equation}\label{eq:as-ext}
+       \gamma^{-e}\widetilde\chi(t^e g),\qquad
+       \gamma^2=\omega_E(t^2),\quad e=0,1 .
+\end{equation}
+Indeed $t^e g$ is rational, the lift ambiguity acts
+trivially and the correction makes multiplication
+exact on the representation. Both square roots are
+used. This gives internal labels without identifying
+a preferred external extension.
+
+There remains a stable member of a spinor pair.
+Without free slots these are just the pure $x$
+cases of Sections~\ref{sec:half} and~\ref{sec:hc}
+and the matching forks of
+Sections~\ref{sec:mix-half} and~\ref{sec:nsreturn}.
+Indeed a nondegenerate label with $c$ present
+gives four members, with $h_v$ interchanging the
+two sums. With only free slots use
+Theorem~\ref{thm:half}. We combine the two parts in Section~\ref{sec:assembly}.
+
+\subsection{An orbit sum on the covering torus}
+For the ordinary uniform terms take $\bL=\bT$,
+$Y=1$ on the unipotent set of $L$ and set $a=1$
+in the next notation. For a signed term with just
+two-blocks take the indicated Levi $\bL$ and let $Y$
+be the product of \eqref{eq:gr-block} on its returning
+special groups, extended by zero on the other unipotent
+classes. Here $a$ names the negating component.
+Take a marked maximal torus $\bT$ of the Levi with
+its label and write $w$ for the return type. Use hats
+for inverse images and put $\widehat Y=f^*Y$ on
+rational unipotents.
+For either case form the following set in the covering torus:
+\[
+ \mathcal T_e=
+ \big\{t\in Z(\widehat{\bL}):\
+       F(t)=v^e t,\quad t\in\widehat s^{\,\widehat{\bG}}\big\}.
+\]
+It is a finite calculation with the geometric Weyl orbit.
+Choose $h_t\in\widehat G$ with
+$h_t t h_t^{-1}=\widehat s$. Use
+$\widehat H=\widehat{\bH}^F$, $\widehat L=\widehat{\bL}^F$ and put
+\begin{equation}\label{eq:half-k}
+ K_{a,w}(su)=\sum_{t\in\mathcal T_e}
+          \theta(f(t))\left(
+ R_{{}^{h_t}\widehat L}^{\widehat H}
+                    ({}^{h_t}\widehat Y)\right)(\widehat u).
+\end{equation}
+Here $\theta$ is the character of $T$ for the actual quotient
+dual point. In particular the argument $f(t)$ is rational.
+For an ordinary uniform orbit sum with connected
+dual centralizer $\mathbf C$ in a regular embedding and label
+$U$, use the following convention. Denote its Weyl group by $W_C$.
+Take the tori indexed by $w\in W_C$ with their marked
+characters and sum $K_{1,w}$ with coefficients
+\[
+ \frac{\epsilon_{\widetilde G}\epsilon_C}{|W_C|}
+         \pair{U}{R_{T_w^*}^{C}(1)}.
+\]
+Here $\widetilde G$ is the regular embedding group.
+The formula follows by torus orthogonality there and
+restriction. In particular one uses the connected
+label once even when a component acts on it.
+
+\begin{thm}\label{thm:half}
+Use the actual quotient point. Without $c$ spaces
+the ordinary uniform projection is the full orbit sum.
+Use \eqref{eq:half-k} for each ordinary torus term.
+For a stable spinor pair with only free factors, use
+Theorem~\ref{thm:paired} in the quotient Levi, extending
+both members by the same central scalar on its other
+coset. For a pure $x$ pair of empty core use
+\eqref{eq:core-main} with $K_{a,w}$ in place of $L_w$
+and $f(y_m)$ in the denominator. These rules give
+both extensions at the chosen lift, on both cosets.
+In the unipotent inductions with $e=1$ the vector
+eigenvalues return by $b\mapsto-b^q$. In particular
+the two sign spaces return together over $q^2$.
+\end{thm}
+\begin{proof}
+In the absence of $c$ all the connected labels have
+type A. Their ordinary torus expansions give the
+orbit sums by Jordan decomposition on the regular
+embedding and central restriction. In case the
+negator survives, pullback on the prescribed quotient
+series is an isometry. Indeed the other coset twist
+multiplies the dual point by the nontrivial central
+kernel of projection to the adjoint dual. The two
+points cannot be conjugate, since all projective
+centralizer components preserve the lift. Thus the
+series is orthogonal to its twist and the assertion
+follows by Frobenius reciprocity.
+
+For the free selection, and for a plane refinement
+with no residual group, the negator can be taken to
+exchange the two equal halves in each selected
+space. There are no coordinate inversions in this
+frame. The element $v$ lies in the connected product
+of the lifted scalar tori. Indeed for each selected
+space of dimension $2j$ the scalar $b$ lifts with
+determinant root $b^j$. The value at all $b=-1$
+is represented by the half vector, which annihilates
+$X_\eta$ precisely when $(-1)^{n/2}=(-1)^\eta$,
+as required by \eqref{eq:half-lattice}. This torus
+is rational since opposite selection inverts its
+coordinates. Consequently one can solve $F(d)=vd$
+in the connected centre. The rational quotient Levi
+is generated by the spin image and $f(d)$. Extend
+both characters by their common prescribed central
+value there, given by the torus pairing, a square
+root of the central value at $d^2$. For a linear
+selection the resulting induction is irreducible
+up to rank sign by full centralizer containment.
+For planes, the difference source is now the
+torus character on the centre times $Y$, zero
+elsewhere, by the two-block calculation. These
+sources belong to the prescribed series by the
+central value and the plane label. In detail, the
+two choices differ by coset twist, and their
+marked torus characters are the two extensions
+of the same character from the rational image.
+All products therefore pull back by
+\eqref{eq:ell-pull} to the prescribed words, up
+to order. The isometry proves the claimed formula.
+
+We prove the orbit rule including its multiplicity. By the
+character formula \cite[Theorem 2.1]{MR}, for each rational
+$\bar t\in Z(\bL)$ conjugate to $s$ in $G$ one must take
+one transported unipotent term for each $H$-orbit of
+transporters from $\bar t$ to $s$. Indeed the central source
+leaves the whole Levi in the connected centralizer, and each
+such orbit cancels the denominator $|H|$. Here $H=\bH^F$.
+The distinction between this group and the full rational
+centralizer matters.
+
+For a transporter $h$ use any geometric lift $\widehat h$
+and assign to it $t=\widehat h^{-1}\widehat s\widehat h$.
+This is independent of the lift and is constant on its
+left $H$-orbit, since the inverse image of $\bH$ equals
+$\widehat{\bH}$, which contains the central kernel.
+The resulting $t$ is central in $\widehat{\bL}$ by
+connectedness of this Levi and finiteness of the possible
+commutators. It has $F(t)=v^e t$ since the lift of $h$ is
+fixed up to a central element. Conversely for any point in
+$\mathcal T_e$ the transporter to $\widehat s$ is stable by
+Frobenius and is a torsor for the connected
+$\widehat{\bH}$. Lang gives the required rational $h_t$.
+Two transporters giving the same $t$ differ downstairs by
+an element of $H$. This proves the bijection. In particular
+if $t$ and $vt$ both occur they give \emph{two} terms, and
+the two transported traces need not agree. Changing
+$\widehat s$ to $v\widehat s$ simply reindexes the sum by
+$t\mapsto vt$. Apply \eqref{eq:ell-pull} to
+$\widehat{\bH}\to\bH$ to get \eqref{eq:half-k}.
+The same argument for a torus gives the ordinary formula.
+
+Finally $F(g)=(-1)^eg$ gives the asserted return
+on eigenspaces directly. Pulling back to the derived
+cover times the connected centre of the centralizer
+uses \eqref{eq:ell-pull} again.
+\end{proof}

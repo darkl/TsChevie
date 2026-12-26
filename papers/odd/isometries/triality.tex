@@ -1,0 +1,218 @@
+\section{Triality with two integral lattices}\label{sec:tri}
+Triality provides an example where two finite groups are canonically
+isomorphic but the same numerical labels in their character formulas
+need not correspond. The table itself is known. We use Spaltenstein
+\cite[\S1 and Table 2]{Spalt} for the unipotent rows and
+Deriziotis--Michler \cite[Proposition 2.3, Theorem 4.3 and Table 4.4]{DMT}
+for the classification and reconstruction of the other rows. We describe
+the passage to the integral pairing of \S\ref{sec:base}. This also explains
+the distinction between a cyclic permutation of three simple factors and
+a central quotient coupling two return factors.
+
+Let $a,b,c$ be the arms of $D_4$, $d$ its central node and $\tau$ the
+permutation $a\mapsto b\mapsto c\mapsto a$. This naming convention
+accommodates either orientation. Characters act on the right by the
+unscaled action $E\in W\tau$, so the finite character lattice is
+$X/X(qE-1)$. Use the simply laced pairing with roots of squared length
+two. Write $Q_0$ for the root lattice and $P$ for the weight lattice.
+We take $X=Q_0$ or $P$ throughout this section.
+
+\subsection{Rational transport and the nonprincipal value}
+\begin{prop}\label{prop:trifusion}
+The central isogeny induces isomorphisms on the two rational groups,
+on corresponding rational tori and on corresponding connected
+semisimple centralizers on rational points. Every stable geometric
+semisimple class has one rational class, and the rational component
+group acts trivially on the connected unipotent labels. In particular
+each point in Proposition~\ref{prop:points} contributes just one
+ordinary Green function.
+\end{prop}
+\begin{proof}
+At odd $q$, the kernel has three nonidentity elements permuted
+cyclically by Frobenius, even after a Weyl twist. Its fixed group
+and first cohomology vanish. At even $q$ the map is bijective on
+geometric points. For a semisimple lift $\tilde s$, its connected
+centralizer maps onto the connected centralizer below, as is seen
+on the torus and root groups. The centralizer upstairs is connected
+by Steinberg \cite[Theorem 8.1]{StEnd}. The component group below
+injects into the kernel by $x\mapsto[\tilde x,\tilde s]$, since
+elements with trivial commutator are exactly the image of the
+upstairs centralizer. For rational $s$ this injection commutes with
+Frobenius. Any stable subgroup of the geometric kernel is trivial or
+the entire group. Hence both fixed components and the cohomology
+set are trivial. The assertions follow by Lang's theorem, including
+existence of the rational representative. The ordinary Green functions
+agree across the isogeny because the corresponding flag varieties and
+their relative-position loci are identified, with the same actions
+on cohomology.
+\end{proof}
+
+For the centralizer with three cycled $A_1$ factors there are just
+two rational unipotent labels. Indeed in the adjoint frame the three
+arm roots span a primitive sublattice, so the center is connected.
+There are two stable geometric supports, with all factors trivial or
+all regular. In a group of type $A$ with connected center each such
+support gives one rational class (use general linear groups modulo
+a central torus, or the connected centralizers of Jordan blocks).
+Proposition~\ref{prop:trifusion} transfers this conclusion to the
+other frame. Green values for a cycled factor are those over $q^3$
+with the Weyl word obtained by going all the way round the cycle.
+
+\begin{prop}\label{prop:trimark}
+For odd $q$ the involution centralizer has five rational unipotent
+classes. On the support regular in both return factors, use the root
+parameters $b_3\in\F_{q^3}^\times$ of $2\alpha+\beta$ and
+$b_1\in\F_q^\times$ of $\beta$ in the relative-root convention of
+\cite[Tables A.9, A.11 and A.12]{Him}. Write $\kappa_r$ for the
+quadratic character of $\F_{q^r}^\times$. In the order of the two
+columns $c_{2,3},c_{2,4}$ the signs of
+\[
+ \Delta=\kappa_3(-b_3)\kappa_1(b_1)
+\]
+are $+,-$. The unit vector orthogonal to the seven unipotent
+Deligne--Lusztig functions, in Spaltenstein's normalization,
+\[
+ A=\tfrac12\bigl([\rho_1]-[\rho_2]+{}^3D_4[-1]-{}^3D_4[1]\bigr),
+\]
+takes the value $\Delta q^2$ there and is zero elsewhere. At even
+$q$ its two nonzero values are $q^2,-q^2$ on the split and twisted
+regular unipotents respectively.
+\end{prop}
+\begin{proof}
+Work upstairs. The four mutually orthogonal roots may be taken as
+$a,b,c,h$ with $h=a+b+c+2d$. The coroot sublattice has index two
+in $Q_0$ and adjoining $(h-a-b-c)/2$ gives $d$. Thus the simply
+connected covering group of the centralizer has kernel the simultaneous
+sign on all four factors. Its fixed group is
+$\SL_2(q^3)\times\SL_2(q)$. The image has index two by the fixed-point
+sequence. An element in the other coset lifts with cocycle the negative
+sign, still negative after three returns. In each $\SL_2$ factor it
+therefore acts by a nonsquare diagonal automorphism modulo inner
+automorphisms. Indeed scaling the lifting matrix by a scalar with
+Frobenius quotient $-1$ makes it rational with nonsquare determinant.
+
+Each unipotent has a unique unipotent lift, hence a rational one.
+The two regular classes of each rank-one group are parametrized by
+the square class of the upper entry, and the extra coset reverses
+both signs. This gives one trivial class, one on each single-regular
+support and two on the double-regular support. On the latter the
+centralizer has order $(2q^3)(2q)/2=2q^4$. To orient the product of
+the signs use the representatives
+$h_4x_\beta(1)x_{2\alpha+\beta}(-z)$ with $z=1$ and $z$ a nonsquare
+in $\F_q$. Tables A.11 and A.12 of \cite{Him} give the representatives
+and their fusions, respectively. The cubic extension preserves the
+square class. This proves the displayed mark, including its factor
+$\kappa_3(-1)$.
+
+The character input in \cite[Table 2]{Spalt}, also
+\cite[Table A.35]{Him} for odd $q$, gives on this pair the four
+values in the order of the displayed combination
+\[
+ \tfrac12(1+\Delta q^2,\ 1-\Delta q^2,\ \Delta q^2-1,\ -1-\Delta q^2).
+\]
+For even $q$ use the split and twisted values of
+\cite[\S1 and Table 2]{Spalt}, with centralizer order $2q^4$.
+In either case the pair exhausts the squared norm of $A$, since
+$2q^4/(2q^4)=1$. This recovers the support argument of \cite{Spalt}.
+\end{proof}
+Thus for a unipotent row $\chi$ add $\pair{\chi}{A}A$ to its uniform
+projection. Equivalently, for each rational torus class compute
+$R_T^G(1)$ by Proposition~\ref{prop:points}, multiply by the multiplicity
+of $\chi$ in the expansion of \cite[\S1]{Spalt}, divide by the
+rational Weyl group order and sum, before adding this last coordinate.
+This is orthogonal projection by Deligne--Lusztig orthogonality. It
+keeps both signs even when the local Green vectors coincide.
+
+\subsection{Common weights for the nonunipotent rows}
+Positive-rank centralizers require the \emph{same} dual point in
+several tori. A general rule convenient here is to choose its lift
+$y\in X\otimes\Q$ first, then use
+\begin{equation}\label{eq:trialweight}
+ x_E=y(qE-1)\in X
+\end{equation}
+in each summand. A reflection in a coroot pairing integrally with
+$y$ fixes $y$ modulo $X$, which proves integrality also for the
+twisted summands. Thus the central torus is twisted at the same time
+as the roots. For a semisimple parameter with positive semisimple
+centralizer rank, use the relative Weyl averages of
+\cite[Theorem 4.3 and Table 4.4]{DMT} with these weights.
+For a regular parameter only its own torus occurs, with the
+usual rank sign. For instance the involution has lift $d/2$
+in the root lattice frame. Its integral positive roots are $d$
+and $d$ plus any two arms, since an arm pairs to $-1$ with $d$
+and $h$ pairs to $1$. The first is fixed and the other three
+are cycled. Hence the weight $d(qE-1)/2$ works
+in all four tori of the centralizer. If $e,f$ indicate the
+nonsplit choices on the degree-one and degree-three returns,
+the four characters are
+\[
+ \tfrac14\sum_{e,f=0}^1(-1)^{ie+jf} R_{e,f},\qquad i,j=0,1,
+\]
+where $R_{e,f}$ uses that weight. This follows from the
+trivial and Steinberg half-sums and half-differences on the two
+rank-one factors. In particular replacing just one torus generator
+without transporting its weight need not preserve the parameter.
+
+\subsection{A central torus with triality}
+
+The two central coordinates of a regular embedding
+can have nontrivial Frobenius even when the finite
+derived group has trivial centre. The following rule
+keeps the character on these coordinates.
+
+\begin{prop}\label{prop:tri-ext}
+Let $\mathbf E$ be connected reductive with geometric
+derived type $D_4$ and triality Frobenius in either
+direction. Write $\mathbf T=Z(\mathbf E)^\circ$ for
+the central torus. For every $q$ multiplication gives
+\[
+         \mathbf T^F\times\mathrm{Spin}_8^{\,F}
+                           \ \simeq\ \mathbf E^F.
+\]
+A row is therefore a torus weight and a row of the
+preceding calculation, and every value is their
+product.
+\end{prop}
+\begin{proof}
+The kernel of multiplication from the geometric
+product embeds by projection in the centre of spin.
+At odd $q$ Frobenius cycles its three nonidentity
+elements, so on any stable subgroup $F-1$ is
+bijective. In characteristic two the geometric
+kernel has just one point. Thus every rational
+element has a unique rational decomposition, by
+correcting any geometric decomposition in this
+kernel. The same argument applies to each embedded
+maximal torus, since Weyl twists fix the centre.
+It gives the character correspondence by restriction
+of torus weights, or directly by the finite product.
+\end{proof}
+
+For example take the rank-six datum with additive
+point coordinates $(R,b;u_1,\ldots,u_4)$ modulo one,
+initial root $b-u_1-u_2$ and the subsequent
+differences. Take the initial coroot with coordinates
+$(1,0;-1,-1,0,0)$ and the subsequent differences.
+The central torus is $(R,2t;t,t,t,t)$. Suppose the
+finite part on its columns $(R,t)^{\rm t}$ is
+\[
+        M=\begin{pmatrix}1&3\\-1&-2\end{pmatrix}
+                   \quad\text{or}\quad M^{-1}.
+\]
+Put $N=q^2+q+1$ and $c=q-1$ or $-q-2$ respectively.
+The torus generator is $(R,t)=(c,1)/N$, since
+it is fixed and the determinant of the fixed point
+equations is $N$. The coordinate $b$ vanishes on
+the derived group by the coroot equations. Thus
+a class with coordinate $b$ has central exponent
+$m$ specified by $2m=Nb\bmod N$, unique since $N$
+is odd. Subtract this central multiple before the
+derived class calculation. A weight $(A,B;x_i)$
+contributes the factor
+\[
+                  \exp\big(2\pi i\,m
+                  (cA+2B+\textstyle\sum_i x_i)/N\big).
+\]
+In particular the original central coordinate of a
+weight can contribute even on a torus with nontrivial
+derived Weyl word.

@@ -1,0 +1,262 @@
+\section{Rational transport and reduction to a fixed field}\label{sec:base}
+Let $q=p^f$, $p$ prime. Bold letters denote algebraic groups
+over $\overline{\F}_p$, $F$ denotes Frobenius, and $G=\bG^F$.
+Write $\eps_G=(-1)^{\rk_{\F_q}\bG}$ and use Deligne--Lusztig
+induction $R$ without rank sign. Thus
+$R_T^G(1)(1)=\eps_G\eps_T|G|_{p'}/|T|$ for a maximal torus
+of a connected group. Scalar products are linear in the first argument.
+Fix compatible identifications of $(\Q/\Z)_{p'}$ with roots of unity
+of order prime to $p$ over $\overline{\F}_p$ and over $\C$.
+Write $\zeta_a=\exp(2\pi i/a)$. The pairing on a rational torus uses
+its integral character and cocharacter lattices $X,Y$. It sends
+$x\bmod(F^*-1)X$ and $y\in(Y\otimes(\Q/\Z)_{p'})^F$ to
+$\exp(2\pi i\pair{x}{y})$. Adding $(F^*-1)x'$ to $x$ does not change
+this number. The dual point is $(F^*-1)^{-1}x\bmod X$. A primitive
+generator of a cyclic torus and its dual are separate choices.
+
+\subsection{The centralizer denominator}
+Even for a torus character one rational point can contribute several
+Green functions. Here is the form of the Deligne--Lusztig formula
+\cite[\S4]{DL} we use.
+\begin{prop}\label{prop:points}
+Let $\bG$ be connected, $s,u\in G$ commuting semisimple and unipotent
+elements, $\bH=C_{\bG}(s)^\circ$ and $A=C_{\bG}(s)/\bH$. For
+$t\in T\cap s^G$ choose $x_t\in G$ with $x_ttx_t^{-1}=s$. For each
+$a\in A^F$ choose a rational lift $\dot a$. Then
+\[
+ R_T^G(\theta)(su)=
+ \sum_{t\in T\cap s^G}\theta(t)\sum_{a\in A^F}
+       Q_{{}^{\dot a x_t}\bT}^{\bH}(u).
+\]
+Here $Q$ is the ordinary Green function. A geometric transporter must
+first be corrected to have trivial Frobenius obstruction in $A$.
+\end{prop}
+\begin{proof}
+The components of a semisimple centralizer have order prime to $p$
+(lift to a group with simply connected derived group), so $u\in H$.
+For fixed $t$ the rational transporters are a left $C_G(s)$-torsor.
+Lang's theorem lifts every fixed component. Each left $H$-coset has
+$|H|$ members contributing the same value, cancelling the denominator
+$|H|$ in the character formula. For a geometric solution $x$ the
+obstruction is the component of $xF(x)^{-1}$ in $A$. Replacing $x$
+by $cx$ multiplies this element on the left by $c$ and on the right by
+$F(c)^{-1}$. A trivial resulting component permits correction by
+Lang in $\bH$. Thus a correcting component need not itself be fixed.
+\end{proof}
+
+For example, in $\mathrm{PGL}_4$ at odd $q$, the image of
+$\diag(1,1,-1,-1)$ with split eigenspaces meets a torus of type
+$(2,1,1)$ in one rational point. Its two-cycle has equal eigenvalues
+and both remaining ones have the opposite sign, up to scalar.
+Interchanging the planes puts the nonsplit rank-one torus in the
+other factor. With regular unipotence in the first plane and identity
+in the second, the products are $1+q$ and $1-q$.
+
+\subsection{A Levi position}
+In the following frequently used case the same counting argument
+applies before expanding the source in a torus basis. Put
+$d_s f(v)=f(sv)$ on the unipotents of the centralizer and extend
+by zero. Suppose $\bH=C_{\bG}(s)$ and all the groups
+$\mathbf K=C_{\bL}(s')$ occurring below are connected. Then
+\begin{equation}\label{eq:levipos}
+ d_s R_L^G f=\sum_{[s']_L\ \subset s^G\cap L} R_K^H(d_{s'}f)
+                 \qquad\text{on unipotents}.
+\end{equation}
+Transport the group and function in each summand by the same
+rational element taking $s'$ to $s$. Indeed in the character
+formula \cite[Theorem 2.1]{MR} the $|H||L|/|K|$ transporters
+cancel the coefficient $|K|/(|L||H|)$, leaving local unipotent
+induction. A different choice conjugates the summand inside $H$.
+When a multiplier or another connected central torus is present,
+pair its weight before dropping it from any local unipotent
+calculation.
+
+\subsection{The normalization of a Green matrix}\label{sec:green}
+We recall the normalization of the intersection cohomology (IC)
+calculation used below. The geometric input is the generalized
+Springer correspondence and the Lusztig--Shoji pairing algorithm
+\cite{CSV}, \cite[\S1]{ShojiI}. It supplies the relative Weyl
+group, the ordered pairs of supports and local systems, and the
+Frobenius extensions.
+
+For a real block write $b_i=\dim\mathcal B_{u_i}$ for the dimension
+of the Borel variety at the support. Order by decreasing $b_i$.
+In the convention with the determinant twist absorbed in the graded
+regular character, the pairing has the form
+\[
+ M_{ij}=\frac{q^{e}}{|W|}
+ \sum_{w\in W}\widetilde\chi_i(w\phi)\widetilde\chi_j(w\phi)
+ \frac{\prod_a(q^{d_a}-\epsilon_a)}{\det(qI-w\phi)} .
+\]
+Here $\phi$ is the diagram action on the reflection space, $d_a$
+are the invariant degrees and $\epsilon_a$ the corresponding
+Frobenius factors of the coset order polynomial. The principal
+exponent is the number of positive roots. In the relative classical
+normalization used for types $B,C,D$ subtract the difference of
+the absolute and relative semisimple ranks from that number.
+A common rescaling of $M$ rescales the middle factor below only.
+Write $M=XYX^t$, where $Y$ has blocks by equal dimension and $X$
+is block lower triangular with diagonal $q^{b_i}$ and zero
+off-diagonal entries within each diagonal block. With rows indexed
+by IC complexes, the value on the rational form marked by $a$ of
+the support $C$ is obtained by
+\[
+ \sum_{j:\,C_j=C} X_{ij}\,\widetilde\xi_j(aF).
+\]
+Here $\widetilde\xi_j$ is the chosen extension of the local-system
+character of the component group at the origin. A cuspidal scalar
+and the change of Weyl action are applied separately. In particular,
+determining $X$ cannot settle an ambiguity in either of them.
+
+\subsection{A descent principle}
+A geometric comparison may be proved only above an unspecified
+bound. Interpolating degrees will not generally identify the rows
+at a missing field. Two useful substitutes follow.
+\begin{lem}\label{lem:specialize}
+Fix $G$ and use infinitely many primes $r$ with $Q=q^r$ and
+$r\equiv1\bmod M$ for a fixed positive integer $M$. Write
+$G_r=\bG^{F^r}$. Suppose class functions $f_i$ on $G$ have proposed
+lifts $f_{i,r}$ on $G_r$ invariant under $F$, whose values on $G$
+are congruent to $f_i$ at a prime above $r$, with the same choice
+of prime for all entries. Assume the base values lie in a fixed
+number field.
+\begin{enumerate}
+\item Identities obtained by linear combinations, pointwise or convolution
+products and scalar products, with coefficients reducing to their base
+values, descend when their denominators are units and the identities
+hold upstairs. For scalar products require also congruence of complex
+conjugates.
+\item If the lifts are distinct irreducibles, the base functions are
+distinct signed irreducibles. Positive degrees remove the signs.
+For a connected reductive group and sufficiently large $r$, one
+can test their rational series by induction from tori with norm-lifted
+characters.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+In any sum defining a coefficient at a fixed element the nonfixed
+tuples come in orbits of size $r$ with constant summand. In particular
+$|G_r|\equiv|G|$, a unit after finitely many exclusions. The resulting
+base identity holds exactly since a nonzero algebraic number with
+fixed denominators cannot have numerator norm divisible by infinitely
+many distinct primes. For the second part apply the signed
+Glauberman congruence \cite[Lemma 2.2]{GeckG} for the coprime cyclic
+action. Pass to an infinite subsequence on which the finite list of
+signed correspondents is constant and use the same norm argument.
+Injectivity gives distinctness. For the last assertion apply
+\cite[Theorem 1.2]{Cotner} and \cite[Proposition 3.3]{GeckG}.
+Signed base change is isometric and intertwines induction. Here we
+choose $M$ divisible by the orders of the base tori. Thus the
+restriction in the congruence of \cite[Proposition 3.3]{GeckG}
+recovers the original character, since the norm restricts to the
+$r$th power. On a torus
+norm pullback has matrix $\sum_{j=0}^{r-1}(F^*)^j$, so applying
+$((F^*)^r-1)^{-1}$ gives the same dual point as before.
+Use a torus pairing of nonzero multiplicity
+\cite[Corollary 7.7]{DL}. When comparing rational forms take $M$
+divisible by all relevant component and Frobenius orders so that
+rational types remain distinct.
+\end{proof}
+
+We enlarge $M$ by the orders of the finite permutations, base cyclic
+tori and roots of unity in the formula and by $4p$. Such primes
+exist by Dirichlet's theorem. Norm lifts evaluate by the $r$th power
+on old coordinates, equal to the old value. Trace lifts of additive
+characters likewise agree, and Gauss sums reduce by the orbit argument.
+A chosen square root of $\pm q$ can be lifted by multiplying by
+$q^{(r-1)/2}$, congruent to one by quadratic reciprocity for odd $p$
+(include $8$ in $M$ for $p=2$). Fixed rational functions regular at the
+given $q$ reduce because $Q\equiv q\bmod r$. These observations concern
+the displayed expressions. They do not assert that an arbitrary
+choice of preferred extensions commutes with field extension.
+
+\subsection{Induction at the given field size}
+
+We first explain the field-size argument. The two-variable formula
+of Digne and Michel \cite[Proposition 3]{DMgreen} compares Lusztig
+induction on unipotently supported functions with the transport of
+generalized Green functions. For disconnected centre their
+statement assumes the field sufficiently large. We need the
+comparison on a specified cuspidal system, with the same Frobenius
+map on both sides. It suffices to descend an equality of two
+functions on a fixed finite group. We use the two congruences of
+Geck \cite[\S\S2--4]{GeckG} for this purpose.
+
+\begin{lem}\label{lem:congruence-ind}
+Let $\bL\subset\bH$ be an $F$-stable Levi subgroup of a connected
+reductive group over $\F_q$, with ordinary field Frobenius $F$
+allowing a diagram twist. Put $L_r=\bL^{F^r}$, $H_r=\bH^{F^r}$.
+Write $R_r$ for Lusztig induction to $H_r$.
+For all sufficiently large primes $r$, at a prime above $r$,
+any $F$-invariant class function $f_r$ on $L_r$ with integral
+values at that prime satisfies
+\[
+             (R_r f_r)|_{H_1}\equiv R_1(f_r|_{L_1}).
+\]
+Here and below congruences are for algebraic values and are
+understood after extending the prime as needed.
+\end{lem}
+\begin{proof}
+Exclude the primes dividing $|L_1||H_1|$. The orders upstairs
+are units by counting $F$-orbits, so all character coefficients
+of $f_r$ and $R_r f_r$ are integral at the prime. Signed
+Glauberman descent on invariant functions is signed correspondence
+on the fixed irreducibles and kills the other orbit sums. It is
+congruent to restriction by \cite[Lemma 2.2]{GeckG}, extended
+linearly over this local ring. It commutes with $R_r,R_1$ by
+\cite[Lemma 3.2]{GeckG}, using \cite[Theorem 1.2]{Cotner} for
+both induction and restriction. In particular $R_r f_r$ is
+invariant. Apply the congruence in both groups. Induction at
+the base preserves congruences since its matrix on virtual
+characters is integral and $|L_1|$ is a unit.
+\end{proof}
+
+\begin{prop}\label{prop:green-field}
+Suppose $p$ is good for $\bH$. For an $F$-stable cuspidal
+unipotent pair of $\bL$, use a finite-order extension on its
+local system, and the geometrically induced Frobenius map on
+the induced complex. Then the generalized Green function on
+$H_1$ equals $R_1$ of the corresponding cuspidal trace on
+unipotents, with the same normalization as in the large-field
+comparison of \cite[Theorem 8.4]{BW}. This holds at every $q$.
+In particular one may transport a cuspidal Green function
+through an intermediate $F$-stable Levi by transitivity, as in
+the proof of \cite[Proposition 3]{DMgreen}.
+\end{prop}
+\begin{proof}
+Use the constant system on the connected central torus and
+the cuspidal system on the unipotent class in the inducing
+datum. Use the characteristic functions on the two groups
+before restricting to unipotents, including the shifts on
+both sides. Call them $f_1,k_1$. For $F^r$ use the iterated
+isomorphisms on these same complexes, giving $f_r,k_r$.
+Induction of the isomorphism commutes with iteration, including
+when a defining parabolic moves \cite[Theorem 3.5(a) and
+proof]{GeckG}. Thus for all sufficiently large primes $r$,
+$k_r=R_r f_r$ by Lusztig's comparison
+\cite[Theorem 1.14, Proposition 9.2]{Lu90}. The functions
+are $F$-invariant. The source has integral values away from
+$p$, by cleanness and finite monodromy on its stratum
+\cite{Clean}. A common Tate scaling, if used, is a unit here.
+
+At an old point, the new stalk trace is an alternating sum
+of $r$th powers of the original eigenvalues
+\cite[(2), Proposition 4.1 and Appendix]{GeckG}. These are
+algebraic numbers, by the finite-order normalization and the
+mixed sheaf construction. For the induced complex one can
+also use its construction by middle extension of a finite
+monodromy system on the open stratum of induction. The open
+system is the finite pushforward of the transported cuspidal
+system. Take a number field containing the eigenvalues at
+the finitely many old points, and the entries of $R_1$ on
+class indicators. Choose infinitely many primes splitting
+completely in its normal closure, omitting denominators, by
+Chebotarev. At a prime above each, $f_r|_{L_1}\equiv f_1$
+and $k_r|_{H_1}\equiv k_1$. Lemma~\ref{lem:congruence-ind}
+gives $k_1\equiv R_1 f_1$. These two functions are fixed, so
+the congruences imply equality. On unipotents only the unipotent
+values of the source enter by the character formula
+\cite[Theorem 2.1]{MR}. This proves the assertion. No uniform
+denominator estimate for the irreducible expansions over the
+extension fields is required.
+\end{proof}

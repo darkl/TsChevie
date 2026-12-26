@@ -1,0 +1,600 @@
+\section{Staircase differences on the other half-spin coset}
+\label{sec:hc}
+
+Theorem~\ref{thm:half} used two-block Levis whose
+centre absorbs the obstruction to a rational spin
+lift. With a nonempty staircase left over, the
+obstruction can remain in the residual group. Even
+after computing a signed value there up to sign, one
+must decide which of two extensions to the other coset
+has the prescribed rational dual point. We use a test
+on a group of order depending only on the staircase.
+The test uses the ordinary sum on the quotient and
+the signed values on the spin image.
+
+Use the notation of Section~\ref{sec:half}. Assume
+there is just one self-opposite pair $x,-x$ with
+$x^2=-\mu$, each of multiplicity $n=T_k+2m$, $n$
+even, $k\ge3$, and take a partition with $2$-core
+$\delta_k$. Here $T_k=k(k+1)/2$, so $k=0$ or $3$
+modulo four. Keep the actual rational dual lift to
+the dual of the half-spin group. Assume the negating
+component survives \eqref{eq:half-lattice}. Without
+it the ordinary single-row formula of
+Theorem~\ref{thm:half} applies. Write $\omega=\kappa(\mu)$
+for the character of $z$. Denote by $S$ the ordinary
+pair sum for the specified lift, computed by the
+type A torus expansion with \eqref{eq:half-k}. We
+want the difference $\Delta$ ordered by its pullback
+in Corollary~\ref{thm:cores}.
+
+\subsection{Restriction to the spin image}
+
+Write $\varepsilon$ for the nontrivial character of
+$G/f(\widehat G)$. Twisting by $\varepsilon$ moves the
+rational series in question to a disjoint one. Indeed
+it multiplies the dual point by the nontrivial kernel
+element of projection to the adjoint dual. A geometric
+conjugacy to this translate would project to a component
+of the adjoint centralizer not preserving the lift,
+whereas both components preserve it by the lattice
+test. Here the connected centralizer always preserves
+the lift, since its commutator takes values in a
+finite kernel. The twist assertion is the central
+duality for the torus isogeny, or follows by twisting
+each torus character in the definition of rational
+series \cite[\S\S8--11]{Bonnafe}.
+
+Consequently $f^*$ is isometric on this series, since
+\[
+        \pair{f^*b}{f^*c}_{\widehat G}
+                         =\pair{b}{(1+\varepsilon)c}_G .
+\]
+In particular each row pulls back irreducibly.
+The connected labels correspond by the type A torus
+expansions and \eqref{eq:ell-pull}, and the two
+members correspond bijectively by the component
+calculation. The same isometry holds on the sum of
+all series of a rational Levi inducing into this
+ambient series. Indeed its quotient character is the
+restriction of $\varepsilon$, by Lang in the covering
+Levi, and every twisted series induces into the other
+ambient series. Use here the compatibility of rational
+series with induction and restriction.
+
+It follows also that if $f^*b$ is absolutely cuspidal
+then so is $b$ in this series. For a proper Levi and
+a test function $c$ in the relevant series, the scalar
+product against $R_M^G c$ can be taken after pullback
+and is zero by \eqref{eq:ell-pull}. In particular
+the difference at $m=0$ is absolutely cuspidal by
+Section~\ref{sec:cores}.
+
+\subsection{Support at the staircase}
+
+Temporarily take $m=0$, so $n=T_k$. Put
+$t=\lceil k/2\rceil$, the number of parts of $\lambda_k$,
+and use $D_k$ from \eqref{eq:core-C}. In particular
+$t$ is even. On the nonlifting coset use a lift
+$\widehat y=\widehat s\widehat u$ with
+$F(\widehat s)=v\widehat s$. Write $X$ for the vector
+image of $\widehat s$. Impose the following tests:
+\begin{enumerate}
+\item $X$ is an involution, with its two $n$-spaces
+$W,W^F$ exchanged by Frobenius. Use $W$ for the
+positive space with field of definition $\F_{q^2}$.
+\item On $W$ the unipotent has partition $\lambda_k$.
+Every primitive line in the quadratic convention has
+square-class sign $-\omega$ over $\F_{q^2}$.
+\end{enumerate}
+The condition on the lift includes the choice of
+central volume $v$. With this condition choose one
+reference satisfying the tests. Put
+\[
+        M_1(f(z^a\,{}^g\widehat y))=\omega^a\eta(g),
+                     \qquad g\in\SO_{2n}^+(q),
+\]
+zero elsewhere, where $g$ acts by either geometric
+spin lift. The following proposition includes
+existence and well-definedness.
+
+\begin{prop}\label{prop:hc-core}
+On the nonlifting coset at the staircase one has
+\begin{equation}\label{eq:hc-val}
+        \Delta=\pm\xi_1\,2^{t/2}q^{D_k}M_1,\qquad
+        \xi_1=
+        \begin{cases}1&\omega^{n/2}=1,\\
+                       i&\omega^{n/2}=-1.
+        \end{cases}
+\end{equation}
+\end{prop}
+\begin{proof}
+We first justify localization with a possibly
+disconnected centralizer. In the argument of
+Lemma~\ref{lem:ordsource-local} take
+$\bH=C_{\bG}^\circ(s)$ and
+$\mathbf K=C_{\bH}(\mathbf D)=C_{\mathbf M}^\circ(s)$
+for $\mathbf M=C_{\bG}(\mathbf D)$ as there. The
+equality follows by connectedness of a torus
+centralizer in $\bH$. Average the test function $b$
+on the unipotents of $K$ over $C_M(s)$ before extending
+it to $B$ on $M$. The scalar product of $f_s$ against
+$R_K^H b$ is unchanged by averaging since the
+conjugations preserve both groups and $f_s$.
+The character formula \cite[Theorem 2.1]{MR} now gives
+\[
+      \pair{f}{R_M^G B}_G
+        =\frac{|K|}{|C_M(s)|}\pair{f_s}{R_K^H b}_H ,
+\]
+where in this calculation $f$ denotes a class function.
+Indeed at $su$ the transporters give the sum of the
+$C_G(s)/H$ translates of $R_K^H b$ multiplied by
+$|K|/|C_M(s)|$. Summing over conjugates of $s$ with
+weight $1/|G|$ cancels the extra index. Thus both
+vanishing assertions of that lemma remain true for
+the identity centralizer.
+
+Apply this to the present difference. The connected
+centralizer has no central torus, which excludes all
+free eigenvalues of $X$. Since $F(X)=-X$, its two
+sign spaces have the indicated equal dimensions.
+The local unipotent functions again lie in the span
+of the cuspidal traces, by the generalized Green
+argument of Section~\ref{sec:triangular}. Conjugation
+by a Lang element of cocycle $z$ inside the connected
+centralizer acts by minus by the component pairing.
+Hence the local systems pulled to the spin factors
+have negative kernel sign on each. The geometric
+parabolic test for this pullback is unchanged by the
+additional central quotient, since it still identifies
+the unipotent sets and the restriction fibres.
+The spin correspondence \cite[II, \S14]{Dis} forces
+$\lambda_k$ on each factor, now exchanged over $q^2$.
+No dimension comparison is needed.
+
+For an odd chain over $\F_{q^2}$ negate it and its
+conjugate together. This is a proper rational vector
+isometry. Its spinor sign is the \emph{negative} of
+the primitive sign over $\F_{q^2}$. Indeed the rational
+quadratic space of the two chains is the trace of
+the quadratic space on the first. Its determinant
+is the norm of the original determinant times the
+discriminant of the field trace form to the power
+of the chain length. That discriminant is nonsquare
+and the length is odd. The original chain determinant
+has the primitive square class by the alternating
+antidiagonal model. The isometry reverses the orientation
+of the negative space, hence changes $\widehat s$
+by $z$, since this lift is a volume. Diagonal covariance
+therefore requires its spinor sign to equal $\omega$,
+proving the primitive test.
+
+There is just one vector class under rational proper
+isometries with these conditions. Indeed match the
+marked spaces over $\F_{q^2}$ and take the conjugate
+map on the other space. The resulting rational
+isometry must be proper: an improper one interchanges
+$v$ and $zv$ on the spin centre and would change
+the lift obstruction. Both spin lifts over each vector
+point satisfy the same obstruction. The norm on this
+coset is nonzero: the two rows are orthonormal both
+on $G$ and on the spin image with its own normalized
+measure. Thus the difference has squared norm two
+also with the coset's own normalized measure.
+Consequently the indicated class exists and the
+central and diagonal actions force exactly the stated
+mark, including consistency under change of lift by
+$v$. To construct a reference take the trace of the
+indicated chains and use the two orientations to
+select the obstruction $v$. The trace space is split,
+since $n$ and $t$ are even and all the chain-pair
+determinants have sign $\omega$.
+
+The rational vector centralizer is the full orthogonal
+unipotent centralizer on $W$ over $\F_{q^2}$: matching
+determinants on the conjugate space always give a
+proper isometry. Its order is $2^t q^{2D_k}$.
+In the set of twisted spin lifts each vector point
+has two lifts, and passage from those lifts to the
+coset is two to one. As the vector special orthogonal
+group has order $|\widehat G|$, the norm gives the
+magnitude in \eqref{eq:hc-val}. To invert the unipotent
+part negate the odd levels from zero on both lists.
+There are $(n-t)/2$ pairs of such levels, counting
+the levels on the first list. On the rational
+multiplicity planes the determinant signs are $\omega$
+by the trace calculation. The spinor sign of this
+isometry is therefore $\omega^{(n-t)/2}$: the Gram
+matrix on the negated levels is the tensor of the
+plane form with the scalar chain matrix there, whose
+determinant enters squared. The determinant on the
+negative sign space contributes the same power of
+$\omega$ on the volume. The two factors cancel and
+the volume square gives $\omega^{n/2}$. Inversion is
+complex conjugation, proving the phase.
+\end{proof}
+\subsection{An integral sign test on a finite quotient}
+
+Use the unipotent part $u$ of the preceding reference.
+Its vector partition has each part of $\lambda_k$ twice.
+In an orthogonal chain model let $\mathbf B$ be the
+product of the isometry groups of the $t$ multiplicity
+planes with product of determinants one. The planes
+have determinant sign $\omega$. Let $\mathbf K$ be
+the image in the half-spin group of the spin inverse
+image of $\mathbf B$, and $\mathbf T=\mathbf K^\circ$.
+Write $K=\mathbf K^F$, $T=\mathbf T^F$ and
+\[
+              \mathcal K=K/T^2,\qquad T^2=\{a^2:a\in T\}.
+\]
+These groups use the actual covering lattice. In
+particular the group law in $\mathcal K$ is inherited
+from $K$. Replacing the reflections by independent
+commuting involutions need not give that law.
+
+Let $\Delta_\pm$ be the two candidates, both with
+the prescribed restriction on the spin image and
+with the two signs of \eqref{eq:hc-val} on the other
+coset. On $\mathcal K$ form
+\begin{equation}\label{eq:hc-test}
+       B_\pm(kT^2)=\frac1{|T^2|}\sum_{a\in T^2}
+                    \frac{S(kau)+\Delta_\pm(kau)}2 .
+\end{equation}
+
+\begin{thm}\label{thm:hc-test}
+The group $\mathcal K$ has order $2^{2t-1}$.
+Exactly one of $B_+,B_-$ has algebraic integer scalar
+products with every ordinary irreducible of $\mathcal K$.
+Use that sign in \eqref{eq:hc-val}. This determines the
+two half-spin characters $(S\pm\Delta)/2$ on both
+cosets in the order specified on the spin image.
+\end{thm}
+\begin{proof}
+The preimage of the rotation torus in spin is connected.
+Indeed a cocharacter rotating a single plane acts on
+an odd number of hyperbolic coordinates, so does not
+lift through the double cover, by the even-sum lattice.
+This makes the inverse image a connected double cover.
+It contains the full spin centre. Hence the components
+of $\mathbf K$ are exactly the even lists of reflection
+bits. All are rational by Lang. On the rotation torus
+Frobenius acts on the lattice by $q$ times the common
+Witt sign $\gamma=\kappa(-1)\omega$, also after
+isogeny. Thus $T$ is a product of $t$ cyclic groups
+of order $q-\gamma$ and the asserted order follows.
+The obstruction character $\varepsilon$ is nontrivial
+already on $T$ by Lang on its connected covering torus.
+It factors through $\mathcal K$.
+
+The group $K$ centralizes $u$, by uniqueness of
+unipotent lifts. For an ordinary character $\chi$ of
+$G$ the average of $\chi(kau)$ is the trace of $ku$
+on the $T^2$-invariants. On decomposing this space
+under $\mathcal K$, the coefficients of the resulting
+class function are traces of $u$ on the multiplicity
+spaces, hence algebraic integers. Thus the actual sign
+passes.
+
+For uniqueness take the difference $B_+-B_-$. Before
+averaging it is zero on the spin image and is the
+positive choice of \eqref{eq:hc-val} on the other coset,
+evaluated at $ku$. Its support in $K$ is precisely the
+nonlifting half of the component with a reflection
+on every plane. In fact every element of $K$ is
+semisimple since its order is prime to the characteristic.
+The two eigenvalues on each multiplicity plane must
+be $1,-1$ for the two lists of distinct odd lengths.
+Conversely, on this component the vector lift is a
+reflection on every plane. In the nonlifting half
+the two lines are exchanged by Frobenius and their
+primitive signs are $-\omega$ by the trace determinant.
+This proves the assertion. The component exists since
+$t$ is even. It acts by inversion on $T$. Consequently
+multiplication there by any square in $T$ is conjugation
+by a member of $T$ and the average leaves the difference
+unchanged.
+
+The squared norm on $\mathcal K$ is therefore
+\[
+       \frac1{2^t}\,2^t q^{2D_k}=q^{2D_k}.
+\]
+But the difference is negated by twisting with
+$\varepsilon$. Its nonzero irreducible coefficients
+occur in pairs of opposites. If they were all
+algebraic integers this squared norm would belong
+to $2\overline{\Z}$, impossible for an odd integer.
+This proves uniqueness.
+\end{proof}
+
+For example at $k=3$ the partitions on the two
+spaces of dimension six are $(5,1)$. Here $t=2$,
+$D_k=3$, the quotient has order eight and the two
+nonzero entries of $B_+-B_-$ have magnitude $2q^3$.
+The norm is $q^6$ also at $q=3$. The phase is real
+for $\omega=1$ and imaginary for $\omega=-1$.
+More generally for $k=3,4$ the quotient of order
+eight is abelian: the all-reflection generator acts
+by inversion, trivial modulo squares. The two support
+points differ by an element of order two in $T/T^2$.
+The two values agree up to sign by \eqref{eq:hc-val}. Exactly four characters
+therefore give a nonzero coefficient of the discrepancy,
+each of magnitude $q^{D_k}/2$.
+
+We explain how to make \eqref{eq:hc-test} a torus
+calculation without a sum of length growing with $q$.
+For the difference on either coset only the component
+with all reflections can contribute, by the two lists
+of odd chains in Corollary~\ref{thm:cores} and
+Proposition~\ref{prop:hc-core}. There the average is
+already constant. For $S$ average instead over $a\in T$
+with argument $ka^2u$. Conjugating by $a$ replaces
+$ka^2$ by $k(k^{-1}ak)a$. The latter variable factor
+ranges in a connected torus commuting with $k$, the
+image of $1+\operatorname{Ad}(k^{-1})$ on $\mathbf T$.
+Keep its actual map on rational points. It lies with
+$k$ in a common geometric maximal torus: take a maximal
+torus for $k$ in the connected centralizer of the image
+torus. The map of the variable factor also lifts to
+the spin torus by taking any lift of $a$ and multiplying
+its conjugate by that lift. Changing the lift by $v$
+does not change the product.
+
+In this frame the covering semisimple point is a
+constant times a torus homomorphism on $T$. Stratify
+by which roots have value one there. On each stratum
+the connected covering centralizer is a fixed subgroup
+with its fixed rational structure, and the unipotent
+argument is unchanged. In the ordinary torus formula
+\eqref{eq:half-k} the possible transports are the
+finite Weyl list. Equality of two transported points
+and the test $F(t)=v^e t$ are torus equations. After
+these tests the induced ordinary Green function is
+constant for a given Weyl transport. Indeed a fixed
+geometric transporter has Lang discrepancy in the
+fixed connected centralizer whenever both points
+have the prescribed Frobenius rule. The same Lang
+correction then works on the whole stratum. Each
+remaining character value is a constant times a
+multiplicative character on a coset of a subgroup
+of $T$. Use inclusion-exclusion for inequations and
+ordinary character orthogonality on each subgroup.
+Thus only torus lattice operations and Green values
+are required in forming the finite test. One can
+construct $\mathcal K$ by choosing one rational lift
+of each component by Lang, taking its multiplication
+table modulo $T^2$ and adjoining $T/T^2$.
+\subsection{Retaining the dual lift during induction}
+
+Return to $m>0$. We give the cycle calculation,
+including the rational label needed on the residual
+group. For each $w\in W_m$ take the same separating
+Levi as in Corollary~\ref{thm:cores}, now with image
+$\mathbf M$ in the half-spin quotient. Transport the
+actual dual point with this Levi. Write $\mathbf A$
+for the connected torus of lifted two-block scalars,
+with determinant root $a$ on $aI_2$. It maps
+isomorphically to its image in $\mathbf M$, since
+the residual vector space is nonempty. Write
+\[
+        v=\alpha(-1)v_0
+\]
+where $\alpha(-1)$ uses minus one on every two-block.
+Then $v_0$ is a rational central volume in the
+residual $\widehat{\bG}_0=\mathrm{Spin}_{2T_k}$:
+the scalar product here means multiplication in spin,
+and projection to the vector space leaves minus
+identity precisely on the residual space. The residual
+form is split since each two-block orbit is split.
+Put $\bG_0=\widehat{\bG}_0/\langle v_0\rangle$.
+
+Use the central isogeny
+\begin{equation}\label{eq:hc-prod}
+       \prod_{i=1}^m\SL_{2,i}\times\bG_0
+                     \longrightarrow \mathbf M/\mathbf A
+\end{equation}
+with the factors permuted by Frobenius and with the
+actual return structures. The kernel is generated by
+$(-I_i,z_0)$, where $z_0$ is the residual vector kernel.
+Indeed the special linear lift of $-I_i$ has determinant
+root $1$, whereas its scalar lift has root $-1$,
+so they differ by $z$. Before dividing by $v$
+these are all relations after removing the scalar
+torus: in the vector image each special factor in a
+relation must be scalar and the residual image must
+be trivial. Dividing by $v$ adds exactly $v_0$ on the
+residual group.
+
+The dual point belongs to the dual of
+$\mathbf M/\mathbf A$ since its value on each block
+scalar cocharacter is $x(-x)/\mu=1$. Project this
+point along the dual of \eqref{eq:hc-prod}. Use its
+actual residual projection in $\bG_0^*$ in the preceding
+sign test, separately for the chosen embedding. In
+particular projection to the adjoint dual alone would
+discard information. The residual negation survives:
+the ambient negator preserving the selected pairs in
+Section~\ref{sec:half} centralizes the given lift by
+\eqref{eq:half-lattice}. It is in the dual Levi and
+projects to the residual negator. Equivalently its
+character on $v$ is trivial and the scalar torus
+contributes trivially, leaving the same test on $v_0$.
+
+For each returning special factor choose the ordered
+rank-one difference $D_i$ for its projected point,
+with a fixed value $g_{q^j}$ at its regular reference
+on a cycle of length $j$. There is one such factor
+per cycle. Put on the rational image of
+\eqref{eq:hc-prod} the product of these differences
+with the ordered residual difference $\Delta_0$ of
+Theorem~\ref{thm:hc-test}. Extend by zero off this
+image and inflate through the connected torus
+$\mathbf A$. Call the result $D_w$ on $M$.
+
+\begin{lem}\label{lem:hc-prod}
+This is an individual pair difference in the prescribed
+rational series of $M$, with residual staircase label.
+Its pullback to the covering Levi is the input of
+Corollary~\ref{thm:cores} up to sign.
+\end{lem}
+\begin{proof}
+Deflation through $\mathbf A$ is valid by the scalar
+character and Lang. Under the rational image of
+\eqref{eq:hc-prod}, the restricted series has the
+indicated projected labels by compatibility with
+central isogenies. One can see the labels directly
+by pulling back torus projections with
+\eqref{eq:ell-pull}: all connected centralizers here
+have only type A factors, and different partitions
+have orthogonal torus expansions. The only choices
+are the two members on each returning special factor
+and the two residual members. On a two-block the
+projective eigenvalue ratio is $-1$. In particular
+the tensor rows are trivial on the rational kernel,
+as is also seen by taking any constituent of the
+restriction and using the common central characters.
+
+By Lang the quotient by the rational image is the
+first Frobenius cohomology of the kernel, one bit
+per cycle. Its generator flips the corresponding
+rank-one pair and the residual pair together: the
+cocycle is $-I$ on the returning special factor
+and $z_0$ on the residual group. Both actions are
+nontrivial by the diagonal pairing. Thus the quotient
+acts freely on the tensor rows, with the two parity
+orbits. Induction of one tensor row from each orbit
+is irreducible, with restriction the orbit sum.
+Both parity orbits occur for the prescribed label:
+on choosing one such character, the remaining
+diagonal action with cocycle $z$ gives the other
+member, since the negating component is present.
+It flips the residual pair alone when realized by
+a Lang element on the residual group. The two
+induced characters vanish off the rational image.
+Their difference on it is exactly the tensor of
+the differences, proving the prescription. Pullback
+to the spin Levi keeps the orders up to one sign by
+the isometry above and the type A label comparison.
+\end{proof}
+
+Let $L_w=R_M^G D_w$. Use $y_m$ and $C_m$ of
+Corollary~\ref{thm:cores} for the projected spin series,
+with the same frame for all $w$. We have the following
+extension of that theorem.
+
+\begin{thm}\label{thm:hc}
+Under the hypotheses of this section the ordered
+half-spin pair is $(S\pm\Delta)/2$, where
+\begin{equation}\label{eq:hc-main}
+   \Delta(x)=\sum_{[w]\subset W_m}
+          \frac{\varphi_{\alpha,\beta}(w)}{z_w}\,
+                 C_m\,\frac{L_w(x)}{L_w(f(y_m))}
+             \qquad(m>0).
+\end{equation}
+Use the two-runner order of
+Section~\ref{sec:mix}. The case $m=0$ is
+Theorem~\ref{thm:hc-test}.
+\end{thm}
+\begin{proof}
+All summands are in the prescribed rational series,
+and the denominator is nonzero by
+Lemma~\ref{lem:hc-prod}, \eqref{eq:ell-pull} and
+Corollary~\ref{thm:cores}. The pullback is precisely
+\eqref{eq:core-main}. The isometry on the rational
+series thus proves the claim on all of $G$.
+\end{proof}
+
+\subsection{The nonlifting local sum}
+
+Here are explicit positions for the numerator of
+\eqref{eq:hc-main} on the other coset. They also
+explain where the choice of dual lift enters after
+the staircase. Write the argument as $su$ with
+lifts $\widehat s,\widehat u$ as in
+Section~\ref{sec:half}, $F(\widehat s)=v\widehat s$.
+Take $\widehat s_0$ from the nonlifting reference
+for the residual series. In the separating Levi put
+\[
+         t=\alpha\widehat s_0,\qquad
+         F(\alpha)=\alpha(-1)\alpha,\quad
+                        \alpha\in\mathbf A .
+\]
+On a cycle $(j,\tau)$ this means $a^{q^j}=(-1)^j a^\tau$,
+with successive coordinates obtained by the signed
+return and the extra minus at each step. Try the
+vector eigenvalues of $\widehat s$ and retain just the
+tuples giving geometric conjugacy to $\widehat s$
+in spin. Choose $h_t\in\widehat G$ carrying $t$ to
+$\widehat s$. On the covering centralizer in the Levi
+put
+\[
+    f_t(v')=\prod_i D_i(v'_i)\,
+        \Delta_0\big(f_0(\widehat s_0 v'_0)\big)
+\]
+on unipotents and zero elsewhere. Here $f_0$ denotes
+the residual quotient and the components are the
+returning special factors and the residual unipotent
+projection. With $\widehat H=C_{\widehat{\bG}}(\widehat s)^F$
+and $\widehat K_t=C_{\widehat{\mathbf M}}(t)^F$ one has
+\begin{equation}\label{eq:hc-local}
+      L_w(su)=\sum_{\alpha}
+             \big(R_{{}^{h_t}\widehat K_t}^{\widehat H}
+                                      ({}^{h_t}f_t)\big)
+                                               (\widehat u).
+\end{equation}
+In particular no additional character of $\alpha$
+is used. Deflation by the scalar torus is what
+retains the central character on the actual residual
+half-spin quotient.
+
+To verify the position count, in the character formula
+take the left orbits of $C_{\bG}^\circ(s)^F$ on the
+transporters into $M$, where this notation denotes
+rational points of the algebraic identity centralizer.
+As in the proof of Theorem~\ref{thm:half} they
+correspond to the actual covering points $t$ with
+obstruction $v$ in the geometric orbit. Right
+translation by $M$ gives geometric conjugation in
+the covering Levi on these points. In fact any two
+geometrically conjugate such points are conjugate by
+the rational covering Levi by Lang on its connected
+centralizer. The stabilizer in $M$ is the rational
+identity centralizer of $f(t)$, since the covering
+centralizer is connected and contains the kernel.
+Thus the two orbit factors cancel the character
+formula denominators, leaving one local induction per
+covering Levi class. Pulling it back uses
+\eqref{eq:ell-pull}.
+
+By Lemma~\ref{lem:hc-prod} a contributing block
+semisimple part must be scalar, and the residual
+part must give the indicated involution. It has
+only one covering Levi class. The two equal-dimensional
+sign spaces can be exchanged geometrically by a proper
+isometry. Either sign of its action on the volume can
+be arranged by reversing both frames, and Lang gives
+rational conjugacy for the same obstruction. More
+explicitly the two kernel translates over a fixed
+vector point are conjugate by negating a line of nonsquare norm over
+$\F_{q^2}$ and its conjugate, whose product has
+square spinor norm by the trace calculation. One
+can choose this line independently of the unipotent
+part in matching semisimple elements. Different
+block scalar tuples cannot be conjugate in the
+covering Levi. Modulo $\mathbf A$ the lifted element
+projects to the displayed product datum, proving
+both the source and \eqref{eq:hc-local}.
+
+Finally use the return rule of Theorem~\ref{thm:half}.
+For the exchanged sign spaces take the single return
+over $q^2$, now with seed $\lambda_k$ and all primitive
+signs $-\omega$. The proper conjugator sign on this
+return is the ordinary spinor sign over $q^2$: in an
+even product of reflections the extra trace discriminants
+cancel, and a proper conjugator on either space fixes
+the volume. Thus the local prescription following
+\eqref{eq:pos} applies there with
+\eqref{eq:rel-twist} at index $k$, retaining the
+actual scalar of $f_t$ at the transported reference.
+Use the induced regular type A systems on the free factors. This completes
+the evaluation in this pure series, without adding
+a second exceptional slot.

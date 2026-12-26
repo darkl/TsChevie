@@ -1,0 +1,87 @@
+% Use a classic cross-reference table for browser PDF previews.
+\ifdefined\pdfminorversion
+  \pdfminorversion=4
+  \pdfobjcompresslevel=0
+  \pdfcompresslevel=9
+  % Let qpdf derive the final file identifier from the document.
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+\fi
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,textwidth=151mm,textheight=231mm,centering,headsep=7mm]{geometry}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,colorlinks,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={Individual character values in odd characteristic II. Spinor restrictions and central covers}]{hyperref}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GU}{GU}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Or}{O}
+\DeclareMathOperator{\GO}{GO}
+\DeclareMathOperator{\GSO}{GSO}
+\DeclareMathOperator{\GSp}{GSp}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\lcm}{lcm}
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\bG}{\mathbf G}
+\newcommand{\bH}{\mathbf H}
+\newcommand{\bL}{\mathbf L}
+\newcommand{\bT}{\mathbf T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\widetilde}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\arx}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:#1}}}
+\renewcommand{\S}{\ensuremath{\mathsection}}
+\setcounter{tocdepth}{1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\begin{document}
+\input{introduction}
+\input{linear}
+\input{parameters}
+\input{symbols}
+\input{induction}
+\input{support}
+\input{calibration}
+\input{expansion}
+\input{return}
+\input{ordinary-symplectic}
+\input{ordinary-orthogonal}
+\input{quotients}
+\input{staircases}
+\input{forks}
+\input{assembly}
+\input{references}
+\end{document}

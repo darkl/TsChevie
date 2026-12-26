@@ -1,0 +1,189 @@
+\subsection{Multiplication and restriction}
+We use a compatibility with central isogeny. If
+$f:\widetilde{\bH}\to\bH$ is a central isogeny of connected
+groups, $\mathbf M$ a rational Levi and $\widetilde{\mathbf M}$
+its inverse image, then
+\begin{equation}\label{eq:ell-pull}
+       f^*R_M^H(b)=R_{\widetilde M}^{\widetilde H}(f^*b).
+\end{equation}
+Here $f^*$ means evaluation after $f$ on fixed points. In
+particular it does not presume surjectivity there.
+To prove this, take the variety of cosets $hU$ with
+$h^{-1}F(h)\in U F(U)$ for the radical of a defining parabolic.
+In the inverse image the Lang condition is membership in
+$d\widetilde U F(\widetilde U)$ for a unique geometric kernel
+element $d$. The translates are disjoint, since products of the
+two radicals have unique factors up to their intersection,
+which lifts isomorphically. They are open and closed in their
+union, by the finite covering of $U F(U)$ with the section
+obtained by lifting both unipotent factors. The purely inseparable
+part, if present, gives a universal homeomorphism and does not
+change cohomology. Changing the lift changes $d$ by a coboundary.
+Thus downstairs there are pieces indexed by the kernel
+cohomology. The right $M$-action permutes them transitively by
+Lang in $\widetilde{\mathbf M}$, with stabilizer
+$f(\widetilde M)$. The neutral piece is the upstairs variety
+modulo the rational kernel, and is preserved by the left
+$\widetilde H$-action. Taking alternating compactly supported
+cohomology, then tensoring over $M$ with a module affording
+$b$, amounts to using this one piece and the restricted module.
+Taking rational kernel invariants is automatic after tensoring
+upstairs since the module is inflated. This proves
+\eqref{eq:ell-pull} by linearity.
+
+The same identity holds for a connected central kernel. Correct
+the discrepancy by Lang in the kernel, leaving precisely the
+rational kernel as ambiguity. For restriction to a subgroup
+with the same derived group and torus quotient the variety
+splits instead into its rational quotient fibres, since the
+Levi maps onto the quotient by Lang. Its right action is
+transitive on the fibres, and the same argument proves
+commutation with restriction. We use these facts also on
+unipotent sets, which have unique unipotent lifts through
+a central isogeny. There is no corresponding general
+surjectivity assertion on rational semisimple elements.
+
+\section{Removing the linear factors}\label{sec:paired}
+Write the dual eigenvalues in pairs $\{y,\mu/y\}$. Call a pair
+free when $y^2\ne\pm\mu$. The adjective refers to negation
+on geometric pairs. Frobenius can still send a free pair to
+its negative. This distinction matters on a unitary return.
+
+\begin{prop}\label{prop:as-J}
+For an ordinary row on $J$ separate one side of every
+nonfixed reciprocal pair, including $x^2=-\mu$. Group the
+choices into Frobenius orbits of pairs. Use the ordinary
+linear or unitary characters of the indicated partitions
+with the central twist, and the residual general spin row.
+Induce by $\epsilon_J\epsilon_M R_M^J$ from this Levi $M$.
+If the latter row is absent, use just the prescribed central
+character and the type A factors.
+\end{prop}
+\begin{proof}
+The full dual centralizer preserves every eigenspace. Thus
+it lies in the dual Levi and the assertion follows from
+\cite[Theorem B$'$]{BR} and the degree sign. To interpret
+the product, take inverse images of the vector factors
+in general spin. Multiplication has connected scalar kernel
+and so is onto on rational points. The restrictions of the
+factor characters to the shared scalars are equal by torus
+pairing. In the linear factors the parameter is central, so
+its character is a twist by the abelianization torus.
+Use the usual type A torus expansion there and transitivity.
+If the dual point has only such factors its centralizer is
+connected and the ordinary torus expansion suffices directly.
+In a regular embedding Jordan compatibility
+\cite[Theorem 4.7.2]{GM} and restriction identify the labels
+in this calculation.
+\end{proof}
+
+\subsection{The difference on free factors}
+For a splitting restriction the eigenvalues $y,-y$ on a
+free pair and its mate have equal multiplicity and partition.
+Select them together, their opposites together. The whole
+projective centralizer preserves these selections, since
+conjugation changes the lift by at most a common sign.
+A negator on such a summand is proper, acting by the exchange
+and its contragredient. The underlying space is split even on
+a dual return, since the selected dimension is even.
+Consequently the determinant and Frobenius tests for negation
+on the residual summand are unchanged.
+
+\begin{thm}\label{thm:paired}
+In the free Levi on its own summand write $y_i$ for the
+return matrices of $y$ under vector projection and $\tau_i$
+for the linear or unitary rows after a scalar extension $\alpha$
+as below. On its spin points the sum and difference are
+\[
+ S_f(y)=\alpha(y)\prod_i\tau_i(y_i),\qquad
+ D_f(y)=\alpha(y)\prod_i D_{\tau_i}(y_i),
+\]
+where $D_\tau$ is the order-two determinant Fourier coefficient
+of \cite[Theorem 3.1 and Lemma 3.3]{I} on the entire return group.
+For the Levi in $G$ with residual spin group $G_0$ use, for
+each individual residual pair with difference $\Delta_0$,
+\begin{equation}\label{eq:rel-extra}
+          D(yx)=D_f(y)\Delta_0(x)\quad(x\in G_0),
+\end{equation}
+zero off the product of rational spin factors. Induce $D$
+by $\epsilon_G\epsilon_M R_M^G$ for the required difference.
+With no residual group use $D_f$ alone. The corresponding sum
+is the restriction of the ordinary induction of the same label.
+\end{thm}
+\begin{proof}
+The inverse image of the free vector Levi in general spin
+has simply connected derived group, a product of special
+linear groups. In the Clifford exterior model a linear block
+acts on the exterior algebra of the chosen isotropic half,
+with norm its determinant. Geometrically its full inverse
+image is this general linear group times the scalars.
+Thus the scalar group meets the derived group trivially.
+Extend its prescribed rational character to the finite
+abelianization torus, giving $\alpha$. Equivalently remove
+the central dual point for $\alpha$ on a marked torus and
+read the resulting type A labels on the vector quotient.
+This accounts for the scalar even if the unitary return
+does not split the extension rationally.
+
+The norm twist on these rows is the simultaneous quadratic
+determinant twist. For a dual return the determinant double
+cover is still squaring with inversion on both tori. On a
+permuted orbit the product of the cocycles is its return
+sign. This also follows from the spinor norm formula
+\cite[Lemma 5.2.4]{FKS}. Each factor is fixed by its twist.
+The tensor of involutions for the twists implements the
+total twist, so its two eigencharacters are the two
+constituents by cyclic restriction. This proves the
+displayed formulas, including $\alpha(z)=\omega$.
+
+In a product with a residual row use the same tensor
+argument. A point of the spin Levi lifts to general spin
+factors with inverse norms. If they are squares one can
+transfer a scalar to get two rational spin factors, unique
+up to simultaneous $z$, which acts trivially in the tensor.
+If they are nonsquares both intertwining traces vanish by
+covariance. This proves \eqref{eq:rel-extra}. Full dual
+centralizer containment gives irreducibility up to degree
+sign both for the spin constituents and for the general
+spin rows \cite[Theorem B$'$]{BR}. Restriction commutes
+with induction, proving the attachment. The same product
+proof works for selections inside a larger Levi even when
+the final induction is reducible.
+\end{proof}
+
+For evaluation, apply \eqref{eq:pos} to this product.
+In the preimage of the identity centralizer, the two
+centralizers multiply. Indeed a commutator landing in
+the simultaneous kernel is constant on the identity
+component, and the centralizers on the covering factors
+are connected. Pull back the unipotent source by
+\eqref{eq:ell-pull}. On each linear return expand the determinant
+trace at its known semisimple part as follows. An odd
+chain on a primary gives zero by a commuting nonsquare
+determinant. For a primary of dimension $2b$ take the
+inductions from $b$ planes with each permutation type
+in $S_b$, including the unitary reversal in the actual
+permutation. Use the product of regular two-chain
+signs, one on a marked tuple, zero off regular elements.
+The product descends since the product of the quadratic
+determinants is the spinor sign.
+
+One value on each even chain type determines the function.
+Indeed every centralizing determinant there is square,
+and conjugation changes all columns and the input by the
+same determinant character over the return field. Norms
+on multiplicity factors pull back quadratic characters
+to quadratic characters. On the covering product the
+matrix is a tensor of ordinary Green matrices in the
+halved dimensions up to nonzero row and column factors
+by \cite[(3.3)]{I}. It is invertible by the Springer
+transition and Weyl orthogonality. Take the coefficients
+of the known input in these columns. Transitivity uses
+the same coefficients in the ambient centralizer, keeping
+the transported marks. In a product with a residual
+difference one first expands it by the words below,
+using \eqref{eq:ell-pull}. The obstruction to a rational
+product is unchanged by Levi inclusion and by unipotent
+multiplication. Thus extending by zero commutes with this
+refinement by \eqref{eq:pos}. The resulting local inductions
+are evaluated in Section~\ref{sec:compute}.
