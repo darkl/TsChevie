@@ -10,6 +10,11 @@ import {
   graphSpinCharacter,
   mixedSpinCharacter,
   orthogonalSpinReturn,
+  generalSpinCharacter,
+  regularSpinValue,
+  spinPacket,
+  halfSpinOrbitValue,
+  halfSpinObstruction,
   graphSpinCalibration,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
@@ -514,6 +519,29 @@ const forkLabel: import('tschevie/unipotent').HalfSpinForkParameter = {
   quotient: 1,
 };
 declare const suppliedSpinTotal: import('tschevie').CyclotomicHalfPolynomial;
+const assembled: import('tschevie').SpinPacket = spinPacket(3, {
+  kind: 'paired',
+  symbol: [[2], [0]],
+  multiplier: new Rational(1, 2),
+});
+const suppliedPoint: import('tschevie/unipotent').SpinPacketPoint = {
+  primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],
+  lift: 1,
+  spinor: 1,
+};
+assembled.values(suppliedPoint);
+halfSpinOrbitValue(assembled, [0, 2], { volume: 0, point: suppliedPoint });
+const general: import('tschevie').GeneralSpinCharacter = generalSpinCharacter(3, {
+  kind: 'faithful',
+  symbol: [[2], [0]],
+  multiplier: new Rational(1, 2),
+  factors: [],
+});
+regularSpinValue({ kind: 'induced', row: general, coset: 'outside' });
+// @ts-expect-error A point on CJ also needs its central torus pairing.
+regularSpinValue({ kind: 'induced', row: general, coset: 'inside', point: suppliedPoint });
+// @ts-expect-error A volume coset is one bit.
+halfSpinObstruction(5, 2, []);
 const returnLabel: import('tschevie').OrthogonalReturnParameter = { symbol: [[1], [1]] };
 const orthogonalReturn: import('tschevie/unipotent').OrthogonalSpinReturn = orthogonalSpinReturn(
   3,

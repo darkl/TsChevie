@@ -472,6 +472,13 @@ then `ReturnAssignment.ts` matches the sums to the ordered differences.
 The orthogonal and symplectic returns share covering lattice pairings
 and cycle assignments in `spin/SpinReturnTori.ts`.
 
+The [marked spectrum evaluator](spin-assembly.md) in `irreducible/assembly/`
+uses `SpinSlots.ts` for the decorated negation test. `GeneralSpinCharacter.ts`
+applies the scalar pairing and `SpinPacket.ts` selects the ordered restriction.
+`RegularSpin.ts` handles both central coordinates of a regular embedding.
+`HalfSpinLevi.ts` computes the two obstructions and `HalfSpinFree.ts` assigns
+the free primaries before removing their geometric scalars.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinSeries.ts` applies the dual lift in the oriented frame and

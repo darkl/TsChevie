@@ -20,7 +20,11 @@ you what to evaluate.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `individual` | The component fails the lattice test. `ordinary` gives one irreducible row.                                                                                              |
 | `domino`     | [Section 21](classical-theory/exceptional-slots.md) allows free exchanged four-sets with arbitrary common partitions and an optional self-opposite slot of empty 2-core. |
-| `staircase`  | [Section 29](classical-theory/halfspin-cores.md) allows a pure slot $x^2=-\mu$ of staircase core $\delta_k$, with $n=k(k+1)/2+2m$.                                       |
+| `staircase`  | [Section 29](classical-theory/halfspin-cores.md) uses a slot $x^2=-\mu$ of staircase core $\delta_k$ with optional exchanged four-sets.                                  |
+
+With additional [exchanged factors](spin-assembly.md#diagonal-orbits-and-extensions),
+keep the full quotient column. The free determinant cut uses the scalar-adjusted
+rational point and the tuple transport also sees the original geometric point.
 
 For either pair, `ordinary` evaluates the sum $S$ on the quotient.
 Use `lifting` for the ordered pair at a rational Spin lift and
@@ -166,7 +170,8 @@ both orthogonal factors have the same degenerate symbol.
 Give their common row partition $\nu\vdash l$ as `partition`.
 Each factor has rank $r=2l$. Optionally supply `exceptional`,
 the partition $\lambda$ at $x^2=-\mu$, of even size $a$.
-The half-spin rank is $2r+a$. The [matching-fork theorem](classical-theory/mixtures.md#nonlifting-half-spin-coset-with-square-multiplier)
+Every additional block of degree $d$ and size $m$ adds $2dm$ to the
+half-spin rank $2r+a$. The [matching-fork theorem](classical-theory/mixtures.md#nonlifting-half-spin-coset-with-square-multiplier)
 also includes the pure graph case $a=0$.
 
 For example, take $r=2$ and $a=0$ in the first quotient over

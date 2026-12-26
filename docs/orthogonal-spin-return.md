@@ -2,14 +2,15 @@
 
 Use `orthogonalSpinReturn(q, label)` in even dimension when the
 two orthogonal eigenspaces of the dual point are exchanged by
-Frobenius. Their common rank is $r>0$. The remaining slot, if present,
+Frobenius. Their common rank is $r>0$. The second exceptional slot, if present,
 has $x^2=-\mu$ for the nonsquare multiplier $\mu$. For the pure $x$
 case see [dominoes and staircase cores](domino-spin.md). For a square
 multiplier see [graph pairs](graph-spin.md) and [mixed slots](mixed-spin.md).
 
 Give the orthogonal `symbol` over $q^2$ and the partition
 `exceptional` on the $x$ return. Its size $a$ is zero when omitted.
-The dimension is $4r+2a$. With $d$ the absolute even defect and
+The dimension is $4r+2a+4b$ with $b=\sum_i d_i m_i$ over any additional
+[exchanged four-sets](spin-assembly.md#individual-spin-rows) in `blocks`. With $d$ the absolute even defect and
 $\kappa$ the quadratic character of the odd field, the return and
 ambient Witt signs are $(-1)^{d/2}=(-1)^a$ and $\kappa(-1)^a$.
 The kernel acts by $-1$.
@@ -134,7 +135,7 @@ class where both differences vanish.
 
 ## The marked volume
 
-The normalized dual logarithms are $0^r,(1/2)^r,(1/4)^a$.
+On the exceptional slots the normalized dual logarithms are $0^r,(1/2)^r,(1/4)^a$.
 Frobenius exchanges the first two lists. Put the return determinant
 on the arrow from the first list and use $-\kappa(-1)$ on the last.
 `orientation: -1` conjugates by reversal of the first zero coordinate.
@@ -143,9 +144,10 @@ $V=(1/2,\ldots,1/2)+\rho e_1$. Both options default to the first
 frame (`orientation: 1`, `volume: 0`).
 
 Pairing $quw_F-u$ with $V$ gives `beta` $=\chi_Z(V)$. In the first
-frame its exponent in quarters is
+frame the contribution of the exceptional slots in quarters is
 $r(q-1)+a(-\kappa(-1)q-1)/2+2\rho$. Reversing the frame subtracts
-$2q$. The two central sectors therefore have opposite values on $V$.
+$2q$. Multiply the resulting phase by the central character at the free
+volume on the additional blocks. The two central sectors therefore have opposite values on $V$.
 Translation by $V$ interchanges the sign spaces and keeps the
 primitive forms. Take the translated lift as reference there.
 The scalar character on each returning orthogonal cycle $(j,\tau)$
@@ -161,7 +163,7 @@ An optional second argument accepts a column of the same class
 constructed with `ordinary.group`.
 
 For even $a$ and $\beta=1$, `halfSpin` uses the quotient killing
-the marked $V$. Its lattice index is $\eta=\rho+(2r+a)/2\bmod 2$.
+the marked $V$. Its lattice index is $\eta=\rho+(2r+a+2b)/2\bmod 2$.
 At equal rows select a `dualLift` and one `fork` as in the
 [matching-fork order](half-spin.md#matching-orthogonal-forks).
 On the nonlifting coset there is one linear selection over $q^2$.

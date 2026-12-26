@@ -235,3 +235,13 @@ export {
   type RegularSpinArgument,
   type StableHalfSpinMark,
 } from './irreducible/assembly/RegularSpin.js';
+
+export {
+  spinPacket,
+  halfSpinOrbitValue,
+  type SpinPacket,
+  type SpinPacketPoint,
+  type SpinPacketParameter,
+  type SpinPairedLabel,
+  type HalfSpinOrbitPoint,
+} from './irreducible/assembly/SpinPacket.js';

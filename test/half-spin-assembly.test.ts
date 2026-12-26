@@ -141,3 +141,48 @@ it('keeps the additional dual orbits on the actual quotient torus at both matchi
   expect(ns.ordinary.constituentCount).toBe(2);
   expect(ns.ordinary.degree).toEqual(nonsquare.ordinary.degree);
 }, 30000);
+
+// The free weight is 14 for GL₂(25) and −6 for GU₂(7). At the four
+// degree-two starts the character sum is −2 at 1/6 and zero at 1/24.
+// At the two unitary starts removing d gives 0 and 1/8, of sum 1+i.
+it('uses every start of a higher-degree orbit and the shifted Hermitian cut', () => {
+  for (const [q, degree, returnSign, denominator, quotient, phase, starts, rational, norm] of [
+    [5, 2, 1, 24, 0, 6, ['1/6', '5/6', '1/3', '2/3'], ['1/6', '5/6', '1/3', '2/3'], 16],
+    [5, 2, 1, 24, 0, 24, ['1/24', '23/24', '17/24', '7/24'], ['1/24', '23/24', '17/24', '7/24'], 0],
+    [7, 1, -1, 8, 1, 16, ['1/16', '15/16'], ['1/8', '0'], 8],
+  ] as const) {
+    const row = halfSpinCharacter(q, {
+      dimension: 12 + 4 * degree,
+      multiplier: new Rational(0),
+      end: 1,
+      quotient,
+      dualLift: 1,
+      exceptional: { phase: new Rational(1, 4), partition: [3, 2, 1] },
+      blocks: [{ degree, sign: returnSign, phase: new Rational(1, denominator), partition: [1] }],
+    });
+    if (row.kind !== 'staircase') {
+      throw new Error('Expected a nonminimal staircase');
+    }
+    const positions: string[] = [],
+      reduced: string[] = [];
+    const trace = row.nonlifting({
+      fixed: { partition: [5, 1], signs: [-1, -1] },
+      free: [{ degree, sign: returnSign, phase: new Rational(1, phase), partition: [2] }],
+      lift: 1,
+      spinor: 1,
+      cut: () => 1,
+      transportTuple({ paired }: api.HalfSpinPosition): Sign {
+        if (paired === undefined) {
+          throw new Error('Missing free return');
+        }
+        positions.push(String(paired.primaries[0].phase));
+        reduced.push(String(paired.rational[0].phase));
+        return 1;
+      },
+    });
+    expect(positions).toEqual(starts);
+    expect(reduced).toEqual(rational);
+    const expected = new CyclotomicHalfPolynomial([norm], 6 + degree);
+    expect(trace.column(trace).toCanonical(24)).toEqual(expected.toCanonical(24));
+  }
+});
