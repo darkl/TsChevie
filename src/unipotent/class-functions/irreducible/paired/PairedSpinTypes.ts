@@ -52,16 +52,16 @@ export interface PairedSpinPrimary {
 }
 
 /** The framed tuple used to evaluate the full GL or GU involution in Proposition 18.3. */
-export interface PairedSpinCut {
+export interface PairedSpinCut<Start = PairedSpinPrimary> {
   readonly block: number;
-  readonly primaries: readonly PairedSpinPrimary[];
+  readonly primaries: readonly Start[];
   /** Actual even Jordan lengths, one partition for each primary in this block. */
   readonly partitions: readonly (readonly number[])[];
 }
 
 /** One transported two-block source, including its actual return permutations. */
-export interface PairedSpinSource {
-  readonly primaries: readonly PairedSpinPrimary[];
+export interface PairedSpinSource<Start = PairedSpinPrimary> {
+  readonly primaries: readonly Start[];
   /** One cycle partition per primary, including the unitary reversal. */
   readonly cycles: readonly (readonly number[])[];
   /** The second Levi lift, conjugate by a reversal on each fixed eigenspace. */

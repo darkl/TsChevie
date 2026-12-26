@@ -14,6 +14,7 @@ import {
   initialReturn,
 } from '../ordinary-return/ReturnAssignment.js';
 import { returnShape, type ReturnShape } from '../orthogonal-return/OrthogonalReturnOrder.js';
+import type { OrthogonalValueParameter } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { returnSignAt, type SpinReturnSign } from '../spin/SpinReturnSigns.js';
 import {
@@ -41,10 +42,25 @@ export interface SpinPairAttachment {
   readonly reference: readonly [ReferenceRow, ReferenceRow];
 }
 
+/** Every cut and transport uses the original primary indices. Reject implicit orbit mergers. */
+export function checkPacketOrbits(
+  point: FaithfulGSpinPoint,
+  normalized: OrthogonalValueParameter,
+): void {
+  if (
+    normalized.stratum === 'semisimple-cycles' &&
+    normalized.cycles.length !== point.vector.cycles.length
+  ) {
+    throw new RangeError('Combine repeated reciprocal eigenvalue orbits into a single primary');
+  }
+}
+
 /** Ordinary S+ and, at unequal D symbols, S− on the same vector frame. */
 export function packetSums(
   order: PacketShape,
   point: FaithfulGSpinPoint,
+  extraFactors: FaithfulGSpinCharacter['factors'] = [],
+  frame: Sign = 1,
 ): readonly FaithfulGSpinCharacterExpression[] {
   const {
     symbol,
@@ -62,18 +78,21 @@ export function packetSums(
   if (lambda.length > 0) {
     factors.push({ degree: 1, sign, partition: lambda, character: 'k' });
   }
+  factors.push(...extraFactors);
   function sum(extra: Pick<FaithfulGSpinCharacter, 'orientation' | 'constituent'>) {
-    return faithfulGSpinCharacterExpression(
+    const row = faithfulGSpinCharacterExpression(
       group,
       { symbol: symbol.rows, factors, multiplierCharacter: 'm', ...extra },
       point,
       maximumTerms,
     );
+    checkPacketOrbits(point, row.parameter.vector);
+    return row;
   }
   if (order.odd) {
     return [sum({})];
   }
-  const { orientation } = order;
+  const orientation = (order.orientation * frame) as Sign;
   if (order.equal) {
     return [sum({ orientation })];
   }

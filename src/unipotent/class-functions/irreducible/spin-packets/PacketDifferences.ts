@@ -9,7 +9,7 @@ import {
   type RelativeSignedCycle,
   type SignedMatchingBlock,
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import { mixedTerms } from '../mixed/MixedSpinLocal.js';
+import { mixedTerms, type MixedComponent } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTerm, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
 import { diagonalPrimaries } from '../orthogonal-return/ReturnDescent.js';
@@ -131,21 +131,39 @@ export function packetDifferences(
   point: FaithfulSpinPacketPoint,
   vector: PacketVector,
 ): readonly Polynomial[] {
+  const terms = orderedPacketTerms(order, point, vector, true, assignments);
+  return Object.freeze(terms.map(difference));
+}
+
+/** Apply the same seed expansion and diagonal transport to each determinant monomial. */
+export function orderedPacketTerms<P>(
+  order: PacketShape,
+  point: FaithfulSpinPacketPoint<P>,
+  vector: PacketVector,
+  pure: boolean,
+  allocate: (
+    v: PacketVector,
+    positive: number,
+    negative: number,
+    word: MixedSpinWord,
+    count: () => void,
+  ) => Iterable<PairedWord<P>, void, undefined>,
+): readonly (readonly MixedComponent[])[] {
   const words = mixedExpansion(order);
-  function terms(v: PacketVector, marks: FaithfulSpinPacketPoint): readonly MixedSpinTerm[] {
-    return mixedTerms<SpinPacketStart>(
+  function terms(v: PacketVector, marks: FaithfulSpinPacketPoint<P>): readonly MixedComponent[] {
+    return mixedTerms<P>(
       order,
       words,
       marks,
       v,
-      (positive, negative, word, count) => assignments(v, positive, negative, word, count),
-      true,
+      (positive, negative, word, count) => allocate(v, positive, negative, word, count),
+      pure,
       () => 1,
     );
   }
   const first = terms(vector, point);
   if (order.odd || order.equal) {
-    return Object.freeze([difference(first)]);
+    return [first];
   }
   let second = first;
   if (order.firstIndex === 0) {
@@ -157,5 +175,5 @@ export function packetDifferences(
     const translated = terms({ ...vector, primary, lift }, { ...point, primary, spinor, lift });
     second = diagonalTerms(translated, order);
   }
-  return Object.freeze([difference(first), difference(second)]);
+  return [first, second];
 }

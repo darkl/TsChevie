@@ -252,7 +252,21 @@ export type {
 export type {
   FaithfulSpinPacketRow,
   FaithfulSpinPacketTerm,
+  SpinPacketPower,
 } from './irreducible/spin-packets/PacketTerms.js';
+export {
+  exchangedSpinPacketExpression,
+  ExchangedSpinPacketExpression,
+  type SpecializedExchangedSpinPacket,
+} from './irreducible/spin-exchange/ExchangedSpinPacket.js';
+export type {
+  ExchangedSpinBlock,
+  ExchangedSpinCoordinate,
+  ExchangedSpinCondition,
+  ExchangedSpinPacketLabel,
+  ExchangedSpinPacketPoint,
+  ExchangedSpinStart,
+} from './irreducible/spin-exchange/ExchangeSpectrum.js';
 export type { SpinPairAttachment } from './irreducible/spin-packets/PacketOrdinary.js';
 export type { SpinReturnSign } from './irreducible/spin/SpinReturnSigns.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';

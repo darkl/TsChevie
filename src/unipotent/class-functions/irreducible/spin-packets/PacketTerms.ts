@@ -1,4 +1,6 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { finiteField } from '../../../../algebra/FiniteField.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -7,10 +9,8 @@ import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { returnSignAt, type SpinReturnSign } from '../spin/SpinReturnSigns.js';
 import type { FaithfulGSpinCharacterExpression } from '../spin-expressions/FaithfulGSpinCharacter.js';
-import type {
-  FaithfulGSpinTerm,
-  FaithfulGSpinPower,
-} from '../spin-expressions/FaithfulGSpinTerms.js';
+import type { FaithfulGSpinPower } from '../spin-expressions/FaithfulGSpinTerms.js';
+import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import {
   attachmentAt,
   packetAttachment,
@@ -19,7 +19,11 @@ import {
 } from './PacketOrdinary.js';
 import type { PacketShape, SpinFieldResidue } from './PacketShape.js';
 
-type Power = Omit<FaithfulGSpinPower, 'coordinate'>;
+/** A marked exponent. A coordinate multiplies it by the corresponding free dual residue. */
+export interface SpinPacketPower extends Omit<FaithfulGSpinPower, 'coordinate'> {
+  readonly coordinate?: number;
+}
+type Power = SpinPacketPower;
 
 /** One collected term of an individual Spin character. Multiply the coefficient
  * by the indicated signs and the exponential of the summed powers in turns. */
@@ -29,6 +33,8 @@ export interface FaithfulSpinPacketTerm {
     readonly kind: 'theta';
     /** Apply each exponent to the marked representative in [0,1) before reducing the sum. */
     readonly powers: readonly Power[];
+    /** Multiply by the absolute-trace quadratic Gauss sum divided by √q. */
+    readonly absoluteGauss?: true;
     /** Ordinary source sign from the lower-height congruence. Defaults to +1. */
     readonly sourceSign?: SpinReturnSign;
     /** Pair assignment on a D graph term when the field residue alone does not decide it. */
@@ -50,16 +56,18 @@ const half = new Rational(1, 2);
 const quarter = new Rational(1, 4);
 const unit: Theta = Object.freeze({ kind: 'theta', powers: Object.freeze([]) });
 
-function collect(terms: Terms, theta: Theta, value: Polynomial): void {
+/** Combine terms with the same character, class phase and sign rules. */
+export function collect(terms: Terms, theta: Theta, value: Polynomial): void {
   if (value.isZero) {
     return;
   }
   const { powers, sourceSign, attachment } = theta;
   const key = JSON.stringify([
+    theta.absoluteGauss,
     sourceSign?.height,
     sourceSign?.form,
     attachment !== undefined,
-    powers.map((p) => [expressionKey(p.argument), p.exponent.toString()]).sort(),
+    powers.map((p) => [p.coordinate, expressionKey(p.argument), p.exponent.toString()]).sort(),
   ]);
   const previous = terms.get(key);
   let coefficient = value;
@@ -73,31 +81,29 @@ function collect(terms: Terms, theta: Theta, value: Polynomial): void {
   }
 }
 
-// The fixed powers of −1 have denominators dividing four. Their
-// exponents modulo two therefore depend only on q modulo eight.
-function phase(
-  order: PacketShape,
+/** Collect affine exponents and resolve fixed powers of −1 on the residue branch. */
+export function packetPhase(
   residue: SpinFieldResidue,
-  term: FaithfulGSpinTerm,
+  theta: Theta,
+  coefficient: Polynomial,
 ): FaithfulSpinPacketTerm {
-  let coefficient = Polynomial.of(term.coefficient);
   const weights = new Map<string, Power>();
-  for (const p of term.theta.powers) {
+  for (const p of theta.powers) {
     const { argument } = p;
-    let exponent = packetExponent(order, p.coordinate, p.exponent);
+    let { exponent } = p;
+    if (argument.kind === 'constant' && argument.value === 1) {
+      continue;
+    }
     if (
       argument.kind === 'constant' &&
+      p.coordinate === undefined &&
       exponent.valuation >= 0 &&
       4n % exponent.denominator === 0n
     ) {
-      if (argument.value === -1) {
-        coefficient = coefficient.scale(
-          rootOfUnity(moduloOne(exponent.evaluate(residue).mul(half))),
-        );
-      }
+      coefficient = coefficient.scale(rootOfUnity(moduloOne(exponent.evaluate(residue).mul(half))));
       continue;
     }
-    const key = expressionKey(argument);
+    const key = JSON.stringify([p.coordinate, expressionKey(argument)]);
     const old = weights.get(key)?.exponent;
     if (old !== undefined) {
       exponent = new RationalLaurentPolynomial(
@@ -108,11 +114,13 @@ function phase(
     if (exponent.isZero) {
       weights.delete(key);
     } else {
-      weights.set(key, Object.freeze({ argument, exponent }));
+      weights.set(key, Object.freeze({ ...p, exponent }));
     }
   }
-  const theta = Object.freeze({ ...term.theta, powers: Object.freeze([...weights.values()]) });
-  return { coefficient, theta };
+  return {
+    coefficient,
+    theta: Object.freeze({ ...theta, powers: Object.freeze([...weights.values()]) }),
+  };
 }
 
 /** Average the ordinary sums in largest-single order. Transport only their
@@ -120,14 +128,21 @@ function phase(
 export function packetRows(
   order: PacketShape,
   residue: SpinFieldResidue,
-  sums: readonly FaithfulGSpinCharacterExpression[],
-  differences: readonly Polynomial[],
+  sums: readonly Pick<FaithfulGSpinCharacterExpression, 'terms'>[],
+  differences: readonly (Polynomial | readonly FaithfulSpinPacketTerm[])[],
+  substitute: (p: FaithfulGSpinPower) => readonly Power[] = (p) => [
+    { argument: p.argument, exponent: packetExponent(order, p.coordinate, p.exponent) },
+  ],
 ): readonly FaithfulSpinPacketRow[] {
   const common = new Map<string, FaithfulSpinPacketTerm>();
   const graph = new Map<string, FaithfulSpinPacketTerm>();
   for (const [index, sum] of sums.entries()) {
     for (const term of sum.terms) {
-      const { theta, coefficient } = phase(order, residue, term);
+      const { theta, coefficient } = packetPhase(
+        residue,
+        { ...term.theta, powers: term.theta.powers.flatMap(substitute) },
+        Polynomial.of(term.coefficient),
+      );
       if (order.equal) {
         collect(common, theta, coefficient.scale(half));
       } else {
@@ -155,7 +170,14 @@ export function packetRows(
     }
     for (const spinor of [1, -1] as const) {
       const terms = new Map(base);
-      collect(terms, unit, delta.scale(half.mul(spinor)));
+      const weight = half.mul(spinor);
+      if (delta instanceof Polynomial) {
+        collect(terms, unit, delta.scale(weight));
+      } else {
+        for (const { theta, coefficient } of delta) {
+          collect(terms, theta, coefficient.scale(weight));
+        }
+      }
       rows.push(Object.freeze({ pair, spinor, terms: Object.freeze([...terms.values()]) }));
     }
   }
@@ -164,13 +186,15 @@ export function packetRows(
 
 /** Resolve only the marked powers and sign tests. All q exponents in the coefficients survive. */
 export function packetPolynomials(
-  rows: readonly FaithfulSpinPacketRow[],
+  rows: readonly Pick<FaithfulSpinPacketRow, 'terms'>[],
   field: bigint,
   values: ReadonlyMap<string, Rational>,
+  residues: readonly bigint[] = [],
 ): readonly Polynomial[] {
   const source = returnSignAt(field);
   let attachment: Sign | undefined;
-  function resolve(row: FaithfulSpinPacketRow): Polynomial {
+  let gauss: CyclotomicNumber | undefined;
+  function resolve(row: Pick<FaithfulSpinPacketRow, 'terms'>): Polynomial {
     let value = new Polynomial([]);
     for (const { theta, coefficient } of row.terms) {
       let sign: number = source(theta.sourceSign);
@@ -180,10 +204,18 @@ export function packetPolynomials(
       }
       let angle = new Rational(0);
       for (const power of theta.powers) {
-        const turns = eigenvaluePhase(power.argument, field, values);
+        let turns = eigenvaluePhase(power.argument, field, values);
+        if (power.coordinate !== undefined) {
+          turns = turns.mul(residues[power.coordinate]);
+        }
         angle = angle.add(turns.mul(power.exponent.evaluate(field)));
       }
-      value = value.add(coefficient.scale(rootOfUnity(moduloOne(angle)).mul(sign)));
+      let scalar = rootOfUnity(moduloOne(angle)).mul(sign);
+      if (theta.absoluteGauss) {
+        gauss ??= quadraticGaussPower(finiteField(field, 0), 1, 1).coefficients[0];
+        scalar = scalar.mul(gauss);
+      }
+      value = value.add(coefficient.scale(scalar));
     }
     return value;
   }

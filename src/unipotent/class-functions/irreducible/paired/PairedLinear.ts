@@ -179,6 +179,19 @@ export function sourceCoefficients(
   cut: PairedSpinClass['cut'],
   maximumTerms: number,
 ): readonly SourceCoefficient[] {
+  return determinantSources(row, primaries, maximumTerms, (shape, partitions) => {
+    const sign = checkedSign(cut({ block, primaries, partitions }), 'Determinant cut mark');
+    return compressedValue(row, primaries, shape, maximumTerms).scale(sign);
+  });
+}
+
+/** Invert the same tensor Green matrix for an evaluated or formal determinant character. */
+export function determinantSources(
+  row: Pick<PairedReturn, 'degree' | 'sign'>,
+  primaries: readonly Pick<PairedSpinPrimary, 'degree' | 'size'>[],
+  maximumTerms: number,
+  trace: (shape: readonly Partition[], partitions: readonly Partition[]) => Polynomial,
+): readonly SourceCoefficient[] {
   const axes = primaries.map(({ degree, size }): Axis => {
     let sign: Sign = 1;
     if (row.sign === -1 && degree % 2 !== 0) {
@@ -199,8 +212,7 @@ export function sourceCoefficients(
       throw new RangeError('Paired determinant expansion exceeds maximumTerms');
     }
     const partitions = Object.freeze(shape.map((p) => Object.freeze(p.map((k) => 2 * k))));
-    const sign = checkedSign(cut({ block, primaries, partitions }), 'Determinant cut mark');
-    values.push(compressedValue(row, primaries, shape, maximumTerms).scale(sign));
+    values.push(trace(shape, partitions));
     tuples.push(Object.freeze(shape));
   }
   visit(0, []);

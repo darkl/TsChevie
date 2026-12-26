@@ -5,7 +5,7 @@ import {
 } from '../ordinary-return/OrthogonalReturnSum.js';
 import { returnAssignment } from '../ordinary-return/ReturnAssignment.js';
 import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
-import { mixedDifference } from '../mixed/MixedSpinLocal.js';
+import { mixedDifference, type MixedComponent } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTrace, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
 import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
@@ -68,9 +68,9 @@ export type OrthogonalSpinReturn = OrthogonalReturnOrdered | OrthogonalReturnFor
 
 /** Apply H to the signed alphabets at defect zero or to the translated primitive at positive defect. */
 export function diagonalTerms(
-  terms: MixedSpinTrace['terms'],
+  terms: readonly MixedComponent[],
   order: ReturnShape,
-): MixedSpinTrace['terms'] {
+): readonly MixedComponent[] {
   return terms.map((term) => {
     if (order.firstIndex === 0) {
       const parity = (-1) ** term.c[1].length;

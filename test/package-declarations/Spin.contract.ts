@@ -11,6 +11,7 @@ import {
   generalSpinCharacter,
   faithfulGSpinCharacterExpression,
   faithfulSpinPacketExpression,
+  exchangedSpinPacketExpression,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -290,6 +291,43 @@ const markedSpin: import('tschevie/unipotent').FaithfulSpinPacketPoint = {
 };
 const symbolicPacket: import('tschevie').FaithfulSpinPacketExpression =
   faithfulSpinPacketExpression(ordinaryLabel, markedSpin, 3);
+const pairedBlock: import('tschevie').ExchangedSpinBlock = {
+  degree: 1,
+  sign: -1,
+  partition: [1],
+  character: 'k',
+  exchanged: false,
+};
+const exchangedLabel: import('tschevie/unipotent').ExchangedSpinPacketLabel = {
+  symbol: [[0], []],
+  blocks: [pairedBlock],
+};
+const pairedPoint: import('tschevie').ExchangedSpinPacketPoint = {
+  primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+  column: { plusOne: '5' },
+  lift: 1,
+  spinor: 1,
+  cut: ({ primaries }) => {
+    const start: import('tschevie').ExchangedSpinStart = primaries[0];
+    return 1;
+  },
+  free: { complete: () => ({ spinor: 1 }), transport: () => ({ sign: 1 }) },
+};
+const exchangedRows: import('tschevie').ExchangedSpinPacketExpression =
+  exchangedSpinPacketExpression(exchangedLabel, pairedPoint, 3);
+const powers: readonly import('tschevie').SpinPacketPower[] =
+  exchangedRows.differences[0][0].theta.powers;
+const ordered: import('tschevie/unipotent').SpecializedExchangedSpinPacket =
+  exchangedRows.specialize({ fieldSize: 3, character: [0], eigenvalues: {} });
+// @ts-expect-error Every free orbit needs the Frobenius exchange bit.
+const incompleteBlock: import('tschevie').ExchangedSpinBlock = {
+  degree: 1,
+  sign: 1,
+  partition: [1],
+  character: 'k',
+};
+// @ts-expect-error A determinant cut is a required rational mark.
+exchangedSpinPacketExpression(exchangedLabel, markedSpin, 3);
 const rowTerms: readonly import('tschevie').FaithfulSpinPacketTerm[] = symbolicPacket.rows[0].terms;
 const signedPacket: import('tschevie/unipotent').SpecializedFaithfulSpinPacket =
   symbolicPacket.specialize({ fieldSize: 27n, eigenvalues: {} });

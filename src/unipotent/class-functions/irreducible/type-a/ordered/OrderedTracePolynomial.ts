@@ -42,10 +42,28 @@ export function compressedLinearValue(
   readonly primary: readonly LinearJordanPrimary[];
   readonly ordinary: CyclotomicHalfPolynomial;
 } {
-  const values = new Map<string, Rational>();
-  const primary = primaries.map(({ degree, phase }, i) => {
+  const values = new Map(primaries.map(({ phase }, i) => ['x' + i, phase] as const));
+  const { primary, terms } = compressedLinearTerms(
+    row.character,
+    primaries,
+    shape,
+    maximumTerms,
+    step,
+  );
+  const ordinary = characterPhasePolynomial(terms, fieldSize, values, row.residues);
+  return { primary, ordinary };
+}
+
+/** Expand the compressed full-group character before inserting its determinant residues. */
+export function compressedLinearTerms(
+  character: GeneralLinearJordanCharacter,
+  primaries: readonly { readonly degree: number }[],
+  shape: readonly (readonly number[])[],
+  maximumTerms: number,
+  step: 1 | -1,
+) {
+  const primary = primaries.map(({ degree }, i) => {
     const name = 'x' + i;
-    values.set(name, phase);
     let element;
     if (step === -1 && degree % 2 !== 0) {
       element = symbolicElement(name, { fieldDegree: 2 * degree, norm: symbolicConstant(1) });
@@ -61,9 +79,8 @@ export function compressedLinearValue(
     return Array.from({ length: degree }, (_, j) => symbolicFrobenius(element, j));
   });
 
-  const terms = linearCharacterTerms(row.character, primary, orbits, maximumTerms, step);
-  const ordinary = characterPhasePolynomial(terms, fieldSize, values, row.residues);
-  return { primary, ordinary };
+  const terms = linearCharacterTerms(character, primary, orbits, maximumTerms, step);
+  return { primary, terms };
 }
 
 /** Apply the Hermitian regular sign and the possible middle quadratic Gauss factor. */

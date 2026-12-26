@@ -59,11 +59,12 @@ export function returnShape(
   residue: bigint,
   label: OrthogonalReturnParameter,
   requirePair: boolean = true,
+  extraRank: number = 0,
 ): ReturnShape {
   const { minus, two } = quadraticSigns(residue);
   const symbol = new ClassicalSymbol(label.symbol);
   const { rank, defect } = symbol;
-  if (rank < 1 || defect % 2 !== 0) {
+  if (rank + extraRank < 1 || defect % 2 !== 0) {
     throw new RangeError('Use positive rank and even defect for the orthogonal return');
   }
   const lambda = Object.freeze([...(label.exceptional ?? [])]);
@@ -97,7 +98,7 @@ export function returnShape(
   const l = rank - initialRank(defect);
   const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
   const domain = {
-    dimension: pairedDimension(label.blocks ?? [], a, rank),
+    dimension: pairedDimension(label.blocks ?? [], a, rank + extraRank),
     maximumTerms: enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms'),
     coveringSign: -1 as const,
   };

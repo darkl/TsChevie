@@ -1544,6 +1544,7 @@ even where `unipotentCharacters` lists every local unipotent choice.
 | [Spin, Ω and GSpin vector sector](spin-assembly.md#vector-restrictions-before-choosing-a-field), odd     | Formal · `vectorSpinCharacterExpression` gives one GSpin row or a Spin restriction, conditional on the dual orbits when needed.                                                                                 | Use SO class families and the norm condition. A split restriction gives the pair sum.                                                               |
 | [Faithful GSpin](spin-assembly.md#the-quadratic-return-in-faithful-gspin), odd                           | Formal · `faithfulGSpinCharacterExpression` retains the nonsquare multiplier, quadratic symbol, GL and U residues, scalar and norm twist.                                                                       | Supply the marked SO projection, covering lift and, for unequal D rows, the ordinary constituent. A split Spin restriction gives a pair sum.        |
 | [Ordered faithful Spin](spin-assembly.md#ordered-faithful-spin-packets-before-choosing-a-field), odd     | Formal · `faithfulSpinPacketExpression` gives the individual rows for a positive-rank quadratic return with optional order-four slot.                                                                           | Specify the residue modulo eight, Cayley and lift marks, native columns in B, quadratic values on free class orbits and local transports.           |
+| [Exchanged Spin pairs](spin-assembly.md#exchanged-linear-and-unitary-four-sets), odd                     | Formal · `exchangedSpinPacketExpression` handles free GL and U four-sets for either covering sign and faithful mixtures with quadratic and order-four slots.                                                    | Supply the exchange bits, determinant cuts and regular transports. The formula keeps the dual residues and absolute-trace phase.                    |
 | [Marked Spin, Ω and GSpin](spin-assembly.md), odd                                                        | Phases · `generalSpinCharacter`, `spinPacket` and `regularSpinValue` for the two-centre embedding                                                                                                               | Supply the spectrum, lift, signs and local transport for faithful rows or ordered pairs. For PΩ also check the remaining rational centre.           |
 | [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`                                                                                               | Supply the kernel, volume character, diagonal orbit and lifting bit. The separate Levi obstruction uses marked determinants.                        |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
@@ -1556,11 +1557,11 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Extend formal signed differences to the remaining spectra.** Add the
-   exchanged GL and U dual four-sets with their compressed determinant cuts,
-   the pure type A involutions and the positive-covering graph and spinor
-   pairs. Their [marked values](spin-assembly.md#individual-spin-rows) currently
-   take field phases.
+1. **Extend formal signed differences to the remaining spectra.** Handle
+   the self-opposite type A slot without a quadratic symbol, including its
+   staircase reference, and the positive-covering graph and spinor pairs
+   with fixed factors. Their [marked values](spin-assembly.md#individual-spin-rows)
+   currently take field phases.
 2. **Connect the finite images and quotient choices.** Expose the central
    test for PΩ and the diagonal action on the marked half-spin packet.
    Today the caller supplies this information. Check both volume kernels,

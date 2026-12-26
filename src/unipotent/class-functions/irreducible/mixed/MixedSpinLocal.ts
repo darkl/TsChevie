@@ -54,7 +54,15 @@ interface Frame<P> {
   readonly count: () => void;
 }
 
-type Evaluate = (word: MixedSpinWord) => Polynomial;
+type Evaluate = (
+  word: MixedSpinWord,
+  add: (index: number | undefined, value: Polynomial) => void,
+) => void;
+
+/** One coefficient on a marked word, optionally indexed by a determinant monomial. */
+export interface MixedComponent extends MixedSpinTerm {
+  readonly phaseIndex?: number;
+}
 
 interface Position {
   readonly end?: Sign;
@@ -171,31 +179,7 @@ function assignment<P>(
   }
   const sector = order.sector;
   const rank = order.symbol.rank - initialRank(start.index);
-  return (word) => {
-    // The product of the inserted block scalars at −1 is ν(w)κ(−1)^l.
-    // A square reflection restores the chosen volume character.
-    const reflection = order.minus ** rank * (-1) ** word.c[1].length;
-    let value = zero;
-    const tuples = frame.assign(positive, negative, word, count);
-    for (const tuple of tuples) {
-      const { primaries, sourceCycles, coefficient, returns } = tuple;
-      for (const { sign, ...position } of lifts) {
-        if (
-          sector !== undefined &&
-          position.end !== undefined &&
-          position.end !== sector.end * reflection
-        ) {
-          continue;
-        }
-        const mark = transport(
-          frame,
-          { ...word, ...position, large, primaries, sourceCycles },
-          local.referenceOnly && frame.pure,
-        );
-        const product = targetProduct(targets, returns, mark);
-        value = value.add(product.mul(coefficient).scale(sign * transportSign(mark)));
-      }
-    }
+  function adjust(value: Polynomial, reflection: number, seedSign: Sign): Polynomial {
     if (sector !== undefined) {
       // At the empty seed all blocks of a volume translate of a
       // unipotent class are negative. Their scalars already contribute
@@ -216,9 +200,36 @@ function assignment<P>(
       return value.scale(rootTwo.div(2));
     }
     if (!order.odd && large === -1) {
-      return value.scale(central(order, initialRank(start.index), word.seedSign));
+      return value.scale(central(order, initialRank(start.index), seedSign));
     }
     return value;
+  }
+
+  return (word, add) => {
+    // The product of the inserted block scalars at −1 is ν(w)κ(−1)^l.
+    // A square reflection restores the chosen volume character.
+    const reflection = order.minus ** rank * (-1) ** word.c[1].length;
+    const tuples = frame.assign(positive, negative, word, count);
+    for (const tuple of tuples) {
+      const { primaries, sourceCycles, coefficient, returns } = tuple;
+      for (const { sign, ...position } of lifts) {
+        if (
+          sector !== undefined &&
+          position.end !== undefined &&
+          position.end !== sector.end * reflection
+        ) {
+          continue;
+        }
+        const mark = transport(
+          frame,
+          { ...word, ...position, large, primaries, sourceCycles },
+          local.referenceOnly && frame.pure,
+        );
+        const product = targetProduct(targets, returns, mark);
+        const value = product.mul(coefficient).scale(sign * transportSign(mark));
+        add(tuple.phaseIndex, adjust(value, reflection, word.seedSign));
+      }
+    }
   };
 }
 
@@ -259,7 +270,7 @@ export function mixedTerms<P>(
   assign: Assign<P>,
   pure: boolean,
   calibrate: (d: number, delta: Sign) => Sign,
-): readonly MixedSpinTerm[] {
+): readonly MixedComponent[] {
   const { coveringSign, maximumTerms } = order.domain;
   const spinor = spinWeight(point.spinor, vector.lift, coveringSign);
   if (
@@ -271,7 +282,7 @@ export function mixedTerms<P>(
     return [];
   }
   const count = spinTermCounter(maximumTerms, 'Mixed spin induction exceeds maximumTerms');
-  const terms: MixedSpinTerm[] = [];
+  const terms: MixedComponent[] = [];
   for (const index of mixedIndices(order)) {
     const start = mixedSeed(order, index);
     const local = models({ order, point, vector, count, assign, pure }, start);
@@ -279,19 +290,29 @@ export function mixedTerms<P>(
       continue;
     }
     for (const word of words(index)) {
-      let sum = zero;
+      const sums = new Map<number | undefined, Polynomial>();
+      function add(index: number | undefined, value: Polynomial): void {
+        sums.set(index, (sums.get(index) ?? zero).add(value));
+      }
       for (const evaluate of local) {
-        sum = sum.add(evaluate(word));
+        evaluate(word, add);
       }
-      if (sum.isZero) {
-        continue;
+      for (const [phaseIndex, sum] of sums) {
+        if (sum.isZero) {
+          continue;
+        }
+        const sign = spinor * calibrate(index, word.seedSign);
+        const scalar = start.scale.scale(sign);
+        const gauss = regularProduct(order.minus, word.c).mul(regularProduct(order.minus, word.x));
+        const induction = sum.mul(scalar).mul(gauss);
+        const contribution = induction.scale(word.coefficient);
+        const term = { ...word, induction, contribution };
+        if (phaseIndex === undefined) {
+          terms.push(Object.freeze(term));
+        } else {
+          terms.push(Object.freeze({ ...term, phaseIndex }));
+        }
       }
-      const sign = spinor * calibrate(index, word.seedSign);
-      const scalar = start.scale.scale(sign);
-      const gauss = regularProduct(order.minus, word.c).mul(regularProduct(order.minus, word.x));
-      const induction = sum.mul(scalar).mul(gauss);
-      const contribution = sum.mul(scalar).scale(word.coefficient).mul(gauss);
-      terms.push(Object.freeze({ ...word, induction, contribution }));
     }
   }
   return terms;

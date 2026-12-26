@@ -48,6 +48,30 @@ export type PairedSourceDomain = Pick<
   'blocks' | 'rankSign' | 'field' | 'dimension' | 'maximumTerms' | 'coveringSign' | 'scalarExponent'
 >;
 
+/** Quotient the two signed Frobenius slots by the order-two determinant twist. */
+export function pairedCharacters(partition: readonly number[], exchanged: boolean) {
+  let character: GeneralLinearJordanCharacter;
+  if (exchanged) {
+    character = { factors: [{ degree: 2, partition, character: 'b' }] };
+  } else {
+    character = { factors: ['a', 'b'].map((name) => ({ degree: 1, partition, character: name })) };
+  }
+  character = Object.freeze({
+    factors: Object.freeze(character.factors.map((f) => Object.freeze(f))),
+  });
+  const { character: smaller, coordinates } = compressLinearCharacter(
+    character,
+    {
+      order: 2,
+      determinantPermutation: [1, 0],
+      index: 0,
+      originPower: 0,
+    },
+    2,
+  );
+  return { character, smaller, coordinates };
+}
+
 function returnRow(
   field: FiniteField,
   multiplier: Rational,
@@ -75,28 +99,13 @@ function returnRow(
   // the inverse Frobenius convention in the GU label.
   const beta = moduloOne(phase.sub(a));
   const step = BigInt(sign) * Q;
-  let character: GeneralLinearJordanCharacter;
+  const { character, smaller, coordinates } = pairedCharacters(partition, exchanged);
   let residues: readonly bigint[];
   if (exchanged) {
-    character = { factors: [{ degree: 2, partition, character: 'b' }] };
     residues = [beta.mul(Q * Q - 1n).toBigInt()];
   } else {
-    character = { factors: ['a', 'b'].map((name) => ({ degree: 1, partition, character: name })) };
     residues = [beta, moduloOne(beta.add(half))].map((t) => t.mul(step - 1n).toBigInt());
   }
-  character = Object.freeze({
-    factors: Object.freeze(character.factors.map((f) => Object.freeze(f))),
-  });
-  const { character: smaller, coordinates } = compressLinearCharacter(
-    character,
-    {
-      order: 2,
-      determinantPermutation: [1, 0],
-      index: 0,
-      originPower: 0,
-    },
-    2,
-  );
   const compressed = compressedLinearResidues(character, coordinates, [1], Q, residues, sign);
   return {
     degree,

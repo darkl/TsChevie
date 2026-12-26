@@ -51,7 +51,7 @@ export interface SpinPacketStart {
 
 /** Symbolic vector class in the signed Cayley frame. Type B uses the
  * native SO columns on occupied fixed spaces. Type D derives them from the signs. */
-export interface FaithfulSpinPacketPoint
+export interface FaithfulSpinPacketPoint<Start = SpinPacketStart>
   extends Pick<
     SpinPacketPoint,
     | 'orientation'
@@ -66,7 +66,7 @@ export interface FaithfulSpinPacketPoint
   > {
   readonly primary: readonly (SignedSpinFixed | SpinPacketOrbit)[];
   /** Supply tuple transport when one common sign does not specify the regular comparisons. */
-  transportTuple?(tuple: MixedSpinPosition<SpinPacketStart>): PairedSpinTransport;
+  transportTuple?(tuple: MixedSpinPosition<Start>): PairedSpinTransport;
 }
 
 interface OddShape extends MixedSeries {
@@ -85,6 +85,7 @@ export interface PacketVector extends SpinLiftShape {
 export function packetShape(
   label: FaithfulSpinPacketLabel,
   residue: SpinFieldResidue,
+  extraRank: number = 0,
 ): PacketShape {
   if (![1, 3, 5, 7].includes(residue)) {
     throw new RangeError('Use an odd residue modulo 8');
@@ -93,10 +94,17 @@ export function packetShape(
     throw new RangeError('Use only the c and x slots in a formal faithful Spin packet');
   }
   const symbol = new ClassicalSymbol(label.symbol);
-  if (symbol.defect % 2 === 0) {
-    return returnShape(BigInt(residue), label);
+  if (symbol.rank === 0 && extraRank > 0 && (label.exceptional?.length ?? 0) > 0) {
+    throw new RangeError('A mixed order-four slot requires a positive quadratic return rank');
   }
-  if (symbol.rank < 1 || label.orientation !== undefined || label.volume !== undefined) {
+  if (symbol.defect % 2 === 0) {
+    return returnShape(BigInt(residue), label, true, extraRank);
+  }
+  if (
+    symbol.rank + extraRank < 1 ||
+    label.orientation !== undefined ||
+    label.volume !== undefined
+  ) {
     throw new RangeError(
       'Use a positive return rank in B and specify a volume or dual frame only in D',
     );
@@ -106,7 +114,7 @@ export function packetShape(
   const domain = {
     coveringSign: -1 as const,
     maximumTerms: enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms'),
-    dimension: pairedDimension([], a, symbol.rank, true),
+    dimension: pairedDimension([], a, symbol.rank + extraRank, true),
   };
   return {
     ...twoRunnerData(lambda),
@@ -137,7 +145,7 @@ function fixedColumn(block: SignedSpinFixed, name: string | undefined, minus: Si
 
 function projection(
   order: PacketShape,
-  point: FaithfulSpinPacketPoint,
+  point: Omit<FaithfulSpinPacketPoint, 'transportTuple'>,
   vector: PacketVector,
   plus: SignedSpinFixed | undefined,
   minus: SignedSpinFixed | undefined,
@@ -188,7 +196,7 @@ function projection(
 /** Build both class frames, checking the determinant and spinor character before support. */
 export function packetPoint(
   order: PacketShape,
-  point: FaithfulSpinPacketPoint,
+  point: Omit<FaithfulSpinPacketPoint, 'transportTuple'>,
 ): {
   readonly vector: PacketVector;
   readonly ordinary: FaithfulGSpinPoint;

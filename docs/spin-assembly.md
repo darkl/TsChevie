@@ -2,8 +2,8 @@
 
 In odd characteristic, start with the decorated dual spectrum and the rational
 Jordan class in its chosen frame. Vector rows, faithful GSpin rows and
-the ordered faithful Spin packets with only the two exceptional slots
-admit formulas before choosing the field. For the other marked packets,
+ordered Spin packets with quadratic returns or free four-sets admit
+formulas before choosing the field. For the other marked packets,
 supply the field and rational phases to fix the Frobenius orbits and signs.
 On a `CyclotomicHalfPolynomial`
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
@@ -15,6 +15,7 @@ specialize the polynomial.
 | Faithful GSpin with only GL and U returns          | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)           | Formal phases and polynomial coefficients       |
 | Faithful GSpin with a quadratic return             | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)            | One formal row with its source signs            |
 | Ordered faithful Spin rows with a quadratic return | [`faithfulSpinPacketExpression`](#ordered-faithful-spin-packets-before-choosing-a-field) | Two or four formal rows on an odd residue class |
+| Ordered Spin rows with exchanged GL and U factors  | [`exchangedSpinPacketExpression`](#exchanged-linear-and-unitary-four-sets)               | Formal phases and individual constituents       |
 | Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values              |
 | Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character |
@@ -347,9 +348,76 @@ signed support. `polynomialValues` resolves all signs and phases while
 retaining the polynomial coefficients. `specialize` evaluates those
 polynomials and gives the common individual degree.
 
-For additional exchanged dual four-sets, pure type A spectra and the
-positive covering character, use [the marked evaluator](#individual-spin-rows)
-with the field and the rational phases.
+## Exchanged linear and unitary four-sets
+
+Use `exchangedSpinPacketExpression` for a nonempty list of paired free
+orbits. Pure four-sets allow either covering sign in B and split D. Use
+`symbol: [[0], []]` in B and `symbol: [[], []]` in D for these rows.
+For a faithful packet with a positive-rank quadratic symbol, include the
+same `blocks` alongside the symbol and optional order-four partition.
+The [two exceptional slots](#ordered-faithful-spin-packets-before-choosing-a-field)
+determine the Witt form and the order of the two or four rows.
+
+```ts
+import { exchangedSpinPacketExpression } from 'tschevie';
+
+const pair = exchangedSpinPacketExpression(
+  {
+    symbol: [[0], []],
+    blocks: [{ degree: 1, sign: -1, partition: [1], exchanged: false, character: 'k' }],
+  },
+  {
+    primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+    column: { plusOne: '5' },
+    lift: 1,
+    spinor: 1,
+    cut: () => 1,
+    free: {
+      transport: () => ({ sign: 1 }),
+      complete: () => ({ spinor: 1 }),
+    },
+  },
+  3,
+);
+pair.differences[0][0].theta.absoluteGauss; // true
+pair.specialize({ fieldSize: 3, character: [0], eigenvalues: {} }).degree; // 20n
+```
+
+**Dual coordinates.** Write $Q=q^e$, $\epsilon=\texttt{sign}$ and
+$b=1$ for `exchanged: true`, $b=0$ otherwise. Set $m=1$ for the default
+faithful sign and $m=0$ for `coveringSign: 1`. One residue $k$ modulo
+$Q-\epsilon$ specifies a marked side in turns,
+
+$$
+v=\frac{k+(1-\epsilon)m/(2(q-1))+b/2}{Q-\epsilon}.
+$$
+
+The four-set consists of $v,v+1/2,m/(q-1)-v,m/(q-1)-v+1/2$ modulo one.
+Its first $e$ Frobenius translates must contain $4e$ distinct points,
+disjoint from every other block. The bit records whether the return
+negates the selected side. `characterConditions` retains these tests
+even on zero signed support.
+
+**Reading the terms.** Use the [determinant cuts and regular transports](paired-spin.md)
+of the same labelled Levi. Supply `free` for a pure packet, and
+`transport` or `transportTuple` for a quadratic return. Each start
+records the target primary, its Frobenius power and inversion, the orbit
+length over the return field and the compressed multiplicity. A power
+with `coordinate` multiplies its exponent by the corresponding $k$.
+The compressed determinant twist and its scalar extension have joint
+weight $\epsilon(2k+b-m(Q-1)/(q-1))+(Q-\epsilon)/2$. The auxiliary
+extension cancels. The common phase therefore passes unchanged through
+the Green inversion of Proposition 18.3.
+
+An `absoluteGauss` factor means $G_q/\sqrt q$ for the absolute-trace
+additive character. For instance the same residue branch gives $i$
+at $3$ and $-i$ at $27$. `polynomialValues` resolves the phases while
+retaining powers of $\sqrt q$. `specialize` also returns the evaluated
+rows, common degree and phase-resolved differences.
+
+For the self-opposite slot without a quadratic symbol, and for positive
+covering graph and spinor pairs with fixed factors, use the
+[marked evaluator](#individual-spin-rows) with field and rational phases.
 
 ## Ordinary rows and the splitting test
 

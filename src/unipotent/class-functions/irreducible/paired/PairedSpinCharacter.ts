@@ -44,7 +44,16 @@ export function* pairedSources(
   );
   const multiplier = extensionValue(domain, primaries);
   const initial = new Polynomial([multiplier.mul(domain.rankSign)]);
-  const ordered = domain.blocks.flatMap((_, i) =>
+  yield* tensorSources(factors, primaries, initial);
+}
+
+/** Multiply the determinant rows in Levi order, returning cycles in primary order. */
+export function* tensorSources(
+  factors: readonly (readonly SourceCoefficient[])[],
+  primaries: readonly Pick<PairedSpinPrimary, 'block'>[],
+  initial: Polynomial,
+): Generator<SourceCoefficient, void, undefined> {
+  const ordered = factors.flatMap((_, i) =>
     primaries.flatMap((f, j) => (f.block === i ? [j] : [])),
   );
   const cycles: (readonly number[])[] = [];

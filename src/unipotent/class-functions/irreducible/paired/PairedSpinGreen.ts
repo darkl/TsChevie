@@ -3,12 +3,9 @@ import type { Bipartition } from '../../../classical/characters/ClassicalSymbols
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { twoBlockFlags } from '../elliptic/SpinGreenFlags.js';
 import { triangularTwist, twoBlockTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
-import {
-  checkedSign,
-  type QuadraticSigns,
-  type SignedVectorClass,
-} from '../signed/SignedSpinDomain.js';
+import { checkedSign, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
+import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import { linearTarget } from './PairedLinear.js';
 import type { PairedSpinClass, PairedSpinTransport } from './PairedSpinTypes.js';
 
@@ -91,7 +88,7 @@ export function spinTarget(
 
 /** Reuse the same marked two-block factors over every assignment of semisimple scalars. */
 export function pairedTargets(
-  vector: SignedVectorClass,
+  vector: Pick<SpinLiftShape, 'primary' | 'minus' | 'two'>,
   point: Pick<PairedSpinClass, 'complete'>,
   count: () => void,
   threeSpace?: (block: SignedSpinFixed, index: number) => LocalTwist,

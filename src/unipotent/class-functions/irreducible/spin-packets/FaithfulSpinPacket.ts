@@ -26,6 +26,30 @@ import { packetPolynomials, packetRows, type FaithfulSpinPacketRow } from './Pac
 
 type Options = Pick<DeligneLusztigExpressionSpecialization, 'fieldSize' | 'eigenvalues'>;
 
+/** Validate field, reciprocal orbits, quadratic characters and spinor norm before resolving phases. */
+export function packetValues(
+  packet: Pick<FaithfulSpinPacketExpression, 'orbits' | 'conditions' | 'residue' | 'normCondition'>,
+  options: Options,
+) {
+  const { q, values } = validatedEigenvalues(
+    packet.orbits.map((o) => o.element),
+    packet.conditions,
+    options,
+  );
+  if (q % 8n !== BigInt(packet.residue)) {
+    throw new RangeError('The field size must have the selected residue modulo 8');
+  }
+  for (const { degree, element, sign, quadratic } of packet.orbits) {
+    const turns = eigenvaluePhase(element.expression, q, values);
+    const power = turns.mul(q ** BigInt(degree) - BigInt(sign)).toBigInt();
+    if ((power % 2n === 0n) !== (quadratic === 1)) {
+      throw new RangeError('The eigenvalue has the wrong quadratic character on its return torus');
+    }
+  }
+  checkNorm(packet.normCondition, symbolicConstant(1), q, values);
+  return { q, values };
+}
+
 /** The individual values in involution order at a compatible prime power. */
 export interface SpecializedFaithfulSpinPacket {
   readonly fieldSize: bigint;
@@ -70,9 +94,6 @@ export class FaithfulSpinPacketExpression {
     const { vector, ordinary, orbits } = packetPoint(order, point);
     const sums = packetSums(order, ordinary);
     const [first] = sums;
-    if (first.parameter.vector.cycles.length !== orbits.length) {
-      throw new RangeError('Combine repeated reciprocal eigenvalue orbits into a single primary');
-    }
     this.dimension = first.dimension;
     this.form = first.form;
     this.residue = residue;
@@ -87,24 +108,7 @@ export class FaithfulSpinPacketExpression {
   }
 
   #resolve(options: Options) {
-    const { q, values } = validatedEigenvalues(
-      this.orbits.map((o) => o.element),
-      this.conditions,
-      options,
-    );
-    if (q % 8n !== BigInt(this.residue)) {
-      throw new RangeError('The field size must have the selected residue modulo 8');
-    }
-    for (const { degree, element, sign, quadratic } of this.orbits) {
-      const turns = eigenvaluePhase(element.expression, q, values);
-      const power = turns.mul(q ** BigInt(degree) - BigInt(sign)).toBigInt();
-      if ((power % 2n === 0n) !== (quadratic === 1)) {
-        throw new RangeError(
-          'The eigenvalue has the wrong quadratic character on its return torus',
-        );
-      }
-    }
-    checkNorm(this.normCondition, symbolicConstant(1), q, values);
+    const { q, values } = packetValues(this, options);
     return { fieldSize: q, polynomials: packetPolynomials(this.rows, q, values) };
   }
 

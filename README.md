@@ -92,7 +92,9 @@ individual
 Here `individual` means the torus calculation gives one irreducible.
 For a split pair, check for `kind === 'sum'` and `constituentCount === 2`.
 The [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-over-the-field-of-three-elements)
-combines that sum with the ordered difference on the same lift.
+combines that sum with the ordered difference on the same lift. The
+[symbolic packet](docs/spin-assembly.md#exchanged-linear-and-unitary-four-sets)
+keeps the determinant residues and Gauss phase until specialization.
 The third outcome, `projection`, gives the uniform part of the sum. The
 [uniformity criterion](docs/faithful-spin.md) explains the distinction.
 For a general split packet, [choose the formula from the dual spectrum](docs/paired-spin.md#choose-a-formula-by-the-dual-spectrum).

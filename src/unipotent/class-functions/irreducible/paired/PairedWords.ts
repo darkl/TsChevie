@@ -21,6 +21,8 @@ export interface PairedWord<Primary = PairedSpinPrimary> {
   readonly sourceCycles: readonly (readonly number[])[];
   readonly returns: readonly Bipartition[];
   readonly coefficient: Polynomial;
+  /** Separate symbolic determinant monomials through the common Green calculation. */
+  readonly phaseIndex?: number;
 }
 
 /** Enumerate the combined intersection of exchanged returns and one or two signed words. */

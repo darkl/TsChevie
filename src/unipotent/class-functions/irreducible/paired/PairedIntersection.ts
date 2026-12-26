@@ -3,7 +3,7 @@ import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { spinWeight, supported } from '../signed/SignedSpinDomain.js';
+import { spinWeight, supported, type SpinPrimaryShape } from '../signed/SignedSpinDomain.js';
 import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import type { Sign, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import type { PairedDomain } from './PairedDomain.js';
@@ -95,14 +95,19 @@ export function twoBlockAssignment(
   return { field, dimension, blocks, residualDimension, negativeDimension };
 }
 
-interface Candidate extends Omit<PairedSpinPrimary, 'size'> {
+/** A multiplicity-free scalar candidate and the capacity consumed in the target. */
+export interface SpinCandidate<Phase> extends Omit<PairedSpinPrimary, 'size' | 'phase'> {
+  readonly phase: Phase;
   readonly consumption: number;
 }
 
 // Every rational primary in a vector return is one orbit of εQ
 // inside a ground-field reciprocal pair. Both orientations are kept.
-function candidates(domain: AssignmentDomain, target: readonly SignedSpinPrimary[]): Candidate[] {
-  const entries: Candidate[] = [];
+function candidates(
+  domain: AssignmentDomain,
+  target: readonly SignedSpinPrimary[],
+): SpinCandidate<Rational>[] {
+  const entries: SpinCandidate<Rational>[] = [];
   const shift = new Rational(Number(domain.negativeFrobenius === true), 2);
   for (const [primary, f] of target.entries()) {
     if ('eigenvalue' in f) {
@@ -149,7 +154,30 @@ export function* semisimpleAssignments(
   target: readonly SignedSpinPrimary[],
   count: () => void,
 ): Generator<readonly PairedSpinPrimary[], void, undefined> {
-  const choices = candidates(domain, target);
+  yield* assignSpinOrbits(domain, target, candidates(domain, target), count);
+}
+
+/** A separating Levi before choosing any return fields. */
+export interface SpinAssignment {
+  readonly dimension: number;
+  readonly residualDimension?: number;
+  readonly negativeDimension?: number;
+  readonly blocks: readonly {
+    readonly degree: number;
+    readonly sign: 1 | -1;
+    readonly size: number;
+  }[];
+}
+
+type Assigned<Phase> = Omit<PairedSpinPrimary, 'phase'> & { readonly phase: Phase };
+
+/** Allocate scalar orbits, in primary-first order, with their full relative multiplicities. */
+export function* assignSpinOrbits<Phase>(
+  domain: SpinAssignment,
+  target: readonly SpinPrimaryShape[],
+  choices: readonly SpinCandidate<Phase>[],
+  count: () => void,
+): Generator<readonly Assigned<Phase>[], void, undefined> {
   const available = domain.blocks.map((row) => row.size);
   const needed = target.map((f) => {
     let n = primaryBlockSize(f);
@@ -166,8 +194,8 @@ export function* semisimpleAssignments(
   if (needed.some((x) => x < 0 || !Number.isInteger(x))) {
     return;
   }
-  const current: PairedSpinPrimary[] = [];
-  function* visit(at: number): Generator<readonly PairedSpinPrimary[], void, undefined> {
+  const current: Assigned<Phase>[] = [];
+  function* visit(at: number): Generator<readonly Assigned<Phase>[], void, undefined> {
     if (at === choices.length) {
       if (available.every((k) => k === 0) && needed.every((k) => k === 0)) {
         count();
@@ -230,9 +258,9 @@ export function extensionValue(
  * Paired Levi sources supply the full partition on each rational primary.
  */
 export function transportedCycles(
-  domain: AssignmentDomain,
-  targets: readonly SignedSpinPrimary[],
-  primaries: readonly PairedSpinPrimary[],
+  domain: SpinAssignment,
+  targets: readonly SpinPrimaryShape[],
+  primaries: readonly Pick<PairedSpinPrimary, 'degree' | 'primary' | 'block'>[],
   cycles?: readonly (readonly number[])[],
 ): readonly Bipartition[] {
   const result = targets.map((): [number[], number[]] => [[], []]);
