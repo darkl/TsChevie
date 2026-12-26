@@ -1405,6 +1405,24 @@ const ordinaryGOCharacter: import('tschevie/unipotent').GOOrdinaryCharacter = {
   extension: 1,
 };
 const fullGOClass: import('tschevie').GOClass = { kind: 'nonsquare-outer', ...unipotentGOClass };
+const nonsquareInput: import('tschevie/unipotent').GONonsquareClassInput = {
+  multiplier: goOuterMu,
+  scalarRoot: goOuterRoot,
+  cycles: [],
+  returnLabel: '531(11,11)',
+};
+const inferredGOClass: import('tschevie').GONonsquareClass = goOuterAPI.goNonsquareClass(
+  rootdatum('so', 18),
+  nonsquareInput,
+);
+const inferredGOParameter: import('tschevie').GOClass = inferredGOClass;
+if (inferredGOClass.kind === 'connected') {
+  const proper: import('tschevie').GSONonsquareClass = inferredGOClass.class;
+} else {
+  const improper: import('tschevie').GONonsquareOuterClass = inferredGOClass;
+  // @ts-expect-error An improper nonsquare class has no GSO orientation.
+  inferredGOClass.orientation;
+}
 const fullGOLabel: import('tschevie').GOCharacter = ordinaryGOCharacter;
 const fullGO: import('tschevie/unipotent').GOCharacterExpression = goOuterAPI.goCharacterExpression(
   rootdatum('so', 18),

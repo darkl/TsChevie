@@ -152,6 +152,49 @@ account for the quadratic shift of the multiplier. Keep the original
 free exponents, including unreduced unitary ones, when following this
 order.
 
+### Constructing a nonsquare GO class
+
+Use `goNonsquareClass` with the even SO vector datum. Pass the multiplier,
+a quadratic root and the signed primary cycles of $g$ away from the two
+roots. These data determine the [component and return form](#nonsquare-class-marks).
+If the cycles use $\sum d_i m_i$ of the ambient rank $n$, the eigenspace
+at one root has dimension $M=n-\sum d_i m_i$. Its native unipotent
+label goes in `returnLabel`. Omission selects the identity when $M>0$.
+
+For example, a single unitary primary of trace degree two uses two
+units of rank and has Witt sign $-1$. In split dimension eight this
+leaves a nonsplit plane over the quadratic field. In dimension ten
+it leaves a three-dimensional return. Here we choose its regular
+unipotent class in the native rank-one frame.
+
+```ts
+import { goNonsquareClass, rootdatum, symbolicElement } from 'tschevie';
+
+const multiplier = symbolicElement('mu', { fieldDegree: 1 });
+const scalarRoot = symbolicElement('c', { fieldDegree: 2 });
+const element = symbolicElement('t', { fieldDegree: 4, norm: multiplier, normToDegree: 2 });
+const cycles = [{ length: 2, sign: -1, multiplicity: 1, element }] as const;
+const primary = { multiplier, scalarRoot, cycles };
+
+const proper = goNonsquareClass(rootdatum('so', 8), primary);
+if (proper.kind === 'connected') {
+  console.log(proper.class.exchanged); // { rank: 1, form: 'nonsplit' }
+}
+const outer = goNonsquareClass(rootdatum('so', 10), { ...primary, returnLabel: '2' });
+if (outer.kind === 'nonsquare-outer') {
+  console.log(outer.exchanged); // { rank: 1, unipotentLabel: '2' }
+}
+```
+
+Pass either result to `goCharacterExpression` or to `pgoCharacterExpression`
+on the corresponding adjoint datum. For even $M$, `orientation` defaults to
+`'even'`. Both orientations give the same GO class. To distinguish them
+in GSO, supply the desired orientation and use the connected result's
+`class` field. For odd $M$ omit the orientation. At $M=0$ there is no
+return label and the free blocks must already have the ambient Witt sign.
+As with the direct inputs, specialization checks the field equations,
+orbit lengths and disjointness.
+
 ## Choosing a nonsquare outer GO row
 
 Use `goNonsquareOuterCharacterExpression` with the vector SO datum, or

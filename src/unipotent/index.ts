@@ -603,6 +603,11 @@ export {
   goInducedCharacterExpression,
 } from './class-functions/irreducible/gso/full/GOInducedExpression.js';
 export {
+  goNonsquareClass,
+  type GONonsquareClass,
+  type GONonsquareClassInput,
+} from './class-functions/irreducible/gso/full/GONonsquareClass.js';
+export {
   goCharacterParameters,
   type GOCharacterParameters,
   type PGOCharacterParameter,
