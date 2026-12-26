@@ -1,0 +1,103 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,textwidth=151mm,textheight=231mm,centering,headsep=7mm]{geometry}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,colorlinks,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={Rational classes and ordered character values in finite classical groups}]{hyperref}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GU}{GU}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Or}{O}
+\DeclareMathOperator{\GO}{GO}
+\DeclareMathOperator{\GSO}{GSO}
+\DeclareMathOperator{\GSp}{GSp}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\lcm}{lcm}
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\bG}{\mathbf G}
+\newcommand{\bH}{\mathbf H}
+\newcommand{\bL}{\mathbf L}
+\newcommand{\bT}{\mathbf T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\widetilde}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\renewcommand{\S}{\ensuremath{\mathsection}}
+\setcounter{tocdepth}{1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\begin{document}
+\title[Rational classes and ordered character values]{Rational classes and ordered character values\\ in finite classical groups}
+\begin{abstract}
+An irreducible character of a finite classical group can be much harder to
+evaluate than the sum of its diagonal conjugates. We give formulas that
+retain the information lost in this sum. Among the ingredients are a
+compression of Jordan blocks for special linear and unitary groups,
+a criterion using generalized Gelfand--Graev characters for ordering
+symplectic cuspidal pairs, and a transfer from the difference of two
+connected orthogonal characters to an extension on a disconnected
+component. We give separate arguments for the field of definition of a
+class, the phase of its local system and the labelling of the character.
+\end{abstract}
+\maketitle
+\section{Introduction}
+Our goal was to build a library for the symbolic evaluation of irreducible
+characters of finite classical groups and their variants at arbitrary
+rational conjugacy classes. In pursuing it we encountered a collection of
+statements whose explicit forms or proofs we could not locate in the
+literature. This paper collects the arguments. Given a dual semisimple
+parameter with its partitions or symbols and a commuting pair $s,u$
+over a finite field, what is the value of the \emph{specified} row at $su$?
+
+Even the meaning of \emph{specified} calls for care. The two constituents
+of a splitting restriction can agree on every semisimple class. Their sum
+can be found by a torus calculation even when their difference is
+orthogonal to every such calculation. A choice of which class of a
+regular unipotent is first can change the answer. We make the choices
+visible on both sides of the character table. All formulas use supplied
+labels. Translating an unmarked matrix generator or numbering a printed
+table is a further problem.
+
+We use the character and Green function theorems cited below as inputs.
+We give explicit changes of coordinates, for example between primitive
+quadratic forms and component characters, whenever the answer depends
+on a convention. We prove comparison results when the known expansions
+leave an undetermined scalar, an unordered pair or a lower bound on the
+field. We claim no priority for equivalent formulations. The results
+give no reduction of a character nontrivial on the covering kernel of
+an odd-characteristic spin group to a vector group.
+\tableofcontents
+\input{descent}
+\input{references}
+\end{document}

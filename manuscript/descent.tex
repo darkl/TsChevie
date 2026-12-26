@@ -1,0 +1,143 @@
+\section{Rational transport and reduction to a fixed field}\label{sec:base}
+Let $q=p^f$, $p$ prime. Bold letters denote algebraic groups
+over $\overline{\F}_p$, $F$ denotes Frobenius, and $G=\bG^F$.
+Write $\eps_G=(-1)^{\rk_{\F_q}\bG}$ and use Deligne--Lusztig
+induction $R$ without rank sign. Thus
+$R_T^G(1)(1)=\eps_G\eps_T|G|_{p'}/|T|$ for a maximal torus
+of a connected group. Scalar products are linear in the first argument.
+Fix compatible identifications of $(\Q/\Z)_{p'}$ with roots of unity
+of order prime to $p$ over $\overline{\F}_p$ and over $\C$.
+Write $\zeta_a=\exp(2\pi i/a)$. The pairing on a rational torus uses
+its integral character and cocharacter lattices $X,Y$. It sends
+$x\bmod(F^*-1)X$ and $y\in(Y\otimes(\Q/\Z)_{p'})^F$ to
+$\exp(2\pi i\pair{x}{y})$. Adding $(F^*-1)x'$ to $x$ does not change
+this number. The dual point is $(F^*-1)^{-1}x\bmod X$. A primitive
+generator of a cyclic torus and its dual are separate choices.
+
+\subsection{The centralizer denominator}
+Even for a torus character one rational point can contribute several
+Green functions. Here is the form of the Deligne--Lusztig formula
+\cite[\S4]{DL} we use.
+\begin{prop}\label{prop:points}
+Let $\bG$ be connected, $s,u\in G$ commuting semisimple and unipotent
+elements, $\bH=C_{\bG}(s)^\circ$ and $A=C_{\bG}(s)/\bH$. For
+$t\in T\cap s^G$ choose $x_t\in G$ with $x_ttx_t^{-1}=s$. For each
+$a\in A^F$ choose a rational lift $\dot a$. Then
+\[
+ R_T^G(\theta)(su)=
+ \sum_{t\in T\cap s^G}\theta(t)\sum_{a\in A^F}
+       Q_{{}^{\dot a x_t}\bT}^{\bH}(u).
+\]
+Here $Q$ is the ordinary Green function. A geometric transporter must
+first be corrected to have trivial Frobenius obstruction in $A$.
+\end{prop}
+\begin{proof}
+The components of a semisimple centralizer have order prime to $p$
+(lift to a group with simply connected derived group), so $u\in H$.
+For fixed $t$ the rational transporters are a left $C_G(s)$-torsor.
+Lang's theorem lifts every fixed component. Each left $H$-coset has
+$|H|$ members contributing the same value, cancelling the denominator
+$|H|$ in the character formula. For a geometric solution $x$ the
+obstruction is the component of $xF(x)^{-1}$ in $A$. Replacing $x$
+by $cx$ multiplies this element on the left by $c$ and on the right by
+$F(c)^{-1}$. A trivial resulting component permits correction by
+Lang in $\bH$. Thus a correcting component need not itself be fixed.
+\end{proof}
+
+For example, in $\mathrm{PGL}_4$ at odd $q$, the image of
+$\diag(1,1,-1,-1)$ with split eigenspaces meets a torus of type
+$(2,1,1)$ in one rational point. Its two-cycle has equal eigenvalues
+and both remaining ones have the opposite sign, up to scalar.
+Interchanging the planes puts the nonsplit rank-one torus in the
+other factor. With regular unipotence in the first plane and identity
+in the second, the products are $1+q$ and $1-q$.
+
+\begin{lem}[Central maps]\label{lem:iso}
+A central quotient by a connected torus preserves rational unipotent
+classes, their component groups and ordinary Green functions. The
+same assertions and a bijection of finite groups hold for a
+surjective isogeny with infinitesimal kernel. In the latter case
+transport dual torus characters by the inverse of pullback on finite
+tori.
+\end{lem}
+\begin{proof}
+For a torus kernel Jordan decomposition gives a unique unipotent
+lift. Its centralizer is the preimage of the centralizer downstairs
+by uniqueness. Apply Lang to the kernel, also in the centralizer.
+For an infinitesimal kernel the geometric bijection commutes with
+Frobenius and is a universal homeomorphism on reduced varieties.
+In both cases flags, their relative positions and the Frobenius
+action correspond. The alternating cohomology defining the Green
+function is unchanged by invariance of the \'etale site under
+universal homeomorphisms. For torus induction with character,
+apply the same argument to the covering variety in the infinitesimal
+case. The direction of pullback follows by evaluation.
+\end{proof}
+In particular the vector, spin, adjoint and Frobenius-compatible
+half-spin forms of type $D$ give identical finite-point problems in
+characteristic two. Identify the based root systems with Frobenius,
+including a choice of the two end roots. The argument also applies
+to the special isogeny from odd orthogonal to symplectic groups in
+that characteristic. On the polar quotient the kernel has no
+geometric points, and the inverse on points corrects a lift by the
+unique square root of its error in the radical line. Indeed the error
+is a quadratic form with zero polar form, hence the square of a linear
+form. This proves surjectivity and the correction commutes with $F$.
+
+\subsection{A descent principle}
+A geometric comparison may be proved only above an unspecified
+bound. Interpolating degrees will not generally identify the rows
+at a missing field. Two useful substitutes follow.
+\begin{lem}\label{lem:specialize}
+Fix $G$ and use infinitely many primes $r$ with $Q=q^r$ and
+$r\equiv1\bmod M$ for a fixed positive integer $M$. Write
+$G_r=\bG^{F^r}$. Suppose class functions $f_i$ on $G$ have proposed
+lifts $f_{i,r}$ on $G_r$ invariant under $F$, whose values on $G$
+are congruent to $f_i$ at a prime above $r$, with the same choice
+of prime for all entries. Assume the base values lie in a fixed
+number field.
+\begin{enumerate}
+\item Identities obtained by linear combinations, pointwise or convolution
+products and scalar products, with coefficients reducing to their base
+values, descend when their denominators are units and the identities
+hold upstairs. For scalar products require also congruence of complex
+conjugates.
+\item If the lifts are distinct irreducibles, the base functions are
+distinct signed irreducibles. Positive degrees remove the signs.
+For a connected reductive group and sufficiently large $r$, one
+can test their rational series by induction from tori with norm-lifted
+characters.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+In any sum defining a coefficient at a fixed element the nonfixed
+tuples come in orbits of size $r$ with constant summand. In particular
+$|G_r|\equiv|G|$, a unit after finitely many exclusions. The resulting
+base identity holds exactly since a nonzero algebraic number with
+fixed denominators cannot have numerator norm divisible by infinitely
+many distinct primes. For the second part apply the signed
+Glauberman congruence \cite[Lemma 2.2]{GeckG} for the coprime cyclic
+action. Pass to an infinite subsequence on which the finite list of
+signed correspondents is constant and use the same norm argument.
+Injectivity gives distinctness. For the last assertion apply
+\cite[Theorem 1.2]{Cotner} and \cite[Proposition 3.3]{GeckG}.
+Signed base change is isometric and intertwines induction. On a torus
+norm pullback has matrix $\sum_{j=0}^{r-1}(F^*)^j$, so applying
+$((F^*)^r-1)^{-1}$ gives the same dual point as before.
+Use a torus pairing of nonzero multiplicity
+\cite[Corollary 7.7]{DL}. When comparing rational forms take $M$
+divisible by all relevant component and Frobenius orders so that
+rational types remain distinct.
+\end{proof}
+
+We enlarge $M$ by the orders of the finite permutations, base cyclic
+tori and roots of unity in the formula and by $4p$. Such primes
+exist by Dirichlet's theorem. Norm lifts evaluate by the $r$th power
+on old coordinates, equal to the old value. Trace lifts of additive
+characters likewise agree, and Gauss sums reduce by the orbit argument.
+A chosen square root of $\pm q$ can be lifted by multiplying by
+$q^{(r-1)/2}$, congruent to one by quadratic reciprocity for odd $p$
+(include $8$ in $M$ for $p=2$). Fixed rational functions regular at the
+given $q$ reduce because $Q\equiv q\bmod r$. These observations concern
+the displayed expressions. They do not assert that an arbitrary
+choice of preferred extensions commutes with field extension.
