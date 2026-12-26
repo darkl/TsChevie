@@ -1,0 +1,504 @@
+\subsection{An integral comparison on bipartitions}
+We give the argument for turning coefficients at a
+distinguished row into orders throughout a bipartition
+space. Use the Hall inner product on two alphabets $X,Y$,
+with Schur products orthonormal. On an axis generated
+from one primitive, suppose the coefficient of each word
+at the first-alphabet row is one in absolute value and
+normalize it to one. Assume the absolute insertion rule
+of Proposition~\ref{prop:mix-ind}. The isometry $\Phi$
+sends the monomial in $p_j(X)+\tau p_j(Y)$ to the
+corresponding normalized word. Appending a cycle by the
+actual operator agrees with multiplication up to the
+single distinguished coefficient. Indeed the row has a
+unique predecessor, so the ratio is independent of the
+path to it.
+
+We need one further property. Under $\Phi$, multiplication
+by
+\begin{equation}\label{eq:rel-h}
+              h_j(X\cup Y)=\sum_{[\pi]\subset S_j}
+       \frac{\prod_{b\in\pi}(p_b(X)+p_b(Y))}{|C_{S_j}(\pi)|}
+\end{equation}
+must send integral combinations of differences to integral
+combinations, with the coefficients from the empty input
+at size two correct modulo two. Here $b$ runs through the
+cycle lengths. We prove this property for the axes just
+used.
+
+Group $j$ positive two-blocks into one split linear
+selection of dimension $2j$. The permutation refinements
+of this selection give an orthogonal basis with squared
+norms $|C_{S_j}(\pi)|$, by the proof of
+Proposition~\ref{prop:mix-ind}. On their own block they
+have odd coefficient at the trivial partition, since
+on the ordinary side a torus induction pairs with the
+trivial label with absolute coefficient one, also when
+the return sees $\pi^2$. Parseval and
+$\sum_{[\pi]}1/|C_{S_j}(\pi)|=1$ force absolute
+coefficient one. Choose the signs to make it positive.
+The unsigned average in \eqref{eq:rel-h} therefore
+inserts exactly that one difference in the grouped
+Levi. These orders can be used with every residual
+input by the tensor rule in Theorem~\ref{thm:paired}.
+
+For subsequent rational parabolic induction the ordinary
+comparison on the quadratic $c$ return for a grouped
+label $\rho$ and residual bipartition $(\gamma,\delta)$
+is
+\begin{equation}\label{eq:rel-group}
+           s_\rho(X\cup Y)s_\gamma(X)s_\delta(Y).
+\end{equation}
+Indeed expand the $\GL_j(q^2)$ unipotent in its tori.
+A positive cycle adds an ordinary hook in either row
+with sign counting crossed beads. For $x$ and residual
+partition $\lambda'$ it is
+$s_\rho^2s_{\lambda'}$ or $s_\rho[p_2]s_{\lambda'}$
+up to the type A signs. Each cycle has two copies or
+twice its length, according as the eigenvalues return
+separately or together. At the distinguished output
+both rules give zero except for a grouped row and a
+residual row, where the coefficient is one by positivity.
+For $x$ use that the residual diagram contains $\delta_k$
+and must fit inside the lengthened staircase. The remaining
+horizontal strip specializes the grouped character to
+one variable. In D with nonempty $c$ and two residual
+pairs, the odd source contributes evenly at an even
+target. Positivity therefore gives that single unit
+from the even source. For empty $c$ one works in each
+orientation, then takes their unit sum.
+
+Thus upon inducing the permutation refinements the
+coefficient of the target row fixes the same relative
+signs as in the grouped average. The sign on the
+grouped row can be chosen to make that coefficient
+positive. By transitivity, first on words and then by
+linearity, the normalized average is the induction
+of an actual difference and is integral as claimed.
+For the parity test from the empty input use
+\eqref{eq:rel-group}, or $h_j[p_2]s_{\delta_k}$ modulo
+two. Removing even hooks down to the core in the latter
+expression gives the signed product of ordinary runner
+hooks. The change in the interleaving sign is constant
+for fixed ends. Averaging the induced symmetric group
+character of the two runners therefore gives odd
+coefficient exactly when each runner partition is a
+row or empty.
+
+Induct on total bipartition size to identify $\Phi$
+with the Schur basis up to orders.
+Two different one-box parents share at most one child.
+Their plus scalar product makes their signs there agree,
+so one can order the target differences with all one-box
+plus entries positive. Pairing the minus vectors with
+these plus vectors forces the first- and second-partition
+signs at every child with two parents. The children left
+at any nonempty parent are rectangles in the same single
+partition, so its own plus and minus pairing forces those
+signs as well. For the empty parent use the known row.
+Thus one-box multiplication in each alphabet separately
+is identified. At a mixed child of a longer hook, remove
+one box in the unchanged partition. The corresponding
+one-box vector in that alphabet has just this child in
+common with the cycle vector, fixing its coefficient.
+Since cycle vectors span, all mixed coordinates agree.
+
+Subtract those coordinates from \eqref{eq:rel-h} for
+$f$ a Schur function of positive size in one alphabet.
+This gives integrality for multiplication by $h_j$ in
+that alphabet. At $j=m$ use the known row to obtain the
+other row by subtraction. Jacobi--Trudi and norm one
+now give signed individual differences in all coordinates.
+The one-box vectors recover each predecessor set and hence
+each partition, with the sole ambiguity between the row
+and column of size two. The known row in $X$ and the
+parity of \eqref{eq:rel-h} distinguish them in both
+alphabets. The plus entries give the chosen signs.
+
+\subsection{Putting the two axes together}
+
+Scale each reference matrix on its axis, per source
+rank and Witt sign, by the sign giving the distinguished
+entry of Lemma~\ref{lem:mix-axis}. Denote the scaled
+matrices by $A^c,A^x$ and extend each by the identity
+in the other label.
+
+\begin{prop}\label{prop:mix-identify}
+There are orders on the unit vectors $E_{U,\lambda}$
+giving an isometry $\Phi$ from the tensor of the
+two reference spaces with
+\[
+               J^\ast_{j,\tau}\Phi=\Phi A^\ast_{j,\tau}
+                    \qquad(\ast=c,x).
+\]
+Here the superscript denotes the slot. At the smallest
+vertices use the orders specified at the start of
+the axes.
+\end{prop}
+\begin{proof}
+On an exterior axis this is the rigidity theorem.
+On a bipartition axis this is the integral argument just given.
+Finally the ratio of actual to prescribed entries
+has product one around a square consisting of a move
+in each slot. There is only one intermediate label
+in each order, and the commutators include adjoints.
+Both underlying graphs are connected, allowing
+reverse moves. For the exterior graphs this follows
+from the matching argument of
+Theorem~\ref{thm:ab-rigid} and Lemma~\ref{lem:mix-rigid}.
+Any loop is a product of such squares and loops
+in the two axes: interchange successive moves of
+different slots, then transport loops to the axes
+by a path in the other graph. Thus the ratios are
+vertex signs, fixed from the common origin. This
+gives the simultaneous orders.
+\end{proof}
+
+\subsection{An integral test even for repeated lengths}
+
+For the other primitives in \eqref{eq:mix-source}
+one sign per line is left to determine. This arises
+only for $\omega=1$, with $d>d_*$. Work in the vector
+spinor kernel. In its fixed chain model let $V$ be the
+elementary abelian group of all even products of the
+individual chain negations. In B scale the form to
+make the common primitive sign positive. Such scaling
+does not affect proper spinor signs. Thus $V$ lies
+in the spinor kernel and centralizes $u$.
+
+\begin{thm}\label{thm:mix}
+With the above choices, for arbitrary mixed rational
+arguments the signed value is
+\begin{equation}\label{eq:mix-main}
+ E_{U,\lambda}
+   =\sum_{d,[w],[v]}
+     \frac{\pair{U\otimes[\lambda]}
+       {A^c_w A^x_v(p_d\otimes 1)}}{z_w z_v}\,
+                              J^c_w J^x_v F_{d,k}.
+\end{equation}
+Here $[\lambda]$ denotes the unit vector for the
+quotient bipartition. Use $|w|=r-r_d$, $|v|=m$,
+and each compatible initial Witt sign, with one term
+per pair of signed cycle types. In a fixed defect
+space only that $d$ occurs.
+
+Determine the signs for $d>d_*$ in increasing order,
+at $r=r_d$, $\lambda=\delta_k$. Take any symbol $U$
+in the primitive distribution of the specified sign.
+Let $\chi$ be its ordinary self-twisted row, using
+$\chi_{\kappa(2)}$ in D. Keep the unique sign for
+which
+\begin{equation}\label{eq:mix-int}
+        b\longmapsto
+       \tfrac12(\chi(bu)+E_{U,\delta_k}(bu))
+                         \qquad (b\in V)
+\end{equation}
+has algebraic integer Fourier coefficients on $V$.
+This gives the individual spinor pairs by the
+ordinary sums and the transports at the beginning
+of the section. In B with $\omega=-1$ use the actual
+spin lifts also in \eqref{eq:mix-main}.
+\end{thm}
+\begin{proof}
+The formula is orthogonal expansion by
+Proposition~\ref{prop:mix-identify}. The sign of
+$F_{d,k}=\Phi(p_d\otimes 1)$ at the smallest vertices
+was a choice of order. At any later test only the
+empty monomial of the new line occurs. An actual
+character passes \eqref{eq:mix-int}, since the
+coefficients are traces of $u$ on the $V$ weight
+spaces.
+
+Put $b'=(t-d)/2$. The two triangular lists have
+exactly $b'$ common lengths, each repeated twice
+in the union, with $d$ single lengths. Indeed for
+$k<d$ the two lists have opposite residues modulo
+four, and for $k\ge d$ the shorter is a tail of
+the longer. For a prescribed assignment to the
+sign spaces the support on $V$ has $2^{b'}$ elements.
+Choose one negative chain of each repeated length,
+keeping the singles fixed. In D take also the
+central translates, a disjoint second set since
+$d>0$. On this affine subspace the mark is a constant
+times a linear character. To see it, interchanging
+two equal chains uses a reflection on their
+multiplicity plane with primitive sign $\kappa(2)$.
+Correct determinant by one chain negation of square
+spinor sign. Thus each swap multiplies the mark by
+$\kappa(2)$, and the central translate has its fixed
+central character.
+
+The difference of the two candidates for
+\eqref{eq:mix-int} has magnitude on this support
+\[
+        2^{b'} q^{(D_i+D_j)/2}
+\]
+by the primitive coefficient and \eqref{eq:mix-source}.
+Extend the linear character just found to $V$.
+The corresponding Fourier coefficient of the
+discrepancy has absolute value
+\[
+        2^{1+[e=0]-d}q^{(D_i+D_j)/2}
+\]
+since $|V|=2^{t-1}$. It is a power of two times a
+unit at every prime above two, with negative exponent
+of two since $d\ge3$ in B and $d\ge4$ in D at this
+test. Hence both signs cannot pass. This proves
+the recursion and the theorem.
+\end{proof}
+
+\subsection{Local evaluation of a word}
+
+The following specifications suffice to use
+\eqref{eq:mix-main} and \eqref{eq:mix-axis} without
+a new two-variable matrix. Use \eqref{eq:pos} with
+the source \eqref{eq:mix-source} and the two lists
+kept distinct.
+and the two cycle lists kept distinct. On a tuple
+of block scalars $\alpha$ the weight is
+$\prod_{c\text{ cycles}}\kappa_\tau(\alpha_{j,\tau})$,
+one factor per actual cycle, and the regular constant
+is $\prod g_{q^j}$ over both lists. Use one residual
+semisimple position per assignment, keeping both
+kernel translates separately if the residual
+semisimple point is central. In the latter case
+evaluate the actual mark at each translate.
+If both spaces are present their volume translates
+are conjugate by a reflection in each of the same
+norm class, as in Section~\ref{sec:rel}.
+A repeated assignment when $i=j$ counts just once.
+Always test conjugacy of the full tuple and transport
+the local mark by that conjugator.
+On each sign factor
+use its $\lambda_i$ or $\lambda_j$ and the assigned
+primitive signs. Both lists of cycles assigned there
+enter the same relative Weyl permutation, with twist
+\eqref{eq:rel-twist}. An empty seed on an enlarged
+space uses the corresponding two-block calculation
+on regular systems above, with both end
+orientations when required. A linear factor uses
+the usual type A block with the regular traces on
+the assigned planes. For the formal vacuum take
+just the specified block source and central character.
+In particular a negative $\omega$ leaves a signed
+dependence on the lift.
+
+\subsection{Computing a twisted local induction}\label{sec:compute}
+For clarity we give a way to evaluate the words
+without taking a table of two-variable Green functions
+as input. The issue is the scalar on \emph{each} local
+system. An open-orbit comparison alone would determine
+only one of them.
+
+On the covering product at a position in \eqref{eq:pos},
+use the spinor sign of the proper conjugator from the
+specified primitive forms on each triangular seed, zero
+on the other vector classes. Each seed class is one
+proper orbit since a chain reflection corrects the
+determinant. Use the regular marks on the planes.
+The resulting product is the required local source
+up to a scalar, by covariance on each factor. Determine
+the scalar by evaluating the transported source at
+the tuple of reference points. In particular this
+step retains the sign of a volume. Transport any twist
+by $g^{-1}F(g)=n$, where $n$ represents the relative
+Weyl element in the connected centralizer of the seed
+tuple, as in the tensor construction. Rational conjugacy
+to the given Levi then transports the marks.
+
+For linear and unitary returns one may use the local
+ratio \cite[(3.3)]{I} with $d=2$. The comparison there
+is before the Weyl average. The support scalar is
+independent of the permutation, so the separation
+by the trivial compressed row determines it also
+for an individual permutation. At the regular class
+the correction per interchange of two planes is $-1$
+by \cite[Table 12.5, Theorem 15.10]{BW}. Here the
+permutation for the correction is relative to the
+rational parabolic, whereas the ordinary Green polynomial
+uses the actual permutation, including the reversal
+in the unitary case.
+
+On a spin factor use the series of
+\cite[II, \S14]{Dis} with relative group $W=W_m$
+and the specified central character. If there are
+two systems, use both series and add their answers.
+For an empty seed keep the selected end. Write $B_w$
+for induction of the seed with the $m$ regular traces
+in the twist $w$, with the scalar just described
+removed. For the trivial twist this is a rational
+flag sum. Let $\gamma(w)$ be \eqref{eq:rel-twist}
+or the regular correction above. Put $b_i$ equal
+to the Springer fibre dimension for each pair in
+the series, with $W$-character $\varphi_i$. In
+decreasing order of $b_i$ factor
+\[
+ \frac1{|W|}\left(\sum_{w\in W}
+ \frac{\varphi_i(w)\varphi_j(w)}{\det(1-X^{-1}w)}\right)_{ij}
+       = U\Lambda U^t,\qquad p_j(w)=\sum_i\varphi_i(w)U_{ij}.
+\]
+The determinant uses the reflection representation,
+$U$ is block lower unitriangular and $\Lambda$ block
+diagonal by equal dimensions. The matrix at infinity
+is the identity. In particular $p_j(1)$ has nonzero
+constant term there.
+
+Fix a unipotent origin $y$ of component group $A_y$,
+with $y_c$ the mark $cF$. Use arbitrary finite-order
+unitary extensions with traces $T_j(cF)$ for the
+systems on this class. Write $b(c;X)$ for the flag
+sum $B_1(y_c)$ as a rational function of field size
+along extensions preserving the marks. Then at field
+size $Q$ the answer is
+\begin{equation}\label{eq:calibration}
+ B_w(y_c)=\gamma(w)\sum_j
+  \left.\left(\frac{p_j(w)}{p_j(1)}\,
+   \frac{\sum_{a\in A_y} b(a;X)\overline{T_j(aF)}}{|A_y|}
+       \right)\right|_{X=Q}T_j(cF).
+\end{equation}
+Cancel before specialization. Indeed relative
+Frobenius is trivial. In \cite[(1.16.1)--(1.16.4)]{LS}
+multiply the matrix on both sides by
+$\diag(X^{b_i})$. Up to a common factor one obtains
+the displayed matrix, since the split centre gives
+the indicated determinant and the codimension shifts
+differ from $b_i$ by a constant. Thus, for the IC
+matrix $P$ there, $U_{ij}=X^{b_i-b_j}P_{ji}$.
+By \cite[8.4--8.5, (15.8)]{BW} the induced coefficients
+are the Weyl character row at $w$ times this matrix,
+with a scalar on each column independent of $w$ and
+the common correction $\gamma(w)$. Twisted component
+orthogonality at $w=1$ eliminates the column scalar,
+also for a mixture of blocks since their pairs are
+disjoint.
+
+For the specialization work first over sufficiently
+large extensions of degree $l\equiv1$ modulo all
+component, frame and extension periods. Multiply a
+coefficient by $|A_y|$ and the order polynomial of
+the twisted Levi. At $X=Q^l$ this gives an algebraic
+integer by the character formula and integrality of
+the alternating traces. A rational function over a
+number field with this property is a polynomial.
+After division by the denominator and clearing fixed
+denominators of the polynomial part, the proper
+remainder tends to zero under every embedding and
+is integral at these arguments, hence vanishes by
+the norm. The order polynomial is nonzero at $Q$.
+For large prime $l$ in the progression the induced
+values reduce to the old values modulo a prime above
+$l$ by \cite[Lemma 2.3]{I}, since the marked sources
+agree on old points. The rational expression reduces
+to its value at $Q$ too. Infinitely many such primes
+give \eqref{eq:calibration}.
+
+\subsection{The flag sum for a single plane}
+We finish by giving the rational functions just used.
+It suffices to remove one plane repeatedly. For the
+untwisted parabolic sum over invariant isotropic
+planes on which the skew shift $L=2(u-1)/(u+1)$
+is regular. Use frame $(Lw,w)$ and pass to the
+perpendicular quotient. A proper completion to the
+reference space contributes its spinor sign times
+the residual trace. Indeed the obstruction to lifting
+the completion changes the mark by $z$, on which
+the local system is negative. The frame itself gives
+the standard regular shift. A change of basis of
+the plane multiplies its framed weight by the
+quadratic determinant. Keep the required family if
+the plane is maximal isotropic.
+
+At any stage a repeated odd length or two unequal
+odd primitive signs give zero. In the first case
+the nondegenerate multiplicity space represents
+both norm classes. In either case the product of
+two chain reflections fixes the point and negates
+the sum. This argument applies also with later flags
+by translating them. Use the chain model with
+antidiagonal pairings alternating from the top,
+whose multiplicity spaces $M_r$ have dimensions
+$m_r$. It exists by lifting the longest primitive
+basis first. A lower pairing at power $j<r-1$,
+written via the top pairing as $C$, has adjoint
+$(-1)^{r-1-j}C$. Changing the generators by
+$1-L^{r-1-j}C/2$ kills this pairing and preserves
+the higher ones. Descend and take perpendicular
+complements.
+
+Choose first the bottom line $A=\langle Lw\rangle$
+in $\ker L\cap\mathrm{im}\,L$. Its leading length
+$r\ge2$ means the least length with nonzero component.
+Use a representative line in $M_r$, with count
+\[
+          X^{\sum_{i>r}m_i}(X^{m_r}-1)/(X-1).
+\]
+Indeed an odd multiplicity space here is a line and
+an even one is symplectic, transitive on lines with
+trivial spinor sign. All graphs into longer bottoms
+are realized by unipotent centralizer elements.
+Align the lower ends of chains by a commuting map
+$T$ from shorter to longer. Its adjoint kills the
+longer bottom. The Cayley isometry of $T-T^*$ induces
+the desired shear since the latter is square zero
+on bottoms, and nilpotent on the whole space by
+the kernel filtration.
+
+In $A^\perp/A$ choose a second bottom line with
+generator $\bar w$. The boundary $b(\bar w)=Lw$
+must generate $A$. In fixed bases multiply the
+framed contribution by the quadratic character of
+this coordinate, zero at zero. Without this factor
+the contribution is invariant under bottom shears
+in the quotient. Indeed lift the shear to the
+parabolic fixing $A$ and translate all subsequent
+flags. It preserves the projected shift and has
+trivial spinor sign. The boundary is a projection
+from one length $t$ described below. If the leading
+vector maps to zero, the boundary comes wholly from
+graph parameters, whose scaling by a nonsquare
+cancels the sum. Otherwise use just the graded line,
+with factor $X^{\sum_{j>t}m'_j}$ for the new
+multiplicities. Normalize its boundary to one.
+
+For odd $r$ the first quotient deletes both ends
+of one chain. Thus $t=r-2$ and the boundary is
+projection to the shortened line with negated
+primitive form. If there is no other line at $t$,
+keep this one. Otherwise the two lines have
+opposite coefficients, since the original signs
+agreed. Write the form as $a(z^2-s^2)$ with
+boundary $z$. Keep $(1,\pm1)$ separately with
+weight one, and $(1,0)$ with weight $-\kappa(2)$.
+At $t=1$ omit nonisotropic choices. For the weight,
+write $u=z+s$, $v=z-s$. Rotation by
+$(u,v)\mapsto(\lambda u,\lambda^{-1}v)$ has spinor
+sign $\kappa(\lambda)$ on the odd chains. Including
+the change of frame to boundary one, the sum on
+a nonisotropic orbit relative to $(u,v)$ is
+\[
+ \frac{\kappa(2)}2\sum_{\lambda\ne0}\kappa(u\lambda^2+v)
+     =-\frac{\kappa(2)}2(\kappa(u)+\kappa(v)).
+\]
+Each direction is counted twice. The identity follows
+by factoring a difference of squares, so the nonsquare
+orbit cancels and $(u,v)=(1,1)$ gives the stated weight.
+
+For even $r$ shorten the chosen chain at the bottom
+and its symplectic partner at the top. Thus $t=r-1$
+with form $2yz+Q_R(s)$, boundary $y$, where $R$
+is the old multiplicity space at $t$. Set $y=1$.
+The unipotent isometries fixing $y$ translate $s$
+by $y s_0$ with the compensating change in $z$ given
+by polarization. Hence use $s=0$ with factor
+$X^{\dim R}$. Use $2z=0$ once, and, unless $t=1$,
+one representative of each nonzero square class
+with factor $(X-1)/2$ each. Scaling the hyperbolic
+coordinates inversely has spinor sign equal to the
+change of frame, proving this last reduction.
+
+Take the indicated inverse images and repeat, ending
+with the transported seed. All line types and norm
+classes persist in odd degree. This proves the
+asserted rational dependence on $X$ and gives a
+calculation with a bounded number of choices at
+fixed dimension.

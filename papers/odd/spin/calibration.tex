@@ -1,0 +1,452 @@
+\section{The relative signs}\label{sec:rel}
+There are two distinct sign comparisons. The first is
+geometric and compares Frobenius on the same induced
+system in different tori. The second identifies the
+resulting functions with individual rows. We use the
+largest chain on a sign space to connect the two.
+
+\subsection{The open orbit}
+Consider a product of insertions, called a word, on a
+primitive as in Proposition~\ref{prop:mix-source}. Suppose
+all $m$ new planes are allocated to one nonempty sign space
+of size $T_i$, so the inducing Levi on that space has
+$m$ two-blocks and a residual $\lambda_i$. This happens
+in particular at the class obtained by lengthening its
+largest chain by $4m$, keeping the primitive sign and
+enlarging the larger space. Work on the covering product
+of the sign factors, with the actual transported mark in
+\eqref{eq:pos}. If both spaces are present, the two negative
+volume lifts are conjugate. Reflect in a vector of the
+same norm class on either side. The product is proper
+and lifts rationally, since the two spinor signs cancel.
+One space may be a line, in which case choose its sign on
+the other. With only one space present retain each central
+lift separately.
+
+The local functions are combinations of the faithful
+cuspidal traces on the two triangular partitions and the
+regular traces on the planes, by Section~\ref{sec:triangular}.
+For the enlarged factor the relative Weyl group is the
+signed permutation group $W_m$ with trivial Frobenius
+action, including on the graph form. Representatives
+in the connected symplectic multiplicity group commute
+with the seed and its grading. In any one of the resulting
+product blocks the local induction has the form
+\begin{equation}\label{eq:rel-local}
+           a_w\sum_\rho\varphi_\rho(w)X_\rho
+\end{equation}
+where $\varphi_\rho$ are the irreducible characters of
+$W_m$ and $X_\rho$ are fixed nonzero multiples of the IC
+traces. This is the generalized Springer expansion with
+trivial representation on the induced orbit
+\cite[\S\S5,6,8]{BW}, using \cite[Proposition 2.4]{I}.
+Only the common factor depends on the source transport
+within this block.
+In each block the induced orbit on the enlarged space is
+the stated lengthening. A flag exhibiting it takes two
+levels at each end of the longest chain at every step,
+with the isotropic plane at the bottom. Its centralizer
+dimension is the old one plus $2m$, by the orthogonal
+dimension formula. This equals the centralizer dimension
+in the Levi, since a regular two-block contributes two.
+Hence the orbit is open in induction. The flag is unique
+even geometrically. In fact for current largest length
+$l$ and skew shift $L$, the first plane $A$ satisfies
+$L^2A=0$. The largest length in $A^\perp/A$ is at most
+$l-4$, since each subsequent step back from the seed
+adds at most four to the largest length. Thus
+\[
+       L^{l-4}A^\perp\subset A,\qquad
+       \mathrm{im}\,L^2\subset A^\perp,\qquad
+       A=\mathrm{im}\,L^{l-2}.
+\]
+The last space has dimension two. Iterate on the quotient.
+There is just one system with a given faithful central
+character on the open orbit, by the commutator pairing of
+Proposition~\ref{prop:spinclass}. Indeed modulo the centre
+the pairing is nondegenerate, so the twisted group algebra
+for this central character has one-dimensional centre.
+Only $X_{\bf1}$ reaches this orbit in the block.
+
+\begin{lem}\label{lem:rel-detect}
+Let $f$ be a linear combination of words on this starting
+space at fixed size. If $f(x_m)\ne0$ at the lengthened
+class, some constituent
+of $\mathsf D f$ occurs in a generalized Gelfand--Graev
+representation for the ambient unipotent partition of $x_m$.
+Here a constituent of a class function means an irreducible
+with nonzero coefficient.
+\end{lem}
+\begin{proof}
+In at least one block the coefficient of $X_{\bf1}$ in
+$f_s$ is nonzero. By \eqref{eq:rel-dual} and
+\eqref{eq:rel-local}, the coefficient of $X_{\det}$ in
+$(\mathsf D f)_s$ in that block is $\epsilon_G(-1)^m$ times that
+coefficient. This argument does not require the numbers
+$a_w$ to agree across the blocks.
+
+Apply the Fourier comparison and slice argument (K6)--(K7)
+of \cite[Section 5]{I} on the two factors. We give
+the details relevant to this use. The hypotheses on the
+prime, trace form, Cayley map and associated grading are
+as in Lemma~\ref{lem:triangular-detect}. All chains at
+the open orbit are odd, so there is no grade one.
+All relative Frobenius actions are trivial. Extend each
+$X_\rho$ by zero off the nilpotent cone on the Lie algebra,
+using the Cayley identification. The positive Fourier
+transform of $X_{\rho\otimes\det}$, at nilpotent arguments,
+is a nonzero multiple $k_\rho X_\rho$ by
+\cite[Corollary 9.7, Remark 10.7, (10.11), (11.2) and
+Proposition 11.5]{TGG}. The determinant is that of the
+relative reflection representation. Tensor the two
+formulas on the covering product. The Lie algebra, its
+rational elements and the sets of unipotent elements
+are unchanged on passage to $\bH$.
+
+Take $e$ of grade two on the open orbit of the two
+partitions and let $\mathfrak u_H$ consist of the negative
+grades. Write $\psi$ for a nontrivial additive character.
+Summing the transform at $X\in\mathfrak u_H^F$ gives
+\[
+ \frac{\sum_{X\in\mathfrak u_H^F}
+     \psi(-\tr(eX))X_\rho(X)}{|\mathfrak u_H^F|}
+    =k_\rho^{-1}
+       \sum_{Y\in e+(\mathfrak u_H^\perp)^F}
+                         X_{\rho\otimes\det}(Y).
+\]
+The contraction in (K7) puts $e$ in the closure of every
+nilpotent orbit meeting the slice. In the open orbit
+the intersection is one free orbit of the negative
+unipotent group $U_H$. Indeed the homogeneous commutant
+has no negative grades by the same chain calculation,
+and successive corrections use the skew-adjoint commutant
+and Cayley elimination as in that calculation. Consequently
+only $\rho=\det$ contributes, with value
+$|U_H|X_{\bf1}(e)/k_{\det}$.
+
+The traces on the open orbit from different blocks are
+linearly independent as $e$ varies over rational forms.
+They are distinct simple systems and one can use all
+rational elements of the covering product, by the chain
+gradings and component orthogonality. Thus the displayed
+average for $(\mathsf D f)_s$ is nonzero for some $e$.
+By \eqref{eq:triangular-twist} it is the trace on the
+ambient inducing-character space, extended linearly to
+$\mathsf D f$. This proves the assertion.
+\end{proof}
+
+For later use we specify the regular boundary. With a
+one-space in B or empty residual space in D the open orbit
+is regular, with partitions $(4m+1)$ and $(4m-1,1)$,
+respectively. At a fixed regular class the induced value
+is the product of the transported regular values in the
+Levi, with the correction of \cite[Table 12.5, (15.8),
+Theorem 15.10]{BW}. A permutation of two planes contributes
+$-1$ and a reversal contributes $-1$ in B and $+1$ in D,
+using the common tensor reference. These are the values of
+the central character on the geometric correction, independent
+of the field square class of $-1$. At a single plane in D
+the two rank-one factors give reversal sign one directly.
+For the untwisted Levi this evaluation follows from the
+unique parabolic of the given type containing a regular
+unipotent, with its regular Levi projection. The corrected
+transport applies over the given field by
+\cite[Proposition 2.4]{I}. In D use a point with positive
+quadratic signs on both chains, fixed by a square reflection
+on the line. Thus the two oriented words agree there.
+In either type the value of one orientation divided by
+$g_q^m$ is a sign by \eqref{eq:gr-block} and
+$g_{q^j}^2=g_q^{2j}$.
+
+We shall also use the regular restriction theorem for
+dual Gelfand--Graev characters \cite[\S\S14--15,17]{Bonnafe}.
+They span the functions supported on regular unipotents.
+Indeed in the basis of characters of the rational
+centre cohomology the matrix on regular classes is
+diagonal with nonzero Gauss factors, and both lists are
+indexed by this cohomology. Their constituents have
+trivial connected unipotent label. In particular
+evaluation on a regular class kills every other label.
+\subsection{The twist for a triangular local system}
+\label{sec:rel-twist}
+
+To compare the words we need the correction for
+transporting a cuspidal system by a signed permutation.
+For the seed $\lambda_i$ there can be several odd chains,
+and the component representation need not be linear.
+We reduce this correction to the regular calculation of
+Bonnaf\'e. In the next proposition the index $i$ is any
+integer at least two and $t\ge0$.
+
+In $J=\mathrm{Spin}_{T_i+4t}$ take the Levi $L$ on $t$
+two-blocks with residual dimension $T_i$, inside the
+parabolic $P$ of the ordered isotropic flag. Here we
+use geometric groups. Take $v$ regular on each two-block
+and of partition $\lambda_i$ on the residual space.
+Take a cuspidal system of covering sign minus there
+and the nontrivial systems on the rank-one factors.
+The product descends to $L$: on the special two-dimensional
+centres its character agrees with that on the residual
+kernel $z$, as required by the connected scalar tori.
+Write $\zeta$ for the resulting character of $A_L(v)$.
+Use representatives of $W_t$ in $C_J^\circ(v)$ as in
+the regular calculation above, transporting the entire component
+mark.
+
+\begin{prop}\label{prop:rel-twist}
+For $w\in W_t$ let $\pi_w$ be its underlying permutation
+and $\nu(w)$ the product of its cycle signs. The correction
+relating geometric twisting to the action trivial on the induced orbit for this datum is
+\begin{equation}\label{eq:rel-twist}
+           \gamma_i(w)=\sgn(\pi_w)\nu(w)^i .
+\end{equation}
+In particular it is the same for both faithful systems
+when the residual dimension is even.
+\end{prop}
+\begin{proof}
+Recall the stabilizer description
+\cite[(3.5), Corollaries 3.13, 6.12 and Proposition 8.5]{BW}.
+Choose $u$ in the induced orbit projecting to $v$, using
+the lengthening of the largest chain by $4t$.
+Here $C_J(u)\subset P$ by flag uniqueness, and
+$A_L(v)=A_J(v)$: the natural map is injective by
+\cite[(3.10)]{BW} and both orders are the same by
+Proposition~\ref{prop:spinclass}. Indeed the two-chains
+add a connected symplectic multiplicity group in $J$,
+while in $L$ the connected scalar tori identify the
+kernel signs of the rank-one factors with $z$.
+The group $N_J(L,v)/C_L^\circ(v)$ is
+$W_t\times A_L(v)$, with the first factor represented in
+$C_J^\circ(v)$. On the marked induction variety the
+stabilizer of the point over $u$ with identity frame is
+the graph of a homomorphism $\phi:W_t\to A_L(v)$.
+The correction is $\zeta(\phi(w))/\zeta(1)$, with inverse
+if the opposite transport is used. We will see that all
+values equal their inverses.
+
+Put $\ell=2i-1$. Keep only the longest residual chain
+and all the two-blocks, giving the subgroup
+$J'=\mathrm{Spin}_{\ell+4t}$ and corresponding
+$P',L',v',u'$. Thus $u'$ is regular, and
+$A_{L'}(v')=A_{J'}(v')=\langle z\rangle$ by the same
+calculation. The graph description applies again.
+We claim that its homomorphism $\phi'$ maps to $\phi$
+under inclusion of this kernel sign.
+
+Here are details of the comparison, since merely comparing
+the two abstract relative Weyl groups would not specify
+the sign. With $V$ the radical of $P$, the marked space
+on the minimal-centralizer open set in \cite[\S3]{BW}
+is the corresponding open part of
+\[
+     J\times^P\big((L/C_L^\circ(v))\times Z(L)^\circ
+                                           \times V\big).
+\]
+The point in question has coordinates
+$[1,1,1,v^{-1}u]$. In the primed space include the group,
+frame and radical coordinates and identify the scalar
+tori. This is well defined since $v$ is the product
+of $v'$ with the fixed unipotent on the discarded chains,
+which commutes with $J'$. In particular the map
+$l z_0 v' l^{-1} x\mapsto l z_0 v l^{-1} x$ in the
+associated bundle respects the $P'$-action. We use the
+open subset mapping into the minimal-centralizer set.
+It contains the marked point by the dimension computation
+for lengthening, and the image there is the indicated
+point over $u$.
+
+The map intertwines the two normalizer actions wherever
+both sides are defined. In fact on the dense open subset
+where the connected centralizer of $z_0$ is the Levi,
+the coordinates are a frame modulo the connected
+centralizer of the seed in the Levi, and $z_0$.
+The action is right translation of the frame with the
+corresponding action on $z_0$. A general $z_0$ is
+regular relative to both Levis. The same representatives
+work on these coordinates: the signed permutations act
+in the symplectic multiplicity space of the two-chains,
+fixing every residual chain, and the other generator
+is $z$. Their lifts in the connected symplectic group
+give the connected-centralizer representatives in both
+groups. Equality on the common domain follows by density,
+since the marked bundle is irreducible and the target
+separated. For an element fixing the primed point this
+domain includes that point. Thus the primed stabilizer
+maps into the other stabilizer, proving the claim about
+the graphs.
+
+Finally $L'$ need not itself support a regular cuspidal
+system. Refine the residual $\ell$-space by its regular
+flag into $\lfloor\ell/4\rfloor$ further two-blocks and
+a space of dimension one or three. Project $u'$ along
+this flag. The resulting smaller Levi is cuspidal for
+the regular system of covering sign minus, as in
+Section~\ref{sec:rel}. Proposition 12.3 of \cite{BW}
+maps the stabilizer for $L'$ into that for this refinement.
+The map on component signs takes $z$ to $z$. On the
+first $t$ letters it is the ordinary inclusion of signed
+permutations with no extra component: in the graded
+representative description in the proof of that proposition
+use the symplectic multiplicity representatives above.
+They commute with the chain gradings on the two-blocks,
+are the identity on the newly refined part and still
+belong to the connected centralizer of the projected
+seed. The graph is therefore read by restricting
+\cite[Table 12.5]{BW} in type B. A block interchange
+has value $z$, and a reversal has value $z$ for
+$\ell\equiv1\bmod4$ and one for $\ell\equiv3\bmod4$.
+Reversals of different letters are conjugate. Since
+$\zeta(z)=-\zeta(1)$, this gives \eqref{eq:rel-twist}.
+The assertion for $t=0$ is empty.
+\end{proof}
+\subsection{Calibration on the two axes}
+
+Use a fixed $k$, and in B for $\omega=-1$ a fixed
+defect. Let $d_*$ be the smallest index in this
+space. Its primitive is a single vector for each
+allowed initial sign. Start it with the plus choice
+in \eqref{eq:mix-source}. Use one of the following
+two axes at a time:
+\begin{enumerate}
+\item Hold the partition at $\delta_k$ and vary the
+$c$ label. Distinguish the trivial symbol in an
+exterior space, the first-alphabet row in a bipartition
+space.
+\item Hold the $c$ label at a single chosen smallest
+vertex, using sign $+$ if there are two. Vary the
+quotient of $\lambda$, distinguishing the first-runner
+row, that is, lengthening the first row of the
+staircase.
+\end{enumerate}
+An axis starts with the other label fixed, also for
+the empty starting vertex. Write $J_w$ for the product
+of insertions on the axis. For total length $l$ use
+a common argument $y_l$ obtained from the starting
+$y$ by lengthening the largest chain of $\lambda_i$
+by $4l$, keeping the primitive sign, and taking an
+actual lift. In D with $i=j$ choose the positive
+space. In D with empty vacuum and $l>0$ use the
+regular class with positive signs instead.
+In B the formal one-space has a chain of length one.
+
+For each target rank and sign use all words $w$ of
+the required size from the smallest vertices. On
+the exterior D axis the initial sign is determined
+by the final sign and $\nu(w)$. Omit a word if
+that initial vertex does not exist. Set
+\[
+       v_w=(J_w F_{d_*,k})(y_l),\qquad
+       c_l=\begin{cases}
+           \sqrt2&\text{on the exterior D axis from }
+                        d_*=0,\ l>0,\\
+           1&\text{otherwise}.
+           \end{cases}
+\]
+For the empty word take coefficient one. For positive
+length choose one word $w_*$ per target and set
+\begin{equation}\label{eq:mix-axis}
+                    b_w=c_l\,v_w/v_{w_*}.
+\end{equation}
+
+\begin{lem}\label{lem:mix-axis}
+All $v_w$ are nonzero. One can order the distinguished
+vectors so that $b_w$ is the coefficient of $J_w F_{d_*,k}$
+at that vector. In particular each single insertion
+from one distinguished vertex to another has coefficient
+$b_{w\cup(j,\tau)}/b_w$ for any path to the first.
+\end{lem}
+\begin{proof}
+The distinguished vertex has a unique predecessor at
+each step, with the appropriate initial sign. Thus
+the absolute coefficient is $c_l$. The words are
+orthogonal with squared norms $z_w$ by the commutators.
+The sum of $c_l^2/z_w$ is one, since only in the
+$\sqrt2$ case is the sum restricted to one signed
+coset. The distinguished vector is consequently in
+the span of the starting words.
+
+We must distinguish a value on this span from a value
+on the whole space, since other primitive indices may
+exist at the same target. Write $\Pi$ for orthogonal
+projection onto the span. We claim that
+$(\Pi E)(y_l)$ vanishes for each basis vector $E$
+apart from the distinguished one.
+
+First assume the starting dimension is greater than
+one. At the semisimple part of $y_l$ all separated
+blocks in a contributing starting word must be on
+the enlarged space, by the dimensions. If the two
+initial dimensions were equal, there is just one
+assignment in the source. In D with unequal dimensions
+the opposite assignment cannot fit the smaller
+space. The local argument of
+Section~\ref{sec:rel} gives the product of the two
+faithful Springer blocks with these seeds, allowing
+both systems when necessary. The lengthening is open
+with a unique flag by the same largest-chain proof.
+In particular every $v_w$ is nonzero. More explicitly,
+the untwisted flag has nonzero value and the open
+coefficient in each block is multiplied on twisting
+by the regular-reference factor and
+\eqref{eq:rel-twist}, common to the two systems.
+The connected scalar character at the prescribed
+block sign is also nonzero. For a missing factor
+omit it, and for a line use the regular calculation.
+
+Here is the projection detail in applying
+Lemma~\ref{lem:rel-detect}. The whole space is spanned
+by words from its primitives: in each rank take the
+orthogonal complement of the images of all insertions.
+The different starting spaces remain orthogonal by
+the commutators. Each word is an eigenvector of
+Alvis--Curtis duality with eigenvalue the ambient
+rank sign times the centre rank sign of its separating
+Levi, by absolute cuspidality as in
+\eqref{eq:rel-dual}. In particular $\Pi$ commutes
+with duality. At the chosen semisimple argument all
+other primitive indices contribute only to different
+local Springer blocks. Indeed their two cuspidal
+dimensions determine their index by
+\eqref{eq:mix-match}. A zero-dimensional seed on a
+factor means the two-block series there with no
+residual group. Passing to the covering centralizer
+product preserves these distinctions.
+
+In any of the starting blocks the slice calculation
+in Lemma~\ref{lem:rel-detect} therefore applies to
+$\Pi E$. If its indicated value is nonzero, the
+open-orbit traces give a nonzero pairing of the
+localized dual with some generalized Gelfand--Graev
+character for this orbit. One may take the linear
+combination for an individual open local system:
+these combinations are an invertible change of basis
+by component orthogonality, and each belongs to its
+own block by \cite[(11.15), Lemma 11.16]{TGG}.
+Thus the nonzero pairing still holds for the
+localization of $\mathsf D E$ itself. Use the
+covering product here, or equivalently its unipotent
+sets and Lie algebras with the associated gradings of
+Lemma~\ref{lem:triangular-detect}. The trace identity
+\eqref{eq:triangular-twist} supplies an ambient
+occurrence for a constituent of $\mathsf D E$.
+
+The ambient centralizer dimension at the lengthening
+is $B(d_*,k)+2l$. It equals rank plus twice the
+least degree exponent on this axis. The minimum is
+unique at the distinguished label: in a free symbol
+space the trivial character alone has exponent zero,
+at fixed odd defect use the largest-bead argument, and on
+partitions use the first-row argument, both in
+Section~\ref{sec:triangular}.
+All members of the same diagonal orbit have equal
+exponent. The wave-front bound for the dual thus
+proves the claim. For a formal starting dimension
+zero or one the test is at a regular unipotent.
+All words are then nonzero and evaluation kills every
+other label by the regular calculation above.
+On the starting span, evaluation at $y_l$ is therefore
+a nonzero multiple of extraction of the distinguished
+coordinate. Choose its order by the coefficient
+$c_l$ of the designated word. This proves
+\eqref{eq:mix-axis} and the ratio assertion.
+\end{proof}

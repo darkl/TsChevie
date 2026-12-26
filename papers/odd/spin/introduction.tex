@@ -1,0 +1,265 @@
+\title[Individual character values in odd characteristic, II]{Individual character values in odd characteristic\\[3pt]
+II. Spinor restrictions and central covers}
+\begin{abstract}
+We give an expansion of individual ordinary characters of finite spin
+groups in odd characteristic on rational Jordan classes. It separates
+the ordinary sums from the differences in a splitting restriction.
+A system of inductions on two-dimensional blocks determines the latter.
+Its primitive functions are supported on pairs of triangular partitions.
+We identify the signs by a comparison on a lengthened chain and
+integrality on a subgroup of the unipotent centralizer. On an orthogonal
+factor returning over the quadratic extension we also determine which
+of two ordinary sums belongs to a given difference. The construction
+keeps the covering sign and extends to the second rational coset of
+a split half-spin quotient.
+\end{abstract}
+\maketitle
+
+\section{The character to be evaluated}\label{sec:labels}
+A principal difficulty in computing character values of finite spin
+groups is already visible on characters trivial on the covering
+kernel. In odd characteristic the image of spin in the rational
+special orthogonal group has index two. An irreducible of the latter
+group can restrict to two characters with equal values on every
+semisimple class. On a mixed class the unipotent part can separate them. Characters nontrivial on the kernel add
+another difficulty. The sum itself then requires a calculation on a
+cover, and changing the lift of the argument negates the answer.
+
+The semisimple assertion has a simple explanation.
+A rational semisimple lift belongs to a rational maximal
+torus of general spin, whose map under the norm is onto
+by Lang in the spin torus. Thus some element of nonsquare
+norm fixes the lift and interchanges the characters.
+The centralizer of a commuting unipotent can destroy this
+argument.
+
+Our interest in these comparisons arose from the problem of symbolic
+evaluation on supplied rational classes. We wanted to specify a
+character by a semisimple parameter, a unipotent label and finite
+ordering data. The regular embedding and Jordan decomposition
+theorems supply the orbits and their sizes. We give the functions
+which separate their members. Orders fixed by a choice of reference
+class are internal labels throughout. The problem of recognizing
+classes from matrices, or identifying a printed table with no
+specified marks, is separate.
+
+\subsection{The reduction}
+Let $q$ be any odd prime power, $G=\mathrm{Spin}_N(q)$ in type B
+or D with split or ordinary graph Frobenius $F$, and
+$J=\mathrm{GSpin}_N(q)$ the standard general spin group.
+Take $N\ge3$ in odd dimension and $N\ge4$ in even
+dimension. We use the low-dimensional factors with their natural
+isogenies.
+Write $z=-1$ in the Clifford algebra, $\kappa$ for the quadratic
+character and $\nu_J$ for the Clifford norm. Thus $G=\ker\nu_J$,
+$J/G=\F_q^\times$, and the scalar torus maps by squaring.
+Dual to $J$ we use symplectic similitudes in B and proper
+orthogonal similitudes in D. Choose a rational lift of the adjoint
+dual point with multiplier $\mu$. Such lifts exist by Lang's
+theorem. In particular
+\[
+      \omega=\text{central character at }z=\kappa(\mu)
+\]
+by duality with the scalar torus. Norm twists change the lift
+by scalars. In the sector $\omega=1$ the scalar character can be
+cancelled by a norm twist, giving exactly the inflated special
+orthogonal rows since projection has connected scalar kernel.
+On $G$ this sector gives the group $\Omega=G/\langle z\rangle$.
+
+Take one irreducible of $J$ modulo norm twists. Only
+$\kappa\circ\nu_J$ can fix it, since a stabilizing character
+must kill scalar norms. Invariance is negation of the dual
+point preserving the full rational label. If it fails, restriction
+gives one irreducible. Otherwise it gives a pair $\rho_1,\rho_2$,
+by cyclic Clifford theory. Write
+\[
+ S=\rho_1+\rho_2,\qquad \Delta=\rho_1-\rho_2,\qquad
+             \rho_{1,2}=(S\pm\Delta)/2 .
+\]
+The two spaces are eigenspaces of an intertwiner for this twist,
+scaled to square one. Conjugation by a vector isometry of nonsquare
+spinor norm interchanges them. We call such a pair a spinor pair.
+
+\begin{thm}[Evaluation by two inductions]\label{thm:main}
+With these conventions, the following operations give individual
+character values at every rational $su$ with $s$ semisimple, $u$
+unipotent and $su=us$.
+\begin{enumerate}
+\item For the ordinary restriction use the vector formula of
+Part~I when $\omega=1$. When $\omega=-1$ use the line inductions
+of Sections~\ref{sec:ordsource} and~\ref{sec:or} on the eigenspaces with eigenvalues
+$c,-c$, $c^2=\mu$, and the ordinary type A factors elsewhere.
+\item For a splitting restriction select $y,-y$ together whenever
+$y^2\ne\pm\mu$. Remove these factors by the product formula of
+Section~\ref{sec:paired}. The remaining spectrum consists of
+$c,-c$ and $x,-x$ with $x^2=-\mu$. On it use the two-block expansion
+\eqref{eq:mix-main}, except in D with negative covering sign,
+where one uses \eqref{eq:nr-main}. In that case attach the sums
+by Theorem~\ref{thm:or-order} when there are two pairs.
+\item Use actual lifts and central characters for all factors.
+On a split half-spin quotient use the surviving labels and the
+two coset rules of Sections~\ref{sec:half}--\ref{sec:assembly}.
+\end{enumerate}
+\end{thm}
+
+For a first reading, Sections~\ref{sec:paired} and
+\ref{sec:mix} give the parameter tests. Section~\ref{sec:ind}
+defines the operations. The input for an insertion is fixed
+by \eqref{eq:mix-source}, with its signs determined by
+\eqref{eq:mix-axis} and \eqref{eq:mix-int}. The transition
+from that formula to the nonsquare orthogonal return is
+explained at the start of Section~\ref{sec:nsreturn}.
+Sections~\ref{sec:ordsource} and~\ref{sec:or} treat the
+ordinary sums, and can largely be read independently.
+
+The proof occupies the paper.
+The combinatorial issue is that Mackey's formula and parity determine
+absolute entries of an induction matrix. Even an orthogonal matrix of
+signed multiplicities would leave open whether the proposed functions
+are individual differences. We solve the sign problem on symbols by
+a rigidity lemma and on partitions by integrality of grouped
+inductions. The starting functions and the relative signs of their
+translates are determined on the element side by generalized Springer
+theory and generalized Gelfand--Graev characters. The ordinary and signed
+expansions have different starting functions.
+
+\subsection{Parameters and normalizations}
+We use the torus pairing, the ordinary orthogonal functions and
+determinant traces of Part~I \cite[\S\S2,3,6]{I}, and its
+good-characteristic comparison of induction with the geometrically
+induced Green function. The latter uses the base change results
+of \cite{Cotner,GeckG}. We recall the conventions. Bold letters
+denote algebraic groups, plain letters fixed points, and
+$\epsilon_H=(-1)^{\rk_{\F_q}\bH}$. Use Lusztig induction $R$
+without rank sign. In a torus, pair a weight modulo $(F^*-1)X$
+with the actual fixed point in $Y\otimes(\Q/\Z)_{p'}$ by
+exponentiating the integral pairing with $2\pi i$.
+Scalar products are linear in the first argument. Character and
+cocharacter lattices are denoted by $X,Y$ and $p$ is the
+characteristic. The dual point for the weight $b$ is
+$(F^*-1)^{-1}b\bmod X$. Use the same identifications of roots of
+unity throughout.
+
+Write $A$ for the fixed components of the dual centralizer in
+the adjoint group. For a connected unipotent label $U$ let
+$A_U$ stabilize it. In a regular embedding the quotient twists
+fixing the row are exactly these components. Restriction is
+multiplicity free and the diagonal orbit is a torsor for
+$\widehat{A_U}$ by \cite{Lu88} and \cite[\S\S8--11]{Bonnafe}.
+We use the pairing
+\[
+ \pi:H^1(F,Z(\bG))\longrightarrow\widehat A,\qquad
+              \lambda_a(b)=\pi(b)(a)^{-1}.
+\]
+Lift the component and the dual point to the simply connected
+dual cover, take their central commutator and pair it with the
+primal centre as in \cite[(8.5)--(8.6)]{Bonnafe}. We use
+$\lambda_a$ as multiplier at $g y g^{-1}$ if
+$\partial g=g^{-1}F(g)$ represents $b$, scaling a similitude
+geometrically before lifting. In particular the cocycle $z$
+pairs negatively precisely with the components negating the
+similitude lift. Indeed its pairing reads the image of the
+commutator on the dual vector representation, on which the two
+possible scalars are $1,-1$. This explains the decorated negation
+test even when a component permutes the two unipotent labels
+at an equal-row symbol, called its forks.
+
+For a difference use half the usual scalar product so that it has
+norm one. We use the spinor character $\eta$ with reflection sign
+$\kappa(Q(v))$ for $Q(v)=B(v,v)/2$. Thus on an improper isometry
+it differs by $\kappa(2)$ from the convention using $B(v,v)$.
+On an odd Jordan chain of length $l$ use the skew operator
+$X=2(u-1)/(u+1)$ with $Xv_i=v_{i-1}$, $v_0=0$.
+A quadratic primitive sign is the square class of
+$B(v_l,v_1)/2$. Alternating the antidiagonal entries shows that
+this is the spinor sign of negating the chain. A reversal of
+an odd number of negative chains changes the lift of the
+negative volume by $z$. Thus on a class with sign spaces and
+odd chains the test for a nonzero difference is
+\begin{equation}\label{eq:joint-sign}
+ \text{positive chains have sign }\sigma,\qquad
+ \text{negative chains have sign }\omega\sigma .
+\end{equation}
+Indeed negate any two chains. Covariance by their product must
+agree with the covering character on the change of lift.
+On the distinct-chain classes used below these even products
+generate all components of the proper vector stabilizer, the
+remaining radical being unipotent. In particular this checks
+consistency of marks on such orbits.
+
+\subsection{Local induction and central maps}\label{sec:local}
+Throughout, the local data required are the generalized Green
+functions with their Frobenius maps, including the characters of
+the component groups. Here is a precise version of the local
+operation, to fix what is meant by evaluating an induced function.
+For connected semisimple centralizers in the group and Levi,
+\begin{equation}\label{eq:pos}
+ (R_L^G b)(su)=
+    \sum_{[t]_L\subset s^G\cap L}
+       \left(R_{\,{}^{h_t} C_L(t)}^{C_G(s)}
+             {}^{h_t} b_t\right)(u),\qquad
+ b_t(v)=b(tv),\quad {}^{h_t}t=s .
+\end{equation}
+Here $b_t$ is zero off unipotents. Each $L$-class contributes once
+because its $|C_G(s)||L|/|C_L(t)|$ transporters cancel the coefficient
+in \cite[Theorem 2.1]{MR}. This applies in spin and general spin
+by Steinberg's theorem \cite[Theorem 8.1]{StEnd}. Match the
+\emph{whole} semisimple tuple, retaining both translates by $z$
+when they give distinct positions. A transporter must move the
+unipotent mark too.
+
+The right hand side uses just unipotent induction. One may
+always use the two-variable Green function in \cite{MR,DMgreen}.
+Equivalently expand the local input in generalized Green functions
+from cuspidal unipotent pairs on all rational twists of the
+inducing Levis. These span by the triangular IC transition,
+component orthogonality and twisted Weyl character inversion
+\cite{CSV,BW,LS}. Induce each term by transitivity, retaining the
+geometric Frobenius map, by \cite[Proposition 2.4]{I}. This
+explains the occurrence of nonprincipal blocks. Replacing these
+operations by ordinary torus Green functions alone would lose the
+signed answer.
+\subsection{Localization of absolute cuspidality}
+
+For a connected reductive group $\mathbf J$ write
+$J=\mathbf J^F$. Call a class function absolutely cuspidal
+if its Lusztig restrictions to all proper $F$-stable Levis
+vanish. This includes Levis whose parabolics move.
+
+\begin{lem}\label{lem:ordsource-local}
+Suppose $\mathbf J$ has simply connected derived group and
+$f$ is absolutely cuspidal on $J$. Fix a rational semisimple
+$s$, put $\bH=C_{\mathbf J}(s)$ and let $f_s$ be the function
+$u\mapsto f(su)$ on unipotents of $H$, extended by zero.
+If $Z(\bH)^\circ$ strictly contains $Z(\mathbf J)^\circ$,
+then $f_s=0$. In every case $f_s$ is orthogonal to inductions
+of unipotently supported class functions from all proper
+$F$-stable Levis of $\bH$.
+\end{lem}
+\begin{proof}
+All semisimple centralizers needed in $\mathbf J$ and its
+Levis are connected by \cite[Theorem 8.1]{StEnd}. Take an
+$F$-stable torus $\mathbf D$ in $\bH$ and put
+$\mathbf M=C_{\mathbf J}(\mathbf D)$,
+$\mathbf K=C_{\bH}(\mathbf D)=C_{\mathbf M}(s)$.
+For a unipotently supported class function $b$ of $K$ define
+$B$ on $M$ by $B(sv)=b(v)$ on the unipotents $v$ of $K$,
+extend by $M$-conjugacy and use zero elsewhere.
+The character formula \cite[Theorem 2.1]{MR} gives
+\[
+             (R_M^J B)(su)=(R_K^H b)(u)
+\]
+and support over the single $J$-class of $s$ in the
+semisimple argument. Indeed the transporters for this
+$M$-class give $|M||H|/|K|$ choices, cancelling the
+centralizer factors exactly as in
+\eqref{eq:pos}. Also the scalar product against
+$f$ is exactly $\pair{f_s}{R_K^H b}$, by summing first
+over the $|J|/|H|$ conjugates of $s$. If $\mathbf M$ is
+proper it is zero. For a given proper rational Levi
+$\mathbf K$ of $\bH$, take its connected centre for
+$\mathbf D$; then $\mathbf M$ is proper. For the first
+assertion use $\mathbf D=Z(\bH)^\circ$. Now $\mathbf K=\bH$
+and $\mathbf M$ is proper by hypothesis, so $b$ is arbitrary
+on the unipotents of $H$.
+\end{proof}

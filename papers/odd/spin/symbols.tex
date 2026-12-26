@@ -1,0 +1,453 @@
+\section{Signs on the graph of even symbols}\label{sec:abacus}
+
+Negative cycles change the defect. The two-alphabet rule
+at fixed defect cannot determine the orders in this case.
+We first recover a system of signed matrices from its
+absolute values and commutation relations.
+Write $W_m=C_2\wr S_m$ and label its characters
+$\varphi_{\alpha,\beta}$ by bipartitions with the trivial
+alphabet first. Put $z_w=|C_{W_m}(w)|$ and let $\nu(w)$
+be the product of the cycle signs. The size $|w|$ is $m$.
+\subsection{The reference matrices}
+
+Use two copies of the integer line, with positions
+$(l,c)\in\Z\times\Z/2$. A configuration agrees outside
+a finite set with the configuration having every negative
+level occupied twice and every other level empty. Require
+the same number of added and removed beads. Its rank
+$r$ is the sum of the levels added less the sum removed.
+For $K$ sufficiently large, keep levels at least $-K$ and
+add $K$ to their indices. This gives two beta sets with
+$2K$ entries altogether and symbol rank $r$. Their sizes
+are $K+h,K-h$. Thus the defect is $2h$ and the Witt
+sign is $\delta=(-1)^h$. We use the row interchange
+$\sigma(l,c)=(l,c+1)$. An unordered symbol means the
+orbit of a configuration, with just one label at a
+fixed point of $\sigma$. The two connected forks will
+be accounted for separately.
+
+Use the exterior algebra on the ordered positions, in
+increasing order of level and then colour. Its configuration
+vectors are orthonormal. Let $H_{j,\tau}$, $j>0$ and
+$\tau=\pm1$, move one bead by
+\[
+             d=(j,[\tau=-1])
+\]
+to a vacant position with sign $(-1)^{\#\text{beads crossed}}$,
+summing all possibilities. The adjoint uses $-d$. These
+are the derivations of the corresponding one-particle
+shifts, with the lower cutoff understood. Add a new
+occupied double level below all relevant moves when
+increasing $K$. This leaves the formulas unchanged.
+Row interchange on the exterior power is multiplied
+by $(-1)^K$ so it fixes the vacuum and is compatible
+with cutoff. It commutes with the shifts and fixes each
+configuration with two equal rows. Work on its invariant
+space $\mathcal V$ with one unit vector per unordered
+symbol, using the normalized orbit sum with this exterior
+sign. The sign of each free orbit vector may be chosen
+either way.
+
+The upward shifts commute and
+\begin{equation}\label{eq:ab-heis}
+ [H_{j,\tau}^*,H_{l,\upsilon}]
+       =2j[j=l,\ \tau=\upsilon]\,\id .
+\end{equation}
+Indeed the commutator of derivations comes from the
+one-particle commutator. Only the lower boundary remains.
+There the levels are full, so only diagonal entries
+contribute, giving two entries per level on $j$ levels
+for opposite shifts. The Witt sign changes by the
+factor $\tau$.
+
+The support is addition of one hook or cohook on the
+unordered symbol. Each nonzero absolute entry is one,
+except for $\sqrt2$ when either endpoint is fixed by
+interchange. To see this, the change of occupancy numbers
+specifies the two levels. For the same ordered input
+to have two moves leading to transposed outputs both
+colours must be available below and both vacant above.
+All unaffected levels must be fixed too, so the input
+is fixed. The reverse argument applies at the output.
+A fixed point cannot be adjacent to a fixed point. The
+assertion now follows from the normalized orbit sums.
+
+\begin{lem}\label{lem:ab-primitive}
+In $\mathcal V$ the common kernel of all downward shifts
+is the vacuum in rank zero. At positive rank it is zero
+except at $r=4l^2$ for $l\ge1$, where it has a line of
+each Witt sign. In the basis of unordered symbols a unit
+vector on either line has absolute coefficients $2^{1-2l}$
+on all distributions of
+$0,\ldots,4l-1$ with that Witt sign and zero elsewhere.
+Products of the upward shifts on these vectors and the
+vacuum form an orthogonal basis when taken once per
+monomial and initial vector. Their squared norms are
+$z_w=\prod_{j,\tau}(2j)^{m_{j,\tau}}m_{j,\tau}!$.
+\end{lem}
+\begin{proof}
+First use the whole exterior space. At each level
+replace the two basis vectors by their normalized sum
+and difference. On these two lines the two shifts of
+length $j$ act by translation with coefficients $(1,1)$
+and $(1,-1)$. Their half sum and half difference thus
+act on the two sets of levels separately. Fix the counts
+$K+l',K-l'$ in the new colours. The lowest configuration
+fills the initial intervals and has rank $(l')^2$.
+The two separate upward shifts generate this entire
+sector from it: the beta sets above the initial intervals
+are two partitions, and the exterior shift on either is
+power-sum multiplication by the rim-hook rule. One can
+order the exterior factors by colour for this argument.
+Equivalently the two commuting sets of monomials have
+the required dimensions by \eqref{eq:ab-heis}. The
+common kernel therefore consists of the lowest vectors.
+Row interchange acts by $(-1)^{l'}$, leaving just even
+$l'$. Multiplication by the Witt sign exchanges the
+new colours, up to a common sign on their lowest vectors.
+Thus $l'=\pm2l$ gives one vector of each Witt sign.
+
+For $K=2l$ the first of the two lowest vectors uses the
+sum colour at the $4l$ consecutive positions. Its
+expansion has all absolute coefficients $2^{-2l}$
+on the ordered distributions. The other vector uses
+the difference colour. Projection to one Witt sign
+and normalization multiply this magnitude by $\sqrt2$,
+and passing to unordered distributions by another
+$\sqrt2$. This proves the coefficient assertion.
+Orthogonality and the norms follow by commuting adjoints
+in \eqref{eq:ab-heis}.
+\end{proof}
+
+\subsection{A rigidity lemma}
+
+For $r>0$ distinguish the unordered configurations $T_r^\delta$
+obtained by moving one bead of the vacuum from level $-1$
+to $r-1$, changing colour if $\delta=-1$. Write $T_0^+$
+for the vacuum. These are the trivial unipotent symbols
+of the two forms. For each $j\le r$ and $\tau$, the only
+possible predecessor of $T_r^\delta$ under $H_{j,\tau}$
+is $T_{r-j}^{\delta\tau}$, when it exists: one must move
+the high bead. We use the same notation for the distinguished
+basis vectors.
+
+\begin{thm}\label{thm:ab-rigid}
+Let $J_{j,\tau}$ be real matrices between spaces with
+the same orthonormal indexing as $\mathcal V$, having
+the same entrywise absolute values as $H_{j,\tau}$.
+Assume that the upward matrices commute, and that
+commutators of an upward matrix with a downward adjoint
+are diagonal, zero for different shifts. Multiply each
+$J_{j,\tau}$ on each source rank and Witt sign by the
+sign making its coefficient between distinguished vectors
+agree with $H_{j,\tau}$. Then simultaneous sign changes
+of the other basis vectors identify the resulting
+matrices with $H_{j,\tau}$.
+\end{thm}
+
+The sign normalization in this statement is made
+\emph{after} using the commutators. The proof must allow
+a change of sign caused by reversing the two rows. We
+include the details.
+
+\begin{proof}
+For an edge of ordered configurations let $s$ be the
+ratio of the corresponding actual and reference entries
+on unordered configurations, before normalization.
+It is a sign, unchanged on reversing the edge or
+interchanging both rows. For a path use the product of
+the edge signs. In comparing an upward with a downward
+step we only use off-diagonal entries of the commutator.
+
+\par\smallskip\noindent\textbf{Disjoint moves.}
+We first show that two moves with four distinct endpoints
+give equal sign products in the two orders. If row
+interchange can be ignored and the two displacements
+are distinct, each order has just one intermediate
+configuration. Indeed for initial positions $x,y$ and
+final positions $x+d,y+e$, a different matching with
+the same two displacements would force $x=y$, equal
+final positions or $d=e$. Thus equality follows by
+comparing the actual and reference commutators. When
+$d=e$ use the same square starting at the next corner
+with one edge reversed.
+
+To justify ignoring row interchange, fix any finite
+set of configurations and moves under discussion.
+Add an auxiliary move $P$ from a very low full level
+to a very high empty one. The levels may be taken
+farther from all old levels of change and from each
+other than twice any old move length. For an allowed old
+step $A\to B$ we have
+\begin{equation}\label{eq:ab-mark}
+       s(A,B)s(B,PB)=s(A,PA)s(PA,PB).
+\end{equation}
+Indeed compare the two orders between $A$ and $PB$
+modulo row interchange. The two changed pairs of
+levels are forced since there are four distinct level
+changes, and only the long move can join the remote
+levels. If neither endpoint of the old edge is fixed
+by interchange, its ordered lift with specified start
+is unique, by the support calculation. This gives one
+path on each side. The same is true when $A$ is fixed,
+with factor $\sqrt2$ on the edge leaving it. If $B$ is
+fixed, the path through $B$ has absolute product two.
+In the other order the two choices of colour for the
+long move give two paths, each of absolute product one.
+Both must agree in sign in each matrix system, so the
+ratio statement holds for either path. This proves
+\eqref{eq:ab-mark}. In a comparison of two old moves
+on configurations with this auxiliary move already made,
+the transposed endpoint cannot occur. Both remote
+single beads would have to switch colours at their
+respective levels. No two old moves can do this since
+the levels are farther apart than twice the move lengths
+and a move has nonzero level change. One may therefore
+use the ordered calculation there. Multiplying
+\eqref{eq:ab-mark} around the original square removes
+the auxiliary move and proves the assertion.
+
+\par\smallskip\noindent\textbf{Three positions.}
+For three positions $x,y,z$ at distinct levels, the
+product of signs on the triangle along which a single
+bead visits all three is independent of the other beads.
+Indeed a move of any other bead avoiding these positions
+gives three disjoint squares. Configurations of the other
+beads are connected by such moves: match the finite
+surplus to the deficit, using a spare vacant level for
+a transfer at equal level. The same holds for a triangle
+traversed by a single vacancy.
+
+These two triangle products coincide. Order the three
+positions so that $d=y-x$ and $e=z-y$ are different
+(take $y$ at an extreme level if necessary). Put
+$y'=x+e$. Compare the orders of $d,e$ for the total
+change $x\to z$, using the auxiliary move as above to
+exclude the transposed endpoint. The only possibilities
+are to pass through $y$ or $y'$. At an empty intermediate
+position transfer the bead through it, and at an occupied
+one first transfer its bead to $z$, then fill the vacancy
+from $x$. When both intermediate positions are empty
+there is one path in each order. When just $y$ is
+occupied both paths occur in the same order and must
+cancel. In either case their ratios of actual to
+reference products agree. Dividing by the sign of
+$x\to z$ identifies the triangle products via $y,y'$.
+Varying the occupancy of $y$ while keeping $y'$ vacant
+proves the assertion. We may always balance the count
+on unused levels. The argument also proves equality of
+the two one-bead triangle products via $y,y'$ whenever
+$d,e$ have positive lengths and are distinct. Write
+$t(x,y,z)$ for the common bead and vacancy product on
+a triple.
+
+\par\smallskip\noindent\textbf{Separating position signs.}
+On any finite interval of levels choose another position
+$p$ at a different level and put
+$c_{xy}=t(p,x,y)$ on pairs of distinct levels in the
+interval. Then
+\[
+                  t(x,y,z)=c_{xy}c_{yz}c_{zx}
+\]
+by multiplying the four triangles of one bead on
+$p,x,y,z$. Divide each edge sign by the corresponding
+$c_{xy}$. The resulting signs have product one on
+all triangles just considered and on all disjoint
+squares.
+
+We spell out why these products suffice. Keep the
+configuration outside the interval at the vacuum.
+Allow a transfer between the two positions of the same
+level by assigning it the product along the detour
+through a spare empty position, one distinct high level
+for each such pair. Extend the preceding definition of
+$c$ to include these levels, choosing $p$ beyond them.
+Disjoint squares still have product one by commuting
+the separate detours. A one-bead triangle with a
+detour splits into two ordinary triangles using the
+edge from the spare position to the third position.
+For a one-vacancy triangle let $x,x'$ be the two
+positions at one level and $b$ the spare position.
+The moves are
+\[
+                  x\to b,\quad b\to x',\quad
+                  y\to x,\quad x'\to y .
+\]
+Commute the middle two moves, then use the vacancy
+triangle on $x,b,y$ and the bead triangle on $b,x',y$.
+This proves the required product also in this case.
+
+With the extra edges the graph is the graph of
+$k$-subsets of a finite set of $n$ positions. It is
+the edge graph of $\{v\in[0,1]^n:\sum v_i=k\}$.
+Its two-dimensional faces are triangles of the two
+kinds just checked, as is seen by fixing coordinates
+to zero or one. Its two-skeleton is simply connected
+since the polytope is convex and attaching cells of
+dimension at least three does not change the fundamental
+group. Hence the divided sign is the ratio of vertex
+signs. Letting the intervals increase and passing to a
+diagonal subsequence of the finitely valued signs on
+the countably many vertices and position pairs proves
+globally that
+\[
+             s(A,B)=u(A)u(B)c_{xy}\qquad(x\to y).
+\]
+Here $c_{xy}=c_{yx}$, and by the preceding triangle
+comparison
+\[
+ c_{x,x+d}c_{x+d,x+d+e}=c_{x,x+e}c_{x+e,x+d+e}
+\]
+for distinct positive shifts $d,e$.
+
+\par\smallskip\noindent\textbf{Eliminating the remaining signs.}
+Modify $c$ by position signs to make both unit straight
+translations positive. This is absorbed in $u$ by
+taking the product of the position signs on the
+symmetric difference with the vacuum. Commuting with
+unit translation makes every shift sign independent
+of the starting level. Commuting a straight shift with
+a crossing shift then makes its sign independent of
+colour. Commuting two crossing shifts shows that the
+ratio of the two starting-colour signs for a crossing
+is a fixed $\rho=\pm1$, independent of length. Thus
+the residual position sign is constant per shift except
+for a factor $\rho$ on a crossing from the second row.
+Absorb $\rho^{h(h-1)/2}$ into $u$. On crossing from
+the second row $h$ increases by one, and in the other
+direction it decreases by one. The remaining factor
+is therefore $\rho^{h+1}$ in either case, a function
+only of the source Witt sign.
+
+Now $u(\sigma A)/u(A)$ is constant along edges since
+$s$ and the remaining factors are invariant under
+interchange. The ordered graph is connected by the
+finite matching argument and the vacuum is fixed.
+Thus $u$ descends to unordered symbols. Divide $u$
+at each vertex by its value at the distinguished
+vertex of the same rank and sign. All other factors
+in the edge ratio now depend only on the shift and
+source rank and sign. They are precisely removed by
+the normalization in the theorem.
+\end{proof}
+
+\subsection{Symbol spaces and two colours of induction}
+
+For each slot we give reference matrices for insertion
+of a cycle $(j,\tau)$.
+A bipartition space uses multiplication by
+$p_j(X)+\tau p_j(Y)$ in its orthonormal Schur basis.
+Use this on the quotient of $\lambda$ at fixed $k$,
+and in B for nonsquare multiplier on the bipartition
+of $U$ at fixed absolute defect $d$.
+
+For the remaining $c$ operations use the exterior
+shifts of Section~\ref{sec:abacus}.
+\begin{itemize}
+\item In B with square multiplier use $2K+1$ beads
+above the cutoff, that is, one additional bead of level
+zero in the vacuum, and take the invariant space for
+the same signed interchange. The rank is again the
+increase in the sum of levels.
+\item In D with even $a$ use Section~\ref{sec:abacus}.
+With odd $a$ use the $-1$ eigenspace of the signed
+interchange on the same exterior space. This removes
+the fixed configurations.
+\end{itemize}
+Write $p_d$ for a unit primitive, that is, a vector
+killed by all removals on this $c$ space. The table
+lists them, with the smallest possible $d$ first in
+each space:
+\[
+\begin{array}{c|c|c}
+ &d & r_d\\ \hline
+ B,\ \omega=-1&\text{fixed odd defect}&(d^2-1)/4\\
+ B,\ \omega=1 &1,3,5,\ldots &(d^2-1)/4\\
+ D,\ a\text{ even}&0,4,8,\ldots &d^2/4\\
+ D,\ a\text{ odd}&2,6,10,\ldots &d^2/4
+\end{array}
+\]
+In the first line $p_d$ is the single cuspidal symbol
+of that defect. In the other lines take all distributions
+of $0,\ldots,d-1$ with the prescribed Witt sign when
+applicable. Use the exterior orbit vector positive
+on its chosen representative. The primitive coefficients
+there may all be taken positive, of magnitude
+$2^{-(d-1)/2}$ in B and $2^{1-d/2}$ in D for $d>0$.
+In D use one line for each sign, except at rank zero
+where only the unit vacuum occurs.
+
+Indeed the sum and difference colours of
+Lemma~\ref{lem:ab-primitive} give, for even total,
+lowest ranks $l^2$ and interchange sign $(-1)^l$,
+now retaining odd $l$ in the last line. In odd total
+the counts are $K+l+1,K-l$, with lowest rank $l(l+1)$
+and interchange sign $(-1)^l$. Exactly one of $l,-1-l$
+survives. At minimal cutoff the occupied interval uses
+only the sum colour or only the difference colour.
+In the latter case its coefficients have sign
+$(-1)^{\#\text{beads in the second row}}$ on the
+ordered configurations. Thus in the odd-total line
+choose the representative with an even second row
+at this cutoff to obtain the positive convention.
+In even total one may use the sum colour and project
+to a Witt sign. This proves the prescriptions and
+the monomial norm rule of Lemma~\ref{lem:ab-primitive}
+in all cases. Signs at other orbit representatives
+must of course be transported with the orbit vectors.
+
+We will also use the rigidity conclusion of
+Theorem~\ref{thm:ab-rigid} in these two variants.
+In odd total the distinguished trivial symbol moves
+the extra level-zero bead to level $r$. Both colours
+of removal give the unique trivial predecessor.
+In the last line use $T_r^\delta$ as before starting
+at $r=1$. Both rank-one symbols are distinguished.
+
+\begin{lem}\label{lem:mix-rigid}
+Theorem~\ref{thm:ab-rigid} holds in the odd-total and
+the negative-interchange spaces with these conventions.
+\end{lem}
+\begin{proof}
+One may use the ordered proof even with the fixed
+vertices deleted. On any finite interval first perform
+the distant auxiliary move of \eqref{eq:ab-mark}.
+All marked configurations are free and all old moves
+now have the ordered comparison. Apply the proof on
+three positions and the finite subset argument there,
+including the auxiliary levels needed for equal-level
+transfers inside the two distant levels. On the
+original free edges \eqref{eq:ab-mark} recovers this
+same decomposition into position and vertex signs,
+absorbing the signs of the auxiliary edges at their
+vertices. Taking the diagonal subsequence gives the
+same position relations on the full line. In odd
+total there is no fixed vertex and the argument
+works unchanged.
+
+After straightening the position signs the quotient
+$u(\sigma A)/u(A)$ is constant. Indeed the free ordered
+graph is connected: in even total one can add a
+distant move to both ends of any proposed path, then
+perform the path with both remote levels single.
+In odd total the constant can be absorbed by multiplying
+$u$ by the parity sign of the first row count relative
+to the cutoff, which changes just the common sign on
+crossings. In even total the constant must be positive.
+Otherwise the matrices agree up to vertex signs and
+common factors per input rank, sign and shift with
+the \emph{positive} interchange matrices with the
+fixed vertices deleted. This follows by changing
+the relative sign between the two representatives
+of every orbit. But then the images of $T_1^+$ under
+the negative unit shift and of $T_1^-$ under the
+positive unit shift have nonzero scalar product.
+Indeed in the positive space it is the product
+through the vacuum, of magnitude two by the
+commutator, and both images have negative Witt sign,
+so no fixed output was deleted. In the negative space
+the scalar product must be zero since rank zero is
+absent. This contradiction proves the assertion.
+The distinguished normalization now removes the
+common factors as before.
+\end{proof}
