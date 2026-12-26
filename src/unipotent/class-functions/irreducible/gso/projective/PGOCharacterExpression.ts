@@ -1,28 +1,35 @@
-import type { Matrix } from '../../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
-import type { SpecializedOrthogonalCharacterExpression } from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { GOInducedCharacterExpression } from '../full/GOInducedExpression.js';
 import {
   goCharacterExpression,
-  type GOCharacter,
   type GOCharacterExpression,
 } from '../full/GOCharacterExpression.js';
-import type { GOClass } from '../full/GOInducedTypes.js';
+import type { GSOCharacter, GOCharacter, GOClass, GOInducedClass } from '../GSOTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
-import {
-  projectiveOrthogonalDescent,
-  specializeOrthogonalQuotient,
-} from './ProjectiveOrthogonalDescent.js';
+import { ProjectiveSimilitudeExpression } from './ProjectiveOrthogonalDescent.js';
 
 /** An ordinary character of full rational PGO evaluated on a supplied GO lift. */
-export interface PGOCharacterExpression extends GOCharacterExpression {
-  readonly kind: 'adjoint-full';
-  /** Vector fork of the covering map in the supplied adjoint lattice. */
-  readonly rootOrder: readonly number[];
-  readonly coveringWeights: Matrix;
-  /** Original GO pullback. Scalar descent is imposed on the projective expression. */
-  readonly lift: GOCharacterExpression;
+export class PGOCharacterExpression extends ProjectiveSimilitudeExpression<GOCharacterExpression> {
+  readonly kind = 'adjoint-full' as const;
+
+  /** Pull the character back to GO on the supplied rational lift of the class. */
+  constructor(
+    input: RootDatum | RootDatumCoset,
+    character: GOCharacter,
+    parameter: GOClass,
+    maximumTerms?: number,
+  ) {
+    const domain = projectiveOrthogonalDomain(input);
+    const source = goCharacterExpression(
+      domain.specialOrthogonal,
+      character,
+      parameter,
+      maximumTerms,
+    );
+    super(domain, source);
+    Object.freeze(this);
+  }
 }
 
 /** Evaluate a full rational PGO row in either Witt form at odd q.
@@ -36,32 +43,47 @@ export function pgoCharacterExpression(
   parameter: GOClass,
   maximumTerms?: number,
 ): PGOCharacterExpression {
-  const { group, coset, rootOrder, coveringWeights, specialOrthogonal, form } =
-    projectiveOrthogonalDomain(input);
-  const lift = goCharacterExpression(specialOrthogonal, character, parameter, maximumTerms);
-  const row = lift.character.connected.orthogonal;
-  const characterConditions = Object.freeze([
-    ...lift.characterConditions,
-    projectiveOrthogonalDescent(row, group.rank, form, true),
-  ]);
-  return Object.freeze({
-    kind: 'adjoint-full' as const,
-    group,
-    ...(coset && { coset }),
-    rootOrder,
-    coveringWeights,
-    lift,
-    character: lift.character,
-    parameter: lift.parameter,
-    degree: lift.degree,
-    characterCoordinates: lift.characterCoordinates,
-    characterConditions,
-    conditions: lift.conditions,
-    terms: lift.terms,
-    specialize(
-      options: DeligneLusztigExpressionSpecialization,
-    ): SpecializedOrthogonalCharacterExpression {
-      return specializeOrthogonalQuotient(lift, row, characterConditions, options);
-    },
-  });
+  return new PGOCharacterExpression(input, character, parameter, maximumTerms);
+}
+
+/** Scalar-trivial Clifford-induced rows of full rational PGO in either Witt form at odd q. */
+export class ProjectiveOrthogonalInducedCharacterExpression extends ProjectiveSimilitudeExpression<GOInducedCharacterExpression> {
+  readonly kind = 'adjoint-induced' as const;
+
+  /** Descend the induced GO row through its full scalar center after checking the adjoint lattice.
+   * Scalar descent is required even on a zero outer trace.
+   * @throws RangeError for incompatible lattices, labels, classes or central character. */
+  constructor(
+    input: RootDatum | RootDatumCoset,
+    character: GSOCharacter,
+    parameter: GOInducedClass,
+    maximumTerms?: number,
+  ) {
+    const domain = projectiveOrthogonalDomain(input);
+    const source = new GOInducedCharacterExpression(
+      domain.specialOrthogonal,
+      character,
+      parameter,
+      maximumTerms,
+    );
+    super(domain, source);
+
+    Object.freeze(this);
+  }
+}
+
+/** Evaluate a full PGO Clifford-induced row on a supplied proper or improper rational lift.
+ * @throws RangeError outside the certified induced family or for a failed scalar descent. */
+export function projectiveOrthogonalInducedCharacterExpression(
+  input: RootDatum | RootDatumCoset,
+  character: GSOCharacter,
+  parameter: GOInducedClass,
+  maximumTerms?: number,
+): ProjectiveOrthogonalInducedCharacterExpression {
+  return new ProjectiveOrthogonalInducedCharacterExpression(
+    input,
+    character,
+    parameter,
+    maximumTerms,
+  );
 }

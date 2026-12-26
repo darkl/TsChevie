@@ -8,6 +8,7 @@ import {
 } from '../SymplecticValueForms.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
+  SymplecticCharacterCondition,
   SymplecticCharacterExpressionData,
   SpecializedSymplecticCharacterExpression,
 } from './EvenCharacterTypes.js';
@@ -18,6 +19,23 @@ type CharacterDomain = Pick<
 > & {
   readonly character: Pick<SymplecticCharacterExpressionData['character'], 'factors'>;
 };
+
+/** Check a central scalar character on the original determinant exponents.
+ * A projective quotient may add this congruence after the source has already
+ * validated all reciprocal orbits and class conditions. */
+export function validateScalarCharacter(
+  condition: Extract<SymplecticCharacterCondition, { kind: 'scalar-trivial' }>,
+  q: bigint,
+  exponents: readonly bigint[],
+): void {
+  const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
+  const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;
+  if ((scalar + fixed) % condition.modulus.evaluate(q).toBigInt() !== 0n) {
+    throw new RangeError(
+      'The character must be trivial on the specified scalar subgroup to descend',
+    );
+  }
+}
 
 function characterOrbits(data: CharacterDomain, q: bigint, exponents: readonly bigint[]): void {
   const orbits = data.character.factors.map((_, i) => {
@@ -50,13 +68,7 @@ function characterOrbits(data: CharacterDomain, q: bigint, exponents: readonly b
       }
     }
     if (condition.kind === 'scalar-trivial') {
-      const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
-      const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;
-      if ((scalar + fixed) % condition.modulus.evaluate(q).toBigInt() !== 0n) {
-        throw new RangeError(
-          'The character must be trivial on the specified scalar subgroup to descend',
-        );
-      }
+      validateScalarCharacter(condition, q, exponents);
     }
     if (
       condition.kind === 'distinct-dual-orbits' &&

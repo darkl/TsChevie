@@ -1,5 +1,6 @@
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { OddFieldOrthogonalOuterClass } from '../full-orthogonal/OuterTypes.js';
 import type { OrthogonalJordanCharacter } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type {
   EvenOrthogonalJordanBlock,
@@ -55,6 +56,21 @@ export interface GONonsquareOuterClass {
   /** One return space of dimension 2r+1 over F_(q²), including a line at r=0. */
   readonly exchanged: OddOrthogonalPlusBlock;
 }
+
+/** A supplied odd-field GO class with its determinant component and multiplier domain distinguished. */
+export type GOClass =
+  | { readonly kind: 'connected'; readonly class: GSOSquareClass | GSONonsquareClass }
+  | {
+      readonly kind: 'square-outer';
+      readonly multiplier: SymbolicElement;
+      /** Base-field c with c^2=multiplier. */
+      readonly scalarRoot: SymbolicElement;
+      readonly orthogonal: OddFieldOrthogonalOuterClass;
+    }
+  | ({ readonly kind: 'nonsquare-outer' } & GONonsquareOuterClass);
+
+/** The same proper and improper GO classes for the separate Clifford induction entry point. */
+export type GOInducedClass = GOClass;
 
 /** Certified GO extensions on the nonsquare outer component. */
 export interface GONonsquareOuterCharacter {
@@ -120,6 +136,17 @@ export interface GOOrdinaryCharacter {
    * constituent and its conjugate for a pair. −1 tensors by det/mu^n. */
   readonly extension: 1 | -1;
 }
+
+/** An odd-field GO label on every component. A signed extension fixes its ordered
+ * restriction to O. Use 'induced' at this level exactly for a graph pair of GSO rows. */
+export type GOCharacter =
+  | GOOrdinaryCharacter
+  | {
+      readonly row: 'ordinary';
+      /** Either member of the graph pair. Its connected lift is part of the label. */
+      readonly connected: GSOCharacter;
+      readonly extension: 'induced';
+    };
 
 /** All GO rows supported on the odd-q nonsquare outer component. */
 export type GOOuterCharacter =

@@ -94,10 +94,17 @@ it('takes one PGO label through all four class branches, including nontrivial sc
       eigenvalues: { mu: new a.Rational(1, 2), z: new a.Rational(1, 4) },
     };
     const square = { multiplier: mu, scalarRoot: z };
+    const supplied = { ...identity };
     const proper = a.pgoCharacterExpression(G, row, {
       kind: 'connected',
-      class: { kind: 'square', ...square, orthogonal: identity },
+      class: { kind: 'square', ...square, orthogonal: supplied },
     });
+    supplied.orientation = 'odd';
+    if (proper.parameter.kind !== 'connected' || proper.parameter.class.kind !== 'square') {
+      throw new Error('Expected a proper class of square multiplier');
+    }
+    expect(Object.isFrozen(proper.parameter.class.orthogonal)).toBe(true);
+    expect(proper.parameter.class.orthogonal.orientation).toBe(identity.orientation);
     const outer = a.pgoCharacterExpression(G, row, {
       kind: 'square-outer',
       ...square,

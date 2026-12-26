@@ -1,5 +1,3 @@
-import { q } from '../../../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
@@ -26,7 +24,7 @@ import type {
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
   projectiveOrthogonalDescent,
-  specializeOrthogonalQuotient,
+  ProjectiveSimilitudeExpression,
 } from './ProjectiveOrthogonalDescent.js';
 
 /** Odd-field SO classes and determinant-minus-one O classes supplied by their rational isometry data. */
@@ -126,24 +124,8 @@ export class FullOrthogonalImageCharacterExpression {
 /** Scalar-trivial canonical GO traces on the nonsquare outer component of full rational PGO. */
 export class ProjectiveOrthogonalOuterCharacterExpression<
   C extends GOOuterCharacter = GONonsquareOuterCharacter | GOWeightedLineCharacter,
-> {
+> extends ProjectiveSimilitudeExpression<GONonsquareOuterCharacterExpression<C>> {
   readonly kind = 'adjoint-outer' as const;
-  readonly group: RootDatum;
-  readonly coset?: RootDatumCoset;
-  /** Root order transporting the supplied adjoint datum to its vector frame. */
-  readonly rootOrder: readonly number[];
-  /** Integral weights of the adjoint covering map in that frame. */
-  readonly coveringWeights: Matrix;
-  /** Canonical GO expression from which this full rational PGO character descends. */
-  readonly lift: GONonsquareOuterCharacterExpression<C>;
-  readonly character: GONonsquareOuterCharacterExpression<C>['character'];
-  readonly parameter: GONonsquareOuterClass;
-  readonly degree: GONonsquareOuterCharacterExpression<C>['degree'];
-  readonly characterCoordinates: GONonsquareOuterCharacterExpression<C>['characterCoordinates'];
-  /** Source character conditions together with full rational scalar descent. */
-  readonly characterConditions: readonly OrthogonalCharacterCondition[];
-  readonly conditions: GONonsquareOuterCharacterExpression<C>['conditions'];
-  readonly terms: GONonsquareOuterCharacterExpression<C>['terms'];
 
   /** Use the supplied adjoint vector fork to descend a canonical GO trace.
    * Native unipotent rows use the O extension order and preserve all rational return marks.
@@ -165,51 +147,9 @@ export class ProjectiveOrthogonalOuterCharacterExpression<
       parameter,
       maximumTerms,
     );
-    this.group = domain.group;
-    if (domain.coset) {
-      this.coset = domain.coset;
-    }
-    this.rootOrder = domain.rootOrder;
-    this.coveringWeights = domain.coveringWeights;
-    this.lift = source;
-    this.character = source.character;
-    this.parameter = source.parameter;
-    this.degree = source.degree;
-    this.characterCoordinates = source.characterCoordinates;
-    let scalar: OrthogonalCharacterCondition;
-    if (source.character.row === 'ordinary') {
-      scalar = projectiveOrthogonalDescent(
-        source.character.connected.orthogonal,
-        domain.group.rank,
-        domain.form,
-        true,
-      );
-    } else {
-      const weights = Array<number>(source.characterCoordinates.length).fill(1);
-      weights[weights.length - 1] = 2;
-      scalar = Object.freeze({
-        kind: 'scalar-trivial',
-        weights: Object.freeze(weights),
-        modulus: q.sub(1),
-      });
-    }
-    this.characterConditions = Object.freeze([...source.characterConditions, scalar]);
-    this.conditions = source.conditions;
-    this.terms = source.terms;
-    Object.freeze(this);
-  }
+    super(domain, source);
 
-  /** Specialize the GO lift and enforce full scalar descent, including on a zero trace.
-   * Character residues follow characterCoordinates. A weighted line precedes the multiplier.
-   * @throws RangeError for a source class or character condition, or a nontrivial scalar action. */
-  specialize(
-    options: DeligneLusztigExpressionSpecialization,
-  ): SpecializedOrthogonalCharacterExpression {
-    let row: OrthogonalJordanCharacter = { factors: [] };
-    if (this.character.row === 'ordinary') {
-      row = this.character.connected.orthogonal;
-    }
-    return specializeOrthogonalQuotient(this.lift, row, this.characterConditions, options);
+    Object.freeze(this);
   }
 }
 

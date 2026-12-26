@@ -32,7 +32,72 @@ import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacte
 import { orthogonalTorusOrientation } from '../orthogonal/OrthogonalCharacterTori.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
-import type { GSONonsquareClass, GONonsquareOuterClass } from './GSOTypes.js';
+import { outerClassData } from '../full-orthogonal/OuterClasses.js';
+import type { OddFieldData } from '../full-orthogonal/OuterTypes.js';
+import type {
+  GOClass,
+  GSOSquareClass,
+  GSONonsquareClass,
+  GONonsquareOuterClass,
+} from './GSOTypes.js';
+
+/** Retain every original eigenvalue constraint, including those on merged representatives.
+ * The rational class displayed on the expression uses the normalized primary list. */
+export function gsoClassElements(
+  parameter: GSOSquareClass | GSONonsquareClass,
+): readonly SymbolicElement[] {
+  let cycles;
+  if (parameter.kind === 'square') {
+    cycles = parameter.orthogonal.cycles;
+  } else {
+    cycles = parameter.cycles;
+  }
+  return Object.freeze([
+    immutableElement(parameter.multiplier),
+    immutableElement(parameter.scalarRoot),
+    ...cycles.map((cycle) => immutableElement(cycle.element)),
+  ]);
+}
+
+type SquareOuterClass = Extract<GOClass, { kind: 'square-outer' }>;
+
+/** Normalize the outer isometry and the scalar in g=c h, including on induced zero rows. */
+export function squareOuterClass(
+  domain: OrthogonalCharacterDomain,
+  parameter: SquareOuterClass,
+): {
+  readonly parameter: SquareOuterClass;
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly elements: readonly SymbolicElement[];
+  readonly isometry: OddFieldData;
+} {
+  const mu = immutableElement(parameter.multiplier),
+    c = immutableElement(parameter.scalarRoot);
+  if (mu.field.degree !== 1 || c.field.degree !== 1) {
+    throw new RangeError('Square outer GO data need a base-field multiplier and scalar root');
+  }
+  const validator = outerClassData(domain, parameter.orthogonal);
+  if (!('plus' in validator)) {
+    throw new RangeError('Expected odd-field outer class data');
+  }
+  const normalized: SquareOuterClass = Object.freeze({
+    kind: 'square-outer',
+    multiplier: mu,
+    scalarRoot: c,
+    orthogonal: validator.parameter,
+  });
+  const conditions = Object.freeze([
+    ...validator.conditions,
+    Object.freeze({
+      kind: 'equal' as const,
+      left: expressionPower(c.expression, 2),
+      right: mu.expression,
+    }),
+  ]);
+  const elements = Object.freeze([mu, c, ...validator.elements]);
+
+  return { parameter: normalized, conditions, elements, isometry: validator };
+}
 
 /** Certified return-field local class, with the two roots in their marked order. */
 export interface ReturnClass {

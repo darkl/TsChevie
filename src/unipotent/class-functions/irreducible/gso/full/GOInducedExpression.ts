@@ -10,7 +10,6 @@ import type {
   SymbolicClassCondition,
 } from '../../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
-import { squareOuterClass } from './GOSquareOuter.js';
 import {
   OrthogonalCharacterTerms,
   specializeOrthogonalCharacter,
@@ -22,10 +21,9 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { GSOCharacterExpression } from '../GSOCharacterExpression.js';
-import { nonsquareOuterClass } from '../GSOClass.js';
+import { gsoClassElements, nonsquareOuterClass, squareOuterClass } from '../GSOClass.js';
 import { gsoCharacterData } from '../GSOCharacterData.js';
-import type { GSOCharacter } from '../GSOTypes.js';
-import type { GOInducedClass } from './GOInducedTypes.js';
+import type { GOInducedClass, GSOCharacter } from '../GSOTypes.js';
 
 /** An irreducible GO character induced from a graph-noninvariant GSO row. */
 export class GOInducedCharacterExpression {
@@ -106,18 +104,7 @@ export class GOInducedCharacterExpression {
       this.sources = Object.freeze([first, second]);
       this.parameter = Object.freeze({ kind: 'connected', class: first.parameter });
       this.conditions = first.conditions;
-      const marked = first.parameter;
-      let cycles;
-      if (marked.kind === 'square') {
-        cycles = marked.orthogonal.cycles;
-      } else {
-        cycles = marked.cycles;
-      }
-      this.#elements = Object.freeze([
-        marked.multiplier,
-        marked.scalarRoot,
-        ...cycles.map((c) => c.element),
-      ]);
+      this.#elements = gsoClassElements(point);
       let count = 0;
       for (const source of this.sources) {
         for (const term of source.terms) {

@@ -930,7 +930,16 @@ f is even, so both Frobenius and reciprocal starts give the same
 quadratic phase on the original primary. A norm primary has even
 $L/f$ and contributes $(-1)^{L/2}$ by taking the norm to degree f.
 At the exchanged return the contribution is $(-\delta)^{L/2}$.
-These reductions collect equal arguments before specialization.
+For each such slot one can therefore take a single representative
+and multiply its weight by the number of starts, two at the return
+and $2f$ at a primary. The free determinant slots retain their individual
+starts. For example, take the positive rank-four fork with $\rho=(2)$
+and a plane P. On a line return with a degree-two GL primary of
+multiplicity two, the partitions $(1,1)$ and $(2)$ give respective
+weights $4^2/8$ and $4/4$. The quadratic phases cancel in either
+partition. The value is $2(1+Q)+(1-Q)=3+Q$ at the identity of
+$\mathrm{GL}_2(Q)$ and $2+1=3$ at a regular unipotent, where $Q=q^2$.
+
 The spinor correction (6) acts on the original determinant arguments
 and the multiplier. The [regression values](#exact-regression-values)
 test each reduction, the two independent signs and the native return

@@ -1,4 +1,3 @@
-import type { Matrix } from '../../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
@@ -16,27 +15,16 @@ import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
   projectiveOrthogonalDescent,
   specializeOrthogonalQuotient,
+  ProjectiveSimilitudeExpression,
 } from './ProjectiveOrthogonalDescent.js';
 
 /** An individual character of the full rational adjoint PSO group at odd q. */
-export class ProjectiveOrthogonalCharacterExpression {
+export class ProjectiveOrthogonalCharacterExpression extends ProjectiveSimilitudeExpression<GSOCharacterExpression> {
   readonly kind = 'adjoint' as const;
-  readonly group: RootDatum;
-  readonly coset?: RootDatumCoset;
+  /** Covering vector group in the selected rational fork. */
   readonly specialOrthogonal: RootDatum | RootDatumCoset;
-  readonly rootOrder: readonly number[];
-  readonly coveringWeights: Matrix;
-  /** A GSO pullback with scalar-triviality imposed by characterConditions. */
-  readonly lift: GSOCharacterExpression;
-  readonly character: GSOCharacterExpression['character'];
-  /** A marked rational lift. Equivalent scalar lifts need not have identical parameters. */
-  readonly parameter: GSOCharacterExpression['parameter'];
+  /** Square class of the multiplier on any lift of this projective class. */
   readonly multiplierClass: 'square' | 'nonsquare';
-  readonly degree: GSOCharacterExpression['degree'];
-  readonly characterCoordinates: GSOCharacterExpression['characterCoordinates'];
-  readonly characterConditions: readonly OrthogonalCharacterCondition[];
-  readonly conditions: GSOCharacterExpression['conditions'];
-  readonly terms: GSOCharacterExpression['terms'];
 
   /** Evaluate through GSO modulo its rational scalar center, retaining the original adjoint datum.
    * @throws RangeError for a different lattice, Frobenius, invalid labels or source trace guard. */
@@ -47,49 +35,16 @@ export class ProjectiveOrthogonalCharacterExpression {
     maximumTerms?: number,
   ) {
     const domain = projectiveOrthogonalDomain(input);
-    this.group = domain.group;
-    if (domain.coset) {
-      this.coset = domain.coset;
-    }
-    this.specialOrthogonal = domain.specialOrthogonal;
-    this.rootOrder = domain.rootOrder;
-    this.coveringWeights = domain.coveringWeights;
     const source = new GSOCharacterExpression(
       domain.specialOrthogonal,
       character,
       parameter,
       maximumTerms,
     );
-    this.lift = source;
-    this.character = source.character;
-    this.parameter = source.parameter;
+    super(domain, source);
+    this.specialOrthogonal = domain.specialOrthogonal;
     this.multiplierClass = source.parameter.kind;
-    this.degree = source.degree;
-    this.characterCoordinates = source.characterCoordinates;
-    this.characterConditions = Object.freeze([
-      ...source.characterConditions,
-      projectiveOrthogonalDescent(
-        source.character.orthogonal,
-        domain.group.rank,
-        domain.form,
-        true,
-      ),
-    ]);
-    this.conditions = source.conditions;
-    this.terms = source.terms;
     Object.freeze(this);
-  }
-
-  /** Validate the rational lift and full scalar descent before returning its exact value. */
-  specialize(
-    options: DeligneLusztigExpressionSpecialization,
-  ): SpecializedOrthogonalCharacterExpression {
-    return specializeOrthogonalQuotient(
-      this.lift,
-      this.character.orthogonal,
-      this.characterConditions,
-      options,
-    );
   }
 }
 
@@ -145,12 +100,7 @@ export class OrthogonalImageCharacterExpression {
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    return specializeOrthogonalQuotient(
-      this.lift,
-      this.character,
-      this.characterConditions,
-      options,
-    );
+    return specializeOrthogonalQuotient(this.lift, this.characterConditions, options);
   }
 }
 

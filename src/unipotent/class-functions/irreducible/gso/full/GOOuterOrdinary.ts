@@ -266,18 +266,24 @@ export function goOuterOrdinaryTerms(
         const cycles = [...fork.cycles, ...factor.cycles];
         const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
         const weight = fork.coefficient.mul(factor.coefficient).mul(sign);
-        visitSignedBlockAllocations(average.blocks, target, (marked) => {
-          if (++count > budget) {
-            throw new RangeError('GO marked allocation exceeds maximumTerms');
-          }
-          const value = average.trace(marked);
-          if (value.isZero) {
-            return;
-          }
-          const args = determinantArguments(row.factors, cycles, marked, data);
-          const phase = outerPhase(fork.cycles, marked, data, spin, args);
-          terms.add(args, value, weight.mul(phase.sign), phase.quadraticMinusOne, phase.powers);
-        });
+        visitSignedBlockAllocations(
+          average.blocks,
+          target,
+          (marked) => {
+            if (++count > budget) {
+              throw new RangeError('GO marked allocation exceeds maximumTerms');
+            }
+            const value = average.trace(marked);
+            if (value.isZero) {
+              return;
+            }
+            const args = determinantArguments(row.factors, cycles, marked, data);
+            const phase = outerPhase(fork.cycles, marked, data, spin, args);
+            const coefficient = weight.mul(marked.multiplicity).mul(phase.sign);
+            terms.add(args, value, coefficient, phase.quadraticMinusOne, phase.powers);
+          },
+          { commonStarts: fork.cycles.length },
+        );
       }
     }
   }

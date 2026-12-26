@@ -105,7 +105,7 @@ export function orthogonalScalarDescent(
   row: OrthogonalJordanCharacter,
   rank: number,
   form: 'split' | 'nonsplit',
-): OrthogonalCharacterCondition {
+): Extract<OrthogonalCharacterCondition, { kind: 'scalar-trivial' }> {
   let negativeRank = 0,
     negativeForm: 'split' | 'nonsplit' = 'split';
   if (row.negativePlane) {

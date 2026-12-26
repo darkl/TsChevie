@@ -27,7 +27,7 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { orthogonalScalarDescent } from '../orthogonal-variants/OrthogonalSimilitudeSource.js';
-import { nonsquareClass } from './GSOClass.js';
+import { gsoClassElements, nonsquareClass } from './GSOClass.js';
 import { nonsquareTerms } from './GSONonsquareTerms.js';
 import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from './GSOTypes.js';
 
@@ -38,18 +38,15 @@ export function squareSimilitudeTerms(
   character: GSOCharacter,
   mu: SymbolicElement,
   c: SymbolicElement,
-  sources: readonly { readonly terms: readonly OrthogonalCharacterTerm[] }[],
+  sources: readonly (readonly OrthogonalCharacterTerm[])[],
   budget: number,
 ): readonly OrthogonalCharacterTerm[] {
   const row = character.orthogonal;
   const descent = orthogonalScalarDescent(row, domain.rank, domain.form);
-  if (descent.kind !== 'scalar-trivial') {
-    throw new Error('Missing scalar descent');
-  }
   const terms = new OrthogonalCharacterTerms();
   let count = 0;
   for (const source of sources) {
-    for (const t of source.terms) {
+    for (const t of source) {
       if (++count > budget) {
         throw new RangeError('Orthogonal similitude values exceed maximumTerms');
       }
@@ -92,7 +89,11 @@ function squareValue(
   }
   const row = character.orthogonal;
   const first = new OrthogonalCharacterExpression(input, row, parameter.orthogonal, budget);
-  const sources = [first];
+  const orthogonal = first.parameter;
+  if (orthogonal.kind !== 'even-orthogonal') {
+    throw new Error('Expected an even SO class after scalar reduction');
+  }
+  const sources = [first.terms];
   if (character.extension === 'induced') {
     let constituent: '+' | '-' = '+';
     if (row.constituent === '+') {
@@ -104,7 +105,7 @@ function squareValue(
         { ...row, constituent },
         parameter.orthogonal,
         budget,
-      ),
+      ).terms,
     );
   }
   const conditions: SymbolicClassCondition[] = [
@@ -117,9 +118,14 @@ function squareValue(
   ];
   return {
     conditions: Object.freeze(conditions),
-    elements: Object.freeze([mu, c, ...parameter.orthogonal.cycles.map((t) => t.element)]),
+    elements: gsoClassElements(parameter),
     terms: squareSimilitudeTerms(domain, character, mu, c, sources, budget),
-    parameter: Object.freeze({ ...parameter, multiplier: mu, scalarRoot: c }),
+    parameter: Object.freeze({
+      kind: 'square' as const,
+      orthogonal,
+      multiplier: mu,
+      scalarRoot: c,
+    }),
   };
 }
 

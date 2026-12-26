@@ -60,28 +60,37 @@ function greenProducts(
 /** A transient signed allocation. The arrays are shared with the traversal until the callback returns. */
 export interface SignedBlockAllocation {
   readonly point: readonly SymbolicElement[];
+  /** Index of the receiving block for each marked slot. */
   readonly indices: readonly number[];
+  /** Product of start counts for positions whose phase is known to be constant. */
+  readonly multiplicity: bigint;
   readonly cycles: readonly (readonly RelativeSignedCycle[])[];
   readonly remaining: readonly number[];
   readonly odd: boolean;
 }
 
 /** Assign marked slots before any remaining slots are summed locally.
- * Omit the initial parity when no determinant orientation is imposed. */
+ * A determinant frame keeps every start. In an unoriented average the first
+ * commonStarts positions may instead have a phase independent of their start
+ * within each block. Emit one representative with its exact multiplicity. */
 export function visitSignedBlockAllocations(
   blocks: readonly SignedMatchingBlock[],
   target: readonly TorusSignedCycle[],
   emit: (allocation: SignedBlockAllocation) => void,
-  reverse?: boolean,
+  mode?: { readonly reverse: boolean } | { readonly commonStarts: number },
 ): void {
-  const oriented = reverse !== undefined;
+  const oriented = mode !== undefined && 'reverse' in mode;
+  let commonStarts = 0;
+  if (mode !== undefined && 'commonStarts' in mode) {
+    commonStarts = mode.commonStarts;
+  }
   const indices: number[] = [];
   const remaining = blocks.map((block) => block.capacity);
   const cycles = blocks.map((): RelativeSignedCycle[] => []);
   const point: SymbolicElement[] = [];
-  const visit = (position: number, odd: boolean): void => {
+  const visit = (position: number, odd: boolean, multiplicity: bigint): void => {
     if (position === target.length) {
-      emit({ point, indices, cycles, remaining, odd });
+      emit({ point, indices, cycles, remaining, odd, multiplicity });
       return;
     }
 
@@ -93,22 +102,27 @@ export function visitSignedBlockAllocations(
       indices[position] = index;
       remaining[index] -= relative.length;
       cycles[index].push(relative);
-      for (const [variant, value] of block.phases.entries()) {
-        let next = odd;
-        if (oriented && block.primary !== undefined) {
-          next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
+      if (position < commonStarts && block.phases.length > 0) {
+        point[position] = block.phases[0];
+        visit(position + 1, odd, multiplicity * BigInt(block.phases.length));
+      } else {
+        for (const [variant, value] of block.phases.entries()) {
+          let next = odd;
+          if (oriented && block.primary !== undefined) {
+            next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
+          }
+          if (oriented && block.phaseIsOdd?.(target[position], variant)) {
+            next = !next;
+          }
+          point[position] = value;
+          visit(position + 1, next, multiplicity);
         }
-        if (oriented && block.phaseIsOdd?.(target[position], variant)) {
-          next = !next;
-        }
-        point[position] = value;
-        visit(position + 1, next);
       }
       cycles[index].pop();
       remaining[index] += relative.length;
     }
   };
-  visit(0, reverse ?? false);
+  visit(0, oriented && mode.reverse, 1n);
 }
 
 /**
@@ -124,16 +138,18 @@ export function signedBlockMatches(
 ): readonly SignedCycleMatch[] {
   const oriented = orientation !== undefined;
   const fixedSpace = blocks.some((block) => block.requiredSign !== undefined && !block.phaseIsOdd);
-  let reverse: boolean | undefined;
+  let frame: { readonly reverse: boolean } | undefined;
   if (oriented) {
-    reverse = target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd');
+    frame = {
+      reverse: target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd'),
+    };
   }
 
   // With only even positive torus cycles each unitary trace orbit must
   // return an even number of times. Its parity is then independent of
   // phases and allocations. Reject the other fork before enumerating it.
   if (oriented && !fixedSpace && target.every((c) => c.sign === 1 && c.length % 2 === 0)) {
-    let odd = reverse ?? false;
+    let odd = frame?.reverse ?? false;
     for (const block of blocks) {
       if (block.primary?.sign === -1) {
         if (block.capacity % 2 !== 0) {
@@ -194,7 +210,7 @@ export function signedBlockMatches(
       }
       result.set(key, Object.freeze({ point: Object.freeze([...point]), coefficient }));
     },
-    reverse,
+    frame,
   );
   return Object.freeze([...result.values()]);
 }

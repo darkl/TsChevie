@@ -584,6 +584,9 @@ export {
 } from './class-functions/irreducible/gso/GSOCharacterExpression.js';
 export type {
   GSOCharacter,
+  GOCharacter,
+  GOClass,
+  GOInducedClass,
   GONonsquareOuterClass,
   GONonsquareOuterCharacter,
   GOWeightedLineCharacter,
@@ -594,6 +597,20 @@ export type {
   GSONonsquareClass,
   GSOSquareClass,
 } from './class-functions/irreducible/gso/GSOTypes.js';
+export {
+  GOInducedCharacterExpression,
+  goInducedCharacterExpression,
+} from './class-functions/irreducible/gso/full/GOInducedExpression.js';
+export {
+  goCharacterExpression,
+  type GOCharacterExpression,
+} from './class-functions/irreducible/gso/full/GOCharacterExpression.js';
+export {
+  pgoCharacterExpression,
+  type PGOCharacterExpression,
+  ProjectiveOrthogonalInducedCharacterExpression,
+  projectiveOrthogonalInducedCharacterExpression,
+} from './class-functions/irreducible/gso/projective/PGOCharacterExpression.js';
 export {
   goNonsquareOuterCharacterExpression,
   GONonsquareOuterCharacterExpression,
@@ -678,28 +695,6 @@ export type {
   OrderedUnitaryTerm,
   SpecializedOrderedUnitaryCharacter,
 } from './class-functions/irreducible/type-a/OrderedUnitaryTypes.js';
-
-export {
-  GOInducedCharacterExpression,
-  goInducedCharacterExpression,
-} from './class-functions/irreducible/gso/full/GOInducedExpression.js';
-export {
-  goCharacterExpression,
-  type GOCharacter,
-  type GOCharacterExpression,
-} from './class-functions/irreducible/gso/full/GOCharacterExpression.js';
-export {
-  pgoCharacterExpression,
-  type PGOCharacterExpression,
-} from './class-functions/irreducible/gso/projective/PGOCharacterExpression.js';
-export type {
-  GOClass,
-  GOInducedClass,
-} from './class-functions/irreducible/gso/full/GOInducedTypes.js';
-export {
-  ProjectiveOrthogonalInducedCharacterExpression,
-  projectiveOrthogonalInducedCharacterExpression,
-} from './class-functions/irreducible/gso/projective/ProjectiveOrthogonalInduced.js';
 
 export {
   TrialityToralCharacterExpression,

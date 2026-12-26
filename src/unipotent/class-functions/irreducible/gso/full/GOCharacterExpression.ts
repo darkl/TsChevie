@@ -17,23 +17,10 @@ import type {
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { gsoCharacterData, type GSOCharacterData } from '../GSOCharacterData.js';
 import { gsoClassValue, squareSimilitudeTerms } from '../GSOCharacterExpression.js';
-import { nonsquareOuterClass } from '../GSOClass.js';
-import type { GOOrdinaryCharacter, GSOCharacter } from '../GSOTypes.js';
+import { nonsquareOuterClass, squareOuterClass } from '../GSOClass.js';
+import type { GOClass, GOCharacter } from '../GSOTypes.js';
 import { GOInducedCharacterExpression } from './GOInducedExpression.js';
-import type { GOClass } from './GOInducedTypes.js';
 import { goOuterOrdinaryTerms } from './GOOuterOrdinary.js';
-import { squareOuterClass } from './GOSquareOuter.js';
-
-/** An odd-field GO label on every component. A signed extension fixes its ordered
- * restriction to O. Use 'induced' at this level exactly for a graph pair of GSO rows. */
-export type GOCharacter =
-  | GOOrdinaryCharacter
-  | {
-      readonly row: 'ordinary';
-      /** Either member of the graph pair. Its connected lift is part of the label. */
-      readonly connected: GSOCharacter;
-      readonly extension: 'induced';
-    };
 
 /** A full GO irreducible on one supplied rational class with its original marks. */
 export interface GOCharacterExpression {
@@ -92,39 +79,36 @@ function extensionValue(
   const data = squareOuterClass(domain, parameter);
   const { multiplier, scalarRoot } = data.parameter;
   const row = character.orthogonal;
-  const sources: { readonly terms: readonly OrthogonalCharacterTerm[] }[] = [];
+  const sources: (readonly OrthogonalCharacterTerm[])[] = [];
   if (character.extension === 'induced') {
-    // The ordered conjugate of the plus O extension is the minus one
-    // twisted by the component character exactly for a spinor twist.
+    // The ordered conjugate of the plus O extension acquires the
+    // component character precisely when the input has a spinor twist.
     let conjugate = extension;
     if (row.spinorTwist) {
       conjugate = -extension as 1 | -1;
     }
     sources.push(
-      {
-        terms: oddOuterTerms(
-          domain,
-          { ...row, constituent: '+' },
-          symbols,
-          data.isometry,
-          extension,
-          budget,
-        ),
-      },
-      {
-        terms: oddOuterTerms(
-          domain,
-          { ...row, constituent: '-' },
-          symbols,
-          data.isometry,
-          conjugate,
-          budget,
-        ),
-      },
+      oddOuterTerms(
+        domain,
+        { ...row, constituent: '+' },
+        symbols,
+        data.isometry,
+        extension,
+        budget,
+      ),
+      oddOuterTerms(
+        domain,
+        { ...row, constituent: '-' },
+        symbols,
+        data.isometry,
+        conjugate,
+        budget,
+      ),
     );
   } else {
-    sources.push({ terms: oddOuterTerms(domain, row, symbols, data.isometry, extension, budget) });
+    sources.push(oddOuterTerms(domain, row, symbols, data.isometry, extension, budget));
   }
+
   return {
     ...data,
     terms: squareSimilitudeTerms(domain, character, multiplier, scalarRoot, sources, budget),
