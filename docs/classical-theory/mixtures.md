@@ -154,7 +154,7 @@ stable constituent has two extensions.
   [Section 29](halfspin-cores.md) or §21 for the residual
   $x$ term and §31.4 for the combined induction. Changing
   the torus extension changes the residual lift as well.
-* Form $Z_{2\mu}=\sum_\pi[2\mu](\pi)F_\pi/c_\pi$ with
+* Form $Z_{2\mu}=\sum_\pi\chi^{2\mu}(\pi)F_\pi/c_\pi$ with
   $c_\pi=|C_{S_r}(\pi)|$. For descending dominance on
   partitions of $l$ set
   $L_{\mu\nu}=c_{\mu_{\rm odd},\mu_{\rm even}}^\nu d_\nu$.
@@ -230,7 +230,7 @@ quotient orientation. Use the construction of §31 with one
 linear return over $q^2$, and replace (31.3) by
 $$
  d_\mu=\sum_{[\pi]}
-   [2\mu](\pi)e_\pi b_c(\pi^+)\varphi_{\mu,\mu}(\pi^+)/c_\pi .
+   \chi^{2\mu}(\pi)e_\pi b_c(\pi^+)\varphi_{\mu,\mu}(\pi^+)/c_\pi .
 $$
 The Gram and triangular inversion stay the same. For $a>0$
 keep the residual twist and kernel sign minus. For $a=0$
