@@ -1,7 +1,15 @@
-import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
+import {
+  signedCycleType,
+  type RelativeSignedCycle,
+  type SignedMatchingBlock,
+} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
+import { checkPrincipalMatrixSize } from './OuterPrincipalGreen.js';
 import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
 import {
   evenOrthogonalOuterSpringerData,
@@ -88,6 +96,37 @@ export function cyclicComplementTrace(
   };
 }
 
+/** A full positive cycle on V(4) plus an identity complement. The Witt
+ * translation toggles V(4) alone, leaving the complement sign unchanged. */
+export function positiveFullCycleEntry(data: EvenFieldData): LaurentPolynomial | undefined {
+  const { fixed } = data.parameter;
+  const m = data.fixedRank - 2;
+  if (m < 1 || typeof fixed === 'string') {
+    return undefined;
+  }
+  const chains = fixed.filter((b) => b.kind === 'cyclic');
+  const planes = fixed.filter((b) => b.kind === 'paired' && b.length === 1);
+  if (
+    chains.length !== 1 ||
+    chains[0].length !== 4 ||
+    planes.length !== m ||
+    fixed.length !== m + 1
+  ) {
+    return undefined;
+  }
+  const tau = planes.reduce((sign, b) => (b.form === 'split' ? sign : -sign), 1);
+  let trace = q.pow(m).mul(-tau).add(1);
+  for (let i = 1; i < m; i++) {
+    trace = trace.mul(
+      q
+        .pow(2 * i)
+        .neg()
+        .add(1),
+    );
+  }
+  return trace;
+}
+
 const localCatalogs = new Map<string, EvenOrthogonalOuterSpringerData>();
 
 /** Evaluate the principal Green entry on the actual one-space after removing the GL/U factors.
@@ -101,6 +140,7 @@ export function localPrincipalGreen(
   const key = form + rank;
   let catalog = localCatalogs.get(key);
   if (catalog === undefined) {
+    checkPrincipalMatrixSize(rank - 1, maximumTerms);
     const input = orthogonalCoreGroup(true, { rank, form, characterIndex: 0 });
     catalog = evenOrthogonalOuterSpringerData(input);
     localCatalogs.set(key, catalog);
@@ -111,4 +151,47 @@ export function localPrincipalGreen(
     maximumTerms,
   );
   return integralLeviPolynomialPower(value, 1);
+}
+
+/** A symmetry has fixed connected group of type B/C on the polar
+ * quotient. At a cyclic outer unipotent every twisted torus gives 1.
+ * Ordinary expansions may defer other entries for a cheaper averaged evaluation. */
+export function foldedBlock(
+  data: EvenFieldData,
+  fixedTrace: SignedMatchingBlock['greenValue'],
+): SignedMatchingBlock {
+  const capacity = data.fixedRank - 1;
+  if (data.shape === 'reflection') {
+    return orthogonalMatchingBlock(selectOrthogonalBlock(capacity), 1);
+  }
+  return {
+    capacity,
+    phases: [symbolicConstant(1)],
+    relativeCycle: (c) => c,
+    greenValue: fixedTrace,
+  };
+}
+
+/** The fixed primary of an individual raw torus, including the rank-zero folded torus. */
+export function principalFixedBlock(
+  data: EvenFieldData,
+  maximumTerms: number,
+): SignedMatchingBlock {
+  const trace = cyclicComplementTrace(data);
+  return foldedBlock(
+    data,
+    trace ??
+      ((cycles) => {
+        if (data.shape === 'regular') {
+          return ONE;
+        }
+        if (cycles.length === 1 && cycles[0].sign === 1) {
+          const value = positiveFullCycleEntry(data);
+          if (value !== undefined) {
+            return value;
+          }
+        }
+        return localPrincipalGreen(data, signedCycleType(cycles), maximumTerms);
+      }),
+  );
 }

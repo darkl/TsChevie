@@ -17,6 +17,10 @@ export {
   evenOrthogonalOuterCharacterExpression,
 } from './irreducible/full-orthogonal/OuterExpression.js';
 export {
+  EvenOrthogonalOuterTorusExpression,
+  evenOrthogonalOuterTorusExpression,
+} from './irreducible/full-orthogonal/OuterTorusExpression.js';
+export {
   EvenOrthogonalOuterSpringerData,
   evenOrthogonalOuterSpringerData,
 } from './irreducible/full-orthogonal/OuterSpringer.js';

@@ -14,10 +14,10 @@ import {
 } from '../../../../classical/characters/SymmetricCharacters.js';
 import { signedCharacter } from '../../../../classical/characters/SignedCharacters.js';
 import { linearMatchingBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
-import type {
-  RelativeSignedCycle,
-  SignedMatchingBlock,
-  SignedBlockAllocation,
+import {
+  signedCycles,
+  type SignedMatchingBlock,
+  type SignedBlockAllocation,
 } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { symbolFourier } from '../../ClassicalSymbolExpansion.js';
 import type { OrthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
@@ -60,13 +60,6 @@ export function goOuterUnipotentData(
     throw new RangeError('A degenerate unipotent symbol requires GO Clifford induction');
   }
   return { rows: symbol.rows, degree: record.degree };
-}
-
-function signedCycles(pair: Bipartition): readonly RelativeSignedCycle[] {
-  return [
-    ...pair[0].map((length) => ({ length, sign: 1 as const })),
-    ...pair[1].map((length) => ({ length, sign: -1 as const })),
-  ];
 }
 
 function concatenate(left: Bipartition, right: Bipartition): Bipartition {

@@ -1,3 +1,4 @@
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
@@ -9,6 +10,24 @@ import type { SignedCycleMatch } from './SignedCycleData.js';
 export interface RelativeSignedCycle {
   readonly length: number;
   readonly sign: 1 | -1;
+}
+
+/** Enumerate positive and then negative slots, preserving the chosen order within each list. */
+export function signedCycles(pair: Bipartition): readonly RelativeSignedCycle[] {
+  return [
+    ...pair[0].map((length) => ({ length, sign: 1 as const })),
+    ...pair[1].map((length) => ({ length, sign: -1 as const })),
+  ];
+}
+
+/** Recover the unordered torus class of a list of marked slots. */
+export function signedCycleType(cycles: readonly RelativeSignedCycle[]): Bipartition {
+  const parts = (sign: 1 | -1) =>
+    cycles
+      .filter((c) => c.sign === sign)
+      .map((c) => c.length)
+      .sort((a, b) => b - a);
+  return [parts(1), parts(-1)];
 }
 
 /** The two component transports of an even orthogonal space before imposing determinant one. */

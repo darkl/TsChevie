@@ -1,18 +1,11 @@
 import { Rational } from '../../../../algebra/Rational.js';
 import { OuterGreenAverages } from './OuterGreenAverages.js';
-import { cyclicComplementTrace } from './OuterGreenColumns.js';
-import { twistedWeight } from './OuterTorusWeights.js';
+import { cyclicComplementTrace, foldedBlock } from './OuterGreenColumns.js';
+import { twistedWeight, outerTorusMatches } from './OuterTorusWeights.js';
 import { cuspidalWeight } from './OuterCuspidal.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
-import {
-  signedBlockMatches,
-  type SignedMatchingBlock,
-} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { signedTerms } from '../ClassicalSymbolExpansion.js';
 import { evenCharacterExpansions } from '../even-symplectic/EvenCharacterExpansion.js';
 import {
@@ -27,24 +20,6 @@ import type {
   OrthogonalJordanCharacter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type { EvenFieldData } from './OuterTypes.js';
-
-// A symmetry has fixed connected group of type B/C on the polar
-// quotient. At a cyclic outer unipotent every twisted torus gives 1.
-function foldedBlock(
-  data: EvenFieldData,
-  fixedTrace: SignedMatchingBlock['greenValue'] | undefined,
-): SignedMatchingBlock {
-  const capacity = data.fixedRank - 1;
-  if (data.shape === 'reflection') {
-    return orthogonalMatchingBlock(selectOrthogonalBlock(capacity), 1);
-  }
-  return {
-    capacity,
-    phases: [symbolicConstant(1)],
-    relativeCycle: (c) => c,
-    greenValue: fixedTrace ?? (() => ONE),
-  };
-}
 
 /** Ordered twisted averages with a certified unipotent core. */
 export function evenOuterTerms(
@@ -99,7 +74,7 @@ export function evenOuterTerms(
     }
   }
   const fixedTrace = cyclicComplementTrace(data);
-  const blocks = [...data.linear, foldedBlock(data, fixedTrace)];
+  const blocks = [...data.linear, foldedBlock(data, fixedTrace ?? (() => ONE))];
   // For other fixed primaries the matcher supplies only the type-A
   // coefficients. Resolve the remaining linear form after all allocations.
   let averages: OuterGreenAverages | undefined;
@@ -136,9 +111,8 @@ export function evenOuterTerms(
     }
     for (const extra of free) {
       const cycles = [...core.cycles, ...extra.cycles];
-      const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
       const weight = core.weight.mul(extra.coefficient).mul(extension * sign * trace);
-      for (const { point, coefficient } of signedBlockMatches(blocks, target, budget)) {
+      for (const { point, coefficient } of outerTorusMatches(blocks, cycles, budget)) {
         if (++terms > budget) {
           throw new RangeError('Outer orthogonal expression exceeds maximumTerms');
         }

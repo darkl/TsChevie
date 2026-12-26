@@ -17,8 +17,9 @@ interface PrincipalBlock {
 // Both forms have the same axes and the same split component indices.
 const cache = new Map<number, PrincipalBlock>();
 
-function signedTorus(torus: Bipartition, rank: number): Bipartition {
-  if (!Array.isArray(torus) || torus.length !== 2) {
+/** Validate and snapshot the two signed cycle lists without permuting the character slots. */
+export function orderedOuterTorus(torus: Bipartition, rank: number): Bipartition {
+  if (!Array.isArray(torus) || torus.length !== 2 || !torus.every(Array.isArray)) {
     throw new RangeError('Select the positive and negative outer torus cycle lengths');
   }
   const result = torus.map((row) => [...row]);
@@ -28,12 +29,29 @@ function signedTorus(torus: Bipartition, rank: number): Bipartition {
         throw new RangeError('Outer torus cycle lengths must be positive safe integers');
       }
     }
-    parts.sort((a, b) => b - a);
   }
   if (result.flat().reduce((sum, n) => sum + n, 0) !== rank) {
     throw new RangeError('Outer torus cycle lengths must sum to n-1');
   }
-  return [result[0], result[1]];
+  return Object.freeze([Object.freeze(result[0]), Object.freeze(result[1])] as const);
+}
+
+/** Count signed torus types before constructing a local catalog. Each part has
+ * two colors. Appending singletons injects every partial list into the final
+ * rank, so a failed partial count already certifies an oversized matrix. */
+export function checkPrincipalMatrixSize(rank: number, maximumTerms: number): void {
+  const counts = Array<number>(rank + 1).fill(0);
+  counts[0] = 1;
+  for (let part = 1; part <= rank; part++) {
+    for (let color = 0; color < 2; color++) {
+      for (let size = part; size <= rank; size++) {
+        counts[size] += counts[size - part];
+        if (counts[size] ** 2 > maximumTerms) {
+          throw new RangeError('The principal Green matrix exceeds maximumTerms');
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -50,7 +68,8 @@ export function outerPrincipalGreenValue(
 ): ValuePolynomial {
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
   const series = data.springerSeries[0];
-  const key = JSON.stringify(signedTorus(torus, series.relativeRank));
+  const parts = orderedOuterTorus(torus, series.relativeRank);
+  const key = JSON.stringify(parts.map((row) => [...row].sort((a, b) => b - a)));
   if (series.localSystems.length ** 2 > budget) {
     throw new RangeError('The principal Green matrix exceeds maximumTerms');
   }

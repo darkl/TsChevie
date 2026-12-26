@@ -11,6 +11,8 @@ import {
   mixedSpinCharacter,
   orthogonalSpinReturn,
   generalSpinCharacter,
+  evenOrthogonalOuterTorusExpression,
+  evenOrthogonalOuterSpringerData,
   intermediateTypeACharacter,
   trialityCentralTransport,
   trialityPowerChoices,
@@ -2088,3 +2090,28 @@ const rotation: bigint = rotations.transport(2).dualPower;
 void [centralValues, trialityValue, rotation];
 // @ts-expect-error The rational determinant origin is part of the ordered class.
 centralPacket.values({ fieldSize: 3, eigenvalues: {}, scalar: new Rational(0) });
+
+const outerEvenGroup = rootdatum('so-', 8);
+const outerEvenPoint: import('tschevie').EvenFieldOrthogonalOuterClass = {
+  kind: 'even-field',
+  cycles: [],
+  fixed: 'reflection',
+};
+const outerEvenData: import('tschevie').EvenOrthogonalOuterSpringerData =
+  evenOrthogonalOuterSpringerData(outerEvenGroup);
+const outerEvenTrace: import('tschevie').EvenOrthogonalOuterTorusExpression =
+  evenOrthogonalOuterTorusExpression(outerEvenGroup, [[1], [2]], outerEvenPoint);
+const outerEvenValue: import('tschevie').SpecializedDeligneLusztigExpression =
+  outerEvenTrace.specialize({ fieldSize: 4, character: [1, 3], eigenvalues: {} });
+const localWitt: 'split' | 'nonsplit' = outerEvenTrace.fixedForm;
+const outerEvenEntry: import('tschevie').ValuePolynomial = outerEvenData.greenValue(
+  outerEvenTrace.torus,
+  outerEvenTrace.parameter,
+);
+void [outerEvenValue, localWitt, outerEvenEntry];
+evenOrthogonalOuterTorusExpression(outerEvenGroup, [[1], [2]], {
+  // @ts-expect-error The characteristic-two torus requires a marked Dickson-odd class.
+  kind: 'odd-field',
+  cycles: [],
+  fixed: 'reflection',
+});

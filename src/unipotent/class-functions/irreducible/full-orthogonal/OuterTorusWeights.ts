@@ -1,4 +1,9 @@
-import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
+import {
+  signedBlockMatches,
+  type RelativeSignedCycle,
+  type SignedMatchingBlock,
+} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { LineRow } from './SingularLines.js';
 
 type WeylRow = 'trivial' | LineRow;
@@ -54,4 +59,15 @@ export function outerCycleKey(cycles: readonly RelativeSignedCycle[]): string {
     .map((c) => c.length * c.sign)
     .sort((a, b) => a - b)
     .join(',');
+}
+
+/** Match each signed torus slot to a primary. The outer fixed space supplies
+ * the determinant correction, so each rational point is counted once. */
+export function outerTorusMatches(
+  blocks: readonly SignedMatchingBlock[],
+  cycles: readonly RelativeSignedCycle[],
+  budget: number,
+): readonly SignedCycleMatch[] {
+  const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
+  return signedBlockMatches(blocks, target, budget);
 }

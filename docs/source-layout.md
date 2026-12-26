@@ -306,12 +306,14 @@ The [outer trace evaluator](outer-orthogonal-traces.md) in
 `class-functions/irreducible/full-orthogonal/` uses the opposite parity
 of the same ordered symbol expansion at odd q. At even q it matches
 folded tori and counts fixed singular lines on explicit rational summands.
-`OuterTorusWeights.ts` owns signed-cycle statistics, keys and normalized Weyl
-weights. `OuterGreenColumns.ts` supplies complete certified element columns.
-`OuterGreenAverages.ts` tests the remaining functionals against the five
-known averages, separately for each character argument. Remaining split
-entries use `OuterPrincipalGreen.ts`, the cached exact factorization exposed
-by `OuterSpringer.greenValue`. `OuterCuspidalSource.ts` evaluates
+`OuterTorusExpression.ts` exposes a single raw torus trace using the same
+signed allocations as the ordinary expressions. `OuterClassMarks.ts`
+translates the one-space marks of either Witt form into the common
+principal frame. `OuterGreenColumns.ts` supplies direct formulas and
+local access to `OuterPrincipalGreen.ts`, the cached factorization exposed
+by `EvenOrthogonalOuterSpringerData.greenValue`. `OuterGreenAverages.ts`
+uses five known linear combinations to reduce ordinary sums before
+requesting individual entries. `OuterCuspidalSource.ts` evaluates
 the unit-normalized odd-defect source trace using the shared rational
 marks, without constructing the full class catalog. `OuterCuspidal.ts`
 certifies character-side coefficients by their integral kernel, norm and parity.

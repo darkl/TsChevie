@@ -1,5 +1,5 @@
 import { orthogonalWittSign } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import { outerTorusMatches } from './OuterTorusWeights.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import { orderedOrthogonalColumns } from '../orthogonal/OrthogonalPairedExpansion.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
@@ -57,9 +57,8 @@ export function oddOuterTerms(
     const seed = positive ** ((d - 1) / 2) * beta ** ((Math.abs(e) - 1) / 2 + Number(e < 0));
     for (const extra of free) {
       const cycles = [...core.cycles, ...extra.cycles];
-      const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
       const weight = core.coefficient.mul(extra.coefficient).mul(extension * induction * seed);
-      for (const { point, coefficient } of signedBlockMatches(blocks, target, budget)) {
+      for (const { point, coefficient } of outerTorusMatches(blocks, cycles, budget)) {
         if (++terms > budget) {
           throw new RangeError('Outer orthogonal expression exceeds maximumTerms');
         }

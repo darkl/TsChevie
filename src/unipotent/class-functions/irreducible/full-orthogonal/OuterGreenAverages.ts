@@ -1,6 +1,6 @@
-import { ONE, q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { localPrincipalGreen } from './OuterGreenColumns.js';
+import { localPrincipalGreen, positiveFullCycleEntry } from './OuterGreenColumns.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
@@ -30,40 +30,6 @@ function difference(a: ValuePolynomial, b: ValuePolynomial, scale: Rational): Va
     [a, 1],
     [b, scale.neg()],
   ]);
-}
-
-// One full positive cycle on C4 plus an identity complement in split O.
-// The two fixed-space Witt forms have the same rational-parabolic proof.
-function positiveFullCycleEntry(data: EvenFieldData): LaurentPolynomial | undefined {
-  const { fixed, cycles } = data.parameter;
-  const m = data.fixedRank - 2;
-  if (m < 1 || cycles.length !== 0 || typeof fixed === 'string') {
-    return undefined;
-  }
-  const chains = fixed.filter((b) => b.kind === 'cyclic');
-  const planes = fixed.filter((b) => b.kind === 'paired' && b.length === 1);
-  if (
-    chains.length !== 1 ||
-    chains[0].length !== 4 ||
-    planes.length !== m ||
-    fixed.length !== m + 1
-  ) {
-    return undefined;
-  }
-  const tau = planes.reduce((sign, b) => (b.form === 'split' ? sign : -sign), 1);
-  if ((chains[0].form === 'split') !== (tau === 1)) {
-    return undefined;
-  }
-  let trace = q.pow(m).mul(-tau).add(1);
-  for (let i = 1; i < m; i++) {
-    trace = trace.mul(
-      q
-        .pow(2 * i)
-        .neg()
-        .add(1),
-    );
-  }
-  return trace;
 }
 
 // The five averages include 1/z_w. An individual certified entry has weight one.

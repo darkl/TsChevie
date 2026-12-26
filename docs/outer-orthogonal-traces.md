@@ -37,30 +37,16 @@ even q and the square subgroup at odd q, retaining every outer trace guard.
 
 - At odd q all the [SO character families](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
   are available on all supplied determinant-negative classes.
-- At even q all characters are available on a single cyclic block of
-  length $2n$. On classes whose 1-primary is a symmetry or a single cyclic
-  block, arbitrary dual GL and unitary factors can accompany the
-  trivial, Steinberg, [two singular-line constituents and their duals](#ordered-line-constituents-in-characteristic-two),
-  or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
-  This also holds for every fixed primary of dimension at most six.
-  A cyclic block paired with a [fixed plane](#a-cyclic-block-and-a-fixed-plane),
-  [two symmetries](#a-cyclic-block-and-two-symmetries) or
-  [paired length-two chains](#a-cyclic-block-and-paired-length-two-chains)
-  admits all twisted torus traces with their rational marks.
-  The nonfixed element primaries can have any Jordan partitions.
-- For a split 1-primary at even q, the [principal Green provider](#principal-green-values)
-  evaluates every signed torus type on every rational unipotent label.
-  This supplies all element-side terms for the ordinary rows with the
-  certified twisted coefficients listed above, including the dual line
-  rows and split D₄ cuspidal row. A nonsplit 1-primary retains the preceding
-  domain.
-- At even q on **every** supplied outer class the trivial and Steinberg
-  extensions, both nonconstant singular-line rows, the split and
-  anisotropic singleton series with trivial residual, and induction
-  from a noninvariant row are available. Other allocations use the
-  [five proved Green averages](#five-green-averages-and-their-transport).
-  Uncertified requests raise `RangeError`. These are evaluations of supplied labels.
-  All field and orbit conditions still apply when `terms` is empty.
+- At even q the [signed torus expression](#signed-outer-tori-on-mixed-classes)
+  and [principal Green values](#principal-green-values) cover every supplied
+  Dickson-odd class, including mixed classes, in both Witt forms.
+- For ordinary rows at even q, arbitrary dual GL and unitary factors can
+  accompany a trivial, Steinberg, [singular-line or dual line](#ordered-line-constituents-in-characteristic-two)
+  core or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
+  Induction from a noninvariant row vanishes on the outer component.
+  On a single cyclic block of length $2n$ all ordinary rows are available.
+  Other invariant cores require their own [extension coefficients](#what-remains-undetermined-in-characteristic-two).
+  Field and orbit conditions apply even when `terms` is empty.
 
 ### Inspect a complete Green column
 
@@ -1982,19 +1968,18 @@ q^4 - 2q^2 + 1
 
 The certificate accepts the same split identity four-space presented
 as two nonsplit identity planes, and any order of these summands.
-This case belongs to the full-positive-cycle family proved below. Other individual
-torus entries, including the negative three-cycle, remain guarded.
-Rows requiring an unresolved combination, including the D₄ cuspidal
-extension on this class, also reject. This supplies one entry and
-does not determine the remaining Green column.
+This case belongs to the full-positive-cycle family proved below.
+The [principal comparison](#principal-green-values) also gives the negative
+three-cycle and the other entries needed for the D₄ cuspidal extension.
 
 ## Outer Springer classes in characteristic two
 
 The public `evenOrthogonalOuterSpringerData` operation supplies geometric
 unipotent supports, component characters, rational representatives and
-generalized Springer labels for split O₂ₙ⁺ in every rank. It reuses the
-symbol and partition machinery of the connected providers. Its component
-is the Dickson-odd coset of SO₂ₙ⁺.
+generalized Springer labels on the Dickson-odd component in either Witt
+form. Use the natural SO or SO⁻ datum, with GL₁ and U₁ for the split
+and nonsplit plane. The catalog reuses the symbol and partition
+machinery of the connected providers.
 
 [Lusztig, _Character sheaves on disconnected groups II_, 12.8–12.9 and
 13.4–13.11](https://arxiv.org/pdf/math/0307268#page=45)
@@ -2035,9 +2020,10 @@ above. Split ambient Witt type imposes even total marking, so this
 twist belongs to the displayed even-sum subspace. Conversely every
 even-sum vector is realized by marking a block in each selected cluster.
 
-Use the all-unmarked sum as origin. On a component vector, the first
-h−1 cluster coordinates are its gᵢ coordinates; the last coordinate is
-their parity. This proves the implemented mark transport. The rational
+Use the all-unmarked sum as split origin. In the nonsplit form first
+[translate the full mark](#local-marks-and-green-factors) to even parity.
+On that vector, the first h−1 cluster coordinates are the gᵢ coordinates
+and the last coordinate is their parity. The rational
 classification has exactly $2^{h-1}$ classes on this geometric support,
 so these representatives are complete and distinct. The odd number
 of cyclic blocks keeps them on the outer component. Conjugacy under
@@ -2051,7 +2037,7 @@ identification with symbol intervals is the one in Lusztig 13.6;
 13.10 identifies the resulting bipartitions with the actual Springer
 correspondence.
 
-For example (8,1,1) in rank five has representatives V(8)⊥W(1) and
+For example in the split form, (8,1,1) in rank five has representatives V(8)⊥W(1) and
 $V_\alpha$(8)⊥$W_\alpha$(1). In rank nine the (10,6,2) columns are ordered as no marks,
 marks on (10,6), marks on (10,2), marks on (6,2). The extra Springer
 local system has symbol (0,4,8;∅) and component character
@@ -2233,6 +2219,99 @@ and certified averages still bypass that matrix when the ordinary
 evaluator can use them. Class enumeration and external table
 numbering have their existing APIs.
 
+## Signed outer tori on mixed classes
+
+For any $q=2^f$ with $f\ge1$, `evenOrthogonalOuterTorusExpression`
+evaluates **one raw torus trace** on a Dickson-odd class in either Witt form.
+Supply the same `kind: 'even-field'` class as for the ordinary evaluator.
+The two lists of cycle lengths have total $n-1$. Give a character exponent
+for each cycle in the supplied order, positive cycles first. A cycle of
+length $j$ and sign $e$ has modulus $q^j-e$. The final inverted plane has
+the complementary Witt form `planeForm`. Its coordinate is one and the
+torus character extends with value $+1$ on its symmetry.
+
+In a split space of dimension 14, a norm-one pair with multiplicity one
+leaves a **nonsplit** one-eigenspace. Supply $V_\alpha(2)\perp W(5)$
+there. The negative singleton can start at $y$ or $y^{-1}$, while the
+positive five-cycle stays on the one-eigenspace.
+
+```ts
+import {
+  evenOrthogonalOuterTorusExpression,
+  Rational,
+  rootdatum,
+  symbolicConstant,
+  symbolicElement,
+} from 'tschevie';
+
+const y = symbolicElement('y', { fieldDegree: 2, norm: symbolicConstant(1) });
+const trace = evenOrthogonalOuterTorusExpression(rootdatum('so', 14), [[5], [1]], {
+  kind: 'even-field',
+  cycles: [{ element: y, length: 1, sign: -1, multiplicity: 1 }],
+  fixed: [
+    { kind: 'cyclic', length: 2, form: 'nonsplit' },
+    { kind: 'paired', length: 5, form: 'split' },
+  ],
+});
+console.log(trace.fixedRank, trace.fixedForm, trace.terms.length);
+console.log(trace.terms[0].coefficient.toString());
+console.log(
+  trace
+    .specialize({
+      fieldSize: 2,
+      eigenvalues: { y: new Rational(1, 3) },
+      character: [1, 1],
+    })
+    .value.toString(),
+);
+```
+
+```text
+6 nonsplit 2
+q^4 + 1
+-17
+```
+
+Here the raw five-cycle polynomial is $1+q^4$. At $q=2$ the sum of the
+two phases is $-1$. Omitting `character` uses the trivial weight.
+`conditions` still apply when no cycle allocation exists. The optional
+fourth argument `maximumTerms` bounds the point count and the size in
+entries of a required local principal matrix. The default is 100,000.
+
+### Local marks and Green factors
+
+Write $\epsilon=0$ for split and $1$ for nonsplit. A reciprocal primary
+$P$ has length $h_P$ on pairs, sign $e_P$ and multiplicity $m_P$.
+The space for eigenvalue one has dimension $2m$ and Witt bit $\epsilon_1$,
+
+$$
+ m=n-\sum_P h_Pm_P,\qquad
+ \epsilon_1=\epsilon+\sum_{e_P=-1}m_P\pmod 2.
+$$
+
+Form the full vector $b$ of [marked cluster parities](#rational-marks-and-their-proof)
+on that space. In a second vector $\lambda$ count **all** cyclic summands
+modulo two in each cluster. The parities of $b$ and $\lambda$ are
+$\epsilon_1$ and one. Compute $a=b+\epsilon_1\lambda$ before dropping
+the last bit. The catalog's `componentCoordinates` give these first
+$h-1$ bits of $a$, and `parameter` represents the actual Witt form.
+For $V(2)\perp W(5)$, $\lambda=(1,0)$, so $a=(c_5,c_5)$ depends
+only on the mark of $W(5)$.
+
+Each cycle either remains on this space or takes $k$ copies of a primary
+with $j=h_P k$ and $e=e_P^k$. A departing cycle has $2h_P$ possible
+starts. Equal slots are distinct, and the copies they consume are
+indistinguishable. Multiply the translated principal Green entry on the
+remaining slots by the raw GL or unitary Green entry for each partition
+of return lengths $k$ at $q^{h_P}$. Each term pairs that coefficient
+with the ordered point in `theta.argument`. This is Theorem 2.1 and
+Corollary 2.2 of `papers/even/outer.tex` in the source distribution.
+
+The connected twisted type D intersection cohomology normalization is a
+separate calculation. These outer values use the defect-one $B_{m-1}$
+pairing and the [principal Frobenius comparison](outer-principal-comparison.md).
+An ordinary extension positive at a symmetry can require a further sign.
+
 ## Unit-normalized cuspidal sources
 
 Use `evenOrthogonalOuterCuspidalSource(d)` for odd defects d≥3 at
@@ -2292,8 +2371,8 @@ For example in rank five the full negative four-cycle on
 $V(4)\perp W(1)^3$ has raw value $(1-q^3)(1-q^2)(1-q^4)$.
 Marking the four-chain and one plane replaces $1-q^3$ by $1+q^3$.
 The public Green method preserves this component order. The
-ordinary evaluator uses the comparison whenever its remaining
-fixed primary is split and its character-side coefficients are certified.
+ordinary evaluator uses the comparison in either fixed-space form
+whenever the character-side coefficients are certified.
 
 At each odd-square source rank $n=d^2$, $d\ge3$, the
 [rational flag comparison](outer-cuspidal-frobenius.md) fixes the
@@ -2303,6 +2382,4 @@ The comparison also determines its coefficients in the split
 rational flag module with a specified Hecke extension choice.
 At rank nine those coefficients account for $5/8$ of its squared
 norm. The remaining ordinary coefficients and the transport of
-extension signs require separate input. This result concerns the
-outer component, with no change to the public Green or ordinary
-evaluation domain.
+extension signs are separate from the principal Green calculation.

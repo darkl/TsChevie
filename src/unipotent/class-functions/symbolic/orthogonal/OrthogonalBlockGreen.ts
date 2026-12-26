@@ -1,13 +1,13 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { typeDOddGreenColumn, typeDUnipotentColumn } from '../../../type-d/TypeDColumn.js';
-import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { so4PositiveSwapRow } from '../../../type-d/so4/SO4Data.js';
 import { classicalValueData } from '../../../classical/ClassicalFamily.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
-import type {
-  OrientedGreenValues,
-  RelativeSignedCycle,
-  SignedMatchingBlock,
+import {
+  signedCycleType,
+  type OrientedGreenValues,
+  type RelativeSignedCycle,
+  type SignedMatchingBlock,
 } from '../signed-cycles/SignedBlockMatching.js';
 import { symbolicConstant } from '../SymbolicElements.js';
 import type { OrthogonalBlockChoice } from './OrthogonalBlockClasses.js';
@@ -75,12 +75,7 @@ export function orthogonalGreenRow(
   cycles: readonly RelativeSignedCycle[],
   defect: number,
 ): (column: number) => LaurentPolynomial {
-  const parts = (sign: 1 | -1) =>
-    cycles
-      .filter((c) => c.sign === sign)
-      .map((c) => c.length)
-      .sort((a, b) => b - a);
-  const partitions: Bipartition = [parts(1), parts(-1)];
+  const partitions = signedCycleType(cycles);
   // In characteristic two, read only the requested D columns. The native
   // low-rank A frames still use the complete classical family below.
   if (defect === 0 && 'info' in block && block.info.rank >= 4) {

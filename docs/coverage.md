@@ -317,14 +317,11 @@ with rational similitude lifts.
 
 For full even-dimensional O, the
 [outer-component evaluator](outer-orthogonal-traces.md#domain-and-ordering) handles
-every supplied ordinary row at odd q. At even q its domain has two independent
-parts. The fixed dual row needs certified twisted coefficients, and the supplied
-element needs certified Green traces. Complete columns cover a symmetry, a cyclic
-block, and a cyclic block with an identity plane, two symmetries or
-[paired length-two chains](outer-orthogonal-traces.md#a-cyclic-block-and-paired-length-two-chains).
-Other columns use the five proved averages for each formal
-character argument. Trivial, Steinberg and singular-line traces also have direct
-routes. The guide lists the exact [remaining guards](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two).
+every supplied ordinary row at odd q. At even q the
+[signed torus expression](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
+evaluates individual outer torus traces on all marked unipotent and mixed classes,
+in both Witt forms. The ordinary evaluator uses these entries together with
+[certified extension coefficients](outer-orthogonal-traces.md#domain-and-ordering).
 
 [Even-dimensional GO/GSO scalar transport](orthogonal-similitudes.md)
 uses the existing SO/O values in both Witt forms. At even q every multiplier
@@ -1497,16 +1494,10 @@ uses `evenOrthogonalOuterCharacterExpression` in both Witt forms. In odd
 characteristic all supplied SO labels and outer Jordan classes are covered.
 In characteristic two the cyclic column is complete. General GL/U factors
 can accompany trivial, Steinberg, singular-line, dual line and
-[split D₄ cuspidal](outer-orthogonal-traces.md#inverting-the-elliptic-cuspidal-coefficients) labels
-at a symmetry, a cyclic fixed primary or any fixed primary of dimension
-at most six. A cyclic block with an [identity plane](outer-orthogonal-traces.md#a-cyclic-block-and-a-fixed-plane),
-[two symmetries](outer-orthogonal-traces.md#a-cyclic-block-and-two-symmetries)
-or a [paired W(2)](outer-orthogonal-traces.md#a-cyclic-block-and-paired-length-two-chains)
-also admits all twisted torus traces for either ambient Witt form and every even q.
-On arbitrary Dickson-odd classes the two singular-line
-rows and signed singleton series with trivial residual join the trivial,
-Steinberg and induced-zero rules. Further allocations are checked against
-[exact twisted Green averages](outer-orthogonal-traces.md#five-green-averages-and-their-transport).
+[split D₄ cuspidal](outer-orthogonal-traces.md#inverting-the-elliptic-cuspidal-coefficients)
+cores on all marked classes. The [principal Green method](outer-orthogonal-traces.md#principal-green-values)
+and raw mixed torus expression use the local Witt form. Individual ordinary
+extensions still require signed coefficients for the selected dual row.
 
 ## Remaining classical ordinary-character scope
 
@@ -1520,7 +1511,7 @@ class-family enumeration and matching an external table's row numbers.
 | Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                                                                                                                                                                                                                                                               | Mixed cuspidal sources and arbitrary external row numberings still need an independent convention match                |
 | Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                                                                                                                                                                                   | External database numbering and native isogeny frames are separate matching work                                       |
 | Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component                                                                                                                                                           | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
-| Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                                                                                                                                                                                                                                                                    | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                  |
+| Full O, characteristic two                     | [All principal outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes) in both Witt forms, with the documented ordinary and nonuniform routes                                                                                                                                                                                                                                                                                                        | Other invariant rows require their ordinary extension coefficients                                                     |
 | Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [all self-opposite 2-cores](domino-spin.md#staircase-cores), [quadratic symplectic returns](quadratic-spin.md), [graph pairs](graph-spin.md), [mixed slots](mixed-spin.md), [nonsquare returns](orthogonal-spin-return.md) and [half-spin extensions](half-spin.md) | Recognition of marked Jordan data from matrices                                                                        |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                                                                                                                                                                                | Native external character numbering requires matching to the returned pinned root frame                                |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                                                                                                                                                                              | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
@@ -1564,16 +1555,17 @@ The public outer Springer API supplies the independent class,
 component-group and relative $B_{n-d^2}$ labels in arbitrary rank.
 The [principal-series proof](outer-principal-comparison.md) identifies
 the normalized raw Green entries for every signed torus and every
-marked outer unipotent class in the split form. The public Springer method `greenValue` returns these exact raw
-polynomials. The ordinary evaluator uses the cached matrix for
-remaining split fixed primaries with certified twisted coefficients.
+marked outer unipotent class in the split form. The public Springer method
+`greenValue` uses [Witt transport](outer-orthogonal-traces.md#local-marks-and-green-factors)
+to return these polynomials in both forms. The ordinary evaluator uses the
+same matrix for fixed primaries with certified twisted coefficients.
 The [cuspidal source comparison](outer-cuspidal-frobenius.md) proves
 the split outer Frobenius multiplier at all odd-square sources.
 The public `evenOrthogonalOuterCuspidalSource` selector evaluates
 these unit-normalized traces on supplied rational unipotent classes
 at source rank, with exact coefficients and component signs.
 Full ordinary extension coefficients still need a character-side
-comparison. Nonsplit fixed primaries retain their existing trace domain.
+comparison.
 
 The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
 checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal

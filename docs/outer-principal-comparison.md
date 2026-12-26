@@ -624,4 +624,6 @@ proof uses orthogonality to this line and is unchanged by rescaling
 its generator. A separate [rational flag calculation](outer-cuspidal-frobenius.md)
 fixes the source at $q^8(1,-1,1,-1)$ in the unit-norm Fourier
 convention and determines its projection on the flag module.
-The full expansion in ordered ordinary extensions remains open.
+The ordinary extension coefficients require a separate signed comparison.
+The [mixed trace guide](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
+describes Witt transport and evaluation of a single raw torus trace.
