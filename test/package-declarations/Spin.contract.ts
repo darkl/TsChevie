@@ -12,6 +12,7 @@ import {
   faithfulGSpinCharacterExpression,
   faithfulSpinPacketExpression,
   exchangedSpinPacketExpression,
+  signedSpinPacketExpression,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -24,6 +25,43 @@ import {
   spinGreenTerm,
   spinLocalGreen,
 } from 'tschevie/unipotent';
+
+const signedLabel: import('tschevie').SignedSpinPacketLabel = {
+  symbol: [[0], []],
+  exceptional: [1],
+  coveringSign: 1,
+};
+const pinnedPoint: import('tschevie').SignedSpinPacketPoint = {
+  primary: [{ eigenvalue: 1, partition: [3], signs: [1] }],
+  column: { plusOne: '2' },
+  lift: 1,
+  spinor: 1,
+  domino: {
+    complete: () => ({ spinor: 1 }),
+    transport(position: import('tschevie').SpinDominoPosition) {
+      if (position.opposite) {
+        return { sign: -1 };
+      }
+      return { sign: 1 };
+    },
+  },
+};
+const pinnedRow: import('tschevie').SignedSpinPacketExpression = signedSpinPacketExpression(
+  signedLabel,
+  pinnedPoint,
+  3,
+);
+const signedOptions: import('tschevie/unipotent').SignedSpinSpecialization = {
+  fieldSize: 27,
+  eigenvalues: {},
+};
+const rule: import('tschevie').SpinPrimitiveSign | undefined =
+  pinnedRow.differences[0][0].theta.primitiveSign;
+pinnedRow.polynomialValues(signedOptions);
+// @ts-expect-error A covering and a spinor mark must both be supplied.
+signedSpinPacketExpression(signedLabel, { primary: pinnedPoint.primary, spinor: 1 }, 3);
+// @ts-expect-error A residue branch is odd modulo eight.
+signedSpinPacketExpression(signedLabel, pinnedPoint, 2);
 
 const spinPair: import('tschevie').SpinPairParameter = {
   logarithm: [new Rational(-1, 8), new Rational(-1, 4)],

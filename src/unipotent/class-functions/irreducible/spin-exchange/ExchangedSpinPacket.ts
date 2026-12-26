@@ -22,6 +22,8 @@ import {
   type FaithfulSpinPacketRow,
   type FaithfulSpinPacketTerm,
 } from '../spin-packets/PacketTerms.js';
+import { primitiveResolver } from './VectorDifferences.js';
+import type { MixedSpinTest, MixedSpinTestMarks } from '../mixed/MixedSpinTypes.js';
 import { exchangeDifferences } from './ExchangeDifferences.js';
 import { exchangeOrdinary } from './ExchangeOrdinary.js';
 import {
@@ -32,7 +34,16 @@ import {
   type ExchangedSpinCoordinate,
   type ExchangedSpinPacketLabel,
   type ExchangedSpinPacketPoint,
+  type SignedSpinPacketLabel,
+  type SignedSpinPacketPoint,
 } from './ExchangeSpectrum.js';
+
+/** A specialization of an ordered packet. Later mixed primitives use the
+ * supplied SO columns of the even chain subgroup in (30.6). */
+export interface SignedSpinSpecialization extends DeligneLusztigExpressionSpecialization {
+  /** Provide a native column and the lower-line marks for each requested subgroup element. */
+  calibrationPoint?(test: MixedSpinTest): MixedSpinTestMarks;
+}
 
 /** Exact ordered constituents and their signed differences on the chosen field. */
 export interface SpecializedExchangedSpinPacket extends SpecializedFaithfulSpinPacket {
@@ -40,12 +51,13 @@ export interface SpecializedExchangedSpinPacket extends SpecializedFaithfulSpinP
   readonly differences: readonly CyclotomicHalfPolynomial[];
 }
 
-/** Ordered Spin rows with independent determinant coordinates and optional c²=μ return. */
+/** Ordered Spin rows with optional fixed symbols, self-opposite slot and determinant coordinates. */
 export class ExchangedSpinPacketExpression {
   readonly #spectrum: ExchangeSpectrum;
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign: Sign;
+  /** Odd residue modulo eight on which the coefficients are defined. */
   readonly residue: SpinFieldResidue;
   /** Volume character for a faithful even-dimensional return. */
   readonly beta: CyclotomicNumber | undefined;
@@ -53,12 +65,15 @@ export class ExchangedSpinPacketExpression {
   readonly degree: ValuePolynomial;
   /** Field and class constraints before resolving the norm and quadratic marks. */
   readonly conditions: readonly SymbolicClassCondition[];
+  /** The vector class must belong to the spinor kernel. */
   readonly normCondition: VectorSpinNormCondition;
+  /** Reciprocal orbits with their required quadratic values on the return tori. */
   readonly orbits: readonly SpinPacketOrbit[];
   /** Exactly one k per four-set, including a pair of separate degree-e factors. */
   readonly characterCoordinates: readonly ExchangedSpinCoordinate[];
+  /** Full periods and disjointness, checked even on zero signed support. */
   readonly characterConditions: readonly ExchangedSpinCondition[];
-  /** Signed monomials of Δ and, for unequal D rows, HΔ. */
+  /** Signed monomials of the ordered differences, including both graph sectors in D. */
   readonly differences: readonly (readonly FaithfulSpinPacketTerm[])[];
   /** Individual formulas in pair order, positive intertwiner first. */
   readonly rows: readonly FaithfulSpinPacketRow[];
@@ -66,8 +81,8 @@ export class ExchangedSpinPacketExpression {
   /** Construct the symbolic packet from a marked dual spectrum and rational class.
    * @throws RangeError for incompatible symbols, marks, dimensions or expansion limits. */
   constructor(
-    label: ExchangedSpinPacketLabel,
-    point: ExchangedSpinPacketPoint,
+    label: SignedSpinPacketLabel,
+    point: SignedSpinPacketPoint,
     residue: SpinFieldResidue,
   ) {
     const spectrum = exchangeSpectrum(label, residue);
@@ -94,7 +109,7 @@ export class ExchangedSpinPacketExpression {
     Object.freeze(this);
   }
 
-  #resolve(options: DeligneLusztigExpressionSpecialization) {
+  #resolve(options: SignedSpinSpecialization) {
     const { q, values } = packetValues(this, options);
     const residues = exchangeResidues(this.#spectrum, q, options.character);
     const all = packetPolynomials(
@@ -102,6 +117,7 @@ export class ExchangedSpinPacketExpression {
       q,
       values,
       residues,
+      primitiveResolver(this.#spectrum, q, options.calibrationPoint),
     );
     return {
       fieldSize: q,
@@ -112,20 +128,42 @@ export class ExchangedSpinPacketExpression {
 
   /** Resolve phases and sign tests while retaining exact coefficients in √q.
    * @throws RangeError for incompatible dual residues, field or class. */
-  polynomialValues(
-    options: DeligneLusztigExpressionSpecialization,
-  ): readonly CyclotomicHalfPolynomial[] {
+  polynomialValues(options: SignedSpinSpecialization): readonly CyclotomicHalfPolynomial[] {
     return this.#resolve(options).polynomials;
   }
 
   /** Evaluate every constituent and its common degree. Omitted character residues are zero.
    * @throws RangeError for incompatible dual residues, field or class, even on zero support. */
-  specialize(options: DeligneLusztigExpressionSpecialization): SpecializedExchangedSpinPacket {
+  specialize(options: SignedSpinSpecialization): SpecializedExchangedSpinPacket {
     const packet = this.#resolve(options);
     const degree = this.degree.evaluate(packet.fieldSize).toBigInt();
     const values = Object.freeze(packet.polynomials.map((p) => p.evaluate(packet.fieldSize)));
     return Object.freeze({ ...packet, degree, values });
   }
+}
+
+/** Ordered Spin constituents on a marked class, including isolated
+ * self-opposite slots, positive-covering graph pairs and faithful returns. */
+export type SignedSpinPacketExpression = ExchangedSpinPacketExpression;
+
+/** Construct each signed constituent before choosing q.
+ * @param label Marked fixed symbol and optional self-opposite and exchanged factors.
+ * @param point Cayley partitions, covering and spinor signs and the indicated local transports.
+ * @param residue The odd residue of q modulo eight.
+ * @example
+ * const packet = signedSpinPacketExpression(
+ *   { symbol: [[2], [0]], coveringSign: 1 },
+ *   { primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }], spinor: 1, lift: 1 },
+ *   3,
+ * );
+ * packet.rows.length; // 4
+ * @throws RangeError for an incompatible spectrum, class, marking or expansion bound. */
+export function signedSpinPacketExpression(
+  label: SignedSpinPacketLabel,
+  point: SignedSpinPacketPoint,
+  residue: SpinFieldResidue,
+): SignedSpinPacketExpression {
+  return new ExchangedSpinPacketExpression(label, point, residue);
 }
 
 /** Construct individual Spin rows for exchanged GL/U four-sets in arbitrary rank.
@@ -138,5 +176,8 @@ export function exchangedSpinPacketExpression(
   point: ExchangedSpinPacketPoint,
   residue: SpinFieldResidue,
 ): ExchangedSpinPacketExpression {
-  return new ExchangedSpinPacketExpression(label, point, residue);
+  if (label.blocks.length === 0) {
+    throw new RangeError('Supply at least one exchanged four-set');
+  }
+  return signedSpinPacketExpression(label, point, residue);
 }

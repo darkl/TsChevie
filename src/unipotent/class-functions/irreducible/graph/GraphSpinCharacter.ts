@@ -7,7 +7,7 @@ import type { EvenOrthogonalConnectedLabels } from '../../catalogs/orthogonal/Ev
 import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
 import { checkedSign, quadraticSigns, supported } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
+import { spinLift, type SpinLift, type SpinLiftShape } from '../spin/SpinEvaluation.js';
 import { spinConstituents, spinTrace } from '../spin/SpinTrace.js';
 import { graphSpinCalibration } from './GraphSpinCalibration.js';
 import { evenGraph } from './GraphSpinLocal.js';
@@ -72,33 +72,47 @@ export function graphPullback<
   even: GraphSpinEven<T>,
   evaluate: (vector: SpinLift, point: P) => GraphSpinEven<T>,
 ): GraphSpinEven<T> {
+  const terms = graphPullbackTerms(vector, point, even.terms, (v, p) => evaluate(v, p).terms);
+  if (terms === even.terms) {
+    return even;
+  }
+  return spinTrace(even.fieldSize, 1, terms);
+}
+
+/** Transport each coefficient before combining determinant monomials. */
+export function graphPullbackTerms<
+  V extends SpinLiftShape,
+  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'>,
+  T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
+>(
+  vector: V,
+  point: P,
+  terms: readonly T[],
+  evaluate: (vector: V, point: P) => readonly T[],
+): readonly T[] {
   const { primary } = vector;
   if (!supported(primary, 1)) {
-    return even;
+    return terms;
   }
   const odd = primary.find((b) => 'eigenvalue' in b && b.signs.length !== 0);
   if (odd === undefined) {
-    if (even.terms.length === 0) {
-      return even;
+    if (terms.length === 0) {
+      return terms;
     }
     const spinor = checkedSign(point.conjugateSpinor, 'Spinor mark after nonsquare pullback');
     if (spinor === point.spinor) {
-      return even;
+      return terms;
     }
-    return spinTrace(
-      even.fieldSize,
-      1,
-      even.terms.map((term) =>
-        Object.freeze({
-          ...term,
-          induction: term.induction.scale(-1),
-          contribution: term.contribution.scale(-1),
-        }),
-      ),
+    return terms.map((t) =>
+      Object.freeze({
+        ...t,
+        induction: t.induction.scale(-1),
+        contribution: t.contribution.scale(-1),
+      }),
     );
   }
   if ('eigenvalue' in odd && odd.signs[0] === 1) {
-    return spinTrace<T>(even.fieldSize, 1, []);
+    return [];
   }
   const positive = primary.map((b) => {
     if ('eigenvalue' in b) {

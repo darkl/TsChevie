@@ -17,6 +17,7 @@ import {
   packetExponent,
   type SpinPairAttachment,
 } from './PacketOrdinary.js';
+import type { VectorOrder } from '../spin-exchange/ExchangeSpectrum.js';
 import type { PacketShape, SpinFieldResidue } from './PacketShape.js';
 
 /** A marked exponent. A coordinate multiplies it by the corresponding free dual residue. */
@@ -24,6 +25,14 @@ export interface SpinPacketPower extends Omit<FaithfulGSpinPower, 'coordinate'> 
   readonly coordinate?: number;
 }
 type Power = SpinPacketPower;
+
+/** Primitive-sign test on a square-multiplier exterior line, with d the initial index. */
+export interface SpinPrimitiveSign {
+  readonly kind: 'graph' | 'chain';
+  readonly index: number;
+  readonly seedSign: Sign;
+  readonly core: number;
+}
 
 /** One collected term of an individual Spin character. Multiply the coefficient
  * by the indicated signs and the exponential of the summed powers in turns. */
@@ -35,6 +44,8 @@ export interface FaithfulSpinPacketTerm {
     readonly powers: readonly Power[];
     /** Multiply by the absolute-trace quadratic Gauss sum divided by √q. */
     readonly absoluteGauss?: true;
+    /** Apply the indicated primitive orientation test before evaluation. */
+    readonly primitiveSign?: SpinPrimitiveSign;
     /** Ordinary source sign from the lower-height congruence. Defaults to +1. */
     readonly sourceSign?: SpinReturnSign;
     /** Pair assignment on a D graph term when the field residue alone does not decide it. */
@@ -64,6 +75,7 @@ export function collect(terms: Terms, theta: Theta, value: Polynomial): void {
   const { powers, sourceSign, attachment } = theta;
   const key = JSON.stringify([
     theta.absoluteGauss,
+    theta.primitiveSign,
     sourceSign?.height,
     sourceSign?.form,
     attachment !== undefined,
@@ -126,7 +138,7 @@ export function packetPhase(
 /** Average the ordinary sums in largest-single order. Transport only their
  * graph component, then add or subtract half of the corresponding difference. */
 export function packetRows(
-  order: PacketShape,
+  order: PacketShape | VectorOrder,
   residue: SpinFieldResidue,
   sums: readonly Pick<FaithfulGSpinCharacterExpression, 'terms'>[],
   differences: readonly (Polynomial | readonly FaithfulSpinPacketTerm[])[],
@@ -135,6 +147,7 @@ export function packetRows(
   ],
 ): readonly FaithfulSpinPacketRow[] {
   const common = new Map<string, FaithfulSpinPacketTerm>();
+  const directed = sums.map(() => new Map<string, FaithfulSpinPacketTerm>());
   const graph = new Map<string, FaithfulSpinPacketTerm>();
   for (const [index, sum] of sums.entries()) {
     for (const term of sum.terms) {
@@ -143,7 +156,9 @@ export function packetRows(
         { ...term.theta, powers: term.theta.powers.flatMap(substitute) },
         Polynomial.of(term.coefficient),
       );
-      if (order.equal) {
+      if ('matching' in order) {
+        collect(directed[index], theta, coefficient.scale(half));
+      } else if (order.equal) {
         collect(common, theta, coefficient.scale(half));
       } else {
         const part = coefficient.scale(quarter);
@@ -154,12 +169,17 @@ export function packetRows(
   }
 
   let attach: Sign | SpinPairAttachment = 1;
-  if (!order.odd && graph.size !== 0) {
+  if (!('matching' in order) && !order.odd && graph.size !== 0) {
     attach = packetAttachment(order, residue);
   }
   const rows: FaithfulSpinPacketRow[] = [];
   for (const [pair, delta] of differences.entries()) {
-    const base = new Map(common);
+    let base = common;
+    if ('matching' in order) {
+      base = directed[pair];
+    } else if (graph.size !== 0) {
+      base = new Map(common);
+    }
     for (const { theta, coefficient } of graph.values()) {
       const part = coefficient.scale((-1) ** pair);
       if (typeof attach === 'number') {
@@ -190,6 +210,7 @@ export function packetPolynomials(
   field: bigint,
   values: ReadonlyMap<string, Rational>,
   residues: readonly bigint[] = [],
+  calibrate?: (rule: SpinPrimitiveSign) => Sign,
 ): readonly Polynomial[] {
   const source = returnSignAt(field);
   let attachment: Sign | undefined;
@@ -198,6 +219,12 @@ export function packetPolynomials(
     let value = new Polynomial([]);
     for (const { theta, coefficient } of row.terms) {
       let sign: number = source(theta.sourceSign);
+      if (theta.primitiveSign !== undefined) {
+        if (calibrate === undefined) {
+          throw new Error('Missing primitive sign test');
+        }
+        sign *= calibrate(theta.primitiveSign);
+      }
       if (theta.attachment !== undefined) {
         attachment ??= attachmentAt(theta.attachment, field, source);
         sign *= attachment;

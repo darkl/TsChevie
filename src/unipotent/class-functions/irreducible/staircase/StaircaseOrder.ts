@@ -74,13 +74,30 @@ export function staircaseOrder(
   const domain = pairedDomain(fieldSize, parameter, parameter.exceptional);
   const { dimension, field, coveringSign } = domain;
   const partition = domain.partitions[0];
-  const { core, relativeRank, quotient } = twoRunnerData(partition);
+  const data = twoRunnerData(partition);
+  const { core } = data;
   if (core < 2) {
     throw new RangeError('Use dominoSpinCharacter for the empty or one-box 2-core');
   }
-  const e = dimension % 2;
   const size = partition.reduce((sum, n) => sum + n, 0);
   const volumeSign = volumeCharacter(domain, size);
+  const { minus } = quadraticSigns(field.q);
+  return {
+    ...staircaseShape(data, dimension, coveringSign, minus, volumeSign, parameter.referenceLift),
+    domain,
+  };
+}
+
+/** Construct the triangular reference and C_m from the residue branch and the chosen lift. */
+export function staircaseShape(
+  { core, relativeRank, quotient }: ReturnType<typeof twoRunnerData>,
+  dimension: number,
+  coveringSign: Sign,
+  minus: Sign,
+  volumeSign: Sign | undefined,
+  referenceLift?: Sign,
+): Omit<StaircaseOrder, 'domain'> {
+  const e = dimension % 2;
   const i = core + e,
     j = core - e;
   let positiveIndex = i,
@@ -108,9 +125,8 @@ export function staircaseOrder(
   const reference: QuadraticSpinReference = Object.freeze({
     primary: Object.freeze(primary),
     spinor: 1 as const,
-    lift: checkedSign(parameter.referenceLift ?? 1, 'Reference lift'),
+    lift: checkedSign(referenceLift ?? 1, 'Reference lift'),
   });
-  const { minus } = quadraticSigns(field.q);
   const inversionSign = seedInversion(positive, negative, coveringSign, minus);
   const chains = first.space.partition.length + second.space.partition.length;
   const degree = staircaseCentralizer(first.space) + staircaseCentralizer(second.space);
@@ -124,7 +140,6 @@ export function staircaseOrder(
   const scalar = CyclotomicNumber.rootOfUnity(4, phase % 4).mul(2n ** BigInt((chains - 2 + e) / 2));
   const coefficient = new Polynomial([scalar], (degree + relativeRank) / 2);
   return {
-    domain,
     core,
     relativeRank,
     quotient,

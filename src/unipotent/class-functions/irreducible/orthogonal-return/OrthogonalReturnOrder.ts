@@ -60,11 +60,12 @@ export function returnShape(
   label: OrthogonalReturnParameter,
   requirePair: boolean = true,
   extraRank: number = 0,
+  selfOpposite: boolean = false,
 ): ReturnShape {
   const { minus, two } = quadraticSigns(residue);
   const symbol = new ClassicalSymbol(label.symbol);
   const { rank, defect } = symbol;
-  if (rank + extraRank < 1 || defect % 2 !== 0) {
+  if ((!selfOpposite && rank + extraRank < 1) || defect % 2 !== 0) {
     throw new RangeError('Use positive rank and even defect for the orthogonal return');
   }
   const lambda = Object.freeze([...(label.exceptional ?? [])]);

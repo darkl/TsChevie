@@ -1,5 +1,10 @@
 import { q, ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { polynomialCombination } from '../../../green/GreenKernel.js';
+import { mixedRows } from '../mixed/MixedSpinOrdinary.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { orthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import type {
@@ -32,7 +37,8 @@ type Sum = Pick<
 
 // Separate Frobenius returns give the two residues k,k+(Q−ε)/2.
 // When exchanged, the 2e-cycle has residue (Q+ε)(k+1/2)+δmR.
-function ordinaryFactors(spectrum: ExchangeSpectrum) {
+/** Straighten the Frobenius action before inserting the quadratic slots. */
+export function ordinaryFactors(spectrum: ExchangeSpectrum) {
   const factors: OrthogonalCharacterFactor[] = [];
   const weights: Weight[] = [];
   for (const [coordinate, row] of spectrum.rows.entries()) {
@@ -62,44 +68,75 @@ function ordinaryFactors(spectrum: ExchangeSpectrum) {
   return { factors, weights };
 }
 
-function vectorSum(
+/** The same factors, in connected order, determine the rank sign in the fixed Weyl sum. */
+export function ordinarySlots(
+  spectrum: ExchangeSpectrum,
+  free: readonly OrthogonalCharacterFactor[],
+): readonly OrthogonalCharacterFactor[] {
+  const { lambda, minus } = spectrum.order;
+  if (lambda.length === 0) {
+    return free;
+  }
+  const sign = (spectrum.coveringSign * minus) as Sign;
+  return [{ degree: 1, sign, partition: lambda, character: 'x' }, ...free];
+}
+
+function vectorSums(
   spectrum: ExchangeSpectrum,
   point: FaithfulGSpinPoint,
-  factors: readonly OrthogonalCharacterFactor[],
-): Sum {
-  const { order, frame } = spectrum;
+  free: readonly OrthogonalCharacterFactor[],
+): Sum[] {
+  const { order, frame, residue } = spectrum;
   const { dimension, maximumTerms } = order.domain;
-  let label: OrthogonalJordanCharacter = { factors };
-  if (!order.odd) {
+  const factors = ordinarySlots(spectrum, free);
+  let labels: OrthogonalJordanCharacter[];
+  if ('matching' in order) {
+    labels = mixedRows(
+      BigInt(residue),
+      order.symbol,
+      order.delta,
+      (order.matching * frame) as Sign,
+      factors,
+    );
+  } else if (!order.odd) {
     let orientation: 'even' | 'odd' = 'even';
     if (order.orientation * frame === -1) {
       orientation = 'odd';
     }
-    label = { factors, orientation };
+    labels = [{ factors, orientation }];
+  } else {
+    labels = [{ factors }];
   }
-  const ordinary = orthogonalCharacterExpression(
-    rootdatum('so', dimension),
-    label,
-    point.vector,
-    maximumTerms,
-  );
-  checkPacketOrbits(point, ordinary.parameter);
-  const terms = ordinary.terms.map((term): FaithfulGSpinTerm => {
-    // Only free dual factors occur in the vector case. There is no
-    // negative-plane character or prescribed spinor-norm twist.
-    const powers = term.theta.argument.map((argument, coordinate) => ({
-      coordinate,
-      argument,
-      exponent: new RationalLaurentPolynomial(1),
-    }));
-    return { coefficient: term.coefficient, theta: { kind: 'theta', powers } };
+  let group: RootDatum | RootDatumCoset = rootdatum('so', dimension);
+  if (order.form === 'nonsplit') {
+    group = rootdatum('so-', dimension);
+  }
+  const normCondition = spinNormCondition(point.vector);
+  return labels.map((label) => {
+    const ordinary = orthogonalCharacterExpression(group, label, point.vector, maximumTerms);
+    checkPacketOrbits(point, ordinary.parameter);
+    const terms = ordinary.terms.map((term): FaithfulGSpinTerm => {
+      const powers = term.theta.argument.map((argument, coordinate) => ({
+        coordinate,
+        argument,
+        exponent: new RationalLaurentPolynomial(1),
+      }));
+      // The last, unit coordinate carries the prescribed negative-space phases.
+      for (const power of term.orthogonalPhase ?? []) {
+        let exponent = power.exponent;
+        if (!(exponent instanceof RationalLaurentPolynomial)) {
+          exponent = new RationalLaurentPolynomial(exponent);
+        }
+        powers.push({ argument: power.argument, exponent, coordinate: factors.length });
+      }
+      let coefficient = term.coefficient;
+      if (term.quadraticMinusOne === true && order.minus === -1) {
+        coefficient = polynomialCombination([[coefficient, -1]]);
+      }
+      return { coefficient, theta: { kind: 'theta', powers } };
+    });
+    return { terms, degree: ordinary.degree, conditions: ordinary.conditions, normCondition };
   });
-  return {
-    terms,
-    degree: ordinary.degree,
-    conditions: ordinary.conditions,
-    normCondition: spinNormCondition(point.vector),
-  };
 }
 
 /** Present every ordinary sum on the same independent four-set coordinates as the difference. */
@@ -113,14 +150,25 @@ export function exchangeOrdinary(
   const { order, frame, coveringSign } = spectrum;
   const { factors, weights } = ordinaryFactors(spectrum);
   let sums: readonly Sum[];
-  if (coveringSign === -1) {
+  if (coveringSign === -1 && !('matching' in order)) {
     sums = packetSums(order, point, factors, frame);
   } else {
-    sums = [vectorSum(spectrum, point, factors)];
+    sums = vectorSums(spectrum, point, factors);
   }
   function substitute(p: FaithfulGSpinPower): readonly SpinPacketPower[] {
     const { argument, exponent } = p;
     const weight = weights[p.coordinate - Number(order.lambda.length > 0)];
+    if (coveringSign === 1 && p.coordinate === 0 && order.lambda.length > 0) {
+      return [
+        {
+          argument,
+          exponent: new RationalLaurentPolynomial(
+            exponent.numerator.mul(q.sub(order.minus)),
+            4n * exponent.denominator,
+          ),
+        },
+      ];
+    }
     if (weight === undefined) {
       return [{ argument, exponent: packetExponent(order, p.coordinate, exponent) }];
     }

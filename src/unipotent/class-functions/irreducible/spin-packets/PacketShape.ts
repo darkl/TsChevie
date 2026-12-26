@@ -86,6 +86,7 @@ export function packetShape(
   label: FaithfulSpinPacketLabel,
   residue: SpinFieldResidue,
   extraRank: number = 0,
+  selfOpposite: boolean = false,
 ): PacketShape {
   if (![1, 3, 5, 7].includes(residue)) {
     throw new RangeError('Use an odd residue modulo 8');
@@ -94,14 +95,14 @@ export function packetShape(
     throw new RangeError('Use only the c and x slots in a formal faithful Spin packet');
   }
   const symbol = new ClassicalSymbol(label.symbol);
-  if (symbol.rank === 0 && extraRank > 0 && (label.exceptional?.length ?? 0) > 0) {
+  if (!selfOpposite && symbol.rank === 0 && extraRank > 0 && (label.exceptional?.length ?? 0) > 0) {
     throw new RangeError('A mixed order-four slot requires a positive quadratic return rank');
   }
   if (symbol.defect % 2 === 0) {
-    return returnShape(BigInt(residue), label, true, extraRank);
+    return returnShape(BigInt(residue), label, true, extraRank, selfOpposite);
   }
   if (
-    symbol.rank + extraRank < 1 ||
+    (!selfOpposite && symbol.rank + extraRank < 1) ||
     label.orientation !== undefined ||
     label.volume !== undefined
   ) {
@@ -143,8 +144,13 @@ function fixedColumn(block: SignedSpinFixed, name: string | undefined, minus: Si
   return { rank, unipotentLabel: name, form };
 }
 
+/** The SO projection depends only on the frame and Witt signs. */
+type ProjectionFrame = Pick<MixedSeries, 'odd' | 'minus' | 'two' | 'domain'> & {
+  readonly volume?: 0 | 1;
+};
+
 function projection(
-  order: PacketShape,
+  order: ProjectionFrame,
   point: Omit<FaithfulSpinPacketPoint, 'transportTuple'>,
   vector: PacketVector,
   plus: SignedSpinFixed | undefined,
@@ -195,7 +201,7 @@ function projection(
 
 /** Build both class frames, checking the determinant and spinor character before support. */
 export function packetPoint(
-  order: PacketShape,
+  order: ProjectionFrame,
   point: Omit<FaithfulSpinPacketPoint, 'transportTuple'>,
 ): {
   readonly vector: PacketVector;

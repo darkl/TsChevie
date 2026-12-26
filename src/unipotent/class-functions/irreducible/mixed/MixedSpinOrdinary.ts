@@ -35,6 +35,20 @@ function oddRow(
   return { residual, negative: residual, factors };
 }
 
+/** SO series in extension order. Only the residue of q modulo eight enters the row labels. */
+export function mixedRows(
+  residue: bigint,
+  symbol: ClassicalSymbol,
+  delta: Sign,
+  matching: Sign,
+  factors: readonly OrthogonalCharacterFactor[],
+): OrthogonalJordanCharacter[] {
+  if (symbol.defect % 2 !== 0) {
+    return [oddRow(symbol, factors)];
+  }
+  return graphRows(residue, symbol, delta, matching).map((row) => ({ ...row, factors }));
+}
+
 /** Evaluate the ordinary SO rows, or the genuine spin sum over the nonsquare symplectic return. */
 export function mixedOrdinary(
   order: MixedOrder,
@@ -60,13 +74,6 @@ export function mixedOrdinary(
     character.push(residue.toBigInt());
     return { degree, sign, partition, character: 'w' + i };
   });
-  const rows: OrthogonalJordanCharacter[] = [];
-  if (order.odd) {
-    rows.push(oddRow(symbol, factors));
-  } else {
-    for (const row of graphRows(q, symbol, delta, (matching * domain.ordinaryFrame) as Sign)) {
-      rows.push({ ...row, factors });
-    }
-  }
+  const rows = mixedRows(q, symbol, delta, (matching * domain.ordinaryFrame) as Sign, factors);
   return (vector, labels) => graphOrdinary(q, vector, labels, rows, maximumTerms, character);
 }

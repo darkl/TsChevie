@@ -14,7 +14,7 @@ import {
   unitaryTraceWeight,
 } from '../type-a/ordered/TraceWeights.js';
 import type {
-  ExchangedSpinPacketPoint,
+  SignedSpinPacketPoint,
   ExchangedSpinStart,
   ExchangeSpectrum,
 } from './ExchangeSpectrum.js';
@@ -24,13 +24,16 @@ import type {
  * depends only on the determinant, hence is constant across the Green matrix. */
 export function exchangeSources(
   spectrum: ExchangeSpectrum,
-  point: ExchangedSpinPacketPoint,
+  point: SignedSpinPacketPoint,
   block: number,
   primaries: readonly ExchangedSpinStart[],
 ): readonly SourceCoefficient[] {
   const row = spectrum.rows[block];
   const { maximumTerms } = spectrum.order.domain;
   return determinantSources(row, primaries, maximumTerms, (shape, partitions) => {
+    if (point.cut === undefined) {
+      throw new RangeError('Supply the marked determinant cut for each exchanged return');
+    }
     const cut = checkedSign(point.cut({ block, primaries, partitions }), 'Determinant cut mark');
     const { primary, terms } = compressedLinearTerms(
       row.smaller,
@@ -65,6 +68,7 @@ export function determinantPhase(
   spectrum: ExchangeSpectrum,
   vector: PacketVector,
   starts: readonly ExchangedSpinStart[],
+  absoluteGauss: boolean = spectrum.absoluteGauss,
 ): FaithfulSpinPacketTerm['theta'] {
   const powers: SpinPacketPower[] = [];
   for (const f of starts) {
@@ -105,7 +109,7 @@ export function determinantPhase(
       });
     }
   }
-  if (spectrum.absoluteGauss) {
+  if (absoluteGauss) {
     return { kind: 'theta', powers, absoluteGauss: true };
   }
   return { kind: 'theta', powers };

@@ -16,7 +16,7 @@ import {
 } from '../paired/PairedIntersection.js';
 import { pairedTargets, transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinPrimary, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
+import { spinTermCounter, type SpinLiftShape, type SpinLift } from '../spin/SpinEvaluation.js';
 import type { SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { DominoDomain } from './DominoWeyl.js';
@@ -29,7 +29,8 @@ import type {
 
 const one = new Polynomial([1]);
 
-function cyclesOf(twist: DominoSpinTwist): Bipartition {
+type CycleWord = { readonly cycles: readonly { readonly degree: number; readonly sign: 1 | -1 }[] };
+function cyclesOf(twist: CycleWord): Bipartition {
   const lengths = (sign: number): number[] =>
     twist.cycles
       .filter((c) => c.sign === sign)
@@ -47,21 +48,13 @@ function theta(twist: DominoSpinTwist, primaries: readonly PairedSpinPrimary[]):
   return CyclotomicNumber.rootOfUnity(safeNumber(phase.denominator), safeNumber(phase.numerator));
 }
 
-/** Evaluate the normalized terms of Theorems 19.1 and 20.1 on the marked class. */
-export function dominoTrace(
-  domain: DominoDomain,
-  twists: readonly DominoSpinTwist[],
-  point: DominoSpinClass,
-  vector: SpinLift,
-): DominoSpinTrace {
-  const { field, dimension, coveringSign, maximumTerms, residualDimension } = domain;
-  const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.maximalFamily);
-  if (lifts.length === 0) {
-    return spinTrace<DominoSpinTerm>(field.q, coveringSign, []);
-  }
-
-  const count = spinTermCounter(maximumTerms, 'Signed Weyl induction exceeds maximumTerms');
-
+/** Attach a marked local Green factor to every occupied target space. */
+export function dominoTargets(
+  vector: SpinLiftShape,
+  point: Pick<DominoSpinClass, 'complete'>,
+  residualDimension: DominoDomain['residualDimension'],
+  count: () => void,
+) {
   // The positive space retains a regular three-space at triangular index 2.
   // The external spinor character has already been applied to the lift.
   function threeSpace(block: SignedSpinFixed, primary: number): LocalTwist {
@@ -88,7 +81,48 @@ export function dominoTrace(
   if (residualDimension === 3) {
     residualTarget = threeSpace;
   }
-  const targets = pairedTargets(vector, point, count, residualTarget);
+  return pairedTargets(vector, point, count, residualTarget);
+}
+
+/** Apply the same marked ambient normalization to the covering and formal positions. */
+export function dominoGreen(
+  domain: Pick<DominoDomain, 'dimension' | 'residualDimension' | 'rankSign' | 'gaussProduct'>,
+  twist: CycleWord,
+  points: readonly SpinGreenPoint[],
+) {
+  const { dimension, residualDimension } = domain;
+  const rank = Math.floor(dimension / 2),
+    relativeRank = Math.floor(rank / 2);
+  // The ambient pinning takes u₀ = u_* and Y(v_h) = 1. The local
+  // factors in the numerator retain their own geometric corrections.
+  const ambient = markedSpinGreen(rank, relativeRank, residualDimension, cyclesOf(twist), one);
+  let centralizerRankSign: 1 | -1 = 1;
+  if (domain.rankSign !== ambient.groupRankSign) {
+    centralizerRankSign = -1;
+  }
+  return spinGreenTerm(ambient, {
+    centralizerRankSign,
+    gaussProduct: domain.gaussProduct,
+    points,
+  });
+}
+
+/** Evaluate the normalized terms of Theorems 19.1 and 20.1 on the marked class. */
+export function dominoTrace(
+  domain: DominoDomain,
+  twists: readonly DominoSpinTwist[],
+  point: DominoSpinClass,
+  vector: SpinLift,
+): DominoSpinTrace {
+  const { field, dimension, coveringSign, maximumTerms, residualDimension } = domain;
+  const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.maximalFamily);
+  if (lifts.length === 0) {
+    return spinTrace<DominoSpinTerm>(field.q, coveringSign, []);
+  }
+
+  const count = spinTermCounter(maximumTerms, 'Signed Weyl induction exceeds maximumTerms');
+
+  const targets = dominoTargets(vector, point, residualDimension, count);
 
   function intersections(twist: DominoSpinTwist): SpinGreenPoint[] {
     const points: SpinGreenPoint[] = [];
@@ -131,27 +165,14 @@ export function normalizedDomino(
   twists: readonly DominoSpinTwist[],
   intersections: (twist: DominoSpinTwist) => readonly SpinGreenPoint[],
 ): DominoSpinTrace {
-  const { dimension, residualDimension, field, coveringSign } = domain;
+  const { field, coveringSign } = domain;
   const terms: DominoSpinTerm[] = [];
-  const rank = Math.floor(dimension / 2);
-  const relativeRank = Math.floor(rank / 2);
   for (const twist of twists) {
     const points = intersections(twist);
     if (points.length === 0) {
       continue;
     }
-    // The ambient pinning takes u₀ = u_* and Y(v_h) = 1. The local
-    // factors in the numerator retain their own geometric corrections.
-    const ambient = markedSpinGreen(rank, relativeRank, residualDimension, cyclesOf(twist), one);
-    let centralizerRankSign: 1 | -1 = 1;
-    if (domain.rankSign !== ambient.groupRankSign) {
-      centralizerRankSign = -1;
-    }
-    const term = spinGreenTerm(ambient, {
-      centralizerRankSign,
-      gaussProduct: domain.gaussProduct,
-      points,
-    });
+    const term = dominoGreen(domain, twist, points);
     terms.push(
       Object.freeze({
         twist,

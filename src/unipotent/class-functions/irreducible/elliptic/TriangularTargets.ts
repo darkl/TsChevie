@@ -61,7 +61,7 @@ export function sameChains(x: SignedSpinFixed, y: SignedSpinFixed): boolean {
 
 /** Match both sign partitions in either input order and allow simultaneous rescaling. */
 export function matchesReference(
-  primary: readonly SignedSpinPrimary[],
+  primary: SpinLiftShape['primary'],
   reference: { readonly primary: readonly [SignedSpinFixed, SignedSpinFixed] },
 ): boolean {
   return (

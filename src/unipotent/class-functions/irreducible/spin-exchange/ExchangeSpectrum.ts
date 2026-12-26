@@ -1,3 +1,12 @@
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import { mixedShape, type MixedSeries } from '../mixed/MixedSpinOrder.js';
+import type { StaircaseSpinTuple } from '../staircase/StaircaseSpinCharacter.js';
+import type {
+  DominoSpinClass,
+  DominoSpinCycle,
+  DominoSpinTwist,
+} from '../domino/DominoSpinTypes.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { integer, Rational } from '../../../../algebra/Rational.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
@@ -5,7 +14,7 @@ import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterFactor,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
-import { oppositeSlot, pairedSpectrum } from '../paired/PairedSpectrum.js';
+import { oppositeSlot, pairedDimension, pairedSpectrum } from '../paired/PairedSpectrum.js';
 import { pairedCharacters } from '../paired/PairedDomain.js';
 import type {
   PairedSpinClass,
@@ -13,7 +22,12 @@ import type {
   PairedSpinSource,
   PairedSpinTransport,
 } from '../paired/PairedSpinTypes.js';
-import { checkedSign, spinPartition } from '../signed/SignedSpinDomain.js';
+import {
+  checkedSign,
+  quadraticSigns,
+  spinPartition,
+  spinPartitionSize,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import {
   packetShape,
@@ -36,7 +50,7 @@ export interface ExchangedSpinBlock extends OrthogonalCharacterFactor {
  * and [[],[]] in D for a purely type-A spectrum. */
 export interface ExchangedSpinPacketLabel extends FaithfulSpinPacketLabel {
   readonly blocks: readonly ExchangedSpinBlock[];
-  /** Defaults to −1. The positive sign is available on pure four-sets. */
+  /** Defaults to −1. Use +1 for the sector trivial on the covering kernel. */
   readonly coveringSign?: Sign;
 }
 
@@ -57,6 +71,43 @@ export interface ExchangedSpinPacketPoint extends FaithfulSpinPacketPoint<Exchan
     transport(tuple: PairedSpinSource<ExchangedSpinStart>): PairedSpinTransport;
     readonly complete: PairedSpinClass['complete'];
   };
+}
+
+/** A marked splitting restriction. Use the empty symbol of the chosen type
+ * when the spectrum consists of GL and unitary factors alone. */
+export interface SignedSpinPacketLabel extends Omit<ExchangedSpinPacketLabel, 'blocks'> {
+  readonly blocks?: readonly ExchangedSpinBlock[];
+  /** Relative fork frame on a positive-covering D pair. */
+  readonly matching?: Sign;
+  /** Lift at the lengthened mixed reference for an isolated staircase core. */
+  readonly referenceLift?: Sign;
+  /** Product of the pinned additive square classes in the minimal-core formula. */
+  readonly additiveScaleProduct?: Sign;
+}
+
+/** A labelled placement of a minimal-core Weyl word. Block indices on
+ * the starts refer to the word's cycles. Each cycle names its free orbit. */
+export interface SpinDominoPosition {
+  readonly twist: Omit<DominoSpinTwist, 'cycles'> & {
+    readonly cycles: readonly Omit<DominoSpinCycle, 'weight'>[];
+  };
+  readonly primaries: readonly ExchangedSpinStart[];
+  readonly opposite: boolean;
+}
+
+/** Cayley and transport marks for signed rows, with the pinned and staircase
+ * conventions of the self-opposite slot distinguished from the mixed Levi. */
+export interface SignedSpinPacketPoint extends Omit<ExchangedSpinPacketPoint, 'cut'> {
+  /** Determinant cuts on free factors in the compressed Levi. */
+  cut?: ExchangedSpinPacketPoint['cut'];
+  /** Local comparisons in the fixed-Weyl formula for the empty or one-box core. */
+  readonly domino?: {
+    readonly complete: DominoSpinClass['complete'];
+    /** Compare each mixed central position with the pinned regular frame. */
+    transport?(position: SpinDominoPosition): PairedSpinTransport;
+  };
+  /** Local comparison for an isolated staircase, overriding the common transport. */
+  staircaseTransport?(tuple: StaircaseSpinTuple<ExchangedSpinStart>): Sign;
 }
 
 /** With Q=q^degree, m=(1−coveringSign)/2 and δ=(1−sign)/2 the marked
@@ -81,8 +132,67 @@ export interface ExchangeRow
   readonly fieldModuloFour: bigint;
 }
 
+/** Positive-covering series with fixed factors. Its ordinary sums are already ordered. */
+export interface VectorOrder extends MixedSeries {
+  readonly form: 'split' | 'nonsplit';
+  readonly lambda: readonly number[];
+  readonly matching: Sign;
+  readonly pairing: Sign;
+  readonly forks: boolean;
+  readonly volume: 0;
+}
+
+function signedOrder(
+  label: FaithfulSpinPacketLabel,
+  rank: number,
+  residue: SpinFieldResidue,
+  covering: Sign,
+  matching?: Sign,
+): PacketShape | VectorOrder {
+  const symbol = new ClassicalSymbol(label.symbol);
+  const lambda = Object.freeze([...(label.exceptional ?? [])]);
+  const size = spinPartitionSize(lambda);
+  const selfOpposite = symbol.rank === 0 && size > 0;
+  if (covering === 1 && label.volume !== undefined) {
+    throw new RangeError('The positive covering sector has no volume lift coordinate');
+  }
+  if (covering === -1 || symbol.rank === 0) {
+    if (matching !== undefined) {
+      throw new RangeError('Matching requires positive-covering relative forks');
+    }
+    return packetShape(label, residue, rank, selfOpposite);
+  }
+  if (![1, 3, 5, 7].includes(residue) || label.orientation !== undefined) {
+    throw new RangeError(
+      'Use an odd residue modulo 8 and the relative matching for fixed vector factors',
+    );
+  }
+  const signs = quadraticSigns(BigInt(residue));
+  let volume: Sign | undefined;
+  if (size % 2 === 0) {
+    volume = ((-1) ** (size / 2)) as Sign;
+  }
+  const shape = mixedShape(symbol, lambda, covering, matching, volume);
+  let form: 'split' | 'nonsplit' = 'split';
+  if (!shape.odd && shape.oddSlot && signs.minus === -1) {
+    form = 'nonsplit';
+  }
+  const dimension = pairedDimension([], size, symbol.rank + rank, shape.odd);
+  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms');
+  return {
+    ...shape,
+    ...signs,
+    domain: { dimension, maximumTerms, coveringSign: covering },
+    lambda,
+    form,
+    volume: 0,
+  };
+}
+
 export interface ExchangeSpectrum {
-  readonly order: PacketShape;
+  readonly referenceLift: Sign;
+  readonly additiveScaleProduct: Sign;
+  readonly order: PacketShape | VectorOrder;
   readonly rows: readonly ExchangeRow[];
   readonly residue: SpinFieldResidue;
   readonly coveringSign: Sign;
@@ -95,14 +205,18 @@ export interface ExchangeSpectrum {
 
 /** Normalize the covering lift, ordinary frame and absolute-trace powers once per spectrum. */
 export function exchangeSpectrum(
-  label: ExchangedSpinPacketLabel,
+  label: SignedSpinPacketLabel,
   residue: SpinFieldResidue,
 ): ExchangeSpectrum {
-  const { blocks, coveringSign = -1, ...fixed } = label;
+  const {
+    blocks = [],
+    coveringSign = -1,
+    matching,
+    referenceLift,
+    additiveScaleProduct,
+    ...fixed
+  } = label;
   checkedSign(coveringSign, 'Covering character');
-  if (blocks.length === 0) {
-    throw new RangeError('Supply at least one exchanged four-set');
-  }
   let multiplierExponent: 0 | 1 = 0;
   if (coveringSign === -1) {
     multiplierExponent = 1;
@@ -159,11 +273,20 @@ export function exchangeSpectrum(
       ...pairedCharacters(partition, exchanged),
     };
   });
-  const order = packetShape(fixed, residue, rank);
-  if (coveringSign === 1 && (order.symbol.rank !== 0 || fixed.volume !== undefined)) {
-    throw new RangeError(
-      'The positive covering character uses pure type-A pairs without a volume lift',
-    );
+  const order = signedOrder(fixed, rank, residue, coveringSign, matching);
+  const isolated = order.symbol.rank === 0 && order.lambda.length > 0;
+  if (referenceLift !== undefined && (!isolated || order.core < 2)) {
+    throw new RangeError('Use a reference lift only for a staircase of height at least two');
+  }
+  if (additiveScaleProduct !== undefined && (!isolated || order.core >= 2)) {
+    throw new RangeError('Use the pinned scale product only with a minimal self-opposite core');
+  }
+  if (
+    isolated &&
+    order.core < 2 &&
+    blocks.some((b) => b.additiveCharacterSquareClass !== undefined)
+  ) {
+    throw new RangeError('Use additiveScaleProduct for the full pinned Weyl word');
   }
   scalar *= order.minus ** Math.floor(gauss / 2);
   const condition = Object.freeze({
@@ -173,6 +296,8 @@ export function exchangeSpectrum(
   });
   return {
     order,
+    referenceLift: checkedSign(referenceLift ?? 1, 'Reference lift'),
+    additiveScaleProduct: checkedSign(additiveScaleProduct ?? 1, 'Additive scale product'),
     rows,
     residue,
     coveringSign,

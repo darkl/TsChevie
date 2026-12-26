@@ -37,13 +37,13 @@ export interface StaircaseSpinParameter
 }
 
 /** One source in the combined semisimple intersection of (24.12) and (25.3). */
-export interface StaircaseSpinTuple {
+export interface StaircaseSpinTuple<Start = PairedSpinPrimary> {
   /** Signed cycles of the staircase quotient, linear cycles first. */
   readonly cycles: Bipartition;
   /** Positive-space primitive sign of the terminal pattern. The negative sign is ω times this. */
   readonly primitive: Sign;
   /** Block indices start with the additional exchanged factors, followed by the signed cycles. */
-  readonly primaries: readonly PairedSpinPrimary[];
+  readonly primaries: readonly Start[];
   /** Actual two-block cycle partition at each entry of primaries, including unitary reversal. */
   readonly sourceCycles: readonly (readonly number[])[];
 }

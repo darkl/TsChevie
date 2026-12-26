@@ -58,6 +58,33 @@ export function fixedWeylDomain(
 ): DominoDomain {
   const { field, dimension, end } = spectrum;
   const { quotient, pairs, core } = slot;
+  const { residualDimension, maximalFamily, active, sign } = dominoFrame(
+    dimension,
+    end,
+    pairs,
+    core,
+    additiveScaleProduct,
+  );
+  const gaussProduct = quadraticGaussPower(field, active, 1).scale(sign);
+  return {
+    ...spectrum,
+    quotient,
+    pairs,
+    residualDimension,
+    maximalFamily,
+    rankSign: spectrum.inductionSign,
+    gaussProduct,
+  };
+}
+
+/** Determine the residual space, maximal family and pinned Gauss product before choosing a field. */
+export function dominoFrame(
+  dimension: number,
+  end: Sign,
+  pairs: number,
+  core?: number,
+  additiveScaleProduct?: Sign,
+) {
   const rank = Math.floor(dimension / 2);
   let residualDimension: 0 | 1 | 3 = 0;
   if (dimension % 2 !== 0) {
@@ -78,16 +105,7 @@ export function fixedWeylDomain(
   // One active simple root per two-space and one more on a residual
   // three-space. Every other simple root contributes −1 in (17.1).
   const active = Math.ceil(rank / 2);
-  const gaussProduct = quadraticGaussPower(field, active, 1).scale(scale * (-1) ** (rank - active));
-  return {
-    ...spectrum,
-    quotient,
-    pairs,
-    residualDimension,
-    maximalFamily,
-    rankSign: spectrum.inductionSign,
-    gaussProduct,
-  };
+  return { residualDimension, maximalFamily, active, sign: scale * (-1) ** (rank - active) };
 }
 
 function cycle(
@@ -101,25 +119,41 @@ function cycle(
   return Object.freeze({ block, degree, sign, weight });
 }
 
-// The scalar of a two-space evaluates the sum of the two dual
-// coordinates. On an exchanged slot this is 2x−μ+1/2 in turns.
-// On a self-opposite pair the two coordinates sum to zero.
-function freeCycle(domain: DominoDomain, block: number, length: number): DominoSpinCycle {
-  const row = domain.returns[block];
-  const degree = length * row.degree;
-  let sign: Sign = 1;
-  if (length % 2 === 1) {
-    sign = row.sign;
-  }
-  const phase = moduloOne(row.phase.mul(2).sub(domain.multiplier).add(new Rational(1, 2)));
-  return cycle(domain, block, degree, sign, phase);
+/** The scalar of a two-space evaluates the sum of the two dual
+ * coordinates. On an exchanged slot this is 2x−μ+1/2 in turns.
+ * On a self-opposite pair the two coordinates sum to zero. */
+export function dominoTwists(domain: DominoDomain): readonly DominoSpinTwist[] {
+  return dominoClasses(domain, (block, degree, sign) => {
+    let phase = domain.exceptionalPhase;
+    if (block !== null) {
+      phase = moduloOne(
+        domain.returns[block].phase.mul(2).sub(domain.multiplier).add(new Rational(1, 2)),
+      );
+    }
+    return cycle(domain, block, degree, sign, phase);
+  });
 }
 
-/** Contract Theorems 19.1 and 20.1 by coset conjugacy, choosing the actual permutation on each return. */
-export function dominoTwists(domain: DominoDomain): readonly DominoSpinTwist[] {
-  const output: DominoSpinTwist[] = [];
+interface WordDomain extends FixedSlot {
+  readonly maximumTerms: number;
+  readonly returns: readonly {
+    readonly size: number;
+    readonly degree: number;
+    readonly sign: Sign;
+    readonly partition: readonly number[];
+  }[];
+}
+
+type Word<C> = Omit<DominoSpinTwist, 'cycles'> & { readonly cycles: readonly C[] };
+
+/** Contract Theorems 19.1 and 20.1 by coset conjugacy, retaining the labelled two-space cycles. */
+export function dominoClasses<C>(
+  domain: WordDomain,
+  create: (block: number | null, degree: number, sign: Sign) => C,
+): readonly Word<C>[] {
+  const output: Word<C>[] = [];
   const returns: (readonly number[])[] = [];
-  const cycles: DominoSpinCycle[] = [];
+  const cycles: C[] = [];
   function visit(exceptional: Bipartition, index: number, coefficient: Rational): void {
     if (index === domain.returns.length) {
       if (output.length >= domain.maximumTerms) {
@@ -143,7 +177,7 @@ export function dominoTwists(domain: DominoDomain): readonly DominoSpinTwist[] {
       }
       const start = cycles.length;
       for (const length of partition) {
-        cycles.push(freeCycle(domain, index, length));
+        cycles.push(create(index, length * orbit.degree, (orbit.sign ** length) as Sign));
       }
       returns.push(partition);
       visit(
@@ -163,7 +197,7 @@ export function dominoTwists(domain: DominoDomain): readonly DominoSpinTwist[] {
     }
     for (const sign of [1, -1] as const) {
       for (const degree of exceptional[(1 - sign) / 2]) {
-        cycles.push(cycle(domain, null, degree, sign, domain.exceptionalPhase));
+        cycles.push(create(null, degree, sign));
       }
     }
     visit(exceptional, 0, new Rational(chi, signedCycleCentralizer(exceptional)));

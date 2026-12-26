@@ -176,7 +176,7 @@ export function packetAttachment(
 /** For m=1 the marked x=μ/2+1/4 has k=(q−ε+2)/4, in either GL or U coordinates.
  * Other terms use the unit multiplier coordinate. */
 export function packetExponent(
-  order: PacketShape,
+  order: Pick<PacketShape, 'lambda' | 'minus'>,
   coordinate: number,
   exponent: RationalLaurentPolynomial,
 ): RationalLaurentPolynomial {

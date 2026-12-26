@@ -316,7 +316,7 @@ it('tensors separate GL and U determinants before applying either additive scale
   expect(() => row.specialize({ ...input, character: [0] })).toThrow(/one character residue/);
 });
 
-it('rejects merged rational primaries and distinct involution domains', () => {
+it('rejects merged primaries and wrong dimensions after inserting either fixed slot', () => {
   const a = { eigenvalue: 1, partition: [1], signs: [1] } as const;
   const element = symbolicElement('z', { fieldDegree: 1 });
   const b = { degree: 1, sign: 1, element, quadratic: -1, partition: [1] } as const;
@@ -325,12 +325,12 @@ it('rejects merged rational primaries and distinct involution domains', () => {
     const label = { symbol: vacuum, blocks: [gl], coveringSign };
     expect(() => expression(label, point, 3)).toThrow(/single primary/);
     expect(() => expression({ ...label, exceptional: [3] }, regular, 3)).toThrow(
-      /positive quadratic/,
+      /specified dimension/,
     );
   }
   expect(() =>
     expression({ symbol: [[1], []], blocks: [gl], coveringSign: 1 }, regular, 3),
-  ).toThrow(/positive covering/);
+  ).toThrow(/specified dimension/);
 });
 
 it('checks the orbit conditions on a zero signed column and rejects repeated four-sets', () => {

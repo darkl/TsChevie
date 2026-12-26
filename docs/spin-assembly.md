@@ -1,11 +1,9 @@
 # From a marked spectrum to Spin character values
 
 In odd characteristic, start with the decorated dual spectrum and the rational
-Jordan class in its chosen frame. Vector rows, faithful GSpin rows and
-ordered Spin packets with quadratic returns or free four-sets admit
-formulas before choosing the field. For the other marked packets,
-supply the field and rational phases to fix the Frobenius orbits and signs.
-On a `CyclotomicHalfPolynomial`
+Jordan class in its chosen frame. Build vector rows, faithful GSpin rows
+and ordered Spin pairs on a residue class of fields. For fixed field phases,
+`spinPacket` evaluates the same marked classes. On a `CyclotomicHalfPolynomial`
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
 specialize the polynomial.
 
@@ -14,6 +12,7 @@ specialize the polynomial.
 | Spin or GSpin with positive covering sign          | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field)          | Formal SO restriction or GSpin norm twist       |
 | Faithful GSpin with only GL and U returns          | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)           | Formal phases and polynomial coefficients       |
 | Faithful GSpin with a quadratic return             | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)            | One formal row with its source signs            |
+| Ordered Spin pairs for either covering sign        | [`signedSpinPacketExpression`](#signed-spin-packets-on-a-residue-class)                  | Formal signed differences and individual rows   |
 | Ordered faithful Spin rows with a quadratic return | [`faithfulSpinPacketExpression`](#ordered-faithful-spin-packets-before-choosing-a-field) | Two or four formal rows on an odd residue class |
 | Ordered Spin rows with exchanged GL and U factors  | [`exchangedSpinPacketExpression`](#exchanged-linear-and-unitary-four-sets)               | Formal phases and individual constituents       |
 | Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
@@ -293,6 +292,67 @@ $L$ and `modulus` gives $M$. An absent sign is $+1$. Sum the rational
 coefficients before taking the residue. Both `specialize` and
 `polynomialValue` resolve this condition at the specified odd prime power.
 
+## Signed Spin packets on a residue class
+
+Use `signedSpinPacketExpression` for a splitting spectrum in odd
+characteristic. Choose $q$ modulo eight and supply the
+[marked Jordan class](mixed-spin.md#marking-the-two-factors).
+Each entry of `differences` is a sum of signed monomials. The two
+corresponding entries of `rows` give $(S+\Delta)/2$ and $(S-\Delta)/2$
+in that order. A zero difference is an empty sum.
+
+For example, evaluate the pair with a one-box self-opposite slot
+at a transvection in $\mathrm{Spin}_3$. The normalized quadratic Gauss
+sum changes between $3$ and $27$, although the two fields have the same
+residue modulo eight.
+
+```ts
+import { signedSpinPacketExpression } from 'tschevie';
+
+const pair = signedSpinPacketExpression(
+  { symbol: [[0], []], exceptional: [1], coveringSign: 1 },
+  {
+    primary: [{ eigenvalue: 1, partition: [3], signs: [1] }],
+    column: { plusOne: '2' },
+    spinor: 1,
+    lift: 1,
+    domino: { complete: () => ({ spinor: 1, family: 1 }) },
+  },
+  3,
+);
+pair.differences[0][0].theta.absoluteGauss; // true
+pair.differences[0][0].coefficient.toCanonical(1); // [[1, ['1']]]
+pair.specialize({ fieldSize: 27, eigenvalues: {} }).differences[0].toCanonical(4);
+// [[1, ['0', '-1']]] represents −i√q
+```
+
+**Choosing a spectrum.** The default covering sign is $-1$.
+Choose $+1$ for a row trivial on the covering kernel. Put $m=1$ for
+$-1$ and $m=0$ for $+1$. Give the common
+symbol at $c^2=\mu$, or the rank-zero symbol `[[0], []]` in B and
+`[[], []]` in D when that slot is absent. The partition `exceptional`
+selects $x^2=-\mu$ on the side $m/(2(q-1))+1/4$ in turns. All three
+cases below admit additional [GL and unitary blocks](#exchanged-linear-and-unitary-four-sets).
+
+- With only the $x$ slot fixed, its [two-runner quotient](domino-spin.md#choosing-the-spectrum-and-the-order)
+  determines the formula. For an empty or one-box core, give the pinned
+  flag comparisons in `domino` and the product `additiveScaleProduct`
+  of the additive square classes (default $+1$). The fixed Weyl sum
+  already includes the free cycles. Larger cores use `referenceLift`
+  (default $+1$) and `staircaseTransport` or a common `transport` off
+  the reference, with determinant cuts on the free blocks. In D use
+  `orientation` for the embedded end. On a faithful central translate
+  of a unipotent class the volume character `beta` acts on both members.
+- With a positive-rank symbol and positive covering sign, use `matching`
+  on relative forks in D. The [graph order](graph-spin.md#which-difference-goes-with-which-sum)
+  includes the rational factor $\kappa(2)$. A later exterior line
+  carries `theta.primitiveSign`. The `graph` test is automatic. For
+  `chain`, supply `calibrationPoint` at specialization with the
+  [subgroup columns and frame marks](mixed-spin.md#later-primitive-signs).
+- With a positive-rank symbol and negative covering sign, use the
+  [faithful return conventions](#ordered-faithful-spin-packets-before-choosing-a-field).
+  Both Witt forms retain the rational marks of the supplied class.
+
 ## Ordered faithful Spin packets before choosing a field
 
 Use `faithfulSpinPacketExpression(label, point, residue)` for a nonsquare
@@ -353,10 +413,8 @@ polynomials and gives the common individual degree.
 Use `exchangedSpinPacketExpression` for a nonempty list of paired free
 orbits. Pure four-sets allow either covering sign in B and split D. Use
 `symbol: [[0], []]` in B and `symbol: [[], []]` in D for these rows.
-For a faithful packet with a positive-rank quadratic symbol, include the
-same `blocks` alongside the symbol and optional order-four partition.
-The [two exceptional slots](#ordered-faithful-spin-packets-before-choosing-a-field)
-determine the Witt form and the order of the two or four rows.
+Use the same `blocks` on a [signed packet](#signed-spin-packets-on-a-residue-class)
+to include a quadratic symbol, an order-four partition or both.
 
 ```ts
 import { exchangedSpinPacketExpression } from 'tschevie';
@@ -414,10 +472,6 @@ additive character. For instance the same residue branch gives $i$
 at $3$ and $-i$ at $27$. `polynomialValues` resolves the phases while
 retaining powers of $\sqrt q$. `specialize` also returns the evaluated
 rows, common degree and phase-resolved differences.
-
-For the self-opposite slot without a quadratic symbol, and for positive
-covering graph and spinor pairs with fixed factors, use the
-[marked evaluator](#individual-spin-rows) with field and rational phases.
 
 ## Ordinary rows and the splitting test
 

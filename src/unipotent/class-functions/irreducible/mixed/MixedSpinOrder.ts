@@ -73,28 +73,51 @@ export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter
   if (!odd && domain.coveringSign === -1) {
     throw new RangeError('The mixed orthogonal pair requires a square multiplier');
   }
+  let sizeSign: Sign | undefined;
+  if (!odd && size % 2 === 0) {
+    sizeSign = volumeCharacter(domain, size);
+  }
+  const shape = mixedShape(symbol, lambda, domain.coveringSign, parameter.matching, sizeSign);
+  return {
+    domain,
+    ...shape,
+    ...quadraticSigns(domain.field.q),
+    calibrationPoint: parameter.calibrationPoint,
+  };
+}
+
+/** Select the two alphabets and relative fork frame before resolving any free dual coordinates. */
+export function mixedShape(
+  symbol: ClassicalSymbol,
+  lambda: readonly number[],
+  coveringSign: Sign,
+  matchingFrame: Sign | undefined,
+  volume: Sign | undefined,
+) {
+  const { rank } = symbol;
+  const odd = symbol.defect % 2 !== 0;
+  const size = spinPartitionSize(lambda);
   const data = twoRunnerData(lambda);
   const oddSlot = size % 2 !== 0;
   const forks = markedRows(symbol.rows).degenerate;
-  const signs = quadraticSigns(domain.field.q);
+
   if (!odd && rank === 0) {
     throw new RangeError('Choose a nonempty orthogonal factor for mixed graph pairs');
   }
   if (forks && oddSlot) {
     throw new RangeError('An odd order-four multiplicity excludes relative forks');
   }
-  if (!forks && parameter.matching !== undefined) {
+  if (!forks && matchingFrame !== undefined) {
     throw new RangeError('Only relative forks admit matching frames');
   }
-  const matching = checkedSign(parameter.matching ?? 1, 'Matching frame');
+  const matching = checkedSign(matchingFrame ?? 1, 'Matching frame');
   let pairing = matching;
   if (forks) {
     // The stabilizing exchange inverts every x coordinate. Use its
     // action on the actual point when pairing with ∂h₀.
-    pairing = (matching *
-      checkedSign(volumeCharacter(domain, size), 'Order-four volume character')) as Sign;
+    pairing = (matching * checkedSign(volume, 'Order-four volume character')) as Sign;
   }
-  const fixedDefect = domain.coveringSign === -1;
+  const fixedDefect = coveringSign === -1;
   let delta: Sign = 1,
     firstIndex = 1;
   if (!odd) {
@@ -103,8 +126,8 @@ export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter
   } else if (fixedDefect) {
     firstIndex = symbol.defect;
   }
+
   return {
-    domain,
     symbol,
     odd,
     oddSlot,
@@ -114,9 +137,7 @@ export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter
     forks,
     firstIndex,
     fixedDefect,
-    ...signs,
     ...data,
-    calibrationPoint: parameter.calibrationPoint,
   };
 }
 
