@@ -1,0 +1,91 @@
+\title[Individual character values in odd characteristic, I]{Individual character values in odd characteristic\\[3pt]
+I. Isometries and similitudes}
+\begin{abstract}
+Given a rational Jordan class and an ordinary irreducible of a classical
+group, we seek the value of the specified character, including its order
+among constituents of a restriction or extensions to a second component.
+For linear and unitary groups a determinant Fourier coefficient reduces
+to one ordinary character in smaller dimension. For symplectic and
+orthogonal groups we continue the ordered comparison of Waldspurger
+to every odd field and compute the local signs of the return over the
+quadratic extension. On the improper component of the orthogonal
+similitude group we identify the action of interchange at all odd
+heights and transfer a connected fork difference to an individual
+extension. The formulas include nonuniform rows and mixed classes.
+\end{abstract}
+\maketitle
+\section{Introduction}
+Our goal was to build a library for symbolic evaluation of irreducible
+characters of finite classical groups and their variants on arbitrary
+rational conjugacy classes. In pursuing it we encountered a number of
+statements whose explicit forms or proofs we could not locate in the
+literature. They have a common feature. A calculation on a larger group,
+or in a more convenient basis of class functions, gives a sum of
+characters. The difficulty is to recover the value of one summand.
+
+Here is a first example. On a regular unipotent of $\SL_2(q)$, $q$
+odd, the restriction of the $\GL_2(q)$ principal series induced from $1,\kappa$
+has value one, where $\kappa$ is the quadratic character. Its two
+constituents can have nonreal values. Even the choice of which one
+has positive imaginary part, when the values are nonreal, depends
+on the rational class. An additive character fixes a simultaneous
+order on all classes. The determinant calculation of
+Section~\ref{sec:det} generalizes this observation to self-twists of
+any order. It is also used for points on a central quotient which
+have no rational lift to the special group.
+
+A second example is an improper orthogonal similitude with nonsquare
+multiplier $\mu$. The eigenspaces for $\pm\sqrt{\mu}$, if nonzero,
+are exchanged by Frobenius. One sees a single orthogonal space over
+$\F_{q^2}$. Evaluation of the two factors independently loses the
+action of interchange on a local system. Even after one computes
+that action, the two extensions of a stable character have opposite
+values here. Their signs have to agree with the order already chosen
+on the isometry subgroup.
+
+\subsection*{Results and inputs}
+We work with supplied parameters. A row includes the dual torus
+point, partitions or symbols on its centralizer, and the indicated
+choices of constituents or extensions. A class includes the rational
+semisimple point and the rational unipotent class in its centralizer,
+with transporters, lifts and orientations where specified. Neither
+an enumeration of these data nor identification with external tables
+is assumed. In particular the result of ordering a pair is a
+convention for the two \emph{whole characters}.
+
+Section~\ref{sec:base} fixes the integral pairing, the measure on
+rational positions, and a prime extension argument. The latter
+uses the base change preprints of Cotner and Geck
+\cite{Cotner,GeckG}. We give the reduction for geometric induction
+as well, since it will be used with disconnected centre in the
+companion paper on spin groups. The required comparison for large
+fields always means sufficiently large powers in each fixed odd
+characteristic.
+
+Theorem~\ref{thm:A} starts from Bonnaf\'e's component formula.
+Our calculation identifies a single compressed row and its phase.
+Theorem~\ref{thm:int-A} treats intermediate quotients. In
+Sections~\ref{sec:symp}--\ref{sec:orth} the main inputs are Jordan
+decomposition, the ordered Fourier expansion of Waldspurger
+\cite{W} and the generalized Green functions of Lusztig and Shoji.
+We give the change to rational representatives and the descent to
+the given field. In particular the descent distinguishes characters
+with the same projection on the span of torus inductions.
+Section~\ref{sec:stairs} relates the resulting order of a family of
+cuspidal pairs to a generalized Gelfand--Graev multiplicity.
+
+The last step for similitudes is a comparison between two cosets.
+Section~\ref{sec:proper} treats even-dimensional returning spaces.
+For odd-dimensional returns we use convolution to locate the geometric
+trace and a rectangular partition to determine the scalar
+(Theorem~\ref{thm:exchange}). In Theorem~\ref{thm:full}, positivity in
+a rational parabolic induction then identifies the extension for
+arbitrary second symbol. Section~\ref{sec:tri} illustrates the same
+issue of rational marking in the known triality table.
+
+We make no priority claim for equivalent descriptions of these
+comparisons. We restrict the assertions about orthogonal extensions
+to odd characteristic. In characteristic two the outer component
+itself contains unipotents. The traces for nonsplit Frobenius and
+the coefficients of the nonprincipal generalized Green functions
+in individual extensions require a separate analysis.
