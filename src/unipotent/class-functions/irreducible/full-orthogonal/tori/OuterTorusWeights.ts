@@ -1,10 +1,10 @@
-import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
+import type { SignedCycleMatch } from '../../../symbolic/signed-cycles/SignedCycleData.js';
 import {
   signedBlockMatches,
   type RelativeSignedCycle,
   type SignedMatchingBlock,
-} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { LineRow } from './SingularLines.js';
+} from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type { LineRow } from '../SingularLines.js';
 
 type WeylRow = 'trivial' | LineRow;
 
@@ -51,14 +51,6 @@ export function twistedWeight(
     return determinant * trace;
   }
   return trace;
-}
-
-/** Order-independent signed cycle key used by exact torus functionals. */
-export function outerCycleKey(cycles: readonly RelativeSignedCycle[]): string {
-  return cycles
-    .map((c) => c.length * c.sign)
-    .sort((a, b) => a - b)
-    .join(',');
 }
 
 /** Match each signed torus slot to a primary. The outer fixed space supplies

@@ -18,10 +18,10 @@ import type {
 } from './OuterTypes.js';
 
 /** Validate rational fixed summands against their dimension, Dickson parity and Witt sign. */
-export function outerFixedPrimary(
+function outerFixedPrimary(
   fixed: EvenFieldOrthogonalOuterClass['fixed'],
   rank: number,
-  sign: number,
+  expectedForm: EvenFieldData['fixedForm'],
 ): {
   readonly fixed: EvenFieldOrthogonalOuterClass['fixed'];
   readonly shape: EvenFieldData['shape'];
@@ -61,7 +61,7 @@ export function outerFixedPrimary(
   if (dickson % 2 !== 1) {
     throw new RangeError('The fixed summands must have odd Dickson parity');
   }
-  if (witt !== sign) {
+  if ((witt === -1) !== (expectedForm === 'nonsplit')) {
     throw new RangeError('The fixed primary has the wrong Witt sign');
   }
   let shape: EvenFieldData['shape'] = 'other';
@@ -71,6 +71,22 @@ export function outerFixedPrimary(
     shape = 'regular';
   }
   return { fixed: Object.freeze(summands), shape };
+}
+
+/** Common unipotent domain for the Springer catalog and the direct cuspidal source. */
+export function outerUnipotentFixed(
+  parameter: EvenFieldOrthogonalOuterClass,
+  rank: number,
+  form: EvenFieldData['fixedForm'],
+): EvenFieldOrthogonalOuterClass['fixed'] {
+  if (
+    parameter.kind !== 'even-field' ||
+    !Array.isArray(parameter.cycles) ||
+    parameter.cycles.length !== 0
+  ) {
+    throw new RangeError('Select a characteristic-two outer unipotent class');
+  }
+  return outerFixedPrimary(parameter.fixed, rank, form).fixed;
 }
 
 /** Rank left for signed primaries after the two odd-dimensional eigenspaces. */
@@ -124,12 +140,12 @@ export function outerClassData(
   const linear = cycles.map((b) => linearMatchingBlock(b, unit));
   const conditions = nonSelfDualCycleConditions(cycles, unit);
   if (parameter.kind === 'even-field') {
-    const sign = (1 - 2 * Number(domain.form === 'nonsplit')) * orthogonalWittSign(cycles);
-    const { fixed, shape } = outerFixedPrimary(parameter.fixed, rank - freeRank, sign);
+    const sign = orthogonalWittSign(cycles, domain);
     let fixedForm: EvenFieldData['fixedForm'] = 'split';
     if (sign === -1) {
       fixedForm = 'nonsplit';
     }
+    const { fixed, shape } = outerFixedPrimary(parameter.fixed, rank - freeRank, fixedForm);
     return {
       elements,
       linear,

@@ -9,11 +9,8 @@ import {
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { springerSymbols } from '../../../classical/springer/ClassicalSpringer.js';
 import { classicalClassParameter } from '../../../classical/springer/ClassicalClassParameters.js';
-import {
-  orthogonalCharacterDomain,
-  type OrthogonalCharacterDomain,
-} from '../orthogonal/OrthogonalCharacterDomain.js';
-import { outerClassData } from './OuterClasses.js';
+import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { outerUnipotentFixed } from './OuterClasses.js';
 import type { EvenFieldOrthogonalOuterClass } from './OuterTypes.js';
 import {
   outerComponentBits,
@@ -75,7 +72,7 @@ export interface EvenOrthogonalOuterRationalClass {
   readonly componentClass: number;
   /** Coordinates after translation to the ordered even-sum generators in the split frame. */
   readonly componentCoordinates: readonly boolean[];
-  /** Supplied-class parameter usable by the existing ordinary evaluator where supported. */
+  /** Representative in the actual Witt form, accepted by the raw torus and ordinary evaluators. */
   readonly parameter: EvenFieldOrthogonalOuterClass;
 }
 
@@ -123,7 +120,7 @@ export class EvenOrthogonalOuterSpringerData {
   readonly springerSeries: readonly EvenOrthogonalOuterSpringerSeries[];
   /** Rational classes, with the component index varying fastest. */
   readonly rationalClasses: readonly EvenOrthogonalOuterRationalClass[];
-  readonly #domain: OrthogonalCharacterDomain;
+  readonly #rank: number;
   readonly #supports = new Map<string, number>();
   readonly #starts: number[] = [];
 
@@ -139,7 +136,7 @@ export class EvenOrthogonalOuterSpringerData {
       this.coset = domain.coset;
     }
     this.group = domain.group;
-    this.#domain = domain;
+    this.#rank = domain.rank;
     const n = domain.rank;
     const series = new Map<number, SeriesAssembly>();
     const classes = springerSymbols('outer-D', n - 1, 2).map((all, c) => {
@@ -274,20 +271,14 @@ export class EvenOrthogonalOuterSpringerData {
    * @throws RangeError for nonunipotent inputs, another Witt form or even Dickson parity.
    */
   classInfo(parameter: EvenFieldOrthogonalOuterClass): EvenOrthogonalOuterRationalClass {
-    if (parameter.cycles.length !== 0) {
-      throw new RangeError('Outer Springer data here describe unipotent classes');
-    }
-    const data = outerClassData(this.#domain, parameter);
-    if (!('fixedRank' in data)) {
-      throw new RangeError('Select a characteristic-two outer class');
-    }
-    const fixed = outerFixedSummands(data.parameter.fixed, data.fixedRank, data.fixedForm);
+    const primary = outerUnipotentFixed(parameter, this.#rank, this.form);
+    const fixed = outerFixedSummands(primary, this.#rank, this.form);
     const geometricClass = this.#supports.get(outerGeometricKey(outerFixedParameter(fixed)));
     if (geometricClass === undefined) {
       throw new Error('Missing outer geometric class');
     }
     const c = this.geometricClasses[geometricClass];
-    const component = outerFixedComponent(fixed, c.componentBlocks, data.fixedForm);
+    const component = outerFixedComponent(fixed, c.componentBlocks, this.form);
     return this.rationalClasses[this.#starts[geometricClass] + component];
   }
 }
@@ -298,7 +289,9 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, EvenOrthogonalOuterSpringe
  * Inspect characteristic-two outer classes and generalized Springer labels in any rank.
  * @param input Either even SO vector form. For the plane use GL₁ or U₁.
  * @returns Cached immutable class and Springer data with normalized principal Green evaluation.
- * @example evenOrthogonalOuterSpringerData(rootdatum('so', 10)).rationalClasses.length; // 20
+ * @example
+ * const data = evenOrthogonalOuterSpringerData(rootdatum('so', 10));
+ * data.rationalClasses.length; // 20
  */
 export function evenOrthogonalOuterSpringerData(
   input: RootDatum | RootDatumCoset,

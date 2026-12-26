@@ -1,28 +1,28 @@
-import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { specializeExpressionTerms } from '../../symbolic/EigenvalueSpecialization.js';
+import { q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { enumerationBudget } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { Bipartition } from '../../../../classical/characters/ClassicalSymbols.js';
+import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
+import { specializeExpressionTerms } from '../../../symbolic/EigenvalueSpecialization.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
   SpecializedDeligneLusztigExpression,
-} from '../../symbolic/ExpressionTypes.js';
-import { signedCycles } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import { thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
+} from '../../../symbolic/ExpressionTypes.js';
+import { signedCycles } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
+import { thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
 import type {
   SymbolicClassCondition,
   SymbolicElement,
-} from '../../symbolic/SymbolicElementTypes.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { outerClassData } from './OuterClasses.js';
+} from '../../../symbolic/SymbolicElementTypes.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
+import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import { outerClassData } from '../OuterClasses.js';
 import { principalFixedBlock } from './OuterGreenColumns.js';
-import { orderedOuterTorus } from './OuterPrincipalGreen.js';
+import { orderedOuterTorus } from '../OuterPrincipalGreen.js';
 import { outerTorusMatches } from './OuterTorusWeights.js';
-import type { EvenFieldOrthogonalOuterClass } from './OuterTypes.js';
+import type { EvenFieldOrthogonalOuterClass } from '../OuterTypes.js';
 
 type WittForm = 'split' | 'nonsplit';
 

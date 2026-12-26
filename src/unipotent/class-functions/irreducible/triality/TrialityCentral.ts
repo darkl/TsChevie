@@ -60,7 +60,8 @@ export interface TrialityTorusTransport {
   readonly derived: RootDatumSubcoset;
   /** Multiply geometric points into the ambient cocharacter coordinates modulo one. */
   combine(point: TrialityProduct<Rational>): Point;
-  /** Take the unique rational lift of a fixed ambient torus point. */
+  /** Take the unique rational lift. Supply coordinates in turns on the ambient cocharacter basis.
+   * @throws RangeError if the input point is not fixed by the prescribed Frobenius. */
   split(fieldSize: number | bigint, point: Point): TrialityProduct<Rational>;
   /** Return an integral ambient representative of the character on rational points. */
   liftWeight(
@@ -112,7 +113,8 @@ export interface TrialityCentralTransport {
   centralCharacter(fieldSize: number | bigint, weight: Weight, point: Point): CyclotomicNumber;
   /** Transport an owned root-free subspets with the same Weyl word on the derived factor. */
   torus(ambient: RootDatumSubcoset): TrialityTorusTransport;
-  /** Select one of the two known exceptional supports from its rational square mark. */
+  /** Order the exceptional supports by the plane of g² or its full centralizer order.
+   * A central torus contributes to this order. Generator choices remain independent. */
   exceptional(
     fieldSize: number | bigint,
     mark: TrialitySquareMark,
@@ -170,6 +172,8 @@ function polynomial(row: TrialityDerivedRow, options: TrialityCentralSpecializat
 /**
  * Split triality with a connected central torus or a central isogeny in the supplied paired lattice.
  * The centralizer order for the square test includes the central factor.
+ * @param input Ambient triality coset in its actual integral lattice.
+ * @returns Rational transports for points and weights, and the derived triality datum.
  * @throws RangeError unless the derived root system has triality action on D₄.
  * @example
  * const frame = trialityCentralTransport(rootdatum('3D4'));

@@ -1,7 +1,6 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { OuterGreenAverages } from './OuterGreenAverages.js';
-import { cyclicComplementTrace, foldedBlock } from './OuterGreenColumns.js';
-import { twistedWeight, outerTorusMatches } from './OuterTorusWeights.js';
+import { ordinaryFixedBlock } from './tori/OuterGreenAverages.js';
+import { twistedWeight, outerTorusMatches } from './tori/OuterTorusWeights.js';
 import { cuspidalWeight } from './OuterCuspidal.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
@@ -73,14 +72,9 @@ export function evenOuterTerms(
       return outerLineTerms(data, extension, budget, factors[0].sign);
     }
   }
-  const fixedTrace = cyclicComplementTrace(data);
-  const blocks = [...data.linear, foldedBlock(data, fixedTrace ?? (() => ONE))];
-  // For other fixed primaries the matcher supplies only the type-A
-  // coefficients. Resolve the remaining linear form after all allocations.
-  let averages: OuterGreenAverages | undefined;
-  if (data.shape === 'other' && !fixedTrace) {
-    averages = new OuterGreenAverages(data, budget);
-  }
+  const { block, averages } = ordinaryFixedBlock(data, budget);
+  const blocks = [...data.linear, block];
+
   // The ambient and residual ranks on the outer component are n−1
   // and r−1 in both forms. Their shifts cancel in the induction sign.
   const sign = orthogonalInductionSign({ ...domain, form: 'split' }, factors, {

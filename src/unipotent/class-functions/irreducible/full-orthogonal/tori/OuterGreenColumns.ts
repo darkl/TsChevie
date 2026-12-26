@@ -1,22 +1,22 @@
-import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
+import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
+import { selectOrthogonalBlock } from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { orthogonalMatchingBlock } from '../../../symbolic/orthogonal/OrthogonalBlockGreen.js';
 import {
   signedCycleType,
   type RelativeSignedCycle,
   type SignedMatchingBlock,
-} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
-import { checkPrincipalMatrixSize } from './OuterPrincipalGreen.js';
-import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
+} from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type { Bipartition } from '../../../../classical/characters/ClassicalSymbols.js';
+import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
+import { checkPrincipalMatrixSize, outerPrincipalGreenValue } from '../OuterPrincipalGreen.js';
+import { orthogonalCoreGroup } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import {
   evenOrthogonalOuterSpringerData,
   type EvenOrthogonalOuterSpringerData,
-} from './OuterSpringer.js';
+} from '../OuterSpringer.js';
 import { outerCycleStatistics } from './OuterTorusWeights.js';
-import type { EvenFieldData } from './OuterTypes.js';
+import type { EvenFieldData } from '../OuterTypes.js';
 
 // A cyclic chain with two symmetries. Only singleton and double
 // counts survive the two descents and the elliptic determination.
@@ -60,7 +60,7 @@ function pairedTrace(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial 
  * or a paired W(2). Match the quadratic summands before using cycle counts.
  * See the descent and orthogonality proofs in docs/outer-orthogonal-traces.md.
  */
-export function cyclicComplementTrace(
+function cyclicComplementTrace(
   data: EvenFieldData,
 ): ((cycles: readonly RelativeSignedCycle[]) => LaurentPolynomial) | undefined {
   const { fixed } = data.parameter;
@@ -131,11 +131,10 @@ const localCatalogs = new Map<string, EvenOrthogonalOuterSpringerData>();
 
 /** Evaluate the principal Green entry on the actual one-space after removing the GL/U factors.
  * Each form has its own representatives. Their translated indices share the same matrix. */
-export function localPrincipalGreen(
+export function principalColumn(
   data: EvenFieldData,
-  torus: Bipartition,
   maximumTerms: number,
-): LaurentPolynomial {
+): (torus: Bipartition) => LaurentPolynomial {
   const { fixedRank: rank, fixedForm: form } = data;
   const key = form + rank;
   let catalog = localCatalogs.get(key);
@@ -145,53 +144,60 @@ export function localPrincipalGreen(
     catalog = evenOrthogonalOuterSpringerData(input);
     localCatalogs.set(key, catalog);
   }
-  const value = catalog.greenValue(
-    torus,
-    { kind: 'even-field', cycles: [], fixed: data.parameter.fixed },
-    maximumTerms,
-  );
-  return integralLeviPolynomialPower(value, 1);
-}
-
-/** A symmetry has fixed connected group of type B/C on the polar
- * quotient. At a cyclic outer unipotent every twisted torus gives 1.
- * Ordinary expansions may defer other entries for a cheaper averaged evaluation. */
-export function foldedBlock(
-  data: EvenFieldData,
-  fixedTrace: SignedMatchingBlock['greenValue'],
-): SignedMatchingBlock {
-  const capacity = data.fixedRank - 1;
-  if (data.shape === 'reflection') {
-    return orthogonalMatchingBlock(selectOrthogonalBlock(capacity), 1);
-  }
-  return {
-    capacity,
-    phases: [symbolicConstant(1)],
-    relativeCycle: (c) => c,
-    greenValue: fixedTrace,
+  const point = catalog.classInfo({ kind: 'even-field', cycles: [], fixed: data.parameter.fixed });
+  return (torus) => {
+    const value = outerPrincipalGreenValue(catalog, torus, point, maximumTerms);
+    return integralLeviPolynomialPower(value, 1);
   };
 }
 
-/** The fixed primary of an individual raw torus, including the rank-zero folded torus. */
+/** A block at eigenvalue one has a single phase, including in folded rank zero. */
+export function foldedBlock(
+  data: EvenFieldData,
+  greenValue: SignedMatchingBlock['greenValue'],
+): SignedMatchingBlock {
+  return {
+    capacity: data.fixedRank - 1,
+    phases: [symbolicConstant(1)],
+    relativeCycle: (c) => c,
+    greenValue,
+  };
+}
+
+/** Both raw and ordinary traces use the same closed columns. The connected
+ * fixed group of a symmetry has type B/C on the polar quotient. */
+export function directFixedBlock(data: EvenFieldData): SignedMatchingBlock | undefined {
+  if (data.shape === 'reflection') {
+    return orthogonalMatchingBlock(selectOrthogonalBlock(data.fixedRank - 1), 1);
+  }
+  if (data.shape === 'regular') {
+    return foldedBlock(data, () => ONE);
+  }
+  const trace = cyclicComplementTrace(data);
+  if (trace !== undefined) {
+    return foldedBlock(data, trace);
+  }
+}
+
+/** Resolve the local point only on the first allocation requiring the principal matrix. */
 export function principalFixedBlock(
   data: EvenFieldData,
   maximumTerms: number,
 ): SignedMatchingBlock {
-  const trace = cyclicComplementTrace(data);
-  return foldedBlock(
-    data,
-    trace ??
-      ((cycles) => {
-        if (data.shape === 'regular') {
-          return ONE;
-        }
-        if (cycles.length === 1 && cycles[0].sign === 1) {
-          const value = positiveFullCycleEntry(data);
-          if (value !== undefined) {
-            return value;
-          }
-        }
-        return localPrincipalGreen(data, signedCycleType(cycles), maximumTerms);
-      }),
-  );
+  const direct = directFixedBlock(data);
+  if (direct !== undefined) {
+    return direct;
+  }
+
+  let column: ReturnType<typeof principalColumn> | undefined;
+  return foldedBlock(data, (cycles) => {
+    if (cycles.length === 1 && cycles[0].sign === 1) {
+      const value = positiveFullCycleEntry(data);
+      if (value !== undefined) {
+        return value;
+      }
+    }
+    column ??= principalColumn(data, maximumTerms);
+    return column(signedCycleType(cycles));
+  });
 }

@@ -146,7 +146,8 @@ export class EvenOrthogonalOuterCharacterExpression {
     Object.freeze(this);
   }
 
-  /** Check field and dual orbits, then evaluate every phase in exact cyclotomic arithmetic. */
+  /** Check field and dual orbits, then evaluate every phase in exact cyclotomic arithmetic.
+   * @throws RangeError for incompatible field, class or character coordinates. */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
@@ -158,10 +159,8 @@ export class EvenOrthogonalOuterCharacterExpression {
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
  * two the certified torus expansions have positive trace at a symmetry.
- * In either Witt form the raw Green entries use the translated principal
- * Springer factorization. Explicit columns and certified averages are reused.
- * Complete element-side Green columns and character-side expansion coefficients
- * have separate guards, as described in docs/outer-orthogonal-traces.md.
+ * For a single raw torus in characteristic two use `evenOrthogonalOuterTorusExpression`.
+ * Ordinary values also require extension coefficients for the fixed dual row.
  * On a single cyclic block the remaining invariant rows vanish for either sign.
  * Induction from a noninvariant SO row gives zero throughout the outer component.
  * @throws RangeError for incompatible extension choices or unsupported labels.

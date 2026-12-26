@@ -1,5 +1,5 @@
 import { LaurentPolynomial, ZERO } from '../../../../algebra/LaurentPolynomial.js';
-import { outerFixedPrimary } from './OuterClasses.js';
+import { outerUnipotentFixed } from './OuterClasses.js';
 import {
   outerComponentBlocks,
   outerFixedComponentCoordinates,
@@ -55,14 +55,7 @@ export class EvenOrthogonalOuterCuspidalSource {
    * @throws RangeError for nonunipotent inputs, another rank, or invalid rational summands.
    */
   unitNormalizedTrace(parameter: EvenFieldOrthogonalOuterClass): LaurentPolynomial {
-    if (
-      parameter.kind !== 'even-field' ||
-      !Array.isArray(parameter.cycles) ||
-      parameter.cycles.length !== 0
-    ) {
-      throw new RangeError('Select a characteristic-two outer unipotent source-rank class');
-    }
-    const { fixed } = outerFixedPrimary(parameter.fixed, this.rank, 1);
+    const fixed = outerUnipotentFixed(parameter, this.rank, 'split');
     if (typeof fixed === 'string') {
       return ZERO;
     }

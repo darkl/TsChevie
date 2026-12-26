@@ -82,7 +82,10 @@ export interface GeneralSpinCharacter {
   readonly rowCount: 1 | 2;
   /** True when each row restricts to a pair on Spin. */
   readonly splits: boolean;
-  /** One entry per ordinary row. Two entries use the largest-single order S+, S−. */
+  /** Evaluate an ordinary row or both S+, S− in largest-single order.
+   * On Spin each entry is a pair sum if `splits` is true. Use `spinPacket`
+   * with the paired spectrum to resolve those sums.
+   * @throws RangeError for an incompatible scalar, lift or rational class. */
   values(point: GeneralSpinPoint): readonly Polynomial[];
 }
 
@@ -234,8 +237,14 @@ export function centralPhase(turns: Rational): CyclotomicNumber {
 /**
  * Assemble general spin rows at a marked rational spectrum in odd characteristic.
  * Evaluate on Spin by omitting scalar. A splitting restriction gives an ordinary sum.
+ * @param fieldSize Odd prime power fixing the rational phases.
+ * @param parameter Vector or faithful spectrum, including any norm twist.
+ * @returns The ordinary rows with their central character and restriction test.
+ * @throws RangeError for incompatible spectra, multiplier or dimension.
  * @example
- * const row=generalSpinCharacter(3,{kind:'faithful',symbol:[[1],[0]],multiplier:new Rational(1,2),factors:[]});
+ * const row = generalSpinCharacter(3, {
+ *   kind: 'faithful', symbol: [[1], [0]], multiplier: new Rational(1, 2), factors: [],
+ * });
  * row.rowCount; // 2
  */
 export function generalSpinCharacter(

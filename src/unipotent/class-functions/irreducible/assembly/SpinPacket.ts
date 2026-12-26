@@ -67,7 +67,12 @@ export interface SpinPacket {
   readonly form: 'split' | 'nonsplit';
   readonly coveringSign: Sign;
   readonly rowCount: 1 | 2 | 4;
-  /** Flat row order. Each spinor pair is consecutive with the positive involution first. */
+  /**
+   * Evaluate all individual rows on one rational lift. Each spinor pair is
+   * consecutive, with the positive involution first. For a pure type A spectrum
+   * use coveringColumn and the transport data for the chosen core.
+   * @throws RangeError for missing class marks or incompatible primary data.
+   */
   values(point: SpinPacketPoint): readonly Polynomial[];
 }
 
@@ -146,8 +151,12 @@ function typeA(q: bigint, label: SpinPairedLabel, odd: boolean): SpinPacket {
  * Select individual Spin characters at a supplied rational spectrum.
  * The empty symbols [[0],[]] and [[],[]] select pure type A factors in B and D.
  * For split restrictions keep one free block per four-set and the partition on x.
+ * @param fieldSize Odd prime power for the rational spectrum and all class marks.
+ * @param label Ordinary vector or faithful row, or a paired spectrum with its involution.
+ * @returns A packet of one, two or four rows in the supplied frame.
+ * @throws RangeError for inconsistent spectral data or an unordered split restriction.
  * @example
- * const row=spinPacket(3,{kind:'paired',symbol:[[2],[0]],multiplier:new Rational(1,2)});
+ * const row = spinPacket(3, { kind: 'paired', symbol: [[2], [0]], multiplier: new Rational(1, 2) });
  * row.rowCount; // 4
  */
 export function spinPacket(fieldSize: number | bigint, label: SpinPacketParameter): SpinPacket {
@@ -193,7 +202,9 @@ export type HalfSpinOrbitPoint =
 /**
  * Induce an exchanged orbit on the rational half-spin quotient.
  * Supply the two distinct zero-based indices exchanged by h_v, both trivial
- * on the chosen volume. This orbit is part of the marking of the input.
+ * on the chosen volume. The caller supplies this orbit in the order of the packet.
+ * @returns The sum on the rational Spin image and zero on its other coset.
+ * @throws RangeError for an incompatible form, dimension or orbit index.
  * @example
  * const row=spinPacket(3,{kind:'paired',symbol:[[2],[0]],multiplier:new Rational(1,2)});
  * const point={free:[{phase:new Rational(1,4),degree:1,sign:1,partition:[4]}],lift:1,spinor:1} as const;

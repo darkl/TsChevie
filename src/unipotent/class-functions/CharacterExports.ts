@@ -19,7 +19,7 @@ export {
 export {
   EvenOrthogonalOuterTorusExpression,
   evenOrthogonalOuterTorusExpression,
-} from './irreducible/full-orthogonal/OuterTorusExpression.js';
+} from './irreducible/full-orthogonal/tori/OuterTorusExpression.js';
 export {
   EvenOrthogonalOuterSpringerData,
   evenOrthogonalOuterSpringerData,

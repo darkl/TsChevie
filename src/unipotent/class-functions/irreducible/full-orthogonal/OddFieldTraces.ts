@@ -1,5 +1,5 @@
 import { orthogonalWittSign } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { outerTorusMatches } from './OuterTorusWeights.js';
+import { outerTorusMatches } from './tori/OuterTorusWeights.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import { orderedOrthogonalColumns } from '../orthogonal/OrthogonalPairedExpansion.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
