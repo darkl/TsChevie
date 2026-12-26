@@ -1,0 +1,98 @@
+\section{A signed induction formula for spinor restrictions}\label{sec:signed}
+
+We now consider the spinor norm in odd characteristic. On restricting
+an irreducible character from $\SO(V)$ to its kernel, one can lose
+the difference of two constituents. The same problem occurs for
+a character of the general spin group restricted to the spin group.
+Even the sign of a covering lift then matters. We give a recursion
+for an irreducible Harish--Chandra product with a general linear
+factor. It evaluates the difference using the corresponding
+difference in smaller dimension. The cost in terms of flags is
+replaced by a sum over multiplicities of Jordan chains. All the
+formulas in this section allow $q=3$.
+
+\subsection{A determinant coefficient away from determinant one}
+
+Write $\kappa$ for the quadratic character of $\F_q^\times$, with
+value zero at zero. We need the order-two intertwiner of a
+$\GL_{2m}(q)$ character $\tau$ invariant under the twist by
+$\kappa\circ\det$. Its trace $D_\tau(g)=\tr(A_\tau\rho_\tau(g))$
+is defined on the entire linear group. Normalize $A_\tau$ by
+Theorem~\ref{thm:A} with $d=2$ and $i=h/2$, so $A_\tau^2=1$.
+The determinant of a general linear block in a Levi need not be one.
+
+\begin{lem}\label{lem:all-det}
+Formula~\eqref{eq:splitA}, including the divisibility test,
+holds for $D_\tau$ on all of $\GL_{2m}(q)$ with precisely the
+same phase.
+\end{lem}
+
+\begin{proof}
+Write $B_\tau(g)$ for the proposed formula. Conjugation by $x$
+scales the trace by $\kappa(\det x)$. The centralizer determinant
+calculation of Section~\ref{sec:det} thus proves vanishing unless
+all lengths are even. For the other $g$ let $y$ be the compressed
+class, so $\det g=(\det y)^2$.
+
+We give the details of an auxiliary factor argument, to keep track
+of the normalization. Use $\circ$ for ordered parabolic induction
+of exterior products in general linear groups. With disjoint dual
+spectra, the product is irreducible and is labelled by their union
+by the general linear characteristic map \cite{Green}. For two
+quadratically stable spectra their compressions are then disjoint
+as well, since the compression identifies just the two translates.
+On inducing the two involutions use the tensor involution on the
+standard summand and its translates multiplied by the quadratic
+determinant of the translating element. This is well defined by
+the intertwining relation. It is a normalized intertwiner for the
+product, hence agrees up to one sign with the one fixed above.
+
+Choose a prime $e>\max(q,2m+2)$, and a prime $\ell$ dividing
+$1+q+\cdots+q^{e-1}$. The latter number is prime to $q-1$ since
+$e>q$. Thus $q$ has order $e$ modulo $\ell$ and $\ell>e$.
+Take an auxiliary self-twisted row $\sigma$ of $\GL_{2e}(q)$
+whose compressed spectrum is one orbit of a character of order
+$\ell$, with partition $(1)$. It exists by taking both inverse
+images of each phase under $\beta\mapsto 2\beta+1/2$.
+It has disjoint spectrum from every row considered below of
+dimension at most $2m$. For $b\in\F_{q^e}^\times$ of degree $e$
+let $h_b$ have eigenvalue orbit $b$ and one chain of length two
+over the extension. The value $B_\sigma(h_b)$ is nonzero. Indeed
+the compressed cuspidal value is up to sign the sum of $e$ powers
+of a primitive $\ell$th root by Green's formula. Vanishing would
+force all $\ell$ multiplicities equal by the cyclotomic polynomial.
+
+For $\lambda=\tau$ or a quadratically stable row of $\GL_2(q)$,
+and $g'$ of the corresponding size with even lengths, $g'\oplus h_b$
+has only one invariant subspace of dimension $\dim g'$.
+Indeed the new primary is disjoint and even its smallest nonzero
+submodule has dimension $e$. The same holds after compression.
+The trace of the induced involution there is
+$D_\lambda(g')D_\sigma(h_b)$. Also
+\[
+ B_{\lambda\circ\sigma}(g'\oplus h_b)=
+ B_\lambda(g') B_\sigma(h_b).
+\]
+For this identity use the unique subspace after compression,
+additivity of the exponents in \eqref{eq:splitA}, and concatenation
+of the upper Jordan chains in the determinant sign. All permuted
+chains have even length. To fix the sign between the two
+intertwiners take $g'$ a sum of standard unipotent two-blocks and
+$b$ of norm one and degree $e$. Each individual determinant is one,
+so Theorem~\ref{thm:A} applies to all three rows. The products are
+nonzero, since the first compressed value is a degree. Hence the
+induced sign is positive. There are elements of degree $e$ of every
+prescribed norm, since the norm fibre has more than $q$ elements
+and the only proper subfield over $\F_q$ is $\F_q$.
+
+Now prescribe $N(b)=(\det y)^{-1}$, so $g\oplus h_b$ has
+determinant one. To evaluate the auxiliary trace use the same
+argument with a quadratically stable principal series of $\GL_2(q)$
+and $g'=(\det y)J_2$, where $J_2$ is the upper regular unipotent.
+For this $g'$ the formula holds and is nonzero by central translation
+from $J_2$. The compressed degree-one character is the central
+character, the product of the two phases. The product formula
+and Theorem~\ref{thm:A} on $g'\oplus h_b$ give
+$D_\sigma(h_b)=B_\sigma(h_b)$. Cancelling this nonzero value
+in the product with $\tau$ proves the lemma.
+\end{proof}
