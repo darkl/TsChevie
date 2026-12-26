@@ -51,8 +51,8 @@
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\abs}[1]{\lvert#1\rvert}
 \newcommand{\pair}[2]{\langle #1,#2\rangle}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arx}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:#1}}}
 \renewcommand{\S}{\ensuremath{\mathsection}}
 \setcounter{tocdepth}{1}
 \allowdisplaybreaks[2]
@@ -129,5 +129,8 @@ the two integral pairings for triality.
 \input{similitudes}
 \input{even}
 \input{triality}
+\begingroup
+\raggedright
 \input{references}
+\endgroup
 \end{document}

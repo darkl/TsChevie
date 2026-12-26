@@ -220,7 +220,7 @@ $dm_f$ subject to the common determinant. In the local induction
 formula \cite[Theorem 2.1]{MR} only assignments of the eigenvalues
 to entire $d$-blocks contribute. Each occurs once since the full
 centralizer determinant is onto and the conjugating $H$-torsor
-cancels the denominator. Regular restriction G$'$ of
+cancels the denominator. The regular restriction property $(G')$ of
 \cite[14.11]{Bonnafe} and transitivity give the common value above
 at the transported regular point $J_H$. For a fixed assignment let
 $\tau_f$ permute the blocks after one return over $f$. The local
@@ -423,3 +423,23 @@ row by its $d$th power and leaves the value unchanged. For projective
 descent test $\sum|\lambda|k_{\rm actual}=0\bmod\gcd(n,q-\epsilon)$
 once over dual orbits. Indeed the scalar acts by the same character
 on every constituent and the product compression preserves this action.
+
+
+\begin{ex}
+Take $n=2$, $q$ odd and the split principal series with phases
+$0,1/2$. Its restriction to $\SL_2(q)$ splits in two. At the upper
+unitriangular element $u_b$ of off-diagonal entry $b\ne0$, the
+permutation model with coefficients in the inducing character gives
+$\chi(u_b)=1$ since there is one stable line. The compressed row
+has dimension one, the determinant of the chain change is $b$,
+and \eqref{eq:splitA} gives
+\[
+ \chi_j(u_b)=\tfrac12\bigl(1+(-1)^j\kappa(b)G(\kappa)\bigr)
+ \qquad (j=0,1).
+\]
+Indeed summing against $\psi(-b)$, including the value $(q+1)/2$
+at the identity and dividing by $q$, gives $1,0$ in this order
+by $G(\kappa)^2=\kappa(-1)q$. Replacing $\psi$ by a nonsquare
+translate exchanges both the distinguished constituent and the
+sign of the sum.
+\end{ex}
