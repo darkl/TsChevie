@@ -1,0 +1,145 @@
+\section{Adding free factors and passing to central variants}
+\label{sec:assembly}
+
+The preceding calculations distinguish two exceptional
+slots. To use them on an unrestricted spectrum we must
+check two points. Adding free factors must preserve
+the attachment of each difference to its ordinary sum.
+For a quotient one must also check the obstruction
+to lifting on the separated factors, which can be
+nontrivial even on an element with a rational lift
+to the whole spin group.
+
+\subsection{Ordinary general spin and the spin image}
+
+Use odd $q$, ordinary split or graph Frobenius in
+types B and D, and standard general spin $J$ with
+derived group $G$ and Clifford norm $\nu$. In this
+section a free slot is $\{y,\mu/y\}$ with
+$y^2\notin\{\mu,-\mu\}$ in the dual spectrum.
+Use rational marked points throughout. Here are
+the ordinary inputs with no hypothesis of symmetry
+under negation.
+
+\begin{prop}\label{prop:as-J}
+For square multiplier the $J$ rows are norm twists
+of inflated vector rows. For nonsquare multiplier
+use Section~\ref{sec:ordsource} in B and
+Theorem~\ref{thm:or} in D on the $c,-c$ part, with
+all other slots adjoined as type A returns as in
+Proposition~\ref{prop:or-x}. With no $c$ part use
+the ordinary type A torus expansion alone.
+\end{prop}
+\begin{proof}
+The kernel of the vector projection is the scalar
+torus, with $\nu(t)=t^2$ there. Its rational character
+on $-1=z$ is $\kappa(\mu)$ by torus pairing. Hence
+in the square case it can be cancelled by a norm
+twist, and Lang gives precisely the vector quotient.
+In the nonsquare case Frobenius exchanges $c,-c$.
+Their common multiplicity is even, by the alternating
+form in the dual of B and the properness determinant
+in D. Select one side of each other slot, grouping
+the choices into rational linear or unitary returns.
+The full dual centralizer of the lift preserves
+each such eigenspace and lies in this Levi. Thus
+the proof of Proposition~\ref{prop:or-x} applies to
+all these factors together. Their torus expansions
+use their own return permutations and the common
+multiplier. If there is no $c$ part the centralizer
+has only type A factors and is connected, giving
+the last assertion by ordinary Jordan scalar products.
+\end{proof}
+
+Restriction to $G$ has one or two members, since
+$J/G=\F_q^\times$ and scalar norms contain the
+squares. Use one $J$ row modulo quotient twists.
+The only possible splitting is invariance under
+$\kappa\circ\nu$, that is, negation of the dual lift
+with the decorated label preserved. With trivial
+covering sign this gives precisely the vector
+restriction to the spinor kernel $\Omega$, by
+factoring through $G/\langle z\rangle$. In particular
+one retains the spinor class mark on the vector
+argument.
+
+\begin{thm}\label{thm:as-spin}
+Suppose the restriction splits. Pair the free slots
+under negation with equal partitions and use their
+selection of Section~\ref{sec:paired}. On the
+remaining spectrum apply Sections~\ref{sec:mix}
+and~\ref{sec:nsreturn} with the ordinary sums above.
+For each individual residual pair, adjoin the selected
+factors by \eqref{eq:rel-extra} and induce with the
+sign $\epsilon_G\epsilon_M$. This gives its own
+difference on every rational class. For its sum
+adjoin the same factors by ordinary induction
+with the same sign. If only free slots occur use
+Theorem~\ref{thm:paired} directly.
+\end{thm}
+\begin{proof}
+On a free four-set select $y,-y$ together and
+the opposite entries together. All dual centralizer
+elements of the adjoint point preserve each selection,
+since they act by a common sign on the lift.
+Negation on a selection is proper on the paired
+space. In D this part has split form since the
+selected dimensions are even, including at unitary
+returns. Thus the test for a remaining negator
+is unchanged. On the exceptional slots it is exactly
+the test of Sections~\ref{sec:mix}
+and~\ref{sec:nsreturn}: the two $c$ multiplicities
+must agree, the frame determinants give the return
+conditions, and the matching of labels includes
+the fork action. Without $c$ this is the test of
+Section~\ref{sec:dom} with arbitrary core. All
+partitions at $x$ are fixed by duality. Conversely
+these tests give the splitting, using the component
+pairing there. In particular on a pair of ordinary
+rows one applies the operation separately to each
+row.
+
+Write $L_f$ for the selected free Levi in spin on
+its own summand and $G_0$ for spin on the remaining
+space. In standard general spin the corresponding
+product has connected scalar kernel, and the two
+ordinary rows have the same scalar restriction by
+the common multiplier. Their tensor descends and
+the tensor of their involutions implements the
+quadratic twist. Just as in Theorem~\ref{thm:rel-extra},
+on the rational spin Levi $M$ its difference is
+\[
+       D(yx)=D_f(y)\Delta_0(x)
+                     \quad(y\in L_f,\ x\in G_0),
+\]
+zero outside the product. Here $D_f$ is the selected
+difference of Theorem~\ref{thm:paired}. The two
+factorizations differ by the simultaneous kernel
+sign, whose characters agree. Outside the product
+the two norms are nonsquares and the two traces
+vanish by covariance. The full centralizer containment
+above gives irreducibility with the prescribed sign
+by \cite[Theorem B$'$]{BR}, both for the spin
+members and on general spin. Restriction commutes
+with induction, proving the attachment of the sum.
+Use the actual Levi label before induction to mark
+the two ordinary choices whenever necessary.
+
+For evaluation refine each residual word as in
+\eqref{eq:rel-extra-eval}, keeping any reflection
+on the residual input by transporting its Levi.
+The local calculation of Section~\ref{sec:paired}
+on the free side contributes two-block traces to
+the same primary lists as the residual word. Indeed
+the inverse image of the identity centralizer in
+the product is the product of centralizers, as in
+Theorem~\ref{thm:rel-extra}. The proof there uses
+only the connected vector centralizers on the
+linear side and transitivity. Thus the scalar and
+the marked residual trace are unchanged when the
+new two-blocks are added. For an empty residual
+seed keep the indicated end orientation, and for
+an exchanged sign factor take its full return.
+This is precisely the local operation of
+Section~\ref{sec:mix}, now with the added list.
+\end{proof}
