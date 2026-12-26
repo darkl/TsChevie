@@ -1,0 +1,1245 @@
+\section{A signed induction formula for spinor restrictions}\label{sec:signed}
+
+We now consider the spinor norm in odd characteristic. On restricting
+an irreducible character from $\SO(V)$ to its kernel, one can lose
+the difference of two constituents. The same problem occurs for
+a character of the general spin group restricted to the spin group.
+Even the sign of a covering lift then matters. We give a recursion
+for an irreducible Harish--Chandra product with a general linear
+factor. It evaluates the difference using the corresponding
+difference in smaller dimension. The cost in terms of flags is
+replaced by a sum over multiplicities of Jordan chains. All the
+formulas in this section allow $q=3$.
+
+\subsection{A determinant coefficient away from determinant one}
+
+Write $\kappa$ for the quadratic character of $\F_q^\times$, with
+value zero at zero. We need the order-two intertwiner of a
+$\GL_{2m}(q)$ character $\tau$ invariant under the twist by
+$\kappa\circ\det$. Its trace $D_\tau(g)=\tr(A_\tau\rho_\tau(g))$
+is defined on the entire linear group. Normalize $A_\tau$ by
+Theorem~\ref{thm:A} with $d=2$ and $i=h/2$, so $A_\tau^2=1$.
+The determinant of a general linear block in a Levi need not be one.
+
+\begin{lem}\label{lem:all-det}
+Formula~\eqref{eq:splitA}, including the divisibility test,
+holds for $D_\tau$ on all of $\GL_{2m}(q)$ with precisely the
+same phase.
+\end{lem}
+
+\begin{proof}
+Write $B_\tau(g)$ for the proposed formula. Conjugation by $x$
+scales the trace by $\kappa(\det x)$. The centralizer determinant
+calculation of Section~\ref{sec:det} thus proves vanishing unless
+all lengths are even. For the other $g$ let $y$ be the compressed
+class, so $\det g=(\det y)^2$.
+
+We give the details of an auxiliary factor argument, to keep track
+of the normalization. Use $\circ$ for ordered parabolic induction
+of exterior products in general linear groups. With disjoint dual
+spectra, the product is irreducible and is labelled by their union
+by the general linear characteristic map \cite{Green}. For two
+quadratically stable spectra their compressions are then disjoint
+as well, since the compression identifies just the two translates.
+On inducing the two involutions use the tensor involution on the
+standard summand and its translates multiplied by the quadratic
+determinant of the translating element. This is well defined by
+the intertwining relation. It is a normalized intertwiner for the
+product, hence agrees up to one sign with the one fixed above.
+
+Choose a prime $e>\max(q,2m+2)$, and a prime $\ell$ dividing
+$1+q+\cdots+q^{e-1}$. The latter number is prime to $q-1$ since
+$e>q$. Thus $q$ has order $e$ modulo $\ell$ and $\ell>e$.
+Take an auxiliary self-twisted row $\sigma$ of $\GL_{2e}(q)$
+whose compressed spectrum is one orbit of a character of order
+$\ell$, with partition $(1)$. It exists by taking both inverse
+images of each phase under $\beta\mapsto 2\beta+1/2$.
+It has disjoint spectrum from every row considered below of
+dimension at most $2m$. For $b\in\F_{q^e}^\times$ of degree $e$
+let $h_b$ have eigenvalue orbit $b$ and one chain of length two
+over the extension. The value $B_\sigma(h_b)$ is nonzero. Indeed
+the compressed cuspidal value is up to sign the sum of $e$ powers
+of a primitive $\ell$th root by Green's formula. Vanishing would
+force all $\ell$ multiplicities equal by the cyclotomic polynomial.
+
+For $\lambda=\tau$ or a quadratically stable row of $\GL_2(q)$,
+and $g'$ of the corresponding size with even lengths, $g'\oplus h_b$
+has only one invariant subspace of dimension $\dim g'$.
+Indeed the new primary is disjoint and even its smallest nonzero
+submodule has dimension $e$. The same holds after compression.
+The trace of the induced involution there is
+$D_\lambda(g')D_\sigma(h_b)$. Also
+\[
+ B_{\lambda\circ\sigma}(g'\oplus h_b)=
+ B_\lambda(g') B_\sigma(h_b).
+\]
+For this identity use the unique subspace after compression,
+additivity of the exponents in \eqref{eq:splitA}, and concatenation
+of the upper Jordan chains in the determinant sign. All permuted
+chains have even length. To fix the sign between the two
+intertwiners take $g'$ a sum of standard unipotent two-blocks and
+$b$ of norm one and degree $e$. Each individual determinant is one,
+so Theorem~\ref{thm:A} applies to all three rows. The products are
+nonzero, since the first compressed value is a degree. Hence the
+induced sign is positive. There are elements of degree $e$ of every
+prescribed norm, since the norm fibre has more than $q$ elements
+and the only proper subfield over $\F_q$ is $\F_q$.
+
+Now prescribe $N(b)=(\det y)^{-1}$, so $g\oplus h_b$ has
+determinant one. To evaluate the auxiliary trace use the same
+argument with a quadratically stable principal series of $\GL_2(q)$
+and $g'=(\det y)J_2$, where $J_2$ is the upper regular unipotent.
+For this $g'$ the formula holds and is nonzero by central translation
+from $J_2$. The compressed degree-one character is the central
+character, the product of the two phases. The product formula
+and Theorem~\ref{thm:A} on $g'\oplus h_b$ give
+$D_\sigma(h_b)=B_\sigma(h_b)$. Cancelling this nonzero value
+in the product with $\tau$ proves the lemma.
+\end{proof}
+
+\subsection{The ordered parabolic step}
+
+Let $V$ be a nondegenerate quadratic space over $\F_q$. Use one
+of the pairs $(J(V),\epsilon)$ in this table.
+\[
+\begin{array}{c|c|c}
+ J(V)&\epsilon&M(V)\\ \hline
+ \SO(V)&\kappa\circ\mathrm{sn}&\Omega(V)\\
+ \mathrm{GSpin}(V)&\kappa\circ\nu&\mathrm{Spin}(V).
+\end{array}
+\]
+All groups here mean rational points. We take the standard general
+spin group with Clifford norm $\nu$, squaring on the scalars.
+Its vector projection is onto $\SO(V)$ by Lang for scalars.
+The pullback of $\kappa\circ\mathrm{sn}$ is $\kappa\circ\nu$,
+as follows by lifting a product of reflections to the corresponding
+product of Clifford vectors. In both rows $\ker\epsilon$ is generated
+by $M(V)$ and the rational scalars in the second row, or just by
+$M(V)$ in the first. The ambient group in the restriction problem
+has $\dim V\ge3$.
+
+For an irreducible self-twisted row $\chi$ of $J(V)$, fix an
+intertwiner
+\[
+ A\rho(j)=\epsilon(j)\rho(j)A,\qquad A^2=1,\qquad
+ D_\chi(x)=\tr(A\rho(x)).
+\]
+There are exactly two choices. In fact the restriction to $M(V)$ has
+squared norm two by reciprocity. The quotient is cyclic, and
+self-twists are trivial on scalars, leaving precisely $1,\epsilon$.
+The two eigenspaces of $A$ give the two irreducibles, in the order
+\begin{equation}\label{eq:signed-pair}
+                \chi_\pm(x)=(\chi(x)\pm D_\chi(x))/2.
+\end{equation}
+For $x,y\in M(V)$ the corresponding signed convolution is
+\begin{equation}\label{eq:signed-kernel}
+ \frac{\chi(1)}{|J(V)|}\sum_{j\in J(V)}
+       \epsilon(j)\chi(xjy^{-1}j^{-1})
+             =D_\chi(x)\overline{D_\chi(y)}.
+\end{equation}
+Indeed the signed conjugation average of $\rho(y^{-1})$ is a
+multiple of $A$ by Schur's lemma. Multiplication by $A$ and taking
+the trace give the multiple $\overline{D_\chi(y)}/\chi(1)$,
+since for unitary $\rho$ the involution is self-adjoint by uniqueness
+up to scalar. In particular a recursion for $D_\chi$ computes the
+whole column without choosing a separate sign at each entry.
+
+Fix an isotropic $2m$-space $U$ with $m\ge1$, write
+$W=U^\perp/U$. For $\dim W\le1$ use $J(W)=1$ in the
+vector setting and just the scalar torus in the general spin
+setting. On these last factors $\epsilon=1$ and we take
+$A_0=1$, so $D_0=\chi_0$. The stabilizer of $U$ has Levi
+$\GL(U)\times J(W)$. In the general spin case use the lift of
+$\GL(U)$ acting on $\bigwedge U$ by exterior powers in the
+Clifford algebra of $U\oplus U^\vee$. Indeed exterior and
+contraction operators give the Clifford representation for the
+hyperbolic form $Q(u+f)=f(u)$. Exterior powers conjugate them by
+$A$ and $A^{-t}$, are even and commute with the perpendicular
+Clifford algebra. On a single coordinate the lift is
+$1+(a-1)u f$ for $f(u)=1$, of norm $a$ since $uf+fu=1$.
+Thus its norm is determinant, by restriction to the diagonal torus
+of the algebraic group. The lift and the perpendicular
+general spin group project onto the vector Levi, with all scalars
+in the latter and trivial intersection. This proves the claimed
+product. In either case $\epsilon$ on the Levi is
+$(\kappa\circ\det)\boxtimes\epsilon$ and is trivial on the
+unipotent radical.
+
+\begin{thm}\label{thm:signed}
+Assume $\tau$ is as in Lemma~\ref{lem:all-det}, and $\rho_0$ is
+an irreducible representation of $J(W)$ invariant under tensoring
+by $\epsilon|_{J(W)}$, with specified
+involution $A_0$ and trace $D_0$. Suppose the Harish--Chandra product
+$\chi=R_{\GL(U)\times J(W)}^{J(V)}(\tau\boxtimes\chi_0)$ for
+this rational parabolic is irreducible. Both Witt forms are allowed when the self-twist hypotheses hold.
+Either central sign on the spin covering kernel is permitted.
+For a rational $x\in M(V)$ denote its vector image by $g=su$,
+with $s$ semisimple and $u$ unipotent. The two ordered values
+are given by \eqref{eq:signed-pair} with
+\begin{equation}\label{eq:flag-signed}
+ D_\chi(x)=\sum_{P}\epsilon(j_P)D_\tau(g_P)D_0(x_P).
+\end{equation}
+Here $P$ runs over $g$-stable totally isotropic $2m$-spaces
+in the $\SO(V)$-orbit of $U$. Choose $j_P U=P$ and let
+$(g_P,x_P)$ be the Levi projection of $j_P^{-1}xj_P$. The rules below evaluate \eqref{eq:flag-signed}
+by sums indexed only by the marked primary data, integer dimensions
+and square classes. They use the ordinary compressed linear row and
+the supplied smaller $D_0$, with no flag enumeration or further
+Green function scalar. They apply to arbitrary mixed rational
+classes. In the spin case $D_0$ on a scalar times a spin element
+uses its supplied scalar character.
+\end{thm}
+
+\begin{proof}[Proof of the flag identity]
+On the summand at $U$ use $A_\tau\otimes A_0$ and on its translate
+by $j$ use the translated operator times $\epsilon(j)$. The
+intertwining relation makes this independent of $j$. It squares
+to one, and taking the trace leaves just the fixed summands,
+giving \eqref{eq:flag-signed}. Only even chain lengths on $P$
+contribute by Lemma~\ref{lem:all-det}, so $\det g_P$ is square.
+In the general spin case $\nu(x_P)=\nu(x)/\det g_P$ is square.
+One can therefore remove a scalar to get a rational spin point.
+Changing the square root changes both factors by the same central
+sign, which cancels. Taking the vector projection of $x_P$ alone
+would lose this information. The reduction of the sum occupies
+the next subsections.
+\end{proof}
+
+\subsection{A vanishing test and a choice of chains}
+
+Apply the following necessary conditions before any parabolic
+step, to the large or small twisted trace, also on scalar translates.
+Each free primary, meaning a pair of reciprocal eigenvalue orbits
+or a self-reciprocal orbit away from $\pm1$, must have only even
+lengths on one eigenvalue. On each of the two fixed spaces for
+$1,-1$, every odd length must have multiplicity at most one.
+To explain the signs let
+\[
+               L=(u-1)(u+1)^{-1}.
+\]
+It is skew for the polar form $B$. At an odd length $j$ write
+$a_{\sigma j}$ for the square-class sign of $B(v,L^{j-1}v)/2$
+on the primitive line on the $\sigma$-space. If $\omega$ is the
+central sign on the spin kernel, taken as $1$ in the vector
+problem, all entries in the combined list
+\begin{equation}\label{eq:joint-sign}
+             (a_{+j})_j,\quad(\omega a_{-j})_j
+\end{equation}
+must agree. For the vector case this is the class splitting
+criterion of \cite[Proposition 7.1.3]{DF}.
+
+Here are proofs and conventions for use in the recursion. On
+$\ker L^j$ the primitive form has denominator
+$\ker L^{j-1}+L\ker L^{j+1}$ by skewness and
+$(\ker L^j)^\perp=\mathrm{im}\,L^j$. Use chain bases, writing
+$e_1,\ldots,e_j$ from bottom to top, $Le_i=e_{i-1}$,
+$Le_1=0$. The multiplicity space $M_j$ has the primitive pairing
+of top with bottom. The chain pairing is antidiagonal with signs
+alternating from the top, tensored with this pairing.
+For existence lift a primitive basis of maximal length. Its chains
+are nondegenerate by the invertible antidiagonal. To remove lower
+pairings write the pairing at power $k<j-1$ on generators as
+$B_{\rm top}(v,Cw)$ for the top pairing $B_{\rm top}$ at $j-1$.
+The adjoint of $C$ is $(-1)^{j-1-k}C$. Replacing $v$ by
+$v-L^{j-1-k}Cv/2$ removes that pairing preserving all higher ones.
+Proceed downwards and then on the perpendicular complement.
+The same proof works for the Hermitian return, absorbing a
+trace-zero factor for a skew-Hermitian primitive form.
+
+On the fixed spaces the multiplicity forms are symmetric for odd
+lengths and alternating for even ones. A reflection of primitive
+value $a$ at odd length $j$ acts by minus on a $j$-chain.
+Its spinor sign is $\kappa(a)$ since the reversal and alternating
+signs in the Gram determinant cancel. On a free primary the
+spinor sign is the quadratic character of the linear or norm-one
+determinant over the return field
+\cite[Lemma 5.2.4 and Remark 5.2.5]{FKS}. The determinant of a
+multiplicity operator there enters to the power $j$.
+
+Finally a vector centralizer element $h\in\SO(V)$ sends a spin
+lift to itself times the sign $\det(h|V_-)$, with $V_-$ the
+negative space of $s$. Indeed this commutator is trivial on
+the connected semisimple centralizer. The only possible other
+component is represented by one reflection on each fixed space.
+It reverses the negative volume in a lift of $s$ and commutes
+with the even Clifford product on the free part. The unipotent
+lift is unique. Consequently a centralizing $h$ must have
+spinor sign equal to $\omega^{[\,\det(h|V_-)=-1\,]}$ for a
+nonzero trace. An odd free length violates this by an appropriate
+multiplicity determinant. Two reflections of opposite norm on an
+odd multiplicity space of dimension at least two also violate it.
+Such norms exist on every nondegenerate plane. Products of the
+remaining line reflections now give \eqref{eq:joint-sign}.
+
+\subsection{Replacing the linear factor by columns}
+
+Fix a primary assignment on $P$, namely eigenvalue orbits of $s$
+with even total dimensions over their individual eigenvalue fields.
+We use each ordinary $q$-orbit separately, even when its inverse
+is also present. For an orbit of $\alpha$ let
+$K=\F_q(\alpha)$, $k=|K|$, and write $\kappa_K$ for its quadratic
+character. Choose a ground-field basis of $K$, and fix the order
+of the orbits. On this primary of $P$ use a $K$-basis with $s$
+acting by $\alpha$. On expanding all bases to $\F_q$ we obtain a
+frame of $P$. The value of $D_\tau$ on the resulting matrices
+transforms under a change of $K$-basis of determinant $a$ by
+$\kappa_K(a)$, since $\kappa(N_{K/\F_q}a)=\kappa_K(a)$.
+
+We describe a basis of functions on nilpotent endomorphisms of a
+$2b$-space over $K$ with this covariance under linear conjugation.
+For a partition $\lambda$ of $b$, let $d_1,\ldots,d_s$ be its
+column lengths in order. Take all invariant flags on which the
+successive quotients have types $(2^{d_i})$. On each quotient
+take a basis
+\[
+                   Lw_1,w_1,\ldots,Lw_{d_i},w_{d_i}.
+\]
+Concatenate the lifted frames in flag order and sum the quadratic
+characters of their determinants. Call the resulting function
+$H_\lambda$. The ordering in \emph{pairs} is part of the definition.
+Basis choices on the bottoms occur twice and the remaining changes
+are triangular. Thus every weight is well defined.
+
+\begin{lem}\label{lem:signed-columns}
+These functions have unit triangular matrix on the upper chain
+models $2\mu$, meaning double every part, in dominance order.
+There is a recursion for that matrix using dimensions alone.
+\end{lem}
+\begin{proof}
+On a class with an odd length the centralizer contains a nonsquare
+determinant, so the functions vanish. The first $i$ steps of any
+contributing flag lie in $\ker L^{2i}$. Thus
+$\sum_{j\le i}\mu'_j\ge\sum_{j\le i}d_j$ for every $i$,
+where $\mu'$ is the conjugate partition. In equality throughout,
+the flag is unique, and moving its pairs to ordinary chain order
+is an even permutation. This proves the first assertion. The
+linear case of the two-subspace calculation below gives explicitly
+the matrix recursion. It uses only the proof of triangularity.
+\end{proof}
+
+To form the coefficients in \eqref{eq:flag-signed}, evaluate
+$D_\tau$ by Lemma~\ref{lem:all-det} on the chosen expanded models,
+using $u=(1+L)(1-L)^{-1}$. Use the actual matrix of $u$ in
+the determinant sign of \eqref{eq:splitA}. In particular replacing
+the upper entries of $u-1$ by those of $L$ without changing
+that sign can lose a factor of $\kappa(2)$. Invert the tensor
+product of the matrices of Lemma~\ref{lem:signed-columns}.
+The resulting coefficients expand $D_\tau$ as products of the
+$H_\lambda$ on the different primaries, by covariance. Every
+fixed term of this expansion prescribes a succession of steps,
+each taking an isotropic $K$-space of dimension $2d$ on which
+$L$ has type $(2^d)$. After such a step pass to its orthogonal
+quotient. Indeed the flag and the final isotropic space determine
+each other together with the successive subspaces in the quotients
+by taking inverse images. The primary components on the final
+space are canonical. Thus taking distinct orbits in the specified
+order contributes no factorial.
+
+The following convention evaluates a surviving term. Keep the
+ordered frames of all the steps and at the end take $j_P$ carrying
+the reference basis of $U$ to the concatenated expanded frame.
+Multiply the coefficient by $\epsilon(j_P)D_0(x_P)$.
+The determinant weights from the flags have been absorbed into
+$\epsilon(j_P)$ by this choice of frame. A different completion
+of a frame changes the residual trace by exactly the compensating
+character. Isometries extending the frames exist by Witt's lemma,
+with determinant corrected in the perpendicular space if it has positive dimension. If
+$W=0$, there are two orbits of maximal isotropic spaces. The
+stabilizer of such a space consists of proper isometries, so the
+determinant of any completion tells which orbit it belongs to.
+Set the term equal to zero on the other orbit. All the comparisons
+below are by proper isometries, so this convention commutes with
+all the cancellations. A vector
+isometry can be lifted to general spin, with no dependence on
+the scalar chosen. In particular a supplied spin class can be
+transported throughout by the actual parabolic projections. One
+can compute the spinor norm of a completion by a reflection
+decomposition. These instructions require only a representative
+for each term retained below.
+
+\subsection{Two subspaces and cancellation on the second one}
+\label{sec:two-spaces}
+
+Here and below apply the vanishing test at the start of a step.
+This also works for an intermediate sum with further prescribed
+columns. Indeed the sum transforms by the spinor character on
+the remaining space by translating all its frames. The covering
+sign is that of the last factor. This argument applies even if the
+intermediate expression is a virtual function. For the linear
+matrix recursion use just the even-length test.
+
+There are three local models for a step.
+\begin{enumerate}
+\item If the inverse orbit is distinct, the space over $K$ is
+linear. An isotropic subspace in the chosen orbit is arbitrary,
+and on the paired orbit one takes its annihilator. The surviving
+linear space on the chosen side is the ordinary quotient.
+This is also the model for Lemma~\ref{lem:signed-columns}.
+\item If the orbit is self-reciprocal with $\alpha\ne\pm1$,
+$K$ is quadratic over its fixed field of size $Q$, so $k=Q^2$.
+Use the Hermitian space over $K$.
+\item For $\alpha=\pm1$ use the quadratic space over $K=\F_q$.
+\end{enumerate}
+The models follow by pairing reciprocal eigenspaces. In the second
+case the vector pairing is the trace of a Hermitian pairing
+obtained by trace duality, since the adjoint on $K$ sends $\alpha$
+to $\alpha^{-1}$. On $K$-subspaces total isotropy for the trace
+pairing is equivalent to Hermitian total isotropy.
+
+For the step of size $2d$, let $A$ be the bottom $d$-space, the
+image of $L$ on the desired subspace. Thus
+$A\subset\ker L\cap\mathrm{im}\,L$. Write $V'$ for
+$A^\perp/A$ or the linear quotient, and $L'$ for the induced
+operator. On $\ker L'$ there is a boundary map
+\[
+                       b:\bar w\longmapsto Lw\in A .
+\]
+Choose a totally isotropic $d$-space $B_1\subset\ker L'$ with
+$b|_{B_1}$ invertible, omitting isotropy in the linear case.
+Its inverse image is precisely a possible step and gives each
+step once. Use ordered bases $a_i$ of $A$, $\bar w_i$ of $B_1$
+and the frame $a_1,w_1,\ldots,a_d,w_d$. Multiply its contribution
+by $\kappa_K(\det(b|_{B_1}))$ in these bases. This changes the
+chosen frame to the required one with bottoms $Lw_i$.
+
+Temporarily omit that last determinant and call the remaining
+framed contribution $\Phi$. It includes all later steps.
+It is defined even if the displayed restriction is singular,
+since the plane remains stable. Changing the $B_1$ basis by $C$
+multiplies $\Phi$ by $\kappa_K(\det C)$. Moving it by a unipotent
+element of the local centralizer on $V'$ leaves $\Phi$ unchanged.
+More generally an isometry of a multiplicity space on $V'$ acting
+in the connected vector centralizer of the semisimple part
+multiplies $\Phi$ by its spinor sign. In the linear case this
+means the quadratic determinant on the whole local space.
+
+For clarity, one first projects along $A$. A lift of the mover
+on $V'$ to this parabolic fixes the frame of $A$ and conjugates
+the projected point to itself. In general spin the latter assertion
+uses the commutator test preceding \eqref{eq:joint-sign} for the
+semisimple lift and uniqueness for the unipotent lift. A difference
+in the unipotent radical has no effect after the next projection.
+Translation of all later flags therefore gives exactly the stated
+factor. On length $t$ the factor for a linear or unitary
+multiplicity operator is the quadratic determinant or norm-one
+determinant character to power $t$. On an odd orthogonal length
+and a determinant-one operator it is the spinor sign of the
+primitive form, by multiplying the reflection calculation above.
+
+We specify the counts for reducing both $A$ and $B_1$ to graded
+subspaces. Identify the kernel with a sum of bottom multiplicity
+spaces $M_j$ of dimensions $m_j$, filtered by lengths $\ge j$.
+All shears from a shorter to a longer bottom are induced by
+unipotent centralizer elements. In fact take a commuting map
+$T$ between chains giving the prescribed map of bottoms, by
+aligning their lower ends. Its adjoint kills the longer bottom.
+The Cayley isometry of $(T-T^*)/2$ in the convention
+$(1+X)(1-X)^{-1}$ induces exactly this shear. The operator is
+nilpotent since its action on the kernel is nilpotent and it
+commutes with $L$, as one sees on successive kernels of powers.
+Use $1+T$ in the linear case. This also proves transitivity on
+all graphs with specified graded spaces. Their number for
+dimensions $a_j$ is
+\begin{equation}\label{eq:graph}
+        k^{\,\sum_j a_j\sum_{i>j}(m_i-a_i)} .
+\end{equation}
+Indeed each leading vector lifts freely into complements of all
+higher graded spaces. Isotropy on the kernel concerns only the
+length-one summand. For $A$ there is no such summand.
+
+Take $A$ graded, using \eqref{eq:graph}, and order its basis by
+the target lengths of $b$ described below. In the chain models
+$b$ on the graded kernel of $V'$ is a direct sum of surjections
+$b_t:M'_t\to A(t)$ with $A=\bigoplus_t A(t)$. If it is not
+onto, discard the term. The reduction of $B_1$ is more delicate,
+since a shear on $V'$ can change the boundary.
+
+\begin{lem}\label{lem:signed-cancel}
+Only graded spaces $B_t\subset M'_t$ mapping isomorphically
+to $A(t)$ need be used. Multiply their contributions by
+\eqref{eq:graph} with $m_i=\dim M'_i$, $a_i=\dim A(i)$.
+\end{lem}
+\begin{proof}
+Fix graded spaces of $B_1$ and leading bases. The graph
+choices leave $\Phi$ unchanged by the shear argument.
+If some $B_t$ meets $\ker b_t$ nontrivially, start its
+basis with such a vector. The corresponding column in the
+boundary determinant comes entirely from its graph parameters
+in higher lengths. Multiplying just those parameters by a
+nonsquare permutes the graphs and negates the weight, including
+zero for singular restrictions. Thus their sum is zero. Otherwise
+every map is injective and equality of total dimensions makes
+every map bijective. The boundary matrix is block triangular
+with the same determinant on every graph. This proves the count.
+\end{proof}
+
+\subsection{The first subspace and the boundary maps}
+
+At each $r\ge2$ choose a dimension for $A_r\subset M_r$, with
+total $d$. Include the first graph factor \eqref{eq:graph}.
+In the linear model multiply by the Gaussian binomial for each
+choice. Take a coordinate subspace. All choices give the same
+total since the multiplicity group acts transitively and $r$
+is even, so its spinor factor is trivial. When it acts on the
+first space one transports the frame and the boundary together.
+The selected chains shorten from $r$ to $r-1$ in $V'$.
+The new bottoms at $t=r-1$ map to $A_r$ by the identity and
+there are no other chains there, since the original lengths
+were even. All other bottoms map to zero. Thus Lemma~\ref{lem:signed-cancel}
+leaves a single choice at each length. In the final quotient
+shorten the selected chains by two, deleting zeros. This proves
+the linear recursion promised in Lemma~\ref{lem:signed-columns}.
+For that matrix the remaining frame weight can be computed simply
+as the determinant sign of the extracted adjacent pairs followed
+by the remaining upper chains. Moving pairs through other even
+segments introduces no sign.
+
+In the orthogonal model at odd $r$, $M_r$ is at most a line and
+$A_r$ is either zero or the line. At even $r$ the multiplicity
+space is symplectic, and in the unitary model it is Hermitian
+after a common scalar adjustment. Choose the radical dimension
+$l_r$ of $A_r$ and let $p_r=\dim A_r-l_r$. Write
+\[
+ M_r=E_r\perp R_r\perp(T_r\oplus T_r^\vee),\qquad
+                 A_r=E_r\oplus T_r,
+\]
+where $E_r$ is nondegenerate of dimension $p_r$ and $T_r$ is
+totally isotropic of dimension $l_r$ in a hyperbolic summand.
+Use this notation also for odd orthogonal $r$, with $T_r=0$,
+and for $r=1$, with $A_1=0$. In the Hermitian case the dual
+means the conjugate dual. Use only existing dimensions.
+For $r=2$ require $E_2=0$. Indeed a preimage of $A_2$ at the
+next level of its chains must be perpendicular to $A_2$,
+requiring total isotropy in $M_2$.
+
+For even $r$ the isometry group is transitive on each indicated
+choice by Witt's lemma, and has trivial spinor factor on the
+chains. Multiply by the number of choices. Explicitly, in a
+multiplicity space of dimension $m'$ with isometry groups $I_j$
+in dimension $j$, take $l=l_r$, $p=p_r$. The factor is
+\begin{equation}\label{eq:signed-first}
+ \frac{\prod_{i=0}^{l-1} k^i Z(m'-2i)}
+      {\prod_{i=0}^{l-1}(k^l-k^i)}
+ \frac{|I_{m'-2l}|}{|I_p|\,|I_{m'-2l-p}|}.
+\end{equation}
+Here $Z(j)$ counts nonzero isotropic vectors,
+$k^j-1$ in the alternating case and
+$(Q^j-(-1)^j)(Q^{j-1}-(-1)^{j-1})$ in the Hermitian case.
+For the latter formula adjoining a norm coordinate to a space
+with $z$ zeros including zero gives $z+(Q+1)(k^j-z)$ zeros
+in dimension $j+1$. The first fraction counts isotropic frames
+successively in perpendicular quotients and divides by the number
+of bases. The second chooses a nondegenerate subspace in the
+radical's perpendicular quotient. Its inverse image there
+determines $A_r$. One may use
+$|\Sp_{2a}(q)|=q^{a^2}\prod_{i=1}^a(q^{2i}-1)$ and
+$|\mathrm U_j(Q)|=Q^{j(j-1)/2}\prod_{i=1}^j(Q^i-(-1)^i)$.
+
+The first quotient removes both ends of the $E_r$ chains, the
+bottom of the $T_r$ chains and the top of the $T_r^\vee$ chains.
+Consequently its length $t$ primitive space has form
+\begin{equation}\label{eq:signed-four}
+ M'_t=D\perp R\perp(T\oplus T^\vee),\qquad
+ D=E_{t+2}\ \text{with negated pairing},\quad
+ R=R_t,\quad T=T_{t+1}.
+\end{equation}
+Use the actual primitive pairing before adjusting a skew-Hermitian
+form. The minus sign on $D$ comes from lowering the top by one.
+The two last spaces are totally isotropic and paired perfectly,
+so choose dual bases, retaining the bottom basis on $T$.
+The boundary is projection onto $D\oplus T=A(t)$, by lifting the
+new bottoms to the second vectors of their original chains.
+This verifies the hypotheses of Lemma~\ref{lem:signed-cancel}.
+For every complement below take the basis projecting to the
+specified basis of $D\oplus T$, so the boundary determinant is one.
+Use the second graph factor of that lemma once. It remains to sum
+over these complements independently at each length, keeping
+the other choices fixed.
+
+\subsection{Even lengths and Hermitian returns}
+
+For even $t$ in \eqref{eq:signed-four} one has $T=0$.
+Write $a=\dim D$, $b'=\dim R$. Keep the single complement $D$
+with factor
+\begin{equation}\label{eq:signed-even}
+    q^{ab'/2}\quad\text{in the alternating case},\qquad
+    (-Q)^{ab'}\quad\text{in the Hermitian case}.
+\end{equation}
+This is a signed sum, even when both spaces are nonzero.
+
+To prove it, write a complement as the graph of $f:D\to R$.
+If the restricted form is degenerate, an isometry on the graph
+can scale one radical vector by a nonsquare in $K$. Extend by
+Witt's lemma. Its ambient spinor factor is one at even length,
+whereas the frame changes sign. Thus $\Phi=0$ there.
+Otherwise take an isometry from $D$ to the graph and extend it.
+The ambient factor is again one. With graph bases projecting to
+the identity, the change-of-frame sign is the character of the
+following ratio for Gram matrices $J$ on $D$ and $J'$ on the graph.
+\[
+ \kappa\left(\frac{\mathrm{Pf}(J')}{\mathrm{Pf}(J)}\right)
+ \quad\text{or}\quad
+ \kappa_Q\left(\frac{\det J'}{\det J}\right),
+\]
+respectively. Indeed a matrix $C$ expressing the images of the first
+basis under an isometry in the graph basis satisfies $C^*J'C=J$.
+Use the Pfaffian congruence formula for alternating matrices and
+$\kappa_K(\det C)=\kappa_Q(N_{K/\F_Q}\det C)$ for Hermitian ones.
+
+Sum over $f$ by adjoining the rows belonging to one hyperbolic
+pair of $R$ in the alternating case. At an invertible previous
+matrix $J_1$, the Pfaffian ratio for this update is
+$1+y^tJ_1^{-1}x$ for the update $xy^t-yx^t$. This follows by
+putting the form in symplectic coordinates and expanding, since
+the added two-form is decomposable. For $x\ne0$ the character
+sum over $y$ vanishes, and $x=0$ contributes $q^a$.
+At a singular previous matrix, changing the two new rows by a
+basis change on the domain preserving $J_1$ of nonsquare determinant
+negates the signed sum. Such a change exists by scaling a radical
+vector. Thus the sum is $q^a$ times the old signed weight even
+at singular matrices.
+
+In the Hermitian case adjoin one norm line. For nonsingular previous
+matrix the determinant ratio has the form $1+h(x,x)$ with $h$
+a nondegenerate Hermitian form in $a$ variables over $K$. For
+any $c\in\F_Q$ one has
+\[
+  \sum_{v\in K}\kappa_Q(c+N(v))
+   =\kappa_Q(c)+(Q+1)\sum_{t\in\F_Q^\times}\kappa_Q(c+t)
+   =-Q\kappa_Q(c).
+\]
+Diagonalization gives $(-Q)^a$. At a singular matrix the same
+radical argument applies since the norm is onto. Iteration
+proves \eqref{eq:signed-even}.
+
+For odd $t$ in the unitary model, $D=R=0$ since all original
+lengths are even. The complement must be totally isotropic.
+Indeed if the restriction has rank $p>0$ and $t>1$, shortening
+the corresponding nondegenerate chains by two leaves odd lengths,
+so the later sum vanishes. At $t=1$ isotropy is required already.
+Thus take the single space $T$ with factor $Q^{l^2}$,
+$l=\dim T$. The possible graphs are precisely the skew-Hermitian
+matrices, transitive under unipotent shears acting trivially on
+the projected basis. This proves the unitary rule.
+
+\subsection{The odd orthogonal lengths}
+
+At odd $t$ use the quadratic form associated to the primitive
+symmetric pairing in \eqref{eq:signed-four}. Write
+$i=\dim D$, $j=\dim R$, $l=\dim T$. The first two are zero or one.
+In coordinates $z$ on $D$, $r$ on $R$, $y$ on $T$, $w$ on
+$T^\vee$, write this form as
+\[
+                     a z^2+c r^2+2 y^t w .
+\]
+Omit missing coordinates. If $i=j=1$, the two primitive lines
+come from the same fixed eigenspace. By \eqref{eq:joint-sign}
+and the minus in \eqref{eq:signed-four} choose their bases so
+$c=-a$, choosing the bottom frame compatibly.
+
+Every table entry below means evaluation of the surviving framed
+term at the specified complement, multiplied by the stated factor.
+Sum the entries. Use the additional common factor
+\[
+                           q^{lj+\binom l2}.
+\]
+In every case discard a complement of restricted rank $p$ unless
+\begin{equation}\label{eq:odd-filter}
+      p\le1,\qquad j-i+p\le1,\qquad
+      p=0\text{ if }t=1 .
+\end{equation}
+Negative remaining dimensions are impossible. Later vanishing
+tests still apply.
+
+\begin{enumerate}
+\item If $i=0$, take $r=0$ when present and
+$w=Sy/2$. The table gives the choices for $S$.
+\begin{equation}\label{eq:one-rank}
+\begin{array}{c|c}
+ S &\text{factor}\\ \hline
+ 0 &1\\
+ \diag(\xi,0,\ldots,0),\quad
+       \xi=1\text{ or a fixed nonsquare},\quad l>0 &(q^l-1)/2
+       \quad\text{each}.
+\end{array}
+\end{equation}
+
+\item If $i=1$, take $r=0$ when present and $w=0$, of rank one.
+Use factor $q^l$ for $j=0$, and $-\kappa(2)q^l$ for $j=1$.
+For $i=j=1$ take also $r=z$ and $r=-z$, separately. At
+each of these take $w=Sy/2$ with exactly the list and factors
+of \eqref{eq:one-rank}. The two signs are retained even if
+the resulting Jordan partitions coincide.
+\end{enumerate}
+
+\begin{proof}[Proof of the odd rules]
+On a subspace of dimension $i+l$ with restricted rank $p$,
+the second quotient shortens $p$ nondegenerate chains by two
+and $2(i+l-p)$ paired chains by one. This follows by the
+same removal of ends as in \eqref{eq:signed-four}. Thus $j-i+p$
+unchanged chains at $t$ and $p$ at $t-2$ are forced when
+$t>1$. The odd-length multiplicity test proves
+\eqref{eq:odd-filter} and the case $t=1$ follows from isotropy.
+
+Before reduction the complement is a graph
+\[
+               r=\rho z+P y,\qquad w=fz+Zy
+\]
+with the corresponding terms absent if a coordinate is missing.
+The unipotent isometries
+\[
+ (r,y,w)\longmapsto
+ (r+Py,y,w-cP^tr-(c/2)P^tPy)
+\]
+remove $P$ by using the opposite parameter. Skew-symmetric shears
+on $Z$ then leave just $Z=S/2$ with $S$ symmetric. These
+isometries preserve the projected frame. The number removed is
+exactly the common factor, since each choice of $P$ gives a
+bijection on the remaining variables. The resulting restricted
+quadratic form is
+\begin{equation}\label{eq:odd-restr}
+              h z^2+2z f^t y + y^t S y,\qquad
+                           h=a+c\rho^2
+\end{equation}
+when $i=1$, with $h=a$ for $j=0$.
+
+With $i=0$ only $S$ occurs. If $i=1$ and $h=0$, then $f=0$
+is forced by the rank bound and $\rho=\pm1$. In all these
+cases $S$ has rank at most one. The isometry acting by $C$ on
+$T$ and $C^{-t}$ on $T^\vee$ has spinor sign
+$\kappa(\det C)$ on these odd chains, cancelled by the same
+change of projected basis. Congruent $S$ therefore contribute
+equally. Each rank-one type consists of the matrices
+$\xi b b^t$ for $b\ne0$, identifying just $b$ with $-b$.
+This proves \eqref{eq:one-rank}.
+
+If $h\ne0$, rank one requires $S=ff^t/h$. All $q^l$ choices
+of $f$ give the same contribution. To check the sign let
+$u_0=(1,\rho)$ in the first two coordinates with norm $h$.
+On its line and the hyperbolic space write a vector
+$z u_0+y+w$. Apply the shear
+\[
+    z\longmapsto z-f^ty/h,\qquad
+    w\longmapsto w+zf-f f^t y/(2h)
+\]
+fixing $y$ and the perpendicular inside $D\perp R$.
+It preserves the form, carries the graph with $f=0$ to the
+required one and acts triangularly with diagonal one on
+projected bases. This proves the factor $q^l$.
+
+It remains to sum the directions $z\ne0$ with $h\ne0$ when
+$i=j=1$. In the hyperbolic coordinates $u=z+r$, $v=z-r$
+the form on the two lines is $a u v$. Its rotation torus acts
+by $(u,v)\mapsto(\lambda u,\lambda^{-1}v)$ with spinor
+sign $\kappa(\lambda)$. Take a representative $(u,v)$ with
+$uv\ne0$ in each square class of $uv$. The parameter $\lambda$
+covers each projective direction of that type twice. Requiring
+the first projected coordinate to be one contributes the
+additional frame sign $\kappa((\lambda u+\lambda^{-1}v)/2)$.
+A zero coordinate is omitted by this same factor. Thus the total
+relative to the starting vector in its given frame is
+\[
+ \frac{\kappa(2)}2\sum_{\lambda\ne0}\kappa(u\lambda^2+v)
+       =-\frac{\kappa(2)}2\bigl(\kappa(u)+\kappa(v)\bigr).
+\]
+Indeed $\sum_{\lambda}\kappa(\lambda^2-d)=-1$ for $d\ne0$
+by counting factorizations of $d$ as a difference of squares.
+The nonsquare product orbit cancels. On the square product
+orbit take $(u,v)=(1,1)$, namely $r=0,z=1$. This proves the
+factor $-\kappa(2)$ and completes the odd calculation.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:signed}]
+Starting with a term of the column expansion, use
+\eqref{eq:graph} and \eqref{eq:signed-first} for the first
+subspace. Use \eqref{eq:signed-four} and
+Lemma~\ref{lem:signed-cancel} for the second, then the complement
+rules above, or the linear rule when the inverse orbit is distinct.
+Within one multiplicity space each comparison used isometries
+acting trivially on the others, and is valid with arbitrary further
+framed sums. Thus the local factors multiply. Take inverse images
+with the prescribed ordered frames, pass to the perpendicular
+quotient and continue with the next column. The last step evaluates
+the retained framed terms by \eqref{eq:flag-signed}.
+Every step reduces dimension. The field sums have all been
+evaluated, and only elementary linear algebra on supplied
+representatives remains in the transport of signs.
+\end{proof}
+
+\subsection{A shorter conversion using ordinary linear data}
+
+For clarity, the triangular matrix needed on the linear side can
+also be read from ordinary unipotent flag counts in half the
+dimension. Write $n(\mu)=\sum_j\binom{\mu'_j}2$ and let
+$F_\lambda(\mu;k)$ count ordinary stable flags in type $\mu$
+over the field of size $k$, with quotient dimensions $\lambda'_i$
+and zero nilpotent on each quotient. These are the ordinary
+Hall products for columns, computable by the first-subspace
+calculation alone.
+
+\begin{prop}\label{prop:signed-hall}
+In the specified upper models,
+\[
+        H_\lambda(2\mu)=
+             k^{n(\mu)-n(\lambda)} F_\lambda(\mu;k).
+\]
+Fix the primary assignment of Section~\ref{sec:signed}
+on the linear factor, with orbit lengths $e_f$ and compressed
+multiplicities $m_f$. Put $k_f=q^{e_f}$. Expand the compressed
+ordinary value in the ordinary flag basis on the compressed partitions,
+\[
+ \bar\tau(y)=\sum_{\boldsymbol\lambda}
+       c_{\boldsymbol\lambda}
+              \prod_f F_{\lambda_f}(\mu_f;k_f).
+\]
+Then the coefficient of $\prod_f H_{\lambda_f}$ in the linear
+trace for \eqref{eq:flag-signed} is
+\begin{equation}\label{eq:column-coeff}
+ \kappa(2)^m\,\kappa(-1)^{\sum_f m_f\binom{e_f}2}
+ (-1)^{\sum_f(e_f-1)m_f}G(\kappa)^m\,
+ c_{\boldsymbol\lambda}\prod_f k_f^{n(\lambda_f)}.
+\end{equation}
+Here $G(\kappa)$ uses the fixed additive character of
+Section~\ref{sec:det}. The expansion may therefore use ordinary
+linear character and Green data throughout.
+\end{prop}
+\begin{proof}
+At the first step $d=\lambda'_1$, let $m_j^*$ count chains of
+length $j$ in $\mu$, and select $a_j$ at length $2j$ in $2\mu$.
+In the ordinary flag calculation take the same counts at length
+$j$. The Gaussian factors and first graph exponents agree,
+and both procedures give remaining compressed type $\nu$ with
+$\nu'_j=\mu'_j-a_j$. The additional graph exponent for the
+second subspace from the new lengths $2j-1$ is
+\[
+ \sum_j a_j\sum_{i\ge j}(m_i^*-a_i)
+                =n(\mu)-n(\nu)-\binom d2 .
+\]
+This follows by expanding the binomials using $\sum a_j=d$.
+The adjacent-pair frame sign is one. Iterating telescopes and
+proves the first identity.
+
+For one chain of length $2r$ over a field of degree $e$, ordering
+its ground-field vectors by whole chains instead of by levels
+has permutation sign $(-1)^{\binom e2\binom{2r}2}$. Changing
+the shift $L$ to $u-1=2L/(1-L)$ multiplies the determinant
+of the Jordan basis by $2^{e\binom{2r}2}$, as seen by applying
+successive powers to the same top vectors. Since
+$\binom{2r}2\equiv r\bmod 2$, these two corrections yield the
+first two factors of \eqref{eq:column-coeff}, independently of
+the partitions. Now $q^k$ in \eqref{eq:splitA} for $d=2$ is
+$\prod_f k_f^{n(\mu_f)}$. Substitution of the first identity
+gives exactly \eqref{eq:column-coeff}.
+\end{proof}
+
+\subsection{Reading the step from a rational dual label}
+\label{sec:signed-dual}
+
+A direct test recognizes many of the products in
+Theorem~\ref{thm:signed} without a decomposition of an induced
+character. In the dual vector coordinates for $\SO$ use
+$\mathrm{Sp}$ or $\SO$ in type B or D, respectively. For
+standard general spin use $\mathrm{GSp}$ or $\GSO$ instead.
+Write $\mu$ for the dual multiplier, equal to one in the
+isometry case. Retain the actual rational label and its
+orientation in type D.
+
+\begin{prop}\label{prop:dual-cut}
+Assume no dual eigenvalue satisfies $x^2=\mu$. On a rational
+dual row choose a nonempty union $\Sigma$ of whole eigenvalue
+orbits with their multiplicities and unipotent partitions.
+Suppose
+\[
+        \Sigma\cap(\mu/\Sigma)=\varnothing,\qquad
+                        -\Sigma=\Sigma
+\]
+including the partition decorations in the second equality.
+Then the row is an irreducible Harish--Chandra product as in
+Theorem~\ref{thm:signed} with quadratically self-twisted linear
+factor labelled by $\Sigma$. The complementary row retains
+$\mu$ and the data outside $\Sigma\cup(\mu/\Sigma)$.
+If the full row is self-twisted then so is the complementary
+row, with the trivial twist allowed in dimension at most one.
+\end{prop}
+\begin{proof}
+The selected sum of eigenspaces is rational, totally isotropic
+and of even dimension, being disjoint from its paired space and
+stable in spectrum under negation. Its stabilizer gives a rational
+dual parabolic and an embedded Levi containing the full dual
+centralizer. Indeed that centralizer is connected since on each
+pair one can act by an arbitrary linear operator on one member,
+the other action being prescribed by inverse transpose and the
+common multiplier. It has just the type A return factors on the
+pairs, with no determinant constraint beyond the proper
+similitude condition which is automatic. It is the same
+centralizer in the Levi. In the dual Levi coordinates the
+first action is the selected linear spectrum and the second
+is the residual label. To see the convention, the coordinates
+on the source torus are the scalar $R$ when present and one
+$u_i$ per hyperbolic slot, with the exterior lift keeping $R=1$
+on the first factor. In the dual torus the scalar coordinate
+is $\mu$ and inversion of a slot replaces $x_i$ by $\mu/x_i$.
+Thus the selected matrix entries are unscaled. Use the actual
+dual parabolic, including its end node in a maximal even
+orthogonal cut.
+
+For completeness, let $C$ denote this connected rational
+centralizer and $\lambda$ its unipotent row. The row in either
+group $J$ (ambient or Levi) is the torus sum
+\[
+ \eps_J\eps_C\sum_{[T^*]_C}
+ \frac{\pair{\lambda}{R_{T^*}^C(1)}}{|N_C(T^*)/T^*|}
+                             R_T^J(\theta_T),
+\]
+where $(T,\theta_T)$ corresponds to the marked point in $T^*$,
+and the normalizer means the rational algebraic normalizer.
+Indeed the Jordan scalar products \cite{Lu88} give the
+coefficients of the orthogonal projection by torus orthogonality.
+The projection has norm one since the unipotent rows on the
+linear and unitary returns are uniform by \cite{Green,TV}.
+Central tori do not affect that assertion, by pullback of the
+trivial-character flag functions and their unchanged orthogonality.
+The two rank signs for the ambient group and its rational Levi
+agree, and transitivity gives the product assertion.
+
+The spinor twist acts by negating the spectrum with $\mu$
+unchanged. In general spin the norm on the source torus is
+$R^2\prod_i u_i$, so the quadratic twist has dual scalar
+coordinate one and all slots minus one. In $\SO$ this follows
+by passage through the scalar quotient. Thus the selected
+linear row is self-twisted. If the ambient row is fixed, any
+rational dual conjugator matching the negated decorated label
+preserves the selected and paired subspaces, hence lies in
+the dual Levi. It matches the residual data there, proving
+the last assertion.
+\end{proof}
+
+\subsection{Families of irreducible products}\label{sec:seed-spin}
+
+We give a supply of rows for which the recursion terminates
+with explicit coefficients. First note that in even dimension
+$2n$, if $\kappa(\det Q_V)=-1$, there are \emph{no} self-twisted
+rows for either $J(V)$. Here $\det Q_V$ is the determinant of
+the matrix of $B/2$. Indeed $-I$ has this spinor sign and is
+central, as is any lift to general spin. In the latter case its
+lift is a scalar multiple of the volume. The determinant sign
+is the Witt sign times $\kappa(-1)^n$. Removing hyperbolic planes
+in pairs preserves this sign.
+
+\begin{cor}\label{cor:signed-cusp}
+Let $\tau$ be cuspidal on $\GL_{2m}(q)$, quadratically self-twisted,
+with regular character $\theta$ of $\F_{q^{2m}}^\times$ in Green's
+parametrization. Let $\zeta$ be the scalar character of $\rho_0$ in
+general spin, and put $\zeta=1$ for $\SO$. Suppose
+\[
+ 2m>\text{Witt index of }W,\qquad
+ (\zeta\circ N)\theta^{-1}\notin
+           \{\theta^{q^i}:0\le i<2m\},
+ \qquad N=N_{\F_{q^{2m}}/\F_q}.
+\]
+Then the product in Theorem~\ref{thm:signed} is irreducible.
+For every $m\ge3$ the phase $1/(2(q^m-1))$ satisfies the
+character conditions for every $\zeta$.
+\end{cor}
+\begin{proof}
+Use the parabolic double cosets in the ordinary Mackey inner
+product, with rational Weyl representatives as in the Bruhat
+decomposition \cite{DM}. The first linear block must remain
+intact. Indeed in a simultaneous Witt frame the second parabolic
+cuts the first block by the three positions in the second
+isotropic space, the perpendicular quotient and the opposite
+space. If two or more parts are nonempty the maps between them
+in the upper triangular direction, with the contragredient maps
+on their duals, form the unipotent radical of a proper parabolic
+of the first linear block inside the radical of the second
+parabolic. They act trivially on the second representation and
+have no fixed vectors in the first by cuspidality. The same
+calculation holds for the lifted root groups. The middle
+position alone is excluded by the Witt index. This leaves just
+the identity coset and the opposite coset, the latter represented
+by exchanging the $2m$ hyperbolic pairs with fixed perpendicular
+space. This is proper since $2m$ is even. The linear representation
+on the opposite side is the contragredient twisted by
+$\zeta\circ\det$. Indeed in general spin conjugation changes the
+exterior lift of $A$ to the lift of $A^{-t}$ times a scalar.
+Its square is $(\det A)^2$ by the norm, hence the scalar is
+$\det A$ as an algebraic character of the connected linear group.
+The hypothesis excludes the opposite term by Green's
+parametrization. This gives norm one.
+
+For the phase in the statement, multiplication by $q^m$ adds
+$1/2$, so the orbit has length $2m$. For clarity, no positive
+power $q^r$ with $r<m$ is one modulo $2(q^m-1)$, and the orbit
+length divides $2m$. The opposite condition could fail only if
+$(q^m-1)/(q-1)$ divides $1+q^i$. Reduce $i$ modulo $m$ in
+this divisibility. For $m\ge3$ even $1+q^{m-1}$ is smaller
+than this divisor.
+\end{proof}
+
+\begin{cor}\label{cor:seeds}
+For each $\dim W$ in $\{3,4,5,6\}$, with
+$\kappa(\det Q_W)=1$ in even dimension, there are explicit
+starting pairs for both $\Omega(W)$ and $\mathrm{Spin}(W)$
+with the latter nontrivial on the covering sign. Together with
+Corollary~\ref{cor:signed-cusp} these compute signed columns in
+unbounded rank in each dimension residue modulo four, with no
+lower bound on the odd field. In the other even forms there
+is no split restriction of the stated kind.
+\end{cor}
+\begin{proof}
+Write $S=\mathrm{Spin}(W)$, $z$ for the kernel sign.
+We need two irreducibles of $S$ interchanged by conjugation by
+a nonsquare spinor element of $\SO(W)$. Their difference fixes
+the order. For central sign $+1$ descend to $\Omega(W)$ and
+induce one to $\SO(W)$. For central sign $-1$ choose any
+character $\zeta$ of rational scalars with $\zeta(-1)=-1$.
+Extend one member to scalars times $S$ using $\zeta$ and induce
+to standard general spin. These are index-two inductions from
+distinct conjugates, hence irreducible self-twisted rows.
+The trace on the subgroup is the prescribed difference, times
+$\zeta$ on a scalar. To track the nonsquare action one may
+use a geometric spin lift $Y$ with $F(Y)Y^{-1}=z$.
+
+In dimension three $S=\SL_2(q)$. Use the two constituents
+of a quadratic determinant self-twist of $\GL_2(q)$. A principal
+series with parameters $1,\kappa$ has central sign
+$\delta=\kappa(-1)$, while the cuspidal parameter of phase
+$1/(2(q-1))$ has sign $-\delta$ and is regular. Both pairs
+are evaluated by Theorem~\ref{thm:A}. The nonsquare action
+is conjugation by a matrix of nonsquare determinant, since
+multiplying $Y$ by a scalar $c$ with $c^{q-1}=-1$ gives a
+rational matrix of determinant $c^2$. In dimension four the
+form is split and $S=\SL_2(q)\times\SL_2(q)$ with $z=(-1,-1)$.
+Take either preceding pair on one factor and the trivial
+character on the other. The lift condition gives the nonsquare
+action on both factors.
+
+In dimension five $S=\Sp_4(q)$. Take the Weil character $\Psi$
+for a chosen nontrivial additive character, and its conjugate by
+a nonsquare multiplier. The latter realizes the required action
+by the same scaling of $Y$ as in dimension three. Project both
+onto either sign by
+\[
+             \Psi_\pm(g)=(\Psi(g)\pm\Psi(-g))/2 .
+\]
+These values are explicit by the determinant and Gauss formula
+\cite[Corollary 11.4]{L}. To check irreducibility, the squared
+absolute value of $\Psi$ is the number of fixed vectors by that
+formula. Its norm squared is therefore two by transitivity on
+nonzero vectors. Both projections occur since $|\Psi(-I)|=1$.
+They are interchanged with the corresponding projections of the
+conjugate character, with distinct values already on a transvection.
+Indeed \cite[Corollary 6.2]{L} gives a rank-one quadratic sum there,
+whose sign changes on scaling its coefficient by a nonsquare.
+The value on the negative of the transvection is unchanged by
+\cite[Corollary 11.5]{L}, since there are no fixed vectors.
+
+In dimension six $S$ is $\SL_4(q)$ or $\SU_4(q)$, with $z=-I$.
+Put $\varepsilon=+1$ or $-1$ respectively and $b=q-\varepsilon$,
+divisible by four by the determinant condition. In the full linear
+or unitary group take the four distinct phases
+\[
+                    \beta+j/4,\qquad 0\le j<4,
+\]
+each with partition $(1)$. For sign plus take $\beta=0$, for
+sign minus take $\beta=1/(4b)$. The spectra are stable under
+$\varepsilon q$. The first has central sign plus because the
+exponent on the scalar torus is $3b/2$. In the second the four
+phases form a single orbit. The exponent on $-1$ has odd parity,
+since $(q^4-1)/(4b)$ is odd when $4\mid b$, and the sign convention
+on the return does not change parity. There are exactly four
+determinant self-twists. Multiplying the lift $Y$ by a scalar $c$
+with $c^{\varepsilon q-1}=-1$ gives a rational representative of
+determinant $c^4$. Since $(c^4)^{b/4}=-1$, its determinant
+exponent is two modulo four. Thus rows $j$ and $j+2$ of
+Theorem~\ref{thm:A} form a required pair.
+
+The low-dimensional identifications used here are the simply
+connected root identifications $B_1=A_1$, $D_2=A_1+A_1$,
+$B_2=C_2$, $D_3=A_3$, with the orthogonal graph action on the
+last diagram giving the unitary form. In dimension six the
+vector kernel is the kernel on the exterior square. These
+conventions specify the central element in every case.
+\end{proof}
+
+\subsection{A relative sign at two different semisimple parts}
+
+Take $W$ of dimension three, $J=\SO$, $m=1$ and $\tau$
+a self-twisted cuspidal of $\GL_2(q)$ satisfying the second
+condition of Corollary~\ref{cor:signed-cusp}. Write $\zeta_\tau$
+for its central character and choose the dimension-three row of
+Corollary~\ref{cor:seeds}. On $V=W\perp V_-$ take $x$ with a
+regular unipotent on $W$ and minus a unipotent of type $(2,2)$
+on a split four-space $V_-$. Then
+\begin{equation}\label{eq:ratio-five}
+                   D_\chi(x)=\zeta_\tau(-1)q^{-2}D_\chi(x^2).
+\end{equation}
+To verify this, the step on $V_-$ has $q+1$ possible first
+lines, the second quotient choice at $t=1$ being unique after
+the isotropy test. A step on $W$ is impossible. On $x^2$ the
+single primary has lengths $(3,2,2)$. The first line at $r=3$
+gives a nonisotropic second line at length one, and is excluded.
+For $r=2$ the same $q+1$ first choices now have graph factor
+$q$ from the untouched three-chain. There is another factor $q$
+on the second line for the same reason. For the representatives
+use the very same plane and frame in both calculations.
+Squaring doubles the linear unipotent entry and removes the
+central minus, changing its trace by
+$\kappa(2)/\zeta_\tau(-1)$. The three-dimensional residual trace
+changes by $\kappa(2)$ by the upper transvection description.
+This proves \eqref{eq:ratio-five}. Each two-dimensional trace
+has absolute value $\sqrt q$ by \eqref{eq:splitA}, also for the
+rank-one residual pair, so $|D_\chi(x)|=q(q+1)$.
+
+At $q=5$ one can take cuspidal phase $3/24$. Its Frobenius
+partner is $15/24$ and inversion moves it outside this orbit.
+The dimension-three row has degree six. The parabolic index is
+$(q^4-1)(q^6-1)/((q-1)(q^2-1))$, so the restricted constituents
+have degree $1218672$ each. The sign in \eqref{eq:ratio-five}
+is negative. In the independent character table of $\Omega_7(5)$
+\cite{CT}, the third and fourth rows among the four of this degree
+have entries $-14,16$ in column 45, whose square is column 15
+with entries $422,-328$. Thus the differences have exactly the
+ratio $-1/25$. Interchanging both rows preserves the check.
+
+For identification of those columns, the centralizer of $x$ in
+$\Omega_7(5)$ has order $3000$. The positive regular centralizer
+in $\SO_3$ has order $q$, and on the negative space the centralizer
+has order $q|\Sp_2(q)|$ by the length-two chain model. Its kernel
+on multiplicities consists of $1+LC$ for self-adjoint $C$ on a
+symplectic plane, hence $C$ is scalar. Every element on the
+negative side is proper and the full special centralizer is in the
+spinor kernel by the line test. Here $x$ has order ten. Among
+the three columns of centralizer order $3000$, only 45 and 46
+have element order ten, as seen by taking fifth powers and
+squaring. Their squares are 15 and 16, respectively.
+The two lifts of the ordering give opposite differences in both
+comparisons. The other two degree-matched rows have absolute
+difference 20 on the first pair of columns, excluding them.
+
+There is a mixed check over a nonprime field as well. Replace
+$W$ by a positive-eigenvalue line, keeping the negative space of
+type $(2,2)$. Take the trivial residual character. For $x^2$ the
+first graph factor is now one and the common factor for the
+second line is $q$, since in \eqref{eq:signed-four} at $t=1$
+we have $i=0$, $j=l=1$. The residual trace is one. Thus
+\[
+                D_\chi(x)/D_\chi(x^2)
+                    =\kappa(2)\zeta_\tau(-1)/q .
+\]
+At $q=9$ take the cuspidal phase $5/80$, with Frobenius partner
+$45/80$, and inverse $75/80$ outside the orbit. The two degrees
+are $(q^4-1)/2=3280$. We predict absolute differences $30,270$
+and ratio $-1/9$. The centralizer order at $x$ is
+$q|\Sp_2(q)|=6480$ by the same argument. In the table
+\texttt{S4(9)} of $\Omega_5(9)$ in \cite{CT} only columns 16
+and 17 have that order. They square to columns 4 and 5.
+Rows 29 and 31 have values $-14,16$ at 16 and $94,-176$
+at 4, respectively. Both differences reverse on the other
+two columns. The Galois-conjugate rows give the same check,
+so this comparison does not distinguish an eigenvalue generator
+from all its Galois translates.
+
+As separate checks at nonprime fields, the two
+dimension-three starting pairs give values $\{2,-1\}$ and
+$\{1,-2\}$ on a nonidentity unipotent at $q=9$, and $\{3,-2\}$
+and $\{2,-3\}$ at $q=25$, respectively for the vector quotient
+and the faithful cover. These follow from \eqref{eq:splitA} and
+the rank-one principal and cuspidal values $1,-1$. They agree
+with the tables of $\mathrm{PSL}_2$ and $\SL_2$ in \cite{CT}.
+They check the opposite signs at the two unipotent classes,
+leaving the choice of additive character to fix which comes first.
+
+\subsection{An orientation check in characteristic three}
+
+There is a check involving a larger linear block and the choice
+of an end node. Take $J=\SO_8^+(3)$, $W=0$ and the cuspidal
+parameter of $\GL_4(3)$ of phase $1/16$. Its orbit has
+numerators $1,3,9,11$ modulo 16, so Corollary~\ref{cor:signed-cusp}
+applies. On a four-space the values of $D_\tau$ in upper
+$L$-chain frames at lengths $(4)$ and $(2,2)$ are $3,-18$.
+Indeed the compressed character is cuspidal of $\GL_2(3)$,
+with regular value $-1$ and degree two, and $G(\kappa)^2=-3$.
+The Cayley correction is $\kappa(2)^2=1$.
+
+Use a seven-chain $e_1,\ldots,e_7$ for $L$ with the matrix of
+$B/2$ antidiagonal of entries $1,-1,\ldots,1$ and an orthogonal
+line $f$ of value one. Write $x=(1+L)(1-L)^{-1}$, and choose
+the reference frame
+\[
+                   e_1,e_2,e_3,e_4+f .
+\]
+Only the two four-spaces with final vector $e_4\pm f$ and first
+three vectors as displayed can contribute. Indeed a four-chain
+must come from $\ker L^4$ and a pair of two-chains would have
+to lie in the three-dimensional $\ker L^2$. The two maximal
+spaces are in different orientations. Hence $D_\chi(x)=3$.
+
+The Cayley operator of $x^3$ is $L^3$, with chains
+$(e_1,e_4,e_7)$, $(e_2,e_5)$, $(e_3,e_6)$ and $f$.
+The first space of dimension two must select the three-chain
+and one of the $q+1$ lines of the paired two-chains by the
+isotropy condition at length two. Choose $e_1,e_2$. The
+second space has $t=1$, $i=j=l=1$ in the odd rule.
+There are the two choices $e_4\pm f$ together with $e_5$,
+each with multiplicity $q$. Only the minus sign gives the
+selected orientation. Indeed the intersection dimension with
+the reference space is two for minus and three for plus, and
+exchanging one hyperbolic pair reverses orientation.
+The reflections in $e_3-e_5$ and $f$ have product spinor
+sign $\kappa(-2)=1$, sending the original frame to
+$e_1,e_2,e_5,e_4-f$. The reordering to the required pairs
+$e_1,e_4-f,e_2,e_5$ is even. Consequently
+\[
+              D_\chi(x^3)=q(q+1)(-18)=-216,\qquad
+                          D_\chi(x)/D_\chi(x^3)=-1/72 .
+\]
+
+The induced degree is $(q^2-1)(q^4-1)(q^6-1)$ by the parabolic
+index, giving two rows of degree $232960$. They have central
+sign minus at the vector $-I$ by the cuspidal phase. In the
+table \texttt{2.O8+(3)} of \cite{CT}, the regular unipotent
+columns have positions $112,114,116,118$. One can identify
+them by being $3$-elements with centralizer order $2q^4=162$.
+Indeed, the regular algebraic centralizer has a unipotent part of
+dimension four and two components, the full rational special
+centralizer lies in $\Omega$ by \eqref{eq:joint-sign} and the
+centralizer calculation of \cite[Proposition 7.1.3]{DF}, and
+both rational special classes split. The latter two special
+classes correspond to the two possible equal primitive signs.
+The cube map gives columns $22,24,26,28$ respectively.
+On each of these four comparisons the faithful degree-$232960$
+entries $-2,1$ go to $112,-104$ respectively. Their differences
+give the predicted ratio independently of the choice of the
+first constituent.
+
+\subsection{Relation to the local systems and limits of the recursion}
+On unipotents the nonsquare spinor action on a spin class
+translates the component label by $z$. Indeed for a rational
+origin $u$ and $l u l^{-1}$ rational, replacing $l$ by $Yl$
+multiplies $l^{-1}F(l)$ by $z$ when $F(Y)Y^{-1}=z$.
+The traces transforming by minus are therefore spanned by
+the local-system traces with $z$ acting by minus, by twisted
+character orthogonality on the component group. This applies
+also to differences inflated from $\Omega$. The triangular
+intersection cohomology transition preserves that sign, since
+middle extension preserves the central action. The component
+calculation in Proposition~\ref{prop:spinclass} and the generalized
+Green function normalization in \cite[Sections 2--3]{ShojiIII}
+are relevant here. When passing to rational labels the volume
+sign must be computed on the actual field. In dimension $2n$
+a rational orthogonal basis gives the volume after division
+by a square root of its product of norms, so Frobenius acts by
+the factor $\kappa(\det Q_V)$, even for $2n\equiv2\bmod4$.
+
+The recursion works directly on the signed functions before any
+change to a basis of generalized Green functions. In particular
+it fixes their relative phase on different semisimple parts for
+the products covered by the theorem. In general a two-parameter
+Green function intervenes for induction from a Levi in a
+nonrational parabolic, as illustrated in \cite{MR}. The present
+proof needs the rational flag model and a factorwise self-twist.
+It leaves open the comparison when the twist permutes inducing
+blocks up to duality without fixing the chosen linear row, and
+the evaluation of a residual row for which no signed trace has
+been supplied.
