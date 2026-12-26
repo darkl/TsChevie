@@ -32,7 +32,7 @@ the rational image of SO/O use different input data and scalar conditions.
 | Rational image of O at odd q                                             | Both determinant components within the O source scope                                                       | Vector datum, ordered extension or induction, central character trivial at −I |
 | [Full GO and full rational PGO](#ordinary-rows-on-all-components), odd q | [Labels above an SO character](#constructing-the-labels-over-an-so-row) in either form on all four branches | SO vector or adjoint datum, GO class and ordered extension or induction       |
 | [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Both types of noninvariant GSO rows on every branch                                                         | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                     | Same Frobenius, with existing O outer-trace guards                            |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                     | Same Frobenius and marked O extension                                         |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
@@ -525,8 +525,9 @@ This API evaluates supplied representatives.
 | Odd q  | Square-multiplier subgroup of GSO or GO | Supply a base-field root c. The scalar character and SO/O row must agree at −I.                          |
 
 In even characteristic the [SO evaluator](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
-handles every supplied connected class and row. The [outer O guards](outer-orthogonal-traces.md#domain-and-ordering)
-still apply. At odd q the square-subgroup calculation delegates to the
+handles every supplied connected class and row. The
+[ordered outer O calculation](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two)
+also covers every Dickson-odd class. At odd q the square-subgroup calculation delegates to the
 supported SO/O source rows and normalized rational classes. The degree refers to an
 irreducible of that subgroup. It does not specify an irreducible of the
 full group on nonsquare multipliers.
@@ -2126,7 +2127,7 @@ It takes the existing SO row and its O extension or Clifford
 induction, together with a connected or outer rational isometry
 class. The order-two central condition is the same one above.
 The implementation reuses scalar transport with scalar character
-zero and retains every source outer-trace guard.
+zero and preserves the extension sign of the O row.
 
 Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
 datum for all graph-invariant ordinary GO extensions on arbitrary

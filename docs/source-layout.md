@@ -309,16 +309,17 @@ folded tori and counts fixed singular lines on explicit rational summands.
 `tori/OuterTorusExpression.ts` exposes a single raw torus trace using the same
 signed allocations as the ordinary expressions. `OuterClassMarks.ts`
 translates the one-space marks of either Witt form into the common
-principal frame. `tori/OuterGreenColumns.ts` supplies direct formulas and
-resolves the local class once if the trace needs the principal matrix.
-`OuterPrincipalGreen.ts` caches the factorization exposed by
-`EvenOrthogonalOuterSpringerData.greenValue`. For ordinary sums,
-`tori/OuterGreenAverages.ts` groups the signed torus types by character
-argument and applies five known averages before evaluating individual entries. `OuterCuspidalSource.ts` evaluates
-the unit-normalized odd-defect source trace using the shared rational
-marks, without constructing the full class catalog. `OuterCuspidal.ts`
-certifies character-side coefficients by their integral kernel, norm and parity.
-The character-side guard also applies when a complete Green column is available.
+split frame. `tori/OuterGreenColumns.ts` supplies direct formulas and
+resolves the local class once when the trace needs a Green matrix.
+`OuterPrincipalGreen.ts` caches the factorization by folded rank and
+odd defect for `greenValue` and `generalizedGreenValue`. On the
+principal series, `tori/OuterGreenAverages.ts` groups the signed torus
+types by character argument and applies five known averages before
+evaluating individual entries. `OuterCuspidalSource.ts` evaluates
+the unit-normalized source using the shared rational marks in either
+form, without constructing the full class catalog. `EvenFieldTraces.ts`
+contracts the ordered symbol expansion against the signed characters,
+then matches the residual and GL/U cycles in one allocation.
 
 `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate

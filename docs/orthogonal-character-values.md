@@ -270,10 +270,11 @@ images can also require new Clifford constituent traces.
 
 The [outer-component evaluator](outer-orthogonal-traces.md) takes
 a separate extension choice for even-dimensional O. It covers both
-Witt forms, with explicit limits in characteristic two.
+Witt forms in both characteristics, including the
+[ordered matrix at even q](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two).
 [Even-dimensional GO and GSO](orthogonal-similitudes.md) use scalar transport
 for every multiplier at even q and for the square-multiplier subgroup
-at odd q, retaining the SO/O trace guards and central-character conditions.
+at odd q, retaining the SO/O markings and central-character conditions.
 For odd q use [full GSO](orthogonal-similitudes.md#full-connected-gso-at-odd-q)
 on either multiplier class, or the [outer GO traces](orthogonal-similitudes.md#nonsquare-outer-go)
 on the nonsquare coset within their stated scope. Triality Frobenius and

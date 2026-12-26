@@ -324,18 +324,18 @@ with rational similitude lifts.
 
 For full even-dimensional O, the
 [outer-component evaluator](outer-orthogonal-traces.md#domain-and-ordering) handles
-every supplied ordinary row at odd q. At even q the
+every supplied ordinary row in both characteristics. At even q the
 [signed torus expression](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
-evaluates individual outer torus traces on all marked unipotent and mixed classes,
-in both Witt forms. The ordinary evaluator uses these entries together with
-[certified extension coefficients](outer-orthogonal-traces.md#domain-and-ordering).
+evaluates individual principal traces. The
+[extension matrix](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two)
+also uses higher odd defects, on marked unipotent and mixed classes in both forms.
 
 [Even-dimensional GO/GSO scalar transport](orthogonal-similitudes.md)
 uses the existing SO/O values in both Witt forms. At even q every multiplier
 has a unique scalar root. At odd q the domain is the square-multiplier
 subgroup, with a typed parity condition ensuring central-character descent.
-The supplied class is the normalized isometry h in g=c\*h. The same outer
-trace guards apply.
+The supplied class is the normalized isometry h in g=c\*h. The O extension
+order is preserved under scalar transport.
 
 At odd q, [full connected GSO](orthogonal-similitudes.md#full-connected-gso-at-odd-q)
 uses `gsoCharacterExpression` on both multiplier classes. It retains the two
@@ -1499,12 +1499,11 @@ transport and are excluded from this reduction.
 [Even-dimensional O on the outer component](outer-orthogonal-traces.md)
 uses `evenOrthogonalOuterCharacterExpression` in both Witt forms. In odd
 characteristic all supplied SO labels and outer Jordan classes are covered.
-In characteristic two the cyclic column is complete. General GL/U factors
-can accompany trivial, Steinberg, singular-line, dual line and
-[split D₄ cuspidal](outer-orthogonal-traces.md#inverting-the-elliptic-cuspidal-coefficients)
-cores on all marked classes. The [principal Green method](outer-orthogonal-traces.md#principal-green-values)
-and raw mixed torus expression use the local Witt form. Individual ordinary
-extensions still require signed coefficients for the selected dual row.
+In characteristic two, `evenOrthogonalOuterExtensionData` gives the
+[ordered Fourier coefficients](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two)
+of every invariant residual symbol, the induction sign and the terms
+of each odd-defect series. The full evaluator combines these with all
+linear and unitary return factors in the local Witt frame.
 
 ## Remaining classical ordinary-character scope
 
@@ -1518,7 +1517,7 @@ class-family enumeration and matching an external table's row numbers.
 | Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                                                                                                                                                                                                                                                               | Mixed cuspidal sources and arbitrary external row numberings still need an independent convention match                |
 | Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                                                                                                                                                                                   | External database numbering and native isogeny frames are separate matching work                                       |
 | Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component                                                                                                                                                           | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
-| Full O, characteristic two                     | [All principal outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes) in both Witt forms, with the documented ordinary and nonuniform routes                                                                                                                                                                                                                                                                                                        | Other invariant rows require their ordinary extension coefficients                                                     |
+| Full O, characteristic two                     | [Ordered ordinary extensions](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two) and induced pairs on all supplied outer classes in either form                                                                                                                                                                                                                                                                                                       | Matching an external table order requires a choice of sign                                                             |
 | Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [paired spectra](paired-spin.md), including [all self-opposite 2-cores](domino-spin.md#staircase-cores), [quadratic symplectic returns](quadratic-spin.md), [graph pairs](graph-spin.md), [mixed slots](mixed-spin.md), [nonsquare returns](orthogonal-spin-return.md) and [half-spin extensions](half-spin.md) | Recognition of marked Jordan data from matrices                                                                        |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                                                                                                                                                                                | Native external character numbering requires matching to the returned pinned root frame                                |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                                                                                                                                                                              | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
@@ -1565,14 +1564,16 @@ the normalized raw Green entries for every signed torus and every
 marked outer unipotent class in the split form. The public Springer method
 `greenValue` uses [Witt transport](outer-orthogonal-traces.md#local-marks-and-green-factors)
 to return these polynomials in both forms. The ordinary evaluator uses the
-same matrix for fixed primaries with certified twisted coefficients.
+same matrix for the defect-one part of every ordinary row.
 The [cuspidal source comparison](outer-cuspidal-frobenius.md) proves
 the split outer Frobenius multiplier at all odd-square sources.
 The public `evenOrthogonalOuterCuspidalSource` selector evaluates
 these unit-normalized traces on supplied rational unipotent classes
 at source rank, with exact coefficients and component signs.
-Full ordinary extension coefficients still need a character-side
-comparison.
+At positive relative rank, `generalizedGreenValue` evaluates the
+marked local Green entries. Rank-six regressions compare the
+repeated unitary and longer-orbit returns with CTblLib on all 171
+outer classes of each form at q=2.
 
 The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
 checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal

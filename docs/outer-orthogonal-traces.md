@@ -31,22 +31,151 @@ q^2 + 1 q - 1
 
 For [even-dimensional GO](orthogonal-similitudes.md), scalar transport
 adjoins a formal character of c in g=c\*h. This covers all multipliers at
-even q and the square subgroup at odd q, retaining every outer trace guard.
+even q and the square subgroup at odd q, retaining the rational marks
+and the chosen O extension.
 
 ## Domain and ordering
 
 - At odd q all the [SO character families](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
   are available on all supplied determinant-negative classes.
-- At even q the [signed torus expression](#signed-outer-tori-on-mixed-classes)
-  and [principal Green values](#principal-green-values) cover every supplied
-  Dickson-odd class, including mixed classes, in both Witt forms.
-- For ordinary rows at even q, arbitrary dual GL and unitary factors can
-  accompany a trivial, Steinberg, [singular-line or dual line](#ordered-line-constituents-in-characteristic-two)
-  core or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
-  Induction from a noninvariant row vanishes on the outer component.
-  On a single cyclic block of length $2n$ all ordinary rows are available.
-  Other invariant cores require their own [extension coefficients](#what-remains-undetermined-in-characteristic-two).
+- At even q all ordinary rows on supplied Dickson-odd classes use the
+  [extension matrix](#ordered-extensions-in-characteristic-two) and the
+  actual one-space in either Witt form. The [signed torus expression](#signed-outer-tori-on-mixed-classes)
+  gives individual principal traces on unipotent and mixed classes.
+- Induction from a noninvariant row vanishes on the outer component.
   Field and orbit conditions apply even when `terms` is empty.
+
+### Ordered extensions in characteristic two
+
+For any power of two, start with an invariant connected row, including its
+linear and unitary primaries. The residual unipotent symbol $A$ belongs
+to the dual one-space of dimension $2b$. Order its rows with the longer
+one first, breaking a tie by placing the largest single entry in the
+first row. Reversing this order negates every outer value. An empty
+one-space or a degenerate symbol gives an exchanged pair. In that case
+use `'induced'` on the ordinary evaluator.
+
+Two sign conventions are useful. Write $\epsilon,\eta$ for the Witt
+bits of the ambient and dual residual spaces, with 1 for nonsplit.
+
+- `1` takes the marked symbol and the [folded rank sign](#extension-choice-and-application).
+  This gives the positive symmetry normalization for the trivial, Steinberg,
+  line and split D₄ cuspidal cores described below.
+- `evenOrthogonalOuterExtensionData(G, row).extension` selects the same
+  symbol with the connected induction sign $s_L$ of Theorem 8.1. Pass
+  that number as the fourth argument of `evenOrthogonalOuterCharacterExpression`.
+  It is $(-1)^{\epsilon+\eta}$, so the two choices differ exactly when
+  the total added unitary multiplicity is odd. The field `inductionSign`
+  gives $s_L$ itself.
+
+For example, adjoin one unitary primary to the split D₄ cuspidal row.
+On a class with one nontrivial norm-one orbit, both the residual
+torus and the new factor can supply the eigenvalue.
+
+```ts
+import {
+  evenOrthogonalOuterCharacterExpression,
+  evenOrthogonalOuterExtensionData,
+  rootdatum,
+  symbolicConstant,
+  symbolicElement,
+  unipotentCharacters,
+  Rational,
+} from 'tschevie';
+
+const G = rootdatum('so-', 10);
+const index = unipotentCharacters(rootdatum('so', 8)).characters.findIndex((c) => c.name === 'D4');
+const row = {
+  characteristic: 2,
+  residual: { rank: 4, characterIndex: index },
+  factors: [{ degree: 1, sign: -1, partition: [1], character: 'xi' }],
+} as const;
+const y = symbolicElement('y', { fieldDegree: 2, norm: symbolicConstant(1) });
+const point = {
+  kind: 'even-field',
+  fixed: 'reflection',
+  cycles: [{ length: 1, sign: -1, multiplicity: 1, element: y }],
+} as const;
+
+const data = evenOrthogonalOuterExtensionData(G, row);
+const f = evenOrthogonalOuterCharacterExpression(G, row, point, data.extension);
+const result = f.specialize({
+  fieldSize: 2,
+  character: [1],
+  eigenvalues: { y: new Rational(1, 3) },
+});
+console.log(data.columns.length, data.extension, String(result.degree), String(result.value));
+```
+
+```text
+4 -1 5236 -56
+```
+
+At $q=2$ the two placements give $-42$ and $-14$. The connected
+induction order gives $-1190$ at a symmetry, selecting row 17 of
+CTblLib 1.3.9, `O10-(2).2`. The mixed value is in column 106.
+
+#### Reading the Fourier row
+
+The coefficients follow Theorems 7.1 and 8.1 of
+_Outer character values for both Witt forms of even orthogonal groups
+in characteristic two_. For $2s$ singles in the ordinary step-one
+symbol, number them increasingly from zero, ignoring doubles.
+Let $J$ record disagreements with the assignment of even indices to
+the second row and odd indices to the first. Redistribute the singles
+and retain each column $C$ of positive odd height
+$d=(|C_1|-|C_2|)/2$. The coefficient in `columns` is
+
+$$
+D_{A,C}^{\eta}=2^{1-s}(-1)^{\eta+|J(A)\cap J(C)|}\delta_d^\eta,
+\qquad \delta_d=(-1)^{(d-1)/2}.
+$$
+
+Indeed, $|J(A)|\equiv\eta$ and $|J(C)|$ is odd, so the product
+of these two cardinalities in the ordered binary transform contributes
+$\eta$ to the exponent. The two opposite column orders give the
+factor two. The relative bipartition `parameter` comes from
+subtracting $0,1,\ldots$ within each increasing row and reversing
+the positive parts. Its size is $b-d^2$. Here the geometric
+Springer series has defect $d$, while the ordinary row lengths
+of $C$ differ by $2d$.
+
+Average against the signed character of that bipartition, with
+denominator the signed centralizer order. For each additional
+linear or unitary factor of degree $h$ and sign $e$, use its
+ordinary type A torus expansion. A part $k$ gives a distinct
+cycle $(hk,e^k)$ with determinant argument
+$\prod_{i=0}^{k-1} z^{(e q^h)^i}$ at start $z$. Keep the starts
+of equal cycles separate and use one GL or unitary Green entry
+per class primary, even when it receives cycles from both lists.
+
+There are two independent signs beyond the Fourier and rank signs.
+The new cycles contribute $\delta_d^{\epsilon+\eta}$ even when they
+all stay at one. If the actual one-space of the **element** has
+Witt bit $\epsilon_1$, the cycles leaving it contribute
+$\delta_d^{\epsilon+\epsilon_1}$. Both rules follow from counting
+negative cycles modulo two. A unitary return of multiplicity $m$
+contributes $m$ modulo two in any partition of $m$.
+
+Use `data.termsAtDefect(d, point)` for the contribution with this
+defect in the connected induction order. Summing the contributions
+gives the ordinary trace. A single contribution need not be a
+character. At a fixed primary of dimension $2m$ it vanishes if
+$m<d^2$. Otherwise `generalizedGreenValue(d, torus, parameter)` on
+the local [Springer catalog](#principal-green-values) uses the
+translated component mark and relative rank $m-d^2$. It restores
+the factor $q^{(d^2-1)/2}$ once after the Green factorization.
+At $m=d^2$ the two cycle lists are empty and the
+[unit-normalized source](#unit-normalized-cuspidal-sources)
+suffices.
+
+The rank-six tests use the two partitions of a repeated unitary
+primary in `O12+(2).2` and a longer returning orbit in `O12-(2).2`.
+CTblLib rows 76 and 80 in the first table and row 288 in the second
+supply thirteen independently marked comparisons. The joint value
+distributions over the 171 outer classes of each form and the
+coset Gram matrices give further checks independent of the order
+of unmarked generators.
 
 ### Inspect a complete Green column
 
@@ -123,9 +252,7 @@ of twice the degree, zero off H. Choose `'induced'`. For an invariant
 row choose `1` or `-1`. An intertwiner for an outer involution has
 scalar square by Schur's lemma. Scaling it to square one gives these
 two extensions, differing by the nontrivial quotient character.
-Below we specify the positive choice. If the only available trace
-of an invariant row is forced to vanish, both signs give zero and
-no ordering away from that column is asserted.
+The ordered symbol fixes the choice even on classes where both values vanish.
 
 ## Adding free dual primaries
 
@@ -730,8 +857,8 @@ formal determinant argument separately collect the coefficients of the unknown
 $Q_w(u)$, multiplying by the other primary Green factors and the
 ambient Weyl weights. Row reduction over the rationals on the
 five vectors, with polynomial right hand sides, tests the requested
-functional for exact membership in their span. Only a zero
-remainder authorizes evaluation. This step works in any rank
+functional for exact membership in their span. A nonzero remainder
+uses the principal Green matrix. This step works in any rank
 and respects each individual rational summand. In folded rank
 two the five vectors are independent. For example on the two
 length-two classes a vanishing combination forces both constant
@@ -1718,13 +1845,12 @@ with weights $-4/48,2/8,-1/6$ give $q^2(q-1)/2$ for extension 1.
 The free-factor argument transports this core to larger ranks in
 either form, with the same sign convention at a symmetry.
 
-## What remains undetermined in characteristic two
+## Scope of the moment argument
 
 The two-moment kernel has higher dimension for larger cuspidal
-sources. Other invariant rows can also have contributions orthogonal
-to the torus span. The evaluator requires a signed coefficient
-determination and a norm certificate or a separate complementary
-trace. It does not infer them from the connected restriction.
+sources. General invariant rows can have contributions orthogonal
+to the torus span. The [ordinary matrix](#ordered-extensions-in-characteristic-two)
+determines the full row, including those contributions.
 
 On the element side, the [paired proof](#a-cyclic-block-and-paired-length-two-chains)
 uses two facts beyond descent. On the unresolved types its candidate
@@ -2129,8 +2255,7 @@ bound or an inference from a finite table.
 
 The implementation adds this individual full-cycle entry, resolving
 it before enumerating other torus types. The rank-25 test uses a
-four-term budget. The general principal provider supplies the other split entries.
-Unproved ordinary coefficients retain their guards.
+four-term budget. The general principal provider supplies the other entries.
 
 At n=4 the ordinary polynomials are (q²−1)² and 1−q⁴. At n=5 they
 are (q³−1)(q²−1)(q⁴−1) and −(q³+1)(q²−1)(q⁴−1), giving 315 and
@@ -2315,7 +2440,7 @@ An ordinary extension positive at a symmetry can require a further sign.
 ## Unit-normalized cuspidal sources
 
 Use `evenOrthogonalOuterCuspidalSource(d)` for odd defects d≥3 at
-source rank n=d² in split O₂ₙ⁺, over every even q. The selector returns
+source rank n=d² in either Witt form over every even q. The selector returns
 the rank, characteristic and exact stalk exponent a=d(d²−1)/3 without
 constructing a root datum or enumerating its classes.
 
@@ -2341,7 +2466,9 @@ console.log(source.rank, source.stalkExponent, String(positive), String(marked))
 9 8 q^8 -q^8
 ```
 
-The input uses the existing rational summands and all-split origin.
+The default is split. Supply `source.unitNormalizedTrace(point, 'nonsplit')`
+for the other form. The [Witt translation](#local-marks-and-green-factors)
+moves the actual summand marks to the split frame before evaluation.
 The value is q^a times the cuspidal component character, with a minus
 for each marked staircase size congruent to 6 modulo 8. The
 [proof and runtime convention comparison](outer-cuspidal-frobenius.md#runtime-stalk-convention)
@@ -2349,13 +2476,11 @@ fix the multiplier at +1. These values define a class function of unit coset nor
 It is zero on other valid unipotent supports at the same source rank.
 Invalid rational marks and nonunipotent inputs reject.
 
-The source operation has relative rank zero. Positive relative rank,
-raw torus Green values and individual ordinary extension coefficients
-retain their existing evaluation domains. The shared polynomial
-representation requires a safe integer exponent, computed exactly
-before that check.
+At positive relative rank use `generalizedGreenValue` on the local
+Springer catalog. The shared polynomial representation requires a safe
+integer exponent, computed exactly before that check.
 
-## Principal comparison and remaining traces
+## Principal comparison and source projections
 
 The [principal Green comparison](outer-principal-comparison.md) proves
 the raw twisted torus formula on every marked outer unipotent class
@@ -2371,8 +2496,7 @@ For example in rank five the full negative four-cycle on
 $V(4)\perp W(1)^3$ has raw value $(1-q^3)(1-q^2)(1-q^4)$.
 Marking the four-chain and one plane replaces $1-q^3$ by $1+q^3$.
 The public Green method preserves this component order. The
-ordinary evaluator uses the comparison in either fixed-space form
-whenever the character-side coefficients are certified.
+ordinary evaluator uses the comparison in either fixed-space form.
 
 At each odd-square source rank $n=d^2$, $d\ge3$, the
 [rational flag comparison](outer-cuspidal-frobenius.md) fixes the
@@ -2381,5 +2505,7 @@ The projection of this line in every principal torus row is zero.
 The comparison also determines its coefficients in the split
 rational flag module with a specified Hecke extension choice.
 At rank nine those coefficients account for $5/8$ of its squared
-norm. The remaining ordinary coefficients and the transport of
-extension signs are separate from the principal Green calculation.
+norm. The six height-two rows supply the remaining $3/8$, each
+with coefficient of magnitude $1/4$. In the nonsplit form the
+fifteen flag rows and the one height-three row contribute
+$15/16$ and $1/16$, respectively.
