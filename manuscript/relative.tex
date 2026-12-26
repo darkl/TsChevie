@@ -511,3 +511,268 @@ and zero otherwise.
 Apply \eqref{eq:rel-insert} and the ordinary rim-hook
 rule to \eqref{eq:rel-diff}.
 \end{proof}
+
+\subsection{The twist for a triangular local system}
+\label{sec:rel-twist}
+
+To use \eqref{eq:rel-cycle} we need the correction for
+transporting a cuspidal system by a signed permutation.
+For the seed $\lambda_i$ there can be several odd chains,
+and the component representation need not be linear.
+We reduce this correction to the regular calculation of
+Bonnaf\'e. In the next proposition the index $i$ is any
+integer at least two and $t\ge0$.
+
+In $J=\mathrm{Spin}_{T_i+4t}$ take the Levi $L$ on $t$
+two-blocks with residual dimension $T_i$, inside the
+parabolic $P$ of the ordered isotropic flag. Here we
+use geometric groups. Take $v$ regular on each two-block
+and of partition $\lambda_i$ on the residual space.
+Take a cuspidal system of covering sign minus there
+and the nontrivial systems on the rank-one factors.
+The product descends to $L$: on the special two-dimensional
+centres its character agrees with that on the residual
+kernel $z$, as required by the connected scalar tori.
+Write $\zeta$ for the resulting character of $A_L(v)$.
+Use representatives of $W_t$ in $C_J^\circ(v)$ as in
+Section~\ref{sec:ell}, transporting the entire component
+mark.
+
+\begin{prop}\label{prop:rel-twist}
+For $w\in W_t$ let $\pi_w$ be its underlying permutation
+and $\nu(w)$ the product of its cycle signs. The correction
+in \eqref{eq:ell-twist} for this datum is
+\begin{equation}\label{eq:rel-twist}
+           \gamma_i(w)=\sgn(\pi_w)\nu(w)^i .
+\end{equation}
+In particular it is the same for both faithful systems
+when the residual dimension is even.
+\end{prop}
+\begin{proof}
+Recall the stabilizer description
+\cite[(3.5), Corollaries 3.13, 6.12 and Proposition 8.5]{BW}.
+Choose $u$ in the induced orbit projecting to $v$, using
+the lengthening of the largest chain by $4t$.
+Here $C_J(u)\subset P$ by flag uniqueness, and
+$A_L(v)=A_J(v)$: the natural map is injective by
+\cite[(3.10)]{BW} and both orders are the same by
+Proposition~\ref{prop:spinclass}. Indeed the two-chains
+add a connected symplectic multiplicity group in $J$,
+while in $L$ the connected scalar tori identify the
+kernel signs of the rank-one factors with $z$.
+The group $N_J(L,v)/C_L^\circ(v)$ is
+$W_t\times A_L(v)$, with the first factor represented in
+$C_J^\circ(v)$. On the marked induction variety the
+stabilizer of the point over $u$ with identity frame is
+the graph of a homomorphism $\phi:W_t\to A_L(v)$.
+The correction is $\zeta(\phi(w))/\zeta(1)$, with inverse
+if the opposite transport is used. We will see that all
+values equal their inverses.
+
+Put $\ell=2i-1$. Keep only the longest residual chain
+and all the two-blocks, giving the subgroup
+$J'=\mathrm{Spin}_{\ell+4t}$ and corresponding
+$P',L',v',u'$. Thus $u'$ is regular, and
+$A_{L'}(v')=A_{J'}(v')=\langle z\rangle$ by the same
+calculation. The graph description applies again.
+We claim that its homomorphism $\phi'$ maps to $\phi$
+under inclusion of this kernel sign.
+
+Here are details of the comparison, since merely comparing
+the two abstract relative Weyl groups would not specify
+the sign. With $V$ the radical of $P$, the marked space
+on the minimal-centralizer open set in \cite[\S3]{BW}
+is the corresponding open part of
+\[
+     J\times^P\big((L/C_L^\circ(v))\times Z(L)^\circ
+                                           \times V\big).
+\]
+The point in question has coordinates
+$[1,1,1,v^{-1}u]$. In the primed space include the group,
+frame and radical coordinates and identify the scalar
+tori. This is well defined since $v$ is the product
+of $v'$ with the fixed unipotent on the discarded chains,
+which commutes with $J'$. In particular the map
+$l z_0 v' l^{-1} x\mapsto l z_0 v l^{-1} x$ in the
+associated bundle respects the $P'$-action. We use the
+open subset mapping into the minimal-centralizer set.
+It contains the marked point by the dimension computation
+for lengthening, and the image there is the indicated
+point over $u$.
+
+The map intertwines the two normalizer actions wherever
+both sides are defined. In fact on the dense open subset
+where the connected centralizer of $z_0$ is the Levi,
+the coordinates are a frame modulo the connected
+centralizer of the seed in the Levi, and $z_0$.
+The action is right translation of the frame with the
+corresponding action on $z_0$. A general $z_0$ is
+regular relative to both Levis. The same representatives
+work on these coordinates: the signed permutations act
+in the symplectic multiplicity space of the two-chains,
+fixing every residual chain, and the other generator
+is $z$. Their lifts in the connected symplectic group
+give the connected-centralizer representatives in both
+groups. Equality on the common domain follows by density,
+since the marked bundle is irreducible and the target
+separated. For an element fixing the primed point this
+domain includes that point. Thus the primed stabilizer
+maps into the other stabilizer, proving the claim about
+the graphs.
+
+Finally $L'$ need not itself support a regular cuspidal
+system. Refine the residual $\ell$-space by its regular
+flag into $\lfloor\ell/4\rfloor$ further two-blocks and
+a space of dimension one or three. Project $u'$ along
+this flag. The resulting smaller Levi is cuspidal for
+the regular system of covering sign minus, as in
+Section~\ref{sec:ell}. Proposition 12.3 of \cite{BW}
+maps the stabilizer for $L'$ into that for this refinement.
+The map on component signs takes $z$ to $z$. On the
+first $t$ letters it is the ordinary inclusion of signed
+permutations with no extra component: in the graded
+representative description in the proof of that proposition
+use the symplectic multiplicity representatives above.
+They commute with the chain gradings on the two-blocks,
+are the identity on the newly refined part and still
+belong to the connected centralizer of the projected
+seed. The graph is therefore read by restricting
+\cite[Table 12.5]{BW} in type B. A block interchange
+has value $z$, and a reversal has value $z$ for
+$\ell\equiv1\bmod4$ and one for $\ell\equiv3\bmod4$.
+Reversals of different letters are conjugate. Since
+$\zeta(z)=-\zeta(1)$, this gives \eqref{eq:rel-twist}.
+The assertion for $t=0$ is empty.
+\end{proof}
+
+\subsection{Evaluation at a mixed element}
+
+Here is a local calculation of the ratio in
+\eqref{eq:rel-cycle}. It uses a single cuspidal mark even
+when the even-dimensional seed has two faithful systems.
+
+In $M_w$ put $t_0$ equal to the semisimple part of the
+chosen residual $x_0$. Choose one regular unipotent on
+each returning two-block, kept fixed throughout this
+calculation. On unipotents of the two-blocks let $Y$ be
+the product of the quadratic two-chain signs relative
+to these choices, zero for a nonregular block. Use the
+actual return field and its linear or unitary determinant.
+Let $\alpha$ run over the rational points of the connected
+block scalar torus. On a cycle $(j,\tau)$ a parameter $a$
+has $a^{q^j-\tau}=1$ and specifies the successive coordinates
+by Frobenius, using inversion on switching to the opposite.
+Lift a block scalar $a I_2$ by determinant root $a$.
+Write $\theta(\alpha)$ for the central character on this
+torus. It is the product of the quadratic characters of
+the cyclic parameter groups. Indeed in the dual torus
+the scalar cocharacter takes the two selected eigenvalues
+to their product divided by the multiplier, here
+$c(-c)/\mu=-1$. This is fixed also by inversion.
+
+For $x=su$ set $H=C_{G_m}(s)$. For each $\alpha$ keep
+$t=\alpha t_0$ if conjugate to $s$ and choose $a_t$
+with $a_t t a_t^{-1}=s$. In forming these tuples it suffices
+to try the eigenvalues of the vector image of $s$ for
+each parameter $a$. Take $K=C_{M_w}(t)$ and on its
+unipotents use
+\[
+        f_t(v)=Y(v_{\rm blocks})\,m(t_0 v_{\rm res}),
+\]
+extended by zero. Here $m(\cdot)$ is the mark of
+Section~\ref{sec:triangular}. Define
+\begin{equation}\label{eq:rel-local-sum}
+       B_w(x)=\sum_{\alpha}
+           \theta(\alpha)
+             \big(R_{{}^{a_t}K}^{H}({}^{a_t}f_t)\big)(u)
+\end{equation}
+over the retained points. Then
+\[
+              P_w(x)= C_m B_w(x)/B_w(x_m).
+\]
+Indeed the two-chain test and the tensor calculation in
+the proof of \eqref{eq:rel-local} exhaust the possible
+semisimple positions. For each tuple there is only one
+residual semisimple class, and different tuples cannot
+be conjugate inside $M_w$. On each position the original
+source equals $\theta(\alpha) f_t$ times the same nonzero
+product of the rank-one values and the cuspidal value,
+up to the single order of $E_w$. The algebraic
+centralizers in $G_m$ and $M_w$ are connected. Thus
+geometric conjugacy of rational points suffices, and
+the transporter and class counts of
+Section~\ref{sec:paired} give \eqref{eq:rel-local-sum}
+with no extra factor. The common multiplier cancels.
+In particular one must retain both the torus parameter
+and the conjugator in this formula. Conjugation to a
+central translate can change the value of the mark.
+
+For completeness the local inductions in
+\eqref{eq:rel-local-sum} may be evaluated as follows.
+\begin{enumerate}
+\item Use \eqref{eq:ell-pull} and the return convention
+of Section~\ref{sec:ell-factors}. On the free factors use
+\eqref{eq:ell-a}. The two sign spaces have the respective
+seed dimensions $T_d,T_{d-1}$ enlarged by multiples of
+four according to which cycles have scalar $+1$ or $-1$.
+The added spaces are split, also on a dual return, as
+in that section. In particular the even residual volume
+is rational.
+\item On each sign factor with seed $\lambda_i$ prescribe
+the primitive signs of the reference residual vector
+class. On the seed space use the function supported on
+this one special orthogonal class, taking the spinor
+sign of a proper conjugator from a reference unipotent
+there. It is well defined since the primitive signs are
+constant on this space. The centralizer consists of
+an odd-order radical and even products of chain
+reflections, all of square spinor norm. Use the product
+with the regular two-chain signs in the Levi. To match
+a twisted Levi, transport the reference tuple by a Lang
+element for a representative in the connected centralizer
+of the seed tuple, as in Section~\ref{sec:ell}. Use the
+same component marks in this transport.
+\item On the covering product these are the required
+source functions up to one scalar. Indeed the allowed
+residual vector classes are a single orbit on each
+factor since a chain reflection corrects the determinant.
+Conjugation on either space by a proper vector isometry
+fixes the semisimple lift and multiplies the mark by
+the spinor sign of that isometry. This proves the product
+rule by covariance, also after transport. Determine the
+scalar by evaluating $\,{}^{a_t}f_t$ on the image of the
+one chosen tuple on which the factor functions are one.
+Choose the residual references by transporting
+the prescribed primitive forms into the two factors.
+This step keeps the orientation of the actual volume.
+\item On a spin factor with $t'$ two-blocks use
+\eqref{eq:ell-matrix} and \eqref{eq:ell-twist} for
+the faithful series of \cite[II, \S14]{Dis} with seed
+$\lambda_i$, relative group $W_{t'}$ and correction
+\eqref{eq:rel-twist}. For $B_1$ there use the two-block
+rational flag rule of Section~\ref{sec:ell} with just
+one change. At the final quotient use the prescribed
+seed function above, zero on all other classes. The
+graph cancellations use only covariance, so the same
+counts apply. If there are two seed systems, project
+on both relevant series using the component traces
+there and add their answers.
+\end{enumerate}
+
+To justify the last step, the seed function has covering
+sign minus and on its geometric orbit is a combination
+of the faithful component traces. All are cuspidal, as
+already seen, and constant multiples are allowed by
+linearity. Relative Frobenius is trivial and the shift
+from IC normalization to the exponents $b_i$ is still
+common to the block. Hence the proof of
+Proposition~\ref{prop:ell-calibrate} applies with
+\cite[Proposition 8.5]{BW} and
+Proposition~\ref{prop:rel-twist} replacing evaluation on
+the regular orbit. Different blocks have disjoint sets of
+pairs, so projection of the untwisted flag value supplies
+the coefficient on each one separately. Marks and finite
+extension traces persist along the same prime progressions
+as there. This proves the formula even when a denominator
+of the rational interpolation needs cancellation. No
+field-size condition enters the calculation.
