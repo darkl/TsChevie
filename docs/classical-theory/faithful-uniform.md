@@ -14,6 +14,9 @@ Green functions**. The character of the covering kernel is retained
 by the torus pairing. We give a criterion for the formula to yield
 one row, an explicit test on dual eigenvalues in types B and D, and
 a way of identifying precisely what is lost in a splitting restriction.
+For a two-member restriction with a compatible linear factor the
+[signed parabolic recursion](signed-induction.md) separates the two
+rows and preserves the covering sign.
 All results are for odd $q=p^f$, including $p=3$. They use finite
 groups of rational points of connected algebraic groups. Type D has
 split or orthogonal graph Frobenius. No triality automorphism is used.
