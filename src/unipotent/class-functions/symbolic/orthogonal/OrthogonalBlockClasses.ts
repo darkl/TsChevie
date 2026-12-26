@@ -82,7 +82,8 @@ export interface OrthogonalBlockChoice {
 
 const choices = new Map<string, readonly OrthogonalBlockChoice[]>();
 
-function factorOrder(rank: number, form: WittForm | undefined): LaurentPolynomial {
+/** Order polynomial of the connected SO factor, including a line or a torus. */
+export function orthogonalFactorOrder(rank: number, form: WittForm | undefined): LaurentPolynomial {
   if (form !== undefined) {
     return classicalDOrderProduct(rank, form === 'nonsplit').shift(rank * (rank - 1));
   }
@@ -117,7 +118,7 @@ function identityBlock(
       columns: Object.freeze([Object.freeze([0, 0] as const)]),
     }),
     form,
-    order: factorOrder(rank, form),
+    order: orthogonalFactorOrder(rank, form),
     identity: true,
     greenColumns: Object.freeze([]),
   });
@@ -189,7 +190,7 @@ function rootedBlocks(
   }
   const native = nativeOrbits(dimension, form, data);
   const raw = effectiveRationalColumns(data);
-  const order = factorOrder(rank, form);
+  const order = orthogonalFactorOrder(rank, form);
   let cache: ClassicalFamilyData | undefined;
   const family = (): ClassicalFamilyData => (cache ??= build());
 

@@ -9,7 +9,7 @@ import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaur
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { MultiplierSquareClass, SymplecticClassInfo } from '../SymplecticClassTypes.js';
-import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import { rationalClassSize, realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
 import { traceOrbitMultiplicity } from '../TraceOrbits.js';
 import type {
   ProjectiveSymplecticCatalogOptions,
@@ -25,7 +25,6 @@ import {
 import {
   projectiveSymplecticJordanLift,
   projectiveSymplecticJordanCentralizer,
-  projectiveSymplecticJordanSize,
 } from './ProjectiveSymplecticJordanData.js';
 import type {
   NumericProjectiveSymplecticJordanInfo,
@@ -163,7 +162,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
         return order();
       },
       get classSize(): RationalLaurentPolynomial {
-        size ??= projectiveSymplecticJordanSize(groupOrder, order());
+        size ??= rationalClassSize(groupOrder, order());
         return size;
       },
       classExists(fieldSize: number | bigint): boolean {

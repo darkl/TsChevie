@@ -368,6 +368,23 @@ export {
   evenOrthogonalClassTypes,
 } from './class-functions/catalogs/orthogonal/EvenOrthogonalClassCatalog.js';
 export { EvenOrthogonalJordanCatalog } from './class-functions/catalogs/orthogonal/EvenOrthogonalJordanCatalog.js';
+export {
+  GOClassCatalog,
+  goClassTypes,
+  pgoClassTypes,
+} from './class-functions/catalogs/orthogonal/GOClassCatalog.js';
+export type {
+  GOClassCatalogOptions,
+  GOClassInfo,
+  GOClassMark,
+  GOClassProfile,
+  GOClassExistenceCondition,
+  NumericGOClassInfo,
+} from './class-functions/catalogs/orthogonal/GOClassTypes.js';
+export type {
+  TraceClassCount,
+  TraceClassCountBranch,
+} from './class-functions/catalogs/projective/ProjectiveTraceCounts.js';
 export type {
   EvenOrthogonalJordanBlock,
   EvenOrthogonalConnectedLabels,

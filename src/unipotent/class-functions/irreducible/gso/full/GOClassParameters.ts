@@ -1,7 +1,7 @@
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import type { SignedJordanCycle } from '../../../symbolic/ConstrainedExpressionTypes.js';
-import { orthogonalWittSign } from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { evenJordanForm } from '../../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { evenOrthogonalRegularClass } from '../../../symbolic/orthogonal/EvenOrthogonalCycles.js';
 import { evenOrthogonalJordanClass } from '../../../symbolic/orthogonal/OrthogonalJordanCycles.js';
 import type { SymbolicElement } from '../../../symbolic/SymbolicElementTypes.js';
@@ -172,10 +172,7 @@ export function goNonsquareClass(
 
   let exchanged: GSONonsquareClass['exchanged'];
   if (dimension > 0) {
-    let form: 'split' | 'nonsplit' = 'split';
-    if (orthogonalWittSign(data.cycles, domain) === -1) {
-      form = 'nonsplit';
-    }
+    const form = evenJordanForm(data.cycles, domain);
     exchanged = { rank: dimension / 2, form, ...label };
   } else if (returnLabel !== undefined) {
     throw new RangeError('A return label requires a nonempty exchanged space');

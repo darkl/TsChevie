@@ -1424,6 +1424,32 @@ if (inferredGOClass.kind === 'connected') {
   inferredGOClass.orientation;
 }
 const goVector = rootdatum('so', 18);
+const goCatalog: import('tschevie').GOClassCatalog = goOuterAPI.goClassTypes(goVector, {
+  determinantSign: -1,
+  multiplierSquareClass: 'square',
+});
+const goProfile: import('tschevie/unipotent').GOClassProfile = {
+  kind: 'square-outer',
+  scalarOrder: 1,
+  primary: [],
+  plusOne: { rank: 8 },
+  minusOne: { rank: 0 },
+};
+const goFamily: import('tschevie').GOClassInfo = goCatalog.classInfo(goProfile);
+const goMark: import('tschevie').GOClassMark = goFamily.rationalMarks[0];
+if (goMark.kind === 'square-outer') {
+  const discriminant: 1 | -1 = goMark.minusDiscriminant;
+  // @ts-expect-error Odd eigenspaces carry no even Witt form.
+  goMark.plusOne.form;
+}
+const pgoCatalog = goOuterAPI.pgoClassTypes(rootdatum('pso', 18));
+const pgoCount: import('tschevie').TraceClassCount = pgoCatalog.classCountFormula;
+const pgoParameter: import('tschevie').GOClass = pgoCatalog.classInfo(goProfile).parameter;
+const goNumeric: Iterable<import('tschevie').NumericGOClassInfo> = goCatalog.specialize(3);
+// @ts-expect-error A nonsquare return takes one quadratic label.
+goCatalog.classInfo({ kind: 'nonsquare', scalarOrder: 2, primary: [], minusOne: { rank: 1 } });
+// @ts-expect-error The scalar order is required even for a single trace stratum.
+goCatalog.classInfo({ kind: 'square', primary: [] });
 const goSquareOuter: import('tschevie/unipotent').GOSquareClassInput<
   import('tschevie').OddFieldOrthogonalOuterClass
 > = {

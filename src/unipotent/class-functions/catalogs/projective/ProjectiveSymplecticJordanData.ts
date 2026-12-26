@@ -1,5 +1,4 @@
 import { ONE, q, LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { gcd } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { linearCentralizerOrder } from '../../GeneralLinearClasses.js';
 import { symplecticBlockClass } from '../../symbolic/symplectic/SymplecticBlockClasses.js';
@@ -116,16 +115,4 @@ export function projectiveSymplecticJordanCentralizer(
     order = order.mul(returnField(centralizer, block.returnDegree));
   }
   return order.mul(scalarOrder).divExact(orbitSize);
-}
-
-/** Divide out a constant component factor before exact polynomial division of the group order. */
-export function projectiveSymplecticJordanSize(
-  groupOrder: LaurentPolynomial,
-  centralizer: LaurentPolynomial,
-): RationalLaurentPolynomial {
-  const content = centralizer.coefficients.reduce(
-    (factor, coefficient) => gcd(factor, coefficient),
-    0n,
-  );
-  return new RationalLaurentPolynomial(groupOrder.divExact(centralizer.divExact(content)), content);
 }

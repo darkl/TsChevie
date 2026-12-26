@@ -1,4 +1,5 @@
-import { ONE } from '../../../algebra/LaurentPolynomial.js';
+import { gcd } from '../../../algebra/Rational.js';
+import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import { factorial } from '../../classical/characters/SymmetricCharacters.js';
 
@@ -84,4 +85,16 @@ export function totalMultiplicity(families: Iterable<ClassMultiplicity<bigint>>)
     total += info.classMultiplicity;
   }
   return total;
+}
+
+/** Divide out a constant component factor before exact polynomial division of the group order. */
+export function rationalClassSize(
+  groupOrder: LaurentPolynomial,
+  centralizer: LaurentPolynomial,
+): RationalLaurentPolynomial {
+  const content = centralizer.coefficients.reduce(
+    (factor, coefficient) => gcd(factor, coefficient),
+    0n,
+  );
+  return new RationalLaurentPolynomial(groupOrder.divExact(centralizer.divExact(content)), content);
 }

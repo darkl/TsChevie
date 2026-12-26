@@ -38,7 +38,8 @@ function select(block?: EvenOrthogonalJordanBlock): EvenBlock {
   return undefined;
 }
 
-function fullOrbit(block: OrthogonalBlockChoice): EvenOrthogonalBlockOrbit {
+/** Include the local Witt form with the full isometry orbit of a connected label. */
+export function fullOrbit(block: OrthogonalBlockChoice): EvenOrthogonalBlockOrbit {
   if (block.form === undefined) {
     throw new Error('Expected an even-dimensional orthogonal factor');
   }
