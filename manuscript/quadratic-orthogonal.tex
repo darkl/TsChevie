@@ -360,3 +360,429 @@ for $b$ sufficiently large. Hence exactly one value
 is nonzero. Inversion and \eqref{eq:nr-squares} give
 \eqref{eq:nr-start}.
 \end{proof}
+
+\subsection{Normalizing the words}
+
+For $d>0$ take the two inputs $D,HD$ above. For
+$d=0$ take just the one input $D$. Write
+$L_{w,v}=K^c_w K^x_vD$ for signed types of sizes
+$l,m$. Use the single-slot words on the axes to
+determine the following real signs.
+\begin{enumerate}
+\item At size $b$ on either axis use the lengthening
+test $y_b$ of Section~\ref{sec:mix}, taking the
+positive space with positive primitive signs as
+the enlarged space. At the formal vacuum use a
+regular class as there. For $d=0$ on the $c$ axis
+separate the words by $t_0=\nu(w)$, the product
+of their signs. Otherwise use all words of size $b$
+together.
+\item Within each list take the ratio of a word value
+at $y_b$ to the value of a fixed word there. Denote
+the signs so obtained by $b_c(w),b_x(v)$, with empty
+ratio one. For $d=0$ the two lists of positive size
+on the $c$ axis are normalized independently.
+\end{enumerate}
+All values here are computable by the local rule of
+Section~\ref{sec:mix} with $K$ in place of $J$,
+so evaluate the indicated reflection on the argument.
+Use \eqref{eq:nr-start} with its two actual central
+values above each assignment. For $d=0$ use the pure
+orientation with its covering mark.
+
+\begin{thm}\label{thm:nr}
+Let $\varphi_{A,B}$ be the signed permutation character
+of the ordered orthogonal bipartition and $\varphi_L$
+the analogous character of the quotient of $\lambda$.
+Then the following is an individual ordered spinor
+difference on all rational classes:
+\begin{equation}\label{eq:nr-main}
+      \sum_{[w],[v]}
+      \frac{\varphi_{A,B}(w)\varphi_L(v)}
+           {z_w z_v}\, b_c(w)b_x(v)L_{w,v}.
+\end{equation}
+For $d>0$ apply $H$ to give the second one. For
+$d=0$ and $A\ne B$ use also $(B,A)$, equivalently
+apply $H$. At equal rows there is only one.
+The formula gives both orientations by $R$ or by
+the initial choice of $\beta$.
+\end{thm}
+
+\begin{proof}
+We give the sign argument, since parity and the
+commutator norms alone do not identify the columns.
+
+\smallskip\noindent\textbf{The axis test.}
+For $d>0$ the only possible contributions at $y_b$
+on the axis are the two pairs at the first-alphabet
+row. Indeed the local argument of
+Lemma~\ref{lem:mix-axis} now applies directly to
+the whole fixed-defect, fixed-core space spanned
+from the two starting differences. The wave-front
+minimum is unique at that label by the largest-bead
+and first-row arguments there. The two orientations
+of the primitive signs lie in the same collection
+of local blocks, and we use all of them in the
+open trace test. For a word from $D$ the value
+is nonzero, and for the same word from $HD$ it is
+zero. In fact the unique open flag has the prescribed
+primitive signs after shortening, and the two
+starting assignments have different dimensions.
+The untwisted flag result persists on twisting:
+all systems on this open orbit have the same
+correction \eqref{eq:rel-twist}, and the only
+block scalars on the enlarged space are $+1$.
+The extra reflection can be taken on the positive
+space as negation of one odd chain of positive
+primitive sign, fixing the lift. At the row each
+word has just one nonzero coefficient of magnitude
+one among the two pairs, by unique hook predecessors
+and Proposition~\ref{prop:nr-abs}. The reflected
+partner under $H$ has the complementary coefficient.
+Thus all the words from $D$ select the same row
+pair and their coefficient ratios are exactly
+the prescribed signs.
+
+For $d=0$ the $x$ assertion at the initial orthogonal
+rank is the pure calculation. On the $c$ axis
+the two row pairs are exchanged by $H$. A word
+from $D$ has eigenvalue $\nu(w)$, so use the
+corresponding unit eigenvector of the two row
+differences. The coefficient there has magnitude
+$\sqrt2$ for $b>0$, by the first insertion from
+equal rows and then the unique predecessors.
+The same open argument gives a nonzero value
+at the enlarged point and excludes the other
+symbols. Here the trivial unipotent label alone
+has minimum exponent. For a formal initial vacuum
+use the regular calculation $(G')$ of
+Section~\ref{sec:ell} and the regular restriction
+argument of Lemma~\ref{lem:mix-axis}. This proves
+the ratio assertion separately on the two lists.
+In particular each list may be ordered by its own
+row coefficient. Changing either eigenvector sign
+can only exchange or reverse the two actual
+differences at that vertex.
+
+\smallskip\noindent\textbf{Two copies in positive defect.}
+Work first in the graph with four ordered partitions,
+two for each slot. Choose orders and names for the
+two pairs at each vertex so that the positive
+one-box maps on every edge are identity matrices.
+Indeed, around a diamond the two products agree
+by the off-diagonal commutator with an adjoint:
+the two sides of a diamond have a unique common
+parent and child. Each edge is an orthogonal signed
+permutation. Any two increasing paths to a vertex
+are related by such diamonds, since they are linear
+extensions of the box orders. This also makes $H$
+the same signed interchange at every vertex.
+
+For the negative one-box maps the matrix on adding
+a box in a given alphabet is constant. Commuting
+with a positive one-box map or its adjoint transports
+the matrix across any other disjoint addition.
+For additions in the same slot use the adjoint
+between the two middle vertices of the diamond
+to isolate the required edge. Thus it depends
+at most on the position of the box: the other
+boxes incomparable with it can be removed in reverse
+order. Two horizontally or vertically successive
+positions can be added as a domino with just one
+intermediate partition, so commuting the two
+upward maps equates their matrices also. Within
+each slot the two constants are negatives by the
+diagonal commutator with the positive adjoint
+at the origin. On the first alphabet the axis
+test forces the matrix to preserve the first
+copy. For $c$ it anticommutes with $H$, hence is
+$\pm\diag(1,-1)$, and for $x$ it commutes, hence
+is scalar.
+
+Every longer insertion preserves both copies.
+For an $x$ move commute with a negative $c$ box.
+For a $c$ move in one alphabet commute with a
+negative $c$ box in the other. Commuting first
+with the positive box shows that the long matrix
+does not change on adding that box. In the second
+comparison it must therefore commute with
+$\diag(1,-1)$. Each comparison uses just one
+intermediate vertex in each order, since the
+two alphabets changed are distinct and the lengths
+differ. Likewise a matrix in either slot is
+independent of the other slot by commuting with
+its positive one-box additions.
+
+On the first copy each axis can now be identified
+by the integral argument of Section~\ref{sec:rel}.
+We check the grouping point. Group positive cycles
+in a rational split linear selection. The tensor
+rule used in Proposition~\ref{prop:nr-abs} and
+the regular linear comparison of
+Lemma~\ref{lem:mh-order} give the integral average
+\eqref{eq:rel-h} after normalizing by the coefficient
+at the row. Indeed the row coefficient in the grouped
+comparison is a unit for the linear row and residual
+row and zero otherwise. For $c$ use
+\eqref{eq:rel-group}: on the orthogonal return
+the positive torus cycles of the grouped
+$\GL_j(q^2)$ add ordinary hooks in fixed positive
+defect, with the usual rim-hook signs. For $x$
+use the two partition comparisons of
+Proposition~\ref{prop:mix-identify}. The ordinary
+coefficient one here is for the sum over the two
+source pairs at a given target member. Positivity
+and diagonal equivariance force the signed row map
+to be a signed permutation, since the two input
+pairs together give the two target pairs once.
+Refining the linear row and composing uses the
+same power of $R$ on all terms, depending only
+on the total length. All refined row maps preserve
+the first copy, so the grouped one does too. The
+linear normalization signs are consequently the
+ratios of row coefficients as in \eqref{eq:rel-h}.
+This also gives the required grouped parity on
+the first copy at size two: from the empty input
+the two possible copies contribute in different
+positions by the copy preservation and $H$.
+Thus the one-box, mixed-coordinate and Jacobi--Trudi
+argument there applies to each slot. It gives
+\eqref{eq:nr-main} on this copy, and $H$ gives the
+other.
+
+\smallskip\noindent\textbf{Equal row lengths.}
+Take $d=0$ and first fix the second slot. At
+orthogonal rank zero use the chosen single $x$
+difference. Its $H$ eigenvalue is positive by
+commutation with $x$ and spanning from the core.
+All equal-row vertices have this eigenvalue:
+on the basis of $c$ words the trace series of $H$ is
+\[
+       \prod_{j\ge1}\frac1{(1-u^j)(1+u^j)}
+                    =\prod_{j\ge1}(1-u^{2j})^{-1}.
+\]
+This counts exactly these vertices and all other
+vertices have trace zero. The words span for each
+fixed second-slot label by their norms and count.
+
+We detail how to unfold the graph on unordered
+pairs of partitions. This is necessary because a
+one-box edge at an equal pair has a rectangular
+matrix. Let $W_P$ be the real coordinate space at
+the unordered pair underlying $P=(A,B)$, in the
+individual differences. Thus $H$ is the interchange
+in a suitable basis, or $1$ if $A=B$. Temporarily
+mark the first beta set by a very long positive
+shift from a distant full level to a distant empty
+level, as in \eqref{eq:ab-mark}. It preserves both
+row lengths. Within any fixed finite range the
+marked vertices for the \emph{ordered} $P$ are
+distinct and all have two coordinates. For an old
+edge $P\to Q$, write $C_{Q,P}$ for its actual
+matrix, $\widehat C_{Q,P}$ for the marked matrix
+and $B_P$ for the matrix of the long marking step
+on $W_P$. We have
+\begin{equation}\label{eq:nr-marker}
+  \widehat C_{Q,P} B_P=B_Q C_{Q,P}
+                  \qquad(Q\text{ unequal}).
+\end{equation}
+The same assertion applies to a reversed edge with
+adjoints. Indeed commuting the long positive shift
+with the old step gives the two orders. The distant
+levels force the marking step. When $Q$ is unequal
+only the stated intermediate ordering can give
+the marked target: if both orders were reachable
+by one move from the same ordered input, that
+input would have to be equal, and then the marked
+input is unique. This proves \eqref{eq:nr-marker},
+including an equal $P$. For equal output use the
+reversed identity. For unequal $P$ the matrix $B_P$
+is a signed permutation, and for equal $P$ a column
+with two entries of absolute value one, fixed by
+interchange.
+
+Normalize the marked positive one-box matrices
+to identity as in positive defect. For the diamonds
+and the disjoint-step comparisons used there the
+distant levels cannot intervene, since the two
+changed boxes or disjoint moves are prescribed
+on the old levels. This also applies to two
+successive positions in a domino. Thus on the
+marked graph the two negative one-box matrices
+are constants $S_X,S_Y$ anticommuting with
+interchange. These arguments on finite ranges
+give simultaneous matrices on the whole graph
+by taking a diagonal subsequence, since there
+are finitely many choices for each matrix.
+Equation \eqref{eq:nr-marker} is retained. At
+an unequal vertex with no equal neighbour, such
+as $((3),\varnothing)$, transfer the diagonal
+commutator with the positive adjoint by $B_P$.
+Each alphabet has one more addable than removable
+box. This gives $S_X+S_Y=0$.
+
+Write $J$ for interchange and $\bar P=(B,A)$.
+The matrices $B_{\bar P}B_P^{-1}$ are constant
+on unequal ordered vertices, by the positive
+one-box identity. This graph is connected:
+two distinct occupied sites in the Young graph
+can be moved to any prescribed unordered pair
+without coincidence, by moving along a finite
+spanning tree and filling or clearing its leaves
+successively. At a vertex with three neighbours
+one can interchange the two sites using the
+third branch. Hence ordered pairs communicate too.
+The constant is a signed permutation commuting
+with $J$. By an edge from equality it fixes
+$(1,1)^{\rm t}$, and it conjugates $S_X$ to
+$-S_X$ by a negative edge between unequal pairs.
+It must be $J$.
+
+For any longer hook in the first alphabet the
+marked matrix is independent of the second
+partition, by the disjoint positive box comparison.
+It commutes with $S_Y$ by the negative box comparison.
+Since $J$ and $S_Y$ anticommute, the matrix is
+a scalar sign times $1$ for positive hooks and
+times $S_X$ for negative hooks. Indeed a matrix
+commuting with $S_Y$ is in the span of $1,S_Y$,
+and the two types respectively commute and
+anticommute with $J$. In the other alphabet
+the matrices are their $J$ conjugates by the
+transpose identity for $B_P$, using an unequal
+pair with unequal output to compare and then
+independence of the unused partition.
+
+For precision, identify the two ordered unit
+vectors over an unequal pair with $B_P^{-1}e_1$
+and $B_P^{-1}e_2$ respectively. At equality use
+the sign making $B_P$ the all-ones column.
+Write $S_X(1,t_0)^{\rm t}=s_{t_0}(1,-t_0)^{\rm t}$
+for $t_0=\pm1$. Divide each negative insertion
+on the $H=t_0$ space by $s_{t_0}$. In the ordered
+basis the resulting matrices have the form
+\[
+                        T_{j,\tau}(X)+\tau T_{j,\tau}(Y)
+\]
+with single-alphabet signed hook matrices $T_{j,\tau}$.
+Indeed this follows on the two eigenlines directly
+from \eqref{eq:nr-marker}, using the transpose
+identity to switch the alphabet. At equality the
+all-ones column gives the two entries individually,
+or $\sqrt2$ on the unit eigenline. For an equal
+output use the transpose, since
+$S_X^{\rm t}(1,-t_0)^{\rm t}=s_{t_0}(1,t_0)^{\rm t}$.
+This verifies both rectangular cases.
+
+Here $T_{1,+}=p_1$. For $j>1$ the commutator
+with its two-alphabet removal shows
+$[p_1^\perp,T_{j,\tau}]=0$ in each alphabet by
+the distinct bidegrees. The division just made
+commutes with positive removals. This condition
+alone forces $T_{j,\tau}$ to be $p_j$ up to a
+global sign. To see it, on the empty partition
+the $j$ possible hooks have alternating coefficients
+by one-box removal. Subtract the corresponding
+multiple of $p_j$ and induct on input size. The
+result on any nonempty partition is killed by
+one-box removal. Its coefficient for a bead move
+$u\to u+j$ vanishes if there is an original
+one-step removal disjoint from the endpoints:
+that removal after the move gives a unique
+intermediate of the two prescribed lengths.
+Otherwise fix an original removable box. In bead
+notation its bead must be $u$ or $u+j+1$.
+Remove any box of the output. A second contributing
+$j$-move from the same input could only start
+at $u-1$ or $u+1$: the two additions must have
+a common one-box predecessor, hence their sets
+of changed positions are joined by unit steps.
+More explicitly, cancellation with the subsequent
+unit removal must be at the new bead or the old
+vacancy, leaving a net $(j-1)$-move with just
+these two factorizations. In either alternative
+the fixed original removal is disjoint from the
+other move (a common vacancy or bead would require
+the wrong initial occupancy). Its coefficient
+has therefore already vanished. This proves the
+induction.
+
+We have obtained the usual two power sums with
+possible signs per insertion and source eigenvalue.
+On a word from the vacuum these signs are exactly
+removed by the coefficient ratios at the row, up
+to one sign per final eigenvalue. The latter just
+exchange or reverse the two ordered vectors, or
+change the sign of the single fixed vector. Finally
+the $c$ matrices may be taken the same at every
+second-slot label. Indeed a fixed $x$ edge gives
+signed isomorphisms on every orthogonal vertex,
+intertwining the $c$ matrices by commutation and
+the unique intermediate label on a mixed square.
+Transport along any path from the core. Two paths
+agree after fixing the sign at orthogonal rank
+zero, since the $c$ words from that rank span.
+Consequently the $x$ calculation at rank zero
+applies unchanged throughout. The orthogonal
+expansion in the words now gives
+\eqref{eq:nr-main}.
+\end{proof}
+
+\subsection{The ordinary component}
+
+In the equal-row case the connected fork over
+$q^2$ is uniform, so the marked torus formula
+on one connected lift gives the entire pair sum
+after restriction. In fact each fork restricts
+to the same two members. Thus \eqref{eq:nr-main}
+gives both individual values in this case. With
+two pairs one still needs their total and their
+difference as \emph{pair sums}. The latter is the
+component $a_0$, positive on the spinor cocycle.
+A torus projection of the total can also miss a
+nonuniform part.
+
+There is an exact way to specify the remaining
+ordinary calculation independently of extension
+labels. For each difference $\Delta$ of
+Theorem~\ref{thm:nr} let $n$ be the common Jordan
+degree of its two members, including division by
+the packet size. Use one lift $x_C$ per supporting
+spin class $C$ and put
+\[
+  m_{C,C'}(g)=|\{x\in C:x^{-1}g\in C'\}|.
+\]
+Then its own pair sum is
+\[
+       S_\Delta(g)=\frac{n}{|G|}
+              \sum_{C,C'}\Delta(x_C)\Delta(x_{C'})
+                                            m_{C,C'}(g).
+\]
+This follows from Schur orthogonality for normalized
+convolution. In particular even the relative labelling
+of the two sums is fixed by the signed calculation.
+The needed counts concern only the supports of the
+two-block inductions above, with the signs of central
+translates retained. This identity gives a finite
+reduction. A symbolic formula for these class products
+or directly for the missing ordinary functions in
+general rank remains to be found.
+
+For a check on the order-four case take $r=a=1$
+at $q=3$. Then $d=2$, $k=1$, $(i,j)=(3,0)$.
+The group is $\mathrm{Spin}_6^-(3)\simeq\SU_4(3)$
+and the four degrees in a faithful central sector
+are $(3^3+1)(3^2-1)(3^4-1)/(4\cdot10\cdot2)=224$.
+In the projective rows for \texttt{4.U4(3)} of
+\cite{CT}, take the two indicated Galois pairs
+of this degree. Their differences are supported
+on columns $16,17$ and $18,19$ respectively, with
+opposite values $3\sqrt{-3},-3\sqrt{-3}$ on each
+pair of columns up to order. This is
+\eqref{eq:nr-start}, since $t=2$ and $D_3=3$.
+Each column has projective centralizer order $27$.
+With one lift over each of the twenty columns the
+four rows have Gram $I_4$ and the two pair residuals
+give the two blocks $(\delta_{ij}-1/2)$. This
+checks separation of the supports without assigning
+the signs of the table representatives.
