@@ -618,6 +618,146 @@ Spin count changes from zero to six between $q=3$ and $q=9$,
 and the nonsplit count changes from six to zero. These checks
 concern dimensions, not preferred extension scalars.
 
+## Ordering the two traces and isolating the missing calculation
+
+The normalized intertwiner in (5) is not part of an ordinary
+character table. One can eliminate the operator itself and fix
+a coherent sign using one column. The following identity is a
+finite-group consequence of Schur orthogonality. It applies to
+all three pairs above.
+
+**Proposition 5.** For a self-twist row of degree $m=\chi(1)$ set
+$$
+ P_\chi(x,y)=\frac{m}{|L_0|}
+       \sum_{l\in L_0}\epsilon(l)\chi(xly^{-1}l^{-1})
+       \qquad (x,y\in M).
+       \tag{9}
+$$
+Then
+$$
+     P_\chi(x,y)=D_\chi(x)\overline{D_\chi(y)}.
+     \tag{10}
+$$
+Consequently select one marked class $a$ with $P_\chi(a,a)>0$
+and one square root $c$ of $P_\chi(a,a^{-1})$. The order
+$D_\chi(a)=c$ gives
+$$
+ \boxed{\displaystyle
+      \chi_\pm(x)=\frac12\left(\chi(x)
+                    \pm\frac{P_\chi(x,a)}{\overline c}\right).}
+       \tag{11}
+$$
+One may for instance take the root of positive real part, or the
+one of positive imaginary part if both are imaginary. This is a
+choice of order. A different named order needs one calibration
+at the chosen column. There is no independent sign choice at
+other columns.
+
+**Proof.** The operator
+$$
+      |L_0|^{-1}\sum_l\epsilon(l)\rho(l)\rho(y^{-1})\rho(l)^{-1}
+$$
+transforms by $\epsilon$ under conjugation and hence is scalar
+times $A$. Multiplying by $A$ and taking traces identifies the
+scalar as $D_\chi(y^{-1})/m$. Now $A$ is self-adjoint and
+$D_\chi(y^{-1})=\overline{D_\chi(y)}$. Multiply instead by
+$\rho(x)$ and take traces to get (10). The two constituents are
+distinct, so a nonzero column exists, and
+$P_\chi(a,a^{-1})=D_\chi(a)^2$. This proves (11). Twisting the
+upstairs row by any character of $L_0/M$ changes neither (9)
+nor the restricted sum. $\square$
+
+For computation the only class multiplication data needed for
+(11) are the **signed** counts
+$$
+ c_{x,a}(C)=\frac{1}{|L_0|}
+      \sum_{\substack{l\in L_0\\ xla^{-1}l^{-1}\in C}}\epsilon(l)
+$$
+for $M$-classes $C$, or their contraction with the known restricted
+row. The same expression works after fusing classes under $L_0$
+because the restricted sum is invariant. The sum in (9) can use
+any transversal modulo rational scalars with the corresponding
+change of denominator. For the standard spin cover it reduces
+to a sum over $H$, acting by lifts as in (1). An unsigned
+class multiplication count loses the difference of the two
+orientations.
+
+Equation (9) is exact, but directly summing over a finite group
+of order depending on $q$ does not give a rank-general symbolic
+evaluator. It specifies a remaining problem precisely. It suffices
+to compute one nonzero column of this rank-one matrix, with its
+inverse entry, per unordered pair, on the support of Theorem 1
+or Proposition 3. Equivalently one can determine the twisted
+trace by local coefficients with one global normalization.
+Individual sign choices for a collection of square roots of
+diagonal norms would lose the relative phases.
+
+### A complete calibration in rank one
+
+Identify $H=\mathrm{PGL}_2(q)$, $S=\mathrm{SL}_2(q)$ and
+$\Omega=\mathrm{PSL}_2(q)$. Write $\delta=\kappa_q(-1)$,
+choose the square root $G^2=\delta q$ as in (11), and put
+$u_b=\left(\begin{smallmatrix}1&b\\0&1\end{smallmatrix}\right)$
+for $b\ne0$. The only qualifying $H$-class in $\Omega$ is
+the nonidentity unipotent class, for either sign. Indeed a free
+pair would have length one, and a negative plane has repeated
+size one. On the full positive space the only admissible partition
+is $(3)$. Its centralizer in $H$ has order $q$ by direct
+matrix calculation. Thus (6) is a one by one matrix for each
+sign. The sign of the conjugator carrying $u_1$ to $u_b$ is
+$\kappa_q(b)$, since the connecting map from $\mathrm{PGL}_2$
+is determinant modulo squares. In particular inversion has sign
+$\delta$. Equations (6) and (10) give
+$$
+        D(u_b)=\kappa_q(b)G .
+$$
+There is one pair on each side. On $\Omega$ and on faithful $S$,
+respectively, the values are
+$$
+   \frac{\delta\pm\kappa_q(b)G}{2},\qquad
+   \frac{-\delta\pm\kappa_q(b)G}{2}.
+   \tag{12}
+$$
+On $-u_b$ in $S$ negate the faithful answer.
+
+For the first sum take the rational torus of order $q-\delta$
+in $H$ and a character of order four. Its inverse is distinct
+and obtained by tensoring with the quadratic character, which
+is the restriction of $\eta$ by the linear and norm-one formulas.
+The signed torus induction has norm one and positive degree
+$q+\delta$, hence is irreducible and self-twisted by Weyl
+inversion. Its value at $u_b$ is $\delta$. For the second sum use
+the torus of order $q+\delta$ in $S$ with its quadratic character.
+The central action is minus since $(q+\delta)/2$ is odd. This
+is the negation-stable rank-one case of the torus calculation:
+in the dual vector similitude group take a pair $\{x,-x\}$
+of multiplier $\mu=-x^2$ nonsquare. It is split for
+$\delta=-1$ and nonsplit for $\delta=1$. The Weyl stabilizer
+has order two, and the signed induction gives the pair sum,
+of degree $q-\delta$ and regular value $-\delta$. In both uses
+the ordinary Green function is one on a regular unipotent.
+In rank one this also follows from the unique fixed line on the
+flag projective line in the split case and the identity
+$R_{\rm nonsplit}(1)=2\cdot1-R_{\rm split}(1)$ for the two flag
+strata. This proves (12) including $q=3$, where the first two
+values at $u_1$ are the two nontrivial cube roots of unity.
+
+### Boundary of the result
+
+For a supplied ordinary row on $H$, the spinor self-twist test
+and Theorem 1 determine whether a difference is needed at the
+requested class. For the classical covering rows computed by
+the [marked torus formula](faithful-uniform.md), the upstairs
+row is available on the stated domain and (5) applies to the
+two-member restrictions. Proposition 4 isolates the local basis
+for unipotent differences, and (9)–(11) fix a common order.
+These results leave two distinct coefficient problems. The first
+is the symbolic evaluation of the signed trace on eligible columns
+beyond cases such as (12). The second is obtaining the part
+orthogonal to torus induction for a nonuniform connected dual
+label, including the exchanged exceptional factors over $q^2$.
+Neither can be inferred from agreement of principal Green tables.
+
 ## Sources
 
 * [DF] G. De Franceschi, M. W. Liebeck and E. A. O'Brien, [Conjugacy in finite classical groups](https://arxiv.org/abs/2401.07557), especially Proposition 7.1.3.
