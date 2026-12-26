@@ -1,3 +1,12 @@
+% Use a classic cross-reference table for browser PDF previews.
+\ifdefined\pdfminorversion
+  \pdfminorversion=4
+  \pdfobjcompresslevel=0
+  \pdfcompresslevel=9
+  % Let qpdf derive the final file identifier from the document.
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+\fi
 \documentclass[11pt,reqno]{amsart}
 \usepackage[a4paper,textwidth=151mm,textheight=231mm,centering,headsep=7mm]{geometry}
 \usepackage{amssymb,microtype}
