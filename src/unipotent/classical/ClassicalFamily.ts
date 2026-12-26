@@ -2,8 +2,7 @@
 // Classical Green assembly follows MIT Chevie.jl src/Ucl.jl. Copyright (c) 2025 Jean Michel and contributors; see LICENSES.
 import type { Matrix } from '../../algebra/Matrix.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
-import { SquareRootLaurentPolynomial } from '../../algebra/SquareRootLaurentPolynomial.js';
-import { Rational } from '../../algebra/Rational.js';
+import type { SquareRootLaurentPolynomial } from '../../algebra/SquareRootLaurentPolynomial.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import {
   RationalValueProvider,
@@ -12,249 +11,22 @@ import {
   type UnipotentClassMetadata,
 } from '../UnipotentFamily.js';
 import type { FiniteField } from '../FiniteField.js';
-import type {
-  ClassicalSpringerData,
-  ClassicalClass,
-  ClassicalSpringerSeries,
-} from './springer/ClassicalSpringer.js';
+import type { ClassicalClass, ClassicalSpringerData } from './springer/ClassicalSpringer.js';
+import type { Bipartition, ClassicalSymbol } from './characters/ClassicalSymbols.js';
 import {
-  classicalFourier,
-  type Bipartition,
-  type ClassicalSymbol,
-} from './characters/ClassicalSymbols.js';
-import type { WeylCharacterData } from '../green/GreenKernel.js';
-import { springerGreenBlock, type SpringerGreenBlock } from '../green/SpringerGreen.js';
-import { polynomialCombination, transformGreenRows } from '../green/GreenKernel.js';
+  classicalValueData,
+  effectiveRationalColumns,
+  type ClassicalFamilyData,
+  type ClassicalValues,
+} from './ClassicalValues.js';
 
-export interface ClassicalValues {
-  readonly green: readonly (readonly SquareRootLaurentPolynomial[])[];
-  readonly unipotent: () => readonly (readonly ValuePolynomial[])[];
-  readonly classSizes: readonly ValuePolynomial[];
-}
-/**
- * Inputs for the shared B/C/D assembly, with one relative Weyl datum per Springer series.
- * springer.series, series and their local-system/character orders must agree. symbols lists
- * classical unipotent parameters. Named triality rows use an empty symbol list and explicit Fourier data.
- * Each contributing series supplies indices in the almost-character basis.
- * Ranks and positive-root counts are semisimple, excluding any split central torus.
- */
-export interface ClassicalFamilyData {
-  readonly rank: number;
-  readonly positiveRoots: number;
-  readonly springer: ClassicalSpringerData;
-  readonly symbols: readonly ClassicalSymbol[];
-  /** Actual-character rows and almost-character columns; defaults to the split classical pairing. */
-  readonly fourier?: readonly (readonly Rational[])[];
-  readonly series: readonly {
-    readonly weyl: WeylCharacterData;
-    readonly positiveRoots: number;
-    /** Almost-character column for each relative Weyl character; empty for a vanishing restriction. */
-    readonly almostCharacterRows: readonly number[];
-    /** Comparison with the normalized Green block, applied only in the inverse Fourier transform. */
-    readonly almostCharacterSign?: 1 | -1;
-    readonly rowNames: readonly string[];
-    readonly rowBipartitions: readonly Bipartition[];
-    readonly rowDegeneracies?: readonly (0 | 1 | null)[];
-  }[];
-}
-const cache = new WeakMap<ClassicalSpringerData, ClassicalValues>();
-const rationalColumnCache = new WeakMap<
-  ClassicalSpringerData,
-  readonly (readonly [number, number])[]
->();
-
-// Springer inputs already encode the Frobenius-effective component quotient.
-// Enumerate it once for metadata and values; full geometric components can be larger.
-export function effectiveRationalColumns(
-  data: ClassicalSpringerData,
-): readonly (readonly [number, number])[] {
-  let columns = rationalColumnCache.get(data);
-
-  if (columns === undefined) {
-    columns = Object.freeze(
-      data.classes.flatMap((c, i) =>
-        Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),
-      ),
-    );
-    rationalColumnCache.set(data, columns);
-  }
-
-  return columns;
-}
-
-interface ClassicalSeriesValues {
-  readonly ss: ClassicalSpringerSeries;
-  readonly factors: SpringerGreenBlock;
-  readonly green: ClassicalValues['green'];
-  readonly almost: ClassicalValues['unipotent'];
-}
-
-/**
- * Solve a single series and expand its component characters in the full
- * rational column order. Cuspidal comparisons can be checked in isolation,
- * without computing the much larger principal series.
- */
-export function classicalSeriesValues(
-  rank: number,
-  positiveRoots: number,
-  data: ClassicalSpringerData,
-  seriesIndex: number,
-  series: ClassicalFamilyData['series'][number],
-): ClassicalSeriesValues {
-  const ss = data.series[seriesIndex];
-  const rationalClasses = effectiveRationalColumns(data);
-  const factors = springerGreenBlock({
-    rank,
-    positiveRoots,
-    relativeRank: ss.relativeRank,
-    relativePositiveRoots: series.positiveRoots,
-    weyl: series.weyl,
-    dimensions: ss.localSystems.map(([c]) => data.classes[c].dimBu),
-  });
-  const sheafShift = factors.shift;
-
-  // A local system chi on geometric class c becomes its component character
-  // chi(a) on each rational class (c,a); systems on other supports contribute zero.
-  const expand = (row: readonly ValuePolynomial[]) =>
-    rationalClasses.map(([c, j]) =>
-      polynomialCombination(
-        ss.localSystems.flatMap(([support, chi], i) => {
-          if (support === c) {
-            return [[row[i], data.classes[c].componentCharacters[chi][j]] as const];
-          } else {
-            return [];
-          }
-        }),
-      ),
-    );
-
-  const X = factors.X.map(expand);
-  // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
-  // The factorization stays in Q[q]. Apply the possibly half-integral shift
-  // after the relative Weyl transform, which commutes with this scalar factor.
-  const transformed = factors.green.map(expand);
-
-  return {
-    ss,
-    factors,
-    almost(): readonly (readonly ValuePolynomial[])[] {
-      if (series.almostCharacterRows.length !== X.length) {
-        throw new Error('Springer and almost-character series have different sizes');
-      }
-      return X.map((row) =>
-        row.map((p) => {
-          const value = SquareRootLaurentPolynomial.of(p).shift(sheafShift).toRationalPolynomial();
-          if (series.almostCharacterSign === -1) {
-            return polynomialCombination([[value, -1]]);
-          }
-          return value;
-        }),
-      );
-    },
-    green: Object.freeze(
-      transformed.map((row) =>
-        Object.freeze(row.map((p) => SquareRootLaurentPolynomial.of(p).shift(sheafShift))),
-      ),
-    ),
-  };
-}
-
-/**
- * Assemble character-sheaf, Green and unipotent values from family-supplied Springer data.
- * The shared kernel works on local systems; component characters expand them into rational
- * classes, while relative Weyl characters and the classical Fourier matrix transform rows.
- */
-export function classicalValueData(input: ClassicalFamilyData): ClassicalValues {
-  const data = input.springer,
-    rank = input.rank,
-    N = input.positiveRoots,
-    cached = cache.get(data);
-
-  if (cached) {
-    return cached;
-  }
-
-  const rationalClasses = effectiveRationalColumns(data);
-  const pieces = data.series.map((_, index) =>
-    classicalSeriesValues(rank, N, data, index, input.series[index]),
-  );
-  // Invert the component-character transform on the Y row of the trivial local
-  // system. The elementary abelian component groups have equal class weights 1/|A(u)|.
-  const classSizes = rationalClasses.map(([c, j]) => {
-    const trivial = data.classes[c].componentGroupOrder - 1;
-    const piece = pieces.find((p) =>
-      p.ss.localSystems.some(([support, chi]) => support === c && chi === trivial),
-    );
-
-    if (!piece) {
-      throw new Error('Missing trivial component character');
-    }
-
-    const row = piece.ss.localSystems.findIndex(
-      ([support, chi]) => support === c && chi === trivial,
-    );
-
-    return polynomialCombination(
-      piece.ss.localSystems.flatMap(([support, chi], i) => {
-        if (support === c) {
-          return [
-            [
-              piece.factors.Y[row][i],
-              new Rational(
-                data.classes[c].componentCharacters[chi][j],
-                data.classes[c].componentGroupOrder,
-              ),
-            ] as const,
-          ];
-        } else {
-          return [];
-        }
-      }),
-    );
-  });
-  // Green-only capabilities need no unipotent Fourier comparison. Defer that
-  // transform until the provider has validated the requested API.
-  let unipotentCache: readonly (readonly ValuePolynomial[])[] | undefined;
-  const unipotent = (): readonly (readonly ValuePolynomial[])[] => {
-    if (unipotentCache) {
-      return unipotentCache;
-    }
-
-    const symbols = input.symbols,
-      fourier = input.fourier ?? classicalFourier(symbols);
-    // In the supported characteristic-two tables every Springer series
-    // restricts nontrivially to unipotent elements, including the verified
-    // order-two D twists. In odd characteristic the providers select only the
-    // principal series. Cuspidal-Levi shifts are integral;
-    // retain their q-powers before applying the same Fourier transform.
-    const almostRows: number[] = [];
-    const almostValues = pieces.flatMap((piece, seriesIndex) => {
-      const rows = input.series[seriesIndex].almostCharacterRows;
-
-      if (rows.length === 0) {
-        return [];
-      }
-
-      almostRows.push(...rows);
-      return piece.almost();
-    });
-    unipotentCache = transformGreenRows(
-      almostValues,
-      fourier.map((row) => almostRows.map((i) => row[i])),
-    );
-
-    return unipotentCache;
-  };
-  const result = Object.freeze({
-    green: Object.freeze(pieces.flatMap((p) => p.green)),
-    unipotent,
-    classSizes: Object.freeze(classSizes),
-  });
-
-  cache.set(data, result);
-
-  return result;
-}
+export {
+  classicalSeriesValues,
+  classicalValueData,
+  effectiveRationalColumns,
+  type ClassicalFamilyData,
+  type ClassicalValues,
+} from './ClassicalValues.js';
 
 /** Forms whose verified class or value data include a disconnected center. */
 interface ClassicalCapabilities {
@@ -264,7 +36,9 @@ interface ClassicalCapabilities {
   readonly allowDisconnectedValues?: boolean;
 }
 
-export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
+/** Write the two partition rows with a vertical separator, retaining empty rows. */
+export const bipartitionName = (pair: Bipartition): string =>
+  `${pair[0].join(',')}|${pair[1].join(',')}`;
 
 /**
  * Common B/C/D boundary, separating characteristic-specific metadata from value assembly.
@@ -433,16 +207,19 @@ export abstract class ClassicalUnipotentFamily
     return Object.freeze(this.torusBipartitions.map(() => Object.freeze([] as number[])));
   }
 
-  override rationalValues() {
+  /** Return this provider after checking that the central form supports value tables. */
+  override rationalValues(): this {
     this.requireValues();
 
     return this;
   }
 
+  /** Return the rational rows of the requested table in the common class order. */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     return this[kind];
   }
 
+  /** Retain half-powers in the cuspidal normalization of the Green rows. */
   override squareRootTable(
     kind: 'green' | 'unipotent',
   ): readonly (readonly SquareRootLaurentPolynomial[])[] {
@@ -453,22 +230,22 @@ export abstract class ClassicalUnipotentFamily
     return super.squareRootTable(kind);
   }
 
+  /** Return the torus bipartitions or unipotent symbols indexing these rows. */
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
     this.requireValues();
 
     if (kind === 'green') {
       const rowBipartitions = this.torusBipartitions;
-
-      if (this.torusDegeneracies) {
-        return { rowBipartitions, rowDegeneracies: this.torusDegeneracies };
-      } else {
-        return { rowBipartitions };
+      const rowDegeneracies = this.torusDegeneracies;
+      if (rowDegeneracies !== undefined) {
+        return { rowBipartitions, rowDegeneracies };
       }
-    } else {
-      return { rowSymbols: this.symbols };
+      return { rowBipartitions };
     }
+    return { rowSymbols: this.symbols };
   }
 
+  /** Classical tables use the characteristic branch without a residue parameter. */
   residue(): undefined {
     return undefined;
   }
@@ -482,6 +259,7 @@ export abstract class ClassicalUnipotentFamily
     return undefined;
   }
 
+  /** Check whether the field and the chosen Springer data agree in characteristic two. */
   validateField(field: FiniteField): void {
     if ((field.characteristic === 2) !== (this.characteristic === 2)) {
       throw new RangeError(

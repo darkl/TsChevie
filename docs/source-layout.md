@@ -133,10 +133,11 @@ The exact named-variable coefficient ring lives in
 
 ## Unipotent computation
 
-`src/unipotent` keeps its barrel, shared family/character contracts, standalone
-character entry points and finite-field validation at the root. Eight sibling
-folders contain the mathematical implementations. Classical data, Levi maps,
-triality, products and class functions use one extra level for related modules.
+`src/unipotent/index.ts` defines the public entry point. It includes three
+explicit lists from `class-functions/` for catalogs, character values and
+triality (`CatalogExports.ts`, `CharacterExports.ts`, `TrialityExports.ts`).
+Only named exports in those lists reach the package. The family contracts
+and finite-field validation sit beside the entry point.
 
 | Folder            | Responsibility                                                                                 | Representative modules                                                          |
 | ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -159,7 +160,11 @@ mathematical role.
 `classical/characters` contains partitions, symbols and character formulas;
 `classical/springer` contains Springer and ICC machinery;
 `classical/isogeny` contains Spin, half-spin, Clifford and central-form data.
-The classical family, B/C provider and shared metadata stay at the classical root.
+At the classical root, `ClassicalFamily.ts` provides class metadata and
+defers table construction to `ClassicalValues.ts`. Each Springer series
+indexes the component characters on each rational column once. This same
+change of basis gives the Green and almost-character rows and, with the
+component-order divisor, recovers the class sizes from the trivial system.
 `ElementaryComponents.ts` supplies the common exact binary component-character
 basis used by triality and the twisted D₂ descent.
 `classical/characters/SignedWords.ts` shares written B/C signed actions and
