@@ -1,0 +1,219 @@
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import {
+  bipartitions,
+  type ClassicalSymbol,
+  type Bipartition,
+  type SymbolRows,
+} from '../../../classical/characters/ClassicalSymbols.js';
+import { signedCycleCentralizer } from '../../../classical/characters/SignedCharacters.js';
+import { orbits } from '../elliptic/SpinCycleExpansion.js';
+import { triangularCorrection } from '../elliptic/SpinGreenSeries.js';
+import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
+import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+
+const eighth = CyclotomicNumber.rootOfUnity(8);
+export const rootTwo = eighth.add(eighth.conjugate());
+
+/** A nonzero entry of the signed change of basis in (28.7). */
+export interface GraphSpinWeight {
+  /** Index d = 4l of the starting function, zero for the vacuum. */
+  readonly seedIndex: number;
+  /** Witt sign on the initial line, positive for the vacuum. */
+  readonly seedSign: Sign;
+  /** Signed two-block cycle type w. */
+  readonly cycles: Bipartition;
+  /** Centralizer order z_w in the signed permutation group. */
+  readonly centralizer: bigint;
+  /** Regular comparison b_w in the marked first orientation. */
+  readonly regularSign: Sign;
+  /** Exact entry ⟨U,A_w p⟩, including the unit orbit normalization. */
+  readonly transition: CyclotomicNumber;
+  /** Transition divided by z_w. */
+  readonly coefficient: CyclotomicNumber;
+}
+
+/** The requested signed cycle coefficient, computed without the other types. */
+export interface GraphSpinTransform {
+  /** Nonzero terms of the even difference, including the positive-rank starting lines. */
+  readonly weights: readonly GraphSpinWeight[];
+  /** Return the term of this cycle type or undefined if its coefficient is zero. */
+  weight(cycles: Bipartition): GraphSpinWeight | undefined;
+}
+
+/** Restrict (28.7) to one initial rank after testing the two fixed-space charges. */
+export interface GraphSpinExpansion extends GraphSpinTransform {
+  /** Nonzero terms of just the specified starting index d. */
+  fromSeed(d: number): readonly GraphSpinWeight[];
+}
+
+// Work backwards from the one marked configuration. Position 2l+c
+// records both the level and the colour. No downward step can cross
+// the filled tail below zero. A primitive has a double tail followed
+// by d singles, all of whose ordered distributions have positive sign.
+function paths(rows: SymbolRows, cycles: Bipartition, d: number): bigint {
+  const steps = orbits(cycles);
+  const counts = new Map<string, bigint>();
+  const initial = rows.flatMap((row, c) => row.map((x) => 2 * x + c)).sort((x, y) => x - y);
+  const tail = initial.length - d;
+  if (tail < 0) {
+    return 0n;
+  }
+  function remove(beads: readonly number[], i: number): bigint {
+    if (i === steps.length) {
+      for (const [j, x] of beads.entries()) {
+        if (j < tail) {
+          if (x !== j) {
+            return 0n;
+          }
+        } else if (Math.floor(x / 2) !== j - tail / 2) {
+          return 0n;
+        }
+      }
+      return 1n;
+    }
+    const key = i + ':' + beads.join(',');
+    const old = counts.get(key);
+    if (old !== undefined) {
+      return old;
+    }
+    const { degree, sign } = steps[i];
+    let sum = 0n;
+    for (const [j, start] of beads.entries()) {
+      let end = start - 2 * degree;
+      if (sign === -1) {
+        end += 1 - 2 * (start % 2);
+      }
+      if (end < 0) {
+        continue;
+      }
+      let k = j;
+      while (k > 0 && beads[k - 1] > end) {
+        k--;
+      }
+      if (k > 0 && beads[k - 1] === end) {
+        continue;
+      }
+      const lower = [...beads.slice(0, k), end, ...beads.slice(k, j), ...beads.slice(j + 1)];
+      sum += (-1n) ** BigInt(j - k) * remove(lower, i + 1);
+    }
+    counts.set(key, sum);
+    return sum;
+  }
+  return remove(initial, 0);
+}
+
+// The symplectic normalizer fixes the regular tuple. Its geometric
+// correction is sgn(π), and g_{q^j}/g_q^j is (-1)^floor(j/2)
+// at q ≡ 3 (mod 4), including odd prime powers.
+function comparison(minus: Sign, cycles: Bipartition, size: number): Sign {
+  let sign = triangularCorrection(0, size, cycles);
+  if (minus === -1) {
+    for (const j of cycles.flat()) {
+      if (Math.floor(j / 2) % 2 !== 0) {
+        sign = -sign as Sign;
+      }
+    }
+  }
+  return sign;
+}
+
+/** Signed exterior matrix elements with the two Section 6 rows in their marked order. */
+export function graphTransform(
+  symbol: ClassicalSymbol,
+  delta: Sign,
+  minus: Sign,
+  limit: number,
+): GraphSpinExpansion {
+  const { rank } = symbol;
+  const { rows, degenerate } = markedRows(symbol.rows);
+  function weight(input: Bipartition): GraphSpinWeight | undefined {
+    const size = spinPartitionSize(input[0]) + spinPartitionSize(input[1]);
+    if (size > rank) {
+      throw new RangeError('The signed cycles exceed the orthogonal factor rank');
+    }
+    const d = 2 * Math.sqrt(rank - size);
+    const nu = (-1) ** input[1].length;
+    const seedSign = (delta * nu) as Sign;
+    if (d % 4 !== 0 || (d === 0 && seedSign !== 1)) {
+      return;
+    }
+    const cycles: Bipartition = Object.freeze([
+      Object.freeze([...input[0]]),
+      Object.freeze([...input[1]]),
+    ]);
+    const multiplicity = paths(rows, cycles, d);
+    if (multiplicity === 0n) {
+      return;
+    }
+    const regularSign = comparison(minus, cycles, size);
+    // The distinguished H entries are −τ√2 out of the vacuum
+    // and τ thereafter. The b ratios telescope on each line.
+    let denominator = 1n;
+    let sign = nu * regularSign;
+    if (d === 0) {
+      sign = -sign;
+    } else {
+      denominator = 2n ** BigInt(d / 2 - 1);
+    }
+    let transition = CyclotomicNumber.of(new Rational(multiplicity * BigInt(sign), denominator));
+    if (d === 0 && !degenerate) {
+      transition = transition.mul(rootTwo);
+    }
+    if (d > 0 && degenerate) {
+      transition = transition.div(rootTwo);
+    }
+    const centralizer = signedCycleCentralizer(cycles);
+    return Object.freeze({
+      cycles,
+      seedIndex: d,
+      seedSign,
+      regularSign,
+      transition,
+      centralizer,
+      coefficient: transition.div(centralizer),
+    });
+  }
+  const bySeed = new Map<number, readonly GraphSpinWeight[]>();
+  function fromSeed(d: number): readonly GraphSpinWeight[] {
+    const cached = bySeed.get(d);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const terms: GraphSpinWeight[] = [];
+    for (const cycles of bipartitions(rank - (d * d) / 4)) {
+      const entry = weight(cycles);
+      if (entry !== undefined) {
+        if (terms.length >= limit) {
+          throw new RangeError('Graph expansion exceeds maximumTerms');
+        }
+        terms.push(entry);
+      }
+    }
+    const result = Object.freeze(terms);
+    bySeed.set(d, result);
+    return result;
+  }
+  let all: readonly GraphSpinWeight[] | undefined;
+  return {
+    weight,
+    fromSeed,
+    get weights(): readonly GraphSpinWeight[] {
+      if (all !== undefined) {
+        return all;
+      }
+      const terms: GraphSpinWeight[] = [];
+      for (let d = 0; d * d <= 4 * rank; d += 4) {
+        for (const entry of fromSeed(d)) {
+          if (terms.length >= limit) {
+            throw new RangeError('Graph expansion exceeds maximumTerms');
+          }
+          terms.push(entry);
+        }
+      }
+      all = Object.freeze(terms);
+      return all;
+    },
+  };
+}

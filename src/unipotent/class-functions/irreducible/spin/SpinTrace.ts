@@ -43,6 +43,16 @@ export function conjugatePolynomial(value: CyclotomicHalfPolynomial): Cyclotomic
   );
 }
 
+/** Resolve the two constituents in the order fixed by the signed difference. */
+export function spinConstituents(
+  difference: CyclotomicHalfPolynomial,
+  ordinary: CyclotomicHalfInput,
+): readonly [CyclotomicHalfPolynomial, CyclotomicHalfPolynomial] {
+  const average = CyclotomicHalfPolynomial.of(ordinary).scale(half);
+  const correction = difference.scale(half);
+  return Object.freeze([average.add(correction), average.add(correction.scale(-1))]);
+}
+
 /** Common Clifford reconstruction and signed column pairing in a fixed central sector. */
 export function spinTrace<Term extends { readonly contribution: CyclotomicHalfPolynomial }>(
   fieldSize: bigint,
@@ -57,11 +67,7 @@ export function spinTrace<Term extends { readonly contribution: CyclotomicHalfPo
   function constituents(
     ordinary: CyclotomicHalfInput,
   ): readonly [CyclotomicHalfPolynomial, CyclotomicHalfPolynomial] {
-    const average = CyclotomicHalfPolynomial.of(ordinary).scale(half);
-    return Object.freeze([
-      average.add(difference.scale(half)),
-      average.add(difference.scale(half.neg())),
-    ]);
+    return spinConstituents(difference, ordinary);
   }
 
   function column(anchor: SpinTrace<Term>): CyclotomicHalfPolynomial {

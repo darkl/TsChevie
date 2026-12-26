@@ -6,6 +6,8 @@ import {
   dominoSpinCharacter,
   staircaseSpinCharacter,
   halfSpinCharacter,
+  graphSpinCharacter,
+  graphSpinCalibration,
   cuspidalSpinCharacter,
   quadraticSpinInduction,
   quadraticSpinSeries,
@@ -416,6 +418,32 @@ const halfSpinLabel: import('tschevie').HalfSpinParameter = {
   exceptional: { phase: new Rational(1, 2), partition: [3, 2, 1] },
   blocks: [],
 };
+const graphLabel: import('tschevie/unipotent').GraphSpinParameter = { symbol: [[2], [0]] };
+const graph: import('tschevie').GraphSpinCharacter = graphSpinCharacter(3, graphLabel);
+const graphPoint: import('tschevie').GraphSpinPoint = {
+  primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],
+  spinor: 1,
+  transportTuple(
+    tuple: import('tschevie/unipotent').GraphSpinPosition,
+  ): import('tschevie').PairedSpinTransport {
+    if (tuple.opposite) {
+      return { sign: -1 };
+    }
+    return { sign: 1, positiveFamily: 1 };
+  },
+};
+const graphTrace: import('tschevie').GraphSpinTrace = graph.trace(graphPoint);
+const graphValues: import('tschevie/unipotent').GraphSpinValues = graph.values(graphPoint, {
+  plusOne: '71(2)',
+});
+const graphTest: import('tschevie/unipotent').GraphSpinCalibration = graphSpinCalibration(9n, 4, 1);
+if (graph.kind === 'ordered') {
+  const sigma: readonly [1, -1] = graph.sigma;
+  // @ts-expect-error Only an equal-row symbol has relative forks.
+  graph.matchingSign;
+}
+// @ts-expect-error A vector class alone does not select a proper spinor mark.
+graph.trace({ primary: graphPoint.primary });
 const halfSpin: import('tschevie/unipotent').HalfSpinCharacter = halfSpinCharacter(
   3n,
   halfSpinLabel,

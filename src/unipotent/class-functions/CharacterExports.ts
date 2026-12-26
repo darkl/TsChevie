@@ -409,3 +409,22 @@ export type {
   QuadraticSpinCharacter,
   QuadraticSpinParameter,
 } from './irreducible/quadratic/QuadraticSpinCharacter.js';
+
+export { graphSpinCharacter } from './irreducible/graph/GraphSpinCharacter.js';
+export type {
+  GraphSpinParameter,
+  GraphSpinCharacter,
+  GraphSpinPoint,
+  GraphSpinPosition,
+  GraphSpinTrace,
+  GraphSpinValues,
+  GraphSpinOrdered,
+  GraphSpinForks,
+  GraphSpinEven,
+  GraphSpinTerm,
+} from './irreducible/graph/GraphSpinTypes.js';
+export {
+  graphSpinCalibration,
+  type GraphSpinCalibration,
+} from './irreducible/graph/GraphSpinCalibration.js';
+export type { GraphSpinWeight, GraphSpinTransform } from './irreducible/graph/GraphSpinWeights.js';

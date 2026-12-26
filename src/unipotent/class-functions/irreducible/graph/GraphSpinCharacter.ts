@@ -1,0 +1,203 @@
+import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { finiteField } from '../../../FiniteField.js';
+import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import type { EvenOrthogonalConnectedLabels } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
+import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
+import { checkedSign, quadraticSigns, supported } from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
+import { spinConstituents, spinTrace } from '../spin/SpinTrace.js';
+import { graphSpinCalibration } from './GraphSpinCalibration.js';
+import { evenGraph } from './GraphSpinLocal.js';
+import { graphOrdinary, graphRows } from './GraphSpinOrdinary.js';
+import type {
+  GraphSpinCharacter,
+  GraphSpinEven,
+  GraphSpinParameter,
+  GraphSpinPoint,
+  GraphSpinTerm,
+  GraphSpinTrace,
+  GraphSpinValues,
+} from './GraphSpinTypes.js';
+import { graphTransform, rootTwo, type GraphSpinWeight } from './GraphSpinWeights.js';
+
+type Sums = readonly [Polynomial, Polynomial];
+
+function resolve(even: GraphSpinEven, transported: GraphSpinEven, matching?: Sign): GraphSpinTrace {
+  const left = even.difference,
+    right = transported.difference;
+  let differences: Sums;
+  const constituents = (sums: Sums): GraphSpinValues =>
+    Object.freeze([
+      spinConstituents(differences[0], sums[0]),
+      spinConstituents(differences[1], sums[1]),
+    ]);
+  if (matching === undefined) {
+    differences = Object.freeze([left, right]);
+    return Object.freeze({
+      even,
+      transported,
+      differences,
+      constituents,
+      fourier: left.add(right),
+    });
+  }
+  const norm = rootTwo.div(2);
+  differences = Object.freeze([
+    left.add(right.scale(matching)).scale(norm),
+    left.add(right.scale(-matching)).scale(norm),
+  ]);
+  return Object.freeze({ even, transported, differences, constituents });
+}
+
+// Pullback by h₀. On the support all odd multiplicities are one,
+// so the primitive signs reverse together. If there is no odd chain
+// the SO class is unchanged, but its two Ω classes need the actual
+// comparison of the proper conjugators.
+function pullback(
+  vector: SpinLift,
+  point: GraphSpinPoint,
+  even: GraphSpinEven,
+  evaluate: (vector: SpinLift, point: GraphSpinPoint) => GraphSpinEven,
+): GraphSpinEven {
+  const { primary } = vector;
+  if (!supported(primary, 1)) {
+    return even;
+  }
+  const odd = primary.find((b) => 'eigenvalue' in b && b.signs.length !== 0);
+  if (odd === undefined) {
+    if (even.terms.length === 0) {
+      return even;
+    }
+    const spinor = checkedSign(point.conjugateSpinor, 'Spinor mark after nonsquare pullback');
+    if (spinor === point.spinor) {
+      return even;
+    }
+    return spinTrace(
+      even.fieldSize,
+      1,
+      even.terms.map((term) =>
+        Object.freeze({
+          ...term,
+          induction: term.induction.scale(-1),
+          contribution: term.contribution.scale(-1),
+        }),
+      ),
+    );
+  }
+  if ('eigenvalue' in odd && odd.signs[0] === 1) {
+    return spinTrace<GraphSpinTerm>(even.fieldSize, 1, []);
+  }
+  const positive = primary.map((b) => {
+    if ('eigenvalue' in b) {
+      return Object.freeze({ ...b, signs: Object.freeze(b.signs.map(() => 1 as const)) });
+    }
+    return b;
+  });
+  const spinor = point.conjugateSpinor ?? point.spinor;
+  return evaluate({ ...vector, primary: positive }, { ...point, primary: positive, spinor });
+}
+
+/**
+ * Order the four Ω constituents in the pure square-multiplier graph series of split Spin(4r).
+ * Use either dual Witt form, determined by the common symbol. On unequal rows
+ * the first ordinary extension has ε=κ(2). On equal rows the first pair uses
+ * the matching frames. Each pair is ordered by its signed difference.
+ * @param fieldSize Odd prime power used for the transport and the regular Gauss phases.
+ * @param parameter Common symbol and optional matching frame and expansion bound.
+ * @example
+ * const row = graphSpinCharacter(3, { symbol: [[2], [0]] });
+ * const point = { primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }], spinor: 1 } as const;
+ * row.trace(point).differences[0].evaluate(3).toBigInt(); // -3n
+ */
+export function graphSpinCharacter(
+  fieldSize: number | bigint,
+  parameter: GraphSpinParameter,
+): GraphSpinCharacter {
+  const field = finiteField(fieldSize, 0);
+  if (field.characteristic === 2) {
+    throw new RangeError('Choose an odd field');
+  }
+  const { q } = field;
+  const symbol = new ClassicalSymbol(parameter.symbol);
+  const { rank } = symbol;
+  if (rank < 1 || symbol.defect % 2 !== 0) {
+    throw new RangeError('Choose a positive rank and an even defect');
+  }
+  const limit = enumerationBudget(parameter.maximumTerms ?? 100000, 'maximumTerms');
+  const delta = ((-1) ** (symbol.defect / 2)) as Sign;
+  const { minus } = quadraticSigns(q);
+  const centralSign = (delta * minus ** rank) as Sign;
+  const transform = graphTransform(symbol, delta, minus, limit);
+  const { degenerate } = markedRows(symbol.rows);
+  if (!degenerate && parameter.matching !== undefined) {
+    throw new RangeError('Only equal rows have a relative fork matching');
+  }
+  const matching = checkedSign(parameter.matching ?? 1, 'Relative matching');
+  let rows: GraphSpinCharacter['ordinary'] | undefined;
+  function ordinary(): GraphSpinCharacter['ordinary'] {
+    return (rows ??= graphRows(q, symbol, delta, matching));
+  }
+  function vector(point: GraphSpinPoint): SpinLift {
+    checkedSign(point.spinor, 'Transporter spinor sign');
+    return spinLift({ ...point, lift: point.lift ?? 1 }, q, 4 * rank);
+  }
+  function evaluate(projection: SpinLift, point: GraphSpinPoint): GraphSpinEven {
+    return evenGraph(
+      q,
+      transform,
+      projection,
+      point,
+      limit,
+      (d, sign) => graphSpinCalibration(q, d, sign, limit).sign,
+    );
+  }
+  function trace(projection: SpinLift, point: GraphSpinPoint): GraphSpinTrace {
+    const even = evaluate(projection, point);
+    const transported = pullback(projection, point, even, evaluate);
+    if (degenerate) {
+      return resolve(even, transported, matching);
+    }
+    return resolve(even, transported);
+  }
+  function sums(projection: SpinLift, column: EvenOrthogonalConnectedLabels): Sums {
+    const [first, second] = graphOrdinary(q, projection, column, ordinary(), limit);
+    return Object.freeze([first, second]);
+  }
+  const common = {
+    fieldSize: q,
+    symbol,
+    rank,
+    delta,
+    centralSign,
+    weight: transform.weight,
+    get weights(): readonly GraphSpinWeight[] {
+      return transform.weights;
+    },
+    get ordinary(): GraphSpinCharacter['ordinary'] {
+      return ordinary();
+    },
+    even(point: GraphSpinPoint): GraphSpinEven {
+      return evaluate(vector(point), point);
+    },
+    trace(point: GraphSpinPoint): GraphSpinTrace {
+      return trace(vector(point), point);
+    },
+    sums(point: GraphSpinPoint, column: EvenOrthogonalConnectedLabels): Sums {
+      return sums(vector(point), column);
+    },
+    values(point: GraphSpinPoint, column: EvenOrthogonalConnectedLabels): GraphSpinValues {
+      const projection = vector(point);
+      return trace(projection, point).constituents(sums(projection, column));
+    },
+  };
+  // Define the discriminant on the common object without materializing
+  // the lazy signed expansion or the two ordinary SO parameters.
+  if (degenerate) {
+    return Object.freeze(Object.assign(common, { kind: 'forks' as const, matchingSign: matching }));
+  }
+  return Object.freeze(
+    Object.assign(common, { kind: 'ordered' as const, sigma: Object.freeze([1, -1] as const) }),
+  );
+}

@@ -244,6 +244,34 @@ export function twistColumn(
   return scale(real).add(scale(imaginary).scale(i));
 }
 
+/**
+ * Vacuum series on one split positive-primitive space with distinct odd
+ * chains. Choose the spinor reference with positive leading split flag
+ * coefficient. The genuine component representation has degree 2^(t/2−1)
+ * for t odd chains. See the normalization in docs/graph-spin.md.
+ */
+export function positiveSpinColumn(partition: readonly number[]): LocalTwist {
+  const dimension = partition.reduce((sum, n) => sum + n, 0);
+  const rank = dimension / 4;
+  if (partition[0] === dimension - 1) {
+    return triangularTwist(0, rank, () => new Polynomial([1]));
+  }
+  const block = twoBlockSeries(dimension, rank);
+  const column = block.rows.get(JSON.stringify(spinBipartition(partition)));
+  if (column === undefined) {
+    throw new Error('Missing vacuum Spin Springer label');
+  }
+  const odd = partition.filter((x) => x % 2 !== 0).length;
+  const degree = 2n ** BigInt(odd / 2 - 1);
+  return triangularTwist(0, rank, (cycles) => {
+    const row = block.rows.get(JSON.stringify(cycles));
+    if (row === undefined) {
+      throw new Error('Missing vacuum cycle type');
+    }
+    return Polynomial.of(block.data.green[row][column]).scale(degree);
+  });
+}
+
 /** Twist a single faithful local system using its rational flag value. */
 export function twoBlockTwist(
   partition: readonly number[],

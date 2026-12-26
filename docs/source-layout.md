@@ -444,6 +444,13 @@ exchanged factors with the signed cycles on each target primary.
 It shares `elliptic/TriangularTargets.ts` and `elliptic/SpinCycleExpansion.ts`
 with the higher-defect symplectic series.
 
+The [orthogonal graph series](graph-spin.md) in `irreducible/graph/`
+uses signed exterior moves in `GraphSpinWeights.ts` and the ordinary
+SO rows in `GraphSpinOrdinary.ts`. The class charges in `GraphSpinLocal.ts`
+select the vacuum or a triangular starting line before enumerating cycles.
+`GraphSpinCalibration.ts` fixes the common sign of that line, and
+`GraphSpinCharacter.ts` pairs the two differences with the ordinary sums.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinPositions.ts` enumerates the covering points under negative

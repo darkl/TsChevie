@@ -24,9 +24,8 @@ type Ratio = (cycles: Bipartition) => CyclotomicHalfInput;
 const one = new Polynomial([1]);
 const zero = new Polynomial([]);
 
-// Each cycle has one scalar of order dividing q^j−τ. Subtract the
-// exponent of the scalar at the lengthened reference before taking parity.
-function scalarRatio(
+/** Quadratic scalar product relative to the indicated scalar ±1 on every two-block. */
+export function scalarRatio(
   orders: readonly bigint[],
   primaries: readonly PairedSpinPrimary[],
   referenceSign: Sign,

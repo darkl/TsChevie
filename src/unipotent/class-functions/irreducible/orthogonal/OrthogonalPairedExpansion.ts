@@ -65,7 +65,15 @@ export function markedSymbol(core?: OrthogonalCharacterCore): {
   if (core === undefined) {
     return { rows: [[], []], degenerate: true };
   }
-  const [top, bottom] = fixedRows(core);
+  return markedRows(fixedRows(core));
+}
+
+/** Mark a pair of beta sets by signed defect and then by the largest single. */
+export function markedRows(input: SymbolRows): {
+  readonly rows: SymbolRows;
+  readonly degenerate: boolean;
+} {
+  const [top, bottom] = input;
   let order = top.length - bottom.length;
   for (let i = top.length - 1; order === 0 && i >= 0; i--) {
     order = top[i] - bottom[i];
