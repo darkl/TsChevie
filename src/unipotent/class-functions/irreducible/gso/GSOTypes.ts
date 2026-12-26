@@ -58,10 +58,12 @@ export interface GONonsquareOuterClass {
 export interface GONonsquareOuterCharacter {
   /** polar-r and polar-s are the singular-line summands with nonperpendicular
    * adjacency eigenvalues epsilon*q^(n-2) and -epsilon*q^(n-1), respectively.
-   * These intrinsic labels accept arbitrary supplied Jordan classes for n >= 3. */
-  readonly row: 'trivial' | 'steinberg' | 'polar-r' | 'polar-s';
+   * polar-r-dual and polar-s-dual are their ordered Alvis–Curtis partners.
+   * All four accept arbitrary supplied Jordan classes for n >= 3. */
+  readonly row: 'trivial' | 'steinberg' | 'polar-r' | 'polar-s' | 'polar-r-dual' | 'polar-s-dual';
   /** +1 selects the canonical trace, using the actual singular-line permutation
-   * action for polar rows. −1 tensors by the component character. */
+   * action for polar rows. Their duals use the summands in trivial-line induction
+   * with canonical quotient Steinberg. −1 tensors by the component character. */
   readonly extension: 1 | -1;
   /** Name of the free character of the multiplier. */
   readonly multiplierCharacter: string;

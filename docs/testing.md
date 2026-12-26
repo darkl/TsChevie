@@ -124,6 +124,15 @@ three fast lanes retain their existing triggers and checks.
 
 ## Independent symbolic comparisons
 
+`test/nonsquare-go-polar-dual.test.ts` checks the
+[ordered polar Alvis–Curtis duals](orthogonal-polar-duality.md) through the
+public GO/PGO entry points. Exact coefficients separate norm transvections
+whose total induced trace is zero, pin the canonical Steinberg summand sign,
+and cover mixed support, both forms and extension signs, large exchanged
+ranks and scalar descent. `test/nonsquare-go-polar-dual-oracles.test.ts`
+compares every local norm coefficient with 92 stored Julia unipotent Green
+columns and the dual symbols/degrees with 24 stored split/twisted D rows.
+
 `test/nonsquare-go-line-polar.test.ts` and
 `test/linear-jordan-line-quotients.test.ts` verify the
 [ordered polar quotient inductions](orthogonal-line-polar.md): exact

@@ -11,9 +11,9 @@ Their [Steinberg-quotient partners](orthogonal-line-steinberg.md) have
 canonical ordered extensions on every supplied Jordan class as well.
 The [ordered polar quotient fibres](orthogonal-line-polar.md) add two
 further weighted-line families in ambient rank at least four.
-The [polar duality proof](orthogonal-polar-duality.md) gives the two
-individual Alvis–Curtis partners in the trivial-line Steinberg induction.
-These additional formulas await public selectors.
+The [polar dual rows](orthogonal-polar-duality.md) give the two individual
+Alvis–Curtis partners in the trivial-line Steinberg induction, with canonical
+ordered extensions on arbitrary supplied Jordan classes in rank at least three.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -23,14 +23,14 @@ These operations evaluate supplied irreducible labels and rational representativ
 in both Witt forms. Choose the finite group first: full adjoint fixed points and
 the rational image of SO/O use different input data and scalar conditions.
 
-| Finite group or route                                                    | Supplied-label coverage                                                                                                       | Input and restriction                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                               | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                      | Vector datum, central character trivial at −I                                 |
-| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                         | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar and weighted-line fibres: trivial/Steinberg quotient for n≥3, polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
-| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                               | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                       | Same Frobenius, with existing O outer-trace guards                            |
+| Finite group or route                                                    | Supplied-label coverage                                                                                                                         | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                                        | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                                           | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, polar rows and their duals, plus weighted-line fibres: trivial/Steinberg quotient for n≥3, polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                                                 | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                                         | Same Frobenius, with existing O outer-trace guards                            |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
@@ -1666,7 +1666,7 @@ zero and retains every source outer-trace guard.
 
 Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
 datum for the canonical trivial and Steinberg GO extensions and
-the polar rows on arbitrary supplied Jordan classes in the nonsquare
+the polar rows and their Alvis–Curtis duals on arbitrary supplied Jordan classes in the nonsquare
 outer component of full rational PGO. The polar rows require vector
 rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
@@ -1853,6 +1853,11 @@ repeated primary slots, longer signed cycles, distinct exchanged
 rational labels and the semisimple involution control. They retain
 both extension signs and PGO scalar relifting, and validate partitions,
 native labels, fields and descent conditions even on a zero trace.
+
+The [polar dual regressions](orthogonal-polar-duality.md#exact-checks) separate
+the individual values from their induced sum, retain the canonical Steinberg
+sign, and check support, scalar relifts and large return ranks. The local
+unitary dual coefficients and connected symbols use stored Julia fixtures.
 
 The weighted-line tests assert the two ordered character arguments,
 mixed block-count coefficients and singular-line degree. They include

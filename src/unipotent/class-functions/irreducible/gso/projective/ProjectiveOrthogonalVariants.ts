@@ -139,7 +139,7 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   readonly terms: GONonsquareOuterCharacterExpression['terms'];
 
   /** Use the supplied adjoint vector fork to descend a canonical GO trace.
-   * Polar and weighted-line rows accept supplied Jordan classes in vector rank at least three.
+   * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,

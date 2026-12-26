@@ -25,6 +25,43 @@ globally by this construction. This guide proves their values and gives an
 [implementation specification](#implementation-and-further-fibres). The
 [weighted Steinberg row](orthogonal-line-steinberg.md) requires a nontrivial line character.
 
+The unweighted selectors are `row: 'polar-r-dual'` and `row: 'polar-s-dual'` in
+`GONonsquareOuterCharacter`. Both `goNonsquareOuterCharacterExpression` and
+`projectiveOrthogonalOuterCharacterExpression` accept them with one multiplier
+character coordinate, either extension sign and arbitrary supplied Jordan data.
+The rank condition is $n\ge3$, with no lower bound on odd q.
+
+`extension: 1` selects the summand of M specified above. Its trace can be negative.
+For example a norm singleton of multiplicity two gives the following three
+values in either Witt form.
+
+```ts
+import { goNonsquareOuterCharacterExpression, rootdatum, symbolicElement } from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const c = symbolicElement('c', { fieldDegree: 2 });
+const z = symbolicElement('z', { fieldDegree: 2, norm: mu });
+for (const row of ['polar-r-dual', 'polar-s-dual', 'steinberg'] as const) {
+  const value = goNonsquareOuterCharacterExpression(
+    rootdatum('so-', 6),
+    { row, extension: 1, multiplierCharacter: 'omega' },
+    {
+      multiplier: mu,
+      scalarRoot: c,
+      exchanged: { rank: 0 },
+      cycles: [{ length: 1, sign: -1, element: z, multiplicity: 2 }],
+    },
+  );
+  console.log(row, String(value.terms[0].coefficient));
+}
+```
+
+```text
+polar-r-dual q - 1
+polar-s-dual 1
+steinberg -q
+```
+
 ## Formula on the nonsquare outer component
 
 Write $g=su$ for the commuting Jordan decomposition with $\nu(g)=-1$ and nonsquare multiplier
@@ -431,6 +468,9 @@ The following comparisons use formal polynomial coefficients.
   result follows from the component calculation above.
 
 ## Implementation and further fibres
+
+The two unweighted selectors below are implemented. The weighted dual quotient
+fibres in the final construction remain a separate implementation slice.
 
 1. Keep these two selectors in the **unweighted** GO and PGO family
    with the single multiplier coordinate and vector rank at least

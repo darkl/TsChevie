@@ -1284,3 +1284,15 @@ helper returns the full quotient partitions and Hall counts; the direct
 polar evaluator and its quotient fibres share degree and trace functions.
 Stored Julia split/twisted D fixtures check the marked quotient rows,
 including triality-related equal-degree rows via their symbols.
+
+The [ordered polar dual traces](orthogonal-polar-duality.md) are derived from
+Digne–Michel component duality, its localization to a semisimple centralizer
+and the classical type-A Green polynomial identities. The guide proves the
+unitary sign at every odd characteristic, identifies the connected symbols,
+and fixes both extension signs through the actual trivial-line Steinberg
+induction. The implementation shares the Steinberg support and singleton
+coefficient calculation with weighted-line induction, and obtains the dual
+degrees by exact inversion of the existing polar degrees. Tests reuse stored
+Julia Green polynomials and split/twisted D symbol-degree fixtures. The norm
+rank-two and rank-three controls come from an independent exact Hermitian
+flag calculation in the proof. No new live GO character-table oracle is claimed.

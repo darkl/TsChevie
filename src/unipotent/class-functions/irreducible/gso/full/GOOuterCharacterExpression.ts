@@ -21,15 +21,16 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { nonsquarePrimaries } from '../GSOClass.js';
-import { goOuterSteinbergData, goOuterLineCoefficients } from './GOOuterLineInduction.js';
-import { goOuterPolarDegree, goOuterPolarTraces } from './GOOuterPolar.js';
+import { goOuterLineCoefficients } from './GOOuterLineInduction.js';
+import { goOuterSteinbergData, goOuterSteinbergTrace } from './GOOuterSteinberg.js';
+import { goOuterPolarDegree, goOuterPolarTraces, goOuterPolarDualTraces } from './GOOuterPolar.js';
 import type {
   GONonsquareOuterCharacter,
   GONonsquareOuterClass,
   GOWeightedLineCharacter,
 } from '../GSOTypes.js';
 
-/** Odd-q GO traces for canonical trivial, Steinberg, polar and weighted-line rows and their twists. */
+/** Odd-q GO traces for canonical trivial, Steinberg, polar, polar dual and weighted-line rows. */
 export class GONonsquareOuterCharacterExpression {
   /** The original vector frame of SO. */
   readonly group: RootDatum;
@@ -66,6 +67,8 @@ export class GONonsquareOuterCharacterExpression {
         'trivial',
         'polar-r',
         'polar-s',
+        'polar-r-dual',
+        'polar-s-dual',
         'weighted-line',
         'weighted-line-steinberg',
         'weighted-line-polar-r',
@@ -79,7 +82,8 @@ export class GONonsquareOuterCharacterExpression {
         'Choose a certified GO row with extension sign and multiplier character',
       );
     }
-    const polar = row === 'polar-r' || row === 'polar-s';
+    const dual = row === 'polar-r-dual' || row === 'polar-s-dual';
+    const polar = row === 'polar-r' || row === 'polar-s' || dual;
     if ((polar || weighted) && n < 3) {
       throw new RangeError('Singular-line GO rows require vector rank at least three');
     }
@@ -134,14 +138,18 @@ export class GONonsquareOuterCharacterExpression {
       terms.add([mu.expression], ONE, new Rational(extension));
     } else if (row === 'steinberg') {
       this.degree = q.pow(n * (n - 1));
-      // Digne–Michel, Prop. 2.13; the common multiplier cancels in the rank sign.
-      if (steinberg.exchangedIdentity && steinberg.mixedBlocks.length === 0) {
-        terms.add(
-          [mu.expression],
-          q.pow(steinberg.exponent),
-          new Rational(extension * steinberg.sign),
-        );
+      terms.add([mu.expression], goOuterSteinbergTrace(steinberg), new Rational(extension));
+    } else if (dual) {
+      let source: 'polar-r' | 'polar-s' = 'polar-r';
+      if (row === 'polar-s-dual') {
+        source = 'polar-s';
       }
+      this.degree = goOuterPolarDegree(n, domain.form, source, true);
+      terms.add(
+        [mu.expression],
+        goOuterPolarDualTraces(blocks, steinberg)[source],
+        new Rational(extension),
+      );
     } else if (weighted) {
       const epsilon = 1 - 2 * Number(domain.form === 'nonsplit');
       let degree = q
@@ -188,7 +196,7 @@ export class GONonsquareOuterCharacterExpression {
 }
 
 /** Evaluate a canonical GO row on the odd-field nonsquare outer coset.
- * Polar and weighted-line rows accept supplied Jordan classes in vector rank at least three.
+ * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
  * A polar quotient fibre requires ambient vector rank at least four.
  * @throws RangeError for unsupported characters or inconsistent primary data. */
 export function goNonsquareOuterCharacterExpression(
