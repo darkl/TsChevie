@@ -1547,6 +1547,7 @@ even where `unipotentCharacters` lists every local unipotent choice.
 | [Signed Spin and Ω pairs](spin-assembly.md#signed-spin-packets-on-a-residue-class), odd                  | Formal · `signedSpinPacketExpression` handles both covering signs, fixed symbols, all self-opposite cores and exchanged GL and U four-sets.                                                                     | Supply the rational flags, cuts and transports. Later chain signs use native subgroup columns at specialization.                                    |
 | [Marked Spin, Ω and GSpin](spin-assembly.md), odd                                                        | Phases · `generalSpinCharacter`, `spinPacket` and `regularSpinValue` for the two-centre embedding                                                                                                               | Supply the spectrum, lift, signs and local transport for faithful rows or ordered pairs.                                                            |
 | [Spin and quotient row catalogs](spin-character-catalog.md), odd                                         | Formal · `spinCharacterCatalog` gives degrees, capacities, residue tests and the separate half-spin actions. Phases · `rows` gives individual packet parameters.                                                | Finite images of Spin. Matching two exchanged pairs uses the marked pullback.                                                                       |
+| [Spin and quotient class catalogs](spin-class-catalog.md), odd                                           | Formal · `spinClassCatalog` gives class multiplicities, group and centralizer orders, and half-spin counts by coset.                                                                                            | Individual classes of the finite images of Spin, with Cayley signs and lifting marks.                                                               |
 | [Finite PΩ](spin-assembly.md#central-quotients-of-marked-packets), odd                                   | Formal · `centralConditions` on vector rows and `signedSpinCentre` for pairs test the kernel. Evaluate an eligible row on a marked lift.                                                                        | [`spinClassFusion`](spin-class-fusion.md) fuses marked Spin lifts over $g$ and $-g$ and gives image centralizer orders.                             |
 | [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Formal · both volume tests and signed orbits in the marked order. Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`.                            | Both kernels retain separate lift and Levi bits. [Unequal returns](spin-assembly.md#matching-unequal-nonsquare-returns) need a cocycle or pullback. |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
@@ -1559,16 +1560,15 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Enumerate quotient class families.** Choose one representative per
-   central orbit of SO inputs, then use `spinClassFusion` for each marked
-   fibre. The [ordinary row catalog](spin-character-catalog.md) already
-   factors out norm twists and gives the diagonal actions for half-spin.
-   Full rational half-spin class catalogs still need diagonal fusion on
-   the image and the classes in the nonlifting coset.
+1. **Represent the full rational half-spin classes.** The
+   [class catalog](spin-class-catalog.md) enumerates both finite images
+   and counts the two rational cosets after diagonal fusion. Individual
+   representatives for the full group require the diagonal transporter
+   on marked image classes and a separate enumeration of twisted lifts
+   on the nonlifting coset.
 2. **Enumerate only when families are needed.** For intermediate A, fuse
    determinant marks under kernel translates and divide the dual labels by
-   the allowed determinant twists. For Spin, retain the cover and spinor
-   marks of each vector class. Raw-matrix recognition and
+   the allowed determinant twists. Raw-matrix recognition and
    [external names](#external-labels-and-ordered-correspondence) require
    additional origins.
 
@@ -1586,6 +1586,8 @@ values. `test/spin-class-fusion.test.ts` checks the volume stabilizers,
 half determinants and symbolic centralizer orders.
 `test/spin-character-catalog.test.ts` checks symbolic degree masses, the
 four central sectors of split Spin₈(3) and both half-spin orbit counts.
+`test/spin-class-catalog.test.ts` compares the class equations, central
+translation traces and full rational half-spin totals.
 `test/spin-packet.test.ts` checks four ordered members, and
 `test/half-spin-fork-oracle.test.ts` checks the nonlifting half norm.
 

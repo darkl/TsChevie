@@ -1,8 +1,14 @@
 import { Rational } from '../../../../algebra/Rational.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import { finiteField } from '../../../FiniteField.js';
+import {
+  spinDomain,
+  checkImage,
+  checkField,
+  type SpinImage,
+  type SpinDomain,
+  type SpinForm,
+} from './CatalogDomain.js';
 import type { SpinPacketParameter } from '../assembly/SpinPacket.js';
-import { checkedResidue, quadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { type SpinCentralCharacter, type HalfSpinOrbit } from '../spin-central/SpinCentre.js';
 import {
@@ -20,15 +26,11 @@ import {
   type SpinDualCoordinate,
   type SpinOrbitCapacity,
 } from './DualOrbits.js';
-import { spinSpectra, type SpinDomain, type SpinForm, type SpinSpectrum } from './Spectra.js';
+import { spinSpectra, type SpinSpectrum } from './Spectra.js';
 import { packetMembers, spinSelector, type SpinCharacterSource } from './Selector.js';
 
 /** Finite images of Spin. The quotient index is the half-spin weight-lattice index η. */
-export type SpinCharacterTarget =
-  | 'spin'
-  | 'omega'
-  | 'projectiveOmega'
-  | { readonly quotient: 0 | 1 };
+export type SpinCharacterTarget = SpinImage;
 
 /** One marked spectrum modulo norm twists on a fixed odd field branch. */
 export interface SpinCharacterFamily extends SpinDomain {
@@ -112,14 +114,6 @@ export interface SpinCharacterCatalog extends SpinDomain {
   ): Generator<HalfSpinRowOrbit, void, undefined>;
 }
 
-function checkField(size: number | bigint, residue: SpinFieldResidue): bigint {
-  const { q } = finiteField(size, 0);
-  if (q % 8n !== BigInt(residue)) {
-    throw new RangeError('Use a field size in the selected residue class modulo eight');
-  }
-  return q;
-}
-
 function multiplier(sign: Sign, field: bigint): Rational {
   return new Rational(Number(sign === -1), field - 1n);
 }
@@ -192,7 +186,6 @@ function familyOf(
   target: SpinCharacterTarget,
 ): SpinCharacterFamily | undefined {
   const { coveringSign, coordinates } = spectrum;
-  const { minus } = quadraticSigns(BigInt(domain.residue));
   const selected = spinSelector(domain, spectrum);
   const eligibility = condition(target, coveringSign, selected.centre);
   if (eligibility === false) {
@@ -211,7 +204,7 @@ function familyOf(
     ...domain,
     coveringSign,
     coordinates,
-    ...orbitCounts(coordinates, coveringSign, minus),
+    ...orbitCounts(coordinates, coveringSign, domain.residue),
     ...selected,
     eligibility,
     diagonalOrbits,
@@ -248,29 +241,11 @@ export function spinCharacterCatalog(
   residue: SpinFieldResidue,
   form: SpinForm = 'split',
 ): SpinCharacterCatalog {
-  checkedResidue(residue);
-  if (
-    !Number.isSafeInteger(dimension) ||
-    dimension < 3 ||
-    (form !== 'split' && form !== 'nonsplit') ||
-    (dimension % 2 !== 0 && form !== 'split')
-  ) {
-    throw new RangeError('Supply a vector dimension at least three and a compatible Witt form');
-  }
-  const domain = { dimension, residue, form };
-  function checkQuotient(index: 0 | 1): void {
-    if (dimension < 8 || dimension % 4 !== 0 || form !== 'split' || (index !== 0 && index !== 1)) {
-      throw new RangeError(
-        'Use half-spin quotient 0 or 1 in split dimension divisible by four, at least eight',
-      );
-    }
-  }
+  const domain = spinDomain(dimension, residue, form);
   function* families(
     target: SpinCharacterTarget = 'spin',
   ): Generator<SpinCharacterFamily, void, undefined> {
-    if (typeof target !== 'string') {
-      checkQuotient(target.quotient);
-    }
+    checkImage(domain, target);
     let signs: readonly Sign[] = [1, -1];
     if (target === 'omega' || target === 'projectiveOmega') {
       signs = [1];

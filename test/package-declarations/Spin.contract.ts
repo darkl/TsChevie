@@ -18,6 +18,7 @@ import {
   spinClassFibre,
   spinClassFusion,
   spinCharacterCatalog,
+  spinClassCatalog,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -57,6 +58,22 @@ for (const orbit of catalog.halfSpinOrbits(3, 1)) {
 catalog.rows(3, { quotient: 2 });
 // @ts-expect-error The branch belongs to an odd field.
 spinCharacterCatalog(8, 2);
+
+const columnCatalog: import('tschevie').SpinClassCatalog = spinClassCatalog(8, 3);
+const imageTarget: import('tschevie/unipotent').SpinImage = { quotient: 0 };
+const cosets: import('tschevie').HalfSpinClassCounts = columnCatalog.halfSpinCounts(0);
+for (const family of columnCatalog.families(imageTarget)) {
+  const entry: import('tschevie').SpinClassFamily = family;
+  const size: import('tschevie').RationalLaurentPolynomial = entry.classSize;
+}
+for (const column of columnCatalog.classes(3, 'projectiveOmega')) {
+  const selected: import('tschevie').SpinCatalogClass = column;
+  const point: import('tschevie/unipotent').SpinPacketPoint = selected.point;
+}
+// @ts-expect-error A rational coset is not a finite central image.
+columnCatalog.families('nonlifting');
+// @ts-expect-error A class field branch must be odd.
+spinClassCatalog(8, 6);
 
 const signedLabel: import('tschevie').SignedSpinPacketLabel = {
   symbol: [[0], []],

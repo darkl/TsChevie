@@ -515,6 +515,12 @@ For [Spin row families](spin-character-catalog.md),
 character coordinates and `SpinCharacterCatalog.ts` applies the central
 conditions to families, individual rows and diagonal orbits.
 
+For the [corresponding class families](spin-class-catalog.md),
+`ClassLabels.ts` combines the four-set counts with the Cayley determinant
+conditions. `SpinClassCatalog.ts` selects a central fusion branch for
+each family. `HalfSpinCounts.ts` uses the row permutation to count
+classes in the two cosets of the full rational group.
+
 For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
 `spin-central/SpinConditions.ts` derives the volume congruences from the
 SO scalar character and the faithful torus coordinates. `SpinCentre.ts`

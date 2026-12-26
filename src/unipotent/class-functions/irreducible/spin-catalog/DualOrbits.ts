@@ -6,6 +6,8 @@ import { bipartitions, type Bipartition } from '../../../classical/characters/Cl
 import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
 import { mobius, primaryMultiplicity } from '../../catalogs/PrimaryCounting.js';
 import { dualFourSet, fourSetPhase } from '../paired/PairedSpectrum.js';
+import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
+import { quadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 /** Return of a Frobenius orbit of {y,−y,μ/y,−μ/y} after degree steps. */
@@ -27,6 +29,8 @@ export interface SpinDualCoordinate extends SpinOrbitType {
 
 /** Realizability requires available(q) ≥ required in each pool. */
 export interface SpinOrbitCapacity extends SpinOrbitType {
+  /** Character of the marked eigenvalue when counting vector classes. */
+  readonly quadratic?: Sign;
   readonly available: RationalLaurentPolynomial;
   readonly required: number;
 }
@@ -108,19 +112,69 @@ function available(type: SpinOrbitType, cover: Sign, minus: Sign): RationalLaure
   return new RationalLaurentPolynomial(count, 4 * degree);
 }
 
-function same(a: SpinOrbitType, b: SpinOrbitType): boolean {
+type Pool = SpinOrbitType & { readonly quadratic?: Sign };
+type Coordinate = SpinDualCoordinate & Pool;
+
+/** Compare the Frobenius return data before refinement by a quadratic character. */
+export function sameReturn(a: SpinOrbitType, b: SpinOrbitType): boolean {
   return a.degree === b.degree && a.sign === b.sign && a.exchanged === b.exchanged;
+}
+
+function same(a: Pool, b: Pool): boolean {
+  return sameReturn(a, b) && a.quadratic === b.quadratic;
+}
+
+// Bias of the quadratic character on ordinary four-sets when -1 is
+// square in the return torus. For odd index remove ±1 and ±i from
+// the complete cyclic sum. An even squarefree index contributes the
+// four possible shorter returns, weighted by their character.
+function refined(
+  total: RationalLaurentPolynomial,
+  type: Pool,
+  residue: SpinFieldResidue,
+): RationalLaurentPolynomial {
+  const { degree, sign, exchanged, quadratic } = type;
+  const { minus } = quadraticSigns(BigInt(residue));
+  if (quadratic === undefined || exchanged || sign * minus ** degree === -1) {
+    return total;
+  }
+  let bias = ZERO;
+  for (let l = 1; l <= degree; l++) {
+    if (degree % l !== 0 || mobius(l) === 0) {
+      continue;
+    }
+    const r = degree / l;
+    let Q = 1;
+    if (r % 2 !== 0) {
+      Q = residue;
+    }
+    if (l % 2 === 1) {
+      bias = bias.sub(2 * mobius(l) * (1 + (-1) ** ((Q - sign) / 4)));
+    } else if (sign === 1) {
+      const sum = q
+        .pow(r)
+        .mul(2)
+        .sub(6 + 4 * Number(Q % 4 === 3));
+      bias = bias.add(sum.mul(mobius(l)));
+    }
+  }
+  const scale = BigInt(4 * degree);
+  return new RationalLaurentPolynomial(
+    total.numerator.mul(scale).add(bias.mul(total.denominator * BigInt(quadratic))),
+    2n * scale * total.denominator,
+  );
 }
 
 /** Count choices of increasing starts independently for each return type. */
 export function orbitCounts(
-  coords: readonly SpinDualCoordinate[],
+  coords: readonly Coordinate[],
   cover: Sign,
-  minus: Sign,
+  residue: SpinFieldResidue,
 ): {
   readonly capacities: readonly SpinOrbitCapacity[];
   readonly multiplicity: RationalLaurentPolynomial;
 } {
+  const { minus } = quadraticSigns(BigInt(residue));
   const capacities: SpinOrbitCapacity[] = [];
   for (let i = 0; i < coords.length; ) {
     const type = coords[i];
@@ -128,14 +182,20 @@ export function orbitCounts(
     while (j < coords.length && same(type, coords[j])) {
       j++;
     }
-    const { degree, sign, exchanged } = type;
-    capacities.push({
+    const { degree, sign, exchanged, quadratic } = type;
+    const count = available(type, cover, minus);
+    const pool = {
       degree,
       sign,
       exchanged,
       required: j - i,
-      available: available(type, cover, minus),
-    });
+      available: refined(count, type, residue),
+    };
+    if (quadratic === undefined) {
+      capacities.push(pool);
+    } else {
+      capacities.push({ ...pool, quadratic });
+    }
     i = j;
   }
   const multiplicity = primaryMultiplicity(
@@ -147,15 +207,25 @@ export function orbitCounts(
   return { capacities, multiplicity };
 }
 
-function canonical(c: SpinDualCoordinate, field: bigint, multiplier: Rational, k: bigint): boolean {
+function canonical(c: Coordinate, field: bigint, multiplier: Rational, k: bigint): boolean {
   const modulus = c.modulus.evaluate(field).toBigInt();
   if (k < 0n || k >= modulus) {
     return false;
   }
+  // When negation swaps the quadratic signs, mark the square side
+  // and minimize over Frobenius and inversion on that side alone.
+  const separate = c.quadratic !== undefined && !c.exchanged;
+  if (separate && (k % 2n === 0n) !== (c.quadratic === 1)) {
+    return false;
+  }
+  const squareSide = separate && modulus % 4n === 2n;
   const start = fourSetPhase(k, modulus, multiplier, c.sign, c.exchanged);
   let y = start;
   for (let i = 0; i < c.degree; i++) {
     for (const [j, x] of dualFourSet(y, multiplier).entries()) {
+      if (squareSide && j % 2 !== 0) {
+        continue;
+      }
       if ((i !== 0 || j !== 0) && x.sub(start).numerator <= 0n) {
         return false;
       }
@@ -168,7 +238,7 @@ function canonical(c: SpinDualCoordinate, field: bigint, multiplier: Rational, k
 /** The least turn in each primitive orbit gives one origin, without
  * enumerating earlier parameters to test a supplied tuple. */
 export function verifyStarts(
-  coords: readonly SpinDualCoordinate[],
+  coords: readonly Coordinate[],
   field: bigint,
   multiplier: Rational,
   values: readonly (number | bigint)[],
@@ -192,7 +262,7 @@ export function verifyStarts(
 
 /** Iterate distinct cyclic choices in the same order as the symbolic binomial factors. */
 export function* orbitStarts(
-  coords: readonly SpinDualCoordinate[],
+  coords: readonly Coordinate[],
   field: bigint,
   multiplier: Rational,
 ): Generator<readonly bigint[], void, undefined> {

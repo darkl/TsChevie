@@ -21,7 +21,8 @@ export interface TraceClassCount {
   evaluate(fieldSize: number | bigint): Rational;
 }
 
-function add(a: Polynomial, b: Polynomial): Polynomial {
+/** Sum two class multiplicities over a common denominator. */
+export function addClassCounts(a: Polynomial, b: Polynomial): Polynomial {
   return new Polynomial(
     a.numerator.mul(b.denominator).add(b.numerator.mul(a.denominator)),
     a.denominator * b.denominator,
@@ -32,7 +33,8 @@ function multiply(a: Polynomial, b: Polynomial): Polynomial {
   return new Polynomial(a.numerator.mul(b.numerator), a.denominator * b.denominator);
 }
 
-function scale(a: Polynomial, n: number, d: number = 1): Polynomial {
+/** Multiply a class count by a rational index or multiplicity. */
+export function scaleClassCount(a: Polynomial, n: number, d: number = 1): Polynomial {
   return new Polynomial(a.numerator.mul(n), a.denominator * BigInt(d));
 }
 
@@ -115,7 +117,11 @@ function fixedSelection(
   let total = new Polynomial(1);
   for (const pool of pools) {
     const fixed = fixedTracePool(pool.degree, pool.sign, branch, residue);
-    const paired = scale(add(pool.available, scale(fixed, -1)), 1, 2);
+    const paired = scaleClassCount(
+      addClassCounts(pool.available, scaleClassCount(fixed, -1)),
+      1,
+      2,
+    );
     const colors = new Map<string, number>();
     if (primary === undefined) {
       colors.set('1', pool.required);
@@ -167,7 +173,7 @@ export function projectiveTraceMultiplicity(
       const fixed = fixedSelection(pools, branch, residue, decoration?.primary);
       let polynomial = fixed;
       if (order === 1) {
-        polynomial = scale(add(total, scale(fixed, -1)), 1, 2);
+        polynomial = scaleClassCount(addClassCounts(total, scaleClassCount(fixed, -1)), 1, 2);
       }
       return { modulus: 4 as const, residue, polynomial };
     }),
@@ -193,7 +199,7 @@ export function sumTraceClassCounts(
   const sums = [new Polynomial(0), new Polynomial(0)];
   for (const count of counts) {
     for (const [i, branch] of count.branches.entries()) {
-      sums[i] = add(sums[i], branch.polynomial);
+      sums[i] = addClassCounts(sums[i], branch.polynomial);
     }
   }
   if (characteristic === 2) {

@@ -211,6 +211,16 @@ export type {
 export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';
 
 export {
+  spinClassCatalog,
+  type SpinClassCatalog,
+  type SpinClassFamily,
+  type SpinCatalogClass,
+} from './irreducible/spin-catalog/SpinClassCatalog.js';
+export type { SpinClassCoordinate } from './irreducible/spin-catalog/ClassLabels.js';
+export type { HalfSpinClassCounts } from './irreducible/spin-catalog/HalfSpinCounts.js';
+export type { SpinImage } from './irreducible/spin-catalog/CatalogDomain.js';
+
+export {
   spinCharacterCatalog,
   type SpinCharacterCatalog,
   type SpinCharacterFamily,

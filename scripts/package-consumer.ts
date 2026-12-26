@@ -94,6 +94,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/orthogonal-spin-return.md',
     'docs/spin-assembly.md',
     'docs/spin-character-catalog.md',
+    'docs/spin-class-catalog.md',
     'docs/spin-class-fusion.md',
     'docs/central-descent.md',
     'docs/half-spin.md',

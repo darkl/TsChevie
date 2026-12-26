@@ -11,16 +11,8 @@ import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
 import type { OrthogonalCharacterCore } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { quadraticSigns, spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
+import type { SpinDomain } from './CatalogDomain.js';
 import { coordinateLists, type SpinDualCoordinate } from './DualOrbits.js';
-
-export type SpinForm = 'split' | 'nonsplit';
-
-export interface SpinDomain {
-  readonly dimension: number;
-  readonly form: SpinForm;
-  readonly residue: SpinFieldResidue;
-}
 
 interface FixedLabel {
   readonly rows: SymbolRows;

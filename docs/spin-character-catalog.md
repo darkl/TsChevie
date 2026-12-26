@@ -27,7 +27,8 @@ const packet = spinPacket(row.fieldSize, row.parameter);
 | `{ quotient: 0 }` or `{ quotient: 1 }`    | Trivial on the specified volume kernel, in split dimension divisible by four and at least eight |
 
 The targets are **finite images of Spin**. Keep the rational lift marks on
-the argument, as in [central class fusion](spin-class-fusion.md).
+the argument, available from the [class catalog](spin-class-catalog.md)
+and [central class fusion](spin-class-fusion.md).
 The full rational half-spin group has an additional coset.
 
 ## Working before choosing a field

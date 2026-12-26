@@ -100,6 +100,10 @@ start with `spinCharacterCatalog(8, 3).families('projectiveOmega')` for
 dimension eight and $q \equiv 3 \pmod 8$. Each family gives the degree
 and the congruences on its character parameters. Use `.rows(3, 'projectiveOmega')`
 on this catalog for the 114 individual rows at $q=3$.
+The matching [class catalog](docs/spin-class-catalog.md),
+`spinClassCatalog(8, 3)`, gives symbolic centralizer orders, family
+multiplicities and marked representatives. Its `halfSpinCounts` method
+separates the two cosets of each full rational half-spin quotient.
 
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)

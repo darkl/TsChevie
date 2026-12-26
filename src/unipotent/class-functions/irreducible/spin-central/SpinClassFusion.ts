@@ -53,6 +53,9 @@ export interface SpinQuotientFusion {
 export interface SpinClassFusionBranch extends SpinNegationCase {
   /** Representatives in fibre order, followed by the opposite fibre if distinct. */
   readonly spinClasses: readonly SpinFusionMarks[];
+  /** Individual lifts and their vector images before projective descent. */
+  readonly spin: SpinQuotientFusion;
+  readonly omega: SpinQuotientFusion;
   readonly projectiveOmega: SpinQuotientFusion;
   /** Quotients of rational Spin only, ordered by their weight lattices. */
   readonly halfSpin: readonly (HalfSpinKernel & SpinQuotientFusion)[];
@@ -273,6 +276,8 @@ function fusionBranch(
     ...branch,
     spinClasses: Object.freeze(spinClasses),
     classIndex,
+    spin: quotient(['1']),
+    omega: quotient(['1', 'z']),
     projectiveOmega: quotient(centre),
     halfSpin: Object.freeze(halfSpin),
   });

@@ -1,5 +1,8 @@
 # Central fusion of marked Spin classes
 
+To enumerate the marked classes over all vector spectra, use
+[`spinClassCatalog`](spin-class-catalog.md).
+
 Use `spinClassFusion(point, residue)` to pass from a proper vector class in
 $\Omega$ to the classes of finite $\mathrm P\Omega$ and the two half-spin
 images when available. The field size can remain symbolic. Choose its

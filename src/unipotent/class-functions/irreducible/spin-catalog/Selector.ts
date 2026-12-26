@@ -24,7 +24,8 @@ import {
   type SignedSpinPacketLabel,
 } from '../spin-exchange/ExchangeSpectrum.js';
 import type { FaithfulGSpinCharacter } from '../spin-expressions/FaithfulGSpinCharacter.js';
-import type { SpinDomain, SpinSpectrum } from './Spectra.js';
+import type { SpinDomain } from './CatalogDomain.js';
+import type { SpinSpectrum } from './Spectra.js';
 
 /** An ordinary factor has exponent slope·k[coordinate] + offset.
  * The self-opposite factor has only an offset. */
