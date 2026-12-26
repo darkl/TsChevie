@@ -788,9 +788,16 @@ on every class, including mixed elements. In even dimension with
 nonsquare determinant the central lift of minus identity excludes
 self-twists altogether.
 
+The [cuspidal input formulas](elliptic-induction.md) give (9)
+on all classes for semisimple and regular labels, and for
+arbitrary partitions when the decorated spectrum is paired
+and negation and duality act freely together. They include
+elliptic examples with both covering signs and repeated unitary
+staircases.
+
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns
-outside the recursion and its initial cases. The second is obtaining the part
+outside these domains and the recursion. The second is obtaining the part
 orthogonal to torus induction for a nonuniform connected dual
 label, including the exchanged exceptional factors over $q^2$.
 Neither can be inferred from agreement of principal Green tables.
