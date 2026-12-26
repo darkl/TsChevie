@@ -89,6 +89,7 @@ export async function withInstalledPackage(
       'docs/outer-cuspidal-frobenius.md',
       'docs/orthogonal-similitudes.md',
       'docs/orthogonal-line-steinberg.md',
+      'docs/orthogonal-line-polar.md',
       'docs/triality-character-values.md',
       'docs/type-a-character-values.md',
       'docs/split-sl-traces.md',
@@ -121,7 +122,7 @@ export async function withInstalledPackage(
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|unipotent-mixed-values|symplectic-character-formulas|symplectic-gelfand-graev-ordering|sp18-gelfand-graev-ordering|symplectic-gggr-staircase|orthogonal-character-values|outer-orthogonal-traces|outer-principal-comparison|outer-cuspidal-frobenius|orthogonal-similitudes|orthogonal-line-steinberg|triality-character-values|type-a-character-values|split-sl-traces|sl3-split-labels|su3-split-labels|so4-class-signs|so8-minus-class-columns|unitary-clifford-traces|icc|products|harish-chandra|deligne-lusztig|symbolic-deligne-lusztig|symbolic-symplectic|projective-symplectic-classes|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|unipotent-mixed-values|symplectic-character-formulas|symplectic-gelfand-graev-ordering|sp18-gelfand-graev-ordering|symplectic-gggr-staircase|orthogonal-character-values|outer-orthogonal-traces|outer-principal-comparison|outer-cuspidal-frobenius|orthogonal-similitudes|orthogonal-line-steinberg|orthogonal-line-polar|triality-character-values|type-a-character-values|split-sl-traces|sl3-split-labels|su3-split-labels|so4-class-signs|so8-minus-class-columns|unitary-clifford-traces|icc|products|harish-chandra|deligne-lusztig|symbolic-deligne-lusztig|symbolic-symplectic|projective-symplectic-classes|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

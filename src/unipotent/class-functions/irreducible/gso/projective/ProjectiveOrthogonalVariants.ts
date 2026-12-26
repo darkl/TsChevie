@@ -163,10 +163,8 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
     this.parameter = source.parameter;
     this.degree = source.degree;
     this.characterCoordinates = source.characterCoordinates;
-    const weights = [2];
-    if (character.row === 'weighted-line' || character.row === 'weighted-line-steinberg') {
-      weights.unshift(1);
-    }
+    const weights = Array<number>(source.characterCoordinates.length).fill(1);
+    weights[weights.length - 1] = 2;
     this.characterConditions = Object.freeze([
       ...source.characterConditions,
       Object.freeze({

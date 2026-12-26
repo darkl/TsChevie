@@ -1275,3 +1275,12 @@ linear algebra. The implementation shares the existing GO Steinberg
 centralizer arithmetic and primary normalization. Exact degree checks use
 the existing stored Julia split/twisted D fixtures; the quotient-sign control
 is a symbolic fixed-flag count. No new external character table is copied.
+
+The [polar quotient line inductions](orthogonal-line-polar.md) reuse the
+proved mixed polar traces and the standard connected-centralizer Levi
+reduction. Their exact coefficients are finite induced-character sums
+over the elementary Jordan height filtration. The shared linear-primary
+helper returns the full quotient partitions and Hall counts; the direct
+polar evaluator and its quotient fibres share degree and trace functions.
+Stored Julia split/twisted D fixtures check the marked quotient rows,
+including triality-related equal-degree rows via their symbols.

@@ -67,15 +67,20 @@ export interface GONonsquareOuterCharacter {
   readonly multiplierCharacter: string;
 }
 
-/** Canonical singular-line induction, with trivial or Steinberg quotient fibre, at odd q. */
+/** Canonical singular-line induction with a trivial, Steinberg or polar quotient fibre at odd q. */
 export interface GOWeightedLineCharacter {
-  readonly row: 'weighted-line' | 'weighted-line-steinberg';
+  readonly row:
+    | 'weighted-line'
+    | 'weighted-line-steinberg'
+    | 'weighted-line-polar-r'
+    | 'weighted-line-polar-s';
   /** Name of the nontrivial base-field character on the line scalar.
    * Quadratic characters are allowed. This is a GSO irreducible label. */
   readonly lineCharacter: string;
   /** Name of the independent base-field multiplier character. */
   readonly multiplierCharacter: string;
-  /** +1 uses induction with the canonical quotient action. For weighted-line-steinberg
-   * the fibre is the Steinberg extension on L-perp/L. −1 applies the component twist. */
+  /** +1 uses induction with the canonical quotient action on L-perp/L.
+   * Steinberg uses its canonical extension; polar-r/s use the ordered permutation
+   * constituents and require ambient rank at least four. −1 applies the component twist. */
   readonly extension: 1 | -1;
 }

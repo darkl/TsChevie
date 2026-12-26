@@ -1,9 +1,7 @@
 import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import type { SignedJordanCycle } from '../../../symbolic/ConstrainedExpressionTypes.js';
-
-interface NormalizedBlock extends SignedJordanCycle {
-  readonly unipotentPartition: readonly number[];
-}
+import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
+import type { GOWeightedLineCharacter } from '../GSOTypes.js';
+import { goOuterPolarLineCoefficient, goOuterPolarTraces } from './GOOuterPolar.js';
 
 /** Centralizer data for the canonical Steinberg extension on a nonsquare outer GO class. */
 export interface GOOuterSteinbergData {
@@ -17,7 +15,7 @@ export interface GOOuterSteinbergData {
 export function goOuterSteinbergData(
   rank: number,
   exchangedRank: number,
-  blocks: readonly NormalizedBlock[],
+  blocks: readonly NormalizedLinearBlock[],
   exchangedIdentity: boolean,
 ): GOOuterSteinbergData {
   let splitRank = exchangedRank,
@@ -44,18 +42,20 @@ export function goOuterSteinbergData(
 }
 
 interface LineCoefficient {
-  readonly block: NormalizedBlock;
+  readonly block: NormalizedLinearBlock;
   readonly coefficient: LaurentPolynomial;
 }
 
-/** Count rational eigenlines, optionally weighted by the Steinberg trace on their quotient.
- * The mixed support and image-line rule are proved in docs/orthogonal-similitudes.md. */
+/** Count rational eigenlines with the canonical trivial, Steinberg or polar quotient fibre.
+ * Quotient branches share the normalized GL primary and the existing ordered polar traces. */
 export function goOuterLineCoefficients(
-  blocks: readonly NormalizedBlock[],
+  blocks: readonly NormalizedLinearBlock[],
   steinberg: GOOuterSteinbergData,
-  quotientSteinberg: boolean,
+  row: GOWeightedLineCharacter['row'],
 ): readonly LineCoefficient[] {
   const coefficients: LineCoefficient[] = [];
+  const quotientSteinberg = row === 'weighted-line-steinberg';
+  const polarTraces = goOuterPolarTraces(blocks);
   if (quotientSteinberg && (!steinberg.exchangedIdentity || steinberg.mixedBlocks.length > 1)) {
     return Object.freeze(coefficients);
   }
@@ -78,6 +78,11 @@ export function goOuterLineCoefficients(
       coefficient = coefficient
         .mul(q.pow(steinberg.exponent - block.multiplicity + 1))
         .mul(steinberg.sign);
+    }
+    if (row === 'weighted-line-polar-r') {
+      coefficient = goOuterPolarLineCoefficient(block, polarTraces, 'polar-r');
+    } else if (row === 'weighted-line-polar-s') {
+      coefficient = goOuterPolarLineCoefficient(block, polarTraces, 'polar-s');
     }
     coefficients.push(Object.freeze({ block, coefficient }));
   }

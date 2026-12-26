@@ -124,6 +124,12 @@ three fast lanes retain their existing triggers and checks.
 
 ## Independent symbolic comparisons
 
+`test/nonsquare-go-line-polar.test.ts` and
+`test/linear-jordan-line-quotients.test.ts` verify the
+[ordered polar quotient inductions](orthogonal-line-polar.md): exact
+Hall line-branch counts, mixed coefficients, quadratic line series,
+PGO descent and stored Julia quotient-label degrees.
+
 `test/nonsquare-go-line-steinberg.test.ts` checks the
 [canonical Steinberg-quotient line induction](orthogonal-line-steinberg.md)
 with exact coefficient polynomials in both Witt forms, mixed support,

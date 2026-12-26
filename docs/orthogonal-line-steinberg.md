@@ -214,7 +214,7 @@ three connected constituents: Steinberg and the positive
 Alvis–Curtis partners of the two polar rows. Its total outer trace
 does not separate the two partners; an ordered separation requires
 a normalized intertwiner or a disconnected duality comparison.
-A different next family can use the existing polar rows as
-quotient fibres with nontrivial line character. That route needs
-Harish–Chandra irreducibility and the line-quotient Jordan branching
-counts, rather than a new general outer Green formula.
+The [polar quotient construction](orthogonal-line-polar.md) separately
+handles nontrivial line characters with either ordered polar quotient
+fibre, using the standard centralizer-Levi criterion and general
+Jordan line-quotient branching.

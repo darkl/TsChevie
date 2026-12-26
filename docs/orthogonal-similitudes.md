@@ -9,6 +9,8 @@ The [weighted singular-line construction](#weighted-singular-line-characters)
 adds nontrivial line characters with the same mixed-class domain.
 Their [Steinberg-quotient partners](orthogonal-line-steinberg.md) have
 canonical ordered extensions on every supplied Jordan class as well.
+The [ordered polar quotient fibres](orthogonal-line-polar.md) add two
+further weighted-line families in ambient rank at least four.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -18,14 +20,14 @@ These operations evaluate supplied irreducible labels and rational representativ
 in both Witt forms. Choose the finite group first: full adjoint fixed points and
 the rational image of SO/O use different input data and scalar conditions.
 
-| Finite group or route                                                    | Supplied-label coverage                                                                         | Input and restriction                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
-| Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar, weighted-line and Steinberg-quotient rows for n≥3     | Adjoint datum, scalar condition on the supplied character coordinates         |
-| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
+| Finite group or route                                                    | Supplied-label coverage                                                                                                       | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                               | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                      | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                         | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, plus polar and weighted-line fibres: trivial/Steinberg quotient for n≥3, polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                               | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                       | Same Frobenius, with existing O outer-trace guards                            |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
@@ -1665,7 +1667,8 @@ the polar rows on arbitrary supplied Jordan classes in the nonsquare
 outer component of full rational PGO. The polar rows require vector
 rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
-The weighted-line rows and their [Steinberg-quotient partners](orthogonal-line-steinberg.md) use the two coordinates $\lambda,\omega$
+The weighted-line rows and their [Steinberg](orthogonal-line-steinberg.md) and
+[polar quotient partners](orthogonal-line-polar.md) use the two coordinates $\lambda,\omega$
 with $k_\lambda+2k_\omega=0\pmod{q-1}$ as proved above.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
@@ -1861,3 +1864,8 @@ add exact semisimple and image-line coefficients, arbitrary-rank
 return powers and mixed-support zeros. Stored Julia residual-degree
 fixtures and an independent symbolic fixed-flag sum check the labels
 and quotient extension sign.
+
+The [polar quotient tests](orthogonal-line-polar.md#checks-and-remaining-boundary)
+use general Jordan line branching with exact mixed coefficients through
+rank nineteen. They compare connected degrees in both generic and
+quadratic line series and pin the quotient labels to stored Julia fixtures.

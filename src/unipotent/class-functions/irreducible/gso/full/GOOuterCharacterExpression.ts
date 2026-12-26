@@ -1,4 +1,4 @@
-import { ONE, ZERO, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
@@ -21,7 +21,8 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { nonsquarePrimaries } from '../GSOClass.js';
-import { goOuterSteinbergData, goOuterLineCoefficients } from './GOOuterSteinberg.js';
+import { goOuterSteinbergData, goOuterLineCoefficients } from './GOOuterLineInduction.js';
+import { goOuterPolarDegree, goOuterPolarTraces } from './GOOuterPolar.js';
 import type {
   GONonsquareOuterCharacter,
   GONonsquareOuterClass,
@@ -54,7 +55,11 @@ export class GONonsquareOuterCharacterExpression {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const n = domain.rank;
     const { row, extension, multiplierCharacter: name } = character;
-    const weighted = row === 'weighted-line' || row === 'weighted-line-steinberg';
+    const weighted =
+      row === 'weighted-line' ||
+      row === 'weighted-line-steinberg' ||
+      row === 'weighted-line-polar-r' ||
+      row === 'weighted-line-polar-s';
     if (
       ![
         'steinberg',
@@ -63,6 +68,8 @@ export class GONonsquareOuterCharacterExpression {
         'polar-s',
         'weighted-line',
         'weighted-line-steinberg',
+        'weighted-line-polar-r',
+        'weighted-line-polar-s',
       ].includes(row) ||
       (extension !== 1 && extension !== -1) ||
       typeof name !== 'string' ||
@@ -76,9 +83,17 @@ export class GONonsquareOuterCharacterExpression {
     if ((polar || weighted) && n < 3) {
       throw new RangeError('Singular-line GO rows require vector rank at least three');
     }
+    if ((row === 'weighted-line-polar-r' || row === 'weighted-line-polar-s') && n < 4) {
+      throw new RangeError('A polar quotient fibre requires ambient vector rank at least four');
+    }
     const names: string[] = [];
     const characterConditions: OrthogonalCharacterCondition[] = [];
-    if (character.row === 'weighted-line' || character.row === 'weighted-line-steinberg') {
+    if (
+      character.row === 'weighted-line' ||
+      character.row === 'weighted-line-steinberg' ||
+      character.row === 'weighted-line-polar-r' ||
+      character.row === 'weighted-line-polar-s'
+    ) {
       const line = character.lineCharacter;
       if (typeof line !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(line) || line === name) {
         throw new RangeError('Choose a valid line character name distinct from the multiplier');
@@ -134,55 +149,27 @@ export class GONonsquareOuterCharacterExpression {
         .sub(epsilon)
         .mul(q.pow(n - 1).add(epsilon))
         .divExact(q.sub(1));
-      const quotientSteinberg = row === 'weighted-line-steinberg';
-      if (quotientSteinberg) {
+      if (row === 'weighted-line-steinberg') {
         degree = degree.mul(q.pow((n - 1) * (n - 2)));
+      } else if (row === 'weighted-line-polar-r') {
+        degree = degree.mul(goOuterPolarDegree(n - 1, domain.form, 'polar-r'));
+      } else if (row === 'weighted-line-polar-s') {
+        degree = degree.mul(goOuterPolarDegree(n - 1, domain.form, 'polar-s'));
       }
       this.degree = degree;
       // Each fixed line carries its scalar and the selected quotient-fibre trace.
-      for (const { block, coefficient } of goOuterLineCoefficients(
-        blocks,
-        steinberg,
-        quotientSteinberg,
-      )) {
+      for (const { block, coefficient } of goOuterLineCoefficients(blocks, steinberg, row)) {
         const opposite = elementProduct([mu, elementPower(block.element, -1)]);
         terms.add([block.element.expression, mu.expression], coefficient, new Rational(extension));
         terms.add([opposite.expression, mu.expression], coefficient, new Rational(extension));
       }
     } else {
-      // The actual permutation action fixes both extension intertwiners.
-      // The mixed pencil has radical dimension twice the number of Jordan blocks.
-      // See docs/orthogonal-similitudes.md#polar-traces-on-mixed-nonsquare-outer-classes.
-      let positive = ZERO,
-        negative = ZERO;
-      for (const block of blocks) {
-        if (block.length !== 1) {
-          continue;
-        }
-        const t = q.mul(block.sign);
-        const fixedDimension = block.unipotentPartition.length;
-        const lines = t.pow(fixedDimension).sub(1).divExact(t.sub(1));
-        if (block.sign === 1) {
-          positive = positive.add(lines);
-        } else {
-          negative = negative.add(lines);
-        }
+      // The same ordered permutation traces are used for the polar quotient fibres.
+      if (row !== 'polar-r' && row !== 'polar-s') {
+        throw new Error('Expected an ordered polar GO row');
       }
-      const degrees = q
-        .pow(2 * (n - 1))
-        .sub(1)
-        .divExact(q.pow(2).sub(1));
-      let trace: LaurentPolynomial;
-      if (row === 'polar-r') {
-        this.degree = degrees.mul(q.pow(2));
-        trace = positive.sub(negative);
-      } else {
-        this.degree = degrees
-          .mul(q)
-          .add(q.pow(n - 1).mul(1 - 2 * Number(domain.form === 'nonsplit')));
-        trace = positive.add(negative).sub(1);
-      }
-      terms.add([mu.expression], trace, new Rational(extension));
+      this.degree = goOuterPolarDegree(n, domain.form, row);
+      terms.add([mu.expression], goOuterPolarTraces(blocks)[row], new Rational(extension));
     }
     this.terms = terms.finish();
     Object.freeze(this);
@@ -202,6 +189,7 @@ export class GONonsquareOuterCharacterExpression {
 
 /** Evaluate a canonical GO row on the odd-field nonsquare outer coset.
  * Polar and weighted-line rows accept supplied Jordan classes in vector rank at least three.
+ * A polar quotient fibre requires ambient vector rank at least four.
  * @throws RangeError for unsupported characters or inconsistent primary data. */
 export function goNonsquareOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,

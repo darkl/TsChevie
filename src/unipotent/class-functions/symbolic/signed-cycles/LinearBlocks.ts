@@ -1,4 +1,4 @@
-import { LaurentPolynomial, ONE } from '../../../../algebra/LaurentPolynomial.js';
+import { LaurentPolynomial, ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { typeAGreenValue } from '../../../type-a/TypeAGreenValues.js';
 import type { SignedJordanCycle } from '../ConstrainedExpressionTypes.js';
 import { expressionKey } from '../SymbolicElementArithmetic.js';
@@ -7,7 +7,8 @@ import { reciprocalCyclePhases, type TorusSignedCycle } from './SignedCycleMatch
 import { normalizedSignedCycle } from './SignedCycleData.js';
 import { type SignedMatchingBlock, type RelativeSignedCycle } from './SignedBlockMatching.js';
 
-interface NormalizedBlock extends SignedJordanCycle {
+/** A normalized GL/U primary with its descending Jordan partition retained explicitly. */
+export interface NormalizedLinearBlock extends SignedJordanCycle {
   readonly unipotentPartition: readonly number[];
 }
 
@@ -51,7 +52,7 @@ export function normalizedLinearBlocks(
     throw new RangeError('Semisimple signed cycles must fill the defining rank');
   }
 
-  const blocks: NormalizedBlock[] = [];
+  const blocks: NormalizedLinearBlock[] = [];
   const elements: SymbolicElement[] = [];
   const indices = new Map<string, number>();
   let total = 0;
@@ -146,7 +147,10 @@ function identityGreenDegree(
 }
 
 /** Keep identity degrees lazy; nonidentity classes share the ordinary type-A Green factors. */
-function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): LaurentPolynomial {
+function blockGreenValue(
+  block: NormalizedLinearBlock,
+  cycles: readonly number[],
+): LaurentPolynomial {
   if (block.unipotentPartition.every((part) => part === 1)) {
     return identityGreenDegree(block, cycles);
   }
@@ -167,7 +171,7 @@ function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): Lau
  * under q-power Frobenius (SL) or inverse Frobenius (U and SU).
  */
 export function linearMatchingBlock(
-  block: NormalizedBlock,
+  block: NormalizedLinearBlock,
   mu: SymbolicElement,
   phases: readonly SymbolicElement[] = reciprocalCyclePhases(block, mu),
 ): SignedMatchingBlock {
@@ -192,4 +196,34 @@ export function linearMatchingBlock(
       );
     },
   });
+}
+
+/** One quotient Jordan type for a fixed rational line of a unipotent GL operator. */
+export interface LinearJordanLineQuotient {
+  readonly partition: readonly number[];
+  readonly lineCount: LaurentPolynomial;
+}
+
+/** Shorten one Jordan block of each occurring size, with its exact fixed-line multiplicity.
+ * The input is a normalized descending positive partition, as in normalizedLinearBlocks.
+ * Lines of height h number q^(blocks greater than h) times [blocks of size h]_q. */
+export function linearJordanLineQuotients(
+  partition: readonly number[],
+): readonly LinearJordanLineQuotient[] {
+  const quotients: LinearJordanLineQuotient[] = [];
+  for (const size of [...new Set(partition)].sort((a, b) => a - b)) {
+    const greater = partition.filter((part) => part > size).length;
+    const count = partition.filter((part) => part === size).length;
+    const lineCount = q.pow(greater).mul(q.pow(count).sub(1).divExact(q.sub(1)));
+    const shortened = [...partition];
+    const index = shortened.indexOf(size);
+    if (size === 1) {
+      shortened.splice(index, 1);
+    } else {
+      shortened[index]--;
+      shortened.sort((a, b) => b - a);
+    }
+    quotients.push(Object.freeze({ partition: Object.freeze(shortened), lineCount }));
+  }
+  return Object.freeze(quotients);
 }
