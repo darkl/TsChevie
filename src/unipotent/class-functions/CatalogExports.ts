@@ -207,6 +207,20 @@ export type {
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanProfile,
 } from './catalogs/orthogonal/OddOrthogonalJordanTypes.js';
+export {
+  evenOrthogonalOuterClassTypes,
+  EvenOrthogonalOuterClassCatalog,
+  EvenGOOuterClassCatalog,
+} from './catalogs/outer-orthogonal/OuterClassCatalog.js';
+export type {
+  EvenGOOuterCharacter,
+  EvenGOOuterParameter,
+  EvenOrthogonalOuterMark,
+  EvenOrthogonalOuterProfile,
+  EvenOrthogonalOuterShape,
+  EvenOrthogonalOuterClassInfo,
+  NumericEvenOrthogonalOuterClassInfo,
+} from './catalogs/outer-orthogonal/OuterClassTypes.js';
 export { EvenOrthogonalCharacteristicTwoCatalog } from './catalogs/orthogonal/CharacteristicTwoCatalog.js';
 export type {
   EvenOrthogonalCharacteristicTwoCharacter,

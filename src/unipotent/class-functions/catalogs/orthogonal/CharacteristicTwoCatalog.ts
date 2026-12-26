@@ -30,7 +30,8 @@ import type {
   EvenOrthogonalCharacteristicTwoExpression,
 } from './CharacteristicTwoTypes.js';
 
-function evenOrthogonalField(fieldSize: number | bigint): bigint {
+/** Check a specialization of a characteristic-two orthogonal family. */
+export function evenOrthogonalField(fieldSize: number | bigint): bigint {
   const field = finiteField(fieldSize, 2);
   if (field.characteristic !== 2) {
     throw new RangeError('Select a power of two for this orthogonal catalog');

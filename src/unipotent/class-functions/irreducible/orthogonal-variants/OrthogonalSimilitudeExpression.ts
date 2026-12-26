@@ -36,6 +36,42 @@ import type {
   EvenOrthogonalSimilitudeSource,
 } from './OrthogonalSimilitudeTypes.js';
 
+/** Normalize the rational scalar and its square relation for catalogs and character values. */
+export function orthogonalScalarData(
+  parameter: Pick<EvenOrthogonalSimilitudeParameter, 'multiplier' | 'scalarRoot'>,
+  even: boolean,
+): {
+  readonly multiplier: SymbolicElement;
+  readonly root: SymbolicElement;
+  readonly condition: SymbolicClassCondition;
+} {
+  const multiplier = immutableElement(parameter.multiplier);
+  if (multiplier.field.degree !== 1) {
+    throw new RangeError('The multiplier must belong to the base field');
+  }
+  let root = parameter.scalarRoot;
+  if (!root) {
+    if (!even) {
+      throw new RangeError(
+        'Odd-q scalar transport requires a base-field square root of the multiplier',
+      );
+    }
+    root = elementRecord({ kind: 'even-square-root', value: multiplier.expression }, 1, [
+      multiplier,
+    ]);
+  }
+  root = immutableElement(root);
+  if (root.field.degree !== 1) {
+    throw new RangeError('The scalar square root must belong to the base field');
+  }
+  const condition = Object.freeze({
+    kind: 'equal' as const,
+    left: expressionPower(root.expression, 2),
+    right: multiplier.expression,
+  });
+  return { multiplier, root, condition };
+}
+
 /** Exact scalar transport from SO or O to the certified even-dimensional similitude domain. */
 export class EvenOrthogonalSimilitudeCharacterExpression {
   /** Underlying SO vector datum, retaining the caller's root frame. */
@@ -74,25 +110,7 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
     const domain = orthogonalCharacterDomain(input.specialOrthogonal, { kind: 'even-orthogonal' });
     const even =
       'characteristic' in character.orthogonal && character.orthogonal.characteristic === 2;
-    const multiplier = immutableElement(parameter.multiplier);
-    if (multiplier.field.degree !== 1) {
-      throw new RangeError('The multiplier must belong to the base field');
-    }
-    let root = parameter.scalarRoot;
-    if (!root) {
-      if (!even) {
-        throw new RangeError(
-          'Odd-q scalar transport requires a base-field square root of the multiplier',
-        );
-      }
-      root = elementRecord({ kind: 'even-square-root', value: multiplier.expression }, 1, [
-        multiplier,
-      ]);
-    }
-    root = immutableElement(root);
-    if (root.field.degree !== 1) {
-      throw new RangeError('The scalar square root must belong to the base field');
-    }
+    const { multiplier, root, condition } = orthogonalScalarData(parameter, even);
     const sources = orthogonalSimilitudeSources(
       input,
       character,
@@ -135,14 +153,7 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
       conditions.push(orthogonalScalarDescent(source.character, domain.rank, domain.form));
     }
     this.characterConditions = Object.freeze(conditions);
-    this.conditions = Object.freeze([
-      ...source.conditions,
-      Object.freeze({
-        kind: 'equal' as const,
-        left: expressionPower(root.expression, 2),
-        right: multiplier.expression,
-      }),
-    ]);
+    this.conditions = Object.freeze([...source.conditions, condition]);
     const terms = new OrthogonalCharacterTerms();
     let count = 0;
     for (const s of sources) {

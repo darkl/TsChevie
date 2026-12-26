@@ -979,6 +979,22 @@ assert.deepEqual(
   ['8', '4', '8', '8', '8'],
 );
 
+assert.equal(api.evenOrthogonalOuterClassTypes, values.evenOrthogonalOuterClassTypes);
+const outerTypes = values.evenOrthogonalOuterClassTypes(data.rootdatum('pso-', 4), 'PGO');
+const symmetry = outerTypes.classInfo({ primary: [], fixed: 'reflection' });
+assert.equal(outerTypes.classCount(4), 5n);
+assert.equal(outerTypes.recognize(symmetry.parameter).name, symmetry.name);
+const outerFormula = outerTypes.expression(
+  {
+    characteristic: 2,
+    factors: [{ degree: 1, sign: -1, partition: [1], character: 'xi' }],
+    residual: { rank: 1, form: 'split', characterIndex: 0 },
+  },
+  symmetry.profile,
+  1,
+);
+assert.ok(outerFormula.terms[0].coefficient.equals(api.q.sub(1)));
+
 assert.equal(api.symplecticClassTypes, values.symplecticClassTypes);
 assert.equal(api.SymplecticClassCatalog, values.SymplecticClassCatalog);
 const primaryCatalog = values.symplecticClassTypes(data.rootdatum('csp', 6), {

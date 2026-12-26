@@ -1,6 +1,7 @@
 import { rootdatum, Rational } from 'tschevie';
 import {
   evenOrthogonalOuterTorusExpression,
+  evenOrthogonalOuterClassTypes,
   evenOrthogonalOuterExtensionData,
   evenOrthogonalOuterCharacterExpression,
   evenOrthogonalOuterSpringerData,
@@ -99,5 +100,34 @@ const ordered = evenOrthogonalOuterCharacterExpression(
   outerExpansion.extension,
 );
 void [projected, generalized, ordered];
+
+const families: import('tschevie').EvenOrthogonalOuterClassCatalog =
+  evenOrthogonalOuterClassTypes(outerEvenGroup);
+const shape: import('tschevie').EvenOrthogonalOuterShape = {
+  primary: [],
+  fixed: { partition: [6, 1, 1] },
+};
+const [first] = families.refinements(shape);
+const label: import('tschevie').EvenOrthogonalOuterMark = first.profile.fixed;
+const member: import('tschevie').EvenOrthogonalOuterClassInfo = families.recognize(outerEvenPoint);
+const scalarClasses: import('tschevie').EvenGOOuterClassCatalog = evenOrthogonalOuterClassTypes(
+  outerEvenGroup,
+  'GO',
+);
+const liftedClass: import('tschevie').EvenGOOuterParameter = scalarClasses.classInfo(
+  member.profile,
+).parameter;
+const scalarRow: import('tschevie').EvenGOOuterCharacter = {
+  orthogonal: invariant,
+  extension: 1,
+  scalarCharacter: 'omega',
+};
+const scalarValue: import('tschevie').EvenOrthogonalSimilitudeCharacterExpression =
+  scalarClasses.expression(scalarRow, liftedClass);
+void [label, scalarValue];
+// @ts-expect-error Only the GO chart takes a multiplier coordinate.
+families.recognize(liftedClass);
+// @ts-expect-error Extension order is required on a full outer class.
+scalarClasses.expression({ orthogonal: invariant, scalarCharacter: 'omega' }, member.profile);
 // @ts-expect-error A characteristic-two extension needs an explicit characteristic.
 evenOrthogonalOuterExtensionData(outerEvenGroup, { factors: [], residual: invariant.residual });

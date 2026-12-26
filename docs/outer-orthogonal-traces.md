@@ -34,6 +34,11 @@ adjoins a formal character of c in g=c\*h. This covers all multipliers at
 even q and the square subgroup at odd q, retaining the rational marks
 and the chosen O extension.
 
+At even q use the [outer class catalog](even-outer-classes.md) to construct
+mixed profiles, recover a family from marked Jordan data or list the
+rational choices over a partition. Its `expression` method accepts the
+same ordered characters as this evaluator.
+
 ## Domain and ordering
 
 - At odd q all the [SO character families](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)

@@ -166,6 +166,11 @@ order.
 
 ### GO and PGO class families
 
+In characteristic two, the [outer class catalog](even-outer-classes.md)
+uses `evenOrthogonalOuterClassTypes(G, 'GO')` on a vector datum or
+`evenOrthogonalOuterClassTypes(G, 'PGO')` on an adjoint datum. The
+unique scalar square root preserves every Dickson-odd isometry mark.
+
 Choose `goClassTypes` on the SO vector datum or `pgoClassTypes` on the
 adjoint datum. Both catalogs cover dimension $2n$ for $n\ge2$ and odd
 $q$, with either Witt sign. The vector catalog also accepts the plane tori

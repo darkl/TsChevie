@@ -272,6 +272,8 @@ The [outer-component evaluator](outer-orthogonal-traces.md) takes
 a separate extension choice for even-dimensional O. It covers both
 Witt forms in both characteristics, including the
 [ordered matrix at even q](outer-orthogonal-traces.md#ordered-extensions-in-characteristic-two).
+For Dickson-odd classes, the [outer catalog](even-outer-classes.md)
+constructs and recognizes marked Jordan families in O, GO and PGO.
 [Even-dimensional GO and GSO](orthogonal-similitudes.md) use scalar transport
 for every multiplier at even q and for the square-multiplier subgroup
 at odd q, retaining the SO/O markings and central-character conditions.

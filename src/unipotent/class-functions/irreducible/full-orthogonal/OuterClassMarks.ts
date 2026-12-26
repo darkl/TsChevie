@@ -34,9 +34,10 @@ export function outerComponentBlocks(p: OuterGeometricParameter): readonly (read
 }
 
 /** Lexicographic binary coordinates, first generator in the most significant position. */
-export function outerComponentBits(code: number, length: number): readonly boolean[] {
+export function outerComponentBits(code: number | bigint, length: number): readonly boolean[] {
+  const index = BigInt(code);
   return Object.freeze(
-    Array.from({ length }, (_, i) => Math.floor(code / 2 ** (length - i - 1)) % 2 === 1),
+    Array.from({ length }, (_, i) => ((index >> BigInt(length - i - 1)) & 1n) === 1n),
   );
 }
 

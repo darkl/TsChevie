@@ -302,6 +302,15 @@ characters. Odd SO in characteristic two uses the symplectic evaluator through
 arguments and exact specialization in `OrthogonalCharacterArguments.ts`
 and `OrthogonalCharacterTerms.ts`. Their local traces use `OrthogonalTraceMatches.ts`
 at odd q and `CharacteristicTwoLocalization.ts` at even q.
+
+The [outer class catalog](even-outer-classes.md) in
+`class-functions/catalogs/outer-orthogonal/` combines the reciprocal
+primary counts with the marked Springer classes on the 1-primary.
+`OuterClassLabels.ts` resolves a profile or lists the rational refinements
+of a partition. `OuterClassOrders.ts` supplies the count series and
+full centralizer factor. `OuterClassCatalog.ts` shares family selection
+between isometries and similitudes.
+
 The [outer trace evaluator](outer-orthogonal-traces.md) in
 `class-functions/irreducible/full-orthogonal/` uses the opposite parity
 of the same ordered symbol expansion at odd q. At even q it matches

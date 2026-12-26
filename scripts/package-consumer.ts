@@ -116,6 +116,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/orthogonal-similitudes.md',
     'docs/outer-cuspidal-frobenius.md',
     'docs/outer-orthogonal-traces.md',
+    'docs/even-outer-classes.md',
     'docs/outer-principal-comparison.md',
     'docs/paired-spin.md',
     'docs/products.md',
