@@ -1,5 +1,12 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
+import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
+import {
+  evenOrthogonalOuterSpringerData,
+  type EvenOrthogonalOuterSpringerData,
+} from './OuterSpringer.js';
 import { outerCycleStatistics } from './OuterTorusWeights.js';
 import type { EvenFieldData } from './OuterTypes.js';
 
@@ -79,4 +86,29 @@ export function cyclicComplementTrace(
     }
     return q.mul(1 - 2 * negative).add(1);
   };
+}
+
+const localCatalogs = new Map<string, EvenOrthogonalOuterSpringerData>();
+
+/** Evaluate the principal Green entry on the actual one-space after removing the GL/U factors.
+ * Each form has its own representatives. Their translated indices share the same matrix. */
+export function localPrincipalGreen(
+  data: EvenFieldData,
+  torus: Bipartition,
+  maximumTerms: number,
+): LaurentPolynomial {
+  const { fixedRank: rank, fixedForm: form } = data;
+  const key = form + rank;
+  let catalog = localCatalogs.get(key);
+  if (catalog === undefined) {
+    const input = orthogonalCoreGroup(true, { rank, form, characterIndex: 0 });
+    catalog = evenOrthogonalOuterSpringerData(input);
+    localCatalogs.set(key, catalog);
+  }
+  const value = catalog.greenValue(
+    torus,
+    { kind: 'even-field', cycles: [], fixed: data.parameter.fixed },
+    maximumTerms,
+  );
+  return integralLeviPolynomialPower(value, 1);
 }

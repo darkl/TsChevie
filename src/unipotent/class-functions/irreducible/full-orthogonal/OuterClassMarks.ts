@@ -1,5 +1,7 @@
 import type { OrthogonalOuterSummand, EvenFieldOrthogonalOuterClass } from './OuterTypes.js';
 
+type WittForm = OrthogonalOuterSummand['form'];
+
 /** Geometric partition with the even sizes carrying epsilon zero. */
 export interface OuterGeometricParameter {
   readonly partition: readonly number[];
@@ -42,13 +44,14 @@ export function outerComponentBits(code: number, length: number): readonly boole
 export function outerFixedSummands(
   fixed: EvenFieldOrthogonalOuterClass['fixed'],
   rank: number,
+  form: WittForm,
 ): readonly OrthogonalOuterSummand[] {
   if (fixed === 'regular') {
-    return [{ kind: 'cyclic', length: 2 * rank, form: 'split' }];
+    return [{ kind: 'cyclic', length: 2 * rank, form }];
   }
   if (fixed === 'reflection') {
     return [
-      { kind: 'cyclic', length: 2, form: 'split' },
+      { kind: 'cyclic', length: 2, form },
       ...Array.from(
         { length: rank - 1 },
         (): OrthogonalOuterSummand => ({ kind: 'paired', length: 1, form: 'split' }),
@@ -72,48 +75,70 @@ export function outerFixedParameter(
   return { partition, epsilonZeroParts };
 }
 
-/**
- * Marked V and odd W summands represent the corresponding full-centralizer
- * generator. The split form imposes even total parity. Coordinates use
- * s_i+s_last for the ordered generator blocks (Lusztig 13.4, GLO 3.1–3.2).
- */
+// In the full cluster space the change of Frobenius adds ελ. Count every
+// cyclic summand, including marked copies. This same involution carries
+// the split coordinates back to a representative of the requested form.
+function translateMarks(
+  marks: boolean[],
+  fixed: readonly OrthogonalOuterSummand[],
+  blocks: readonly (readonly number[])[],
+  form: WittForm,
+): void {
+  if (form === 'nonsplit') {
+    for (const summand of fixed) {
+      if (summand.kind === 'cyclic') {
+        toggle(marks, blocks, summand.length);
+      }
+    }
+  }
+}
+
+function toggle(marks: boolean[], blocks: readonly (readonly number[])[], length: number): void {
+  const i = blocks.findIndex((block) => block.includes(length));
+  if (i < 0) {
+    throw new Error('An active summand lacks a component generator');
+  }
+  marks[i] = !marks[i];
+}
+
+/** In the ordered basis s_i+s_last, drop the final bit only after transporting
+ * the full rational mark to the even-sum subgroup (outer paper, §§1–2). */
 export function outerFixedComponentCoordinates(
   fixed: readonly OrthogonalOuterSummand[],
   blocks: readonly (readonly number[])[],
+  form: WittForm = 'split',
 ): readonly boolean[] {
-  const vector = Array<boolean>(blocks.length).fill(false);
-  for (const b of fixed) {
-    if (b.form === 'split') {
-      continue;
+  const marks = Array<boolean>(blocks.length).fill(false);
+  for (const summand of fixed) {
+    if (summand.form === 'nonsplit') {
+      toggle(marks, blocks, summand.length);
     }
-    const i = blocks.findIndex((block) => block.includes(b.length));
-    if (i < 0) {
-      throw new Error('A marked summand lacks a component generator');
-    }
-    vector[i] = !vector[i];
   }
-  if (vector.filter(Boolean).length % 2 !== 0) {
-    throw new RangeError('Split outer classes require even total Witt marking');
+  translateMarks(marks, fixed, blocks, form);
+  if (marks.filter(Boolean).length % 2 !== 0) {
+    throw new RangeError('The component marks have the wrong Witt parity');
   }
-  return Object.freeze(vector.slice(0, -1));
+  return Object.freeze(marks.slice(0, -1));
 }
 
 /** Lexicographic component index on supports whose catalog has a safely representable order. */
 export function outerFixedComponent(
   fixed: readonly OrthogonalOuterSummand[],
   blocks: readonly (readonly number[])[],
+  form: WittForm,
 ): number {
-  return outerFixedComponentCoordinates(fixed, blocks).reduce(
+  return outerFixedComponentCoordinates(fixed, blocks, form).reduce(
     (code, bit) => 2 * code + Number(bit),
     0,
   );
 }
 
-/** Actual rational representatives relative to the all-unmarked split origin. */
+/** Actual rational representatives of either form, indexed in common split coordinates. */
 export function outerRationalFixed(
   p: OuterGeometricParameter,
   blocks: readonly (readonly number[])[],
   coordinates: readonly boolean[],
+  form: WittForm,
 ): readonly OrthogonalOuterSummand[] {
   const fixed: OrthogonalOuterSummand[] = [];
   for (const size of [...new Set(p.partition)]) {
@@ -130,6 +155,7 @@ export function outerRationalFixed(
     }
   }
   const marks = [...coordinates, coordinates.filter(Boolean).length % 2 === 1];
+  translateMarks(marks, fixed, blocks, form);
   for (const [i, mark] of marks.entries()) {
     if (!mark) {
       continue;

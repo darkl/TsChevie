@@ -126,11 +126,16 @@ export function outerClassData(
   if (parameter.kind === 'even-field') {
     const sign = (1 - 2 * Number(domain.form === 'nonsplit')) * orthogonalWittSign(cycles);
     const { fixed, shape } = outerFixedPrimary(parameter.fixed, rank - freeRank, sign);
+    let fixedForm: EvenFieldData['fixedForm'] = 'split';
+    if (sign === -1) {
+      fixedForm = 'nonsplit';
+    }
     return {
       elements,
       linear,
       shape,
       fixedRank: rank - freeRank,
+      fixedForm,
       parameter: Object.freeze({ kind: parameter.kind, cycles, fixed }),
       conditions: Object.freeze([
         Object.freeze({ kind: 'characteristic-is', prime: 2 } as const),

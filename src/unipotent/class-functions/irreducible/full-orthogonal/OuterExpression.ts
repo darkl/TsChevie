@@ -158,7 +158,7 @@ export class EvenOrthogonalOuterCharacterExpression {
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
  * two the certified torus expansions have positive trace at a symmetry.
- * On a split fixed primary, all raw Green entries use the normalized principal
+ * In either Witt form the raw Green entries use the translated principal
  * Springer factorization. Explicit columns and certified averages are reused.
  * Complete element-side Green columns and character-side expansion coefficients
  * have separate guards, as described in docs/outer-orthogonal-traces.md.

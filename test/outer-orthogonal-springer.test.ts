@@ -184,7 +184,8 @@ it('preserves the proved D4 value and resolves higher principal toral traces', (
 
 it('rejects the wrong lattice, Witt form, component and nonunipotent inputs', () => {
   expect(() => a.evenOrthogonalOuterSpringerData(a.rootdatum('sp', 10))).toThrow();
-  expect(() => a.evenOrthogonalOuterSpringerData(a.rootdatum('so-', 10))).toThrow(/split/);
+  const minus = a.evenOrthogonalOuterSpringerData(a.rootdatum('so-', 10));
+  expect(() => minus.classInfo(sum([V(8), W(1)]))).toThrow(/Witt/);
   const data = a.evenOrthogonalOuterSpringerData(a.rootdatum('so', 10));
   expect(() => data.classInfo(sum([V(8, true), W(1)]))).toThrow(/Witt/);
   expect(() => data.classInfo(sum([V(8), V(2)]))).toThrow(/Dickson/);

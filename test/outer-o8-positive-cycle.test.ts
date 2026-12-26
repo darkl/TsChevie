@@ -203,7 +203,7 @@ it('normalizes all toral routes and the already certified cuspidal expansion', (
   expect(rationalValue(f.terms[0].coefficient).equals(expected)).toBe(true);
 });
 
-it('does not apply the split certificate to a nonsplit ambient form', () => {
+it('translates a nonsplit fixed four-space to the twice-marked split representative', () => {
   const nonsplit = a.rootdatum('so-', 8);
   const fixed = [
     { kind: 'cyclic', length: 4, form: 'split' },
@@ -211,9 +211,9 @@ it('does not apply the split certificate to a nonsplit ambient form', () => {
     { kind: 'paired', length: 1, form: 'nonsplit' },
   ] as const;
   const character = { ...row, residual: { ...row.residual, form: 'nonsplit' } } as const;
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(nonsplit, character, { ...point, fixed }, 1),
-  ).toThrow(/Green/);
+  const f = a.evenOrthogonalOuterCharacterExpression(nonsplit, character, { ...point, fixed }, 1);
+  expect(f.terms).toHaveLength(1);
+  expect(f.terms[0].coefficient.equals(new a.LaurentPolynomial([1, 0, 0, 0, -1]))).toBe(true);
 });
 
 it('uses the general comparison beyond the four-chain family', () => {

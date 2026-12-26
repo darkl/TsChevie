@@ -73,7 +73,7 @@ export interface EvenOrthogonalOuterRationalClass {
   readonly geometricClass: number;
   /** Lexicographic binary component index on this support. */
   readonly componentClass: number;
-  /** Coordinates on the ordered even-sum component generators. */
+  /** Coordinates after translation to the ordered even-sum generators in the split frame. */
   readonly componentCoordinates: readonly boolean[];
   /** Supplied-class parameter usable by the existing ordinary evaluator where supported. */
   readonly parameter: EvenFieldOrthogonalOuterClass;
@@ -102,15 +102,19 @@ function componentTable(length: number): readonly (readonly bigint[])[] {
 
 /**
  * Classes, rational component marks and Springer labels for the characteristic-two
- * outer component of split O(2n). Uses Lusztig II, 12.8–13.11 and the rational
+ * outer component of either form of O(2n). Uses Lusztig II, 12.8–13.11 and the rational
  * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. The principal Green
  * values use the proved disconnected Frobenius comparison. Unit-normalized
  * cuspidal sources have their own selector. Positive relative rank in those
  * series and ordinary extension coefficients retain their separate domains.
  */
 export class EvenOrthogonalOuterSpringerData {
-  /** Native split SO vector datum of the identity component. */
+  /** Native SO vector datum of the identity component. */
   readonly group: RootDatum;
+  /** Supplied Frobenius coset, including the nonsplit vector form. */
+  readonly coset?: RootDatumCoset;
+  /** Actual Witt form of every representative in rationalClasses. */
+  readonly form: 'split' | 'nonsplit';
   /** The characteristic for every field specialization of these labels. */
   readonly characteristic = 2 as const;
   /** Geometric supports with full binary component-character data. */
@@ -125,13 +129,14 @@ export class EvenOrthogonalOuterSpringerData {
 
   /**
    * Construct structural outer data without choosing q.
-   * @param input Split SO vector datum or an identity-Frobenius coset on it.
-   * @throws RangeError for another lattice or a nonsplit Frobenius.
+   * @param input Split or nonsplit SO vector datum.
+   * @throws RangeError for an incompatible lattice or Frobenius.
    */
   constructor(input: RootDatum | RootDatumCoset) {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
-    if (domain.form !== 'split') {
-      throw new RangeError('Outer Springer data here require the split SO vector form');
+    this.form = domain.form;
+    if (domain.coset !== undefined) {
+      this.coset = domain.coset;
     }
     this.group = domain.group;
     this.#domain = domain;
@@ -232,7 +237,7 @@ export class EvenOrthogonalOuterSpringerData {
             parameter: Object.freeze({
               kind: 'even-field' as const,
               cycles: Object.freeze([]),
-              fixed: outerRationalFixed(c, c.componentBlocks, coordinates),
+              fixed: outerRationalFixed(c, c.componentBlocks, coordinates, this.form),
             }),
           }),
         );
@@ -276,13 +281,13 @@ export class EvenOrthogonalOuterSpringerData {
     if (!('fixedRank' in data)) {
       throw new RangeError('Select a characteristic-two outer class');
     }
-    const fixed = outerFixedSummands(data.parameter.fixed, data.fixedRank);
+    const fixed = outerFixedSummands(data.parameter.fixed, data.fixedRank, data.fixedForm);
     const geometricClass = this.#supports.get(outerGeometricKey(outerFixedParameter(fixed)));
     if (geometricClass === undefined) {
       throw new Error('Missing outer geometric class');
     }
     const c = this.geometricClasses[geometricClass];
-    const component = outerFixedComponent(fixed, c.componentBlocks);
+    const component = outerFixedComponent(fixed, c.componentBlocks, data.fixedForm);
     return this.rationalClasses[this.#starts[geometricClass] + component];
   }
 }
@@ -291,7 +296,7 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, EvenOrthogonalOuterSpringe
 
 /**
  * Inspect characteristic-two outer classes and generalized Springer labels in any rank.
- * @param input Split even SO in its vector lattice.
+ * @param input Either even SO vector form. For the plane use GL₁ or U₁.
  * @returns Cached immutable class and Springer data with normalized principal Green evaluation.
  * @example evenOrthogonalOuterSpringerData(rootdatum('so', 10)).rationalClasses.length; // 20
  */

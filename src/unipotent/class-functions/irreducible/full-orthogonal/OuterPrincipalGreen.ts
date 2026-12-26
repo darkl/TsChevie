@@ -14,7 +14,8 @@ interface PrincipalBlock {
   readonly torusIndices: ReadonlyMap<string, number>;
   readonly values: Map<string, ValuePolynomial>;
 }
-const cache = new WeakMap<EvenOrthogonalOuterSpringerData, PrincipalBlock>();
+// Both forms have the same axes and the same split component indices.
+const cache = new Map<number, PrincipalBlock>();
 
 function signedTorus(torus: Bipartition, rank: number): Bipartition {
   if (!Array.isArray(torus) || torus.length !== 2) {
@@ -54,7 +55,7 @@ export function outerPrincipalGreenValue(
     throw new RangeError('The principal Green matrix exceeds maximumTerms');
   }
   const weyl = signedCharacterData(series.relativeRank);
-  let principal = cache.get(data);
+  let principal = cache.get(series.relativeRank);
   if (principal === undefined) {
     const rank = series.relativeRank;
     principal = {
@@ -69,7 +70,7 @@ export function outerPrincipalGreenValue(
       torusIndices: new Map(weyl.partitions.map((p, i) => [JSON.stringify(p), i] as const)),
       values: new Map<string, ValuePolynomial>(),
     };
-    cache.set(data, principal);
+    cache.set(rank, principal);
   }
   const torusIndex = principal.torusIndices.get(key);
   if (torusIndex === undefined) {

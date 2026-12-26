@@ -75,6 +75,8 @@ export interface OddFieldData extends ClassData {
 export interface EvenFieldData extends ClassData {
   readonly parameter: EvenFieldOrthogonalOuterClass;
   readonly fixedRank: number;
+  /** Witt form after removing all reciprocal primaries. */
+  readonly fixedForm: OrthogonalOuterSummand['form'];
   readonly shape: 'reflection' | 'regular' | 'other';
 }
 
