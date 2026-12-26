@@ -722,6 +722,47 @@ outer value. Every projective point has a rational lift by Lang's
 theorem for the central scalar torus. Changing the lift multiplies
 the trace by $[z]^E$, which proves independence under this condition.
 
+### Labels over a fixed SO character
+
+Fix one supplied S row including its free determinant exponents. To
+construct the labels of G over this row we need to avoid counting
+the quadratic multiplier twist twice. By the
+[connected calculation](orthogonal-similitudes.md#choosing-the-extension),
+every H character above this S row is a multiplier twist of the chosen
+lift. Its stabilizer under these twists is trivial except when the
+two fixed symbols are nondegenerate, when it has order two.
+
+Write $E_0$ for (8) with $l=0$. In all four lines $-I$ acts by
+$(-1)^{E_0}$. For odd $E_0$ there is no scalar-trivial lift.
+For even $E_0$ take
+
+$$
+ l_0=-E_0/2\pmod{(q-1)/2},\qquad 0\le l_0<(q-1)/2 .
+$$
+
+The other solution modulo $q-1$ differs by the quadratic multiplier.
+At $l_0$ take the two marked H lifts in order $+,-$, or the single
+induced H row if its S restriction is a pair. This already includes
+all solutions, with no repetitions. Apply the
+[graph action](#which-rows-extend) to that list.
+
+| Effective P   | Effective D   | H lifts at the chosen exponent | G rows over the fixed S character                             |
+| ------------- | ------------- | ------------------------------ | ------------------------------------------------------------- |
+| Nondegenerate | Degenerate    | Two                            | Four extensions, ordered first by the H lift, then by $+,-$   |
+| Nondegenerate | Nondegenerate | One                            | Two extensions, ordered $+,-$                                 |
+| Degenerate    | Nondegenerate | Two                            | One induction from the pair, represented by the positive lift |
+| Degenerate    | Degenerate    | Two                            | Two inductions in H lift order                                |
+
+In the last line the graph conjugate has a different S restriction,
+so it cannot be the other entry of the list. In the third line both H
+lifts restrict to the given S row and form one orbit. Index-two Clifford
+theory gives precisely one irreducible per nontrivial orbit and two
+extensions per fixed point. This proves completeness over the given
+row. The count is local to that row. Starting again with a conjugate
+S character can give the same G characters. Before imposing scalar
+descent the same table applies at any fixed multiplier exponent, with
+one representative exponent per residue modulo $(q-1)/2$.
+
 ## Exact regression values
 
 The following are polynomial and formal character identities.

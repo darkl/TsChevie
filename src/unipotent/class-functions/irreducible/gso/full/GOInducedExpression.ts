@@ -4,7 +4,6 @@ import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPoly
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { polynomialCombination } from '../../../../green/GreenKernel.js';
 import type {
   SymbolicElement,
   SymbolicClassCondition,
@@ -22,7 +21,7 @@ import type {
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { GSOCharacterExpression } from '../GSOCharacterExpression.js';
 import { gsoClassElements, nonsquareOuterClass, squareOuterClass } from '../GSOClass.js';
-import { gsoCharacterData } from '../GSOCharacterData.js';
+import { goCharacterDegree, gsoCharacterData } from '../GSOCharacterData.js';
 import type { GOInducedClass, GSOCharacter } from '../GSOTypes.js';
 
 /** An irreducible GO character induced from a graph-noninvariant GSO row. */
@@ -64,7 +63,7 @@ export class GOInducedCharacterExpression {
       this.coset = data.domain.coset;
     }
     this.character = data.character;
-    this.degree = polynomialCombination([[data.degree, 2]]);
+    this.degree = goCharacterDegree(data);
     this.characterCoordinates = data.coordinates;
     this.characterConditions = data.conditions;
     const sums = new OrthogonalCharacterTerms();

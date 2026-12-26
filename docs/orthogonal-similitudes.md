@@ -24,14 +24,14 @@ These operations evaluate supplied irreducible labels and rational representativ
 in both Witt forms. Choose the finite group first: full adjoint fixed points and
 the rational image of SO/O use different input data and scalar conditions.
 
-| Finite group or route                                                    | Supplied-label coverage                               | Input and restriction                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes       | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts              | Vector datum, central character trivial at −I                                 |
-| Rational image of O at odd q                                             | Both determinant components within the O source scope | Vector datum, ordered extension or induction, central character trivial at −I |
-| [Full GO and full rational PGO](#ordinary-rows-on-all-components), odd q | Ordinary labels in either form on all four branches   | SO vector or adjoint datum, GO class and ordered extension or induction       |
-| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Both types of noninvariant GSO rows on every branch   | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes               | Same Frobenius, with existing O outer-trace guards                            |
+| Finite group or route                                                    | Supplied-label coverage                                                                                     | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                             | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                    | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                       | Vector datum, ordered extension or induction, central character trivial at −I |
+| [Full GO and full rational PGO](#ordinary-rows-on-all-components), odd q | [Labels above an SO character](#constructing-the-labels-over-an-so-row) in either form on all four branches | SO vector or adjoint datum, GO class and ordered extension or induction       |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Both types of noninvariant GSO rows on every branch                                                         | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                     | Same Frobenius, with existing O outer-trace guards                            |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
@@ -108,6 +108,49 @@ is automatic. PGO enforces [scalar descent](orthogonal-outer-ordinary.md#scalar-
 in these original coordinates, including for a zero trace. A change of
 unitary exponent by its modulus changes the multiplier exponent by the
 size of the unipotent partition in the opposite direction.
+
+### Constructing the labels over an SO row
+
+When the SO row is known, `goCharacterParameters` selects the lifts
+and orders their extensions before a class is chosen. Use an SO
+**vector datum** here even for computing PGO labels. The supplied row
+retains its fixed symbols, SO constituent, embedding mark, free
+primaries and spinor twist. The final argument names the multiplier.
+The `connected` and `characters` lists refer to a fixed multiplier
+exponent. Their elements go directly to `gsoCharacterExpression` and
+`goCharacterExpression` respectively.
+
+For example, the two split dual planes have two SO constituents. Starting
+with either one gives a single induced GSO row and two GO extensions.
+
+```ts
+import { goCharacterParameters, rootdatum } from 'tschevie';
+
+const plane = { rank: 1, characterIndex: 0 };
+const family = goCharacterParameters(
+  rootdatum('so', 4),
+  { factors: [], residual: plane, negative: plane, constituent: '+' },
+  'omega',
+);
+console.log(family.connected.map((row) => row.extension)); // ['induced']
+console.log(family.characters.map((row) => row.extension)); // [1, -1]
+console.log(family.projectiveCharacters(3).length); // 0
+console.log(family.projectiveCharacters(5).map((row) => row.exponents)); // [[1n], [1n]]
+```
+
+The symbolic `projectiveCondition` has weights, fixed offset and
+modulus. Here it is $2l+(q-1)/2=0\bmod(q-1)$, so the field matters.
+For `projectiveCharacters(q, freeExponents)` supply **only** the
+determinant exponents, in input order. Invalid dual orbits raise an
+error. A valid SO row with nontrivial action of $-I$ gives an empty
+list. Otherwise, for each `{ character, exponents }` use `character`
+in `pgoCharacterExpression` on the adjoint datum and pass
+`character: exponents` to its `specialize` method.
+
+The [count and ordering](orthogonal-outer-ordinary.md#labels-over-a-fixed-so-character)
+account for the quadratic shift of the multiplier. Keep the original
+free exponents, including unreduced unitary ones, when following this
+order.
 
 ## Choosing a nonsquare outer GO row
 

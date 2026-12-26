@@ -137,6 +137,9 @@ export interface GOOrdinaryCharacter {
   readonly extension: 1 | -1;
 }
 
+/** Graph conjugation fixes the GSO character or changes its SO orientation or multiplier lift. */
+export type GOGraphAction = 'invariant' | 'orientation' | 'multiplier';
+
 /** An odd-field GO label on every component. A signed extension fixes its ordered
  * restriction to O. Use 'induced' at this level exactly for a graph pair of GSO rows. */
 export type GOCharacter =

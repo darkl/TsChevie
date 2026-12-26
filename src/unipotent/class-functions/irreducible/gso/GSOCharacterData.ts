@@ -16,7 +16,7 @@ import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
-import type { GSOCharacter } from './GSOTypes.js';
+import type { GSOCharacter, GOGraphAction } from './GSOTypes.js';
 
 /** Complete connected similitude row metadata, independent of the class being evaluated. */
 export interface GSOCharacterData {
@@ -24,10 +24,18 @@ export interface GSOCharacterData {
   readonly character: GSOCharacter;
   readonly symbols: OuterSymbols;
   /** Graph conjugation can change the SO embedding or just the GSO multiplier lift. */
-  readonly graphAction: 'invariant' | 'orientation' | 'multiplier';
+  readonly graphAction: GOGraphAction;
   readonly degree: ValuePolynomial;
   readonly coordinates: readonly OrthogonalCharacterCoordinate[];
   readonly conditions: readonly OrthogonalCharacterCondition[];
+}
+
+/** Degree of either GO extension, or of the irreducible induced from a graph pair. */
+export function goCharacterDegree(source: GSOCharacterData): ValuePolynomial {
+  if (source.graphAction === 'invariant') {
+    return source.degree;
+  }
+  return polynomialCombination([[source.degree, 2]]);
 }
 
 /** Normalize the SO source, its GSO Clifford label and the common multiplier character once. */

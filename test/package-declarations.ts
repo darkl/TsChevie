@@ -1425,6 +1425,19 @@ const ordinaryOuter: import('tschevie').GONonsquareOuterCharacterExpression<
 );
 const connectedChoice: import('tschevie').GSOCharacter = ordinaryOuter.character.connected;
 const fullPGODegree: import('tschevie').ValuePolynomial = fullPGO.lift.degree;
+const ordinaryChoices: import('tschevie/unipotent').GOCharacterParameters =
+  goOuterAPI.goCharacterParameters(rootdatum('so', 18), connectedChoice.orthogonal, 'omega');
+const graphChoice: import('tschevie').GOGraphAction = ordinaryChoices.graphAction;
+const projectedChoices: readonly import('tschevie').PGOCharacterParameter[] =
+  ordinaryChoices.projectiveCharacters(3n, []);
+for (const choice of projectedChoices) {
+  goOuterAPI
+    .pgoCharacterExpression(rootdatum('pso', 18), choice.character, fullGOClass)
+    .specialize({ fieldSize: 3, eigenvalues: {}, character: choice.exponents });
+}
+// @ts-expect-error A determinant residue is an integral coordinate.
+ordinaryChoices.projectiveCharacters(3, ['k']);
+
 // @ts-expect-error A graph-invariant ordinary extension requires a connected label.
 const missingGOConnected: import('tschevie').GOOrdinaryCharacter = {
   row: 'ordinary',

@@ -585,6 +585,7 @@ export {
 export type {
   GSOCharacter,
   GOCharacter,
+  GOGraphAction,
   GOClass,
   GOInducedClass,
   GONonsquareOuterClass,
@@ -601,6 +602,11 @@ export {
   GOInducedCharacterExpression,
   goInducedCharacterExpression,
 } from './class-functions/irreducible/gso/full/GOInducedExpression.js';
+export {
+  goCharacterParameters,
+  type GOCharacterParameters,
+  type PGOCharacterParameter,
+} from './class-functions/irreducible/gso/full/GOCharacterParameters.js';
 export {
   goCharacterExpression,
   type GOCharacterExpression,

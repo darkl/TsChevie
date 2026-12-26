@@ -339,7 +339,8 @@ ambient orientations and the orthogonal return mark over the quadratic
 extension. For [full GO and rational PGO](orthogonal-similitudes.md#ordinary-rows-on-all-components)
 use `goCharacterExpression` and `pgoCharacterExpression`. These evaluate
 ordinary extensions and both types of graph pairs on proper and improper
-classes of either multiplier type. [Outer GO](orthogonal-similitudes.md#nonsquare-outer-go)
+classes of either multiplier type. [Construct the labels over an SO row](orthogonal-similitudes.md#constructing-the-labels-over-an-so-row)
+with `goCharacterParameters`, including the PGO multiplier solutions. [Outer GO](orthogonal-similitudes.md#nonsquare-outer-go)
 uses `goNonsquareOuterCharacterExpression` with
 [`row: 'unipotent'`](orthogonal-similitudes.md#general-unipotent-rows) for all
 graph-invariant unipotent GSO rows and their multiplier twists on arbitrary

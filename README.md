@@ -66,7 +66,8 @@ Orthogonal values include [scalar and isogeny variants](docs/orthogonal-characte
 and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-map).
 For odd q, [GO and full rational PGO](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components)
 accept an ordinary GSO label and an extension or induction choice on every
-component. The [row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
+component. Starting with an SO character, [construct its GO and PGO labels](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row)
+before choosing a class. The [row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
 also covers native unipotent indices, weighted quotient fibres and projective
 scalar conditions. See the [transport proof](docs/orthogonal-outer-ordinary.md)
 for the extension order and the treatment of rational marks.

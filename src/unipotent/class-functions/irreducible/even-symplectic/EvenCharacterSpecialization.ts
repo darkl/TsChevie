@@ -20,17 +20,28 @@ type CharacterDomain = Pick<
   readonly character: Pick<SymplecticCharacterExpressionData['character'], 'factors'>;
 };
 
+type ScalarCondition = Extract<SymplecticCharacterCondition, { kind: 'scalar-trivial' }>;
+
+/** Integral central exponent before reduction modulo the scalar subgroup order. */
+export function scalarCharacterExponent(
+  condition: ScalarCondition,
+  q: bigint,
+  exponents: readonly bigint[],
+): bigint {
+  const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;
+  return condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], fixed);
+}
+
 /** Check a central scalar character on the original determinant exponents.
  * A projective quotient may add this congruence after the source has already
  * validated all reciprocal orbits and class conditions. */
 export function validateScalarCharacter(
-  condition: Extract<SymplecticCharacterCondition, { kind: 'scalar-trivial' }>,
+  condition: ScalarCondition,
   q: bigint,
   exponents: readonly bigint[],
 ): void {
-  const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
-  const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;
-  if ((scalar + fixed) % condition.modulus.evaluate(q).toBigInt() !== 0n) {
+  const scalar = scalarCharacterExponent(condition, q, exponents);
+  if (scalar % condition.modulus.evaluate(q).toBigInt() !== 0n) {
     throw new RangeError(
       'The character must be trivial on the specified scalar subgroup to descend',
     );
@@ -83,7 +94,7 @@ function characterOrbits(data: CharacterDomain, q: bigint, exponents: readonly b
 export function characterExponents(
   data: CharacterDomain,
   q: bigint,
-  options: DeligneLusztigExpressionSpecialization,
+  options: Pick<DeligneLusztigExpressionSpecialization, 'character'>,
 ): readonly bigint[] {
   const selected = options.character ?? Array<bigint>(data.characterCoordinates.length).fill(0n);
   if (selected.length !== data.characterCoordinates.length) {
