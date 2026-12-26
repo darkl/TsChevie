@@ -104,10 +104,11 @@ symbolic degrees, multiplicities, centralizers and parameter conditions.
 At $q=3$, `.rows(3, 'projectiveOmega')` and `.classes(3, 'projectiveOmega')`
 each give 114 entries.
 
-Half-spin targets enumerate the finite image of rational Spin.
-[`halfSpinCounts`](docs/spin-class-catalog.md#full-rational-half-spin-counts)
-counts full-group classes in each coset. For individual full-group values,
-supply a [marked half-spin representative](docs/half-spin.md#a-marked-nonlifting-class).
+For split half-spin, `.classes(3, { quotient: 0 })` gives 194 classes
+in the finite Spin image. The [full rational group](docs/half-spin-classes.md)
+has 250 classes. Use `.halfSpinFamilies(0)` for symbolic sizes and
+`.halfSpinClasses(3, 0)` for the 148 classes after diagonal fusion
+and the 102 nonlifting representatives. The second lattice uses index 1.
 
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)

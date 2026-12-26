@@ -1,6 +1,10 @@
 import { finiteField } from '../../../FiniteField.js';
 import { checkedResidue } from '../signed/SignedSpinDomain.js';
-import { halfSpinKernel, type SpinImages } from '../spin-central/SpinCentre.js';
+import {
+  halfSpinKernel,
+  type HalfSpinKernel,
+  type SpinImages,
+} from '../spin-central/SpinCentre.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
 
 export type SpinForm = 'split' | 'nonsplit';
@@ -46,7 +50,12 @@ export function imageData<T>(data: SpinImages<T>, target: SpinImage): T {
     return data[target];
   }
 
-  const kernel = halfSpinKernel(data, target.quotient);
+  return quotientData(data, target.quotient);
+}
+
+/** Select an available half-spin kernel, retaining the lattice and volume indices. */
+export function quotientData<T>(data: SpinImages<T>, quotient: 0 | 1): T & HalfSpinKernel {
+  const kernel = halfSpinKernel(data, quotient);
   if (kernel === undefined) {
     throw new RangeError(
       'Use half-spin quotient 0 or 1 in split dimension divisible by four, at least eight',

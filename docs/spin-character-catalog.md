@@ -30,7 +30,8 @@ The targets are **finite images of Spin**. Keep the rational lift marks on
 the argument, available from the [class catalog](spin-class-catalog.md)
 and [central class fusion](spin-class-fusion.md).
 The full rational half-spin group joins diagonally conjugate image classes
-and has an additional coset. Use the [counts by coset](spin-class-catalog.md#full-rational-half-spin-counts)
+and has an additional coset. Use the [full-group representatives](half-spin-classes.md)
+and [counts by coset](spin-class-catalog.md#full-rational-half-spin-counts)
 to compare the image rows with the full group.
 
 ## Working before choosing a field

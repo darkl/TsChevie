@@ -98,6 +98,7 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/spin-class-fusion.md',
     'docs/central-descent.md',
     'docs/half-spin.md',
+    'docs/half-spin-classes.md',
     'docs/quadratic-spin.md',
     'docs/even-twisted-d-normalization.md',
     'docs/faithful-spin.md',

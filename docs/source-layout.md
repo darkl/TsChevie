@@ -523,6 +523,10 @@ canonical starts with their phases.
   `SpinClassCatalog.ts` selects a central fusion branch for each
   family. `HalfSpinCounts.ts` uses the row permutation to count
   classes in the two cosets of the full rational group.
+- [Full half-spin classes](half-spin-classes.md) live in `half-spin/`.
+  `DiagonalClasses.ts` selects the image orbits. `NegativeFrobenius.ts`
+  gives the cyclic starts and proper frame for `NonliftingClasses.ts`,
+  which computes the transferred centralizers and mark stabilizers.
 
 For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
 `spin-central/SpinConditions.ts` derives the volume congruences from the

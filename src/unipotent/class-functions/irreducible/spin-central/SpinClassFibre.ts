@@ -92,11 +92,23 @@ export function spinClassFrame<B extends Omit<SpinPacketOrbit, 'element'>>(
   const vector = supported(primary, 1);
   const faithful = supported(primary, -1);
   const changesLift = fixed.size === 2 && [...fixed.values()].every((b) => b.signs.length > 0);
-  const stabilizer = marks.filter(
-    ({ spinor, lift }) =>
-      (!vector || spinor === 1) && (!faithful || spinor === lift) && (changesLift || lift === 1),
-  );
+  const fibre: SpinClassFibre = Object.freeze({
+    dimension,
+    form,
+    orientation,
+    ...spinMarkFibre(
+      ({ spinor, lift }) =>
+        (!vector || spinor === 1) && (!faithful || spinor === lift) && (changesLift || lift === 1),
+    ),
+  });
+  return { fibre, primary, fixed, free, minus };
+}
 
+/** Divide the spinor and covering marks by their simultaneous stabilizer. */
+export function spinMarkFibre(
+  preserves: (marks: SpinClassMarks) => boolean,
+): Pick<SpinClassFibre, 'stabilizer' | 'representatives' | 'centralizerRatio' | 'classIndex'> {
+  const stabilizer = marks.filter(preserves);
   const representatives: SpinClassMarks[] = [];
   function position({ spinor, lift }: SpinClassMarks): number {
     return representatives.findIndex((r) =>
@@ -108,10 +120,7 @@ export function spinClassFrame<B extends Omit<SpinPacketOrbit, 'element'>>(
       representatives.push(pair);
     }
   }
-  const fibre: SpinClassFibre = Object.freeze({
-    dimension,
-    form,
-    orientation,
+  return {
     stabilizer: Object.freeze(stabilizer),
     representatives: Object.freeze(representatives),
     centralizerRatio: new Rational(2, stabilizer.length),
@@ -120,6 +129,5 @@ export function spinClassFrame<B extends Omit<SpinPacketOrbit, 'element'>>(
       checkedSign(pair.lift, 'Covering lift');
       return position(pair);
     },
-  });
-  return { fibre, primary, fixed, free, minus };
+  };
 }

@@ -22,7 +22,7 @@ or a half-spin lattice `{ quotient: 0 }` or `{ quotient: 1 }`.
 The two half-spin targets are available in split dimension divisible by
 four, at least eight. Each target uses conjugacy in the **finite image
 of rational Spin**. For the larger rational half-spin group see the
-[counts by coset](#full-rational-half-spin-counts).
+[full-group representatives](half-spin-classes.md) and [counts by coset](#full-rational-half-spin-counts).
 
 Each family has an exact `centralizerOrder`, `classSize` and
 `multiplicity`. One tuple of eigenvalue coordinates gives one class.
@@ -134,14 +134,16 @@ counts.nonlifting.evaluate(3).toBigInt(); // 102n
 counts.total.evaluate(3).toBigInt(); // 250n
 ```
 
-| Conjugacy classes            | Count        | Representatives                                                                                      |
-| ---------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
-| $I$ acting on itself         | `image`      | `classes(q, { quotient })`                                                                           |
-| $H$ acting on $I$            | `fusedImage` | Supply an image lift for evaluation. The iterator keeps the two members of a diagonal pair separate. |
-| $H$ acting on $H\setminus I$ | `nonlifting` | Supply a [twisted lift](half-spin.md#a-marked-nonlifting-class) satisfying $F(x)=V_\rho x$.          |
+| Conjugacy classes            | Count        | Representatives                   |
+| ---------------------------- | ------------ | --------------------------------- |
+| $I$ acting on itself         | `image`      | `classes(q, { quotient })`        |
+| $H$ acting on $I$            | `fusedImage` | `halfSpinClasses(q, quotient, 0)` |
+| $H$ acting on $H\setminus I$ | `nonlifting` | `halfSpinClasses(q, quotient, 1)` |
 
-The catalog counts the last two sets without enumerating individual
-$H$-class representatives. For the corresponding diagonal action on
+Omit the last argument of `halfSpinClasses` to visit both cosets.
+[`halfSpinFamilies(quotient)`](half-spin-classes.md) gives the same
+orbits with symbolic multiplicities, centralizers and mark conditions.
+For the corresponding diagonal action on
 characters, use [`halfSpinOrbits`](spin-character-catalog.md#the-two-actions).
 
 Let $R$ be the class number of the image and $E$ the number of

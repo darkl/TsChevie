@@ -216,6 +216,14 @@ export {
   type SpinClassFamily,
   type SpinCatalogClass,
 } from './irreducible/spin-catalog/classes/SpinClassCatalog.js';
+export type {
+  HalfSpinClassFamily,
+  HalfSpinCatalogClass,
+  HalfSpinImageFamily,
+  HalfSpinImageClass,
+  HalfSpinNonliftingFamily,
+  HalfSpinNonliftingClass,
+} from './irreducible/spin-catalog/half-spin/ClassTypes.js';
 export type { HalfSpinClassCounts } from './irreducible/spin-catalog/classes/HalfSpinCounts.js';
 export type { SpinImage } from './irreducible/spin-catalog/CatalogDomain.js';
 

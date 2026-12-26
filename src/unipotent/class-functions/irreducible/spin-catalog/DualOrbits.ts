@@ -8,7 +8,11 @@ import {
 import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
 import { mobius, primaryMultiplicity } from '../../catalogs/PrimaryCounting.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
-import { negationCharacter, quadraticSigns } from '../signed/SignedSpinDomain.js';
+import {
+  negationCharacter,
+  quadraticSigns,
+  spinPartitionSize,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 /** Return of a Frobenius orbit of {y,−y,μ/y,−μ/y} after degree steps. */
@@ -100,6 +104,32 @@ function* coordinateLists(rank: number): Generator<readonly SpinDualCoordinate[]
   yield* visit(rank, 0);
 }
 
+/** Compare a decorated free spectrum with its simultaneous negative. */
+export function compareSides(coordinates: readonly SpinDualCoordinate[]): number {
+  for (const { first, second } of coordinates) {
+    const order = comparePartitions(first, second);
+    if (order !== 0) {
+      return order;
+    }
+  }
+  return 0;
+}
+
+/** Reversed planes when negation matches a decorated spectrum.
+ * Separate sides exchange directly. A joined inverse return reverses both halves. */
+export function negationReversals(
+  coordinates: readonly SpinDualCoordinate[],
+  oppositeSize: number,
+): number {
+  let reversals = oppositeSize;
+  for (const { degree, sign, exchanged, first } of coordinates) {
+    if (exchanged && sign === -1) {
+      reversals += 2 * degree * spinPartitionSize(first);
+    }
+  }
+  return reversals;
+}
+
 /** Allocate the free rank between x²=−μ and the other four-sets.
  * Compare with the simultaneous negation in coordinate order, before
  * refining any of the starts by their quadratic characters. */
@@ -114,14 +144,7 @@ export function* orbitProfiles(rank: number): Generator<
 > {
   for (let oppositeSize = rank; oppositeSize >= 0; oppositeSize--) {
     for (const coordinates of coordinateLists(rank - oppositeSize)) {
-      let order = 0;
-      for (const { first, second } of coordinates) {
-        order = comparePartitions(first, second);
-        if (order !== 0) {
-          break;
-        }
-      }
-      yield { oppositeSize, coordinates, order };
+      yield { oppositeSize, coordinates, order: compareSides(coordinates) };
     }
   }
 }

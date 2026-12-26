@@ -86,7 +86,8 @@ by $-I$ preserves the determinant, hence also its corrected parity $i$.
 The mark operation applies to the two geometric frames even at $e=1$.
 `classIndex` requires a rational Spin lift. The full rational half-spin
 group also acts by diagonal conjugation and has a nonlifting coset,
-whose projections satisfy $F(g)=-g$.
+whose projections satisfy $F(g)=-g$. Use [`halfSpinFamilies`](half-spin-classes.md)
+for the resulting full-group classes.
 
 ## When the proper classes coincide
 

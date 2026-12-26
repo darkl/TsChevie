@@ -98,9 +98,9 @@ export interface SpinClassFusion {
   specialize(options: SpinOrbitOptions): SpinClassFusionBranch;
 }
 
-// Primitive odd lengths give full O factors and even lengths give Sp.
-// The radical contributes the difference of Lie dimensions.
-function fixedOrder(block: SignedSpinFixed, minus: Sign): LaurentPolynomial {
+/** Full isometry centralizer on one primary. Odd lengths give O factors
+ * and even lengths give Sp. The radical contributes the remaining dimension. */
+export function fixedOrder(block: SignedSpinFixed, minus: Sign): LaurentPolynomial {
   let order = ONE;
   let index = 0;
   for (const [length, multiplicity] of chainCounts(block.partition)) {

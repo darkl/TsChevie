@@ -62,6 +62,18 @@ spinCharacterCatalog(8, 2);
 const columnCatalog: import('tschevie').SpinClassCatalog = spinClassCatalog(8, 3);
 const imageTarget: import('tschevie/unipotent').SpinImage = { quotient: 0 };
 const cosets: import('tschevie').HalfSpinClassCounts = columnCatalog.halfSpinCounts(0);
+for (const full of columnCatalog.halfSpinClasses(3, 0)) {
+  const column: import('tschevie').HalfSpinCatalogClass = full;
+  const position: import('tschevie').HalfSpinObstruction = column.obstruction([]);
+  if (column.volume === 1) {
+    const point: import('tschevie/unipotent').HalfSpinPoint = column.point;
+    const twisted: import('tschevie').HalfSpinNonliftingFamily = column.family;
+  } else {
+    const image: import('tschevie').SpinCatalogClass = column.image;
+  }
+}
+// @ts-expect-error Cosets use the lifting bit independent of the kernel index.
+columnCatalog.halfSpinFamilies(1, 2);
 for (const family of columnCatalog.families(imageTarget)) {
   const entry: import('tschevie').SpinClassFamily = family;
   const size: import('tschevie').RationalLaurentPolynomial = entry.classSize;

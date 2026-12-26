@@ -18,12 +18,17 @@ import type { SpinFieldResidue } from '../../spin-packets/PacketShape.js';
 import {
   checkField,
   imageData,
+  quotientData,
   spinDomain,
   type SpinDomain,
   type SpinForm,
   type SpinImage,
 } from '../CatalogDomain.js';
 import { orbitCounts, type SpinClassCoordinate, type SpinOrbitCapacity } from '../DualOrbits.js';
+import type { HalfSpinClassFamily, HalfSpinCatalogClass } from '../half-spin/ClassTypes.js';
+import { fusedFamilies, imageClass } from '../half-spin/DiagonalClasses.js';
+import { cyclicStarts, nonliftingClass } from '../half-spin/NegativeFrobenius.js';
+import { nonliftingFamilies } from '../half-spin/NonliftingClasses.js';
 import { checkedTuple, orbitTuples, type OrbitTuple } from '../OrbitStarts.js';
 import { classLabels, type ClassLabel } from './ClassLabels.js';
 import { countHalfSpinCosets, type HalfSpinClassCounts } from './HalfSpinCounts.js';
@@ -87,7 +92,7 @@ export interface SpinClassCatalog extends SpinDomain {
   /** Iterate symbolic class families. The default target is Spin. */
   families(target?: SpinImage): Generator<SpinClassFamily, void, undefined>;
   /** Enumerate the classes of this finite image at an odd prime power.
-   * Each point uses the marked SO frame. The full half-spin cosets are counted separately.
+   * Each point uses the marked SO frame. Use halfSpinClasses for the full rational group.
    * @throws RangeError for a field outside this residue or an incompatible image. */
   classes(
     fieldSize: number | bigint,
@@ -97,6 +102,29 @@ export interface SpinClassCatalog extends SpinDomain {
   order(target?: SpinImage): RationalLaurentPolynomial;
   /** Exact class-number polynomial on this branch. */
   classNumber(target?: SpinImage): RationalLaurentPolynomial;
+  /** Full rational half-spin class families for the lattice index η.
+   * Set volume to 0 for the diagonally fused image, 1 for the nonlifting coset,
+   * or omit it to visit both. The order of the full group is order().
+   * @example
+   * const catalog = spinClassCatalog(8, 3);
+   * const [f] = catalog.halfSpinFamilies(0, 1);
+   * f.multiplicity.evaluate(3); // number of tuples on this family
+   * @throws RangeError outside split dimension divisible by four and at least eight. */
+  halfSpinFamilies(
+    quotient: 0 | 1,
+    volume?: 0 | 1,
+  ): Generator<HalfSpinClassFamily, void, undefined>;
+  /** Enumerate individual full rational classes in the selected coset or both.
+   * The point uses the image or negative Frobenius frame according to volume.
+   * Use obstruction on that class for a selected Levi position.
+   * @example
+   * [...spinClassCatalog(8, 3).halfSpinClasses(3, 0)].length; // 250
+   * @throws RangeError for an incompatible quotient, coset or odd field. */
+  halfSpinClasses(
+    fieldSize: number | bigint,
+    quotient: 0 | 1,
+    volume?: 0 | 1,
+  ): Generator<HalfSpinCatalogClass, void, undefined>;
   /** Count classes on each rational half-spin coset. The `image` field counts
    * before fusion. The `fusedImage` and `nonlifting` fields count full-group classes.
    * @param quotient Weight-lattice index η, independent of the coset bit.
@@ -270,9 +298,54 @@ export function spinClassCatalog(
     return sum;
   }
 
+  function* halfSpinFamilies(
+    quotient: 0 | 1,
+    volume?: 0 | 1,
+  ): Generator<HalfSpinClassFamily, void, undefined> {
+    const target = { quotient };
+    const kernel = quotientData(kernels, quotient);
+    if (volume !== undefined && volume !== 0 && volume !== 1) {
+      throw new RangeError('Use the lifting bit 0 or 1');
+    }
+    if (volume !== 1) {
+      yield* fusedFamilies(kernel, families(target));
+    }
+    if (volume !== 0) {
+      yield* nonliftingFamilies(domain, kernel, order());
+    }
+  }
+
+  function* halfSpinClasses(
+    size: number | bigint,
+    quotient: 0 | 1,
+    volume?: 0 | 1,
+  ): Generator<HalfSpinCatalogClass, void, undefined> {
+    const field = checkField(size, residue);
+    for (const family of halfSpinFamilies(quotient, volume)) {
+      if (family.volume === 0) {
+        for (const tuple of orbitTuples(family, 1, field)) {
+          yield imageClass(family, resolve(family.image, tuple));
+        }
+      } else {
+        for (const tuple of orbitTuples(cyclicStarts(family), 1, field)) {
+          yield nonliftingClass(family, tuple);
+        }
+      }
+    }
+  }
+
   function halfSpinCounts(quotient: 0 | 1): HalfSpinClassCounts {
     return countHalfSpinCosets(domain, quotient, classNumber({ quotient }));
   }
 
-  return { ...domain, order, families, classes, classNumber, halfSpinCounts };
+  return {
+    ...domain,
+    order,
+    families,
+    classes,
+    classNumber,
+    halfSpinFamilies,
+    halfSpinClasses,
+    halfSpinCounts,
+  };
 }

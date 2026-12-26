@@ -20,7 +20,12 @@ import { rationalVolumes } from '../../spin-central/SpinCentre.js';
 import type { SpinFusionProjection } from '../../spin-central/SpinClassTransport.js';
 import type { SpinFieldResidue, SpinPacketOrbit } from '../../spin-packets/PacketShape.js';
 import type { SpinDomain } from '../CatalogDomain.js';
-import { markOrbits, orbitProfiles, type SpinClassCoordinate } from '../DualOrbits.js';
+import {
+  markOrbits,
+  negationReversals,
+  orbitProfiles,
+  type SpinClassCoordinate,
+} from '../DualOrbits.js';
 
 const one = symbolicConstant(1);
 const negative = symbolicConstant(-1);
@@ -43,7 +48,7 @@ function freeSpectrum(
 ): FreeSpectrum {
   const { minus, two } = quadraticSigns(BigInt(residue));
   const free: SpinPacketOrbit[] = [];
-  let reversals = spinPartitionSize(opposite);
+  const reversals = negationReversals(coordinates, spinPartitionSize(opposite));
   if (opposite.length > 0) {
     free.push({
       degree: 1,
@@ -57,9 +62,6 @@ function freeSpectrum(
     if (exchanged) {
       const element = symbolicCycleElement(name, 2 * degree, 1, one);
       free.push({ degree: 2 * degree, sign: 1, quadratic, partition: first, element });
-      if (sign === -1) {
-        reversals += 2 * degree * spinPartitionSize(first);
-      }
       continue;
     }
     const element = symbolicCycleElement(name, degree, sign, one);
@@ -99,7 +101,8 @@ function* determinants(count: number, det: Sign): Generator<readonly Sign[], voi
   }
 }
 
-function* fixed(
+/** Enumerate Cayley forms at a prescribed dimension and determinant sign. */
+export function* fixed(
   eigenvalue: Sign,
   dimension: number,
   determinant: Sign,
@@ -132,7 +135,11 @@ function* fixed(
   }
 }
 
-function compareFixed(a: SignedSpinFixed | undefined, b: SignedSpinFixed | undefined): number {
+/** Compare fixed-space labels in the common order for central and diagonal fusion. */
+export function compareFixed(
+  a: SignedSpinFixed | undefined,
+  b: SignedSpinFixed | undefined,
+): number {
   const order = comparePartitions(a?.partition ?? [], b?.partition ?? []);
   if (order !== 0) {
     return order;
