@@ -35,7 +35,14 @@ export function gsoCharacterData(
   input: RootDatum | RootDatumCoset,
   character: GSOCharacter,
 ): GSOCharacterData {
-  const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
+  return gsoRowData(orthogonalCharacterDomain(input, { kind: 'even-orthogonal' }), character);
+}
+
+/** Select a GSO row when the vector frame has already been certified for a GO class. */
+export function gsoRowData(
+  domain: OrthogonalCharacterDomain,
+  character: GSOCharacter,
+): GSOCharacterData {
   const row = normalizedOrthogonalCharacter(character.orthogonal, domain);
   const symbols = outerSymbols(row);
   let graphAction: GSOCharacterData['graphAction'] = 'invariant';

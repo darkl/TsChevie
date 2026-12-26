@@ -109,13 +109,28 @@ export interface GOUnipotentCharacter {
   readonly multiplierCharacter: string;
 }
 
+/** An ordered extension of a graph-invariant ordinary GSO character at odd q. */
+export interface GOOrdinaryCharacter {
+  /** Use both fixed symbols and all free GL and unitary primary labels. */
+  readonly row: 'ordinary';
+  /** Marked GSO lift. Its own extension sign is the independent quadratic multiplier twist.
+   * For a connected induced pair either SO constituent gives the same lift. */
+  readonly connected: GSOCharacter;
+  /** +1 restricts to the ordered O extension over the marked row, or over the plus
+   * constituent and its conjugate for a pair. −1 tensors by det/mu^n. */
+  readonly extension: 1 | -1;
+}
+
 /** All GO rows supported on the odd-q nonsquare outer component. */
 export type GOOuterCharacter =
   | GONonsquareOuterCharacter
   | GOWeightedLineCharacter
-  | GOUnipotentCharacter;
+  | GOUnipotentCharacter
+  | GOOrdinaryCharacter;
 
-/** General unipotent degrees allow rational coefficients. Fixed canonical rows retain integral degrees. */
-export type GOOuterCharacterDegree<C extends GOOuterCharacter> = C extends GOUnipotentCharacter
+/** General ordinary and unipotent degrees allow rational coefficients. Fixed canonical rows retain integral degrees. */
+export type GOOuterCharacterDegree<C extends GOOuterCharacter> = C extends
+  | GOUnipotentCharacter
+  | GOOrdinaryCharacter
   ? ValuePolynomial
   : LaurentPolynomial;

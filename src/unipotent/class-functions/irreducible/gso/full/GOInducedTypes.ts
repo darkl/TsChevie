@@ -3,7 +3,7 @@ import type { OddFieldOrthogonalOuterClass } from '../../full-orthogonal/OuterTy
 import type { SymbolicElement } from '../../../symbolic/SymbolicElementTypes.js';
 
 /** A supplied odd-field GO class with its determinant component and multiplier domain distinguished. */
-export type GOInducedClass =
+export type GOClass =
   | { readonly kind: 'connected'; readonly class: GSOSquareClass | GSONonsquareClass }
   | {
       readonly kind: 'square-outer';
@@ -13,3 +13,6 @@ export type GOInducedClass =
       readonly orthogonal: OddFieldOrthogonalOuterClass;
     }
   | ({ readonly kind: 'nonsquare-outer' } & GONonsquareOuterClass);
+
+/** The same proper and improper GO classes for the separate Clifford induction entry point. */
+export type GOInducedClass = GOClass;

@@ -2,7 +2,7 @@ import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPo
 import type {
   GONonsquareOuterCharacter,
   GOWeightedLineCharacter,
-  GOOuterCharacter,
+  GOUnipotentCharacter,
 } from '../GSOTypes.js';
 import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { OrthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
@@ -129,7 +129,7 @@ const rows: Readonly<Record<GOOuterRow, GOOuterRowModel>> = Object.freeze({
 
 /** Resolve the proved row behavior and reject an unsupported runtime selector. */
 export function goOuterRowModel(
-  character: GOOuterCharacter,
+  character: GOUnipotentCharacter | GONonsquareOuterCharacter | GOWeightedLineCharacter,
   domain: OrthogonalCharacterDomain,
   budget: number,
 ): GOOuterRowModel {

@@ -10,8 +10,7 @@ import type {
   SymbolicClassCondition,
 } from '../../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
-import { immutableElement, expressionPower } from '../../../symbolic/SymbolicElementArithmetic.js';
-import { outerClassData } from '../../full-orthogonal/OuterClasses.js';
+import { squareOuterClass } from './GOSquareOuter.js';
 import {
   OrthogonalCharacterTerms,
   specializeOrthogonalCharacter,
@@ -141,31 +140,11 @@ export class GOInducedCharacterExpression {
       this.conditions = normalized.conditions;
       this.#elements = normalized.elements;
     } else if (parameter.kind === 'square-outer') {
-      const mu = immutableElement(parameter.multiplier),
-        c = immutableElement(parameter.scalarRoot);
-      if (mu.field.degree !== 1 || c.field.degree !== 1) {
-        throw new RangeError('Square outer GO data need a base-field multiplier and scalar root');
-      }
-      const validator = outerClassData(data.domain, parameter.orthogonal);
-      if (validator.parameter.kind !== 'odd-field') {
-        throw new RangeError('Expected odd-field outer class data');
-      }
+      const value = squareOuterClass(data.domain, parameter);
       this.sources = Object.freeze([]);
-      this.parameter = Object.freeze({
-        kind: 'square-outer',
-        multiplier: mu,
-        scalarRoot: c,
-        orthogonal: validator.parameter,
-      });
-      this.conditions = Object.freeze([
-        ...validator.conditions,
-        Object.freeze({
-          kind: 'equal' as const,
-          left: expressionPower(c.expression, 2),
-          right: mu.expression,
-        }),
-      ]);
-      this.#elements = Object.freeze([mu, c, ...validator.elements]);
+      this.parameter = value.parameter;
+      this.conditions = value.conditions;
+      this.#elements = value.elements;
     } else {
       throw new RangeError('Select a connected, square-outer or nonsquare-outer GO class');
     }

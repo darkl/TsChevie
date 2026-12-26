@@ -1394,3 +1394,44 @@ goOuterAPI.goNonsquareOuterCharacterExpression(
 );
 // @ts-expect-error A general unipotent degree can have rational coefficients.
 const unipotentDegreeAsIntegral: import('tschevie').LaurentPolynomial = unipotentGO.degree;
+
+const ordinaryGOCharacter: import('tschevie/unipotent').GOOrdinaryCharacter = {
+  row: 'ordinary',
+  connected: {
+    orthogonal: { factors: [], residual: { rank: 9, characterIndex: 56 } },
+    extension: -1,
+    multiplierCharacter: 'omega',
+  },
+  extension: 1,
+};
+const fullGOClass: import('tschevie').GOClass = { kind: 'nonsquare-outer', ...unipotentGOClass };
+const fullGOLabel: import('tschevie').GOCharacter = ordinaryGOCharacter;
+const fullGO: import('tschevie/unipotent').GOCharacterExpression = goOuterAPI.goCharacterExpression(
+  rootdatum('so', 18),
+  fullGOLabel,
+  fullGOClass,
+);
+const fullPGO: import('tschevie').PGOCharacterExpression = goOuterAPI.pgoCharacterExpression(
+  rootdatum('pso', 18),
+  fullGOLabel,
+  fullGOClass,
+);
+const ordinaryOuter: import('tschevie').GONonsquareOuterCharacterExpression<
+  import('tschevie').GOOrdinaryCharacter
+> = goOuterAPI.goNonsquareOuterCharacterExpression(
+  rootdatum('so', 18),
+  ordinaryGOCharacter,
+  unipotentGOClass,
+);
+const connectedChoice: import('tschevie').GSOCharacter = ordinaryOuter.character.connected;
+const fullPGODegree: import('tschevie').ValuePolynomial = fullPGO.lift.degree;
+// @ts-expect-error A graph-invariant ordinary extension requires a connected label.
+const missingGOConnected: import('tschevie').GOOrdinaryCharacter = {
+  row: 'ordinary',
+  extension: 1,
+};
+const inducedGOExtension: import('tschevie').GOOrdinaryCharacter = {
+  ...ordinaryGOCharacter,
+  // @ts-expect-error An induced graph pair has no ordered extension sign.
+  extension: 'induced',
+};

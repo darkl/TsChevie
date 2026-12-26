@@ -57,6 +57,60 @@ function greenProducts(
   return { direct, reversed };
 }
 
+/** A transient signed allocation. The arrays are shared with the traversal until the callback returns. */
+export interface SignedBlockAllocation {
+  readonly point: readonly SymbolicElement[];
+  readonly indices: readonly number[];
+  readonly cycles: readonly (readonly RelativeSignedCycle[])[];
+  readonly remaining: readonly number[];
+  readonly odd: boolean;
+}
+
+/** Assign marked slots before any remaining slots are summed locally.
+ * Omit the initial parity when no determinant orientation is imposed. */
+export function visitSignedBlockAllocations(
+  blocks: readonly SignedMatchingBlock[],
+  target: readonly TorusSignedCycle[],
+  emit: (allocation: SignedBlockAllocation) => void,
+  reverse?: boolean,
+): void {
+  const oriented = reverse !== undefined;
+  const indices: number[] = [];
+  const remaining = blocks.map((block) => block.capacity);
+  const cycles = blocks.map((): RelativeSignedCycle[] => []);
+  const point: SymbolicElement[] = [];
+  const visit = (position: number, odd: boolean): void => {
+    if (position === target.length) {
+      emit({ point, indices, cycles, remaining, odd });
+      return;
+    }
+
+    for (const [index, block] of blocks.entries()) {
+      const relative = block.relativeCycle(target[position]);
+      if (relative === undefined || relative.length > remaining[index]) {
+        continue;
+      }
+      indices[position] = index;
+      remaining[index] -= relative.length;
+      cycles[index].push(relative);
+      for (const [variant, value] of block.phases.entries()) {
+        let next = odd;
+        if (oriented && block.primary !== undefined) {
+          next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
+        }
+        if (oriented && block.phaseIsOdd?.(target[position], variant)) {
+          next = !next;
+        }
+        point[position] = value;
+        visit(position + 1, next);
+      }
+      cycles[index].pop();
+      remaining[index] += relative.length;
+    }
+  };
+  visit(0, reverse ?? false);
+}
+
 /**
  * Allocate actual torus cycles to rational centralizer blocks without labeling
  * repeated eigenvalues. Each distinct point is emitted once; its coefficient
@@ -70,14 +124,16 @@ export function signedBlockMatches(
 ): readonly SignedCycleMatch[] {
   const oriented = orientation !== undefined;
   const fixedSpace = blocks.some((block) => block.requiredSign !== undefined && !block.phaseIsOdd);
-  const reverse =
-    oriented && target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd');
+  let reverse: boolean | undefined;
+  if (oriented) {
+    reverse = target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd');
+  }
 
   // With only even positive torus cycles each unitary trace orbit must
   // return an even number of times. Its parity is then independent of
   // phases and allocations. Reject the other fork before enumerating it.
   if (oriented && !fixedSpace && target.every((c) => c.sign === 1 && c.length % 2 === 0)) {
-    let odd = reverse;
+    let odd = reverse ?? false;
     for (const block of blocks) {
       if (block.primary?.sign === -1) {
         if (block.capacity % 2 !== 0) {
@@ -91,13 +147,12 @@ export function signedBlockMatches(
     }
   }
 
-  const remaining = blocks.map((block) => block.capacity);
-  const cycles = blocks.map((): RelativeSignedCycle[] => []);
-  const point: SymbolicElement[] = [];
   const result = new Map<string, SignedCycleMatch>();
   const coefficients = new Map<string, OrientedGreenValues>();
-  const visit = (position: number, odd: boolean): void => {
-    if (position === target.length) {
+  visitSignedBlockAllocations(
+    blocks,
+    target,
+    ({ point, cycles, remaining, odd }) => {
       if (oriented && !fixedSpace && odd) {
         return;
       }
@@ -138,31 +193,8 @@ export function signedBlockMatches(
         coefficient = products.reversed;
       }
       result.set(key, Object.freeze({ point: Object.freeze([...point]), coefficient }));
-      return;
-    }
-
-    for (const [index, block] of blocks.entries()) {
-      const relative = block.relativeCycle(target[position]);
-      if (relative === undefined || relative.length > remaining[index]) {
-        continue;
-      }
-      remaining[index] -= relative.length;
-      cycles[index].push(relative);
-      for (const [variant, value] of block.phases.entries()) {
-        let next = odd;
-        if (oriented && block.primary !== undefined) {
-          next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
-        }
-        if (oriented && block.phaseIsOdd?.(target[position], variant)) {
-          next = !next;
-        }
-        point[position] = value;
-        visit(position + 1, next);
-      }
-      cycles[index].pop();
-      remaining[index] += relative.length;
-    }
-  };
-  visit(0, reverse);
+    },
+    reverse,
+  );
   return Object.freeze([...result.values()]);
 }

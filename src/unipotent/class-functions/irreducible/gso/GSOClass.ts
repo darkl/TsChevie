@@ -161,7 +161,7 @@ export function nonsquareClass(
 }
 
 /** One turn exchanges c and −c. Two turns act on a single orthogonal group over F_(q²). */
-function exchangedBlock(
+export function exchangedBlock(
   block: OrthogonalBlockChoice,
   c: SymbolicElement,
   height: number,

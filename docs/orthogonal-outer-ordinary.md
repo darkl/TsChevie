@@ -17,12 +17,12 @@ no choice of a new cuspidal local system.
 
 This is a formula for supplied ordinary labels and rational Jordan
 classes. The [public selector guide](orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
-describes the implemented subset. The [formula](#the-ordinary-formula) follows
+describes the character and class inputs. The [formula](#the-ordinary-formula) follows
 from the [fork calculation](#why-the-connected-fork-difference-gives-the-ordered-trace),
 [free primary reduction](#adjoining-the-free-primaries) and
 [spinor calculation](#spinor-twists-in-the-supplied-frame).
 The [exact examples](#exact-regression-values) and
-[evaluation steps](#implementation-notes) specify the generalization.
+[evaluation steps](#implementation-notes) give symbolic checks of the formula.
 
 ## Which rows extend
 
@@ -909,34 +909,32 @@ negates every nonsquare entry and preserves scalar descent.
 
 ## Implementation notes
 
-Use the existing `GSOCharacter` as the connected label and keep the
-outer extension choice separate. Reuse `gsoCharacterData` for native
-indices, the connected Clifford selector, degree, character conditions
-and multiplier weights. Read both degeneracy flags with `markedSymbol`
-before transposing anything. A row on the third line of the table
-has invariant S restriction, so it needs a different induction
-certificate from the existing two-degenerate case.
+Use [ordinary rows on all components](orthogonal-similitudes.md#ordinary-rows-on-all-components)
+for the complete GO and PGO interfaces. The nonsquare outer selector
+also takes signed ordinary extensions. All three routes retain the
+original connected coordinates and impose (8) only for the quotient.
 
-For the first line, keep the unipotent fast path. In a general
-marked allocation use `symbolFourier` and `signedTerms` for P,
-`symmetricCharacter` and `partitionCentralizer` on x and $2x$,
-and `evenCharacterExpansions` for the free factors. The difference
-of forward and reversed entries in `orthogonalCoreExpansion` at
-positive $2x$ already includes $\sigma_D\chi^\rho(x)/z(2x)$.
-This gives a second way to check the fork convention.
-Use one of these weights. Tag each doubled positive slot separately
-from the free and P slots until evaluation of its phase.
+The evaluator groups the columns of P by height. It assigns the
+doubled and free cycles to the actual primary capacities, preserving
+their starting points. Within each block the still unassigned slots
+of P can be averaged locally, just as in the [single-symbol calculation](orthogonal-outer-exchange.md#implementation-and-exact-checks).
+Only those remaining slots enter the signed character and its Weyl
+denominator. The Green function takes **all** slots together.
+This follows by fixing the marked positions in (1) before summing
+over w. Allocations differing only in the starts of marked slots have
+the same Green factors and the same remaining capacities.
 
-Adapt the odd `traceBlock` at h with both starts and doubled lengths,
-as in the [unipotent selector](orthogonal-outer-exchange.md#implementation-and-exact-checks).
-Use `linearMatchingBlock` and `signedBlockMatches` for the shared
-allocation. Preserve type-A determinant arguments with
-`evenCharacterArguments`. Formula (6) can be implemented with fixed
-`orthogonalPhase` powers on those arguments and the multiplier,
-leaving the user's coordinates and (8) intact. Collect with
-`OrthogonalCharacterTerms` and apply the original scalar condition
-via `projectiveOrthogonalDescent`. All ranks and odd fields use the same
-Green providers.
+For a doubled slot of length L on a split primary of degree f,
+the quadratic character is trivial when $L/f$ is even. Otherwise
+f is even, so both Frobenius and reciprocal starts give the same
+quadratic phase on the original primary. A norm primary has even
+$L/f$ and contributes $(-1)^{L/2}$ by taking the norm to degree f.
+At the exchanged return the contribution is $(-\delta)^{L/2}$.
+These reductions collect equal arguments before specialization.
+The spinor correction (6) acts on the original determinant arguments
+and the multiplier. The [regression values](#exact-regression-values)
+test each reduction, the two independent signs and the native return
+labels.
 
 The proof concerns ordinary GO and full rational PGO at odd q.
 It assumes the existing SO, O, GSO and unipotent exchange formulas

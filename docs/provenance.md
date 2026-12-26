@@ -1345,3 +1345,10 @@ The 28 individual fork differences on doubled positive partitions
 agree with the halved symmetric-group formula. These checks concern
 the ingredients of the proof. The displayed GO values are deductions
 from it, without an independent ordinary GO table identification.
+
+The ordinary GO and PGO tests check both graph-pair transports, ordered
+square-outer restrictions, the doubled-slot coefficients and their
+rational return labels, and the coupled unitary residue with and without
+a spinor twist. The height-three inverse Fourier check uses the positive
+B5 Green row in `classical-bc.json`. A separate comparison uses the
+singular-line permutation calculation on repeated mixed primaries.

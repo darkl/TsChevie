@@ -3,7 +3,6 @@ import { Rational } from '../../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { unipotentCharacters } from '../../../../UnipotentCharacters.js';
 import { polynomialCombination } from '../../../../green/GreenKernel.js';
-import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
 import {
   bipartitions,
   type Bipartition,
@@ -15,12 +14,15 @@ import {
 } from '../../../../classical/characters/SymmetricCharacters.js';
 import { signedCharacter } from '../../../../classical/characters/SignedCharacters.js';
 import { linearMatchingBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
-import type { RelativeSignedCycle } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
+import type {
+  RelativeSignedCycle,
+  SignedMatchingBlock,
+  SignedBlockAllocation,
+} from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { symbolFourier } from '../../ClassicalSymbolExpansion.js';
 import type { OrthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import { markedSymbol } from '../../orthogonal/OrthogonalPairedExpansion.js';
-import { traceBlock } from '../../orthogonal/OrthogonalTraceMatches.js';
-import type { NonsquareOuterClassData } from '../GSOClass.js';
+import { exchangedBlock, type NonsquareOuterClassData } from '../GSOClass.js';
 import type { GOUnipotentCharacter } from '../GSOTypes.js';
 
 interface LocalTerm {
@@ -79,14 +81,14 @@ function concatenate(left: Bipartition, right: Bipartition): Bipartition {
 // A GL/U cycle has 2d starts, leaving the ordinary z(y). The native odd
 // Green row supplies every rational mark without an orientation filter.
 function localTerms(
-  data: NonsquareOuterClassData,
-  height: number,
+  blocks: readonly SignedMatchingBlock[],
   maximumTerms: number,
+  marked?: SignedBlockAllocation,
 ): readonly LocalTerm[] {
-  const local = traceBlock(data.exchanged, 1, height);
+  const local = blocks[0];
   const terms: LocalTerm[] = [];
-  for (const pair of bipartitions(local.capacity)) {
-    const green = local.greenValue(signedCycles(pair));
+  for (const pair of bipartitions(marked?.remaining[0] ?? local.capacity)) {
+    const green = local.greenValue([...(marked?.cycles[0] ?? []), ...signedCycles(pair)]);
     if ('direct' in green) {
       throw new Error('An odd orthogonal return must have one Green value');
     }
@@ -96,7 +98,7 @@ function localTerms(
       2n ** BigInt(pair[0].length + pair[1].length);
     terms.push({
       cycles: [pair[0].map((p) => 2 * p), pair[1].map((p) => 2 * p)],
-      coefficient: integralLeviPolynomialPower(green, 2),
+      coefficient: green,
       denominator,
     });
     if (terms.length > maximumTerms) {
@@ -105,15 +107,19 @@ function localTerms(
   }
 
   let result = terms;
-  for (const block of data.blocks) {
-    const matching = linearMatchingBlock(block, data.parameter.multiplier);
+  for (let i = 1; i < blocks.length; i++) {
+    const matching = blocks[i];
+    const block = matching.primary;
+    if (block === undefined) {
+      throw new Error('Expected a linear primary after the return');
+    }
     const factors: LocalTerm[] = [];
-    for (const partition of integerPartitions(block.multiplicity)) {
+    for (const partition of integerPartitions(marked?.remaining[i] ?? matching.capacity)) {
       const relative = partition.map((length) => ({
         length,
         sign: (block.sign ** length) as 1 | -1,
       }));
-      const green = matching.greenValue(relative);
+      const green = matching.greenValue([...(marked?.cycles[i] ?? []), ...relative]);
       if ('direct' in green) {
         throw new Error('A linear primary must have one Green value');
       }
@@ -144,6 +150,76 @@ function localTerms(
   return result;
 }
 
+interface WeightedPair {
+  readonly pair: Bipartition;
+  readonly weight: Rational;
+}
+
+/** One odd-height average. Marked slots occupy block capacity and enter Green
+ * functions, while only the remaining cycles enter the signed character. */
+interface GOOuterAverage {
+  readonly blocks: readonly SignedMatchingBlock[];
+  trace(marked?: SignedBlockAllocation): ValuePolynomial;
+}
+
+/** Group the ordered Fourier columns by their common exchanged return block.
+ * With no marked slots this is the single-symbol unipotent calculation. */
+export function goOuterAverages(
+  rows: SymbolRows,
+  form: 'split' | 'nonsplit',
+  data: NonsquareOuterClassData,
+  budget: number,
+): readonly GOOuterAverage[] {
+  const capacity = 2 * data.exchanged.orbit.rank + 1;
+  const groups = new Map<number, WeightedPair[]>();
+  const epsilon =
+    (1 - 2 * Number(form === 'nonsplit')) *
+    data.blocks.reduce((sign, block) => sign * block.sign ** block.multiplicity, 1);
+  for (const { h, pair, weight } of symbolFourier(rows, true, budget)) {
+    if (h < 1 || h % 2 === 0 || h * h > capacity || (h > 1 && data.exchanged.identity)) {
+      continue;
+    }
+    const group = groups.get(h) ?? [];
+    group.push({ pair, weight: weight.mul(2 * epsilon ** ((h - 1) / 2)) });
+    groups.set(h, group);
+  }
+  const linear = data.blocks.map((block) => linearMatchingBlock(block, data.parameter.multiplier));
+  let count = 0;
+  return Array.from(groups, ([height, columns]) => {
+    const blocks = [exchangedBlock(data.exchanged, data.parameter.scalarRoot, height), ...linear];
+    const cache = new Map<string, ValuePolynomial>();
+    return {
+      blocks,
+      trace(marked?: SignedBlockAllocation): ValuePolynomial {
+        const key = JSON.stringify(
+          marked?.cycles.map((list) => list.map((c) => c.sign * c.length).sort((a, b) => a - b)) ??
+            [],
+        );
+        const previous = cache.get(key);
+        if (previous !== undefined) {
+          return previous;
+        }
+        const values: (readonly [ValuePolynomial, Rational])[] = [];
+        const terms = localTerms(blocks, budget, marked);
+        for (const { pair, weight } of columns) {
+          for (const term of terms) {
+            if (++count > budget) {
+              throw new RangeError('Outer GO Fourier evaluation exceeds maximumTerms');
+            }
+            const trace = signedCharacter(pair, term.cycles);
+            if (trace !== 0n && !term.coefficient.isZero) {
+              values.push([term.coefficient, weight.mul(new Rational(trace, term.denominator))]);
+            }
+          }
+        }
+        const value = polynomialCombination(values);
+        cache.set(key, value);
+        return value;
+      },
+    };
+  });
+}
+
 /** Equation (2) of docs/orthogonal-outer-exchange.md, retaining exact Fourier coefficients.
  * The positive extension is fixed by its ordered O restriction at every odd field. */
 export function goOuterUnipotentTrace(
@@ -152,33 +228,6 @@ export function goOuterUnipotentTrace(
   data: NonsquareOuterClassData,
   budget: number,
 ): ValuePolynomial {
-  const capacity = 2 * data.exchanged.orbit.rank + 1;
-  const local = new Map<number, readonly LocalTerm[]>();
-  const values: (readonly [ValuePolynomial, Rational])[] = [];
-  const epsilon =
-    (1 - 2 * Number(form === 'nonsplit')) *
-    data.blocks.reduce((sign, block) => sign * block.sign ** block.multiplicity, 1);
-  let count = 0;
-  for (const column of symbolFourier(rows, true, budget)) {
-    const h = column.h;
-    if (h < 1 || h % 2 === 0 || h * h > capacity || (h > 1 && data.exchanged.identity)) {
-      continue;
-    }
-    let terms = local.get(h);
-    if (terms === undefined) {
-      terms = localTerms(data, h, budget);
-      local.set(h, terms);
-    }
-    const weight = column.weight.mul(2 * epsilon ** ((h - 1) / 2));
-    for (const term of terms) {
-      if (++count > budget) {
-        throw new RangeError('Outer GO Fourier evaluation exceeds maximumTerms');
-      }
-      const trace = signedCharacter(column.pair, term.cycles);
-      if (trace !== 0n && !term.coefficient.isZero) {
-        values.push([term.coefficient, weight.mul(new Rational(trace, term.denominator))]);
-      }
-    }
-  }
-  return polynomialCombination(values);
+  const averages = goOuterAverages(rows, form, data, budget);
+  return polynomialCombination(averages.map((average) => [average.trace(), 1]));
 }

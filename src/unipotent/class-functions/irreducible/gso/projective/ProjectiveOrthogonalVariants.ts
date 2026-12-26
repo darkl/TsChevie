@@ -149,7 +149,8 @@ export class ProjectiveOrthogonalOuterCharacterExpression<
    * Native unipotent rows use the O extension order and preserve all rational return marks.
    * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
    * Polar quotient fibres require ambient rank at least four.
-   * Specialization checks 2*k_omega=0, or k_lambda+2*k_omega=0 for a weighted line.
+   * Ordinary rows use the full connected scalar exponent, including fixed and spinor shifts.
+   * For the other rows check 2*k_omega=0, or k_lambda+2*k_omega=0 for a weighted line.
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
@@ -175,16 +176,24 @@ export class ProjectiveOrthogonalOuterCharacterExpression<
     this.parameter = source.parameter;
     this.degree = source.degree;
     this.characterCoordinates = source.characterCoordinates;
-    const weights = Array<number>(source.characterCoordinates.length).fill(1);
-    weights[weights.length - 1] = 2;
-    this.characterConditions = Object.freeze([
-      ...source.characterConditions,
-      Object.freeze({
-        kind: 'scalar-trivial' as const,
+    let scalar: OrthogonalCharacterCondition;
+    if (source.character.row === 'ordinary') {
+      scalar = projectiveOrthogonalDescent(
+        source.character.connected.orthogonal,
+        domain.group.rank,
+        domain.form,
+        true,
+      );
+    } else {
+      const weights = Array<number>(source.characterCoordinates.length).fill(1);
+      weights[weights.length - 1] = 2;
+      scalar = Object.freeze({
+        kind: 'scalar-trivial',
         weights: Object.freeze(weights),
         modulus: q.sub(1),
-      }),
-    ]);
+      });
+    }
+    this.characterConditions = Object.freeze([...source.characterConditions, scalar]);
     this.conditions = source.conditions;
     this.terms = source.terms;
     Object.freeze(this);
@@ -196,12 +205,11 @@ export class ProjectiveOrthogonalOuterCharacterExpression<
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    return specializeOrthogonalQuotient(
-      this.lift,
-      { factors: [] },
-      this.characterConditions,
-      options,
-    );
+    let row: OrthogonalJordanCharacter = { factors: [] };
+    if (this.character.row === 'ordinary') {
+      row = this.character.connected.orthogonal;
+    }
+    return specializeOrthogonalQuotient(this.lift, row, this.characterConditions, options);
   }
 }
 
@@ -223,11 +231,12 @@ export function fullOrthogonalImageCharacterExpression(
   );
 }
 
-/** Descend an ordered unipotent GO trace or canonical line induction to full rational PGO.
+/** Descend an ordered ordinary GO trace or canonical line induction to full rational PGO.
  * Native unipotent rows use the same vector character index and extension as the GO source.
  * Use an adjoint even orthogonal datum. Polar rows and their duals require rank at least three.
  * Line induction with a polar quotient requires rank at least four.
  * Multiplier and line-character residues are checked for scalar descent at specialization.
+ * @see GOOrdinaryCharacter
  * @see GOUnipotentCharacter
  * @see GONonsquareOuterCharacter
  * @see GOWeightedLineCharacter

@@ -14,7 +14,7 @@ import {
   immutableElement,
 } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { gsoCharacterData } from './GSOCharacterData.js';
+import { gsoCharacterData, type GSOCharacterData } from './GSOCharacterData.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import {
   OrthogonalCharacterTerms,
@@ -30,6 +30,48 @@ import { orthogonalScalarDescent } from '../orthogonal-variants/OrthogonalSimili
 import { nonsquareClass } from './GSOClass.js';
 import { nonsquareTerms } from './GSONonsquareTerms.js';
 import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from './GSOTypes.js';
+
+/** Transport the scalar character to a square similitude for either determinant component.
+ * Ordered O and SO terms use the same original fixed-space and spinor offsets. */
+export function squareSimilitudeTerms(
+  domain: OrthogonalCharacterDomain,
+  character: GSOCharacter,
+  mu: SymbolicElement,
+  c: SymbolicElement,
+  sources: readonly { readonly terms: readonly OrthogonalCharacterTerm[] }[],
+  budget: number,
+): readonly OrthogonalCharacterTerm[] {
+  const row = character.orthogonal;
+  const descent = orthogonalScalarDescent(row, domain.rank, domain.form);
+  if (descent.kind !== 'scalar-trivial') {
+    throw new Error('Missing scalar descent');
+  }
+  const terms = new OrthogonalCharacterTerms();
+  let count = 0;
+  for (const source of sources) {
+    for (const t of source.terms) {
+      if (++count > budget) {
+        throw new RangeError('Orthogonal similitude values exceed maximumTerms');
+      }
+      const argument = t.theta.argument.map((x, i) =>
+        expressionProduct([x, expressionPower(c.expression, descent.weights[i])]),
+      );
+      const powers = [...(t.orthogonalPhase ?? [])];
+      if (descent.offset && !descent.offset.isZero) {
+        powers.push(Object.freeze({ argument: c.expression, exponent: descent.offset }));
+      }
+      terms.add(
+        [...argument, mu.expression],
+        t.coefficient,
+        new Rational(1),
+        t.quadraticMinusOne,
+        powers,
+      );
+    }
+  }
+
+  return terms.finish();
+}
 
 function squareValue(
   input: RootDatum | RootDatumCoset,
@@ -49,11 +91,6 @@ function squareValue(
     throw new RangeError('Square GSO data require a base-field scalar and an odd-q even SO class');
   }
   const row = character.orthogonal;
-  const descent = orthogonalScalarDescent(row, domain.rank, domain.form);
-  if (descent.kind !== 'scalar-trivial') {
-    throw new Error('Missing scalar descent');
-  }
-  const terms = new OrthogonalCharacterTerms();
   const first = new OrthogonalCharacterExpression(input, row, parameter.orthogonal, budget);
   const sources = [first];
   if (character.extension === 'induced') {
@@ -70,28 +107,6 @@ function squareValue(
       ),
     );
   }
-  let count = 0;
-  for (const source of sources) {
-    for (const t of source.terms) {
-      if (++count > budget) {
-        throw new RangeError('GSO values exceed maximumTerms');
-      }
-      const argument = t.theta.argument.map((x, i) =>
-        expressionProduct([x, expressionPower(c.expression, descent.weights[i])]),
-      );
-      const powers = [...(t.orthogonalPhase ?? [])];
-      if (descent.offset && !descent.offset.isZero) {
-        powers.push({ argument: c.expression, exponent: descent.offset });
-      }
-      terms.add(
-        [...argument, mu.expression],
-        t.coefficient,
-        new Rational(1),
-        t.quadraticMinusOne,
-        powers,
-      );
-    }
-  }
   const conditions: SymbolicClassCondition[] = [
     ...first.conditions,
     Object.freeze({
@@ -103,9 +118,36 @@ function squareValue(
   return {
     conditions: Object.freeze(conditions),
     elements: Object.freeze([mu, c, ...parameter.orthogonal.cycles.map((t) => t.element)]),
-    terms: terms.finish(),
+    terms: squareSimilitudeTerms(domain, character, mu, c, sources, budget),
     parameter: Object.freeze({ ...parameter, multiplier: mu, scalarRoot: c }),
   };
+}
+
+/** Evaluate either proper class branch with a previously normalized connected label. */
+export function gsoClassValue(
+  source: GSOCharacterData,
+  parameter: GSOSquareClass | GSONonsquareClass,
+  budget: number,
+): {
+  readonly parameter: GSOSquareClass | GSONonsquareClass;
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly elements: readonly SymbolicElement[];
+  readonly terms: readonly OrthogonalCharacterTerm[];
+} {
+  const { domain, character, symbols } = source;
+  if (parameter.kind === 'nonsquare') {
+    const data = nonsquareClass(domain, parameter);
+    return {
+      parameter: data.parameter,
+      conditions: data.conditions,
+      elements: data.elements,
+      terms: nonsquareTerms(domain, character, symbols.negative, data, budget),
+    };
+  }
+  if (parameter.kind === 'square') {
+    return squareValue(domain.coset ?? domain.group, domain, character, parameter, budget);
+  }
+  throw new RangeError('Specify square or nonsquare GSO data');
 }
 
 /** An odd-field GSO(2n) character on a supplied class of either multiplier type. */
@@ -135,10 +177,7 @@ export class GSOCharacterExpression {
   ) {
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const data = gsoCharacterData(input, character);
-    const {
-      domain,
-      symbols: { negative },
-    } = data;
+    const { domain } = data;
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
@@ -147,21 +186,11 @@ export class GSOCharacterExpression {
     this.degree = data.degree;
     this.characterCoordinates = data.coordinates;
     this.characterConditions = data.conditions;
-    if (parameter.kind === 'nonsquare') {
-      const data = nonsquareClass(domain, parameter);
-      this.parameter = data.parameter;
-      this.conditions = data.conditions;
-      this.#elements = data.elements;
-      this.terms = nonsquareTerms(domain, this.character, negative, data, budget);
-    } else if (parameter.kind === 'square') {
-      const data = squareValue(input, domain, this.character, parameter, budget);
-      this.parameter = data.parameter;
-      this.conditions = data.conditions;
-      this.#elements = data.elements;
-      this.terms = data.terms;
-    } else {
-      throw new RangeError('Specify square or nonsquare GSO data');
-    }
+    const value = gsoClassValue(data, parameter, budget);
+    this.parameter = value.parameter;
+    this.conditions = value.conditions;
+    this.#elements = value.elements;
+    this.terms = value.terms;
     Object.freeze(this);
   }
 

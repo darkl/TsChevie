@@ -30,6 +30,7 @@ function almostColumn(
   form: OrthogonalForm,
   target: a.SymbolRows,
   parameter: a.GONonsquareOuterClass,
+  fork?: a.OrthogonalCharacterCore,
 ): a.ValuePolynomial {
   const group = goOuterDatum(n, form);
   const singles = target
@@ -52,11 +53,31 @@ function almostColumn(
     }
     const I = toggles(A[0]);
     const sign = (-1) ** (I.length * output.length + I.filter((x) => output.includes(x)).length);
+    let row: a.GOUnipotentCharacter | a.GOOrdinaryCharacter = {
+      row: 'unipotent',
+      characterIndex,
+      extension: 1,
+      multiplierCharacter: 'omega',
+    };
+    if (fork !== undefined) {
+      row = {
+        row: 'ordinary',
+        extension: 1,
+        connected: {
+          orthogonal: { residual: { form, rank: n, characterIndex }, negative: fork, factors: [] },
+          extension: 1,
+          multiplierCharacter: 'omega',
+        },
+      };
+    }
     const expression = a.goNonsquareOuterCharacterExpression(
-      group,
-      { row: 'unipotent', characterIndex, extension: 1, multiplierCharacter: 'omega' },
+      goOuterDatum(n + (fork?.rank ?? 0), form),
+      row,
       parameter,
     );
+    if (fork !== undefined) {
+      expect(expression.terms.every((t) => t.quadraticMinusOne === true)).toBe(true);
+    }
     terms.push([
       expression.terms[0]?.coefficient ?? a.q.mul(0),
       new a.Rational(sign, 2n ** BigInt(singles.length / 2 - 1)),
@@ -90,6 +111,21 @@ it('recovers shifted B5 Green rows and both rational masks at positive relative 
         }
         return value;
       });
+      // Doubling the positive part of the D2 fork supplies the only remaining
+      // slot. Thus the ordered column is the first local torus alone times -εδ.
+      const withFork = almostColumn(
+        9,
+        form,
+        [[0, 1, 2, 3, 4, 5], []],
+        {
+          multiplier: mu,
+          scalarRoot: c,
+          cycles: [],
+          exchanged: { rank: 5, unipotentLabel: label },
+        },
+        { rank: 2, characterIndex: 1 },
+      );
+      expect(canonicalPolynomial(withFork)).toEqual(canonicalPolynomial(local[0].mul(-epsilon)));
       for (const [i, target] of columns.entries()) {
         const expected = new a.RationalLaurentPolynomial(
           local[0].add(local[1].mul((-1) ** i)).mul(epsilon),

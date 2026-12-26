@@ -64,11 +64,12 @@ conditions, while ordinary irreducible rows are supplied by the caller.
 Orthogonal values include [scalar and isogeny variants](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction),
 [traces on the outer component of even O](docs/outer-orthogonal-traces.md),
 and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-map).
-The [GO row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
-explains native unipotent row indices, canonical extension signs, weighted
-quotient fibres and projective scalar conditions. The
-[ordinary transport proof](docs/orthogonal-outer-ordinary.md) gives the
-extension order and formulas beyond the current GO selectors.
+For odd q, [GO and full rational PGO](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components)
+accept an ordinary GSO label and an extension or induction choice on every
+component. The [row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
+also covers native unipotent indices, weighted quotient fibres and projective
+scalar conditions. See the [transport proof](docs/orthogonal-outer-ordinary.md)
+for the extension order and the treatment of rational marks.
 
 ## From a class to a symbolic formula
 

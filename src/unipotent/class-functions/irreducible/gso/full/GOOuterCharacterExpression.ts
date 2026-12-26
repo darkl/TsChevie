@@ -20,6 +20,8 @@ import type {
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { gsoRowData } from '../GSOCharacterData.js';
+import { goOuterOrdinaryTerms } from './GOOuterOrdinary.js';
 import { nonsquareOuterClass } from '../GSOClass.js';
 import { goOuterSteinbergData } from './GOOuterSteinberg.js';
 import { goOuterRowModel, type GOOuterRowContext } from './GOOuterRows.js';
@@ -31,7 +33,7 @@ import type {
   GOOuterCharacterDegree,
 } from '../GSOTypes.js';
 
-/** Ordered odd-q GO traces for all graph-invariant unipotent rows and canonical line inductions. */
+/** Ordered odd-q GO traces for graph-invariant ordinary rows and canonical line inductions. */
 export class GONonsquareOuterCharacterExpression<
   C extends GOOuterCharacter = GONonsquareOuterCharacter | GOWeightedLineCharacter,
 > {
@@ -45,13 +47,13 @@ export class GONonsquareOuterCharacterExpression<
   readonly parameter: GONonsquareOuterClass;
   /** Full irreducible degree, independent of the chosen extension sign and multiplier twist. */
   readonly degree: GOOuterCharacterDegree<C>;
-  /** The line character when present, followed by the rational multiplier character. */
+  /** Free determinant or line characters followed by the rational multiplier character. */
   readonly characterCoordinates: readonly OrthogonalCharacterCoordinate[];
-  /** Nontriviality of the line character, checked even when no fixed line occurs. */
+  /** Dual orbit and line conditions, checked even for a zero trace. */
   readonly characterConditions: readonly OrthogonalCharacterCondition[];
   /** Rational field, reciprocal-orbit and nonsquare-multiplier constraints. */
   readonly conditions: readonly SymbolicClassCondition[];
-  /** Exact coefficients with one multiplier argument or a line argument followed by the multiplier. */
+  /** Exact coefficients, multiplier and determinant arguments, and prescribed phases. */
   readonly terms: readonly OrthogonalCharacterTerm[];
   readonly #elements: readonly SymbolicElement[];
 
@@ -59,6 +61,8 @@ export class GONonsquareOuterCharacterExpression<
    * Polar rows, their duals and line inductions require rank at least three.
    * Polar quotient fibres require rank at least four. The eigenvalues refer to g itself.
    * A native unipotent row uses its ordered O extension and vector character index.
+   * An ordinary row keeps the supplied GSO label and orders the GO extensions separately.
+   * @see GOOrdinaryCharacter
    * @see GOUnipotentCharacter
    * @see GONonsquareOuterCharacter
    * @see GOWeightedLineCharacter
@@ -70,15 +74,33 @@ export class GONonsquareOuterCharacterExpression<
     maximumTerms: number = 100_000,
   ) {
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
+    const { extension } = character;
+    if (extension !== 1 && extension !== -1) {
+      throw new RangeError('Choose a GO extension sign');
+    }
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const n = domain.rank;
-    const { extension, multiplierCharacter: name } = character;
+    this.group = domain.group;
+    if (domain.coset) {
+      this.coset = domain.coset;
+    }
+    const data = nonsquareOuterClass(n, parameter);
+    this.conditions = data.conditions;
+    this.#elements = data.elements;
+    this.parameter = data.parameter;
+    if (character.row === 'ordinary') {
+      const source = gsoRowData(domain, character.connected);
+      this.character = Object.freeze(Object.assign({}, character, { connected: source.character }));
+      this.characterCoordinates = source.coordinates;
+      this.characterConditions = source.conditions;
+      this.degree = source.degree as GOOuterCharacterDegree<C>;
+      this.terms = goOuterOrdinaryTerms(source, extension, data, budget);
+      Object.freeze(this);
+      return;
+    }
+    const name = character.multiplierCharacter;
     const model = goOuterRowModel(character, domain, budget);
-    if (
-      (extension !== 1 && extension !== -1) ||
-      typeof name !== 'string' ||
-      !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name)
-    ) {
+    if (typeof name !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name)) {
       throw new RangeError(
         'Choose a certified GO row with extension sign and multiplier character',
       );
@@ -103,7 +125,6 @@ export class GONonsquareOuterCharacterExpression<
       characterConditions.push(Object.freeze({ kind: 'nontrivial-character', coordinate: 0 }));
     }
     names.push(name);
-    const data = nonsquareOuterClass(n, parameter);
     const { multiplier: mu } = data.parameter;
     const context: GOOuterRowContext = {
       ...data,
@@ -114,20 +135,12 @@ export class GONonsquareOuterCharacterExpression<
         data.exchanged.identity,
       ),
     };
-    this.group = domain.group;
-    if (domain.coset) {
-      this.coset = domain.coset;
-    }
     this.character = Object.freeze(Object.assign({}, character));
     this.characterCoordinates = Object.freeze(
       names.map((name) => Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) })),
     );
     this.characterConditions = Object.freeze(characterConditions);
-    this.conditions = data.conditions;
-    this.#elements = data.elements;
-    this.parameter = data.parameter;
-    // The generic preserves integral degrees for the existing fixed row selectors.
-    // The unipotent model alone returns a rational polynomial degree.
+    // Preserve integral degrees for the existing fixed row selectors.
     this.degree = model.degree(n, domain.form) as GOOuterCharacterDegree<C>;
     const terms = new OrthogonalCharacterTerms();
     const sign = new Rational(extension);
@@ -151,6 +164,14 @@ export class GONonsquareOuterCharacterExpression<
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
+    const row = this.character;
+    if (row.row === 'ordinary') {
+      return specializeOrthogonalCharacter(
+        { ...this, character: row.connected.orthogonal },
+        this.#elements,
+        options,
+      );
+    }
     return specializeOrthogonalCharacter(
       { ...this, character: { factors: [] } },
       this.#elements,
@@ -159,11 +180,13 @@ export class GONonsquareOuterCharacterExpression<
   }
 }
 
-/** Evaluate an ordered unipotent GO extension or canonical line induction on the odd-q nonsquare outer coset.
+/** Evaluate an ordered ordinary GO extension or canonical line induction on the odd-q nonsquare outer coset.
  * A native unipotent row is graph invariant and uses the extension order of the O evaluator.
  * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
  * A polar quotient fibre requires ambient vector rank at least four.
- * The extension sign selects the canonical action or its component twist.
+ * The extension sign selects the ordered action or its component twist.
+ * An ordinary row uses the GSO label, with free factor coordinates before the multiplier.
+ * @see GOOrdinaryCharacter
  * @see GOUnipotentCharacter
  * @see GONonsquareOuterCharacter
  * @see GOWeightedLineCharacter
