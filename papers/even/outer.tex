@@ -81,7 +81,8 @@ one-eigenspace. These formulas evaluate normalized geometric traces
 on mixed classes. We determine the full Fourier matrix for extensions of stable
 unipotent characters. The two restrictions obtained by removing a split
 or an anisotropic plane locate individual rows, including those outside
-the rational flag representation.
+the rational flag representation. Finally we give the induction
+formula with arbitrary returning linear and unitary parameters.
 \end{abstract}
 \maketitle
 
@@ -104,7 +105,12 @@ of the cuspidal sheaf to constrain the possible folded Hecke
 characters. A minimum for a pair of symbols then isolates their
 common family. To reach the other ordinary characters we use
 convolution to preserve that family, and compare one moving symbol
-entry in both Witt forms. Roman numerals refer to Lusztig's series \cite{Dis}.
+entry in both Witt forms. For extensions of unipotent characters the
+result is Theorem~\ref{all}. For general Jordan parameters it is
+Theorem~\ref{freethm}. The inputs are marked rational classes and
+symbols. No external ordering of table rows or columns is assumed.
+
+Roman numerals refer to Lusztig's series \cite{Dis}.
 In particular we distinguish its geometric induction from the finite
 group induction of Digne and Michel \cite{DM}. Their Shintani
 commutation theorem, Proposition 8.1, assumes a semisimple
@@ -498,8 +504,8 @@ has infinitesimal kernel in this characteristic and preserves the
 reduced varieties and their \'etale sites. The split normalization
 agrees with the flag comparison in \cite[\S14]{A}.
 Equation~\eqref{source} specifies the twisted geometric structure
-through equivariance. We make no assertion here about its
-coefficient in a particular ordinary character. Both functions
+through equivariance. Its coefficient
+in ordinary characters will follow in \S\ref{full}. Both functions
 have coset norm one. In fact the connected part of the source
 centralizer is unipotent since an eigenvalue other than one of a
 commuting semisimple isometry would force repeated Jordan sizes
@@ -927,7 +933,7 @@ lengths $k$ as in Corollary~\ref{mixed1}, and on a unitary
 primary the return after $k$ turns has sign $(-1)^k$.
 These are ordinary type $A$ Green factors, using the connected
 torus comparison \cite[\S\S1, 3]{GeckH} and the usual linear
-and unitary convention of \cite[\S2]{A}. On the one-space
+and unitary convention of \cite[\S3.1]{A}. On the one-space
 the residual form is consistent since
 $\epsilon_1+\nu(w_1)=\epsilon+\nu(w)$ modulo two.
 No additional centralizer index occurs. This proves the
@@ -980,7 +986,7 @@ exactly $|C_{W_r}(w)|$. This verifies the norm for both forms
 at every $q$, including empty sets of nonidentity choices.
 It does not test the sign in Proposition~\ref{sign}.
 
-\begin{ex}[First relative rank]
+\begin{ex}[First relative rank]\label{firstrel}
 Take $d=3$, $n=10$. In the order sign, trivial of $W_1$, the
 unipotent matrix is
 \[
@@ -1924,7 +1930,358 @@ of the unique row of height three in this family, namely
 $-1/4$ in the longer-first order. In the split form the six
 rows of height two account for the missing $6/16$.
 
-\section{Checks on the rational marks}\label{check}
+\section{Returning linear factors}\label{free}
+The last step is to allow a nontrivial dual eigenvalue.
+A torus character on the extra coordinates records which
+placements of these eigenvalues are being counted. The issue
+is the trace on the residual orthogonal factor when that
+factor uses a higher Springer series. We first compute the
+relevant finite induction with trivial torus character.
+We then introduce the character in the semisimple point sum.
+
+\subsection{Notation and result}
+Use a dual one-space of dimension $2b$, $b>0$, and Witt bit
+$\eta$, with a stable unipotent row $A$ as in Theorem~\ref{all}.
+For every other dual primary $i$ specify a length $h_i$ on
+reciprocal pairs, return sign $e_i$, and a partition
+$\lambda_i$ of its multiplicity $m_i$. Specify the dual
+eigenvalue by the corresponding character $\xi_i$ of the
+cyclic determinant group of order $q^{h_i}-e_i$, using the
+same duality of tori throughout. Require a full orbit of size
+$2h_i$ under Frobenius and inversion, with distinct such
+orbits disjoint. Thus
+\[
+ n=b+\sum_i h_i m_i,\qquad
+ \epsilon=\eta+\sum_{i:e_i=-1}m_i\pmod 2 .
+\]
+The linear or unitary factors are over $q^{h_i}$. Put
+\[
+ s_L=(-1)^{n-\epsilon-(b-\eta)-\sum_i r_i},\qquad
+ r_i=\begin{cases}m_i&e_i=+1,\\\lfloor m_i/2\rfloor&e_i=-1.\end{cases}
+\]
+Use one partition $\rho_i$ of each $m_i$ and put
+\[
+ a_i(\rho_i)=\chi^{\lambda_i}(\rho_i)
+ \begin{cases}
+ 1&e_i=+1,\\
+ (-1)^{\lfloor m_i/2\rfloor+\sum_j\binom{\lambda_{ij}}{2}}&e_i=-1 .
+ \end{cases}
+\]
+These are the ordinary type A torus multiplicities in raw
+convention, with $(m_i)$ trivial \cite{Green,TV}, as in
+\cite[\S3.1]{A}. To see the unitary sign, write $m=m_i$,
+$Q=q^{h_i}$. The raw torus degrees are the linear torus degrees
+at $-Q$. Indeed the parity of the number of odd parts is that
+of $m$, giving the unitary rank sign on each type. In the
+linear hook degree at $-Q$ the resulting sign exponent is
+\[
+ \sum_j(j-1)\lambda_{ij}+\binom{m+1}{2}
+                       -\sum_{a\in\lambda_i}\operatorname{hook}(a)
+       =\binom{m}{2}-\sum_j\binom{\lambda_{ij}}2 .
+\]
+This gives the displayed sign on passing to positive degree.
+Write $z_\rho$ for the symmetric group centralizer order. A part $k$ of $\rho_i$ contributes
+a signed cycle $(h_i k,e_i^k)$ to a list $w$. At a torus
+point with first eigenvalue $z$ on this cycle, use the factor
+\begin{equation}\label{detch}
+             \xi_i\left(\prod_{l=0}^{k-1}z^{(e_i q^{h_i})^l}\right).
+\end{equation}
+The product of these factors is $\theta(t_w)$.
+Indeed the determinant is taken on the chosen half of the
+return. Successive coordinates are related by the $q^{h_i}$-power
+map, followed by inversion in the unitary case.
+
+For a column $C$ of $A$ write $d$ for its positive odd height,
+$\chi_C$ for the signed group character of its bipartition
+and $v$ for a signed type of size $b-d^2$. Set
+$z_B(v)=|C_{W_{b-d^2}}(v)|$. In the point sum of
+Theorem~\ref{mixed} for the concatenated list $w\sqcup v$,
+weight every summand by $\theta(t_w)$ from the indicated
+coordinates alone. Denote the result by
+$\mathcal K^\epsilon_{d,w\sqcup v}[\theta]$, retaining the sign
+in \eqref{mixd}. The cycle positions in the two lists remain
+distinct even when their lengths and signs agree.
+
+\begin{thm}\label{freethm}
+In the connected group use the ordinary Jordan row with the
+data just given. On the outer component the trace of the
+extension induced with $f_A^\eta$ and the connected rank sign is
+\begin{equation}\label{freeformula}
+ s_L\sum_{C}D_{A,C}^{\eta}
+   \sum_{[v]}\frac{\chi_C(v)}{z_B(v)}
+   \sum_{(\rho_i)}\left(\prod_i\frac{a_i(\rho_i)}{z_{\rho_i}}\right)
+        \delta_d^{\nu(w)}\,
+          \mathcal K^\epsilon_{d,w\sqcup v}[\theta].
+\end{equation}
+The other extension negates the result. The extra factor
+$\delta_d^{\nu(w)}$ is independent of the partitions, since
+$\nu(w)\equiv\sum_{e_i=-1}m_i\bmod2$. In particular it is
+a global induction factor, distinct from the placement sign
+in \eqref{mixd}. The formula applies to every power of two.
+\end{thm}
+
+\paragraph{The inducing representation.}
+In characteristic two the rational central isogenies between
+the connected forms of type D have the same finite points.
+The connected dual centralizer of the given semisimple parameter
+is the Levi described above. Indeed the central torus rescaling
+each nonfixed half has this centralizer. The full semisimple
+centralizer preserves each eigenvalue space and has proper
+isometry on the one-space, hence is contained in that Levi.
+The graph automorphism can be realized on the one-space, acting
+trivially on the linear factors. With no one-space the two
+orientations are exchanged, since the full isometry centralizer
+has no improper member. With a one-space and a degenerate
+symbol the two forks are exchanged. These orbits of size two
+give induced characters of the full isometry group, zero on
+the outer component. This accounts for all cases by Jordan
+decomposition and Clifford theory \cite[\S4.7]{GM}.
+
+On the Levi use $f_A^\eta$ and the indicated determinant
+twists of ordinary type A characters. A rational symmetry of
+the one-space normalizes the geometric parabolic and acts
+trivially on the other factors. The simultaneous action in
+\cite[Definition 2.4]{DM} therefore extends connected induction.
+By \cite[Theorem B$'$, \S11]{BR}, see also \cite[\S7.A]{BDR},
+the cohomology after tensoring with the connected inducing
+module is concentrated in one degree in characteristic zero.
+The affine fibers in the unquotiented variety contribute
+an even shift with trivial action on their top cohomology.
+The full centralizer reduction \cite[Theorem 13.25]{DM91}
+gives the desired irreducible with sign $s_L$. Thus component
+induction times that sign gives one actual extension.
+It remains to identify its values and order.
+
+\subsection{Induction with trivial torus data}
+First work over fields large enough for the following
+separation argument. For each signed type $w$ of size at most
+$n-1$ choose one nonidentity reciprocal orbit of full size for
+each cycle, all disjoint. Such choices exist for all sufficiently
+large $q$ at fixed rank by using elements of order $q^j-e$
+as in \S\ref{principal}. We can use them simultaneously
+for any sublist required below.
+
+For finite induction from the corresponding free torus and a
+residual outer component, with trivial torus character, we claim
+\begin{equation}\label{join}
+ R_w(1\boxtimes\mathcal K^\eta_{d,v})
+     =\delta_d^{\nu(w)}\,\mathcal K^\epsilon_{d,w\sqcup v},
+       \qquad \eta=\epsilon+\nu(w)\pmod 2.
+\end{equation}
+Here $R_w$ has residual rank $b$, and the argument $v$ has
+size $b-d^2$. Take the adjoint on $\Gamma_C^\epsilon$ of
+any defect, now in ambient rank $n$. Its image belongs to
+the residual unipotent space with trivial torus character
+by \S\ref{full}. It suffices to evaluate there at residual
+unipotents. Take the separated torus element $t$ and apply
+\cite[Proposition 2.5(iii)]{DM} as for \eqref{PN}.
+The adjoint value at $(1,u)$ is $\Gamma_C^\epsilon(t\perp u)$.
+By Theorem~\ref{mixed} it is zero if $b<d^2$. Otherwise it is
+\[
+ \delta_d^{\nu(w)}
+   \sum_{[z]\subset W_{b-d^2}}
+       \frac{\chi_C(w\sqcup z)}{z_B(z)}
+                 \mathcal Q_{d,z}^\eta(u).
+\]
+Indeed the ways to place the separated primaries in
+$w\sqcup z$ number $z_B(w\sqcup z)/z_B(z)$, including the
+starting choices. Replacing $\mathcal Q$ by $\mathcal K$
+gives the unique residual function with these unipotent values.
+Taking its pairing with $\mathcal K^\eta_{d,v}$ proves
+\eqref{join} by orthogonality, including orthogonality to
+different defects. This calculation works for every compatible
+parabolic. It has made no disconnected Mackey assumption for
+a pair of general Levis.
+
+\subsection{Introducing the determinant characters}
+Expand the type A rows in torus inductions. The determinant
+twists pull back to \eqref{detch}, and transitivity gives the
+lists $w$ with the coefficients in \eqref{freeformula}.
+We prove
+\begin{equation}\label{joined}
+ R_w(\theta\boxtimes\mathcal K_{d,v}^\eta)
+           =\delta_d^{\nu(w)}\,\mathcal K^\epsilon_{d,w\sqcup v}[\theta]
+\end{equation}
+under the same temporary separation hypothesis.
+
+Apply \cite[Proposition 2.5(ii)]{DM} at $su$. A rational position
+specifies a value on $w$ and leaves a semisimple element $s_0$
+of the residual space. Any such position contributes once.
+Indeed the classes of $s$ and $s_0$ are determined by their
+primary data and remaining Witt forms, and their connected-group
+centralizers are connected. The nonempty one-space allows a
+Dickson correction. The number of rational conjugators per
+position cancels the two group orders and the Levi stabilizer
+order in that proposition. The torus character contributes
+$\theta(t_w)$.
+
+On the unipotent elements of the residual centralizer apply
+\eqref{mixd} to $\mathcal K_{d,v}^\eta(s_0\,\cdot)$.
+This assigns the remaining multiplicities to $v$. Denote the
+unused lists on the two sides by $w_1,v_1$. The sign at this
+stage is $\delta_d^{\nu(v)-\nu(v_1)}$. The local induction
+in the character formula depends only on the unipotent values
+by \cite[Proposition 2.5(i)]{DM}. On a nonidentity primary
+it joins the two lists of relative lengths by connected torus
+transitivity. In particular a repeated eigenvalue shared by
+the two lists introduces no further factorial. On the one-space
+apply \eqref{join} with $w_1,v_1$, introducing
+$\delta_d^{\nu(w_1)}$. This is legitimate because the
+one-space in the residual group has bit
+$\epsilon_1+\nu(w_1)$, by Witt subtraction.
+The two exponents add modulo two to
+\[
+     \nu(w)+\big(\nu(w\sqcup v)-\nu(w_1\sqcup v_1)\big),
+\]
+as claimed. This proves \eqref{joined}, and hence
+\eqref{freeformula}, under the temporary hypothesis.
+
+\subsection{Removing the separation hypothesis}
+Individual torus types need not admit separated points at the
+given field size. We descend the \emph{ordinary row} before
+identifying its sign. This avoids any requirement that it be
+nonzero at a symmetry.
+
+Let $F_0=F_\epsilon$ at the given $q$. Denote the right side of
+\eqref{freeformula} by $B_q$, and the connected character by
+$\chi_q$. Use arbitrarily large primes $l\equiv1$ modulo a
+common multiple of two, the relevant Weyl periods and the
+orders of the groups and tori at the base field. Take
+$Q=q^l$ with Frobenius $F_0^l$. Lift determinant characters
+by norm and keep the partition and symbol labels. The
+reciprocal periods are unchanged, since the norms are
+surjective, the character orders stay the same and $Q$
+equals $q$ modulo those orders. The lifted connected row is
+$F_0$-stable by equivariance of its label. At base points
+$x\in D^{F_0}$ and $y\in H^{F_0}$ we have, away from finitely
+many primes and modulo a prime over $l$,
+\begin{equation}\label{freecong}
+           B_Q(x)\equiv B_q(x),\qquad
+           \chi_Q(y)\equiv\chi_q(y).
+\end{equation}
+For the first congruence the classes and rational marks persist
+under the odd extension of the chosen period. The same points
+occur in each placement, since their eigenvalues belong to
+the base spectrum. Restricting the lifted determinant phase
+to base points raises it to the $l$-th power. Equivalently
+in \eqref{detch} all the powers of $Q$ act as the corresponding
+powers of $q$ on that spectrum, and the determinant norm
+on the resulting base element has $l$ identical factors.
+The Green matrices are polynomials by Corollary~\ref{pol}
+and the ordinary type A formula. Use $Q\equiv q\bmod l$.
+
+For the second congruence use the connected evaluation of
+\cite[\S11]{A}. To recall its ingredients, at the semisimple
+part one distributes the free torus positions with the same
+determinant phases. The residual unipotent characters are
+restricted by the signed hook and cohook matrices to a smaller
+orthogonal group and linear factors, then evaluated on local
+unipotents. The matrices and Fourier coefficients are constant
+in $q$. The local connected columns use the split or preferred
+twisted Springer matrices and the fixed even-defect powers
+and signs of that section. Hence for fixed rational positions
+all remaining quantities are rational functions of $q$ with
+fixed coefficients. The same reasoning applies to the
+oriented torus part, including the two positions at a split
+degenerate type. Odd extension of the chosen periods preserves
+these positions. Clearing their finitely many denominators
+gives the second congruence. This argument uses only connected
+values, including any nonuniform part of the residual row.
+
+For arbitrary $x,x'\in D^{F_0}$ apply Schur averaging upstairs,
+where $B_Q$ is an actual extension trace:
+\[
+ B_Q(x)B_Q(x')=\frac{\chi_Q(1)}{|H^{F_0^l}|}
+         \sum_{h\in H^{F_0^l}}\chi_Q(xhx'h^{-1}).
+\]
+Only $F_0$-fixed terms survive modulo $l$. The two group orders
+are congruent by the same orbit count. Equation~\eqref{freecong}
+gives the base Schur product for infinitely many primes.
+All base expressions lie in a fixed number field, so for either
+actual extension $f$ we have $B_q(x)B_q(x')=f(x)f(x')$ exactly.
+Choosing any nonzero entry proves $B_q=\pm f$ with a single
+sign on the entire coset.
+
+\paragraph{Which extension was obtained?}
+Project onto the span of raw component torus inductions.
+The terms of \eqref{freeformula} with $d>1$ pair to zero
+with this span. Indeed at fixed semisimple part the local
+pairing on the one-space is between different defects by
+Theorem~\ref{block}, irrespective of the phases on the
+other primaries. The terms with $d=1$ are themselves raw
+torus sums by Corollary~\ref{mixed1}. The actual component
+induction with sign $s_L$ has exactly this same projection.
+For the height-one terms use transitivity. For the other
+terms use the Mackey formula with \emph{one torus}
+\cite[Theorem 2.6]{DM}. Every test restricts to torus terms
+in the inducing Levi, orthogonal to those residual columns by
+the same local argument.
+
+This projection is nonzero. There is a height-one symbol in
+the family, and the signed group character transform on all
+such symbols is injective. Its nonzero row is multiplied by
+the type A torus transforms, each nonzero. Distinct resulting
+torus labels in this expansion remain distinct up to the
+already counted cycle permutations. Indeed the nontrivial
+dual orbits on their cycles recover each $i$ and then
+$k$ from its length, leaving precisely $v$ on the trivial
+part. Signed permutations of the first $n-1$ coordinates
+are the rational torus comparison of \S\ref{principal}.
+Thus distinct terms after collecting types are orthogonal
+and of positive norm by \cite[Proposition 2.8 and Remark 2.9]{DM}.
+The common projection fixes the sign of the ordinary row.
+This proves Theorem~\ref{freethm}.\qed
+
+\begin{cor}\label{individual}
+At the original $q$, fix a list $w$ and a torus character
+$\theta$ nontrivial on each cycle of $w$. For every $d,v$
+as in \eqref{joined} we have the individual identity
+\[
+ R_w(\theta\boxtimes\mathcal K_{d,v}^\eta)
+    =\delta_d^{\nu(w)}\mathcal K^\epsilon_{d,w\sqcup v}[\theta].
+\]
+Use a parabolic obtained in stages through the connected
+centralizer of the dual parameter, as in Theorem~\ref{freethm}.
+No separation of cycles at the base field is necessary.
+\end{cor}
+
+\begin{proof}
+On a cycle of length $j$ and sign $e$, the nonidentity dual
+eigenvalue returns up to inversion first at some $h\mid j$
+with sign $e_0$. Thus $j=hk$, $e=e_0^k$, and its order divides
+$q^h-e_0$. The norm in \eqref{detch} is surjective, since its
+exponent has absolute value $(q^j-e)/(q^h-e_0)$. Its pullback
+therefore identifies exactly the subgroup of characters of
+order dividing $q^h-e_0$. Group the cycles by dual orbit,
+choosing the same representative within each orbit by changing
+the initial eigenvalue. This gives the data $i,\xi_i,\rho_i$
+above.
+
+Hold the dual orbits, multiplicities and inducing parabolic
+fixed. For every $A$ and every tuple of partitions $\lambda_i$
+expand the actual induction by transitivity, using
+\eqref{ordinaryformula} and the type A torus formulas.
+Subtract \eqref{freeformula} and cancel $s_L$. Since each
+matrix $(a_i(\rho_i)/z_{\rho_i})_{\lambda_i,\rho_i}$ is
+invertible by character orthogonality, we may isolate the
+given list $w$ and its character. Next invert
+$(D_{A,C}^\eta)$ with one order chosen for each connected
+row. It is orthogonal by Lemma~\ref{cells} and
+Theorem~\ref{all}. For every $C$ of height $d$ we obtain
+\[
+ \sum_{[v]}\frac{\chi_C(v)}{z_B(v)}
+ \left(R_w(\theta\boxtimes\mathcal K_{d,v}^\eta)
+       -\delta_d^{\nu(w)}\mathcal K^\epsilon_{d,w\sqcup v}[\theta]\right)=0 .
+\]
+All bipartitions of $b-d^2$ occur as $C$ varies at this
+height, so a final character inversion proves the assertion.
+This argument allows arbitrary repeated nonidentity parameters.
+It makes no assertion for an extra trivial-character cycle
+outside the residual factor.
+\end{proof}
+
+\section{Checks on marks and extension signs}\label{check}
+\subsection{Two marked clusters}
 For $c=V(2)\perp W(5)$ write $b=(c_2,c_5)$, with indices
 indicating the summand sizes. Equation~\eqref{ae} gives $(c_5,c_5)$.
 The symbols for the trivial and nontrivial characters have rows
@@ -2004,6 +2361,106 @@ This tests the last column after using the positive cycle to
 align the classes. It makes no choice between Galois conjugate
 rows.
 
+\subsection{A test outside the flag series}
+We give checks in which the ordinary extension is essential.
+For the split rank-four symbol with first row $0,1,2,3$ and
+empty second row, the connected degree at $q=2$ is $28$.
+For example, in the usual connected family transform at
+the identity the three balanced almost degrees are
+$272,1000,672$ in second-row order
+$\{0,1\},\{0,2\},\{1,2\}$, with multipliers $(-1,1,-1)/2$.
+They follow by the type D torus degree formula.
+In \eqref{ordinaryformula} the four second-row singletons
+$0,1,2,3$ have multipliers $(-1,1,-1,1)/2$.
+Applying the signed group character table in rank three
+leaves only negative cycle lists $(3),(2,1),(1^3)$, with
+numerators $-1,2,-4$ over their respective centralizers.
+The value at a symmetry is $14$, using the raw value
+$(-1)^3\prod_{j=1}^3(2^{2j}-1)/t_w$ on these types.
+At a nonidentity negative singleton and a residual symmetry
+the value is $2\cdot9/4-4\cdot5/8=2$, by removing one
+cycle with its two starts. At an eigenvalue of order nine
+on a negative three-cycle and the remaining plane symmetry,
+the value is $-1$.
+
+Now take a unitary one-space with character of order three
+as an extra dual factor. This gives nonsplit rank five.
+The rank sign $s_L$ is positive. At a symmetry the value is
+$-(2^8-1)14/3=-1190$. At a nonidentity negative singleton
+and a residual symmetry, assigning that singleton to the
+extra slot gives $-14$, since the two phases sum to $-1$.
+Assigning it to the old coset row gives
+$-(2^6-1)\cdot2/3=-42$. The result is $-56$.
+Using both the order-three and the order-nine primary
+leaves only one allocation of cycle types, of value
+$(-1)(-1)=1$.
+
+In \cite{CT} the one-based positions are as follows.
+The second line uses the extension \emph{negative} at a
+symmetry, in accordance with the calculation.
+\[
+\begin{array}{c|r|r|ccc|rrr}
+\text{table}&\text{degree}&\text{row}
+ &\multicolumn{3}{c|}{\text{columns}}&
+       \multicolumn{3}{c}{\text{values}}\\ \hline
+\texttt{O8+(2).2}&28&3&41&48&64&14&2&-1\\
+\texttt{O10-(2).2}&5236&17&94&106&146&-1190&-56&1
+\end{array}
+\]
+The full centralizer orders are
+$(2903040,4320,18)$ and $(94755225600,8709120,54)$
+respectively. These are twice the orders of the fixed
+symplectic groups at symmetries, multiplied by the
+orders $3,9$ of the nonidentity primary tori as applicable.
+The connected degree ratio in the second example is
+$(2^5+1)(2^8-1)/(3(2^4-1))=187$. There is another pair
+of degree $5236$, with absolute symmetry value $1666$.
+Thus the two further columns test the prediction after
+selection by degree and symmetry alone.
+
+\paragraph{Checks involving higher defect.}
+For $d=3,5,7$ the enlarged-cycle ribbon calculation in
+Proposition~\ref{label} gives respectively $q^9,q^{41},q^{113}$
+for the first color and $-q^8,-q^{40},-q^{112}$ for the second.
+For an independent check of the plane matrices take
+$s=2,3,4,5$ and start from the following four multisets,
+where $[i,j]$ denotes the integers in the interval and
+unions retain repeats:
+\[
+\begin{array}{c|c}
+ \text{multiset}& x\\ \hline
+ {}[0,2s-1]&1\\
+ \{0,0\}\sqcup[2,2s+1]&2\\
+ {}[0,2s]\sqcup\{1\}&1\\
+ {}[0,2s-3]\sqcup\{2s,2s\}&2s
+\end{array}
+\]
+For each form conjugate the two box-removal matrices of
+\eqref{PN} by the Fourier matrices of the two families,
+using the opposite target form for $N$. This gives exact
+integral matrices by direct binary sums. The absolute entries
+agree with the independently listed hooks and cohooks.
+For $s=5$ the four numbers of nonzero entries are
+$128,256,256,128$ in either form for either operator.
+Here the last multiset starts with $2s-2$ singles.
+The checks use the families alone, without constructing the
+groups in these ranks.
+
+For a sign test involving both inductions take $d=3$ and
+the height-three row of nonsplit rank nine, longer row first.
+Adjoin a nontrivial unitary one-space as above, now giving
+split rank ten. Consider only the defect-three contribution.
+The source coefficient is $-1/4$, the extra cycle gives
+$\delta_3=-1$ and $s_L=1$. At $q=2$ on the mixed class
+of Example~\ref{firstrel}, the two phases sum to $-1$ and
+the placement sign is $-1$. The term is therefore
+$2^8\widehat\eta_0(b)/4$. It can be isolated by pairing on
+the residual unipotent set against the norm-one source,
+since all principal terms are orthogonal there.
+At the first unmarked unipotent support of that example
+the same term is $2^{10}(1-2)/4$. This time the cycle
+stays on the one-space and the placement sign is positive.
+
 \subsection{Checks on the flag projection}
 For $d=3$ the minimum in \eqref{minimum} after subtracting
 $2C_M$ over the $185$ bipartitions of eight is $26$.
@@ -2077,11 +2534,14 @@ $q^8,q^{200}$ and the ordered unmarked almost values are
 $q^2,-q^{20}$. These three normalizations answer different
 questions.
 
-The geometric traces on the outer component and the ordinary
-comparison of Theorem~\ref{all} give values for every extension
-of a stable unipotent character. The remaining induction question
-concerns additional linear factors with nontrivial characters on
-the returning cycles.
+On the outer component Theorems~\ref{all} and \ref{freethm}
+use the actual ordered extension on every marked class. A
+different order convention, for example positivity at a specified
+symmetry when its value is nonzero, is applied by one sign to
+the whole coset row. No such sign is applied to a connected
+value. The arguments specify the ordinary extensions, without
+a general assertion about independence of the geometric
+parabolic for arbitrary disconnected induction.
 
 In even characteristic every rational similitude has a unique
 expression $ch$ with $h$ an isometry and $c$ the square root of
@@ -2095,20 +2555,22 @@ and projective descent requires the trivial scalar character.
 \clearpage
 \begin{thebibliography}{99}
 \raggedright
-\bibitem{A} \emph{Rational classes and ordered character values in finite classical groups}, companion manuscript, \S\S11--14.
+\bibitem{A} \emph{Rational classes and ordered character values in finite classical groups}, companion manuscript, \S\S3, 11--14.
 \bibitem{BBD} A. A. Beilinson, J. Bernstein and P. Deligne, \emph{Faisceaux pervers}, Ast\'erisque \textbf{100} (1982), 5--171.
 \bibitem{BW} C. Bonnaf\'e, \emph{Actions of relative Weyl groups I, II}, \arx{math/0304500}.
 \bibitem{BR} C. Bonnaf\'e and R. Rouquier, \emph{Catégories dérivées et variétés de Deligne--Lusztig}, \arx{math/0201146}.
 \bibitem{BDR} C. Bonnaf\'e, J.-F. Dat and R. Rouquier, \emph{Derived categories and Deligne--Lusztig varieties II}, \arx{1511.04714}.
-\bibitem{CT} T. Breuer, \href{https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/}{\emph{The GAP Character Table Library}}, version 1.3.9 (2024), tables \texttt{O12+(2).2} and \texttt{O12-(2).2}.
+\bibitem{CT} T. Breuer, \href{https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/}{\emph{The GAP Character Table Library}}, version 1.3.9 (2024), tables \texttt{O8+(2).2}, \texttt{O10-(2).2}, \texttt{O12+(2).2} and \texttt{O12-(2).2}.
 \bibitem{DM91} F. Digne and J. Michel, \emph{Representations of Finite Groups of Lie Type}, Cambridge Univ. Press, Cambridge, 1991.
 \bibitem{DM} F. Digne and J. Michel, \emph{Complements on disconnected reductive groups}, Pacific J. Math. \textbf{279} (2015), \arx{1502.06751}.
 \bibitem{DF} G. De Franceschi, M. W. Liebeck and E. A. O'Brien, \emph{Conjugacy in finite classical groups}, \arx{2401.07557}.
 \bibitem{G} M. Geck, \emph{On the values of unipotent characters in bad characteristic}, \arx{1711.05778}.
 \bibitem{GeckH} M. Geck, \emph{Green functions and Glauberman degree-divisibility}, \arx{1904.04586}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite Groups of Lie Type}, Cambridge Univ. Press, Cambridge, 2020, \doi{10.1017/9781108779081}.
 \bibitem{GLO} S. Gonshaw, M. W. Liebeck and E. A. O'Brien, \href{https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf}{\emph{Unipotent class representatives for finite classical groups}}, J. Group Theory \textbf{20} (2017), \doi{10.1515/jgth-2016-0047}.
 \bibitem{GI} M. Geck and L. Iancu, \emph{Ordering Lusztig's families in type $B_n$}, \arx{1205.3762}.
 \bibitem{HR} T. Halverson and A. Ram, \emph{Murnaghan--Nakayama rules for characters of Iwahori-Hecke algebras of the complex reflection groups $G(r,p,n)$}, \arx{math/9511222}.
+\bibitem{Green} J. A. Green, \emph{The characters of the finite general linear groups}, Trans. Amer. Math. Soc. \textbf{80} (1955), 402--447.
 \bibitem{KL} D. Kazhdan and G. Lusztig, \emph{Schubert varieties and Poincar\'e duality}, Proc. Sympos. Pure Math. \textbf{36} (1980), 185--203.
 \bibitem{LM} F. L\"ubeck and G. Malle, \emph{A Murnaghan--Nakayama rule for values of unipotent characters in classical groups}, \arx{1508.01627}.
 \bibitem{L84} G. Lusztig, \emph{Characters of Reductive Groups over a Finite Field}, Ann. of Math. Stud. \textbf{107}, Princeton Univ. Press, Princeton, 1984.
@@ -2119,5 +2581,6 @@ and projective descent requires the trivial scalar character.
 \bibitem{Asai} G. Malle, \emph{The decomposition of Lusztig induction in classical groups}, J. Algebra \textbf{558} (2020), \doi{10.1016/j.jalgebra.2019.10.055}.
 \bibitem{Rou} R. Rouquier, \emph{Six lectures on Deligne--Lusztig theory}, notes by G. Williamson and D. Craven.
 \bibitem{S} T. Shoji, \emph{Generalized Green functions and unipotent classes for finite reductive groups, II}, \arx{math/0611415v1}.
+\bibitem{TV} N. Thiem and C. R. Vinroot, \emph{On the characteristic map of finite unitary groups}, \arx{math/0511220}.
 \end{thebibliography}
 \end{document}

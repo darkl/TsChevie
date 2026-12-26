@@ -8,8 +8,9 @@ The results below are mathematical specifications. The references to source file
 | --- | --- | --- |
 | Raw outer torus trace | Either form, any signed torus and permitted torus character, all marked unipotent and mixed classes | Theorem 2.1, Corollary 2.2 |
 | Higher geometric trace | All odd defects with constant free torus system, including the sign from the normalization of the relative group action | Theorem 3.1, Proposition 4.1, Theorem 4.2 |
-| Ordinary scalar products | At nonsplit source rank, every rational flag constituent against that one source column | Theorem 5.1 |
-| Connected twisted type D | Relative intersection cohomology normalization and its conversion to the ordered almost characters | §7 |
+| Ordinary unipotent extensions | All coefficients at every relative rank in both Witt forms | Theorem 5.1, Proposition 6.1, Lemma 6.2, Theorem 7.1 |
+| General Jordan parameters | Both ordered extensions with all returning linear and unitary factors, and zero for exchanged pairs | Theorem 8.1, Corollary 8.2 |
+| Connected twisted type D | Relative intersection cohomology normalization and its conversion to the ordered almost characters | §10 |
 
 In even characteristic divide an element of GO by the unique square root of its multiplier. The result belongs to O. A specified central character contributes its value on this scalar in GO. Use the trivial scalar character in PGO. An extension sign is an independent choice.
 
@@ -46,7 +47,7 @@ For $V(2)\perp W(5)$ the translation uses $\lambda=(1,0)$, so $a=(c_5,c_5)$ for 
 | 4 | 0 | 2357 | 257 | −255 |
 | 4 | 1 | 1845 | −255 | 257 |
 
-Section 6 gives matrices and a direct invariant-subspace count for the first two columns. The negative column at two was checked against both `O12+(2).2` and `O12-(2).2` in CTblLib after alignment by the positive column. The latter tables use an extension positive at a symmetry for this check, requiring the sign $(-1)^5$ on the negative column.
+Section 9 gives matrices and a direct invariant-subspace count for the first two columns. The negative column at two was checked against both `O12+(2).2` and `O12-(2).2` in CTblLib after alignment by the positive column. The latter tables use an extension positive at a symmetry for this check, requiring the sign $(-1)^5$ on the negative column.
 
 ## Local kernel for every odd defect
 
@@ -100,7 +101,26 @@ $$
 
 On a negative free cycle occupied by a nonidentity norm-one eigenvalue with residual source, the value is $-2q^8(-1)^{\sum_i i a_i}$. For a negative cycle staying on the one-space the two unmarked values are $q^{10}(1-q)$ and $q^8$ in the same support order.
 
-## Which ordinary coefficients are determined
+## Full matrix for unipotent rows
+
+For the ordinary Fourier transform use **step-one** increasing beta sets $A=(X,Y)$ with lengths $M+h,M-h$. Their rank is $\sum X+\sum Y-M(M-1)$. A simultaneous shift, adding zero to each row and increasing the old entries by one, has no effect. Use height $h\equiv\epsilon\bmod 2$. For unequal rows the unordered pair labels the connected character. Order the pair to select an extension. Equal rows give two exchanged characters. Their induction to the full group vanishes on the other component.
+
+Fix the multiset $X\sqcup Y$. Ignore doubles when listing the $2s$ singles in increasing order starting at index $0$. Let $J(A)$ record the positions where $A$ differs from assigning even indices to the second row and odd indices to the first. Then $|J(A)|\equiv h\bmod 2$.
+
+1. Distribute the same singles to form each $C$ of **positive odd** height $d$, keeping doubles in both rows. Include each distribution once. All columns outside this family have coefficient zero.
+2. Subtract $0,1,\ldots$ within each increasing row of $C$ and reverse the resulting rows, removing zeros, to obtain a bipartition of $n-d^2$. The first color comes from the longer row. Look up this bipartition in the defect $d$ series of the outer Springer data, then use that series' supports and local characters in the kernel above. The Fourier symbol has length difference $2d$. The step-four Springer label has defect $d$.
+3. Use Theorem 7.1 for every relative rank, including zero.
+
+$
+ D_{A,C}^\epsilon=2^{1-s}\delta_d^\epsilon(-1)^{\epsilon+|J(A)\cap J(C)|},
+ \qquad f_A^\epsilon=\sum_C D_{A,C}^\epsilon\Gamma_C^\epsilon .
+$
+
+Each family has $2^{2s-2}$ columns and that many unordered labels per form. Complementing $J(A)$ negates the entire coset row. Equivalently, a requested sign at any specified height-one column determines the order. Height zero uses the split Hecke extension in §6. Height one with longer row first uses the nonsplit flag extension in §5. Positivity at a symmetry, when applicable, requires checking the **completed** row. These choices carry no external character-table numbering.
+
+Proposition 6.1 fixes the two colors and the split flag signs. Lemma 6.2 proves family preservation. The identification of ordinary rows in §7 uses the two plane restrictions and connected hooks and cohooks. Norms alone would leave an orthogonal change of basis on the missing part. In the nonsplit source family with $d=3$ the missing $1/16$ comes from $A=(\{0,1,2,3,4,5\},\varnothing)$, of coefficient $-1/4$ at $C=A$. In the split form six height-two rows supply $6/16$ there.
+
+### Independent source check
 
 For $n=d^2$, $d\ge3$ odd and nonsplit ambient form, use the permutation on rational Borels. On each rational Hecke isotypic summand the graph symmetry acts as identity on the Hecke factor and by the specified extension $\rho_E$ on its multiplicity space. This is the order convention for Theorem 5.1. Choosing the opposite extension negates the coefficient.
 
@@ -111,7 +131,7 @@ $$
 =2^{1-d}(-1)^{\sum_{y\in Y}y-\binom{d-1}{2}} .
 $$
 
-These beta sets differ from the step-four Springer symbols used to evaluate the geometric traces. The result is one **column** of ordinary scalar products. In particular “nonprincipal Springer series” and “outside the principal Harish-Chandra series” are different conditions.
+These beta sets differ from the step-four Springer symbols used to evaluate the geometric traces. Theorem 5.1 tests the flag part of one column of Theorem 7.1. In particular “nonprincipal Springer series” and “outside the principal Harish-Chandra series” are different conditions.
 
 | $d$ | flag coefficients of nonzero magnitude | magnitude | squared norm on flags | squared norm left |
 | --- | --- | --- | --- | --- |
@@ -121,12 +141,74 @@ These beta sets differ from the step-four Springer symbols used to evaluate the 
 
 For comparison the [split source](../outer-cuspidal-frobenius.md) has flag projection of squared norm $10/16$ at $d=3$. Use its own graph intertwiner. Switching Witt form by the class translation alone would preserve every geometric Green trace on translated unipotents, yet would give no rule for changing the ordinary flag projection.
 
-The missing data are the coefficients at extensions outside the flag representation in both forms, the remaining comparison columns in positive relative rank, and a comparison for the higher inductions with nontrivial returning linear characters. In particular the residual norm does not specify an ordinary row or an extension sign. There is no assumption of an external numbering of extensions or rational classes.
+## Adding nonidentity dual primaries
+
+Use Theorem 8.1 for an ordinary Jordan row. For each dual primary $i$ other than one, take length $h_i$ on reciprocal pairs, return sign $e_i$, partition $\lambda_i$ of $m_i$ with $(m_i)$ trivial and determinant character $\xi_i$ of the cyclic group of order $q^{h_i}-e_i$. Require a full orbit of size $2h_i$ under Frobenius and inversion, disjoint from all the others. Keep the same torus duality for the characters and all evaluations. The residual rank and bit on the **dual** side are
+
+$
+ b_0=n-\sum_i h_i m_i,\qquad
+ \eta=\epsilon+\sum_{i:e_i=-1}m_i\bmod 2 .
+$
+
+The paper writes $b$ for $b_0$ in §8. This bit $\eta$ is independent of the element-side calculation of $\epsilon_1$. If $b_0=0$, or the residual unipotent symbol is degenerate, the connected rows are exchanged and the induced value is zero outside the connected group. Otherwise use the matrix above on the residual symbol $A$ at rank $b_0$ and bit $\eta$.
+
+Set $r_i=m_i$ on a linear return and $r_i=\lfloor m_i/2\rfloor$ on a unitary return. The connected induction sign is $s_L=(-1)^{n-\epsilon-(b_0-\eta)-\sum_i r_i}$. For each $\rho_i\vdash m_i$ use
+
+$
+ a_i(\rho_i)=\chi^{\lambda_i}(\rho_i)
+ \begin{cases}
+ 1 & e_i=+1,\\
+ (-1)^{\lfloor m_i/2\rfloor+\sum_j\binom{\lambda_{ij}}2} & e_i=-1 .
+ \end{cases}
+$
+
+For every part $k$ of $\rho_i$ append $(h_i k,e_i^k)$ to a list $w$, retaining its provenance. For a column $C$ of height $d$ take $v$ of signed size $b_0-d^2$. Apply the mixed placement rule to $w\sqcup v$ with all cycles distinguished. For each cycle of $w$ with first eigenvalue $z$ multiply the contribution by
+
+$
+ \xi_i\left(\prod_{\ell=0}^{k-1} z^{(e_i q^{h_i})^\ell}\right).
+$
+
+This is one if the cycle stays at one. Sum **over starts** for the others. Cycles of $v$ have trivial phase. Write $\mathcal K^\epsilon_{d,w\sqcup v}[\theta]$ for this weighted sum, including the placement sign. The ordered result is
+
+$
+ s_L\sum_C D_{A,C}^\eta
+ \sum_{[v]}\frac{\chi_C(v)}{z_B(v)}
+ \sum_{(\rho_i)}\left(\prod_i\frac{a_i(\rho_i)}{z_{\rho_i}}\right)
+ \delta_d^{\nu(w)}\mathcal K^\epsilon_{d,w\sqcup v}[\theta].
+$
+
+Here $\chi_C$ is the signed group character of the bipartition and the two denominators are the signed and symmetric group centralizer orders. Both orders are one for the empty type. Keep the **induction** sign $\delta_d^{\nu(w)}$ even if all added cycles stay at one. It combines with $\delta_d^\eta$ in $D$ to give $\delta_d^\epsilon$. The factor $(-1)^\eta$ in $D$ stays as written. The **placement** sign is still $\delta_d$ to the number of negative cycles leaving the one-space anywhere in $w\sqcup v$.
+
+The proof first separates torus points over a sufficiently large extension. Schur products then descend the ordinary trace up to a single sign. The common nonzero torus projection fixes that sign. At the given $q$ there is no separation test or lower bound on field size. This argument identifies the sum for the ordinary extension. It does not require parabolic independence of every disconnected induction with arbitrary input.
+
+### Individual higher induction with nontrivial cycles
+
+Corollary 8.2 recovers each individual term by inverting the type A, ordinary extension and signed character matrices. For each added cycle of length $j$ and sign $e$, require a nontrivial character of order $t$. Find the smallest $h>0$ with $q^h\equiv e_0\bmod t$ for $e_0\in\{1,-1\}$. Set $k=j/h$. The signed norm above has exponent of absolute value $(q^j-e)/(q^h-e_0)$. Recover the unique character of the smaller cyclic group whose pullback gives that phase. Use a common orbit representative for repeated dual orbits.
+
+Use the parabolic induced in stages through the corresponding dual centralizer. At the given field size one then has
+
+$
+ R_w(\theta\boxtimes\mathcal K^\eta_{d,v})
+  = \delta_d^{\nu(w)}\mathcal K^\epsilon_{d,w\sqcup v}[\theta] .
+$
+
+This includes repeated nontrivial dual primaries. The residual list $v$ has trivial phases. The individual assertion does not cover an extra trivial-character cycle in $w$ outside that residual list. No such cycle is needed in the ordinary formula.
+
+### Fixtures from §9
+
+In CTblLib 1.3.9 the indices below start at one. The second row adds an order-three unitary singleton to the first. The last two entries in each line are mixed-class checks after selecting the extension by degree and symmetry value.
+
+| Table | Degree | Row | Columns | Values |
+| --- | --- | --- | --- | --- |
+| O8+(2).2 | 28 | 3 | 41, 48, 64 | 14, 2, −1 |
+| O10-(2).2 | 5236 | 17 | 94, 106, 146 | −1190, −56, 1 |
+
+The shared order-three primary in the second example gives $-56=-14-42$ from the two placements. For an independent symbolic sign test at higher defect, adjoin the same unitary singleton to the height-three nonsplit source row at rank nine. In split rank ten at $q=2$, the **defect-three contribution alone** gives $64\widehat\eta_0(b)$ on the mixed source in Example 4.3 and $-256$ on its first unmarked unipotent support. The two table tests concern defect one. Neither table checks the rank-ten value.
 
 ## Connected twisted D
 
 The [type D provider](../../src/unipotent/type-d/TypeDProvider.ts) has a separate characteristic-two guard on order-two twisted ICC. The connected ordinary calculation can use direct columns independently of this guard. In the connected problem use the smallest active size for the nonsplit origin on stable supports, with Shoji's Frobenius structures. In the principal series use the preferred extension on the odd signed coset of $W(D_n)$ with the least unpaired entry in the second row. Higher even defects $m>0$ have identity Frobenius on $W(B_{n-m^2})$. The outer translation by $\lambda$ has no role here.
 
-For the connected unshifted kernel $M=X L X^{\mathsf t}$ in §7, with $D_b$ the diagonal of $q^{\dim\mathcal B_u}$, the transition with local-system rows is $P=X^{\mathsf t}D_b^{-1}$ and the normalized pairing is $P^{\mathsf t}L P=D_b^{-1}M D_b^{-1}$. The additional $(-1)^{m/2-1}q^{m^2/2}$ belongs to the conversion of $X$ to the ordered connected almost characters only. At the sources $n=4,16$ one gets $P=1$, normalized pairings $q^8,q^{200}$ and unmarked ordered almost values $q^2,-q^{20}$.
+For the connected unshifted kernel $M=X L X^{\mathsf t}$ in §10, with $D_b$ the diagonal of $q^{\dim\mathcal B_u}$, the transition with local-system rows is $P=X^{\mathsf t}D_b^{-1}$ and the normalized pairing is $P^{\mathsf t}L P=D_b^{-1}M D_b^{-1}$. The additional $(-1)^{m/2-1}q^{m^2/2}$ belongs to the conversion of $X$ to the ordered connected almost characters only. At the sources $n=4,16$ one gets $P=1$, normalized pairings $q^8,q^{200}$ and unmarked ordered almost values $q^2,-q^{20}$.
 
-For comparison, in the Chevie.jl source examined at the [documented pin](../coverage.md) `a0a6890`, the 2D class provider in `src/tbl/weyl2d.jl` copies type D data and returns that copy at characteristic two. In `src/Ucl.jl`, `ICCTable` uses the graded Weyl pairing and block factorization, while `UnipotentValues` explicitly rejects characteristic two in order-two twisted D of rank at least four. The GAP3 CHEVIE 2D class entry in `pkg/chevie/tbl/weyl2d.g` also begins from the connected D class data. These entries concern the connected calculation. They supply no check of the outer component signs. No Julia runtime comparison or change to the ICC guard accompanies this note.
+For comparison, in the Chevie.jl source examined at the [documented pin](../coverage.md) `a0a6890387c924be4e12cf6857c9ede87456be10`, the 2D class provider in `src/tbl/weyl2d.jl` copies type D data and returns that copy at characteristic two. In `src/Ucl.jl`, `ICCTable` uses the graded Weyl pairing and block factorization, while `UnipotentValues` explicitly rejects characteristic two in order-two twisted D of rank at least four. The GAP3 CHEVIE 2D class entry in `pkg/chevie/tbl/weyl2d.g` also begins from the connected D class data. These entries concern the connected calculation. They supply no check of the outer component signs. No Julia runtime comparison or change to the ICC guard accompanies this note.

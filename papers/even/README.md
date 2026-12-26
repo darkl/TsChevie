@@ -1,10 +1,15 @@
-# Outer Green functions in characteristic two
+# Outer character values in characteristic two
 
 [Read the note](outer.pdf) · [Download the PDF](outer.pdf?raw=true) · [TeX source](outer.tex) · [Formula and input guide](../../docs/classical-theory/outer-even.md)
 
-This note treats the other component of the even orthogonal group in either Witt form for every power of two. Sections 1–2 explain how to use a single principal Green matrix on rational classes of both forms. Sections 3–4 compute the normalized geometric traces in all odd defects and the sign on the mixed classes. Section 5 determines the nonsplit cuspidal source coefficients on the ordinary extensions occurring in rational flags. Section 6 supplies independent checks. Section 7 separates the connected twisted calculation and lists the unresolved ordinary comparisons.
+The note gives ordered character values on the outer component of the even orthogonal group for both Witt forms and every power of two. It takes a marked rational class and a Jordan label with a specified order for the two extensions.
 
-The [longer manuscript](../../manuscript/values.pdf), §§11–14, supplies the split principal and source results and the connected conventions used here. The [odd-characteristic papers](../odd/README.md) are separate.
+* Sections 1–4 evaluate the geometric traces. The class translation uses the form on the fixed space of the semisimple part. A separate sign records the negative cycles leaving that space.
+* Sections 5–7 identify the ordinary extensions, including the ones absent from rational flags. Removing a split or an anisotropic plane determines the action of changing one symbol entry. Theorem 7.1 gives the full Fourier matrix.
+* Section 8 adds the nontrivial linear and unitary parameters. Theorem 8.1 gives the resulting trace, including the sign of induction. Corollary 8.2 isolates each torus induction with all added cycle characters nontrivial.
+* Section 9 gives independent checks. Section 10 distinguishes connected twisted type D and explains the scalar factor for similitudes and projective descent.
+
+The [companion manuscript](../../manuscript/values.pdf), §§3 and 11–14, supplies the type A convention, connected calculation, split principal comparison and source normalization used here. The [odd-characteristic papers](../odd/README.md) are separate.
 
 ## Building the article
 
