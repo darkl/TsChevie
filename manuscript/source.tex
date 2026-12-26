@@ -175,8 +175,8 @@ Theorem~\ref{thm:so}. Put
 \end{equation}
 Use zero on other unipotent classes and the same notation
 on unipotent lifts. This is the alternating cuspidal mask
-normalized to one at equal primitive signs. The first
-product is the discriminant sign of the odd space in the
+normalized to one at equal primitive signs. The product over all
+indices before taking the power $h$ is the discriminant sign of the odd space in the
 convention removing hyperbolic planes. Indeed an odd
 antidiagonal chain with alternating entries has determinant
 the primitive value modulo squares, and $(d^2-1)/2$ is even.
@@ -424,8 +424,8 @@ there is just one term, with $w_+=w^{[2]}$, which gives
 
 \subsection{Determining the sign without a character table}
 
-The absolute value in Proposition~\ref{prop:ordsource-sup}
-does not order a split pair. Conversely knowing all differences
+The sign in Proposition~\ref{prop:ordsource-sup} belongs to
+an ordinary sum. Knowing all differences
 in Theorem~\ref{thm:sq} does not fix the common missing term
 in \eqref{eq:sq-def}. The following calculation fixes the
 latter sign by a single unipotent specialization in each
@@ -546,3 +546,76 @@ the two symplectic spaces. Thus under the hypotheses of
 Theorem~\ref{thm:sq} the difference and the sum now use
 only the marked data of the row and class. For a higher
 defect the ordinary calculation still gives the pair sum.
+
+\subsection{The first source sign and an independent check}
+
+Take $h=1$. The coefficient of the special symbol
+$(0,2\mid1)$ in a torus induction on the return group is
+two for two positive one-cycles and minus one for a negative
+two-cycle. All other coefficients vanish, by the hook and
+cohook rule. The denominators are eight and four, respectively.
+Hence
+\[
+   A_1(q)=\tfrac12\bigl(Q_{(2^+,2^+)}-Q_{(4^-)}\bigr)(u^\flat)
+            =-q^2,\qquad \sigma_1(q)=1.
+\]
+In dimension nine, dominance and the orthogonal parity
+condition leave only the supports $(9)$, $(7,1,1)$ and
+$(5,3,1)$ in the principal expansion. In the correspondence of \cite[\S3.8]{S}
+the first two give the bipartitions
+$((4),\varnothing)$, $((3),(1))$ and $((3,1),\varnothing)$.
+These characters have the same values on the two signed
+cycle types in the display. For the last partition the
+distinguished symbol with step two is $(0,4\mid2)$.
+The three principal distributions put $2,4,0$ respectively
+in the shorter row. Subtracting the step-two staircases gives
+\[
+        ((2),(2)),\quad (\varnothing,(4)),\quad
+                       ((2,2),\varnothing).
+\]
+For each Weyl character the value on the first cycle type
+exceeds the value on the second by two. For the first character the invariant
+two-subsets give two terms and none respectively. The second
+is the product of cycle signs, and the third uses the values
+two and zero of the symmetric group character. The three
+component characters are $1,\epsilon_2,\epsilon_0$, by the
+interval flips at $2,4$ and $0,2$ relative to the distinguished
+symbol, using $\epsilon_0\epsilon_1\epsilon_2=1$.
+The diagonal shift is $q^2$. Thus the half-difference on
+this staircase is $q^2(1+\epsilon_2+\epsilon_0)$, as claimed
+at $u^\flat$. The congruence is $-q^2+\sigma_1 q^4\equiv0$
+modulo four.
+
+For a check at $q=3$ sum all the faithful rows of each
+indicated degree in \texttt{2.O9(3)} of \cite{CT}, writing
+$T_m$ for the sum at degree $m$. The restriction of
+$J_2(N_1)$ is
+\[
+             (T_{838656}+T_{1310400}-T_{1074528})/2.
+\]
+Indeed, by the Jordan factor in Section~\ref{sec:checks4},
+the cuspidal, special and two other unipotent degrees
+$288,450,369,369$ yield exactly two, two and four rows at
+these three degrees. The sign of each follows from
+\eqref{eq:ordsource-N}. Use the first lifts under fusion to
+\texttt{O9(3)}, expanding the conjugate row at degree $838656$
+by the indicated Galois power. Of $218$ projective columns
+only the following give nonzero entries.
+\[
+\begin{array}{c|rrrrr}
+ \text{projective column}&80&81&82&83&84\\
+ \text{first lift}&113&115&117&119&121\\
+ |C_{\mathrm{Spin}_9(3)}|/3^8 &8&8&4&4&4\\
+ J_2(N_1)&81&81&-81&81&-81\\
+ T_{1310400}&54&54&-36&36&-36
+\end{array}
+\]
+The other lifts give the negatives. In the vector group
+there are four staircase classes with centralizers of
+order $4\cdot3^8$. Only the equal-sign class splits under the
+spinor kernel, by the chain signs. Thus the two columns with
+larger centralizer both have the positive value, and the
+remaining signs have multiplicities one and two as in
+\eqref{eq:ordsource-Y}. On $u^\flat$ the special pair sum
+is $(3^4-3^2)/2=36$. The two other unequal-sign classes
+are indistinguishable by these two tests.
