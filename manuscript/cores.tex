@@ -1,0 +1,367 @@
+\section{Arbitrary cores on a self-opposite pair}\label{sec:cores}
+
+The image in Section~\ref{sec:dom} starts with an empty
+partition or a single box. An even rim hook cannot change
+the $2$-core. Thus no number of those induction steps
+reaches a staircase of size at least three. The argument
+for a quadratic symplectic return suggests looking for
+one new mixed class for each staircase. We give the
+calculation, including the extra choice of primitive signs
+in even dimension.
+
+Keep the hypotheses and notation of Section~\ref{sec:dom},
+dropping the restriction on the core. In particular $q$
+is odd, there is no slot with $x^2=\mu$, and negation
+is realized and preserves the labels. We first take just
+the slot with $x^2=-\mu$. Its multiplicity on one side
+is
+\[
+           n=T_k+2m,\qquad
+           \lambda\vdash n,\qquad
+           \mathrm{core}_2(\lambda)=\delta_k=(k,k-1,\ldots,1).
+\]
+Here $k\ge2$, $m\ge0$, and $T_i,\lambda_i$ denote the
+triangular numbers and their partitions from
+Section~\ref{sec:triangular}. The partition $\lambda$
+is the ordinary linear or unitary label according as
+$x^q=x$ or $x^q=-x$. Use
+\[
+       G_m=\mathrm{Spin}_{2n+e}(q),
+       \qquad e=1\ \text{in type B},\quad e=0\ \text{in type D}.
+\]
+In type D the rank is even, so $T_k$ is even and $k\ge3$.
+The form is split: in the uniform orientation of the
+$x$-space Frobenius either preserves it or exchanges all
+$n$ coordinates with their opposites. The number of
+inversions is even. Keep the actual dual orientation.
+
+Use an even number of beta numbers for $\lambda$ and
+read the quotient $(\alpha,\beta)$ on the runner of
+parity $k-1\bmod2$ first. This is the runner of the
+largest bead of the core. Thus $((m),\varnothing)$
+corresponds to adding $2m$ boxes to the first row of
+$\delta_k$. Put $\omega=\kappa(\mu)$. This is the
+central character on the kernel sign $z$. Denote by $a$
+the negating component of the dual centralizer and use
+$\lambda_a$ of Section~\ref{sec:ell} for the diagonal
+action. It takes value $-1$ on the cocycle $z$ for
+either $\omega$, by the dual commutator calculation
+there.
+
+\subsection{The initial mark}
+
+Put $i=k+e$, $j=k-e$. Use two sign spaces of dimensions
+$T_i,T_j$ and partitions $\lambda_i,\lambda_j$.
+For $e=1$ assign the odd dimension to the positive sign
+and the even one to the negative sign. For $e=0$ take
+the first space positive. Write $b$ for the negative
+dimension. Use constant primitive signs $\sigma$ on
+the positive space and $\omega\sigma$ on the negative
+space. In odd dimension $\sigma$ is forced by the form.
+In even dimension both choices are allowed. Indeed $b$
+is even and each odd chain contributes its primitive
+sign to the determinant. In type D the full split form
+has square determinant since $n$ is even. In either
+case the negative space has square determinant, so the
+semisimple part lifts to a rational volume.
+
+Choose a spin lift $y_0$ of one such vector class and
+write $s_0$ for its semisimple part. Use proper rational
+similitudes $g$, acting on spin by conjugation after
+geometric scaling to an isometry. Write $\partial g$
+for the central cocycle of a spin lift of that isometry.
+Define
+\begin{equation}\label{eq:core-mark}
+       M(z^t\,{}^g y_0)=\omega^t\lambda_a(\partial g),
+\end{equation}
+zero elsewhere. In odd dimension one can use just
+special orthogonal $g$, and for any proper isometry
+$\lambda_a(\partial g)=\eta(g)$ is the spinor sign.
+
+To check the prescription, each set of primitive signs
+specifies one vector special orthogonal class, by correcting
+the determinant with a chain reflection. In even dimension
+a proper similitude of nonsquare multiplier exists on the
+split space, by scaling one maximal isotropic space. It
+exchanges the two choices, since it scales every primitive
+line. A stabilizer of a vector representative necessarily
+has square multiplier and can be scaled rationally to
+a proper isometry. Its spinor sign is $\omega$ to the
+power recording reversal of the negative volume, by
+\eqref{eq:joint-sign}. This proves well-definedness.
+In particular the second choice in type D must be
+transported with the actual $\lambda_a$, which uses the
+dual orientation.
+
+Let $s$ now denote the total number of parts of
+$\lambda_i,\lambda_j$. Write
+\[
+ D_l=\sum_{u\ge1}
+      \left(\frac{\lambda_{l,u}-1}{2}
+                       +(u-1)\lambda_{l,u}\right),
+\]
+summing over positive parts only, so this is the
+orthogonal unipotent centralizer dimension on $T_l$.
+Set $\xi=1$ or $i_{\C}=\sqrt{-1}$ according as
+$M(y_0^{-1})=1$ or $-1$. Inversion is computed by
+negating alternate chain levels as in
+Section~\ref{sec:triangular}: for a resulting proper
+isometry $g$ inverting the unipotent part, use
+\[
+ M(y_0^{-1})=\eta(g)\,
+       \omega^{b/2+[\,\det(g|_{V_-})=-1\,]} .
+\]
+One may correct the determinant by negating an odd
+chain. The volume square is $z^{b/2}$, proving the formula.
+Put
+\begin{equation}\label{eq:core-C}
+         C_0=\xi
+        \left(\frac{2^{s-1}q^{D_i+D_j}}{2^{1-e}}\right)^{1/2},
+        \qquad C_m=C_0 g_q^m
+\end{equation}
+with $g_q$ from \eqref{eq:rel-constant}. Enlarge the
+first space $T_i$ by $2m$ hyperbolic planes, lengthening
+its largest chain by $4m$ without changing the primitive
+sign. Let $y_m$ be a chosen spin lift there.
+
+\begin{thm}\label{thm:cores}
+At the core the ordered difference is $C_0 M$.
+For the full partition use \eqref{eq:rel-local-sum}
+on the two-block Levi with residual group $G_0$,
+replacing the residual data by $s_0,M$ and the
+two seed indices by $i,j$. The scalar character
+$\theta$ on the blocks is now trivial. With $w$ ranging
+over signed permutation classes on $m$ letters, put
+\begin{equation}\label{eq:core-main}
+ \Delta_\lambda(y)=\sum_{[w]}
+        \frac{\varphi_{\alpha,\beta}(w)}{z_w}\,
+                 C_m\frac{B_w(y)}{B_w(y_m)} .
+\end{equation}
+The denominators are nonzero and the ordered characters
+are $(S\pm\Delta_\lambda)/2$, with $S$ the torus sum
+of Section~\ref{sec:dom}. For additional exchanged
+slots with arbitrary common partitions use
+\eqref{eq:rel-extra} and \eqref{eq:rel-extra-eval} with
+these same replacements and the ordinary degree sign
+$\epsilon_G\epsilon_M$ on induction of the difference.
+\end{thm}
+
+\subsection{Which inductions can reach a core?}
+
+We prove the analogue of Proposition~\ref{prop:triangular-K}.
+The only contributing series upon restricting a difference
+have equal numbers of $x,-x$ on every selected linear
+space. In fact lift to the rational similitude point
+with the prescribed ambient class, as in
+Section~\ref{sec:triangular}. A component acting on the
+covering cocycle by minus has to negate the lift.
+It must therefore preserve these two multiplicities
+under exchange. Conversely such balanced classes occur
+with a single residual orientation for each fixed
+embedding when a residual group is present. The two
+multiplicities on each block specify one geometric class
+in the linear group. On the residual space all slots
+are again of the given type, with its orientation forced
+in type D by the ambient class. Indeed a reversal of just
+one residual coordinate changes the ambient orientation,
+since the lift centralizer is connected and consists of
+proper elements. If the residual group is absent only
+the compatible maximal isotropic family can contribute.
+The residual rank in type D is even. Each balanced
+block removes an even dimension on its selected side. The required
+geometric class is stable in the constructions below.
+Its centralizer in the similitude Levi is connected
+by the linear factor description, giving rational
+uniqueness by Lang.
+
+We detail the use of individual labels in these Levis.
+In the standard general spin Levi the chosen dual lift
+has connected centralizer with only type A factors up
+to tori and central isogenies. The labels and torus
+expansions therefore have the ordinary type A description,
+also in even dimension. For the latter assertion one
+can first adjoin a torus to make the centre connected.
+The projection on the dual side has connected central
+kernel. Since the centralizer before this extra lift
+is connected, all its elements centralize the new lift:
+the commutator in the kernel is constant on the connected
+centralizer, as it is trivial on a maximal torus and has
+abelian image. Thus restriction back is irreducible by
+regular embedding theory \cite{Lu88,Bonnafe}, with
+unchanged torus coefficients.
+
+The norm quotient for passage to spin is cyclic and its
+only possible nontrivial self-twist is quadratic. This
+twist negates the lift. On each selected block orbit
+the two linear factors either return separately, in
+which case their partitions must agree, or with
+interchange, in which case there is a single partition.
+On the residual space all partitions are fixed since
+negation acts by duality, preserving type A unipotent
+labels. In the balanced cases the negating conjugator
+on the residual space is proper in type D by evenness
+of its rank. The same assertions follow from the
+component description of Section~\ref{sec:dom}. In
+particular there is one difference for each residual
+partition if only two-blocks have been separated.
+The tensor description on the derived product in
+Section~\ref{sec:triangular} holds here for those
+differences. To see it without a connected-centre
+assumption in type D, multiply the inverse images of
+the linear part and the residual general spin group.
+This has connected scalar kernel, and the rational
+product and the tensor of norm intertwiners work
+exactly as in \eqref{eq:rel-extra}. The simultaneous
+kernel signs have the same character $\omega$.
+The linear part uses the scalar adjustment of
+Section~\ref{sec:paired} followed by the quadratic
+determinant intertwiners. Restricting to the special
+two-dimensional factors gives the asserted rank-one
+differences. This argument also gives the product
+prescription for grouping a rational split block of
+size $2b'$ as in Section~\ref{sec:rel}.
+
+Consequently the refinement argument of
+Section~\ref{sec:triangular} still spans the entire
+difference space in a balanced Levi. In each linear
+orbit one partition is free and the test on splitting
+a two-block is unchanged. Coincident pairs give the
+same permutation centralizers, represented inside the
+special linear group of the block. Their action fixes
+the tensor on a tuple with equal regular entries,
+and these permutations do not act on the residual
+orientation. This proves the orthogonality and spanning
+by the same count, also for a Levi with no residual
+space.
+
+For insertion of a signed $b'$-cycle, the ordinary
+comparison of Section~\ref{sec:dom} gives, modulo two,
+multiplication by $p_{2b'}$ in the single alphabet.
+The proof by squaring $p_{b'}$ there applies to
+\emph{every} input partition. Hence the odd entries
+are precisely single rim-hook additions of size $b'$
+in the two quotient partitions, with the core unchanged.
+We claim these are signed units and there are no other
+entries. For inputs of minimal core this was proved in
+Section~\ref{sec:dom}, including for the empty residual
+partition. For the other inputs induct on the ambient
+residual rank as in Proposition~\ref{prop:triangular-K},
+allowing already separated two-blocks. The rank left
+after removing the cycle is at least three in type B
+and at least six in type D. Coincident positions give
+the same bound $2b'$ and disjoint positions give the
+squared norm of the removal as an upper bound. The
+commutator is $2b'$ since the upper and lower counts
+use the two independent quotient alphabets.
+
+Here is the parity detail in type D in that Mackey
+calculation. The permutation of the two entries of a
+block and simultaneous reversal are even in coordinate
+signs. For coincidence the residual complement absorbs
+the remaining even signed permutation, giving at most
+the same $2b'$ identifications. For disjoint pairs,
+if an unused coordinate remains, two changes of frames
+in the full signed groups identifying positions have
+the same inversion parity, since both positions are
+even. If both are odd, insert the same reversal on an
+unused coordinate on both sides to make them even.
+Thus there is at most one disjoint position, and a
+stable position again gives one rational position by
+Lang on the connected intersection Levi. If no unused
+coordinate remains, each disjoint term restricts the
+input to two-blocks with no residual space. Its
+coefficient is zero in every orientation: the reverse
+induction from the empty partition reaches only minimal
+cores by Section~\ref{sec:dom}. This gives the required
+bound also in that case. As before the lower bound
+from parity exhausts it, proving the claim.
+
+The staircase difference is now absolutely cuspidal.
+Indeed refine the blocks in any proper Levi and use the
+last cycle insertion. Its coefficient at the staircase
+is zero. The same statement holds with already separated
+two-blocks left fixed.
+
+\subsection{Support and value of the staircase difference}
+
+Use Lemma~\ref{lem:ordsource-local} on this absolutely
+cuspidal difference. The centralizer of a contributing
+semisimple part has no central torus. The local traces
+must be cuspidal, and after lifting to the spin factors
+they have sign minus on the covering involution of
+\emph{each} factor. Indeed conjugating by a Lang element
+of cocycle $z$ in the centralizer acts by
+$\lambda_a(b_z)=-1$. This holds even when the value of
+the global central character at $z$ is $+1$.
+The local argument and the multiplicity test of
+Lemma~\ref{lem:triangular-detect} therefore give
+\[
+ T_v+T_w=2T_k+e,\qquad v\ge w,\qquad
+ \pi=\lambda_v\cup\lambda_w
+\]
+and an ambient generalized Gelfand--Graev occurrence
+for this partition. A missing space or a one-space is
+allowed as before. In type D the same associated
+grading lifts, since its coordinates are even, and
+the two trace forms again add.
+
+The linear or unitary staircase need not be a cuspidal
+character. What we need for the dimension bound is a
+statement about \emph{duality}. Since the difference is
+absolutely cuspidal, its dual is itself up to the rank
+sign. Thus duality on irreducibles preserves the set of
+the two constituents up to signs. Their lowest degree
+exponents agree by diagonal conjugacy. The type A degree
+formula gives
+\[
+        a(\delta_k)=\sum_{l=1}^k(l-1)(k+1-l)
+                         =(k^3-k)/6
+\]
+for both returns. The prime-to-$p$ index and division
+by two leave the exponent unchanged. Thus the centralizer
+dimension at $\pi$ is at least $T_k+(k^3-k)/3$ by
+the wave-front argument of Section~\ref{sec:triangular}.
+
+We show that only
+$\Lambda=\lambda_{k+e}\cup\lambda_{k-e}$ survives.
+Its centralizer dimension is exactly this bound:
+in type B its parts are $2k+1$ followed by two copies
+of each positive term $2k-3,2k-7,\ldots$, and in
+type D two copies of $2k-1,2k-5,\ldots$. Substitution
+in the all-odd dimension formula gives in both cases
+\[
+   \frac{2T_k+e-s}{2}+\sum_{l=1}^s(l-1)\Lambda_l
+                 =T_k+(k^3-k)/3 .
+\]
+For the dominance comparison write $b'$ for the
+number of parts of $\pi$. Then $b'\le s$:
+the two lists have total at least $(b')^2-b'$,
+so $b'\le k+1$, and $b'$ has parity $e$.
+The largest such integer is $s$. Also $v\ge k+e$
+by the size equation. The prefix differences of
+$\pi$ minus $\Lambda$ start with zero and a nonnegative
+number. They are nonnegative at $b'$ and $b'-1$ as
+well. Indeed the smallest part of $\pi$ is at most
+three. For $b'<s$ at least three final parts of
+$\Lambda$ enter the latter comparison. For $b'=s$
+and last part of $\Lambda$ equal to one, $s=k+1$,
+and a smallest part of three would require size at
+least $s^2+s$. For last part three the claim is
+immediate. Since $\Lambda_l-\Lambda_{l+2}=4$ and
+$\pi_l-\pi_{l+2}\ge4$, the prefix differences are
+concave on each parity. Hence $\pi$ dominates
+$\Lambda$. Strict dominance would lower the dimension,
+as in Section~\ref{sec:triangular}. Equality forces
+$v=k+e$ by the largest part, and then $w=k-e$.
+
+Now \eqref{eq:joint-sign} forces exactly the primitive
+patterns in \eqref{eq:core-mark}. The central and diagonal
+actions confine the difference to that one line of
+functions. On each of the $2^{1-e}$ vector classes
+the special orthogonal centralizer has order
+$2^{s-1}q^{D_i+D_j}$ by the chain components and the
+unipotent radical. The special orthogonal and spin
+groups have the same order, and every vector element
+here has two lifts. Norm two and inversion therefore
+give $C_0 M$ up to sign. Choosing its value at $y_0$
+specifies the order.
