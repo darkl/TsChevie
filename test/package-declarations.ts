@@ -5,6 +5,8 @@ import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
   cuspidalSpinCharacter,
+  quadraticSpinInduction,
+  quadraticSpinSeries,
   quadraticSpinCharacter,
   quadraticSpinSum,
   pairedSpinCharacter,
@@ -1760,6 +1762,31 @@ cuspidalPair.trace({ primary: volume.primary, lift: 1 });
 // @ts-expect-error The cuspidal return has no further slots.
 cuspidalSpinCharacter(9, { ...cuspidalLabel, blocks: [] });
 
+const spinCycles: readonly import('tschevie/unipotent').QuadraticSpinCycle[] = [
+  { length: 1, sign: -1 },
+];
+const images: readonly import('tschevie').QuadraticSpinMultiplicity[] = quadraticSpinInduction(
+  cuspidalPair.symbol.rows,
+  spinCycles,
+);
+const seriesParameter: import('tschevie').QuadraticSpinSeriesParameter = {
+  symbol: images[0].symbol.rows,
+  multiplier: new Rational(1, 8),
+};
+const higherSeries: import('tschevie/unipotent').QuadraticSpinSeries = quadraticSpinSeries(
+  9,
+  seriesParameter,
+);
+const cycleWeights: readonly import('tschevie').QuadraticSpinWeight[] = higherSeries.weights;
+const higherPoint: import('tschevie').QuadraticSpinSeriesPoint = higherSeries.reference;
+const higherTrace: import('tschevie').QuadraticSpinSeriesTrace = higherSeries.trace(higherPoint);
+const higherTerms: readonly import('tschevie').QuadraticSpinSeriesTerm[] = higherTrace.terms;
+void cycleWeights;
+void higherTerms;
+// @ts-expect-error A signed cycle has a linear or dual return.
+quadraticSpinInduction(cuspidalPair.symbol.rows, [{ length: 1, sign: 0 }]);
+// @ts-expect-error A normalized local ratio is an exact polynomial.
+higherSeries.trace({ ...higherPoint, localRatio: () => 0.5 });
 const ordinaryQuadraticLabel: import('tschevie/unipotent').QuadraticSpinSumParameter = {
   ...quadraticLabel,
   symbol: [[0, 1, 2], []],

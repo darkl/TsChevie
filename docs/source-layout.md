@@ -445,6 +445,9 @@ unit sources. `QuadraticPoint.ts` transports the lifted torus phases
 and `QuadraticGreen.ts` computes the shifted positive factor and
 the recursive source sign. `CuspidalSpinCharacter.ts` selects the adjacent
 triangular class and evaluates both lifts of the pure one-row return.
+`QuadraticHooks.ts` shares the bead moves for ordinary removals and
+signed insertions. `QuadraticSpinSeries.ts` evaluates the inverse
+signed transform and the marked relative rank-one columns.
 The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
 lift, `PairedIntersection.ts` for rational assignments and covering
 signs, and `PairedSpinGreen.ts` for common centralizer factors.

@@ -11,7 +11,9 @@ and both individual values, including on nonuniform labels.
 For any positive rank and any odd defect, `quadraticSpinSum`
 computes the complete ordinary sum $S=\rho_1+\rho_2$ in the
 same paired spectrum. For the [pure cuspidal pair](#the-pure-cuspidal-pair),
-`cuspidalSpinCharacter` also gives both individual values.
+`cuspidalSpinCharacter` also gives both individual values. Use
+[normalized cycle insertion](#higher-defect-cycles) for the remaining
+pure higher-defect symbols.
 
 ## An ordered difference in Spin₉
 
@@ -103,7 +105,76 @@ Every other class needs the connected SO column or columns as
 the second argument. The [ordinary sum](#the-ordinary-terms) uses
 the same lift convention there.
 
-## Parameters and markings
+## Higher-defect cycles
+
+For a pure return of odd defect $d=2h+1\ge3$, put $m=r-h(h+1)$.
+The [signed cycle formula](classical-theory/relative-signs.md) uses the
+longer beta set for the positive colour. To induce an individual
+difference, supply its symbol and a list of signed cycles. Each cycle
+of length $j$ inserts a rim hook of length $j$ into either partition
+with the sign of its leg length. The second colour also contributes
+the return sign. The maps compose in the order with coefficient one
+from the single row to the single row.
+
+```ts
+import { quadraticSpinInduction, quadraticSpinSeries, Rational } from 'tschevie';
+
+const terms = quadraticSpinInduction([[0, 1, 2], []], [{ length: 1, sign: -1 }]);
+console.log(terms.map((t) => t.coefficient).join(', '));
+
+const row = quadraticSpinSeries(3, {
+  multiplier: new Rational(1, 2),
+  symbol: [[0, 1, 3], []],
+});
+const delta = row.trace(row.reference).difference;
+console.log(delta.evaluate(3).b.toBigInt());
+```
+
+```text
+1, -1
+-18n
+```
+
+Here the difference at the marked reference is $-2q^{5/2}$.
+The last line extracts the coefficient of $\sqrt{3}$ at $q=3$.
+For general $m>0$, lengthen the largest chain on the space of
+dimension $d(d+1)/2$ by $4m$. This space can be negative.
+At this reference each normalized column has the cuspidal
+coefficient times $g_q^m$, with $g_q=\sqrt q$ for $q\equiv1$
+and $i\sqrt q$ for $q\equiv3$ modulo four. The signed permutation
+character divided by its cycle centralizer gives each entry of
+`weights`. Only the label $((m),\varnothing)$ has a nonzero
+difference at the reference.
+
+**Relative rank one.** The selector recognizes both lengthened
+partitions, both partitions with an extra pair of two-chains and
+the free reciprocal pairs. Outside the reference, supply
+`transport` on the support. This is a relative sign between the
+transported local sources at the chosen class and at the reference.
+Keep the same regular two-chain and seed frames at both points.
+Exclude the torus scalar and the external `lift`, `spinor` and
+`referenceLift` signs.
+
+On a fixed space use the linear return and compare one contributing
+flag with the reference flag. The second column then has the same
+sign after the geometric correction. On a free pair use the active
+return, including its geometric correction in the comparison when
+unitary. The selector evaluates both scalar positions and the
+reference scalar. For instance, the local factors on the enlarged
+space with seed $(7,3)$ are $1,1$ at $(11,3)$ and
+$q^4(q+1),q^4(1-q)$ at $(7,3,2,2)$ in the same orientation.
+
+**Larger relative rank.** For $m\ge2$ the reference, the joint
+central and spinor vanishing test and the dimensions of the seed
+spaces are automatic. For other surviving classes provide
+`localRatio(cycles)` returning the exact polynomial
+$B_w(x)/B_w(x_m)$ of Section 24 with the three external signs
+set to $+1$. Include all transported local Green factors and
+torus weights. The selector applies the reference coefficient,
+external signs and signed Fourier average. The general calculation
+of these local ratios from Jordan data remains separate.
+
+## Defect-one parameters and markings
 
 The multiplier and eigenvalues are phases in turns. Use one
 [exchanged block](paired-spin.md) of degree $e_i$ per additional

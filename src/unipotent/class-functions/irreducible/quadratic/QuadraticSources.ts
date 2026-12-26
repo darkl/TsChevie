@@ -14,6 +14,7 @@ import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { PairedSpectrum } from '../paired/PairedSpectrum.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+import { removeOrdinaryHook } from './QuadraticHooks.js';
 import { spinReturnMultiplicity } from '../spin/SpinPairCentralizer.js';
 
 /** One coefficient of the symplectic return in the orthogonal basis of Proposition 20.2. */
@@ -41,34 +42,6 @@ function initial(symbol: ClassicalSymbol, height: number): bigint {
   return (-1n) ** BigInt(bottom.reduce((s, i) => s + i + height, 0));
 }
 
-function remove(
-  symbol: ClassicalSymbol,
-  cycle: RelativeSignedCycle,
-  visit: (next: ClassicalSymbol, sign: bigint) => void,
-): void {
-  for (const row of [0, 1]) {
-    const source = symbol.rows[row];
-    let destination = row;
-    if (cycle.sign < 0) {
-      destination = 1 - row;
-    }
-    const target = symbol.rows[destination];
-    for (const [position, j] of source.entries()) {
-      const i = j - cycle.length;
-      if (i < 0 || target.includes(i)) {
-        continue;
-      }
-      // A hook crosses the intervening beads. For a cohook use the
-      // sum of the two insertion indices (Asai's sign, Section 22.1).
-      const index = target.filter((x) => x < i).length;
-      const rows = symbol.rows.map((entries) => [...entries]);
-      rows[row].splice(position, 1);
-      rows[destination].splice(index, 0, i);
-      visit(new ClassicalSymbol([rows[0], rows[1]]), (-1n) ** BigInt(position + index));
-    }
-  }
-}
-
 /** Adjoint hook and cohook products paired with the unit sources (22.1). */
 export function quadraticSources(
   label: ClassicalSymbol,
@@ -91,7 +64,7 @@ export function quadraticSources(
     }
     const tail = cycles.slice(1);
     let result = 0n;
-    remove(symbol, cycles[0], (next, sign) => {
+    removeOrdinaryHook(symbol, cycles[0], (next, sign) => {
       result += sign * pairing(next, tail, k);
     });
     cache.set(key, result);
