@@ -6,13 +6,27 @@ import type { SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import type { PairedDomain } from './PairedDomain.js';
 import type { PairedSpinPrimary } from './PairedSpinTypes.js';
 
+// A single twisted two-block orbit uses size one. A paired Levi may
+// have any positive size and further rational orbits within that return.
+interface AssignmentDomain {
+  readonly field: { readonly q: bigint };
+  readonly dimension: number;
+  readonly residualDimension?: 0 | 1 | 3;
+  readonly blocks: readonly {
+    readonly degree: number;
+    readonly sign: 1 | -1;
+    readonly field: { readonly q: bigint };
+    readonly size: number;
+  }[];
+}
+
 interface Candidate extends Omit<PairedSpinPrimary, 'size'> {
   readonly consumption: number;
 }
 
 // Every rational primary in a vector return is one orbit of εQ
 // inside a ground-field reciprocal pair. Both orientations are kept.
-function candidates(domain: PairedDomain, target: readonly SignedSpinPrimary[]): Candidate[] {
+function candidates(domain: AssignmentDomain, target: readonly SignedSpinPrimary[]): Candidate[] {
   const entries: Candidate[] = [];
   for (const [primary, f] of target.entries()) {
     if ('eigenvalue' in f) {
@@ -55,7 +69,7 @@ function candidates(domain: PairedDomain, target: readonly SignedSpinPrimary[]):
 
 /** Enumerate once per M-class of the projected semisimple intersection on even multiplicities. */
 export function* semisimpleAssignments(
-  domain: PairedDomain,
+  domain: AssignmentDomain,
   target: readonly SignedSpinPrimary[],
   count: () => void,
 ): Generator<readonly PairedSpinPrimary[], void, undefined> {
@@ -67,7 +81,7 @@ export function* semisimpleAssignments(
       return n / 2;
     }
     if (f.eigenvalue === 1) {
-      n -= domain.dimension % 2;
+      n -= domain.residualDimension ?? domain.dimension % 2;
     }
     return n / 4;
   });
@@ -134,7 +148,7 @@ export function extensionValue(
 
 /** Rewrite a cycle on an individual primary as a return on the target centralizer. */
 export function transportedCycles(
-  domain: PairedDomain,
+  domain: AssignmentDomain,
   target: SignedSpinPrimary,
   index: number,
   primaries: readonly PairedSpinPrimary[],

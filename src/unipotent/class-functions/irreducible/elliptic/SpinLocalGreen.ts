@@ -12,7 +12,12 @@ import {
 } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { twoBlockFlags } from './SpinGreenFlags.js';
-import { regularCorrection, twoBlockTwist, type LocalTwist } from './SpinGreenSeries.js';
+import {
+  regularCorrection,
+  twoBlockTwist,
+  type LocalTwist,
+  type SpinResidual,
+} from './SpinGreenSeries.js';
 import { lineTwist } from './SpinLineFlags.js';
 import type {
   SpinGreenParameter,
@@ -94,6 +99,27 @@ function twoChainFunction(
 
   let base: Polynomial | undefined;
   return twoBlockTwist(block.partition, input.residualDimension, () => (base ??= flags()));
+}
+
+/** Reconstruct B_h from its regular normalization, including the geometric correction. */
+export function markedSpinGreen(
+  splitRank: number,
+  rank: number,
+  residual: SpinResidual,
+  cycles: Bipartition,
+  normalized: Polynomial,
+  source: CyclotomicNumber = CyclotomicNumber.of(1),
+): SpinGreenValue {
+  const correction = regularCorrection(residual, rank, cycles);
+  const regularValue = source.mul(correction);
+  return Object.freeze({
+    correction,
+    groupRankSign: rankSign(splitRank),
+    centreRankSign: rankSign(cycles[0].length),
+    regularValue,
+    normalized,
+    value: normalized.scale(regularValue),
+  });
 }
 
 /**
@@ -186,19 +212,8 @@ export function spinLocalGreen(
     if (!Number.isSafeInteger(transportPower) || transportPower < 0 || transportPower >= order) {
       throw new RangeError('Choose the canonical transported cocycle power');
     }
-    const correction = regularCorrection(residual, rank, cycles);
-    const regularValue = CyclotomicNumber.rootOfUnity(order, primitive * transportPower).mul(
-      correction,
-    );
-    const normalized = evaluate(cycles);
-    return Object.freeze({
-      correction,
-      groupRankSign: rankSign(splitRank),
-      centreRankSign: rankSign(cycles[0].length),
-      regularValue,
-      normalized,
-      value: normalized.scale(regularValue),
-    });
+    const source = CyclotomicNumber.rootOfUnity(order, primitive * transportPower);
+    return markedSpinGreen(splitRank, rank, residual, cycles, evaluate(cycles), source);
   }
 
   return Object.freeze({

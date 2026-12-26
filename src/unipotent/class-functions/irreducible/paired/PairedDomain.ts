@@ -1,11 +1,8 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { finiteField, type FiniteField } from '../../../FiniteField.js';
-import {
-  enumerationBudget,
-  moduloOne,
-} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { FiniteField } from '../../../FiniteField.js';
+import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { pairedSpectrum, type PairedSpectrum } from './PairedSpectrum.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
@@ -31,45 +28,20 @@ export interface PairedReturn {
 }
 
 /** Normalized input, keeping the actual ordered lift for the ordinary sum. */
-export interface PairedDomain {
-  readonly field: FiniteField;
-  readonly dimension: number;
-  readonly end: Sign;
-  readonly coveringSign: Sign;
-  readonly scalarExponent: bigint;
+export interface PairedDomain extends PairedSpectrum {
   readonly rankSign: Sign;
   readonly blocks: readonly PairedReturn[];
-  readonly maximumTerms: number;
-  readonly logarithm: readonly Rational[];
-  readonly partitions: readonly (readonly number[])[];
-}
-
-function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
-  const opposite = moduloOne(multiplier.sub(x));
-  const quartet = [x, moduloOne(x.add(half)), opposite, moduloOne(opposite.add(half))];
-  if (new Set(quartet.map(String)).size !== 4) {
-    throw new RangeError('The free paired spectrum excludes x² = ±μ');
-  }
-  for (const value of quartet) {
-    if (seen.has(String(value))) {
-      throw new RangeError('Each disjoint four-set orbit must have its exact degree');
-    }
-    seen.add(String(value));
-  }
 }
 
 function returnRow(
   field: FiniteField,
   multiplier: Rational,
   input: PairedSpinBlock,
-  exchanged: boolean,
+  orbit: PairedSpectrum['returns'][number],
 ): PairedReturn {
-  const { degree, sign } = input;
+  const { degree, sign, partition, size, phase, exchanged } = orbit;
   const Q = field.q ** BigInt(degree);
   const scale = checkedSign(input.additiveCharacterSquareClass ?? 1, 'Additive scale');
-  const partition = Object.freeze([...input.partition]);
-  const size = primaryBlockSize(input);
-  const phase = moduloOne(input.phase);
   let origin = new Rational(0);
   if (sign === -1) {
     origin = multiplier.div(Q + 1n);
@@ -126,112 +98,24 @@ function returnRow(
 
 /** Check the entire decorated spectrum before evaluating any class support condition. */
 export function pairedDomain(q: number | bigint, label: PairedSpinParameter): PairedDomain {
-  const field = finiteField(q, 0);
-  const { dimension } = label;
-  if (
-    field.characteristic === 2 ||
-    !Number.isSafeInteger(dimension) ||
-    dimension < 4 ||
-    (dimension % 4 !== 0 && dimension % 4 !== 1)
-  ) {
-    throw new RangeError('Free pairs require an odd field and dimension 4m or 4m+1');
-  }
-  let end: Sign = 1;
-  if (dimension % 4 === 0) {
-    if (label.form !== 'split') {
-      throw new RangeError('Free pairs give the split even form');
-    }
-    end = checkedSign(label.end, 'Selected end node');
-  } else if (label.form !== undefined || label.end !== undefined) {
-    throw new RangeError('Only even dimension has a Witt form and end node');
-  }
-  const multiplier = moduloOne(label.multiplier);
-  const exponent = multiplier.mul(field.q - 1n);
-  if (exponent.denominator !== 1n) {
-    throw new RangeError('The multiplier must be rational over the ground field');
-  }
-  const scalarExponent = exponent.numerator;
-  let coveringSign: Sign = 1;
-  if (scalarExponent % 2n !== 0n) {
-    coveringSign = -1;
-  }
-  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100_000, 'maximumTerms');
-  const seen = new Set<string>();
-  const logarithm: Rational[] = [];
-  const partitions: (readonly number[])[] = [];
-  const blocks: PairedReturn[] = [];
+  const spectrum = pairedSpectrum(q, label);
+  const { field, multiplier } = spectrum;
   let parity = 0;
-  for (const block of label.blocks) {
-    const { degree, partition } = block;
-    checkedSign(block.sign, 'Return sign');
-    const d = primaryBlockSize(block);
-    if (
-      !Number.isSafeInteger(degree) ||
-      degree < 1 ||
-      partition.length === 0 ||
-      partition.some(
-        (k, i) => !Number.isSafeInteger(k) || k < 1 || (i > 0 && k > partition[i - 1]),
-      ) ||
-      4 * degree * d > dimension
-    ) {
-      throw new RangeError(
-        'Use a positive orbit degree and a descending partition fitting the space',
-      );
+  const blocks = spectrum.returns.map((orbit, index) => {
+    if (orbit.sign === -1) {
+      parity += orbit.size;
     }
-    const x = moduloOne(block.phase);
-    let current = x;
-    for (let j = 0; j < degree; j++) {
-      freeOrbit(current, multiplier, seen);
-      const y = moduloOne(current.sub(multiplier.div(2)));
-      for (const value of [y, moduloOne(y.add(half))]) {
-        for (let k = 0; k < d; k++) {
-          logarithm.push(value);
-        }
-      }
-      current = moduloOne(current.mul(field.q));
-    }
-    let returned = x;
-    if (block.sign === -1) {
-      returned = moduloOne(multiplier.sub(x));
-      parity += d;
-    }
-    const exchanged = current.equals(moduloOne(returned.add(half)));
-    if (!exchanged && !current.equals(returned)) {
-      throw new RangeError('The supplied four-set return has the wrong sign or degree');
-    }
-    const row = returnRow(field, multiplier, block, exchanged);
-    blocks.push(row);
-    partitions.push(row.character.factors[0].partition);
-    if (!exchanged) {
-      partitions.push(row.character.factors[1].partition);
-    }
-  }
-  if (logarithm.length !== Math.floor(dimension / 2)) {
-    throw new RangeError('The paired orbits must fill the vector spectrum');
-  }
-  if (end === -1) {
-    logarithm[0] = logarithm[0].neg();
-  }
+    return returnRow(field, multiplier, label.blocks[index], orbit);
+  });
   let rankSign: Sign = 1;
   if (parity % 2 !== 0) {
     rankSign = -1;
   }
-  return {
-    field,
-    dimension,
-    end,
-    coveringSign,
-    scalarExponent,
-    blocks,
-    logarithm,
-    partitions,
-    rankSign,
-    maximumTerms,
-  };
+  return { ...spectrum, blocks, rankSign };
 }
 
 /** The connected torus expansion of the sum, retaining the true central character. */
-export function pairedOrdinary(domain: PairedDomain): FaithfulSpinCharacter {
+export function pairedOrdinary(domain: PairedSpectrum): FaithfulSpinCharacter {
   const group = rootdatum('spin', domain.dimension);
   const frame = spinFrame(group, domain.field.q, domain.logarithm, domain.coveringSign);
   const ordinary = spinFibre(frame, { logarithm: domain.logarithm, partitions: domain.partitions });

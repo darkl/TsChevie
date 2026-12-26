@@ -333,3 +333,17 @@ export type {
   SpinGreenValue,
   SpinLocalGreen,
 } from './irreducible/elliptic/SpinGreenTypes.js';
+
+export { dominoSpinCharacter } from './irreducible/domino/DominoSpinCharacter.js';
+export type {
+  DominoSpinCharacter,
+  DominoSpinClass,
+  DominoSpinColumn,
+  DominoSpinCycle,
+  DominoSpinFlag,
+  DominoSpinParameter,
+  DominoSpinPoint,
+  DominoSpinTerm,
+  DominoSpinTrace,
+  DominoSpinTwist,
+} from './irreducible/domino/DominoSpinTypes.js';

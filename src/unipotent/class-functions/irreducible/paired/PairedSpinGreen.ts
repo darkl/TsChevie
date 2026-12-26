@@ -5,7 +5,9 @@ import { twoBlockFlags } from '../elliptic/SpinGreenFlags.js';
 import { regularCorrection, twoBlockTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
 import { checkedSign, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
-import type { PairedSpinClass } from './PairedSpinTypes.js';
+import { linearTarget } from './PairedLinear.js';
+import type { SignedVectorClass } from '../signed/SignedSpinDomain.js';
+import type { PairedSpinClass, PairedSpinTransport } from './PairedSpinTypes.js';
 
 const zero = new Polynomial([]);
 const one = new Polynomial([1]);
@@ -15,7 +17,7 @@ export function spinTarget(
   block: SignedSpinFixed,
   primary: number,
   field: QuadraticSigns,
-  point: PairedSpinClass,
+  point: Pick<PairedSpinClass, 'complete'>,
   count: () => void,
 ): (cycles: Bipartition, family?: Sign) => Polynomial {
   const dimension = primaryBlockSize(block);
@@ -59,4 +61,30 @@ export function spinTarget(
     }
     return twist(cycles).scale(regularCorrection(residual, rank, cycles));
   };
+}
+
+/** Reuse the same marked two-block factors over every assignment of semisimple scalars. */
+export function pairedTargets(
+  vector: SignedVectorClass,
+  point: Pick<PairedSpinClass, 'complete'>,
+  count: () => void,
+  threeSpace?: (block: SignedSpinFixed, index: number) => (cycles: Bipartition) => Polynomial,
+): readonly ((cycles: Bipartition, marks: PairedSpinTransport) => Polynomial)[] {
+  return vector.primary.map((block, index) => {
+    if ('eigenvalue' in block) {
+      if (threeSpace !== undefined && block.eigenvalue === 1) {
+        return threeSpace(block, index);
+      }
+      const evaluate = spinTarget(block, index, vector, point, count);
+      return (cycles: Bipartition, mark: PairedSpinTransport): Polynomial => {
+        let family = mark.positiveFamily;
+        if (block.eigenvalue === -1) {
+          family = mark.negativeFamily;
+        }
+        return evaluate(cycles, family);
+      };
+    }
+    const axis = { size: primaryBlockSize(block) / 2, degree: block.degree, sign: block.sign };
+    return ([cycles]: Bipartition): Polynomial => linearTarget(axis, block.partition, cycles);
+  });
 }

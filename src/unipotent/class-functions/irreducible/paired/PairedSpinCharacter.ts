@@ -1,5 +1,4 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import {
   checkedSign,
   signedVectorClass,
@@ -16,8 +15,8 @@ import {
   type PairedDomain,
 } from './PairedDomain.js';
 import { extensionValue, semisimpleAssignments, transportedCycles } from './PairedIntersection.js';
-import { linearTarget, sourceCoefficients, type SourceCoefficient } from './PairedLinear.js';
-import { spinTarget } from './PairedSpinGreen.js';
+import { sourceCoefficients, type SourceCoefficient } from './PairedLinear.js';
+import { pairedTargets } from './PairedSpinGreen.js';
 import type {
   PairedSpinCharacter,
   PairedSpinClass,
@@ -26,7 +25,6 @@ import type {
   PairedSpinSource,
   PairedSpinTerm,
   PairedSpinTrace,
-  PairedSpinTransport,
 } from './PairedSpinTypes.js';
 
 function* sources(
@@ -74,29 +72,19 @@ function targetFunction(
   vector: SignedVectorClass,
   count: () => void,
 ): (source: PairedSpinSource) => Polynomial {
-  const targets = vector.primary.map((block, index) => {
-    if ('eigenvalue' in block) {
-      const evaluate = spinTarget(block, index, vector, point, count);
-      return (source: PairedSpinSource, mark: PairedSpinTransport): Polynomial => {
-        const cycles = transportedCycles(domain, block, index, source.primaries, source.cycles);
-        let family = mark.positiveFamily;
-        if (block.eigenvalue === -1) {
-          family = mark.negativeFamily;
-        }
-        return evaluate(cycles, family);
-      };
-    }
-    const axis = { size: primaryBlockSize(block) / 2, degree: block.degree, sign: block.sign };
-    return (source: PairedSpinSource): Polynomial => {
-      const [cycles] = transportedCycles(domain, block, index, source.primaries, source.cycles);
-      return linearTarget(axis, block.partition, cycles);
-    };
-  });
+  const targets = pairedTargets(vector, point, count);
   return (source: PairedSpinSource): Polynomial => {
     const mark = point.transport(source);
     let result = new Polynomial([checkedSign(mark.sign, 'Transported regular mark')]);
-    for (const target of targets) {
-      result = result.mul(target(source, mark));
+    for (const [index, target] of targets.entries()) {
+      const cycles = transportedCycles(
+        domain,
+        vector.primary[index],
+        index,
+        source.primaries,
+        source.cycles,
+      );
+      result = result.mul(target(cycles, mark));
       if (result.isZero) {
         break;
       }

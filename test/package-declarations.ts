@@ -3,6 +3,7 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
+  dominoSpinCharacter,
   pairedSpinCharacter,
   signedSpinInduction,
   signedSpinStartingPair,
@@ -360,6 +361,36 @@ spinLocalGreen(3, {
 spinLocalGreen(9, { residualDimension: 3, spinor: 1, partition: [3], signs: [1] });
 // @ts-expect-error Local twisted values are immutable.
 twist.value = marked.untwisted;
+const dominoLabel: import('tschevie').DominoSpinParameter = {
+  dimension: 7,
+  multiplier: new Rational(0),
+  exceptional: { phase: new Rational(1, 4), partition: [3] },
+  blocks: [],
+};
+const domino: import('tschevie/unipotent').DominoSpinCharacter = dominoSpinCharacter(
+  9n,
+  dominoLabel,
+);
+const dominoPoint: import('tschevie').DominoSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [3, 2, 2], signs: [1] }],
+  spinor: 1,
+  lift: 1,
+  complete(flag: import('tschevie/unipotent').DominoSpinFlag): { readonly spinor: 1 | -1 } {
+    return { spinor: flag.residual?.signs[0] ?? 1 };
+  },
+};
+const dominoTrace: import('tschevie').DominoSpinTrace = domino.trace(dominoPoint);
+const dominoCoefficient: Rational = dominoTrace.terms[0].twist.coefficient;
+const dominoPair: readonly [typeof signedColumn, typeof signedColumn] = domino.values(
+  dominoPoint,
+  '322(1)',
+);
+// @ts-expect-error The two ordered constituents are an immutable tuple.
+dominoPair[0] = signedColumn;
+// @ts-expect-error The exceptional pair has an actual similitude phase.
+dominoSpinCharacter(5, { ...dominoLabel, exceptional: { partition: [3] } });
+// @ts-expect-error Negation in even rank forces the split vector form in this domain.
+dominoSpinCharacter(5, { ...dominoLabel, form: 'nonsplit' });
 const spinSeed: import('tschevie').SignedSpinStart = {
   dimension: 6,
   index: 0,

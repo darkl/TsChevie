@@ -1,0 +1,176 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import { finiteField, type FiniteField } from '../../../FiniteField.js';
+import {
+  enumerationBudget,
+  moduloOne,
+} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { checkedSign } from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
+
+const half = new Rational(1, 2);
+
+type Pair = Pick<PairedSpinBlock, 'degree' | 'phase' | 'sign' | 'partition'>;
+type Slot = Pick<Pair, 'phase' | 'partition'>;
+type Input = Omit<PairedSpinParameter, 'blocks'> & { readonly blocks: readonly Pair[] };
+
+interface Orbit extends Pair {
+  readonly size: number;
+  readonly exchanged: boolean;
+}
+
+/** The common ordered dual coordinates for Theorems 18.2 and 19.1. */
+export interface PairedSpectrum {
+  readonly field: FiniteField;
+  readonly dimension: number;
+  readonly end: Sign;
+  readonly coveringSign: Sign;
+  readonly scalarExponent: bigint;
+  readonly multiplier: Rational;
+  readonly maximumTerms: number;
+  readonly logarithm: readonly Rational[];
+  readonly partitions: readonly (readonly number[])[];
+  readonly returns: readonly Orbit[];
+  readonly exceptionalReturn: Sign;
+}
+
+function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
+  const opposite = moduloOne(multiplier.sub(x));
+  const quartet = [x, moduloOne(x.add(half)), opposite, moduloOne(opposite.add(half))];
+  if (new Set(quartet.map(String)).size !== 4) {
+    throw new RangeError('The free paired spectrum excludes x² = ±μ');
+  }
+  for (const value of quartet) {
+    if (seen.has(String(value))) {
+      throw new RangeError('Each disjoint four-set orbit must have its exact degree');
+    }
+    seen.add(String(value));
+  }
+}
+
+function checkedPartition(input: Slot): readonly number[] {
+  const parts = input.partition;
+  if (
+    parts.length === 0 ||
+    parts.some((k, i) => !Number.isSafeInteger(k) || k < 1 || (i > 0 && k > parts[i - 1]))
+  ) {
+    throw new RangeError('Use a nonempty descending partition for each slot');
+  }
+  return Object.freeze([...parts]);
+}
+
+/** Keep each pair orbit in first occurrence order on the actual Spin character lattice. */
+export function pairedSpectrum(
+  q: number | bigint,
+  label: Input,
+  exceptional?: Slot,
+): PairedSpectrum {
+  const field = finiteField(q, 0);
+  const { dimension } = label;
+  if (
+    field.characteristic === 2 ||
+    !Number.isSafeInteger(dimension) ||
+    dimension < 3 ||
+    (dimension % 2 === 0 && dimension % 4 !== 0)
+  ) {
+    throw new RangeError('Exchanged pairs require an odd field and even rank in type D');
+  }
+  if (exceptional === undefined && dimension % 4 === 3) {
+    throw new RangeError('Free pairs require an odd field and dimension 4m or 4m+1');
+  }
+  let end: Sign = 1;
+  if (dimension % 4 === 0) {
+    if (label.form !== 'split') {
+      throw new RangeError('Paired slots give the split even form');
+    }
+    end = checkedSign(label.end, 'Selected end node');
+  } else if (label.form !== undefined || label.end !== undefined) {
+    throw new RangeError('Only even dimension has a Witt form and end node');
+  }
+  const multiplier = moduloOne(label.multiplier);
+  const exponent = multiplier.mul(field.q - 1n);
+  if (exponent.denominator !== 1n) {
+    throw new RangeError('The multiplier must be rational over the ground field');
+  }
+  const scalarExponent = exponent.numerator;
+  let coveringSign: Sign = 1;
+  if (scalarExponent % 2n !== 0n) {
+    coveringSign = -1;
+  }
+  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100_000, 'maximumTerms');
+  const seen = new Set<string>();
+  const logarithm: Rational[] = [];
+  const partitions: (readonly number[])[] = [];
+  const returns: Orbit[] = [];
+  let exceptionalReturn: Sign = 1;
+  if (exceptional !== undefined) {
+    const phase = moduloOne(exceptional.phase);
+    const partition = checkedPartition(exceptional);
+    const multiplicity = primaryBlockSize(exceptional);
+    if (2 * multiplicity > dimension || !moduloOne(phase.mul(2).sub(multiplier)).equals(half)) {
+      throw new RangeError('The self-opposite slot must fit the dimension and satisfy x² = −μ');
+    }
+    if (!moduloOne(phase.mul(field.q)).equals(phase)) {
+      exceptionalReturn = -1;
+    }
+    const y = moduloOne(phase.sub(multiplier.div(2)));
+    logarithm.push(...Array<Rational>(multiplicity).fill(y));
+    partitions.push(partition);
+  }
+  for (const block of label.blocks) {
+    const { degree, sign } = block;
+    checkedSign(sign, 'Return sign');
+    const partition = checkedPartition(block);
+    const d = primaryBlockSize(block);
+    if (!Number.isSafeInteger(degree) || degree < 1 || 4 * degree * d > dimension) {
+      throw new RangeError(
+        'Use a positive orbit degree and a descending partition fitting the space',
+      );
+    }
+    const x = moduloOne(block.phase);
+    let current = x;
+    for (let j = 0; j < degree; j++) {
+      freeOrbit(current, multiplier, seen);
+      const y = moduloOne(current.sub(multiplier.div(2)));
+      for (const value of [y, moduloOne(y.add(half))]) {
+        for (let k = 0; k < d; k++) {
+          logarithm.push(value);
+        }
+      }
+      current = moduloOne(current.mul(field.q));
+    }
+    let returned = x;
+    if (block.sign === -1) {
+      returned = moduloOne(multiplier.sub(x));
+    }
+    const exchanged = current.equals(moduloOne(returned.add(half)));
+    if (!exchanged && !current.equals(returned)) {
+      throw new RangeError('The supplied four-set return has the wrong sign or degree');
+    }
+    returns.push({ degree, sign, partition, phase: x, size: d, exchanged });
+    partitions.push(partition);
+    if (!exchanged) {
+      partitions.push(partition);
+    }
+  }
+  if (logarithm.length !== Math.floor(dimension / 2)) {
+    throw new RangeError('The paired orbits must fill the vector spectrum');
+  }
+  if (end === -1) {
+    logarithm[0] = logarithm[0].neg();
+  }
+  return {
+    field,
+    dimension,
+    end,
+    multiplier,
+    coveringSign,
+    scalarExponent,
+    maximumTerms,
+    logarithm,
+    partitions,
+    returns,
+    exceptionalReturn,
+  };
+}

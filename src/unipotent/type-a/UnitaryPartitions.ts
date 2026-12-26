@@ -16,7 +16,7 @@ export interface UnitaryPartitionData {
  * Compute the 2-core length and 2-quotient by the even and odd beta-set runners.
  * Removing each runner's staircase gives the quotient; the charge gives the triangular core.
  */
-export function unitaryPartitionData(partition: readonly number[]): UnitaryPartitionData {
+export function twoRunnerData(partition: readonly number[]): UnitaryPartitionData {
   const n = partition.reduce((a, b) => a + b, 0);
 
   let length = partition.length;
@@ -49,16 +49,29 @@ export function unitaryPartitionData(partition: readonly number[]): UnitaryParti
   const size = (core * (core + 1)) / 2,
     rank = (n - size) / 2;
 
+  return Object.freeze({
+    core,
+    relativeRank: rank,
+    quotient: freezeMatrix(quotient) as Bipartition,
+  });
+}
+
+/** Relative Weyl labels in CHEVIE's unitary diagram convention. */
+export function unitaryPartitionData(partition: readonly number[]): UnitaryPartitionData {
+  const data = twoRunnerData(partition);
+  const { core, relativeRank: rank } = data;
+  if (core !== 0 || rank !== 2) {
+    return data;
+  }
+  const quotient = [...data.quotient];
   // CHEVIE normalizes the C2 relative root orientation to B2. Its root
   // interchange swaps the two corresponding linear character labels.
-  if (core === 0 && rank === 2) {
-    if (quotient[0].length === 2) {
-      quotient[0] = [];
-      quotient[1] = [2];
-    } else if (quotient[0].length === 0 && quotient[1][0] === 2) {
-      quotient[0] = [1, 1];
-      quotient[1] = [];
-    }
+  if (quotient[0].length === 2) {
+    quotient[0] = [];
+    quotient[1] = [2];
+  } else if (quotient[0].length === 0 && quotient[1][0] === 2) {
+    quotient[0] = [1, 1];
+    quotient[1] = [];
   }
 
   return Object.freeze({
