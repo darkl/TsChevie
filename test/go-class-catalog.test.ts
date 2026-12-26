@@ -35,6 +35,32 @@ it('counts both full rank-two groups symbolically on both odd field residues', (
   }
 });
 
+it('checks the quadratic norm and retains both proper orientations on a marked return', () => {
+  const primary = [{ degree: 1, sign: -1, partition: [1] }] as const;
+  const eigenvalues = { mu, c, x1: new a.Rational(1, 8) };
+  for (const form of forms) {
+    const go = a.goClassTypes(goOuterDatum(5, form));
+    const profile = { kind: 'nonsquare', primary, scalarOrder: 1, returnLabel: '2,2(11)' } as const;
+    const family = go.classInfo(profile);
+    expect(go.classInfo({ ...profile, orientation: 'odd' }).name).toBe(family.name);
+    expect(family.rationalMarks).toMatchObject([
+      {
+        kind: 'nonsquare',
+        orientations: ['even', 'odd'],
+        exchanged: { rank: 2, unipotentLabel: '2,2(11)' },
+      },
+    ]);
+    family.validateRepresentative({ fieldSize: 3, eigenvalues });
+    expect(() =>
+      family.validateRepresentative({ fieldSize: 3, eigenvalues: { ...eigenvalues, x1: 0 } }),
+    ).toThrow(/norm/);
+    expect(() => go.classInfo({ ...profile, kind: 'nonsquare-outer' })).toThrow();
+    expect(() =>
+      a.goClassTypes(goOuterDatum(5, form), { scope: 'semisimple' }).classInfo(profile),
+    ).toThrow(/scope/);
+  }
+});
+
 it('fuses the two tensor axes and preserves their SO marks and scalar fibre', () => {
   const go = a.goClassTypes(a.rootdatum('so', 4));
   const pgo = a.pgoClassTypes(a.rootdatum('pso', 4));

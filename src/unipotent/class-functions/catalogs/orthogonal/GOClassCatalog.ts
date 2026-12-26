@@ -48,24 +48,20 @@ export class GOClassCatalog {
     options: GOClassCatalogOptions = {},
   ) {
     this.projective = target === 'PGO';
+    let domain;
     if (target === 'PGO') {
-      const domain = projectiveOrthogonalDomain(input);
+      domain = projectiveOrthogonalDomain(input);
       this.specialOrthogonal = domain.specialOrthogonal;
-      this.group = domain.group;
-      this.form = domain.form;
-      if (domain.coset) {
-        this.coset = domain.coset;
-      }
     } else if (target === 'GO') {
-      const domain = evenOrthogonalDomain(input);
+      domain = evenOrthogonalDomain(input);
       this.specialOrthogonal = input;
-      this.group = domain.group;
-      this.form = domain.form;
-      if (domain.coset) {
-        this.coset = domain.coset;
-      }
     } else {
       throw new RangeError('Choose GO or full rational PGO');
+    }
+    this.group = domain.group;
+    this.form = domain.form;
+    if (domain.coset) {
+      this.coset = domain.coset;
     }
     this.rank = this.group.rank;
     this.scope = options.scope ?? 'all';

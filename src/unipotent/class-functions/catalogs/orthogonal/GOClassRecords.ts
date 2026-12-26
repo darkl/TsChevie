@@ -32,7 +32,6 @@ import type { GOClassCatalog } from './GOClassCatalog.js';
 import type { GOMarkSelection } from './GOClassMarks.js';
 import type { GOClassInfo, GOClassProfile } from './GOClassTypes.js';
 import { orthogonalCentralizerOrder } from './OrthogonalJordanData.js';
-import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 
 const multiplier = symbolicElement('mu', { fieldDegree: 1 });
 const rationalRoot = symbolicElement('c', { fieldDegree: 1 });
@@ -84,7 +83,7 @@ function profileFor(selection: GOMarkSelection, scalarOrder: 1 | 2): GOClassProf
 
 function lift(vector: VectorFrame, profile: GOClassProfile): GOClass {
   if (profile.kind === 'square') {
-    const { primary, scalarOrder, kind, ...spaces } = profile;
+    const { primary, plusOne, minusOne, orientation } = profile;
     return goClass(vector, {
       multiplier,
       scalarRoot: rationalRoot,
@@ -92,8 +91,9 @@ function lift(vector: VectorFrame, profile: GOClassProfile): GOClass {
         kind: 'even-orthogonal',
         stratum: 'semisimple-cycles',
         cycles: jordanCycles(primary, one),
-        ...spaces,
-        orientation: spaces.orientation ?? 'even',
+        ...(plusOne && { plusOne }),
+        ...(minusOne && { minusOne }),
+        orientation: orientation ?? 'even',
       },
     });
   }
@@ -286,7 +286,7 @@ export function goClassRecord(
       return (size ??= rationalClassSize(catalog.groupOrder, info.centralizerOrderPolynomial));
     },
     classExists(fieldSize: number | bigint): boolean {
-      return count.evaluate(orthogonalFieldSize(fieldSize)).toBigInt() > 0n;
+      return count.evaluate(fieldSize).toBigInt() > 0n;
     },
     validateRepresentative(options: SpectrumSpecialization): void {
       checkRepresentative(info, options);

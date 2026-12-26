@@ -67,9 +67,9 @@ and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-
 For odd q, [GO and full rational PGO](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components)
 accept an ordinary GSO label and an extension or induction choice on every
 component. Starting with an SO character, [construct its GO and PGO labels](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row)
-before choosing a class. [Construct a GO class](docs/orthogonal-similitudes.md#constructing-a-go-class)
-from a marked isometry and a scalar, or from signed primaries and a
-quadratic return label. The [row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
+before choosing a class. [Browse GO and PGO class families](docs/orthogonal-similitudes.md#go-and-pgo-class-families)
+with exact field conditions and scalar fibres, or [construct a GO class](docs/orthogonal-similitudes.md#constructing-a-go-class)
+from marked Jordan data. The [row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
 also covers native unipotent indices, weighted quotient fibres and projective
 scalar conditions. See the [transport proof](docs/orthogonal-outer-ordinary.md)
 for the extension order and the treatment of rational marks.

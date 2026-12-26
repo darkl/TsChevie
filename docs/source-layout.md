@@ -559,6 +559,12 @@ validation, matching and specialization by responsibility.
   At odd q, `EvenOrthogonalJordanCatalog.ts` keeps simultaneous orientation
   reversals together. `OddOrthogonalJordanCatalog.ts` accounts for determinant
   compensation by the odd positive space.
+- `orthogonal/GOClassCatalog.ts` selects the vector or adjoint frame.
+  `GOClassMarks.ts` takes full isometry orbits and the simultaneous similitude
+  action. `GOClassRecords.ts` connects the scalar counts to `goClass`, exact
+  centralizer orders and checks on marked eigenvalues. The orthogonal and
+  symplectic catalogs share `symbolic/SimilitudeComponents.ts` for diagonal
+  actions and `projective/ProjectiveTraceCounts.ts` for trace negation.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
   under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.
   The catalog reuses that tuple across choices of the remaining trace orbits.

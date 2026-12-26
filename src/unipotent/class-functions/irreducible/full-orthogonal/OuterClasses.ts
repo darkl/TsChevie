@@ -73,6 +73,30 @@ export function outerFixedPrimary(
   return { fixed: Object.freeze(summands), shape };
 }
 
+/** Rank left for signed primaries after the two odd-dimensional eigenspaces. */
+export function outerLinearRank(
+  rank: number,
+  {
+    plusOne,
+    minusOne,
+    minusDiscriminant,
+  }: Pick<OddFieldOrthogonalOuterClass, 'plusOne' | 'minusOne' | 'minusDiscriminant'>,
+): number {
+  const r = plusOne?.rank,
+    s = minusOne?.rank;
+  if (
+    !Number.isSafeInteger(r) ||
+    !Number.isSafeInteger(s) ||
+    r < 0 ||
+    s < 0 ||
+    r + s >= rank ||
+    (minusDiscriminant !== 1 && minusDiscriminant !== -1)
+  ) {
+    throw new RangeError('Select two odd eigenspaces and the discriminant of the negative space');
+  }
+  return rank - 1 - r - s;
+}
+
 /** Keep rational labels and the field conditions even for an identically zero trace. */
 export function outerClassData(
   domain: OrthogonalCharacterDomain,
@@ -81,19 +105,7 @@ export function outerClassData(
   const { rank } = domain;
   let freeRank = 0;
   if (parameter.kind === 'odd-field') {
-    const r = parameter.plusOne?.rank,
-      s = parameter.minusOne?.rank;
-    if (
-      !Number.isSafeInteger(r) ||
-      !Number.isSafeInteger(s) ||
-      r < 0 ||
-      s < 0 ||
-      r + s >= rank ||
-      (parameter.minusDiscriminant !== 1 && parameter.minusDiscriminant !== -1)
-    ) {
-      throw new RangeError('Select two odd eigenspaces and the discriminant of the negative space');
-    }
-    freeRank = rank - 1 - r - s;
+    freeRank = outerLinearRank(rank, parameter);
   } else {
     if (parameter.kind !== 'even-field' || !Array.isArray(parameter.cycles)) {
       throw new RangeError(

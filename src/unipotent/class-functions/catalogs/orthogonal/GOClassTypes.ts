@@ -39,7 +39,14 @@ export type GOClassProfile = {
       readonly minusDiscriminant?: 1 | -1;
     } & Pick<OddFieldOrthogonalOuterClass, 'plusOne' | 'minusOne'>)
   | {
-      readonly kind: 'nonsquare' | 'nonsquare-outer';
+      readonly kind: 'nonsquare';
+      /** Either GSO orientation gives the same full GO family. */
+      readonly orientation?: 'even' | 'odd';
+      /** Native SO label on one quadratic-field return, omitted for identity or no return. */
+      readonly returnLabel?: string;
+    }
+  | {
+      readonly kind: 'nonsquare-outer';
       /** Native label on one quadratic-field return, omitted for identity or no return. */
       readonly returnLabel?: string;
     }
@@ -61,7 +68,12 @@ export type GOClassMark =
       readonly minusOne: OrthogonalBlockOrbit;
       readonly minusDiscriminant: 1 | -1;
     }
-  | { readonly kind: 'nonsquare'; readonly exchanged?: EvenOrthogonalBlockOrbit }
+  | {
+      readonly kind: 'nonsquare';
+      readonly exchanged?: EvenOrthogonalBlockOrbit;
+      /** GSO orientations fused by the full group, including when there is no return. */
+      readonly orientations: readonly ['even', 'odd'];
+    }
   | { readonly kind: 'nonsquare-outer'; readonly exchanged: OrthogonalBlockOrbit };
 
 /** Conditions on the field, the signed trace pools and the simultaneous scalar stabilizer. */
@@ -75,6 +87,9 @@ export type GOClassExistenceCondition =
     }
   | TraceOrbitCapacity
   | { readonly kind: 'rational-scalar-order'; readonly order: 1 | 2 };
+
+/** Exact field size and phases of the named scalar and primary eigenvalues. */
+export type GOClassSpecialization = SpectrumSpecialization;
 
 /** A symbolic family of GO or full rational PGO classes in either even Witt form. */
 export interface GOClassInfo {
@@ -110,7 +125,7 @@ export interface GOClassInfo {
   classExists(fieldSize: number | bigint): boolean;
   /** Check the phases for µ, c and x1, x2, … against the whole marked family.
    * @throws RangeError for a wrong field, root, orbit, norm or decorated scalar order. */
-  validateRepresentative(options: SpectrumSpecialization): void;
+  validateRepresentative(options: GOClassSpecialization): void;
 }
 
 /** A nonempty GO or PGO family at a specified odd prime power, with formal eigenvalues. */

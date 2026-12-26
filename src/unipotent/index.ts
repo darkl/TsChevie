@@ -378,6 +378,7 @@ export type {
   GOClassInfo,
   GOClassMark,
   GOClassProfile,
+  GOClassSpecialization,
   GOClassExistenceCondition,
   NumericGOClassInfo,
 } from './class-functions/catalogs/orthogonal/GOClassTypes.js';

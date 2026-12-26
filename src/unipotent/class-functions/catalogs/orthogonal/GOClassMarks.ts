@@ -1,5 +1,7 @@
 import { effectiveRationalColumns } from '../../../classical/ClassicalFamily.js';
 import { typeDSpringerData } from '../../../type-d/TypeDSpringer.js';
+import { outerLinearRank } from '../../irreducible/full-orthogonal/OuterClasses.js';
+import { goReturnSpace } from '../../irreducible/gso/full/GOClassParameters.js';
 import { similitudeComponent } from '../../symbolic/SimilitudeComponents.js';
 import {
   evenJordanForm,
@@ -25,7 +27,6 @@ import type { GOClassCatalogOptions, GOClassMark, GOClassProfile } from './GOCla
 
 type Block = OrthogonalBlockChoice;
 type Pair = readonly [EvenBlock, EvenBlock];
-type Profile = GOClassProfile;
 type Primary = readonly DecoratedTraceOrbit[];
 
 interface Domain extends GOClassCatalogOptions {
@@ -130,14 +131,16 @@ function square(primary: Primary, plus: EvenBlock, minus: EvenBlock): GOMarkSele
   };
 }
 
+const bothOrientations = Object.freeze(['even', 'odd'] as const);
+
 function quadratic(primary: Primary, block: EvenBlock): GOMarkSelection {
   let mark: GOClassMark;
   if (!block) {
-    mark = { kind: 'nonsquare' };
+    mark = { kind: 'nonsquare', orientations: bothOrientations };
   } else if (block.form === undefined) {
     mark = { kind: 'nonsquare-outer', exchanged: block.orbit };
   } else {
-    mark = { kind: 'nonsquare', exchanged: fullOrbit(block) };
+    mark = { kind: 'nonsquare', orientations: bothOrientations, exchanged: fullOrbit(block) };
   }
   return {
     primary,
@@ -149,9 +152,10 @@ function quadratic(primary: Primary, block: EvenBlock): GOMarkSelection {
 }
 
 /** Normalize an individual rooted profile without traversing lower-rank families. */
-export function goMarkSelection(domain: Domain, input: Profile): GOMarkSelection {
+export function goMarkSelection(domain: Domain, input: GOClassProfile): GOMarkSelection {
   const primary = normalizedPrimary(input.primary);
-  const remaining = domain.rank - primary.reduce((sum, p) => sum + primaryRank(p), 0);
+  const freeRank = primary.reduce((sum, p) => sum + primaryRank(p), 0);
+  const remaining = domain.rank - freeRank;
   if (remaining < 0) {
     throw new RangeError('The signed primaries exceed the GO rank');
   }
@@ -159,7 +163,7 @@ export function goMarkSelection(domain: Domain, input: Profile): GOMarkSelection
     if (
       'returnLabel' in input ||
       'minusDiscriminant' in input ||
-      evenJordanLinearRank(domain.rank, input) !== domain.rank - remaining
+      evenJordanLinearRank(domain.rank, input) !== freeRank
     ) {
       throw new RangeError('The two even spaces and the signed primaries must fill the GO rank');
     }
@@ -175,21 +179,19 @@ export function goMarkSelection(domain: Domain, input: Profile): GOMarkSelection
     return square(primary, plus, minus);
   }
 
-  if ('orientation' in input) {
-    throw new RangeError('An SO orientation belongs only to a proper square isometry profile');
+  if (
+    'orientation' in input &&
+    (input.kind !== 'nonsquare' || (input.orientation !== 'even' && input.orientation !== 'odd'))
+  ) {
+    throw new RangeError('Only a proper class has an orientation mark');
   }
   if (input.kind === 'square-outer') {
     const { plusOne, minusOne, minusDiscriminant = 1 } = input;
     if (
       'returnLabel' in input ||
-      (minusDiscriminant !== 1 && minusDiscriminant !== -1) ||
-      !Number.isSafeInteger(plusOne?.rank) ||
-      !Number.isSafeInteger(minusOne?.rank) ||
-      plusOne.rank < 0 ||
-      minusOne.rank < 0 ||
+      outerLinearRank(domain.rank, { plusOne, minusOne, minusDiscriminant }) !== freeRank ||
       'form' in plusOne ||
-      'form' in minusOne ||
-      plusOne.rank + minusOne.rank + 1 !== remaining
+      'form' in minusOne
     ) {
       throw new RangeError('Choose two odd spaces of the remaining dimension and a discriminant');
     }
@@ -200,29 +202,22 @@ export function goMarkSelection(domain: Domain, input: Profile): GOMarkSelection
     );
   }
 
+  const space = goReturnSpace(remaining, primary, domain);
   if (
     'plusOne' in input ||
     'minusOne' in input ||
     'minusDiscriminant' in input ||
-    (input.kind !== 'nonsquare' && input.kind !== 'nonsquare-outer') ||
-    (input.kind === 'nonsquare-outer') !== (remaining % 2 === 1)
+    input.kind !== space.kind
   ) {
     throw new RangeError('The return dimension determines the nonsquare GO component');
   }
   if (remaining === 0) {
-    if (input.returnLabel !== undefined || evenJordanForm(primary) !== domain.form) {
+    if (input.returnLabel !== undefined || space.form !== 'split') {
       throw new RangeError('With no return, the free primaries must have the ambient Witt form');
     }
     return quadratic(primary, undefined);
   }
-  let form: Block['form'];
-  if (remaining % 2 === 0) {
-    form = evenJordanForm(primary, domain);
-  }
-  return quadratic(
-    primary,
-    selectOrthogonalBlock(Math.floor(remaining / 2), input.returnLabel, form),
-  );
+  return quadratic(primary, selectOrthogonalBlock(space.rank, input.returnLabel, space.form));
 }
 
 /** Stream the two SO/O components, then one isometry orbit per quadratic return. */
@@ -268,21 +263,14 @@ export function* goMarkSelections(domain: Domain): Generator<GOMarkSelection, vo
       continue;
     }
     for (const primary of primaryProfiles(rank - dimension, scope)) {
+      const space = goReturnSpace(dimension, primary, domain);
       if (dimension === 0) {
-        if (evenJordanForm(primary) === domain.form) {
+        if (space.form === 'split') {
           yield quadratic(primary, undefined);
         }
         continue;
       }
-      let form: Block['form'];
-      if (even) {
-        form = evenJordanForm(primary, domain);
-      }
-      for (const block of orthogonalBlockChoices(
-        Math.floor(dimension / 2),
-        form,
-        scope === 'semisimple',
-      )) {
+      for (const block of orthogonalBlockChoices(space.rank, space.form, scope === 'semisimple')) {
         yield quadratic(primary, block);
       }
     }

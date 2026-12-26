@@ -7,6 +7,7 @@ characters and the multiplier. A separate choice specifies its extension
 or induction to the full group.
 
 - For the input conventions see [connected lifts](#choosing-the-extension),
+  [class families](#go-and-pgo-class-families),
   [class construction](#constructing-a-go-class) and [scalar quotients](#the-two-scalar-quotients).
 - For the ordered values see [odd-height exchange](orthogonal-outer-exchange.md),
   [ordinary transport](orthogonal-outer-ordinary.md) and [Clifford induction](#clifford-induced-full-go-and-pgo).
@@ -99,7 +100,11 @@ const result = f.specialize({
   character: [0],
   eigenvalues: { mu: new Rational(1, 2), c: new Rational(1, 4) },
 });
-console.log(String(result.value)); // 10
+console.log(String(result.value));
+```
+
+```text
+10
 ```
 
 In general, pass the free determinant exponents in factor order, then
@@ -132,10 +137,17 @@ const family = goCharacterParameters(
   { factors: [], residual: plane, negative: plane, constituent: '+' },
   'omega',
 );
-console.log(family.connected.map((row) => row.extension)); // ['induced']
-console.log(family.characters.map((row) => row.extension)); // [1, -1]
-console.log(family.projectiveCharacters(3).length); // 0
-console.log(family.projectiveCharacters(5).map((row) => row.exponents)); // [[1n], [1n]]
+console.log(family.connected.map((row) => row.extension));
+console.log(family.characters.map((row) => row.extension));
+console.log(family.projectiveCharacters(3).length);
+console.log(family.projectiveCharacters(5).map((row) => row.exponents));
+```
+
+```text
+[ 'induced' ]
+[ 1, -1 ]
+0
+[ [ 1n ], [ 1n ] ]
 ```
 
 The symbolic `projectiveCondition` has weights, fixed offset and
@@ -151,6 +163,121 @@ The [count and ordering](orthogonal-outer-ordinary.md#labels-over-a-fixed-so-cha
 account for the quadratic shift of the multiplier. Keep the original
 free exponents, including unreduced unitary ones, when following this
 order.
+
+### GO and PGO class families
+
+Choose `goClassTypes` on the SO vector datum or `pgoClassTypes` on the
+adjoint datum. Both catalogs cover dimension $2n$ for $n\ge2$ and odd
+$q$, with either Witt sign. The vector catalog also accepts the plane tori
+GL₁ and U₁. Iterate `classTypes` for the symbolic families, use
+`classInfo(profile)` for direct lookup and `specialize(q)` for the
+nonempty families with their exact counts. The eigenvalues stay formal.
+Optional filters are `scope: 'semisimple'`, `multiplierSquareClass` and
+`determinantSign` (the sign of $\det(g)/\mu^n$).
+
+Each profile specifies a list `primary` of distinct trace orbits with
+`degree`, `sign` and Jordan `partition`, a `scalarOrder` of 1 or 2 and
+one of the following kinds.
+
+| `kind`            | Primary eigenvalues | Remaining data                                                                                                                                |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `square`          | $g/c$               | Even `plusOne` and `minusOne` spaces as in [the SO catalog](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families). Omit absent spaces. |
+| `square-outer`    | $g/c$               | Two odd spaces, including rank-zero lines. Either `minusDiscriminant` gives the same family.                                                  |
+| `nonsquare`       | $g$                 | Even return dimension. Supply `returnLabel` for a nonidentity return.                                                                         |
+| `nonsquare-outer` | $g$                 | Odd return dimension, with the same label convention.                                                                                         |
+
+For example, the two fixed lines of an improper isometry in dimension
+four leave room for one reciprocal pair. Negation preserves that pair
+exactly at trace zero. For a split pair this requires $q\equiv1\bmod4$.
+
+```ts
+import { pgoClassTypes, Rational, rootdatum } from 'tschevie';
+
+const catalog = pgoClassTypes(rootdatum('pso', 4));
+const family = catalog.classInfo({
+  kind: 'square-outer',
+  primary: [{ degree: 1, sign: 1, partition: [1] }],
+  plusOne: { rank: 0 },
+  minusOne: { rank: 0 },
+  scalarOrder: 2,
+});
+console.log(family.classExists(3), family.classExists(5));
+console.log(String(family.scalarFiber));
+family.validateRepresentative({
+  fieldSize: 5,
+  eigenvalues: { mu: 0, c: 0, x1: new Rational(1, 4) },
+});
+```
+
+```text
+false true
+(q - 1)/2
+```
+
+Use `family.parameter` in the corresponding character expression. The
+variables are `mu`, `c` and `x1`, `x2`, … in canonical primary order.
+The expression checks the lift. To check membership in the chosen
+scalar stratum as well, call `validateRepresentative` with the same
+field size and eigenvalue phases. For a lookup of an impossible scalar
+order the multiplicity is zero. Iteration omits identically empty families.
+
+#### Rational marks and class counts
+
+Fix $\mu$ and a root $c$. Write $D$ for the size of the orbit of the
+isometry class under similitude conjugation. The list `rationalMarks`
+retains its $D$ members with native component columns.
+
+- For a proper square lift, first take full isometry orbits on **each**
+  even eigenspace. This fuses both orientations when the SO orbit splits
+  ([Fulman–Guralnick, Lemma 3.15](https://arxiv.org/pdf/0902.2238#page=20)).
+  Apply one common nonsquare similitude to the two resulting marks.
+  Indeed, dividing such a similitude by a square root of its multiplier
+  gives a geometric isometry whose Frobenius cocycle is $-I$. After the
+  full isometry quotient its action on rational labels is translation by
+  the image of $-I$ in each component group. A character annihilates this
+  image exactly when it descends to the connected-centre quotient.
+  In the [orthogonal interval marking](orthogonal-character-values.md#the-full-orthogonal-lift-on-nonsplit-blocks),
+  its value on $-I$ is $(-1)^{\sum_i m_i b_i}$ for interval mask $b$
+  and odd-size multiplicities $m_i$, since the determinant on that
+  multiplicity space is $(-1)^{m_i}$. Modulo two the exponent equals
+  half the defect by the alternating-sum formula there. Consequently
+  the common kernel of the characters of defect divisible by four recovers
+  the translation, including the trivial case. This uses the actual
+  component characters and works also in the native type A frames.
+- For an improper square lift, a nonsquare rescales both
+  [odd forms](outer-orthogonal-traces.md#odd-characteristic), toggling
+  both signed discriminants while preserving their native labels.
+  Thus $D=2$. For a nonsquare lift use the
+  [quadratic return](#nonsquare-class-marks). Here $D=1$, since $g$
+  itself centralizes $g$ and has nonsquare multiplier. Interchanging the
+  two roots preserves the return up to full isometry. Frobenius preserves
+  square classes of the primitive discriminants over $\mathbb F_{q^2}$.
+
+For PGO the scalars act transitively on multipliers in each square class.
+At fixed $\mu$ only $1,-1$ remain. Negation exchanges the fixed-space
+marks and negates every trace. Test the exchange on the **joint** orbit
+above (`selfDualFixed`). Let $T$ count free trace selections with their
+Jordan decorations. Let $F$ count those invariant under negation, pairing
+only equal partitions, by the [fixed-primary calculation](projective-symplectic-classes.md#exact-fixed-primary-calculation).
+If the joint orbit is fixed, the counts for scalar orders two and one
+are respectively $F$ and $(T-F)/2$. Otherwise the exchange pairs two
+different rooted profiles. Keeping just one yields $T$ classes of order
+one and none of order two. This explains the field branches in
+`classMultiplicity` and their sum over families, `classCountFormula`.
+
+For scalar order $s$, each projective class lifts to $(q-1)/s$ GO classes
+(`scalarFiber`). Let $C$ be the centralizer order in the isometry group.
+Multiply the GL and unitary unipotent centralizer orders on the free
+blocks by the full orthogonal unipotent centralizer orders on the
+occupied spaces, using $q^2$ once on a return.
+The full local order is twice the connected-group order exactly when
+the partition has an odd part, by the same splitting criterion. The
+multiplier image in the GO centralizer has index $D$ by orbit–stabilizer.
+Hence the GO centralizer has order $(q-1)C/D$. Above the projective
+centralizer one can also conjugate $g$ to each of its $s$ conjugate
+scalar multiples. Dividing by the scalar group gives $sC/D$ in PGO.
+The resulting `classSize` and `centralizerOrderPolynomial` refer to
+one class in the requested group.
 
 ### Constructing a GO class
 
@@ -200,10 +327,15 @@ const family = goCharacterParameters(
 );
 const [lift] = family.projectiveCharacters(3);
 const f = pgoCharacterExpression(rootdatum('pso', 4), lift.character, point);
-console.log(String(f.terms[0].coefficient)); // q
+console.log(String(f.terms[0].coefficient));
 console.log(
   String(f.specialize({ fieldSize: 3, character: lift.exponents, eigenvalues: {} }).value),
-); // 3
+);
+```
+
+```text
+q
+3
 ```
 
 The [other root](#proof-of-the-scalar-reduction-and-the-parity) presents
@@ -240,12 +372,17 @@ const primary = { multiplier, scalarRoot, cycles };
 
 const proper = goNonsquareClass(rootdatum('so', 8), primary);
 if (proper.kind === 'connected') {
-  console.log(proper.class.exchanged); // { rank: 1, form: 'nonsplit' }
+  console.log(proper.class.exchanged);
 }
 const outer = goNonsquareClass(rootdatum('so', 10), { ...primary, returnLabel: '2' });
 if (outer.kind === 'nonsquare-outer') {
-  console.log(outer.exchanged); // { rank: 1, unipotentLabel: '2' }
+  console.log(outer.exchanged);
 }
+```
+
+```text
+{ rank: 1, form: 'nonsplit' }
+{ rank: 1, unipotentLabel: '2' }
 ```
 
 Pass either result to `goCharacterExpression` or to `pgoCharacterExpression`
@@ -348,6 +485,10 @@ const expression = goNonsquareOuterCharacterExpression(
   },
 );
 console.log(String(expression.terms[0].coefficient));
+```
+
+```text
+(q^8 + 3q^4)/4
 ```
 
 For PGO use `projectiveOrthogonalOuterCharacterExpression` with the
@@ -2014,9 +2155,9 @@ characters on the rational image of a covering group, so an
 individual constituent needs its Clifford label and trace.
 The faithful degree-two SL₂(5) row inside
 $\mathrm{Spin}_4^+(5)=\mathrm{SL}_2(5)\times\mathrm{SL}_2(5)$
-already has no SO-descending label. These are separate character
-problems. Supplied class evaluation here makes no claim to enumerate
-every projective class or character.
+already has no SO-descending label. The [class catalogs](#go-and-pgo-class-families)
+describe GO and full rational PGO. Character evaluation takes a supplied
+row or a choice above an SO row.
 
 ## Clifford-induced full GO and PGO
 
@@ -2167,6 +2308,16 @@ console.log(String(f.degree), String(f.terms[0].coefficient), f.terms[0].theta.a
 ```
 
 ## Verification
+
+The [class catalogs](#go-and-pgo-class-families) satisfy the class
+equation separately on the four components in dimension eight, as
+polynomial identities in both odd residue classes modulo four. The
+nonsplit unipotent sizes agree with all fourteen native Julia columns
+after grouping by diagonal orbit. In dimension four the PGO counts
+are $(q+2)(q+5)/2$ and $(q^2+3q+8)/2$ for the split and nonsplit
+forms. These follow independently from the factor swap on
+$\mathrm{PGL}_2(q)^2$ and field conjugation on $\mathrm{PGL}_2(q^2)$,
+respectively.
 
 The [ordinary regression formulas](orthogonal-outer-ordinary.md#exact-regression-values)
 separate the connected lift, the ordered extension and the fork of the

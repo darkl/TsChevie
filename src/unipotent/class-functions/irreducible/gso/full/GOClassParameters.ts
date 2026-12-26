@@ -1,5 +1,6 @@
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { DecoratedTraceOrbit } from '../../../catalogs/TraceOrbits.js';
 import type { SignedJordanCycle } from '../../../symbolic/ConstrainedExpressionTypes.js';
 import { evenJordanForm } from '../../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { evenOrthogonalRegularClass } from '../../../symbolic/orthogonal/EvenOrthogonalCycles.js';
@@ -128,6 +129,19 @@ export function goSquareClass(
   });
 }
 
+/** The dimension on one quadratic root fixes the component and any return Witt form.
+ * In dimension zero the residual form must be split. */
+export function goReturnSpace(
+  dimension: number,
+  primary: readonly (DecoratedTraceOrbit | SignedJordanCycle)[],
+  domain: { readonly form: 'split' | 'nonsplit' },
+) {
+  if (dimension % 2 !== 0) {
+    return { kind: 'nonsquare-outer', rank: (dimension - 1) / 2, form: undefined } as const;
+  }
+  return { kind: 'nonsquare', rank: dimension / 2, form: evenJordanForm(primary, domain) } as const;
+}
+
 /** Construct a nonsquare GO class in either even SO vector frame at odd q.
  * The cycles use eigenvalues of g paired by x ↦ μ/x. The remaining dimension
  * on one root of μ determines the component, return rank and any even Witt form.
@@ -155,13 +169,14 @@ export function goNonsquareClass(
   }
 
   const label = { ...(returnLabel !== undefined && { unipotentLabel: returnLabel }) };
-  if (dimension % 2 !== 0) {
+  const space = goReturnSpace(dimension, data.cycles, domain);
+  if (space.kind === 'nonsquare-outer') {
     if (orientation !== undefined) {
       throw new RangeError('An improper nonsquare GO class has no orientation mark');
     }
     const { parameter } = nonsquareOuterClass(domain.rank, {
       ...primary,
-      exchanged: { rank: (dimension - 1) / 2, ...label },
+      exchanged: { rank: space.rank, ...label },
     });
     return Object.freeze({
       kind: 'nonsquare-outer',
@@ -172,8 +187,7 @@ export function goNonsquareClass(
 
   let exchanged: GSONonsquareClass['exchanged'];
   if (dimension > 0) {
-    const form = evenJordanForm(data.cycles, domain);
-    exchanged = { rank: dimension / 2, form, ...label };
+    exchanged = { rank: space.rank, form: space.form, ...label };
   } else if (returnLabel !== undefined) {
     throw new RangeError('A return label requires a nonempty exchanged space');
   }
