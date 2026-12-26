@@ -286,3 +286,263 @@ and a proper one lifts by Lang. This proves rationality by
 Galois action on character values. The possible scalar is
 therefore a sign.
 \end{proof}
+
+\subsection{Transport of a source to mixed classes}
+\label{sec:ordsource-transport}
+
+We give the transport before fixing $\sigma_h(q)$, because
+only lower sources enter its determination. Let $k$ be any
+source index with $r_k\le r$. For $k=0$ put $r_0=0$,
+$\sigma_0=1$, $Y_1=1$ on the one-space. Write $D=2k+1$.
+Let $w$ be a signed cycle type of size $r-r_k$, with
+multiplicities $m_{j,\tau}$ for length $j$ and sign $\tau$.
+Use the following notation:
+\[
+ H_w=\prod_{j,\tau}(H_j^\tau)^{m_{j,\tau}},\qquad
+ z_w=\prod_{j,\tau}(2j)^{m_{j,\tau}}m_{j,\tau}!,\qquad
+      w^{[2]}=((2j,\tau)^{m_{j,\tau}})_{j,\tau}.
+\]
+Here $w^{[2]}$ doubles the lengths, whereas the square used in
+Section~\ref{sec:sq} was a power of a permutation. Let $\nu$
+denote the product of the cycle signs. By
+Proposition~\ref{prop:sqred} the coefficient in an ordinary
+return label $U$ is
+\begin{equation}\label{eq:ordsource-mono}
+              a_{k,w}(U)=\pair{U}{H_wN_k}/z_w .
+\end{equation}
+
+Use the marked dual Levi of that proposition for all cycles
+at once. It separates line pairs with the indicated torus
+and leaves the two symplectic spaces of rank $r_k$.
+A $j$-cycle on return runs through $2j$ geometric positions
+in the ambient group because the two eigenspaces exchange.
+The sign on returning to the starting position is $\tau$.
+Thus the line pairs in the ambient Levi have type $w^{[2]}$.
+Let $\bL$ be its primal Levi in
+$\widetilde{\bG}_r$, $L=\bL^F$. In the vector projection
+it has these torus blocks and the odd residual group in
+dimension $D^2$. Write $\theta_L$ for the character on
+$Z(\bL)^F$ obtained by pairing any marked torus in this
+Levi with the specified dual point. This restriction is
+independent of the choice by the common central character
+in the Levi series. It includes the multiplier coordinate.
+
+For $s$ semisimple in $\widetilde G_r$ put
+$\bH=C_{\widetilde{\bG}_r}(s)$. In the vector space write
+$V_+,V_-$ for the two sign spaces of the projection of $s$.
+For each distinct point
+\[
+              t\in Z(\bL)^F\cap s^{\widetilde G_r}
+\]
+carry the Levi by a rational transporter from $t$ to $s$.
+The connectedness of $\bH$ permits the geometric Weyl orbit
+test with rationality. The residual $D^2$-space lies in
+$V_+$: the centre of its special orthogonal group is trivial.
+The remaining torus blocks give lists $w_+,w_-$ on the two
+sign spaces and tori $T_\gamma$ on the free factors
+$H_\gamma$ of the connected vector centralizer. These are
+the usual general linear or unitary returns, one per orbit
+of reciprocal pairs. Use $u_+,u_-,u_\gamma$ for the parts of
+the transported unipotent argument, with the same frames as
+the tori. Define
+\begin{align}
+ B_{k,w}(su)=\sum_t\ &\theta_L(t)\,\nu(w_+)^k
+          \mathcal G_D(w_+,u_+)\,Q^{\SO(V_-)}_{w_-}(u_-)
+                   \prod_\gamma Q^{H_\gamma}_{T_\gamma}(u_\gamma).
+                   \label{eq:ordsource-B}
+\end{align}
+An absent factor gives one. For $V_+$ take the shifted
+generalized Green function of Section~\ref{sec:orth}, with
+the odd form scaled to sign one in that space. For $D=1$
+it is the ordinary Green function. Use the actual embedded
+torus on $V_-$, retaining the two orientations where necessary.
+The summation in \eqref{eq:ordsource-B} is over the original
+general spin points even if their vector data coincide.
+
+\begin{prop}\label{prop:ordsource-B}
+For all these monomials,
+\begin{equation}\label{eq:ordsource-J}
+       J_r(H_wN_k)(su)=(-1)^{r-r_k}\sigma_k(q)B_{k,w}(su).
+\end{equation}
+In particular, at any unipotent $u$,
+\begin{equation}\label{eq:ordsource-uni}
+            B_{k,w}(u)=\nu(w)^k\,\mathcal G_D(w^{[2]},u).
+\end{equation}
+\end{prop}
+\begin{proof}
+Combine the additions by transitivity. The split ranks of
+the ambient group and its dual centralizer are $2r+1,r+1$
+respectively. Those of the primal Levi and the corresponding
+dual centralizer in the dual Levi are $2r_k+1+b,r_k+1+b$,
+where $b$ counts the positive cycles. The four rank signs
+therefore give $(-1)^{r-r_k}$. The product description in
+Proposition~\ref{prop:sqred} and
+\eqref{eq:ordsource-value} show that the Levi source, after
+removing $\sigma_k$, is supported on central translates of
+unipotents. On those translates it is
+$\theta_L(t)q^{E_D/2}Y_D$. For $k=0$ this statement means
+just the marked torus character. The character formula
+\cite[Theorem 2.1]{MR} reduces the induction at $su$ to
+one unipotent induction in $H$ for each displayed $t$.
+Its transporters form an $H$-torsor, so there is no other
+factor.
+
+The map from $H$ onto the connected vector centralizer has
+connected central kernel. On unipotents the induction thus
+passes to that product as in the proof of
+Proposition~\ref{prop:ordsource-sup}. The source on each
+factor except $\SO(V_+)$ is the identity unipotent function
+of a torus. On the positive factor it is the identity on
+the torus times $q^{E_D/2}Y_D$ on the odd residual space.
+This is precisely the situation where the two-variable
+Green operation can be replaced by induction of a single
+cuspidal trace. Proposition~\ref{prop:green-field} identifies
+it with the generalized Green function for that pair with
+the same Frobenius map.
+
+We spell out the sign of this identification. In the
+untwisted frame of Section~\ref{sec:orth} the residual
+space has sign one and its equal-sign reference chains have
+primitive signs one. The seed value of $\mathcal G_D$ is
+$q^{E_D/2}$. A twist by the torus $w_+$ uses the lift of a
+coordinate inversion negating the largest chain. Its
+comparison character is trivial by the generator calculation
+of that section. The transported reference point has the
+same signs on the smaller chains and sign $\nu(w_+)$
+on the largest one. Equivalently the residual space has
+changed sign by $\nu(w_+)$ by orthogonal subtraction.
+The largest chain has index $D-1=2k$, so is absent from
+the second product in \eqref{eq:ordsource-Y}. At this
+transported reference $Y_D$ consequently has value
+$\nu(w_+)^k$. Both traces have the same component character,
+so this is the entire source correction. This proves
+\eqref{eq:ordsource-B} and \eqref{eq:ordsource-J}, including
+for a Levi having no rational defining parabolic. At $s=1$
+there is just one term, with $w_+=w^{[2]}$, which gives
+\eqref{eq:ordsource-uni}.
+\end{proof}
+
+\subsection{Determining the sign without a character table}
+
+The absolute value in Proposition~\ref{prop:ordsource-sup}
+does not order a split pair. Conversely knowing all differences
+in Theorem~\ref{thm:sq} does not fix the common missing term
+in \eqref{eq:sq-def}. The following calculation fixes the
+latter sign by a single unipotent specialization in each
+source rank.
+
+Let $U_*$ be the defect-one label in \eqref{eq:ordsource-N}
+with the even entries in $A$ and odd entries in $B$. Its
+coefficient there is $2^{-h}$, since $\sum_{i\in B}i=h^2$.
+Scale the odd space of dimension $d^2$ to determinant sign
+one. Take $u^\flat$ on the indicated staircase with
+$\epsilon_0=\epsilon_2=-1$ and all other primitive signs
+positive. Such a rational element exists for every $h\ge1$
+by the chain model, and $Y_d(u^\flat)=1$. Use its unipotent
+lift. Define from strictly lower indices
+\begin{equation}\label{eq:ordsource-A}
+ A_h(q)=2^h\sum_{0\le k<h}\ \sum_{|w|=r_h-r_k}
+    a_{k,w}(U_*)\,\sigma_k(q)\,\nu(w)^k
+            \mathcal G_{2k+1}(w^{[2]},u^\flat),
+\end{equation}
+where $|w|$ denotes total cycle length and one term is taken
+per signed cycle type. The rank sign in
+\eqref{eq:ordsource-J} is one here.
+
+\begin{thm}\label{thm:ordsource}
+The number $A_h(q)$ is an integer. Starting with $\sigma_0=1$,
+choose the unique sign $\sigma_h(q)$ satisfying
+\begin{equation}\label{eq:ordsource-sign}
+         A_h(q)+\sigma_h(q)\,q^{E_d/2}
+                         \equiv0\pmod{2^{h+1}} .
+\end{equation}
+This determines \eqref{eq:ordsource-value} for every $h$.
+For any unipotent return label $U$, of any defect, the ordinary
+value in standard general spin is
+\begin{equation}\label{eq:ordsource-final}
+ J_r(U)(su)=\sum_{k:\,r_k\le r}
+    \ \sum_{|w|=r-r_k} a_{k,w}(U)(-1)^{r-r_k}
+                            \sigma_k(q) B_{k,w}(su).
+\end{equation}
+On spin this gives the full sum $S$ of the two constituents.
+For defect one the ordered pair is
+$(S+\Delta)/2,(S-\Delta)/2$ with $\Delta$ of
+Theorem~\ref{thm:sq}, on every rational class.
+\end{thm}
+\begin{proof}
+The expansion \eqref{eq:ordsource-final} with the true
+source signs follows from the orthogonal basis in
+Proposition~\ref{prop:sqred} and
+\eqref{eq:ordsource-J}. We show that the true signs satisfy
+the recursive test. At $u^\flat$ the two members above
+$U_*$ have equal values. In fact negate one chain with
+negative and one with positive primitive sign. This proper
+isometry centralizes the unipotent. Its spinor norm is
+nonsquare, since the determinant on each odd chain is its
+primitive value modulo squares, and changing from the
+bilinear to the quadratic form affects the product by a
+square. A rational general spin lift fixes the unique
+unipotent lift and exchanges the two members. One can
+also use the support test in Section~\ref{sec:signed}.
+
+Their common value is an algebraic integer. It is rational
+because twice that value is a general spin value at a
+unipotent, rational by the powering argument in
+Proposition~\ref{prop:ordsource-sup}. Thus the pair sum is
+an even integer. At this point expansion of $J_{r_h}(U_*)$
+gives
+\[
+             2^h J_{r_h}(U_*)(u^\flat)
+                    =A_h(q)+\sigma_h(q)q^{E_d/2}.
+\]
+This proves integrality and existence in
+\eqref{eq:ordsource-sign}. The two candidates differ by
+twice an odd number and $h+1\ge2$, so precisely one works.
+Induction determines all the signs. The final assertions
+follow by the restriction and ordering results of
+Section~\ref{sec:sq}.
+\end{proof}
+
+The congruence is a symbolic rule. The hook coefficients and
+the Weyl denominators in \eqref{eq:ordsource-A} are rational
+constants at fixed rank. In the odd orthogonal Springer
+series the shifted rows used there are polynomials in $q$
+with rational coefficients for each fixed set of marks, by
+the intersection cohomology expansion and the normalization
+of Section~\ref{sec:orth}. The primitive marks can be kept on
+each square-class branch. After clearing a common denominator
+$D_0$ one may work modulo $2^{h+1}D_0$ in the numerator,
+keeping the corresponding square class of $-1$. In particular
+the recursion needs no evaluation of an uncomputed ordinary
+character, and no division by an even number in a residue
+ring. It applies at $q=3$ without any change.
+
+\subsection{Additional type A factors}
+
+The ordinary formula also allows the additional exchanged
+slots of Theorem~\ref{thm:sq}. In fact on the general spin
+side one may use arbitrary free slots with $x^2\ne\mu$.
+Take the connected-centre regular embedding as before.
+In the connected dual centralizer expand each additional
+linear or unitary label on tori by the ordinary type A
+formula of Section~\ref{sec:det}. Use the product of those
+coefficients with $a_{k,w}(U)$, appending the resulting
+marked cycles to the $w^{[2]}$ list in the ambient Levi.
+Use the actual lift on the torus of this Levi to compute
+$\theta_L$. In \eqref{eq:ordsource-J} replace the rank
+sign by
+\[
+     \epsilon_{\widetilde G}\epsilon_{\widetilde C}
+                       \epsilon_L\epsilon_{\widetilde C_L},
+\]
+where $\widetilde C$ and $\widetilde C_L$ are the dual
+centralizers before and after separating all the line
+pairs. Apply the same rule to the enlarged lists in
+\eqref{eq:ordsource-B}, including every cycle going to
+$V_+$ in $\nu(w_+)^k$. This follows by transitivity and
+the same connected-centre Jordan comparison. It leaves the
+source untouched, since the residual similitude has just
+the two symplectic spaces. Thus under the hypotheses of
+Theorem~\ref{thm:sq} the difference and the sum now use
+only the marked data of the row and class. For a higher
+defect the ordinary calculation still gives the pair sum.
