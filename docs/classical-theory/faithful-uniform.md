@@ -22,8 +22,8 @@ The Jordan correspondence, its torus scalar products and regular
 embedding multiplicity theorem are published inputs. The point of
 the calculation is to turn them into a value formula with an effective
 domain, including a distinction between two integral half-spin
-lattices. We do not claim that this formula computes every faithful
-character.
+lattices. The domain of the individual formula is specified in
+Theorems 1 and 3.
 
 ## A sum that sometimes is a single character
 
@@ -53,7 +53,7 @@ $\epsilon_J=(-1)^{\operatorname{rk}_{\mathbb F_q}\mathbf J}$
 and take Deligne–Lusztig induction without the degree sign.
 
 **Theorem 1.** The following test uses only Weyl group data and the
-unipotent principal Fourier coefficients of $C$:
+unipotent principal Fourier coefficients of $C$. It asks whether
 $$
  \sum_{[T^*]_C} m_V(T^*)^2/z_T=|\mathcal O|.                         \tag{1}
 $$
@@ -296,9 +296,10 @@ $$
         (-1)^{n/2}\prod_{i\in I}y_i=(-1)^\eta .                      \tag{6}
 $$
    Otherwise $d=1$. One must first have a rational dual label
-   for this quotient. In the given torus this means $v(qE-1)\in
-   X_\eta$ for a lift $v$ of the logarithms, and $v$ is retained
-   modulo **$X_\eta$**, not modulo the larger weight lattice.
+   for this quotient. In the given torus this means
+   $v(qE-1)\in X_\eta$ for a lift $v$ of the logarithms, and $v$ is retained
+   modulo **$X_\eta$**. Passage to the larger weight lattice can
+   identify distinct dual points.
 
 For other central extensions the same criterion uses the full-lattice
 test (7) below. All decisions use symbolic equalities of marked
@@ -380,8 +381,7 @@ using these tests.
 
 For nonsquare $\mu$, Frobenius exchanges the exceptional spaces.
 In type B they have equal dimension $2r$ because each is symplectic.
-In type D the same conclusion follows from proper determinant:
-if the common dimension is $m$, the determinant divided by $\mu^n$
+In type D use the proper determinant condition. If the common dimension is $m$, the determinant divided by $\mu^n$
 is $(-1)^m$. Thus the connected dual diagram outside the type A
 factors consists of two copies of $C_r$ in type B, and two copies
 of $D_r$ in type D, with one return over $q^2$. Keep the actual
@@ -419,9 +419,9 @@ dimension for standard GSpin. In even dimension **gpin** denotes
 a regular extension with two central directions. In the two-direction
 frame denote the basis elements by $e_0,f,e_1,\ldots,e_n$.
 The initial root and coroot are
-$
+$$
  f-e_1-e_2,\qquad e_0^\vee-e_1^\vee-e_2^\vee .
-$
+$$
 Delete the $f$ term for standard even GSpin, and use
 $-e_1,e_0^\vee-2e_1^\vee$ in odd dimension. The remaining roots
 and coroots are successive differences in the last $n$ positions.
@@ -442,15 +442,15 @@ These data give the following direct checks.
   the dual projection to the proper vector similitude group.
 * For the ordinary nonsplit even graph action the finite part of
   the source map is
-  $
+  $$
    (R,b;u)\longmapsto(Ru_1/b,b^{-1};u_1^{-1},u_2/b,\ldots,u_n/b).
-  $
+  $$
   The dual action on points is
-  $
+  $$
    (A,B;x)\longmapsto
    \left(A,\left(AB\prod_{i>1}x_i\right)^{-1};
                   A/x_1,x_2,\ldots,x_n\right).
-  $
+  $$
   These are the column and row actions of the same involution.
   It interchanges the first two simple roots and their coroots and
   preserves the indicated derived torus. For standard GSpin set
@@ -491,6 +491,34 @@ kernel action on its **local systems** does not replace the ordinary
 Green function of (3). This distinction will also occur in the
 [calculation of ordered differences](spinor-kernel.md).
 
+### Assembling the torus terms from one label
+
+One can supply $s$ by the full logarithm $v$ in a single marked
+rational torus with finite part $E_0$, together with the based
+embedding of the connected centralizer in that frame. This is a
+representative, so no assertion of uniqueness of the marking
+is required. Equation (7) gives $W_0,W_1$ in the same frame.
+Run once over ordinary $W_0$-conjugacy orbits in the coset $W_0E_0$.
+For a representative $E$ use
+$$
+         z_T=|C_{W_0}(E)|,\qquad \ell_E=v(qE-1).
+$$
+The centralizer here is taken in the indicated matrix group.
+In fact changing the torus in the connected centralizer conjugates
+it by an element whose Lang image normalizes the initial torus.
+Modulo that torus the Lang image is in $W_0$, every such element
+occurs by Lang's theorem, and changing the conjugator gives precisely
+twisted conjugacy. The rational Weyl group is the fixed group for
+the resulting action by the same argument inside the torus.
+The dual point is unchanged because all these conjugators centralize
+$s$. In particular $v w-v$ is integral in $X$ for $w\in W_0$,
+so each $\ell_E$ belongs to $X$. If a torus has to be moved to a
+preferred ambient representative, transport **both** $v$ and the
+embedded return factors under the same change of frame. For type
+A the orbit loop reduces to one cycle partition per return and
+(5). This describes a finite sum indexed independently of the
+number of rational points in each torus.
+
 ### Exact checks on principal Green tables
 
 Write $P_m=\prod_{i=1}^m(q^i-1)$ and $Q_{\alpha\mid\beta}$ for the
@@ -505,11 +533,11 @@ Take the trivial unipotent label on each dual factor.
    $\mu=-1$. In a frame with first slot inverted the logarithm
    and weight are $v=(-1/8,-1/4,\ldots,-1/4)$ and
    $\ell=(1/2,-1/2,\ldots,-1/2)$. The unipotent values are
-   $
+   $$
        \sigma\sum_{\beta\vdash n-1}Q_{\beta\mid 1}/z_\beta ,
        \qquad \sigma=-1\ \text{in B},\quad
                      \sigma=1\ \text{in nonsplit D}.
-   $
+   $$
    Indeed the dual connected rank over the field is $n-1$ on the
    semisimple-group problem. The degrees have denominator
    $(q+1)P_{n-1}$ and numerator
@@ -529,12 +557,12 @@ Take the trivial unipotent label on each dual factor.
    This gives $d=1$ in that half-spin group and $d=2$ in Spin.
    Invert the first slot and interchange the two nodes for the
    other half-spin example. Both half-spin answers on unipotents are
-   $
+   $$
       \sum_{\beta,\gamma\vdash3}
           \frac{Q_{\beta\cup\gamma\mid\varnothing}}{z_\beta z_\gamma},
       \qquad
       \deg=\frac{(q^6-1)\prod_{i=1}^5(q^{2i}-1)}{P_3^2}.
-   $
+   $$
    Each partition of three has an odd part, so no split torus
    class is ambiguous here.
 
@@ -563,8 +591,7 @@ Equality on each adjoint fusion fibre and the regular values also
 hold coefficient by coefficient. For example in $B_2$ the two
 columns over $311$ in table order give $-q-1,q-1$ and both
 over $221$ give $q^2-1$. In the half-spin example the column
-$51111111$ gives $q^{10}+4q^9+6q^8+8q^7+11q^6+10q^5+
-9q^4+8q^3+4q^2+2q+1$.
+$51111111$ gives $q^{10}+4q^9+6q^8+8q^7+11q^6+10q^5+9q^4+8q^3+4q^2+2q+1$.
 
 A separate lattice check counts the signed permutations satisfying
 (7) directly. In the first example $|W_1|=1,6$ in $B_2$ and
@@ -594,9 +621,8 @@ of sign at a different central lift.
 
 The first example can be compared with ordinary character tables,
 without interpolating any of its coefficients. Use the three
-double covers in [CT], respectively from the tables credited to
-the *Atlas* and to M. Neunhöffer for the nonsplit eight-dimensional
-case. The covers here are $\mathrm{Spin}_5(3)\simeq\mathrm{Sp}_4(3)$,
+double covers in [CT], whose first two data sets credit the *Atlas of Finite
+Groups* and whose nonsplit eight-dimensional data credit M. Neunhöffer. The covers here are $\mathrm{Spin}_5(3)\simeq\mathrm{Sp}_4(3)$,
 $\mathrm{Spin}_7(3)$ and $\mathrm{Spin}_8^-(3)$. Use GAP's table
 order, starting at one.
 

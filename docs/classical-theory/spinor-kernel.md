@@ -371,7 +371,8 @@ the upstairs row by the torus calculation. The restriction argument
 following (6) applies. This construction takes rational points
 **after** the central quotient in both groups.
 
-Here is a test for the support of a faithful difference at $x\in M$.
+Here is a test for the support of a difference with $z$ acting
+by minus at $x\in M$.
 It needs a geometric lift $X\in\mathbf{Spin}$ and the actual
 kernel $v$. Write
 $$
@@ -401,7 +402,7 @@ the following data.
 * On $a=t=0$ and $e=1$, take the free pairs as in Theorem 1 using
   the permutation $\alpha\mapsto-\alpha^q$. All free lengths must
   be even. On the $+1$ space alone work over $\mathbb F_{q^2}$.
-  Each odd multiplicity space, meaning the space at an odd length,
+  Each multiplicity space at an odd length
   must have dimension at most one, and **each** surviving line
   must have square primitive value over $\mathbb F_{q^2}$.
 * On the image of $(a,t)$ take representatives of any basis of
@@ -645,7 +646,8 @@ cases, thirteen <code>spin-values</code> cases and eight split
 <code>half-spin-values</code> cases. In dimension ten the split
 Spin count changes from zero to six between $q=3$ and $q=9$,
 and the nonsplit count changes from six to zero. These checks
-concern dimensions, not preferred extension scalars.
+verify dimensions. The preferred extension scalars need separate
+calibration.
 
 ## Ordering the two traces and isolating the missing calculation
 
@@ -758,8 +760,8 @@ $q+\delta$, hence is irreducible and self-twisted by Weyl
 inversion. Its value at $u_b$ is $\delta$. For the second sum use
 the torus of order $q+\delta$ in $S$ with its quadratic character.
 The central action is minus since $(q+\delta)/2$ is odd. This
-is the negation-stable rank-one case of the torus calculation:
-in the dual vector similitude group take a pair $\{x,-x\}$
+is the negation-stable rank-one case of the torus calculation.
+In the dual vector similitude group take a pair $\{x,-x\}$
 of multiplier $\mu=-x^2$ nonsquare. It is split for
 $\delta=-1$ and nonsplit for $\delta=1$. The Weyl stabilizer
 has order two, and the signed induction gives the pair sum,
