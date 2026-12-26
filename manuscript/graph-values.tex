@@ -1,0 +1,448 @@
+\section{The signed sum for two rational orthogonal factors}
+\label{sec:graph-values}
+
+We return to the question at the end of
+Section~\ref{sec:graph-pairs}. There are two issues
+even after separating the reflection eigenspaces.
+The signs of inductions passing between the two Witt
+forms have to be compared, and the resulting cycles do
+not span the whole space from rank zero. We give an
+evaluation in which the extra starting functions are
+supported on two mixed classes each. Their absolute
+scale follows from a wave-front bound. A congruence
+fixes their signs relative to the other terms of a
+\emph{single} character.
+
+Throughout, $q$ is odd,
+$G_r=\mathrm{Spin}_{4r}^+(q)$, $S_r=\SO_{4r}^+(q)$,
+$N_r=\Omega_{4r}^+(q)$, and $O_r=\Or_{4r}^+(q)$.
+Use the quadratic form convention for the sign
+$\eta$ of the spinor norm, and a reflection $R$ with
+$\eta(R)=1$. We take precisely the square-multiplier
+series of Section~\ref{sec:graph-pairs}, normalized
+to eigenvalues $1,-1$ of multiplicities $2r,2r$,
+with common dual Witt sign $\delta$. We include $r=1$:
+the same component calculation applies to two planes,
+with trivial connected labels, or one may use
+$D_2=A_1+A_1$. In rank zero use just the formal vacuum.
+The sign $\delta$ may be either sign at every positive
+rank. The ambient group must be split for the spinor
+pairs under consideration.
+
+\subsection{The basis and the extension test}
+
+A difference is taken on $N_r$, or by pullback on
+$G_r$, and measured with half the usual scalar product.
+Its extension by zero to $S_r$ has the same scalar
+product with other such functions in the ordinary
+metric on $S_r$. It transforms by $\eta$ under $S_r$.
+Call it even if fixed by $R$. An even difference thus
+transforms by $\eta$ under $O_r$.
+
+\begin{lem}\label{lem:gr-ext}
+For a nondegenerate unordered symbol $U$ of rank $r$
+and sign $\delta$ on both factors, the $S_r$ row
+$\chi_\epsilon$ of Section~\ref{sec:orth}, $\epsilon=\pm1$,
+has the extension test of Proposition~\ref{prop:graph-project}
+\[
+                      \sigma=\epsilon\kappa(2).
+\]
+In particular its difference is even for
+$\epsilon=\kappa(2)$.
+\end{lem}
+\begin{proof}
+Use the determinant-negative formula in
+Section~\ref{sec:orth}. In each summand interchange
+the two output symbols and their cycles, keeping the
+element allocations. The positive odd $d=h+k$ is
+unchanged and $e=h-k$ changes sign. The Fourier product
+is unchanged for the equally marked inputs. Transposing
+the second input multiplies it by $(-1)^k$ before
+interchange and $(-1)^h$ afterwards, giving ratio $-1$.
+The coordinate signs travel with the cycles. The
+shifted Green rows are unchanged and the scalar ratio
+is $\beta\nu_-$. On the negative primary the interchange
+of trivial and quadratic characters contributes
+\[
+         \nu_-\,\kappa(-1)^{s-(e^2-1)/2}
+                         =\nu_-\,\kappa(-1)^s
+\]
+in the notation there, since a cycle of length $j$ and
+sign $\tau$ gives $\tau\kappa(-1)^j$ at minus identity.
+The free element primaries contribute their ordinary
+spinor signs, and the positive space contributes one.
+Consequently the ratio is $\epsilon$ times the spinor
+sign computed with $B(v,v)$ on reflections. On the
+improper component this is $\epsilon\kappa(2)\eta(y)$,
+since the quadratic value is $B(v,v)/2$. Summing and
+using nonvanishing somewhere on that component proves
+the claim for either extension.
+\end{proof}
+
+Use one unit vector $E_U$ for each unordered symbol of
+Section~\ref{sec:abacus}.
+\begin{enumerate}
+\item For a nondegenerate symbol use the even difference
+just specified. Write $h_0$ for the proper nonsquare
+similitude $h$ of Section~\ref{sec:graph-pairs}. The other
+difference is $E_U^{h_0}$.
+\item For a degenerate symbol take the difference $D$
+over the matching forks and set
+$E_U=(D+D^R)/\sqrt2$. Here $D^R$ is over the opposite
+forks, since an improper dual change reverses one
+frame. Each relative fork gives one $S_r$ row restricting
+to a pair by Proposition~\ref{prop:graph-pairs}.
+The diagonal action of $h_0$ preserves each relative
+fork row: in the component calculation the two
+constituents over that orbit already form one spinor
+pair.
+\end{enumerate}
+The only initial freedom is reversal of each difference.
+These vectors are an orthonormal basis of the even part
+of the spinor differences in the indicated series, by
+the stabilizer tests in Section~\ref{sec:graph-pairs}.
+The central sign at $-I$ is
+\begin{equation}\label{eq:gr-central}
+                         \delta\kappa(-1)^r .
+\end{equation}
+Indeed the dual negative space supplies quadratic
+characters on a signed torus of rank $r$ and sign
+$\delta$, giving this product. The pairing with a
+central element is constant on the rational series.
+
+\subsection{Cycle operators with fixed signs}
+
+For $j>0$ and $\tau=\pm1$, separate a signed $j$-cycle
+of hyperbolic two-blocks, with linear or dual return
+according as $\tau=+1$ or $-1$. This removes $4j$
+dimensions. In the vector Levi the returning group is
+$\GL_2(Q)$ or $\GU_2(Q)$, $Q=q^j$, and the residual
+group is $S_k$, where $r=k+j$. The dual class on the
+block has selected eigenvalues $1,-1$. Use its unique
+spinor difference $b_{j,\tau}$ on the kernel of the
+quadratic determinant. It vanishes except at
+$aI_2\,v$ with $v$ regular unipotent. There use
+\begin{equation}\label{eq:gr-block}
+             b_{j,\tau}(aI_2\,v)
+                    =\kappa_\tau(a)\,g_Q\,Y(v),
+        \qquad a^{Q-\tau}=1 ,
+\end{equation}
+where $\kappa_\tau$ is quadratic on this cyclic group,
+$g_Q$ is as in \eqref{eq:rel-constant}, and $Y$ is
+the determinant sign from the fixed regular reference.
+This is the rank-one formula of Sections~\ref{sec:signed}
+and~\ref{sec:rel}: on the special group the two regular
+classes have opposite values, of square
+$\kappa_Q(-1)Q$ by orthogonality and inversion in
+$\SL_2(Q)\simeq\SU_2(Q)$. The scalar acts by
+$\kappa_\tau$ by the product of the selected eigenvalues.
+One may also obtain the support by the commuting
+determinant test. The two possible dual plane types on
+the special group give the same rule up to order
+on unipotents.
+
+Here and below fix the frames as follows. Use an
+orthogonal sum of split four-spaces written together
+as a tensor of a symplectic plane and a symplectic
+multiplicity space with its hyperbolic pairs. Use the
+same regular unipotent on the plane for every pair.
+Twist the pairs by the signed permutation, using
+normalizer representatives and Lang transport in the
+symplectic multiplicity group. It centralizes the
+tuple, lifts to spin and acts trivially on the residual
+space. In particular the regular reference is fixed,
+also on a dual return. Use orthogonal sums of these
+frames for disjoint cycles. The other end orientation
+when all blocks have been used is obtained by conjugating
+the whole prescription by a square reflection.
+
+Form the product of \eqref{eq:gr-block} with an input
+$E$ on $N_k$, extending by zero outside the product
+of the individual kernels, and pull back to the spin
+Levi. Induce by connected Lusztig induction to $G_r$.
+For $k>0$ this defines $J_{j,\tau} E$. For $k=0$ use
+the sum of the inductions in the two end orientations
+divided by $\sqrt2$, with vacuum input one. Thus
+the operators act on even functions, since for $k>0$
+one may use a square reflection on the residual space.
+The sign in \eqref{eq:gr-central} changes by
+$\tau\kappa(-1)^j$, so the new Witt sign is $\tau\delta$
+for input sign $\delta$.
+
+\subsection{Why the cycle matrices have the prescribed magnitudes}
+
+\begin{prop}\label{prop:gr-ind}
+The $J_{j,\tau}$ commute and satisfy
+\eqref{eq:ab-heis} with $J$ in place of $H$. In the
+basis $E_U$ they are real and have the entrywise
+absolute values of $H_{j,\tau}$.
+\end{prop}
+\begin{proof}
+We give the details of the three comparisons needed
+here. They concern the product of difference spaces,
+the two end orientations in Mackey's formula and the
+multiplicities when the connected label has forks.
+
+\smallskip\noindent\textbf{The product.}
+On the vector Levi with several block orbits, the
+rational image of the spin Levi is the kernel of the
+product of quadratic determinants and the residual
+spinor sign. Indeed the obstruction on a hyperbolic
+block is the square root of determinant in the covering.
+On a dual return the connected double cover of the
+determinant torus is still squaring on that torus:
+inversion acts also on its square root. For a permuted
+orbit the obstruction is its return sign, by multiplying
+the cocycles. This proves the assertion also without
+a residual space.
+
+The component paired negatively with $z$ must negate
+the dual lift, so the selected multiplicities of $1,-1$
+on each linear block are equal. Equivalently use the
+vector product: tensoring by its spinor sign negates
+the dual parameter on each factor. There is no
+contribution to a difference from an unfixed tensor.
+For a fixed tensor the product of the intertwiners
+of \eqref{eq:signed-pair} gives precisely the product
+of differences extended by zero as above. Conversely
+these are all differences, by the index-two restriction
+on the vector Levi. In using this description on spin,
+the sign of $z$ is positive throughout: the input
+series and every restriction have this central sign,
+so the characters factor through the rational image.
+Conjugation by a vector element of negative spinor
+sign is the same diagonal action as in the ambient
+group. The product rule is isometric in half norms,
+as is seen by taking the ordinary norm on the vector
+product after extension by zero.
+
+Each balanced block removes equal dimensions on the
+two dual sign spaces. It contributes the same Witt
+factor to both, namely the return sign to the power
+of the selected multiplicity of $-1$ on a block.
+This follows by pairing opposite spaces, with each
+switch of a hyperbolic coordinate reversing the Witt
+sign. The residual spaces therefore have equal rank
+and the same forced Witt sign. These data suffice
+for rational conjugacy. In the linear or unitary
+factor use the eigenspaces and their multiplicities.
+In the residual group match the rational quadratic
+spaces, correcting determinant by an isometry on one
+space. An exchanged pair of eigenvalues on a residual
+space cannot occur here: the normalized rational
+ambient lift is an involution and the multiplier on
+the residual space is one. More explicitly the dual
+Levi can first be taken in the vector special orthogonal
+group, lifting a projective conjugator by a rational
+proper similitude and allowing negation of the lift.
+A common scaling preserves the two even-dimensional
+forms. For the linear factors this gives the two
+possible common choices of sign of the lift, which
+give the same balanced labels under negation.
+When the residual space is absent keep the actual
+family of the maximal isotropic space. Its contribution
+requires exactly the indicated product of Witt signs.
+Thus the same vector calculation applies to every
+series met under restriction, by compatibility of
+rational series with the isogeny and Lusztig induction
+\cite[\S\S9--11]{Bonnafe}.
+
+In a linear orbit of selected dimension $2a$ the two
+unipotent partitions of $a$ must coincide, leaving one
+free partition. For two-blocks this leaves just
+\eqref{eq:gr-block}. A general balanced difference
+space is spanned by refinements into two-blocks with
+all return permutations, keeping the residual functions.
+Indeed apply the refinement proof of
+Section~\ref{sec:triangular} inside each linear factor.
+A split pair leaves an unbalanced line and gives zero.
+Coincident pairs give the permutation centralizer
+acting with positive sign, since the special block
+permutations fix the common regular tuple, including
+on a unitary return. These orthogonal vectors have the
+required number by the partition count. Products and
+refinement commute with induction in the residual
+factor. One direct verification is to pull back by
+the central isogeny from the product of the determinant
+double covers and the residual spin group, using
+\eqref{eq:ell-pull}. On this rational product the
+induction is the product induction. Restriction there
+is injective on differences by the support on the
+individual kernels just proved.
+
+\smallskip\noindent\textbf{Positions.}
+Transitivity now gives commutation of upward operators.
+With no residual space the initial average over end
+orientations becomes the same average for the whole
+tuple, since a residual square reflection is an
+ambient square reflection. Reordering the blocks is
+transport in the symplectic multiplicity group.
+
+For the other commutator apply Mackey \cite{BM} to
+the two inductions. Use common torus coordinates as
+in Proposition~\ref{prop:triangular-K}. A separated
+pair of coordinates can only be matched as a whole,
+up to simultaneous reversal, or lie in the other's
+residual group. Otherwise the intersection splits a
+pair and the restriction vanishes. The return cycles
+are transitive. For coincidence the lengths and signs
+must agree and there are $2j$ identifications. They
+all preserve the source: signed identifications are
+represented in the symplectic multiplicity group
+fixing the regular tuple and acting trivially on the
+residual space. In twisted frames a representative
+can be made rational by the multiplicity torus using
+Lang, still fixing that tuple. Its scalar permutations
+and inversions preserve the quadratic characters.
+When the residual space is empty the two different
+orientations cannot match, since the identifications
+use even coordinate reversals. The two equal-orientation
+terms with their half weights still give $2j$.
+
+Disjoint cycles with unused coordinates give one
+position, since the signed frame changes on the two
+residual groups have the same reversal parity and
+a common unused coordinate corrects it if odd. Its
+contribution is the scalar product of the two smaller
+removals, by the product rule. To see this directly,
+in the common Levi use first the fixed difference on
+each of the two cycles and then an orthonormal basis
+on the residual group. Only the even part contributes
+since a reflection there acts on both source spaces.
+Expanding both restrictions in this basis gives the
+two adjoint matrices. The disjoint frames may be
+taken in the single tensor model used above, so the
+two references in each contraction agree.
+
+If no coordinate remains and both cycles are present
+disjointly there are two positions. Indeed in the full
+signed groups there is one, and the parities of the
+two changes of residual frame must agree. Both even
+and both odd are possible, with no remaining coordinate
+on which to change the common parity. Stabilizing the
+two sets of matched pairs uses only even changes, so
+the positions are distinct. The second can be represented
+by a square reflection on each of the two residual
+spaces of the separate sources, one on each side of
+the first representative. This is a rational position
+in spin: the two reflections have product of square
+spinor sign. The two terms agree by evenness. These
+counts of stable positions are rational counts by
+Lang on the connected intersection Levi. In the common
+Levi there is just the product of the two block
+differences if its Witt test holds, and no contribution
+otherwise. Each smaller removal to the vacuum in our
+convention is $\sqrt2$ times the contraction for one
+orientation, since its input is even. Thus their product
+accounts exactly for the two terms. There is no disjoint
+term when the lengths exceed the available rank. This
+proves the commutator formula.
+
+\smallskip\noindent\textbf{Parity.}
+For a single orientation and individual differences
+the signed coefficient at a target pair is an integer.
+Modulo two it equals the coefficient at either member
+from induction of the source pair sum, by adding and
+subtracting the two integral multiplicities as in
+\eqref{eq:dom-par}. The induction intertwines the
+spinor actions, so these ordinary multiplicities are
+equal on the two target members. In particular a
+difference odd under a residual square reflection
+has zero signed coefficient at an even target, and
+its ordinary coefficient there is even.
+
+For clarity, compute the requisite ordinary coefficients
+in a connected-centre regular embedding of spin. Take
+the same lift of the dual point in the large group
+and its Levi, using an inverse image Levi in the
+embedding. The centralizer there is connected, and
+its roots are precisely those of the connected
+centralizer of the projective point, by central
+projection. The induced unipotent computation on
+this centralizer separates into two orthogonal
+computations, up to central tori and central isogenies.
+In each one the smaller centralizer has the residual
+orthogonal group and a torus of one $j$-cycle of sign
+$\tau$. Indeed one selected coordinate on every pair
+belongs to each eigenspace. This gives the product
+of the two ordinary multiplicities up to a common
+rank sign, by Jordan compatibility
+\cite[Theorem 4.7.2]{GM} as in Section~\ref{sec:sq}.
+Restriction commutes with induction by the torus
+quotient argument of Section~\ref{sec:paired}.
+For each connected label in this calculation restriction
+gives the entire diagonal orbit once, by regular
+embedding theory \cite{Lu88,Bonnafe}. Two connected
+labels giving the same orbit differ by the rational
+component action. Thus one must \emph{sum} the target
+coefficients over that component orbit. On the source
+a nondegenerate equal label gives both spinor pair
+sums together, a fork pair gives just the corresponding
+relative fork sum, and the empty residual space gives
+one pair sum. The additional linear factors have trivial
+unipotent labels. These are also immediate from the
+product calculation and Proposition~\ref{prop:graph-pairs}.
+
+For $k>0$ use Asai's hook and cohook rule
+\cite[Theorem 3.2]{LM}. On an edge between nondegenerate
+labels the single-factor multiplicity is a signed unit.
+If just one endpoint has forks either fork has the
+same signed unit coefficient. Indeed the rule uses the
+sum of the forks. For restriction from forks there are
+two transposed removals with equal sign, and for
+restriction to forks a single removal gives the sum.
+The individual equalities follow also by a residual
+improper change of frame, acting by the graph
+automorphism in both groups. There is no edge with
+two degenerate ends. The plane convention is that of
+Section~\ref{sec:orth}.
+
+We obtain the following lower bounds on an edge.
+\begin{enumerate}
+\item For nondegenerate input and output the ordinary
+coefficient from the whole orbit is a signed unit.
+The odd source contributes evenly at the even target,
+so the even source has odd signed coefficient.
+\item For nondegenerate input and a fork output each
+relative fork receives two identical ordinary terms,
+one for each simultaneous fork choice. The two source
+pair sums contribute equally: apply a proper nonsquare
+similitude preserving the separating Levi and its
+block label. It exchanges the two residual rows and
+fixes each target pair sum. Such a similitude can be
+taken on the residual split space with the same
+multiplier on the blocks, by using a linear map of
+that determinant on the symplectic plane of the block
+model. Thus the ordinary coefficient from the even
+source at either relative fork is a signed unit.
+The two signed coefficients agree in the orders $D,D^R$.
+The coefficient at $E_V$ has magnitude at least $\sqrt2$.
+\item From a specified relative fork to a nondegenerate
+output the ordinary coefficient at each member is a
+signed unit. The two sources related by $R$ therefore
+give the same lower bound $\sqrt2$ at the even target.
+\end{enumerate}
+For the vacuum the $j$ edges give symbols with two
+singles, hence uniform. The two singles come from
+moving a bead from level $-t$ to $j-t$, $1\le t\le j$.
+In the defect-zero order of that family the bipartition
+is the hook $(j-t+1,1^{t-1})$ and the empty partition.
+Thus the single-factor torus coefficient is a signed
+unit by the ordinary rim-hook rule on the signed cycle,
+also in the negative coset. Both oriented torus classes,
+when present, agree on a nondegenerate label. This
+argument includes $j=1$ by the torus convention. Each
+edge from one orientation therefore has odd signed
+coefficient at the even target, giving lower bound
+$\sqrt2$ after averaging. No estimate at a fork target
+is required in this case.
+
+All coordinates are real by integrality before the
+orbit normalizations. Finally induct on the target rank.
+By the commutator the squared norm of a column is
+$2j$ plus the squared norm of the corresponding removal.
+The latter is known by induction. Thus the norm equals
+the reference norm, and the lower bounds just proved
+exhaust it, including in the vacuum case. This proves
+all absolute values and excludes any further entries.
+\end{proof}
