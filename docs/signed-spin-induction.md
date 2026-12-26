@@ -99,8 +99,8 @@ scalar rule. In dimension two a torus row cannot have the required
 nontrivial self-twist. In dimension at least three supply `residual`,
 the ordered difference of a self-twisted residual row at the reference
 point of each returned class. Supply a [starting pair](#starting-pairs-in-dimensions-three-to-six)
-or a callback, which can invoke `signedSpinInduction` on a smaller
-product. Keep the same field and covering character.
+or a callback evaluating a [paired Spin row](paired-spin.md) or
+a smaller product by `signedSpinInduction`. Keep the same field and covering character.
 
 ## Marking a class and completing the frame
 
@@ -348,6 +348,7 @@ console.log(trace.column(value(-1)).toRationalPolynomial().toString());
 
 Here the first output means $i q^{3/2}$. The signed column uses complex
 conjugation. The [scope of the recursion](classical-theory/signed-induction.md#remaining-boundary)
-excludes products matched only by exchanging blocks, reducible
-inductions without a summand projection, and unspecified signed
-cuspidal inputs.
+requires a self-twist on each parabolic factor and an irreducible
+product. For free eigenvalue pairs exchanged by negation, use
+[the twisted Levi formula](paired-spin.md) directly, including for
+cuspidal unitary staircases.

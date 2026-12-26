@@ -412,6 +412,13 @@ residual difference and assembles the ordered pair and signed column.
 `type-a/OrderedTracePolynomial.ts` to evaluate phases while keeping
 the Green and Gauss powers symbolic.
 
+For [exchanged pairs](paired-spin.md), `irreducible/paired/PairedDomain.ts`
+derives the determinant rows and scalar weights. `PairedIntersection.ts`
+enumerates rational Levi representatives. `PairedLinear.ts` inverts
+the local type A transform and `PairedSpinGreen.ts` calibrates the
+twisted Spin Green values using rational two-chain flags.
+`PairedSpinCharacter.ts` combines these with the ordinary torus sum.
+
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`
 subdirectory contains the GO Clifford-induced and canonical outer routes.

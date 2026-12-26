@@ -174,7 +174,7 @@ function boundaries(first: readonly Selection[]): Boundary[] {
 }
 
 function* oddChoices(
-  domain: SignedDomain,
+  domain: Pick<SignedDomain, 'minus' | 'two'>,
   b: Boundary,
   primitive: ReadonlyMap<number, Sign>,
 ): Generator<Choice, void, undefined> {
@@ -242,7 +242,7 @@ function checkedProduct(a: Sign, b: Sign): Sign {
 }
 
 function* complements(
-  domain: SignedDomain,
+  domain: Pick<SignedDomain, 'minus' | 'two'>,
   b: Boundary,
   returnDegree: number,
   primitive: ReadonlyMap<number, Sign>,
@@ -302,7 +302,7 @@ function quotient(
 }
 
 function* isometryStep(
-  domain: SignedDomain,
+  domain: Pick<SignedDomain, 'minus' | 'two'>,
   step: Step,
   block: SignedSpinPrimary,
   first: readonly Selection[],
@@ -351,7 +351,7 @@ function* isometryStep(
 
 /** Two successive bottom spaces for one prescribed signed flag quotient, with all cancellations. */
 export function* signedQuotients(
-  domain: SignedDomain,
+  domain: Pick<SignedDomain, 'minus' | 'two'>,
   step: Step,
   block: SignedSpinPrimary,
 ): Generator<ColumnResult, void, undefined> {

@@ -22,7 +22,9 @@ the norm test, signs and lattice conventions. The
 where a pair of constituents can differ. For irreducible rational
 parabolic products with factorwise quadratic self-twist, use
 [signed induction](signed-spin-induction.md) with the chosen embedding
-and residual trace to recover the ordered pair.
+and residual trace to recover the ordered pair. For a free paired
+spectrum with negation-stable partitions, [paired Spin rows](paired-spin.md)
+also handle elliptic returns.
 
 ## From a dual logarithm to a row
 

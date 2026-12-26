@@ -400,6 +400,9 @@ ordered trace of the residual factor. The
 [starting pairs](signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
 in dimensions three through six supply that trace for both covering
 signs, with individual values on the marked SL, SU and Sp models.
+[Exchanged eigenvalue pairs](paired-spin.md) allow arbitrary compatible
+partitions on free four-sets in dimensions $4m$ of plus type and
+$4m+1$, with linear or unitary returns.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared
@@ -1486,7 +1489,7 @@ class-family enumeration and matching an external table's row numbers.
 | Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                         | External database numbering and native isogeny frames are separate matching work                                       |
 | Full GO/PGO, odd q                             | [Ordinary GSO labels](orthogonal-similitudes.md#ordinary-rows-on-all-components) with an ordered extension or [Clifford induction](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on all four branches. Canonical polar, dual polar and weighted-line selectors on the nonsquare outer component | External table labels and explicit field-element lists. Faithful Spin and half-spin require separate comparisons       |
 | Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                                                                                                          | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                  |
-| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) to Spin for irreducible rational products with factorwise self-twist                                                                                                            | General signed cuspidal inputs, exchanged inducing blocks and signed transport to nonlifting half-spin points          |
+| Spin and half-spin, odd q                      | [Faithful torus expansions](faithful-spin.md) with the orbit norm test, plus [ordered restrictions](signed-spin-induction.md) for rational products and [free paired spectra](paired-spin.md) with arbitrary compatible partitions                                                                            | Other signed cuspidal inputs, exceptional slots and signed transport to nonlifting half-spin points                    |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                      | Native external character numbering requires matching to the returned pinned root frame                                |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                    | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route |
 | Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows through one supplied-class API on all published column strata                                                                                        | Uncertified class inputs, central extensions and unmarked matrix generators retain separate requirements               |
@@ -1607,6 +1610,8 @@ $\zeta_3,\zeta_3^2$ in the PSL₂ ordering. The
 an irreducible rational product to its smaller ordered trace when
 both factors admit the quadratic self-twist. The
 [starting pairs](signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
-give explicit initial values in all four dimension residues. General
-signed cuspidal traces and twists that exchange inducing blocks
-require further input.
+give explicit initial values in all four dimension residues.
+[Paired Spin rows](paired-spin.md) handle exchanged free spectra
+including cuspidal unitary staircases. General semisimple and regular
+labels beyond this domain require the additional local calculations
+of [Theorem 17.4](classical-theory/elliptic-induction.md).

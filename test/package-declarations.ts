@@ -3,6 +3,7 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
+  pairedSpinCharacter,
   signedSpinInduction,
   signedSpinStartingPair,
   ProjectiveUnitaryClassCatalog,
@@ -262,6 +263,35 @@ const faithful: import('tschevie/unipotent').FaithfulSpinCharacter = faithfulSpi
 const conditionalKind: 'individual' | 'sum' | 'projection' = faithful.kind;
 const faithfulTerms: readonly import('tschevie').SpinTorusTerm[] = faithful.terms;
 const faithfulValues: import('tschevie').SpinUniformValues = faithful.unipotent;
+const returnBlock: import('tschevie').PairedSpinBlock = {
+  degree: 1,
+  sign: -1,
+  phase: new Rational(1, 8),
+  partition: [1],
+};
+const pairedLabel: import('tschevie/unipotent').PairedSpinParameter = {
+  dimension: 5,
+  multiplier: new Rational(1, 2),
+  blocks: [returnBlock],
+};
+const paired: import('tschevie').PairedSpinCharacter = pairedSpinCharacter(3n, pairedLabel);
+const framedPoint: import('tschevie').PairedSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+  lift: 1,
+  spinor: 1,
+  cut: (_tuple: import('tschevie').PairedSpinCut) => 1,
+  transport: (
+    _source: import('tschevie').PairedSpinSource,
+  ): import('tschevie').PairedSpinTransport => ({ sign: 1 }),
+  complete: (_flag: import('tschevie').PairedSpinFlag) => ({ spinor: 1 }),
+};
+const pairedTrace: import('tschevie/unipotent').PairedSpinTrace = paired.trace(framedPoint);
+const pairedTerms: readonly import('tschevie').PairedSpinTerm[] = pairedTrace.terms;
+const pairedColumn: import('tschevie').CyclotomicHalfPolynomial = pairedTrace.column(pairedTrace);
+// @ts-expect-error The sign of the actual spin lift is mandatory.
+paired.trace({ ...framedPoint, lift: undefined });
+// @ts-expect-error A return has a linear or unitary sign.
+const invalidReturn: import('tschevie').PairedSpinBlock = { ...returnBlock, sign: 0 };
 const signedProduct: import('tschevie').SignedSpinProduct = {
   group: 'SO',
   linear: { factors: [{ degree: 2, partition: [1], character: 'b' }] },

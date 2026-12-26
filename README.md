@@ -84,6 +84,8 @@ each factor, [signed induction](docs/signed-spin-induction.md) orders the
 two constituents on Ω or Spin using a marked class and a smaller trace.
 [Starting pairs in dimensions three to six](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
 give both central signs and can be used recursively in arbitrary rank.
+[Exchanged eigenvalue pairs](docs/paired-spin.md) allow arbitrary
+common partitions on free four-sets, including repeated unitary staircases.
 
 ## From a class to a symbolic formula
 

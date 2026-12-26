@@ -111,9 +111,12 @@ function transport(
   return value.scale(scalar.mul(sign));
 }
 
-function trace(domain: SignedDomain, terms: SignedSpinTerm[]): SignedSpinTrace {
-  const fieldSize = domain.field.q,
-    coveringSign = domain.coveringSign;
+/** Common Clifford reconstruction and signed column pairing in a fixed central sector. */
+export function spinTrace<T>(
+  fieldSize: bigint,
+  coveringSign: 1 | -1,
+  terms: readonly (T & { readonly contribution: CyclotomicHalfPolynomial })[],
+) {
   const difference = terms.reduce(
     (sum, t) => sum.add(t.contribution),
     new CyclotomicHalfPolynomial([]),
@@ -128,7 +131,9 @@ function trace(domain: SignedDomain, terms: SignedSpinTerm[]): SignedSpinTrace {
       average.add(difference.scale(half.neg())),
     ]);
   }
-  function column(anchor: SignedSpinTrace): CyclotomicHalfPolynomial {
+  function column(
+    anchor: Pick<SignedSpinTrace, 'fieldSize' | 'coveringSign' | 'difference'>,
+  ): CyclotomicHalfPolynomial {
     if (fieldSize !== anchor.fieldSize || coveringSign !== anchor.coveringSign) {
       throw new RangeError('Choose an anchor in the same field and covering sector');
     }
@@ -182,5 +187,5 @@ export function signedSpinInduction(
       }
     }
   }
-  return trace(domain, terms);
+  return spinTrace(domain.field.q, domain.coveringSign, terms);
 }

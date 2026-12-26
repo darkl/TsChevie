@@ -45,6 +45,44 @@ export function unitaryRegularScalar(
   return result;
 }
 
+/** Chain and regular factors common to the full determinant trace and its SU restriction. */
+export function unitaryTraceWeight(
+  n: number,
+  d: number,
+  primary: readonly { readonly degree: number; readonly partition: readonly number[] }[],
+) {
+  const m = n / d;
+  const k = primary.reduce(
+    (sum, p) => sum + p.degree * p.partition.reduce((s, part, j) => s + j * part, 0),
+    0,
+  );
+  const b =
+    (m * (m - 1)) / 2 +
+    primary.reduce(
+      (sum, p) =>
+        sum +
+        (p.degree - 1) * p.partition.reduce((s, part) => s + part, 0) +
+        p.degree * p.partition.reduce((s, part) => s + (part * (part - 1)) / 2, 0),
+      0,
+    );
+  const half = Math.floor((n - 1) / 2),
+    multiples = Math.floor(half / d);
+  const quadraticGauss = n % 2 === 0 && (n / 2) % d !== 0;
+  let constant = (-1) ** (Math.floor(n / 2) + multiples);
+  if (n % 2 === 0 && !quadraticGauss) {
+    constant = -constant;
+  }
+  const pairedPower = (half * (half + 1)) / 2 - (d * multiples * (multiples + 1)) / 2;
+  const regularScalar: UnitaryRegularScalar = Object.freeze({
+    kind: 'unitary-regular-scalar',
+    order: d,
+    minusOnePower: (pairedPower % 2) as 0 | 1,
+    quadraticGauss,
+  });
+
+  return { k, b, half, multiples, constant, regularScalar };
+}
+
 /** Build q-free divisor components with ordinary GU rows in dimensions n/d.
  * Polynomial factors include both Weyl signs, flag reversal, the class mark and Fourier weight.
  * alpha(-1) and the middle Gauss sum remain typed finite-field factors. */
@@ -89,33 +127,7 @@ export function unitaryTraceComponents(
       }),
     );
     const m = n / d;
-    const k = primary.reduce(
-      (sum, p) => sum + p.degree * p.partition.reduce((s, part, j) => s + j * part, 0),
-      0,
-    );
-    const b =
-      (m * (m - 1)) / 2 +
-      primary.reduce(
-        (sum, p) =>
-          sum +
-          (p.degree - 1) * p.partition.reduce((s, part) => s + part, 0) +
-          p.degree * p.partition.reduce((s, part) => s + (part * (part - 1)) / 2, 0),
-        0,
-      );
-    const half = Math.floor((n - 1) / 2),
-      multiples = Math.floor(half / d);
-    const quadraticGauss = n % 2 === 0 && (n / 2) % d !== 0;
-    let constant = (-1) ** (Math.floor(n / 2) + multiples);
-    if (n % 2 === 0 && !quadraticGauss) {
-      constant = -constant;
-    }
-    const pairedPower = (half * (half + 1)) / 2 - (d * multiples * (multiples + 1)) / 2;
-    const regularScalar: UnitaryRegularScalar = Object.freeze({
-      kind: 'unitary-regular-scalar',
-      order: d,
-      minusOnePower: (pairedPower % 2) as 0 | 1,
-      quadraticGauss,
-    });
+    const { k, b, half, multiples, constant, regularScalar } = unitaryTraceWeight(n, d, primary);
     const r = determinantFourierWeight(
       d,
       source.parameter.labelPower + selection.originPower - selection.index,

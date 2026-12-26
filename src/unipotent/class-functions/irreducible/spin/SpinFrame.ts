@@ -31,6 +31,7 @@ export interface SpinFrame {
   readonly kernel: SemisimpleElement;
   readonly lattice: RationalMatrix;
   readonly logarithm: readonly Rational[];
+  readonly coveringSign: 1 | -1;
   readonly normalized: readonly Rational[];
 }
 
@@ -86,6 +87,7 @@ export function spinFrame(
   input: RootDatum | RootDatumCoset,
   q: number | bigint,
   coordinates: readonly TorsionCoordinate[],
+  coveringSign: 1 | -1 = -1,
 ): SpinFrame {
   const field = finiteField(q, 0);
   if (field.characteristic === 2) {
@@ -156,6 +158,7 @@ export function spinFrame(
     rootOrder,
     logarithm,
     normalized,
+    coveringSign,
   };
 }
 
@@ -170,8 +173,12 @@ export function spinTorusWeight(frame: SpinFrame, action: Matrix): readonly bigi
     }
     return weight.numerator;
   });
-  if (!kernel.evaluate(character).equals(new Rational(1, 2))) {
-    throw new RangeError('The torus character must be faithful on the Spin kernel');
+  const expected = new Rational(1 - frame.coveringSign, 4);
+  if (!kernel.evaluate(character).equals(expected)) {
+    if (frame.coveringSign === -1) {
+      throw new RangeError('The torus character must be faithful on the Spin kernel');
+    }
+    throw new RangeError('The vector-sector torus character must kill the Spin kernel');
   }
   return Object.freeze(character);
 }

@@ -927,6 +927,20 @@ export type {
   SpinUniformity,
 } from './class-functions/irreducible/spin/SpinUniformity.js';
 export { signedSpinInduction } from './class-functions/irreducible/signed/SignedSpinInduction.js';
+export { pairedSpinCharacter } from './class-functions/irreducible/paired/PairedSpinCharacter.js';
+export type {
+  PairedSpinBlock,
+  PairedSpinCharacter,
+  PairedSpinClass,
+  PairedSpinCut,
+  PairedSpinFlag,
+  PairedSpinParameter,
+  PairedSpinPrimary,
+  PairedSpinSource,
+  PairedSpinTerm,
+  PairedSpinTrace,
+  PairedSpinTransport,
+} from './class-functions/irreducible/paired/PairedSpinTypes.js';
 export type {
   SignedSpinClass,
   SignedSpinColumn,

@@ -156,7 +156,14 @@ export function faithfulSpinCharacter(
   fieldSize: number | bigint,
   parameter: SpinPairParameter | MarkedSpinParameter,
 ): FaithfulSpinCharacter {
-  const frame = spinFrame(input, fieldSize, parameter.logarithm);
+  return spinFibre(spinFrame(input, fieldSize, parameter.logarithm), parameter);
+}
+
+/** Assemble the ordinary fibre after the central sign has been fixed in the lattice frame. */
+export function spinFibre(
+  frame: SpinFrame,
+  parameter: SpinPairParameter | MarkedSpinParameter,
+): FaithfulSpinCharacter {
   const data = parameter.tori ?? spinPairCentralizer(frame, parameter.partitions);
   const uniform = spinUniformity(frame, data);
   let unipotent: SpinUniformValues | undefined;

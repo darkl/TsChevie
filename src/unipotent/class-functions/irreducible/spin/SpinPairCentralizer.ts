@@ -36,8 +36,7 @@ function matchingSlots(values: readonly Rational[], phase: Rational): number[] {
   return slots;
 }
 
-// For a nonsquare multiplier the normalized pair {y,y^-1} returns
-// under y -> -y^q. Track the chosen member until the first return.
+// The normalized Frobenius is y ↦ κ(μ)y^q in multiplicative coordinates.
 function returnFactors(frame: SpinFrame, labels?: readonly Partition[]): ReturnFactor[] {
   const values = frame.normalized;
   const factors: ReturnFactor[] = [];
@@ -68,7 +67,7 @@ function returnFactors(frame: SpinFrame, labels?: readonly Partition[]): ReturnF
         used.add(index);
       }
       slots.push(list);
-      phase = moduloOne(phase.mul(frame.field.q).add(half));
+      phase = moduloOne(phase.mul(frame.field.q).add(new Rational(1 - frame.coveringSign, 4)));
     } while (!phase.equals(start) && !phase.equals(moduloOne(start.neg())));
 
     const multiplicity = slots[0].length;
