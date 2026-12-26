@@ -164,6 +164,10 @@ to the signed terms in the theorem.
    Replacing $\widehat s$ by $v\widehat s$ reindexes the
    same sum.
 
+For every larger staircase core in the pure self-opposite
+series, [Section 29](halfspin-cores.md) gives the residual
+half-spin trace and a finite sign test on the other coset.
+
 ## Exact checks
 
 The following use the one-based numbering of T. Breuer's
