@@ -926,3 +926,18 @@ export type {
   SpinTorusData,
   SpinUniformity,
 } from './class-functions/irreducible/spin/SpinUniformity.js';
+export { signedSpinInduction } from './class-functions/irreducible/signed/SignedSpinInduction.js';
+export type {
+  SignedSpinClass,
+  SignedSpinColumn,
+  SignedSpinComplement,
+  SignedSpinCompletion,
+  SignedSpinFixed,
+  SignedSpinFrame,
+  SignedSpinFree,
+  SignedSpinPrimary,
+  SignedSpinProduct,
+  SignedSpinSelection,
+  SignedSpinTerm,
+  SignedSpinTrace,
+} from './class-functions/irreducible/signed/SignedSpinTypes.js';

@@ -3,6 +3,7 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
+  signedSpinInduction,
   ProjectiveUnitaryClassCatalog,
   ProjectiveUnitaryJordanCatalog,
   type ProjectiveUnitaryJordanInfo,
@@ -260,6 +261,33 @@ const faithful: import('tschevie/unipotent').FaithfulSpinCharacter = faithfulSpi
 const conditionalKind: 'individual' | 'sum' | 'projection' = faithful.kind;
 const faithfulTerms: readonly import('tschevie').SpinTorusTerm[] = faithful.terms;
 const faithfulValues: import('tschevie').SpinUniformValues = faithful.unipotent;
+const signedProduct: import('tschevie').SignedSpinProduct = {
+  group: 'SO',
+  linear: { factors: [{ degree: 2, partition: [1], character: 'b' }] },
+  character: [5],
+  residualDimension: 1,
+};
+const signedPoint: import('tschevie/unipotent').SignedSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [5], signs: [1] }],
+  spinor: 1,
+  complete: (
+    frame: import('tschevie').SignedSpinFrame,
+  ): import('tschevie').SignedSpinCompletion => ({ spinor: 1 }),
+};
+const signedTrace: import('tschevie').SignedSpinTrace = signedSpinInduction(
+  9,
+  signedProduct,
+  signedPoint,
+);
+const signedColumn: import('tschevie/unipotent').CyclotomicHalfPolynomial =
+  signedTrace.column(signedTrace);
+const signedPair: readonly [typeof signedColumn, typeof signedColumn] =
+  signedTrace.constituents(signedColumn);
+// @ts-expect-error Standard general spin must specify the scalar character.
+const missingSpinScalar: import('tschevie').SignedSpinProduct = {
+  ...signedProduct,
+  group: 'GSpin',
+};
 const spinOptions: import('tschevie/unipotent').ExactValueTableOptions = {
   exact: true,
   fieldSize: 3,

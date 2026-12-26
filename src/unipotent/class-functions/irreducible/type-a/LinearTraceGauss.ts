@@ -1,5 +1,26 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { finiteField } from '../../../../algebra/FiniteField.js';
+import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
+
+function quadraticScale(field: FiniteField, power: number, squareClass: 1 | -1): number {
+  return (-1) ** ((field.exponent - 1) * power) * squareClass ** power;
+}
+
+/** Absolute-trace quadratic Gauss power with the positive real square root of q kept formal. */
+export function quadraticGaussPower(
+  field: FiniteField,
+  power: number,
+  squareClass: 1 | -1,
+): CyclotomicHalfPolynomial {
+  if (field.characteristic === 2) {
+    throw new RangeError('Quadratic Gauss powers require odd characteristic');
+  }
+  let coefficient = CyclotomicNumber.of(quadraticScale(field, power, squareClass));
+  if (field.characteristic % 4 === 3) {
+    coefficient = coefficient.mul(CyclotomicNumber.rootOfUnity(4, field.exponent * power));
+  }
+  return new CyclotomicHalfPolynomial([coefficient], power / 2);
+}
 
 /** Product of all nontrivial order-d Gauss sums for the absolute-trace additive character.
  * Pair inverse characters first. Hasse–Davenport gives the quadratic sum over extensions. */
@@ -20,7 +41,7 @@ export function linearGaussProduct(
   }
   const k = order / 2,
     exponent = field.exponent * power;
-  const sign = (-1) ** ((field.exponent - 1) * power) * squareClass ** power;
+  const sign = quadraticScale(field, power, squareClass);
   const pairing =
     (((fieldSize - 1n) / BigInt(order)) * BigInt((k * (k - 1)) / 2) * BigInt(power)) % 2n;
   const scalar =
