@@ -219,11 +219,12 @@ An induction with several irreducible constituents supplies an
 operator on the full induction. A further projection would be
 needed to select a particular irreducible summand.
 
-The rational half-spin elements outside the spin image still
-require the [separate transport test](spinor-kernel.md#half-spin-classes-including-those-without-a-rational-spin-lift).
-The recursion does not identify either of their two possible
-lifts with a rational spin element. For actual rational spin
-points the transported central sign is retained at every step.
+For rational half-spin elements outside the spin image,
+the [lifted orbit formula](exceptional-slots.md#half-spin-on-the-other-coset)
+evaluates the stated semisimple, regular and minimal 2-core
+labels. The [separate support test](spinor-kernel.md#half-spin-classes-including-those-without-a-rational-spin-lift)
+applies more generally. For actual rational spin points the
+transported central sign is retained at every step.
 
 The split element and extension choices in T. Shoji,
 [Generalized Green functions and unipotent classes for finite

@@ -1615,3 +1615,7 @@ give explicit initial values in all four dimension residues.
 including cuspidal unitary staircases. General semisimple and regular
 labels beyond this domain require the additional local calculations
 of [Theorem 17.4](classical-theory/elliptic-induction.md).
+The [exceptional slots and half-spin formulas](classical-theory/exceptional-slots.md)
+describe the additional local data for minimal 2-cores, exchanged symplectic
+factors and signed values on the other half-spin coset. These formulas are
+not yet exposed by the ordered Spin evaluators.

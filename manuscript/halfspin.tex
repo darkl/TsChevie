@@ -1,0 +1,287 @@
+\section{Half-spin elements without rational spin lifts}\label{sec:half}
+
+An algebraic central quotient can have rational elements that
+are missed by taking the quotient of rational points. Choosing
+one of the two vector representatives of such an element and
+applying a formula for a rational vector class would require
+a change of Frobenius. We describe the change locally in the
+centralizer and keep the original rational torus character.
+An extra issue is that a semisimple centralizer in the quotient
+can be disconnected.
+
+\subsection{The two lattices and the two lifts}
+
+Take the split group $\widehat{\bG}=\mathrm{Spin}_{2n}$ with
+$n$ even, $n\ge4$, and $q$ odd. Let $z$ be the vector kernel
+sign and $v$ one of the central lifts of minus identity.
+Then $v^2=1$ and $F(v)=v$. Write
+\[
+       f:\widehat{\bG}\longrightarrow
+             \bG=\widehat{\bG}/\langle v\rangle,\qquad
+       \widehat G=\widehat{\bG}^F,\quad G=\bG^F .
+\]
+We use $z$ also for its surviving image. With the usual signed
+coordinates, put
+\[
+ Q_D=\{b\in\Z^n:\textstyle\sum b_i\ \text{even}\},\quad
+ h=(1/2,\ldots,1/2),\quad X_\eta=Q_D+\Z(h+\eta e_1).
+\]
+The weight lattice of the quotient is $X_\eta$ for one
+$\eta\in\{0,1\}$, determined by annihilating $v$. The dual
+torus point uses logarithms modulo $X_\eta$, and a primal
+point modulo its dual lattice. Projecting the dual point to
+the adjoint dual of $\widehat{\bG}$ keeps its logarithms only
+modulo $\Z^n+\Z h$. A lift through this projection, if rational,
+must be retained when evaluating characters of $G$.
+
+In particular for a dual point with logarithm $b$ the component
+test in the marked torus uses
+\[
+ W_1=\{w:bw-b\in X_\eta\},\qquad
+ W_0=\langle s_\alpha:\pair{b}{\alpha^\vee}\in\Z\rangle,
+                \qquad A=(W_1/W_0)^{F^*}.
+\]
+The roots in the second test are primal. Indeed each component
+meets the torus normalizer by conjugacy of maximal tori in the
+identity component, and the kernel on components is exactly
+the connected Weyl group. Rational representatives of fixed
+components exist by Lang. In the larger lattice $W_0$ is
+unchanged, so the component group embeds in that of the
+projected point. In the absence of slots with $x^2=\mu$ the
+only possible nonidentity component is negation, as in
+Section~\ref{sec:dom}. Its word $w$ survives precisely when
+\begin{equation}\label{eq:half-lattice}
+             (-1)^{n/2}\prod_{i\in I} y_i=(-1)^\eta ,
+\end{equation}
+where $I$ records the inverted source coordinates and
+$y_i=x_i/\sqrt\mu$ are the exponentials of $b_i$.
+Indeed $bw-b=h+\rho$ with $\rho$ integral, and
+$\sum\rho_i=-2\sum_{i\in I} b_i-n/2$. The product in
+\eqref{eq:half-lattice} is a sign by taking products in
+the negation equation. This proves the test and also its
+independence of the word modulo $W_0$. It is in addition
+to the rationality test on the dual point itself.
+
+For $su\in G$ with commuting semisimple and unipotent parts,
+choose a geometric lift $\widehat s$ of $s$. Use the unique
+unipotent lift $\widehat u$ of $u$. Write
+\[
+ F(\widehat s)=v^e\widehat s,\qquad e\in\{0,1\},\qquad
+ \widehat{\bH}=C_{\widehat{\bG}}(\widehat s),\quad
+ \bH=C_{\bG}^\circ(s).
+\]
+The bit $e$ is independent of the lift. The centralizer
+$\widehat{\bH}$ is connected by simple connectedness
+\cite[Theorem 8.1]{StEnd}, is $F$-stable, and maps onto
+$\bH$ by central isogeny. Indeed commutation modulo the
+finite kernel is commutation on the identity component.
+Also $\widehat u$ centralizes $\widehat s$, by uniqueness
+of the unipotent lift. The vector image $g$ of $\widehat s$
+satisfies $F(g)=(-1)^e g$. In particular even the two
+geometric lifts of the semisimple part fail to be rational
+when $e=1$.
+
+\subsection{An orbit sum on the covering torus}
+
+Use the primal torus and Levi $\bT\subseteq\bL$ belonging to
+$a,w$ as in Section~\ref{sec:ell}, now for $\bG$. Write hats
+for their algebraic inverse images under $f$. For $a=1$ take
+$\bL=\bT$ and $Y=1$ on its unipotent set. For $a\ne1$ use
+the normalized regular trace $Y$ on $L$ of that section,
+extended by zero on the other classes. Put $\widehat Y=f^*Y$
+on the rational unipotents of $\widehat{\bL}$.
+For either case form the following set in the covering torus:
+\[
+ \mathcal T_e=
+ \big\{t\in Z(\widehat{\bL}):\
+       F(t)=v^e t,\quad t\in\widehat s^{\,\widehat{\bG}}\big\}.
+\]
+It is a finite calculation with the geometric Weyl orbit.
+Choose $h_t\in\widehat G$ with
+$h_t t h_t^{-1}=\widehat s$. Use
+$\widehat H=\widehat{\bH}^F$, $\widehat L=\widehat{\bL}^F$ and put
+\begin{equation}\label{eq:half-k}
+ K_{a,w}(su)=\sum_{t\in\mathcal T_e}
+          \theta(f(t))\left(
+ R_{{}^{h_t}\widehat L}^{\widehat H}
+                    ({}^{h_t}\widehat Y)\right)(\widehat u).
+\end{equation}
+Here $\theta$ is the character of $T$ for the actual quotient
+dual point. In particular the argument $f(t)$ is rational.
+
+\begin{thm}\label{thm:half}
+For $G$ as above the formulas of Theorem~\ref{thm:ell} hold
+with \eqref{eq:half-k} in place of \eqref{eq:ell-local},
+and $P_{1,w}=K_{1,w}$. They give the semisimple and regular
+rows on \emph{both} cosets of $f(\widehat G)$.
+For $a\ne1$ the only minimal Levis upstairs are those of
+two-blocks with no residual space. For the local factors on
+the vector side use
+\[
+             \alpha\longmapsto (-1)^e\alpha^q
+\]
+on eigenvalues of $g$. For $e=1$ the two fixed spaces
+are exchanged and contribute one return over $q^2$.
+Theorem~\ref{thm:dom} holds with the same replacements when
+the dual point satisfies its hypotheses and its negating
+component survives in \eqref{eq:half-lattice}. In particular
+the pair sum there is computed with the same lifted orbit
+rule for the ordinary tori. If negation fails to survive,
+the ordinary type A formula gives a single character on
+this domain.
+\end{thm}
+
+\begin{proof}
+First consider a nonidentity component. The dual of a
+half-spin group has fundamental group of order two, so its
+semisimple centralizer component group has order at most two
+by the commutator embedding \cite[\S8]{Bonnafe}. Equivalently
+use the lattice test above, since $W_1$ acts trivially on
+$X_\eta/Q_D$ and the stabilizer modulo $Q_D$ gives the
+connected Weyl group by Steinberg's theorem. The nontrivial
+character of the primal centre pulls back to the character
+of the spin centre trivial on $v$ and negative on $z$.
+Its support in simple-root coordinates is a half-weight
+support in Lemma~\ref{lem:ell-list}. In particular the
+minimal Levi upstairs has just two-blocks. Its component
+centre has order two, detected by this character, so
+\[
+                      v\in Z(\widehat{\bL})^\circ .
+\]
+The minimal Levi may equally be obtained from the Weyl
+word in the quotient, since the central isogeny does not
+change its fixed space over $\Q$. The quotient preserves
+the component centre of this Levi and the primitive character
+on each derived $A_1$. In particular the regular unipotent
+marks correspond. More directly, any point in $L$ can be
+lifted to a rational point of $\widehat{\bL}$ after removing
+a central factor: solve $d^{-1}F(d)=v$ inside the connected
+centre by Lang when that obstruction occurs. Thus the
+support argument with the two-dimensional determinants in
+Theorem~\ref{thm:ell} applies here too. The source of the
+nonidentity Fourier component is a scalar multiple of
+$\theta$ on the centre times the regular trace, zero
+elsewhere. The Gelfand--Graev calculation giving
+\eqref{eq:ell-gauss} and \eqref{eq:ell-scale} is unchanged,
+using the adjoint connecting map for $\bG$. In particular
+the denominator is computed at the ordinary rational
+regular unipotent, for which $e=0$.
+
+We prove the orbit rule including its multiplicity. By the
+character formula \cite[Theorem 2.1]{MR}, for each rational
+$\bar t\in Z(\bL)$ conjugate to $s$ in $G$ one must take
+one transported unipotent term for each $H$-orbit of
+transporters from $\bar t$ to $s$. Indeed the central source
+leaves the whole Levi in the connected centralizer, and each
+such orbit cancels the denominator $|H|$. Here $H=\bH^F$.
+The distinction between this group and the full rational
+centralizer matters.
+
+For a transporter $h$ use any geometric lift $\widehat h$
+and assign to it $t=\widehat h^{-1}\widehat s\widehat h$.
+This is independent of the lift and is constant on its
+left $H$-orbit, since the inverse image of $\bH$ equals
+$\widehat{\bH}$, which contains the central kernel.
+The resulting $t$ is central in $\widehat{\bL}$ by
+connectedness of this Levi and finiteness of the possible
+commutators. It has $F(t)=v^e t$ since the lift of $h$ is
+fixed up to a central element. Conversely for any point in
+$\mathcal T_e$ the transporter to $\widehat s$ is stable by
+Frobenius and is a torsor for the connected
+$\widehat{\bH}$. Lang gives the required rational $h_t$.
+Two transporters giving the same $t$ differ downstairs by
+an element of $H$. This proves the bijection. In particular
+if $t$ and $vt$ both occur they give \emph{two} terms, and
+the two transported traces need not agree. Changing
+$\widehat s$ to $v\widehat s$ simply reindexes the sum by
+$t\mapsto vt$. Apply \eqref{eq:ell-pull} to
+$\widehat{\bH}\to\bH$ to get \eqref{eq:half-k}.
+The same argument for a torus gives the ordinary formula.
+
+For the factorization apply \eqref{eq:ell-pull} again to the
+derived cover times the connected centre of
+$\widehat{\bH}$. The vector eigenspaces are permuted as
+claimed, directly from $F(g)=(-1)^e g$. On each free pair
+one takes the usual linear or unitary return. When $e=1$
+and the two fixed spaces occur, take the spin group on the
+positive one with its actual $F^2$-structure. The reduction
+to a return is exactly the cycle argument of
+Section~\ref{sec:ell-factors}. For a nonzero two-block
+contribution each fixed space is assembled from full
+two-block orbits over its return field. Thus it is split
+there by the isotropic-line argument of that section, with
+the end node specified by the transported embedding.
+The local formulas \eqref{eq:ell-a} and \eqref{eq:ell-twist}
+apply with the source scalar taken from $\widehat Y$ on the
+image of the reference tuple. This includes any change of
+regular orientation when the fixed spaces exchange.
+
+Finally the proof of Theorem~\ref{thm:dom} uses only the
+component group of the marked point, the fixed Weyl cosets,
+the regular comparison and the Jordan scalar products.
+All the intermediate Levis contain the prescribed word
+for $a$, which still satisfies the same lattice test.
+Their connected Weyl groups are unchanged and no new
+component is possible. Both induction rules and the
+integrality proof therefore apply. In the absence of $a$
+the connected type A labels are uniform and the restriction
+in a regular embedding is irreducible, proving the last
+assertion.
+\end{proof}
+
+\subsection{A nonzero value off the spin image}
+
+Take $n=2m$, $m\ge2$, and $q\equiv3\bmod4$. Use
+$X_0$, the split torus, $\mu=-1$, and $x_i=1$ throughout.
+Choose $b=(1/4,\ldots,1/4)$, so that
+$(q-1)b\in X_0$, with half-integral entries. Inversion on
+all entries realizes negation and passes \eqref{eq:half-lattice}.
+The covering sign is negative. Take the minimal Levi for
+$a=-w_0$ in this torus. Its selected two-spaces use the first
+member of each matched pair and the opposite of the second.
+Its connected centre upstairs has coordinates
+\[
+              (a_1,\ldots,a_m,a_m^{-1},\ldots,a_1^{-1}).
+\]
+Indeed the corresponding cocharacters $e_i-e_{n+1-i}$
+span the full lattice in this subspace of $Q_D$.
+
+Choose $a_i\in\F_{q^2}^\times$ with $a_i^q=-a_i$, distinct
+up to sign and inversion, and with $a_i^2\ne-1$. These choices
+exist for $m\le(q-3)/4$, since the nonzero trace-zero line
+has $q-1$ points and, after excluding two roots, the orbits
+under sign and inversion have size four. This size condition
+is only for the example. Take the point $\widehat s$ of
+the displayed connected centre with these coordinates.
+Then $F(\widehat s)=v\widehat s$, since the central lift of
+minus identity in that torus is $v$. The distinct eigenvalue
+pairs show that its spin centralizer is just the displayed
+Levi. Take a rational regular unipotent $\widehat u$ of this
+Levi. For every partition in Theorem~\ref{thm:dom} we have
+\begin{equation}\label{eq:half-check}
+       |\Delta(f(\widehat s\widehat u))|
+                  = q^{m/2}\varphi_{\alpha,\beta}(1).
+\end{equation}
+
+Indeed a contributing transported minimal Levi must equal
+the centralizer by dimension. Only the untwisted term can
+do so: the map from the fixed $W_m$ to the relative Weyl
+group sends permutations to permutations and internal swaps
+to reversals, hence is an isomorphism, and Frobenius is split.
+For that term the points of $\mathcal T_1$ form the orbit of
+$\widehat s$ under the relative signed permutations. All
+$|W_m|$ points are distinct, are in the connected centre
+and have $\theta(f(t))=1$, since $(q-1)b$ pairs to zero
+with its cocharacters. The regular trace is the same at
+every transport. In fact block permutations lift rationally
+by their square determinant on the selected half, and a
+reversal interchanges two hyperbolic pairs with their duals,
+a product of two reflections of equal norm. On the derived
+$\SL_2$ it induces inverse transpose, which is inner by the
+rational alternating matrix of determinant one. Thus all
+returns preserve the chosen regular class. The denominator
+in \eqref{eq:ell-scale} has absolute value one, and in
+\eqref{eq:ell-gauss} exactly $m$ simple coordinates have
+quadratic character by the support calculation in
+Lemma~\ref{lem:ell-list}. The average in \eqref{eq:dom}
+now gives \eqref{eq:half-check}.

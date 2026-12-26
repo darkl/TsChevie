@@ -1,0 +1,533 @@
+\section{Symplectic factors exchanged by Frobenius}\label{sec:sq}
+
+We turn to $x^2=\mu$. Here even a sum over the diagonal orbit
+can have a part orthogonal to every torus character. We shall
+compute the difference for a family that includes nonuniform
+labels. The important change is that on the ordinary side of
+the parity argument the Weyl element now returns as its
+\emph{square}.
+
+\subsection{The signed formula}
+
+Let $\bG=\mathrm{Spin}_{2n+1}$, $q$ odd, with a rational
+similitude lift of the dual point of nonsquare multiplier $\mu$.
+Suppose $c,-c$, where $c^2=\mu$, have eigenspaces of dimension
+$2r$ each, with $r>0$. Allow also the exchanged slots of
+Section~\ref{sec:dom} with arbitrary common partitions $\nu_i$,
+and no slot with $x^2=-\mu$. Thus
+$n=2r+2\sum_i e_i d_i$, with $e_i$ the length of the orbit
+of a pair of exchanged slots. In the connected dual centralizer
+there are two symplectic factors of rank $r$, with a single
+return over $q^2$. We use the unipotent labels of
+$\Sp_{2r}(q^2)$ for this return. Central tori and central
+isogenies here preserve unipotent labels. Use an odd-defect
+symbol of absolute defect one, writing the longer row first.
+Its two beta sets give a bipartition $(\alpha,\beta)$ of $r$,
+with $((r),\varnothing)$ for the trivial character. These
+are the principal Harish--Chandra series labels.
+
+Choose matching bases of the two symplectic factors. The
+negating component $a$ and the based Frobenius interchange
+their Weyl groups, with the same identification. Indeed after
+choosing a symplectic frame over $q^2$ on the first space use
+its Frobenius image on the second. The pure interchange is
+symplectic. The ordinary centralizer of the lift is connected,
+and comparison of multipliers again gives component group of
+order two in the adjoint dual. The fixed Weyl group on these
+factors is diagonal $W_r$, with trivial Frobenius action.
+Write $b(w)$ for this coordinate, retaining $r_i(w)$ on
+the other factors. In the rational return group the
+interchange induces a field action up to changes of frame.
+It fixes the unipotent labels: it preserves the torus types
+and their inductions, and the unipotent characters here have
+distinct uniform projections \cite[Proposition 3.3]{P1}.
+Thus the label specifies a pair of actual irreducibles in $G$.
+
+\begin{thm}\label{thm:sq}
+Under these hypotheses the signed difference of this pair, in
+the order specified by the formula, is
+\[
+ \Delta=\frac{\epsilon_G\epsilon_C}{|W^a|}
+ \sum_{w\in W^a}\varphi_{\alpha,\beta}(b(w))
+       \prod_i[\nu_i](r_i(w))\,P_{a,w}.
+\]
+The terms use \eqref{eq:ell-local} and \eqref{eq:ell-scale}
+on the original marked spin class. In particular
+$\Delta(zx)=-\Delta(x)$. The order on the semisimple pair
+starts with $\rho_1$. For the pair induced to standard general
+spin with compatible scalar character the signed convolution
+is $\Delta(x)\overline{\Delta(y)}$ on spin arguments.
+\end{thm}
+
+\subsection{The ordinary induction used in the comparison}
+
+We first describe the scalar product in \eqref{eq:dom-par}
+for these centralizers. Lift to standard general spin, whose
+centre in odd dimension is the connected scalar torus. Use
+the inverse images of the Levis, that is, adjoin this torus
+to them. They too have connected centre, since in the dual
+their derived groups have simply connected simple factors.
+Use the same rational similitude element in the dual groups,
+transporting it along the chosen twists. Its centralizer is
+connected. The ordinary sum $S'$ in the smaller Levi is
+the restriction of the irreducible with the specified unipotent
+label in this regular embedding. Restriction commutes with
+Lusztig induction by the argument with the torus quotient
+in Lemma~\ref{lem:all-det-unitary}.
+
+In the larger group with connected centre, Jordan decomposition
+commutes with Lusztig induction up to the rank signs
+\cite[Theorem 4.7.2]{GM}. This uses only classical groups and
+their Levis. The induced series therefore has the indicated
+unipotent induction coefficients on the larger dual centralizer.
+On restriction to the spin subgroup a fixed target label
+contributes its two members once each, and no distinct label
+in that series restricts to either member. Indeed the only
+possible identifications there are component translates, and
+the label is fixed. This proves that the parity test can be
+made by \emph{ordinary unipotent induction on the connected
+centralizer}, including for a nonuniform input. This reasoning
+does not identify the signed induction with an ordinary
+unipotent induction.
+
+We recall the combinatorics needed for this comparison.
+On unipotent characters of the symplectic group write
+$H_d^+$ and $H_d^-$ for adjoining a torus of one positive or
+negative cycle of length $d$ with trivial character, using
+Lusztig induction. By Asai's rule
+\cite[Theorem 3.2]{LM} these add a $d$-hook or a $d$-cohook
+with signs. In row notation move an entry $i$ to a vacant
+$i+d$ in the same or the opposite row, respectively.
+Consequently
+\begin{equation}\label{eq:sq-cohook}
+                  (H_d^\pm)^2\equiv H_{2d}^+\pmod 2 .
+\end{equation}
+For a proof work with ordered rows of sufficiently large total
+length, passing to unordered symbols after the moves. On
+the set of positions, including the row index, write $T$
+for the shift by $d$, switching rows for a cohook. On the
+exterior algebra in characteristic two the derivation induced
+by $T$ makes precisely the prescribed moves, with a repeated
+position giving zero. Its square is the derivation induced by
+$T^2$, since moves on two different entries cancel. The
+operation commutes with row interchange and descends to
+unordered symbols. This proves \eqref{eq:sq-cohook} also when
+a normalization would interchange the rows at an intermediate
+step. On defect-one labels $H_d^+$ preserves the defect and
+is ordinary multiplication by $p_d(X)+p_d(Y)$ in
+bipartition coordinates. Indeed the signs count the crossed
+beads in the chosen row, as in the rim-hook rule.
+
+\subsection{Proof of Theorem~\ref{thm:sq}}
+
+Use the isometry $\mathcal U_G$ of Section~\ref{sec:dom},
+again including the intermediate Levis and measuring the
+target norm squared at half its ordinary value. The fixed
+Weyl group on the residual symplectic factors is $W_r$.
+As before the component survives in the Levis below and
+its action on the fixed Weyl coset classes is trivial.
+We first take trivial labels on the exchanged slots and
+induct on $r$, with the semisimple case at residual rank
+zero. We verify precisely the cycle and complete-function
+comparisons used in the integral argument there.
+
+For $d$ letters choose a line from each symplectic pair of
+coordinates in the first factor and its matching line in
+the second factor. For each letter keep their sum as one
+isotropic two-space with its dual opposite. On this block
+$a$ exchanges the entries. Twist by a signed $d$-cycle $w$
+simultaneously in the two factors. This gives an $F$-stable
+Levi of the specified type: on the separated letters the
+lift has distinct entries $c,-c$ and hence toral centralizer
+inside each linear block. The identity-component Weyl group
+on the residual part is the product of the two groups of
+rank $r-d$, and simultaneous exchange is still present.
+The same argument works with previously separated blocks.
+The first rule of Section~\ref{sec:dom} and the induction
+hypothesis now give integral vectors \eqref{eq:dom-cycle}
+with $k$ replaced by $r$.
+
+In the unipotent induction for the ordinary comparison,
+the torus on the first factor over $q^2$ has type $w^2$,
+since $wF^*$ passes to the second factor and back.
+If $d$ is odd the square has one positive $d$-cycle
+for either choice of sign. If $d$ is even it has two
+$d/2$-cycles, each of the original sign. By transitivity
+and \eqref{eq:sq-cohook} the ordinary comparison in all cases
+is therefore $H_d^+$ modulo two. Thus the odd coefficients
+are precisely on adding one rim hook to either partition,
+with all other labels unchanged, and with no higher-defect
+labels. Their number is the squared norm of the source
+vector in \eqref{eq:dom-cycle}. Integrality and the isometry
+again force absolute value one at each of them and zero
+everywhere else.
+
+Next combine $j$ matching pairs of lines into a single
+$2j$-space, with no twist. Its two $j$-spaces are interchanged
+both by $a$ and by Frobenius. The diagonal fixed group is
+the unsigned $S_j$. This proves integrality of
+\eqref{eq:dom-h} by the induction hypothesis. For $j=r$
+the ordinary comparison uses induction of the trivial
+character of $\GL_r(q^2)$ inside $\Sp_{2r}(q^2)$.
+It has precisely the two-row choices needed there, meaning
+one row or the empty partition in \emph{each} alphabet.
+Indeed expand the trivial character in its tori and use
+transitivity. A cycle of length $d$ contributes $H_d^+$.
+The ordinary characteristic map then gives $h_r(X\cup Y)$
+starting at the empty bipartition. In particular this
+gives the required parity at $r=2$.
+
+All inputs to the integral argument of
+Section~\ref{sec:dom} have now been verified with exactly
+the same signed permutation space. The semisimple anchor is
+$h_r(X)$. The one-box comparisons, determination of mixed
+coordinates and Jacobi--Trudi give the individual differences
+with the stated labels. For nontrivial exchanged partitions
+use the Young subgroups on those factors as in that section.
+The residual symplectic induction in the ordinary comparison
+is now the identity, so the same Kronecker delta and
+multiplicity parity argument applies even with a nonuniform
+symplectic label. This proves the formula. Its central
+character and the last assertion follow from
+Corollary~\ref{cor:ell-cusp} and \eqref{eq:signed-kernel},
+respectively, using the multiplier calculation of
+Section~\ref{sec:ell}.
+\hfill$\square$
+
+\subsection{What remains of the pair sum}
+
+Let $S$ be the pair sum and let $S_{\rm tor}$ be its orthogonal
+projection onto the span of torus inductions. Let $U$ denote
+the unipotent row of the symplectic return and $U_{\rm tor}$
+its corresponding projection. With ordinary scalar products,
+\begin{equation}\label{eq:sq-def}
+ \rho_\pm=\tfrac12(S_{\rm tor}\pm\Delta)+\tfrac12 E,\qquad
+ E=S-S_{\rm tor},\qquad
+ \|E\|^2=2(1-\|U_{\rm tor}\|^2).
+\end{equation}
+Indeed in the regular embedding the torus projection is the
+Jordan transform of the unipotent torus projection, with
+the rank signs. Restricting it to spin gives a torus
+expansion. The orthogonal remainder stays orthogonal to all
+tori: pairing with a spin torus induction amounts upstairs to
+summing over all extensions of its torus character by the
+tensor identity and restriction compatibility. The projection
+upstairs is invariant under the quadratic self-twist, since
+both the row and the torus subspace are. All other norm
+twists have different central characters on rational scalars.
+Consequently restriction doubles its squared norm by
+reciprocity. The other return labels have uniform norm one.
+This proves \eqref{eq:sq-def}. In particular when $U$ is
+uniform the theorem computes the two rows in full.
+
+For example at $r=2$ the symbol family with single entries
+$0,1,2$ has four labels, three of defect one. The Fourier
+matrix has entries of absolute value $1/2$, with three
+principal columns \cite[Proposition 2.6]{P1}. Thus each
+of these three labels has $\|U_{\rm tor}\|^2=3/4$.
+The theorem supplies the whole difference even though
+$\|E\|^2=1/2$. The two omitted terms $E/2$ in the individual
+rows are identical. More generally a family with $2h+1$
+singles has Fourier matrix entries of absolute value $2^{-h}$
+and $\binom{2h+1}{h}$ principal columns, obtained by
+choosing the shorter row among the singles. Its squared
+projected norm is $\binom{2h+1}{h}/4^h$.
+This identifies a separate missing coefficient problem
+for ordinary values in the connected-centre series.
+
+There is also a boundary on the signed side. Here the
+isometry has used all the defect-one labels. The differences
+for higher defects are orthogonal to its entire image, by
+the theorem and the dimension of the signed permutation
+character space. If the two symplectic spaces are rational
+separately, the ordinary comparison involves the original
+cycle in each factor. In particular a negative cycle then
+gives cohooks, and the square argument above does not apply.
+The even orthogonal factors have in addition simultaneous
+graph components. No identification of their signed
+coefficients is implied by this proof.
+
+\subsection{A reduction of the remaining ordinary coefficients}
+\label{sec:sqred}
+
+For clarity fix the nonsquare $\mu$ and first use just the
+two exceptional spaces. Let $\widetilde G_r=\mathrm{GSpin}_{4r+1}(q)$
+and take the series of the rational similitude with entries
+$c,-c$ as above. Write $\mathcal V_r$ for the real space with
+orthonormal basis the unipotent characters of $\Sp_{2r}(q^2)$.
+Let $J_r$ carry this basis to the corresponding positive
+irreducibles of $\widetilde G_r$ by inverse Jordan decomposition.
+Thus the restrictions of $J_r$ give the ordinary pair sums.
+Use $\mathcal V_0=\mathbb R$ with the multiplier torus
+interpretation at zero.
+
+The issue is to compute $J_r$ on a basis beyond ordinary
+torus inductions. The following reduction describes exactly
+how many new vectors are needed if one has the lower-rank
+values and the Lusztig induction operators. It does not assume
+that those operators are given by one-variable principal Green
+functions.
+
+\begin{prop}\label{prop:sqred}
+Put
+\[
+ \mathcal N_r=\bigcap_{1\le d\le r,\ \sigma=\pm}
+             \ker\big((H_d^\sigma)^*:\mathcal V_r
+                                       \to\mathcal V_{r-d}\big),
+\]
+using the adjoint of the ordinary torus addition above. Its
+dimension is one for $r=h(h+1)$, $h\ge0$, and zero otherwise.
+Choose a unit vector $N_h$ on each of these lines, for example
+by rational kernel elimination in the symbol basis followed
+by normalization and positive first nonzero entry. Then $J_r$
+is determined by the single class functions
+\[
+              J_{h(h+1)}(N_h),\qquad h(h+1)\le r ,
+\]
+and Lusztig induction with the indicated torus characters.
+The case $h=0$ gives the usual torus part. In particular the
+number of additional ordinary source functions up to rank
+$r$ is at most $\lfloor(\sqrt{1+4r}-1)/2\rfloor$.
+\end{prop}
+\begin{proof}
+On $\bigoplus_{r\ge0}\mathcal V_r$ the additions commute by
+transitivity and satisfy
+\[
+ (H_d^\sigma)^* H_j^\tau-H_j^\tau (H_d^\sigma)^*
+             = 2d\,[d=j,\ \sigma=\tau]\,\id .
+\]
+Here a removal past rank zero gives zero. To verify this,
+use Mackey \cite{BM} in the symplectic group over $q^2$
+and take the trivial coefficient on the removed torus.
+In the Weyl description mark the $d$ and $j$ sets of
+hyperbolic coordinate pairs. A common maximal torus puts
+both sets in a single signed permutation frame. The
+respective cycles on them are transitive, so the sets are
+disjoint or equal. For disjoint sets the two fixed signed
+cycles occupy disjoint coordinates. Up to signed permutations
+of the unmarked complements on each side this is one position:
+choose the image of the second cycle in the first complement
+and the inverse image of the first in the second complement.
+The two complement Weyl groups absorb all choices of ordered
+signed frames there. The intersection Levi has both tori and
+the common residual symplectic factor. This gives removal
+followed by addition, including zero if the sets cannot be
+disjoint. For equal sets an identification must conjugate
+the two signed cycles. There are $2d$ such identifications
+for matching type, from the image of one signed letter, and
+none otherwise. Neither complement acts on the marked set.
+These are the rational Mackey positions: in a fixed pair
+of geometric coordinate Levis the double cosets are by the
+two complement Weyl groups, and Frobenius stability requires
+the partial matching on the marked sets to intertwine the
+two cycles. A stable position gives one rational double coset
+by Lang on the connected intersection Levi. Each matched
+position acts as the identity on the residual characters and
+the trivial torus character. This proves the relation.
+
+Now form all products of additions on orthonormal bases
+of the $\mathcal N_i$. They span by induction on rank,
+since the complement of $\mathcal N_r$ is the sum of the
+images of the additions. They are orthogonal for distinct
+monomials and initial vectors: commute the adjoints past
+the additions, using that every removal kills each initial
+vector. For powers $m_{d,\sigma}$ the squared norm is
+$\prod_{d,\sigma}(2d)^{m_{d,\sigma}}m_{d,\sigma}!$.
+Consequently
+\[
+ \sum_{r\ge0}\dim\mathcal V_r\,t^r
+   = \left(\sum_{i\ge0}\dim\mathcal N_i\,t^i\right)
+                         \prod_{d\ge1}(1-t^d)^{-2}.
+\]
+On the other hand a symbol of absolute defect $2h+1$
+amounts to two partitions of total size $r-h(h+1)$,
+by subtracting the two beta-set staircases
+\cite{Lu84,LM}. This gives the claimed dimensions. In
+particular all coefficients on the monomial basis are
+computable by the signed hook and cohook rule and the
+displayed norms.
+
+To transport one addition, choose the specified signed
+$d$-cycle on the $q^2$-return factor. Take its torus and
+its Frobenius image on the second factor. Geometrically
+these have one independent diagonal coordinate on each of
+the $2d$ marked slots. In the ambient dual use the Levi
+keeping these lines and their partners individually with
+the remaining similitude group. It is rational because the
+slots are permuted up to duality. Its intersection with
+the connected dual centralizer is exactly the Levi for the
+ordinary addition. Write $\widetilde M$ for the rational
+primal Levi, $\widetilde C,\widetilde C_M$ for the large
+and small connected dual centralizers and $J_M$ for
+inverse Jordan decomposition in the Levi. Then
+\[
+ J_r(H_d^\sigma U)=
+ \epsilon_{\widetilde G_r}\epsilon_{\widetilde M}
+ \epsilon_{\widetilde C}\epsilon_{\widetilde C_M}
+ R_{\widetilde M}^{\widetilde G_r}J_M(1\boxtimes U)
+\]
+by \cite[Theorem 4.7.2]{GM}. The Levi input uses just
+$J_{r-d}(U)$ and the prescribed central character. Indeed
+the connected centre of this Levi and the residual general
+spin group multiply onto it geometrically, with intersection
+the connected scalar torus. This follows in the exterior-power
+coordinates on the line blocks, and remains true when those
+blocks are permuted or interchanged with their duals.
+Lang gives the same product rationally. On the residual group
+the dual point restricts to the remaining similitude slots,
+and the central character is the marked torus pairing.
+Equivalently pull back through this product with connected
+central kernel, which preserves the unipotent return label.
+At zero residual rank use the torus character alone.
+This proves the asserted reduction.
+
+For additional exchanged slots one can first take the
+Levi separating the free type A factors from these two
+symplectic spaces in the connected-centre group. It contains
+the full dual centralizer. The ordinary type A expansions
+there reduce to line tori with the residual group unchanged,
+so the same transport suffices.
+\end{proof}
+
+The functions in the proposition are specified by their
+coefficients on ordinary irreducibles. Computing their values
+directly from geometric traces still requires a comparison
+on the new lines. Even with these functions supplied, evaluation
+of the displayed induction at a mixed class uses the local
+two-variable Green operation on its unipotent restriction.
+The proposition separates these two inputs. Neither is a
+choice of order for $\Delta$.
+
+
+\subsection{Two checks in rank four}\label{sec:checks4}
+
+Here is a useful finite-group check on any comparison made
+after a central quotient. For a finite group $J$ and a central
+subgroup $Z$ put $P=J/Z$. Over a class of $p\in P$ choose
+one lift $g$ and set $K_p=\{z\in Z:zg\sim_J g\}$. In the
+sector of central character $\omega$ discard $p$ unless
+$K_p\subseteq\ker\omega$. For two functions $f_1,f_2$ in
+this sector one then has
+\begin{equation}\label{eq:central-gram}
+ \pair{f_1}{f_2}_J=
+   \sum_{[p]\ {\rm retained}}
+      \frac{f_1(g)\overline{f_2(g)}}{|C_P(p)|}.
+\end{equation}
+Indeed a discarded point forces vanishing by translation.
+The numerator is independent of the lift and the preimage
+of the class has size $|Z|\,|P|/|C_P(p)|$. In particular
+the number of retained classes equals the number of irreducibles
+in the sector: an arbitrary value at each retained lift
+extends uniquely to a class function in the sector. For $t$
+distinct irreducibles there the Gram matrix after subtracting
+their common average has entries $\delta_{ij}-1/t$, by
+orthogonality. For a pair this gives norm squared two for
+the difference.
+
+For the split eight-space over $\F_3$ take $\mu=-1$,
+$x=1$ with multiplicity four and no other slots. The
+connected dual return is linear of size four. The individual
+degrees are $560$ times the unipotent degrees of $\GL_4(3)$,
+by the Jordan degree formula. Use the orientation and the
+regular element and cube in Section~\ref{sec:paired}. Here
+the five terms of the relative $W_2$ calculation are available
+separately by \eqref{eq:dom}. The relative signed permutation
+on the two-block Levi is $b(w)$: an internal swap takes the
+selected space to its opposite and Frobenius is linear. The
+regular correction cancels in \eqref{eq:ell-scale}. Thus
+orthogonality in \eqref{eq:dom} picks the entry of the second
+column $(0,1,1/3,0,1/9)^t$ computed above, multiplied in
+absolute value by $3\cdot 3^4$. In partition order the
+predictions and the table entries are
+\[
+\begin{array}{c|r|r|c}
+ \lambda&\text{degree}&|\Delta(u^3)|&
+       \text{two entries at the cube}\\\hline
+ (4)&560&27&-7,\ 20\\
+ (3,1)&21840&0&24,\ 24\\
+ (2,2)&50400&81&18,\ 99\\
+ (2,1,1)&196560&243&-108,\ 135\\
+ (1^4)&408240&0&0,\ 0
+\end{array}
+\]
+For instance $(3,1)$ gives the product of coordinate signs,
+whereas $(2,1,1)$ gives the permutation sign. The last
+column uses \texttt{2.O8+(3)} of \cite{CT} with any of
+columns $112,114,116,118$ cubed. As in Section~\ref{sec:paired}
+we use triality to compare central quotients. No absolute
+identification of its three outer nodes is required here.
+
+One can check the sector normalizations independently.
+The full, double and projective tables in \cite{CT} have
+$354,194,114$ columns. Under the fusion from the double
+to the projective table, $80$ classes have two preimages.
+These give the retained columns for its nontrivial character.
+With the first lift convention for projective rows, the
+$80$ rows on these columns have Gram matrix the identity
+in \eqref{eq:central-gram}. For reproducibility, expand the
+five Galois rows by the powers given in the table, multiply
+each column product by the projective class size and divide
+the sum by $4952179814400$. The nonintegral columns can be
+calculated separately modulo the cyclotomic polynomials of
+orders $13,28,40$, with inversion for complex conjugation.
+By triality there are $80$ rows in each of the three nontrivial
+sectors upstairs, in agreement with $114+3\cdot80=354$.
+
+For a test involving nonuniform labels take the nine-space
+over $\F_3$, with the two symplectic spaces of rank two and
+nonsquare multiplier in Theorem~\ref{thm:sq}. Take the
+unipotent type $(2^4,1)$. Its two spin classes are interchanged
+by nonsquare spinor conjugation. Indeed the vector centralizer
+has connected reductive quotient $\Sp_4$ and unipotent radical
+of dimension ten, by the chain form or the orthogonal
+centralizer dimension formula \cite{DF}. Its spinor character
+is trivial and the spin centralizer has order
+$2\cdot 3^{10}|\Sp_4(3)|$. These are the two unipotent columns
+$13,15$ in \texttt{2.O9(3)} of \cite{CT}.
+
+For the untwisted two-block flag function the absolute value
+at this partition over $\F_q$ is
+$q^4(q+1)^2(q^2+1)$. Indeed the first bottom line has
+$(q^4-1)/(q-1)$ choices. For a fixed generator, a top vector
+mapping to it has five free coordinates, with one determined
+by isotropy and one discarded modulo the bottom line. This
+gives $q^3$ choices. Each resulting two-chain has an isotropic
+dual two-chain: choose a top vector pairing nontrivially with
+the bottom generator, and add bottom vectors of the two
+chains to make the tops perpendicular and the new top isotropic.
+The quotient has type $(2,2,1)$, giving $q(q+1)$ choices as
+in Section~\ref{sec:ell}. These decompositions show transitivity
+on the flags by matching the chains and duals, correcting the
+determinant on the residual line. Hence all weights on a given
+class agree.
+
+This is the smallest support in the series. At $t=q^{-1}$
+the first column in \eqref{eq:ell-matrix}, in the same order
+of Weyl characters as in the eight-space calculation, is
+\[
+                   (1,t^2,t+t^3,t^2,t^4)^t.
+\]
+Indeed the smallest orbit carries the determinant, and the
+ratios of the entries to the first diagonal entry give this
+column by summing over the eight signed permutations. Here
+$p_1(1)=(1+t)^2(1+t^2)$ and $|c_a|=q$. Frobenius exchanges
+the two lines inside each selected space, so again the relative
+signed permutation on the blocks is $b(w)$. The absolute
+differences are therefore $q^9$ times the displayed column.
+For $q=3$ the Jordan degree multiplier is
+$(3^2-1)(3^6-1)/2=2912$. The table gives the following
+absolute differences at either column.
+\[
+\begin{array}{c|r|r}
+ \text{Weyl character}&\text{individual degree}&|\Delta|\\\hline
+ 1&2912&243\\
+ \text{reflection representation}&1310400&7290\\
+ \text{two remaining linear characters}&1074528&2187\\
+ \text{determinant}&19105632&19683
+\end{array}
+\]
+At the repeated degree each of the two pairs has this
+difference. The middle two lines test precisely the three
+defect-one members of the four-element family above. The
+table comparison does not distinguish the two equally sized
+linear labels at this support.

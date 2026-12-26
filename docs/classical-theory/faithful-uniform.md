@@ -19,7 +19,9 @@ For a two-member restriction with a compatible linear factor the
 rows and preserves the covering sign. The
 [twisted Levi formulas](elliptic-induction.md) also separate
 semisimple and regular rows and the rows with arbitrary
-partitions on free paired spectra.
+partitions on free paired spectra. For exceptional slots and
+rational half-spin elements outside the spin image see the
+[additional formulas](exceptional-slots.md).
 All results are for odd $q=p^f$, including $p=3$. They use finite
 groups of rational points of connected algebraic groups. Type D has
 split or orthogonal graph Frobenius. No triality automorphism is used.
