@@ -1,0 +1,316 @@
+\section{Relative signs in all odd defects on a quadratic return}
+\label{sec:rel}
+
+Proposition~\ref{prop:triangular-K} gives the support and
+absolute values of a matrix. Even on adding one letter,
+the two possible signs of the cycle have the same ordinary
+comparison. We will distinguish them using an element of
+the group. The unipotent part of this element is obtained
+by lengthening just one of the chains of
+Theorem~\ref{thm:triangular}. This also gives a uniform way
+to use the formula without choosing compatible extensions
+of cuspidal local systems in different ranks.
+
+Keep the pure quadratic return with nonsquare multiplier
+of Section~\ref{sec:triangular}, now of rank
+\[
+       r=h(h+1)+m,\qquad h\ge1,\quad d=2h+1,\quad m\ge0 .
+\]
+Use $G_m=\mathrm{Spin}_{d^2+4m}(q)$, $q$ odd. Take all
+symbols of absolute defect $d$. With the longer row first,
+the two beta sets give the bipartitions $(\alpha,\beta)$ of
+$m$. Write $\mathcal D_m$ for the span of the individual
+differences, with half scalar product. Call $((m),\varnothing)$
+the row. It specializes to the cuspidal symbol at $m=0$.
+Write $W_m$ for the signed permutation group,
+$\varphi_{\alpha,\beta}$ for its characters in the conventions
+of Section~\ref{sec:dom}, and $z_w=|C_{W_m}(w)|$.
+
+Use the reference class and primitive signs of
+Theorem~\ref{thm:triangular}. Add $2m$ hyperbolic planes
+to the space of dimension $T_d$, keeping its sign as an
+eigenspace. Replace the chain of length $2d-1$ there by
+a chain of length $2d-1+4m$, keeping its primitive sign.
+The form is the required one since the extra levels make
+hyperbolic pairs. The negative space still has square
+determinant. Choose a lift $x_m$ of a representative and put
+\begin{equation}\label{eq:rel-constant}
+ C_m=\xi\,2^h q^{(d^3-d)/12}g_q^m,\qquad
+ g_q=\begin{cases}
+ \sqrt q&q\equiv1\pmod4,\\
+ i\sqrt q&q\equiv3\pmod4 .
+ \end{cases}
+\end{equation}
+Here $\xi$ is unchanged from $m=0$.
+
+For $w\in W_m$ separate $m$ two-blocks with signed permutation
+$w$ in the Levi $M_w$ of Section~\ref{sec:triangular}. A
+positive cycle has linear return and a negative one has
+dual return. Use the balanced series and the residual
+cuspidal label. Denote its single difference in either
+order by $E_w$, and set
+\[
+                  L_w=R_{M_w}^{G_m}E_w .
+\]
+At $m=0$ this means $\Delta_{\rm c}$. Make one choice
+for each conjugacy class of $w$.
+
+\begin{thm}\label{thm:rel}
+We have $L_w(x_m)=\pm C_m$. Put
+\begin{equation}\label{eq:rel-cycle}
+        P_w(x)=C_m\frac{L_w(x)}{L_w(x_m)} .
+\end{equation}
+Then in the orders specified by the formula the individual
+differences on all rational classes are
+\begin{equation}\label{eq:rel-diff}
+       \Delta_{\alpha,\beta}(x)
+           =\sum_{[w]}\frac{\varphi_{\alpha,\beta}(w)}{z_w}
+                                   P_w(x).
+\end{equation}
+In particular the row has value $C_m$ at $x_m$ and all
+other differences of this defect vanish there.
+Together with Theorem~\ref{thm:ordsource} this gives both
+characters by half sum and difference. Defect one is
+covered separately by Theorem~\ref{thm:sq}.
+\end{thm}
+
+\subsection{The cycle basis and duality}
+
+By transitivity and Proposition~\ref{prop:triangular-K},
+$L_w$ belongs to $\mathcal D_m$ and its coefficient on
+the row is a signed unit. Indeed for any prescribed order
+of the cycles there is a unique path to the row and every
+step has absolute coefficient one. The same proposition
+and Corollary~\ref{cor:triangular-abs} show that $E_w$ is
+absolutely cuspidal in $M_w$. Splitting a two-block
+kills it, and in the residual group one can refine all
+separated blocks to two-blocks and use the zero coefficient
+at the cuspidal symbol, as in that corollary.
+
+By Mackey \cite{BM}, only isomorphisms of the two Levis
+can contribute to scalar products of these inductions.
+The residual space has dimension at least nine. In a common
+torus frame the isomorphisms must match all the pairs up to
+simultaneous reversal of their two entries. The relative
+group is $W_m$ and the rational positions are the signed
+identifications intertwining the two permutations, by Lang
+on the Levi. Hence the vectors are orthogonal for different
+types and their half squared norms are at most $z_w$.
+Their number is the dimension of $\mathcal D_m$. Parseval
+at the row gives
+\[
+       1=\sum_{[w]}\frac1{\|L_w\|^2}
+            \ \ge\ \sum_{[w]}\frac1{z_w}=1
+\]
+in the half norm. Thus the bounds are equalities.
+
+Use Alvis--Curtis duality $\mathsf D$ as in
+Section~\ref{sec:ell}. By commutation with induction
+\cite[\S10]{Bonnafe} and cuspidality,
+\begin{equation}\label{eq:rel-dual}
+        \mathsf D L_w=(-1)^m\det(w)L_w .
+\end{equation}
+In fact the ambient split rank is even and the two rank
+signs from $M_w$ and its derived group leave the parity
+of the split rank of its centre. This is the number of
+positive cycles, giving the displayed formula.
+
+\subsection{Detection on the lengthened class}
+
+Write $s$ for the semisimple part of $x_m$ and $\bH$
+for its connected centralizer. Pass to the covering
+product of the spin groups in dimensions $T_d+4m$ and
+$T_{d-1}$. For a function $f$ write $f_s(v)=f(sv)$ on
+unipotents and pull it back to this product. We first
+describe the expansion of $(L_w)_s$ that will be needed.
+All statements about unipotent elements here use their
+unique lifts, without an assumption on surjectivity on
+rational points of the groups.
+
+In $M_w$ a nonzero value of $E_w$ requires a scalar
+semisimple part on each two-block. Indeed covariance by
+the diagonal automorphism on that factor forces the two-chain
+condition of Section~\ref{sec:two-spaces}: any odd chain
+allows a commuting element of nonsquare determinant on
+return. Equivalently this follows from the rank-one
+difference on the derived factor. The connected scalar
+tori of Section~\ref{sec:triangular} lift these scalars,
+so the remaining element is in the rational residual spin
+group. On this product the difference is, up to sign, the
+product of the scalar character and the derived differences
+proved there. Thus the residual element must lie over
+the reference vector class of Theorem~\ref{thm:triangular}.
+To reach $s$, all two-blocks must be on the lengthened
+space. The residual semisimple lift is unique up to rational
+conjugacy since a reflection on each sign space reverses
+the volume. Consequently the local character formula
+has just one semisimple position in $M_w$, with local Levi
+given by the same $w$ on the lengthened factor. See
+\eqref{eq:ell-pull} for passage through the central covering.
+
+On the residual sign spaces the local functions are linear
+combinations of the faithful cuspidal traces on
+$\lambda_d,\lambda_{d-1}$. Indeed on each partition with
+distinct odd parts the mark transforms by minus under
+the cocycle $z$, and every such system here is cuspidal by
+the rank-zero calculation of Section~\ref{sec:triangular}.
+The other factors carry the regular rank-one systems.
+Thus the generalized Springer blocks in this calculation
+are fixed independently of $w$. On the lengthened factor
+their relative group is $W_m$ with trivial Frobenius
+action, also in the graph form. Permutations and reversals
+are represented in the connected symplectic group on the
+multiplicity space of the two-chains. On the unchanged
+factor the relative group is trivial. The volume in even
+dimension is rational since the determinant is square.
+The systems on the seed factors are therefore stable by
+Proposition~\ref{prop:spinclass}.
+
+Fix one such product block. In it the expansion has the form
+\begin{equation}\label{eq:rel-local}
+        (L_w)_s\big|_{\rm block}
+              =a_w\sum_\rho \varphi_\rho(w) X_\rho ,
+\end{equation}
+where $X_\rho$ are fixed nonzero multiples of the unipotent
+IC functions and $a_w$ can depend on the block. This is
+the generalized Springer expansion used in
+Proposition~\ref{prop:ell-calibrate}. Only the common
+scalar can depend on the transport of the inducing system.
+The comparison applies for every odd $q$ by
+Proposition~\ref{prop:green-field}. We use the action with
+trivial representation on the induced orbit
+\cite[\S\S5,6,8]{BW}. Changing the action by a linear
+character only multiplies $a_w$ by its value at $w$.
+
+In each block the induced orbit on the enlarged space is
+the stated lengthening. A flag exhibiting it takes two
+levels at each end of the longest chain at every step,
+with the isotropic plane at the bottom. Its centralizer
+dimension is the old one plus $2m$, by the orthogonal
+dimension formula. This equals the centralizer dimension
+in the Levi, since a regular two-block contributes two.
+Hence the orbit is open in induction. The flag is unique
+even geometrically. In fact for current largest length
+$l$ and skew shift $L$, the first plane $A$ satisfies
+$L^2A=0$. The largest length in $A^\perp/A$ is at most
+$l-4$, since each subsequent step back from the seed
+adds at most four to the largest length. Thus
+\[
+       L^{l-4}A^\perp\subset A,\qquad
+       \mathrm{im}\,L^2\subset A^\perp,\qquad
+       A=\mathrm{im}\,L^{l-2}.
+\]
+The last space has dimension two. Iterate on the quotient.
+There is just one system with a given faithful central
+character on the open orbit, by the commutator pairing of
+Proposition~\ref{prop:spinclass}. Indeed modulo the centre
+the pairing is nondegenerate, so the twisted group algebra
+for this central character has one-dimensional centre.
+Only $X_{\bf1}$ reaches this orbit in the block.
+
+\begin{lem}\label{lem:rel-detect}
+If $f\in\mathcal D_m$ and $f(x_m)\ne0$, some constituent
+of $\mathsf D f$ occurs in a generalized Gelfand--Graev
+representation for the ambient unipotent partition of $x_m$.
+Here a constituent of a class function means an irreducible
+with nonzero coefficient.
+\end{lem}
+\begin{proof}
+In at least one block the coefficient of $X_{\bf1}$ in
+$f_s$ is nonzero. By \eqref{eq:rel-dual} and
+\eqref{eq:rel-local}, the coefficient of $X_{\det}$ in
+$(\mathsf D f)_s$ in that block is $(-1)^m$ times that
+coefficient. This argument does not require the numbers
+$a_w$ to agree across the blocks.
+
+Apply the Fourier comparison and slice argument (K6)--(K7)
+of Section~\ref{sec:stairs} on the two factors. We give
+the details relevant to this use. The hypotheses on the
+prime, trace form, Cayley map and associated grading are
+as in Lemma~\ref{lem:triangular-detect}. All chains at
+the open orbit are odd, so there is no grade one.
+All relative Frobenius actions are trivial. Extend each
+$X_\rho$ by zero off the nilpotent cone on the Lie algebra,
+using the Cayley identification. The positive Fourier
+transform of $X_{\rho\otimes\det}$, at nilpotent arguments,
+is a nonzero multiple $k_\rho X_\rho$ by
+\cite[Corollary 9.7, Remark 10.7, (10.11), (11.2) and
+Proposition 11.5]{TGG}. The determinant is that of the
+relative reflection representation. Tensor the two
+formulas on the covering product. The Lie algebra, its
+rational elements and the sets of unipotent elements
+are unchanged on passage to $\bH$.
+
+Take $e$ of grade two on the open orbit of the two
+partitions and let $\mathfrak u_H$ consist of the negative
+grades. Write $\psi$ for a nontrivial additive character.
+Summing the transform at $X\in\mathfrak u_H^F$ gives
+\[
+ \frac{\sum_{X\in\mathfrak u_H^F}
+     \psi(-\tr(eX))X_\rho(X)}{|\mathfrak u_H^F|}
+    =k_\rho^{-1}
+       \sum_{Y\in e+(\mathfrak u_H^\perp)^F}
+                         X_{\rho\otimes\det}(Y).
+\]
+The contraction in (K7) puts $e$ in the closure of every
+nilpotent orbit meeting the slice. In the open orbit
+the intersection is one free orbit of the negative
+unipotent group $U_H$. Indeed the homogeneous commutant
+has no negative grades by the same chain calculation,
+and successive corrections use the skew-adjoint commutant
+and Cayley elimination exactly as there. Consequently
+only $\rho=\det$ contributes, with value
+$|U_H|X_{\bf1}(e)/k_{\det}$.
+
+The traces on the open orbit from different blocks are
+linearly independent as $e$ varies over rational forms.
+They are distinct simple systems and one can use all
+rational elements of the covering product, by the chain
+gradings and component orthogonality. Thus the displayed
+average for $(\mathsf D f)_s$ is nonzero for some $e$.
+By \eqref{eq:triangular-twist} it is the trace on the
+ambient inducing-character space, extended linearly to
+$\mathsf D f$. This proves the assertion.
+\end{proof}
+
+Apply the lemma to an individual difference. By
+\cite[Lemma 14.15]{TGG} the wave-front class of the dual
+of either member is its original unipotent support. Its
+centralizer dimension is
+\[
+       (d^2+4m-1)/2 +4a(U)
+\]
+by \cite[\S2.12]{TT} and the Jordan degree argument of
+\eqref{eq:triangular-bound}, with $a(U)$ in the return
+variable. For fixed row lengths $t+d,t$ the variable part
+of $a(U)$ is the sum of pairwise minima of the entries
+in the two rows taken together, counting repeated entries
+\cite{Lu84,GM}. Start with the empty bipartition at these
+lengths. The largest entry is unique and in the longer
+row. Adding boxes cannot decrease any minimum. If any
+entry other than that largest one is increased, its
+minimum with the original largest bead strictly increases.
+Thus the minimum occurs only for the row. In the ambient
+group it gives dimension $E_d+2m$, by
+\eqref{eq:triangular-bound}. This is precisely the
+dimension at the lengthened ambient partition, since
+only its first part has grown. The wave-front dimension
+bound in Lemma~\ref{lem:rel-detect} now excludes every
+other difference at $x_m$.
+
+It remains to find the value there. For $w=1$ use rational
+parabolic induction. The unique flag found above is rational
+and the quotient after each step retains the primitive
+sign, since two levels are removed at each end. The residual
+value is $\pm C_0$ and the scalar lifts of the block signs
+are involutions or identities. On $\SL_2(q)$ the difference
+at a regular unipotent is $\pm g_q$. Indeed the two regular
+classes are interchanged by nonsquare determinant, and
+inversion has determinant sign $\kappa(-1)$. These two
+classes and their central translates exhaust the possible
+support, each with centralizer $2q$. The ordinary squared
+norm two and complex conjugation give the assertion. Thus
+$L_1(x_m)=\pm C_m$. Since every $L_w$ has coefficient
+$\pm1$ on the row, this proves the first assertion of
+Theorem~\ref{thm:rel}. Order the row by its value $C_m$.
+Then every $P_w$ has coefficient one on it.
