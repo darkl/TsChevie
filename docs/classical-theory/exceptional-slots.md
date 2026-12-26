@@ -120,7 +120,9 @@ labels of §17. For the pure orthogonal case,
 [Section 26](orthogonal-graph-pairs.md) gives the rational
 pair test and, for four members and square multiplier,
 a projection of one signed Fourier sum onto the two
-differences. Evaluating that sum in general is still open.
+differences. [Sections 27 and 28](graph-values.md)
+evaluate this sum at every defect and recover both
+relative fork differences in that square-multiplier series.
 
 ## Half-spin on the other coset
 

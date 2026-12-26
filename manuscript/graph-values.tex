@@ -765,6 +765,33 @@ Proposition~\ref{prop:graph-project} identify the
 two rows, the Fourier sum and the four members.
 \end{proof}
 
+
+\begin{cor}\label{cor:gr-fork}
+For a degenerate $U$ use the matching frames of
+Proposition~\ref{prop:graph-pairs} and put
+$\lambda=\lambda_b(\partial h_0)$. The differences
+over matching and opposite forks, respectively, are
+\[
+      D=\frac{E_U+\lambda E_U^{h_0}}{\sqrt2},\qquad
+      D^R=\frac{E_U-\lambda E_U^{h_0}}{\sqrt2}.
+\]
+Thus half sum and difference with the corresponding
+ordinary relative fork row give both pairs.
+\end{cor}
+\begin{proof}
+The stabilizers of the two connected label orbits
+are $\langle b\rangle$ and $\langle ab\rangle$.
+By the component pairing their nontrivial Fourier
+vectors have eigenvalues $\lambda_b(\partial h_0)$
+and $\lambda_{ab}(\partial h_0)$ under $h_0$.
+The two eigenvalues are opposite since $a$ pairs
+trivially with $z$ and nontrivially with the other
+diagonal generator. Apply this to
+$E_U=(D+D^R)/\sqrt2$. Reversing the matching frame
+interchanges the component names and the relative
+fork names together.
+\end{proof}
+
 These orders are fixed by the stated rational frames,
 regular reference, choice of real symbol orbit vectors
 and the transport by $h_0$. Changing a symbol vector
@@ -853,10 +880,82 @@ separate roles. Forgetting the former would replace
 a difference by a function constant on its two
 rational marks.
 
-The result treats two rational orthogonal factors
-with equal nondegenerate labels. It makes no
-identification of the two end orientations in the
-nonsquare-multiplier series, or of an individual
-difference from a relative fork with the even
-combination. Mixtures with additional exceptional
-slots also require a separate calculation.
+\subsection{Two checks of the normalization}
+
+First take one cycle above $r_0=d^2/4$, fixing the
+\emph{target} sign $\delta$. The two columns have
+initial signs $\delta$ and $-\delta$ for the positive
+and negative cycle respectively. Set
+$A=2^{d-1}q^{E_d/2}$. On the assignment starting with
+$T_d$ positive, the relative rank-one table in
+Section~\ref{sec:rel} applies with this $A$ in the
+centralizer column, and the new common absolute scale
+is $\sqrt{Aq/2}$. Indeed the flag counts there use
+only $i\ge2$ and the indicated triangular partition.
+The reversal contributes $(-1)^i$ and the negative
+scalar contributes another minus to the ratio of
+the two columns. Their product is positive on both
+enlargements. Here one may remove a constant sign
+on each whole column. The other assignment comes by
+central translation with the same central character
+in both columns. Even when $d=4$ and the enlarged
+dimensions can agree, the two partitions then differ.
+
+For example, work on the quotient by $-I$ and use one
+lift per projective class. The two rational marks give
+two classes, each with centralizer half the vector
+centralizer, since the vector centralizer has square
+spinor norm and the negative translate is not conjugate.
+With half scalar product the resulting weight after
+removing the common scale is $Aq/|C|$ per vector class
+in the first assignment. The cross product vanishes
+already for each $i$:
+\[
+         \frac1q+
+          \frac{q\cdot q^{2i}(q+1)(1-q)}
+                         {q^{2i+4}(1-q^{-2})}=0 .
+\]
+For each sign the squared norms from the two enlarged
+spaces together are $4/(q-1)$ and $4/(q+1)$,
+respectively. The free contributions are
+$2(q-3)/(q-1)$ and $2(q-1)/(q+1)$. Thus each
+total is two, including at $q=3$. This checks the
+two different initial Witt signs with the mixed-class
+weights, independently of the commutator calculation.
+
+For a second check take $r=2$, $q=3$. In
+\texttt{O8+(3)} of \cite{CT} and its projective rows
+for \texttt{2.O8+(3)}, use one lift per projective
+column and weight by the reciprocal of the projective
+centralizer order. In the latter sector only $80$ of
+the $114$ columns have two lifts up to conjugacy.
+The four rows for each of the degrees
+\[
+\begin{array}{c|cc}
+  \delta&\text{trivial on both factors}&
+                        \text{Steinberg on both factors}\\ \hline
+   +&2275&184275\\
+   -&1456&117936
+\end{array}
+\]
+give residual Gram matrix $(\delta_{ij}-1/4)$ after
+subtracting the four-row mean. The degrees follow
+from the two connected Jordan degrees, with factor
+$1/4$ as in Section~\ref{sec:graph-pairs}. On columns
+$68$ through $71$ the semisimple packets each give
+the all-ones matrix minus three times a permutation
+matrix, while the two other packets give zero.
+These are the four regular unipotent columns: their
+centralizer order is $81$, and the regular class
+gives four such projective classes by the spinor
+marks and the two primitive patterns. Thus the
+nonzero differences have magnitude three as predicted
+by \eqref{eq:gr-cal}. This comparison leaves the
+absolute triality labels unspecified.
+
+The calculation resolves the spinor pairs for the
+square-multiplier series of Section~\ref{sec:graph-pairs}.
+For a nonsquare multiplier the two rational frames
+used in the proof are unavailable. Mixtures with
+additional exceptional slots also require a separate
+calculation.

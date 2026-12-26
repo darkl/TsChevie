@@ -810,13 +810,17 @@ The [relative signs](relative-signs.md) then give every
 higher-defect difference for this quadratic return, also with
 additional exchanged slots. The [staircase calculation](staircase-cores.md)
 covers every larger core on a self-opposite slot with no
-symplectic or orthogonal exceptional factors.
+symplectic or orthogonal exceptional factors. The
+[orthogonal calculation](graph-values.md) computes the
+spinor pairs for two rational orthogonal factors of the
+same dimension with a square multiplier, including both
+relative forks.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns
 outside these domains and the recursion. The second is obtaining the part
 orthogonal to torus induction for nonuniform connected dual
-labels outside the quadratic symplectic return.
+labels outside the treated series.
 Neither can be inferred from agreement of principal Green tables.
 
 ## Sources
