@@ -777,3 +777,226 @@ finitely many regular cocycles and component labels in the
 extension degree congruence. This also explains why
 \eqref{eq:ell-twist} requires neither interpolation in a list
 of fields nor a separate arbitrary scalar at a mixed class.
+
+\subsection{The signed pairs and cuspidal examples}
+
+Write $z$ for the spin kernel element, $b_z$ for its image in
+$B$ and $\xi_z=\pi(b_z)$. These are different uses of the
+centre from the value of a central character. The former
+describes conjugation by an isometry of nonsquare spinor norm.
+The latter describes multiplication by $z$ in the argument.
+
+\begin{cor}\label{cor:ell-cusp}
+For a row $\rho_\xi$ of Theorem~\ref{thm:ell} the ordered
+spinor difference, when $\xi_z\ne1$, is
+\begin{equation}\label{eq:ell-difference}
+ \rho_\xi(x)-\rho_{\xi\xi_z}(x)
+ =\frac{2\epsilon_G\epsilon_C}{|A|}
+    \sum_{\substack{a\in A\\\lambda_a(b_z)=-1}}
+       \frac{\xi(a)}{|W^a|}\sum_{w\in W^a}P_{a,w}(x).
+\end{equation}
+Use the analogous subtraction in \eqref{eq:ell-reg} for a
+regular character. For these pairs the signed convolution in
+\eqref{eq:signed-kernel} is obtained by multiplying the
+difference by its conjugate at the chosen column. The formula
+gives all characters in a regular semisimple series, and they
+are cuspidal if the dual torus is elliptic. The constructions following the proof give such
+cuspidal pairs in unbounded rank in all four dimension residues.
+\end{cor}
+\begin{proof}
+The formula is subtraction since $b_z^2=1$. A rational isometry
+of nonsquare spinor norm has geometric lift with cocycle $z$.
+Thus these are precisely the two conjugates for the passage
+from standard general spin to spin, or from special orthogonal
+to $\Omega$ when $z$ acts trivially. In the covering case extend
+one member to rational scalars times $G$ by any compatible
+scalar character and induce to standard general spin. In the
+vector case induce one descended member from $\Omega$ to
+$\SO$. Irreducibility follows by the index-two criterion, and
+\eqref{eq:signed-kernel} applies. The regular values in
+\eqref{eq:ell-scale} show that for a semisimple pair one can
+always find a nonzero anchor among the regular unipotents:
+the distinct $\lambda_a$ are independent and every $c_a$ is
+nonzero. Here and below a regular anchor means a regular
+\emph{unipotent} class on the character side.
+
+When $\mathbf C$ is a torus, the regular embedding description
+of the rational series \cite{Lu88,Bonnafe} gives one diagonal
+orbit of $|A|$ characters, so the list is complete. The unique
+maximal torus containing $s^*$ is then $\mathbf C$. For an
+elliptic torus no proper rational parabolic Levi in the dual can
+contain this point, since its split central torus would centralize
+the point. Compatibility of rational series with Harish--Chandra
+restriction \cite[Chapter III]{Bonnafe} proves cuspidality.
+\end{proof}
+
+We give explicit elliptic parameters for the existence
+assertion. Lift $s^*$ to a rational symplectic or proper
+orthogonal similitude on the dual vector space, possible by
+Lang for scalars. Write $\mu$ for its multiplier. Its slots are
+pairs $\{x,\mu/x\}$. The character value on $z$ divided by the
+degree is $\kappa(\mu)$. Indeed normalize all slots by a square
+root of $\mu$. Under rational torus Frobenius the normalized
+point returns up to a common factor $\kappa(\mu)$. In the
+torus pairing this gives an integral weight or a weight with
+all coordinates half-integral, respectively. Exactly the
+integral weights factor through the vector torus. All members
+have this central character by torus induction. Similarly
+$\lambda_a(b_z)=-1$ just when the corresponding conjugator
+negates the lift of the dual point: the commutator on the
+normalized vector torus is then minus identity. This also
+follows from the dual centre pairing, since the character of
+the covering kernel is the weight class modulo integral
+weights.
+
+For each $m\ge2$ take two negative cycles of length $m$,
+with initial slots $x,-x$ and their successive $q$th powers.
+Use $x^{q^m+1}=\mu$. To construct these slots put
+$c^2=\mu$, $R=q^m+1$ and $x=cy$. Choose $y$ of order $R$
+if $\kappa(\mu)^m=1$, and of order $2R$ otherwise.
+Then $y^R=\kappa(\mu)^m$ as required. The order of $y$
+modulo signs is $r=R/2$ or $R$. Since $q^m=-1\bmod r$
+and $1+q^{m-1}<r$, no earlier positive power is $1$ or
+$-1$ modulo $r$. Hence the two cycles give distinct slots,
+none fixed by inversion or by negation on the set of pairs.
+The associated rational torus exists by the signed permutation
+description: each negative cycle returns a slot to its paired
+entry. With multiplier $\mu$ the same equations give the
+similitude torus, and the product of the entries is the
+required power of $\mu$ in type D.
+
+This gives dimensions $4m$ of plus type and $4m+1$, with
+either covering sign. In dimension $4m+3$ add a negative
+one-cycle at $x_0^2=-\mu$, taking $\kappa(-\mu)=-1$.
+In dimension $4m+6$ add the three slots
+$c,-c,x_0$ with the same condition. If $\mu$ is a square,
+use three negative one-cycles. Otherwise use a negative
+two-cycle on $c,-c$ and a negative one-cycle at $x_0$.
+The former gives the graph form at $q\equiv3\bmod4$, the
+latter the split form at $q\equiv1\bmod4$. These are exactly
+the branches of square quadratic determinant in that dimension.
+
+No root takes value one, since distinct slots never coincide
+up to pairing and the type B dual has no slot squared equal to
+$\mu$. In type D the two such slots have multiplicity two
+each in the vector spectrum, allowed because there are no
+roots $2e_i$. The simultaneous interchange of the two long
+cycles realizes negation there. In type B add inversion at
+$x_0$ when present. In the last type D construction also
+interchange $c,-c$ with one inversion, and invert $x_0$.
+This is an even signed permutation commuting with the torus
+return, giving a rational component in all cases. Its square
+in the last construction inverts the two slots $c,-c$, so
+there the component has order four and
+\eqref{eq:ell-difference} uses both primitive coefficients.
+These examples do not require the field size to grow with rank.
+
+\subsection{Signs at a cube and at a mixed square}
+
+Consider $G=\mathrm{Spin}_5(q)$ with two negative one-cycles,
+initial entries $x,-x$ satisfying $x^{q+1}=\mu$ and
+$x^2\ne\pm\mu$. The pair is cuspidal. Its two degrees are
+$(q^2-1)(q^4-1)/(2(q+1)^2)$. Write $\Delta$ for the difference.
+Take $u_0$ regular, and let $v_0$ be its projection onto the
+two-block Levi of the rational parabolic. Use Cayley frames.
+In \eqref{eq:ell-matrix} the relative group has order two.
+The smaller orbit has vector type $(2,2,1)$, and $U$ has
+off-diagonal entry $X^{-1}$, by taking the ratio of the
+off-diagonal and diagonal entries of the matrix on the left.
+On the point $v_0$ of this type,
+\[
+ B_1(v_0)=q(q+1),\qquad B_h(v_0)=q(q-1),\qquad B_h(u_0)=-1
+\]
+for the reversal $h$. Indeed there are $q+1$ bottom lines.
+For the first coordinate line choose a top vector mapping to
+its generator. Modulo the bottom line the other bottom
+coordinate is determined by isotropy once the coordinate on
+the residual line is chosen. These $q$ completions have the
+same weight by the unipotent graph transformations. The other
+lines are conjugate by the symplectic multiplicity group.
+Formula \eqref{eq:ell-twist} now gives the second value,
+including the correction $-1$. Thus
+$\Delta(v_0)/\Delta(u_0)=-q(q-1)$ in these frames and
+$|\Delta(u_0)|=\sqrt q$ by \eqref{eq:ell-gauss}.
+
+In characteristic three give $L=(u_0-1)/(u_0+1)$ a five-chain
+$e_1,\ldots,e_5$ with $B/2$ antidiagonal $1,-1,1,-1,1$.
+The frame of the projection is $e_1,e_2$. The cube has Cayley
+operator $L^3$, with contributing frame $e_1,e_4$.
+The reflections in $e_2-e_4$ and $e_3$ complete this change
+with spinor sign $\kappa(2)$. Therefore
+\begin{equation}\label{eq:ell-cube}
+                \Delta(u_0^3)/\Delta(u_0)=-\kappa(2)q(q-1).
+\end{equation}
+
+There is also a relative sign across semisimple parts.
+Take $\mu=1$. The two-block Levi has a lift $t$ of minus
+identity on the hyperbolic four-space in its connected centre.
+The twisting element for the reversal may be taken in the
+symplectic multiplicity group of $v_0$ inside that four-space,
+so $t$ and $v_0$ are the same for both Levis. Put $x'=tv_0$.
+Here $t^2=1$ and $\theta(t)=(-1)^{(q+1)/2}$: in the two
+norm-one coordinates the exponents differ by $(q+1)/2$.
+The centralizer in spin is $\SL_2\times\SL_2$.
+In \eqref{eq:ell-local} the point $t$ contributes
+$\theta(t)(1-q)$, since $v_0$ is regular in the first factor
+and the nonsplit torus has Green value $1-q$ at one in the
+second factor. The other point $zt$ exchanges the factors by
+an improper isometry of the four-space, so its regular trace
+vanishes. Squaring $v_0$ changes the pair frame by the sign
+$\kappa(2)$ since its Cayley operator has square zero. Thus
+\begin{equation}\label{eq:ell-square}
+       \Delta(x')/\Delta((x')^2)
+             =-\kappa(2)(-1)^{(q+1)/2}/q .
+\end{equation}
+
+Here are checks using the power maps of \cite{CT}. We include
+the class and row tests to avoid relying on an arbitrary matching
+of signs. In $\mathrm{Spin}_5=\Sp_4$ the type $(2,2,1)$ is a
+transvection, as one sees on the five-dimensional factor of
+the exterior square. The sum at a transvection is $(1-q)^2$.
+Indeed the ordinary Springer fibre consists of a Lagrangian
+containing the image line of $u-1$ and any line in that plane.
+This is a projective line bundle over a projective line.
+Thus the split Green function is $(q+1)^2$.
+Here is a check of the change to the longest Weyl element.
+In the principal Springer series of $B_2$ the transvection has
+one system, with a one-dimensional character $\beta$ different
+from the trivial and sign characters. Indeed its flag fibre is
+irreducible and has dimension two. Only the identity class,
+carrying the sign $\epsilon$, has larger fibre dimension
+\cite{IC,S}. With $t=X^{-1}$, divide the matrix of
+\eqref{eq:ell-matrix} for this ordinary block by its
+$\epsilon,\epsilon$ entry. Its $\beta,\beta$ entry is one,
+its $\epsilon,\beta$ entry is $t^2$ and both entries pairing
+the reflection character with $\epsilon,\beta$ are $t+t^3$,
+by the eight signed permutations. After the first elimination
+the reflection entry of column $\beta$ in $U$ is
+$(t+t^3)(1-t^2)/(1-t^4)=t$. The local scalar is one, also
+read off from the leading coefficient of the split count.
+Only the reflection character changes its trace from $2$ to
+$-2$ at the longest element. This subtracts $4q$ from the
+split value.
+
+At $q=3$ use $\mu=-1$ and a primitive eighth root for $x$.
+In \texttt{2.U4(2)} column 27 cubes to 5. These are unipotents
+of centralizer orders $18$ and $1296$. Among faithful degree-20
+rows the pair with sum four on column 5 has differences
+$\sqrt{-3},6\sqrt{-3}$ at 27 and 5, up to simultaneous reversal.
+At $q=5,9$ use $\mu=1$, taking $x$ of order $q+1$.
+In \texttt{S4(5)} the two degree-208 rows have differences
+$-4\sqrt5,20\sqrt5$ on columns 17 and its square 9.
+In \texttt{S4(9)} a degree-2624 pair has differences
+$-3,216,24$ on columns 27, 4 and 16. Column 27 cubes to 4
+and 16 squares to 4. The other Galois choice gives the same
+comparisons. For the vector quotients the three centralizer
+orders for a regular unipotent, transvection and mixed element
+are $q^2,q^4(q^2-1)/2,q^2(q^2-1)$, respectively. The
+transvection centralizer follows by fixing its direction up
+to sign. For the mixed element use the regular centralizer in
+one $\SL_2$ and the whole other factor, dividing by two.
+The factor exchange does not centralize the unipotent part.
+In particular these tests distinguish the mixed elements by
+order $2p$ and transvection square. The comparisons give
+\eqref{eq:ell-cube} and \eqref{eq:ell-square} with the stated
+relative signs.
