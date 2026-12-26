@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as group, goOuterExpression } from './fixtures/OrthogonalSimilitudes.ts';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 
@@ -15,13 +16,6 @@ const row = {
   extension: 1,
 } as const;
 const forms = ['split', 'nonsplit'] as const;
-
-function group(n: number, form: 'split' | 'nonsplit', projective: boolean = false) {
-  if (projective) {
-    return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
-  }
-  return form === 'split' ? a.rootdatum('so', 2 * n) : a.rootdatum('so-', 2 * n);
-}
 
 function point(partition: readonly number[]): a.GONonsquareOuterClass {
   return {
@@ -56,11 +50,8 @@ it('evaluates exact semisimple and mixed quotient-Steinberg coefficients in both
     const n = 1 + partition.reduce((s, p) => s + p, 0);
     for (const form of forms) {
       for (const projective of [false, true]) {
-        const evaluate = projective
-          ? a.projectiveOrthogonalOuterCharacterExpression
-          : a.goNonsquareOuterCharacterExpression;
         for (const extension of [1, -1] as const) {
-          const f = evaluate(group(n, form, projective), { ...row, extension }, point(partition));
+          const f = goOuterExpression(n, form, { ...row, extension }, point(partition), projective);
           expect(f.terms.map((t) => t.theta.argument)).toEqual([
             [x.expression, mu.expression],
             [

@@ -48,7 +48,7 @@ export interface GONonsquareOuterClass {
   readonly multiplier: SymbolicElement;
   /** A quadratic-field c with c²=μ and c^q=−c. */
   readonly scalarRoot: SymbolicElement;
-  /** Signed primary data away from ±c. */
+  /** Eigenvalues of g away from ±c, with arbitrary Jordan partitions on one reciprocal half. */
   readonly cycles: readonly SignedJordanCycle[];
   /** One return space of dimension 2r+1 over F_(q²), including a line at r=0. */
   readonly exchanged: OddOrthogonalPlusBlock;
@@ -65,12 +65,15 @@ export interface GONonsquareOuterCharacter {
    * action for polar rows. Their duals use the summands in trivial-line induction
    * with canonical quotient Steinberg. −1 tensors by the component character. */
   readonly extension: 1 | -1;
-  /** Name of the free character of the multiplier. */
+  /** Name of the base-field multiplier character, the only coordinate of an unweighted row. */
   readonly multiplierCharacter: string;
 }
 
 /** Canonical singular-line induction with a trivial, Steinberg or polar quotient fibre at odd q. */
 export interface GOWeightedLineCharacter {
+  /** weighted-line and weighted-line-steinberg use trivial and Steinberg quotient fibres.
+   * weighted-line-polar-r and weighted-line-polar-s use the ordered polar fibres.
+   * The first two require ambient rank at least three, the polar fibres rank at least four. */
   readonly row:
     | 'weighted-line'
     | 'weighted-line-steinberg'

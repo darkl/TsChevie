@@ -9,19 +9,19 @@ it('counts every line-height branch with exact Hall polynomials', () => {
     [3, 1, 1],
     [2, 2, 1],
   ]);
-  expect(branches.map((b) => String(b.lineCount))).toEqual(['q^2', 'q', '1']);
+  expect(branches.map((b) => b.lineCount)).toEqual([q.pow(2), q, q.pow(0)]);
   const repeated = linearJordanLineQuotients([3, 3, 2, 1, 1]);
   expect(repeated.map((b) => b.partition)).toEqual([
     [3, 3, 2, 1],
     [3, 3, 1, 1, 1],
     [3, 2, 2, 1, 1],
   ]);
-  expect(repeated.map((b) => String(b.lineCount))).toEqual(['q^4 + q^3', 'q^2', 'q + 1']);
-  expect(linearJordanLineQuotients([2, 2]).map((b) => [b.partition, String(b.lineCount)])).toEqual([
-    [[2, 1], 'q + 1'],
+  expect(repeated.map((b) => b.lineCount)).toEqual([q.pow(4).add(q.pow(3)), q.pow(2), q.add(1)]);
+  expect(linearJordanLineQuotients([2, 2]).map((b) => [b.partition, b.lineCount])).toEqual([
+    [[2, 1], q.add(1)],
   ]);
-  expect(linearJordanLineQuotients([1]).map((b) => [b.partition, String(b.lineCount)])).toEqual([
-    [[], '1'],
+  expect(linearJordanLineQuotients([1]).map((b) => [b.partition, b.lineCount])).toEqual([
+    [[], q.pow(0)],
   ]);
 });
 

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as group, goOuterExpression } from './fixtures/OrthogonalSimilitudes.ts';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 
@@ -13,18 +14,6 @@ const rows = ['weighted-line-polar-r', 'weighted-line-polar-s'] as const;
 const one = a.q.pow(0);
 const zero = a.q.mul(0);
 
-function group(n: number, form: 'split' | 'nonsplit', projective: boolean = false) {
-  if (projective) {
-    if (form === 'split') {
-      return a.rootdatum('pso', 2 * n);
-    }
-    return a.rootdatum('pso-', 2 * n);
-  }
-  if (form === 'split') {
-    return a.rootdatum('so', 2 * n);
-  }
-  return a.rootdatum('so-', 2 * n);
-}
 function character(row: (typeof rows)[number], extension: 1 | -1 = 1) {
   return { row, lineCharacter: 'lambda', multiplierCharacter: 'omega', extension } as const;
 }
@@ -91,20 +80,13 @@ it('uses exact Jordan quotient counts for both ordered polar fibres in every Wit
         for (const extension of [1, -1] as const) {
           for (const [i, row] of rows.entries()) {
             const expected = [r, s][i].mul(extension);
-            let f;
-            if (projective) {
-              f = a.projectiveOrthogonalOuterCharacterExpression(
-                group(n, form, true),
-                character(row, extension),
-                point(partition),
-              );
-            } else {
-              f = a.goNonsquareOuterCharacterExpression(
-                group(n, form),
-                character(row, extension),
-                point(partition),
-              );
-            }
+            const f = goOuterExpression(
+              n,
+              form,
+              character(row, extension),
+              point(partition),
+              projective,
+            );
             expectCoefficient(f, expected);
           }
         }

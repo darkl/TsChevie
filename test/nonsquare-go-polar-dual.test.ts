@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as group, goOuterExpression } from './fixtures/OrthogonalSimilitudes.ts';
 
 const forms = ['split', 'nonsplit'] as const;
 const rows = ['polar-r-dual', 'polar-s-dual'] as const;
@@ -9,18 +10,6 @@ const x = a.symbolicElement('x', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 const zero = a.q.mul(0);
 
-function group(n: number, form: (typeof forms)[number], projective: boolean = false) {
-  if (projective) {
-    if (form === 'split') {
-      return a.rootdatum('pso', 2 * n);
-    }
-    return a.rootdatum('pso-', 2 * n);
-  }
-  if (form === 'split') {
-    return a.rootdatum('so', 2 * n);
-  }
-  return a.rootdatum('so-', 2 * n);
-}
 function character(
   row: (typeof rows)[number] | 'steinberg',
   extension: 1 | -1 = 1,
@@ -51,18 +40,7 @@ function expression(
   projective: boolean = false,
   extension: 1 | -1 = 1,
 ) {
-  if (projective) {
-    return a.projectiveOrthogonalOuterCharacterExpression(
-      group(n, form, true),
-      character(row, extension),
-      parameter,
-    );
-  }
-  return a.goNonsquareOuterCharacterExpression(
-    group(n, form),
-    character(row, extension),
-    parameter,
-  );
+  return goOuterExpression(n, form, character(row, extension), parameter, projective);
 }
 function expectCoefficient(f: ReturnType<typeof expression>, expected: a.LaurentPolynomial) {
   if (expected.isZero) {

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as vector } from './fixtures/OrthogonalSimilitudes.ts';
 
 type Form = 'split' | 'nonsplit';
 type PolarRow = 'polar-r' | 'polar-s';
@@ -9,18 +10,19 @@ const x = a.symbolicElement('x', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 const row = (name: PolarRow, extension: 1 | -1 = 1) =>
   ({ row: name, extension, multiplierCharacter: 'omega' }) as const;
-function vector(n: number, form: Form) {
-  return form === 'split' ? a.rootdatum('so', 2 * n) : a.rootdatum('so-', 2 * n);
-}
-function adjoint(n: number, form: Form) {
-  return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
+function adjoint(n: number, form: Form): a.RootDatum | a.RootDatumCoset {
+  return vector(n, form, true);
 }
 function point(sign: 1 | -1, multiplicity: number = 2): a.GONonsquareOuterClass {
+  let element = x;
+  if (sign === -1) {
+    element = z;
+  }
   return {
     multiplier: mu,
     scalarRoot: c,
     exchanged: { rank: 0 },
-    cycles: [{ length: 1, sign, element: sign === 1 ? x : z, multiplicity }],
+    cycles: [{ length: 1, sign, element, multiplicity }],
   };
 }
 
@@ -29,7 +31,7 @@ it('orders the two polar rows by their line eigenvalues in both Witt forms', () 
     for (const sign of [1, -1] as const) {
       for (const extension of [1, -1] as const) {
         for (const [name, expected] of [
-          ['polar-r', sign === 1 ? a.q.add(1) : a.q.sub(1)],
+          ['polar-r', a.q.add(sign)],
           ['polar-s', a.q.mul(sign)],
         ] as const) {
           const f = a.goNonsquareOuterCharacterExpression(
@@ -56,9 +58,11 @@ it('keeps the polar degrees in the marked symbol order instead of external row n
     const s = a.goNonsquareOuterCharacterExpression(vector(4, form), row('polar-s'), parameter);
     expect(r.degree.equals(a.q.pow(6).add(a.q.pow(4)).add(a.q.pow(2)))).toBe(true);
     const expected = a.q.pow(5).add(a.q);
-    expect(s.degree.equals(form === 'split' ? expected.add(a.q.pow(3).mul(2)) : expected)).toBe(
-      true,
-    );
+    let degree = expected;
+    if (form === 'split') {
+      degree = expected.add(a.q.pow(3).mul(2));
+    }
+    expect(s.degree.equals(degree)).toBe(true);
   }
 });
 
@@ -142,7 +146,10 @@ it('keeps a certified zero distinct from an invalid field or square multiplier',
 
 it('descends both polar extensions to PGO with the coupled scalar condition', () => {
   for (const form of ['split', 'nonsplit'] as const) {
-    for (const name of ['polar-r', 'polar-s'] as const) {
+    for (const [name, value] of [
+      ['polar-r', -4],
+      ['polar-s', 5],
+    ] as const) {
       for (const extension of [1, -1] as const) {
         const f = a.projectiveOrthogonalOuterCharacterExpression(
           adjoint(3, form),
@@ -161,7 +168,7 @@ it('descends both polar extensions to PGO with the coupled scalar condition', ()
             z: new a.Rational(1, 24),
           },
         };
-        const expected = name === 'polar-r' ? -4 : 5;
+        const expected = value;
         expect(f.specialize(values).value.equals(extension * expected)).toBe(true);
         expect(() => f.specialize({ ...values, character: [1] })).toThrow(/scalar/);
       }

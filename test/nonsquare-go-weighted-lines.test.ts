@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as datum, goOuterExpression } from './fixtures/OrthogonalSimilitudes.ts';
 
 const mu = a.symbolicElement('mu', { fieldDegree: 1 });
 const c = a.symbolicElement('c', { fieldDegree: 2 });
@@ -14,12 +15,6 @@ const row = {
   extension: 1,
 } as const;
 
-function datum(n: number, form: 'split' | 'nonsplit', projective: boolean = false) {
-  if (projective) {
-    return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
-  }
-  return form === 'split' ? a.rootdatum('so', 2 * n) : a.rootdatum('so-', 2 * n);
-}
 function point(
   partition: readonly number[],
   element: a.SymbolicElement = x,
@@ -60,11 +55,8 @@ it('returns ordered formal line and multiplier arguments with exact mixed coeffi
     const n = 1 + partition.reduce((s, p) => s + p, 0);
     for (const form of forms) {
       for (const projective of [false, true]) {
-        const evaluate = projective
-          ? a.projectiveOrthogonalOuterCharacterExpression
-          : a.goNonsquareOuterCharacterExpression;
         for (const extension of [1, -1] as const) {
-          const f = evaluate(datum(n, form, projective), { ...row, extension }, point(partition));
+          const f = goOuterExpression(n, form, { ...row, extension }, point(partition), projective);
           expect(f.terms.map((t) => t.theta.argument)).toEqual([
             [x.expression, mu.expression],
             [reciprocal(x), mu.expression],
@@ -85,7 +77,11 @@ it('has the singular-line permutation degree and the coupled projective scalar c
   for (const form of forms) {
     const f = a.projectiveOrthogonalOuterCharacterExpression(datum(3, form, true), row, point([2]));
     const degree = a.q.pow(4).add(a.q.pow(3)).add(a.q).add(1);
-    expect(f.degree.equals(form === 'split' ? degree.add(a.q.pow(2).mul(2)) : degree)).toBe(true);
+    let expected = degree;
+    if (form === 'split') {
+      expected = degree.add(a.q.pow(2).mul(2));
+    }
+    expect(f.degree.equals(expected)).toBe(true);
     expect(f.characterConditions).toEqual([
       { kind: 'nontrivial-character', coordinate: 0 },
       { kind: 'scalar-trivial', weights: [1, 2], modulus: a.q.sub(1) },
@@ -217,7 +213,10 @@ it('preserves projective scalar relifts and both roots with the explicit compone
   const d = a.symbolicElement('d', { fieldDegree: 2 });
   const b = a.symbolicElement('b', { fieldDegree: 1 });
   for (const form of forms) {
-    for (const partition of [[1, 1], [2]]) {
+    for (const [partition, value] of [
+      [[1, 1], -8],
+      [[2], -1],
+    ] as const) {
       for (const extension of [1, -1] as const) {
         const f = a.projectiveOrthogonalOuterCharacterExpression(
           datum(3, form, true),
@@ -243,7 +242,7 @@ it('preserves projective scalar relifts and both roots with the explicit compone
           character: [2, 2],
           eigenvalues: { mu: new a.Rational(1, 6), c: new a.Rational(1, 12), x: 0 },
         };
-        const expected = -extension * (partition.length === 2 ? 8 : 1);
+        const expected = extension * value;
         expect(f.specialize(options).value.equals(expected)).toBe(true);
         for (const root of [1, 3]) {
           expect(
@@ -303,9 +302,15 @@ it('agrees with the independently marked F7 weighted matrix action', () => {
   // Q=x²+3y²+e*xy+uv+wz, where e=0/6 gives split/nonsplit.
   // g=(3y,x,u,3v,w,3z), or (3y,x,u+w,3v,w,3z-3v).
   for (const form of forms) {
-    for (const mixed of [false, true]) {
+    for (const { mixed, partition, count, trace } of [
+      { mixed: false, partition: [1, 1], count: 48, trace: -8 },
+      { mixed: true, partition: [2], count: 6, trace: -1 },
+    ]) {
       const counts = new Map<number, number>();
-      const extra = form === 'split' ? 0 : 6;
+      let extra = 0;
+      if (form === 'nonsplit') {
+        extra = 6;
+      }
       for (let index = 1; index < 7 ** 6; index++) {
         let rest = index;
         const v = Array.from({ length: 6 }, () => {
@@ -317,14 +322,11 @@ it('agrees with the independently marked F7 weighted matrix action', () => {
         if (Q !== 0) {
           continue;
         }
-        const w = [
-          3 * v[1],
-          v[0],
-          v[2] + (mixed ? v[4] : 0),
-          3 * v[3],
-          v[4],
-          3 * v[5] - (mixed ? 3 * v[3] : 0),
-        ];
+        const w = [3 * v[1], v[0], v[2], 3 * v[3], v[4], 3 * v[5]];
+        if (mixed) {
+          w[2] += v[4];
+          w[5] -= 3 * v[3];
+        }
         const first = v.findIndex((t) => t !== 0);
         const eigenvalue = (((w[first] * [0, 1, 4, 5, 2, 3, 6][v[first]]) % 7) + 7) % 7;
         if (w.every((t, i) => (t - eigenvalue * v[i]) % 7 === 0)) {
@@ -332,17 +334,17 @@ it('agrees with the independently marked F7 weighted matrix action', () => {
         }
       }
       expect([...counts.keys()].sort()).toEqual([1, 3]);
-      expect(counts.get(1)).toBe(mixed ? 6 : 48);
-      expect(counts.get(3)).toBe(mixed ? 6 : 48);
+      expect(counts.get(1)).toBe(count);
+      expect(counts.get(3)).toBe(count);
       const zeta = a.CyclotomicNumber.rootOfUnity(3);
       const independent = zeta
         .mul(a.CyclotomicNumber.of(counts.get(1) ?? 0).add(zeta.mul(counts.get(3) ?? 0)))
         .div(6);
-      expect(independent.equals(mixed ? -1 : -8)).toBe(true);
+      expect(independent.equals(trace)).toBe(true);
       const f = a.goNonsquareOuterCharacterExpression(
         datum(3, form),
         row,
-        point(mixed ? [2] : [1, 1], a.symbolicConstant(1)),
+        point(partition, a.symbolicConstant(1)),
       );
       expect(
         f.specialize({

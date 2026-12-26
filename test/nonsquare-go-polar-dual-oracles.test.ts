@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as vector } from './fixtures/OrthogonalSimilitudes.ts';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 
@@ -10,12 +11,6 @@ const c = a.symbolicElement('c', { fieldDegree: 2 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 const zero = a.q.mul(0);
 
-function vector(n: number, form: (typeof forms)[number]) {
-  if (form === 'split') {
-    return a.rootdatum('so', 2 * n);
-  }
-  return a.rootdatum('so-', 2 * n);
-}
 function factorial(n: number): bigint {
   let result = 1n;
   for (let i = 2; i <= n; i++) {
@@ -32,16 +27,29 @@ function permutationClassSize(n: number, partition: readonly number[]): bigint {
   return factorial(n) / centralizer;
 }
 
-it('matches every local unitary dual coefficient to the stored Julia Green polynomials', () => {
-  const fixture = readFixture(
-    'unitary-values.json',
-    new URL('./fixtures/oracles/unitary-values.json', import.meta.url),
-  );
-  let columns = 0;
-  for (const m of [2, 3, 4, 5, 6, 8, 10]) {
+const unitaryFixture = readFixture(
+  'unitary-values.json',
+  new URL('./fixtures/oracles/unitary-values.json', import.meta.url),
+);
+
+it.each([
+  [2, 2],
+  [3, 3],
+  [4, 5],
+  [5, 7],
+  [6, 11],
+  [8, 22],
+  [10, 42],
+] as const)(
+  'matches the exact local dual coefficients to all U%i Julia Green columns',
+  (m, expectedColumns) => {
     const entry = requiredFixture(
-      fixture.cases.find((e) => e.family === 'u' && e.dimension === m && e.fieldBranch % 2 === 1),
+      unitaryFixture.cases.find(
+        (e) => e.family === 'u' && e.dimension === m && e.fieldBranch % 2 === 1,
+      ),
     );
+    const datums = forms.map((form) => vector(m + 1, form));
+    let columns = 0;
     for (const [i, geometric] of entry.geometricClasses.entries()) {
       const column = entry.rationalClasses.findIndex(([g]) => g === i);
       expect(column).toBeGreaterThanOrEqual(0);
@@ -68,10 +76,10 @@ it('matches every local unitary dual coefficient to the stored Julia Green polyn
         steinberg = a.q.pow((m * (m - 1)) / 2).mul(sign);
       }
       const expected = [localDual.mul(-sign), localDual.mul(sign).sub(steinberg)];
-      for (const form of forms) {
+      for (const datum of datums) {
         for (const [j, row] of rows.entries()) {
           const expression = a.goNonsquareOuterCharacterExpression(
-            vector(m + 1, form),
+            datum,
             {
               row,
               extension: 1,
@@ -99,9 +107,9 @@ it('matches every local unitary dual coefficient to the stored Julia Green polyn
       }
       columns++;
     }
-  }
-  expect(columns).toBe(92);
-});
+    expect(columns).toBe(expectedColumns);
+  },
+);
 
 it('pins both dual symbols and connected degrees to the stored split and twisted D fixtures', () => {
   const fixtures = [

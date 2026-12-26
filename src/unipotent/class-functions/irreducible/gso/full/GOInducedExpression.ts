@@ -27,7 +27,7 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { GSOCharacterExpression } from '../GSOCharacterExpression.js';
-import { GONonsquareOuterCharacterExpression } from './GOOuterCharacterExpression.js';
+import { nonsquareOuterClass } from '../GSOClass.js';
 import { gsoCharacterData } from '../GSOCharacterData.js';
 import type { GSOCharacter } from '../GSOTypes.js';
 import type { GOInducedClass } from './GOInducedTypes.js';
@@ -134,23 +134,11 @@ export class GOInducedCharacterExpression {
         }
       }
     } else if (parameter.kind === 'nonsquare-outer') {
-      const validator = new GONonsquareOuterCharacterExpression(
-        input,
-        {
-          row: 'trivial',
-          extension: 1,
-          multiplierCharacter: this.character.multiplierCharacter,
-        },
-        parameter,
-      );
+      const normalized = nonsquareOuterClass(data.domain.rank, parameter);
       this.sources = Object.freeze([]);
-      this.parameter = Object.freeze({ kind: 'nonsquare-outer', ...validator.parameter });
-      this.conditions = validator.conditions;
-      this.#elements = Object.freeze([
-        validator.parameter.multiplier,
-        validator.parameter.scalarRoot,
-        ...validator.parameter.cycles.map((c) => c.element),
-      ]);
+      this.parameter = Object.freeze({ kind: 'nonsquare-outer', ...normalized.parameter });
+      this.conditions = normalized.conditions;
+      this.#elements = normalized.elements;
     } else if (parameter.kind === 'square-outer') {
       const mu = immutableElement(parameter.multiplier),
         c = immutableElement(parameter.scalarRoot);

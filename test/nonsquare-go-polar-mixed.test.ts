@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { goOuterDatum as datum, goOuterExpression } from './fixtures/OrthogonalSimilitudes.ts';
 
 type PolarRow = 'polar-r' | 'polar-s';
-type Form = 'split' | 'nonsplit';
 const forms = ['split', 'nonsplit'] as const;
 const rows = ['polar-r', 'polar-s'] as const;
 const one = a.q.pow(0);
@@ -12,20 +12,18 @@ const c = a.symbolicElement('c', { fieldDegree: 2 });
 const x = a.symbolicElement('x', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: mu });
 
-function datum(n: number, form: Form, projective: boolean = false) {
-  if (projective) {
-    return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
-  }
-  return form === 'split' ? a.rootdatum('so', 2 * n) : a.rootdatum('so-', 2 * n);
-}
 function character(row: PolarRow, extension: 1 | -1 = 1) {
   return { row, extension, multiplierCharacter: 'omega' } as const;
 }
 function primary(sign: 1 | -1, partition: readonly number[]): a.SignedJordanCycle {
+  let element = x;
+  if (sign === -1) {
+    element = z;
+  }
   return {
     length: 1,
     sign,
-    element: sign === 1 ? x : z,
+    element,
     multiplicity: partition.reduce((s, n) => s + n, 0),
     unipotentPartition: partition,
   };
@@ -64,17 +62,16 @@ it('orders the exact mixed singleton coefficients in both vector and projective 
   ];
   for (const { partition, positive, negative } of fixtures) {
     const n = 1 + partition.reduce((s, k) => s + k, 0);
-    for (const sign of [1, -1] as const) {
+    for (const [sign, expected] of [
+      [1, positive],
+      [-1, negative],
+    ] as const) {
       const input = parameter(primary(sign, partition));
-      const expected = sign === 1 ? positive : negative;
       for (const form of forms) {
         for (const projective of [false, true]) {
-          const evaluate = projective
-            ? a.projectiveOrthogonalOuterCharacterExpression
-            : a.goNonsquareOuterCharacterExpression;
           for (const extension of [1, -1] as const) {
             for (const [i, name] of rows.entries()) {
-              const f = evaluate(datum(n, form, projective), character(name, extension), input);
+              const f = goOuterExpression(n, form, character(name, extension), input, projective);
               expectTrace(f, expected[i].mul(extension));
               expect(f.character.row).toBe(name);
               expect(f.character.extension).toBe(extension);
@@ -88,14 +85,17 @@ it('orders the exact mixed singleton coefficients in both vector and projective 
 
 it('distinguishes unequal mixed allocations and merges repeated primary slots', () => {
   for (const form of forms) {
-    for (const swapped of [false, true]) {
-      const positive = primary(1, swapped ? [2] : [2, 1]);
-      const negative = primary(-1, swapped ? [2, 1] : [2]);
+    for (const [splitPartition, normPartition, expected] of [
+      [[2, 1], [2], a.q.add(1)],
+      [[2], [2, 1], one.sub(a.q)],
+    ] as const) {
+      const positive = primary(1, splitPartition);
+      const negative = primary(-1, normPartition);
       const input = parameter(positive, negative);
       const r = a.goNonsquareOuterCharacterExpression(datum(6, form), character('polar-r'), input);
       const s = a.goNonsquareOuterCharacterExpression(datum(6, form), character('polar-s'), input);
       expectTrace(r, a.q);
-      expectTrace(s, swapped ? one.sub(a.q) : a.q.add(1));
+      expectTrace(s, expected);
     }
     const combined = parameter(primary(1, [2, 1]), primary(-1, [2]));
     const separated = parameter(primary(1, [2]), primary(-1, [2]), primary(1, [1]));
@@ -109,11 +109,10 @@ it('distinguishes unequal mixed allocations and merges repeated primary slots', 
 });
 
 it('validates longer mixed primaries while omitting their contribution to the polar traces', () => {
-  for (const sign of [1, -1] as const) {
-    const element = a.symbolicElement(
-      'y',
-      sign === 1 ? { fieldDegree: 2 } : { fieldDegree: 4, norm: mu, normToDegree: 2 },
-    );
+  for (const [sign, element, denominator] of [
+    [1, a.symbolicElement('y', { fieldDegree: 2 }), 12],
+    [-1, a.symbolicElement('y', { fieldDegree: 4, norm: mu, normToDegree: 2 }), 104],
+  ] as const) {
     const input = parameter({
       length: 2,
       sign,
@@ -122,19 +121,22 @@ it('validates longer mixed primaries while omitting their contribution to the po
       unipotentPartition: [2, 1],
     });
     for (const form of forms) {
-      for (const name of rows) {
+      for (const [name, expected] of [
+        ['polar-r', zero],
+        ['polar-s', one.neg()],
+      ] as const) {
         const f = a.goNonsquareOuterCharacterExpression(datum(7, form), character(name), input);
-        expectTrace(f, name === 'polar-r' ? zero : one.neg());
+        expectTrace(f, expected);
         const options = {
           fieldSize: 5,
           character: [0],
           eigenvalues: {
             mu: new a.Rational(1, 4),
             c: new a.Rational(1, 8),
-            y: new a.Rational(1, sign === 1 ? 12 : 104),
+            y: new a.Rational(1, denominator),
           },
         };
-        expect(f.specialize(options).value.equals(name === 'polar-r' ? 0 : -1)).toBe(true);
+        expect(f.specialize(options).value.equals(expected.evaluate(5))).toBe(true);
         expect(() =>
           f.specialize({ ...options, eigenvalues: { ...options.eigenvalues, y: 0 } }),
         ).toThrow();
@@ -157,11 +159,14 @@ it('retains exchanged rational labels although these polar values are independen
   ];
   for (const exchanged of returns) {
     for (const form of forms) {
-      for (const name of rows) {
+      for (const [name, expected, withPrimary] of [
+        ['polar-r', zero, a.q.sub(1)],
+        ['polar-s', one.neg(), a.q.neg()],
+      ] as const) {
         const input = { ...parameter(), exchanged };
         const n = 2 * exchanged.rank + 1;
         const f = a.goNonsquareOuterCharacterExpression(datum(n, form), character(name), input);
-        expectTrace(f, name === 'polar-r' ? zero : one.neg());
+        expectTrace(f, expected);
         expect(f.parameter.exchanged.unipotentLabel).toBe(exchanged.unipotentLabel);
         const withFree = { ...input, cycles: [primary(-1, [2, 1])] };
         const g = a.goNonsquareOuterCharacterExpression(
@@ -169,7 +174,7 @@ it('retains exchanged rational labels although these polar values are independen
           character(name),
           withFree,
         );
-        expectTrace(g, name === 'polar-r' ? a.q.sub(1) : a.q.neg());
+        expectTrace(g, withPrimary);
         expect(() =>
           a.goNonsquareOuterCharacterExpression(datum(n, form), character(name), {
             ...input,
@@ -183,7 +188,10 @@ it('retains exchanged rational labels although these polar values are independen
 
 it('preserves semisimple degrees and class conditions with nonidentity partitions', () => {
   for (const form of forms) {
-    for (const name of rows) {
+    for (const [name, mixedValue, semisimpleValue] of [
+      ['polar-r', a.q.sub(1), a.q.pow(2).sub(a.q).add(1).neg()],
+      ['polar-s', a.q.neg(), a.q.pow(2).sub(a.q)],
+    ] as const) {
       const mixed = a.goNonsquareOuterCharacterExpression(
         datum(4, form),
         character(name),
@@ -197,11 +205,8 @@ it('preserves semisimple degrees and class conditions with nonidentity partition
       expect(mixed.degree).toEqual(semisimple.degree);
       expect(mixed.conditions).toEqual(semisimple.conditions);
       expect(mixed.characterCoordinates).toEqual(semisimple.characterCoordinates);
-      expectTrace(mixed, name === 'polar-r' ? a.q.sub(1) : a.q.neg());
-      expectTrace(
-        semisimple,
-        name === 'polar-r' ? a.q.pow(2).sub(a.q).add(1).neg() : a.q.pow(2).sub(a.q),
-      );
+      expectTrace(mixed, mixedValue);
+      expectTrace(semisimple, semisimpleValue);
     }
   }
 });
@@ -234,7 +239,10 @@ it('keeps mixed PGO values under scalar relifts, with both roots and extension s
   const d = a.symbolicElement('d', { fieldDegree: 2 });
   const w = a.symbolicElement('w', { fieldDegree: 2, norm: nu });
   for (const form of forms) {
-    for (const name of rows) {
+    for (const [name, expectedPolynomial, value] of [
+      ['polar-r', a.q.sub(1), -4],
+      ['polar-s', a.q.neg(), 5],
+    ] as const) {
       for (const extension of [1, -1] as const) {
         const f = a.projectiveOrthogonalOuterCharacterExpression(
           datum(4, form, true),
@@ -251,7 +259,7 @@ it('keeps mixed PGO values under scalar relifts, with both roots and extension s
             cycles: [{ ...primary(-1, [2, 1]), element: w }],
           },
         );
-        expectTrace(g, (name === 'polar-r' ? a.q.sub(1) : a.q.neg()).mul(extension), nu.expression);
+        expectTrace(g, expectedPolynomial.mul(extension), nu.expression);
         const options = {
           fieldSize: 5,
           character: [2],
@@ -261,7 +269,7 @@ it('keeps mixed PGO values under scalar relifts, with both roots and extension s
             z: new a.Rational(1, 24),
           },
         };
-        const expected = extension * (name === 'polar-r' ? -4 : 5);
+        const expected = extension * value;
         expect(f.specialize(options).value.equals(expected)).toBe(true);
         for (const root of [3, 7]) {
           expect(

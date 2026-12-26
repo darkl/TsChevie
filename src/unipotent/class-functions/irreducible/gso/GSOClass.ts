@@ -12,6 +12,7 @@ import type {
 import {
   normalizedLinearBlocks,
   linearMatchingBlock,
+  type NormalizedLinearBlock,
 } from '../../symbolic/signed-cycles/LinearBlocks.js';
 import {
   nonSelfDualCycleConditions,
@@ -31,7 +32,7 @@ import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacte
 import { orthogonalTorusOrientation } from '../orthogonal/OrthogonalCharacterTori.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
-import type { GSONonsquareClass } from './GSOTypes.js';
+import type { GSONonsquareClass, GONonsquareOuterClass } from './GSOTypes.js';
 
 /** Certified return-field local class, with the two roots in their marked order. */
 export interface ReturnClass {
@@ -42,15 +43,29 @@ export interface ReturnClass {
   readonly exchanged: OrthogonalBlockChoice | undefined;
 }
 
+/** Signed primary normalization and field constraints shared by both GO components. */
+export interface NonsquarePrimaryData {
+  readonly mu: SymbolicElement;
+  readonly c: SymbolicElement;
+  readonly blocks: readonly NormalizedLinearBlock[];
+  readonly elements: readonly SymbolicElement[];
+  readonly conditions: readonly SymbolicClassCondition[];
+}
+
+/** An immutable improper class retaining its normalized primaries and odd return label. */
+export interface NonsquareOuterClassData {
+  readonly parameter: GONonsquareOuterClass;
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly elements: readonly SymbolicElement[];
+  readonly blocks: readonly NormalizedLinearBlock[];
+  readonly exchanged: OrthogonalBlockChoice;
+}
+
 /** Base and quadratic field conditions common to both determinant components. */
 export function nonsquarePrimaries(
   input: Pick<GSONonsquareClass, 'multiplier' | 'scalarRoot' | 'cycles'>,
   freeRank: number,
-): ReturnType<typeof normalizedLinearBlocks> & {
-  readonly mu: SymbolicElement;
-  readonly c: SymbolicElement;
-  readonly conditions: readonly SymbolicClassCondition[];
-} {
+): NonsquarePrimaryData {
   const mu = immutableElement(input.multiplier),
     c = immutableElement(input.scalarRoot);
   if (mu.field.degree !== 1 || c.field.degree !== 2) {
@@ -74,6 +89,32 @@ export function nonsquarePrimaries(
     elements: Object.freeze([...elements, c]),
     conditions: Object.freeze(conditions.map((condition) => Object.freeze(condition))),
   };
+}
+
+/** Normalize a nonsquare improper similitude and validate its native odd return label.
+ * Both canonical extensions and Clifford-induced zeros use this class boundary. */
+export function nonsquareOuterClass(
+  rank: number,
+  input: GONonsquareOuterClass,
+): NonsquareOuterClassData {
+  const r = input.exchanged?.rank;
+  if (!Number.isSafeInteger(r) || r < 0 || 2 * r + 1 > rank || 'form' in input.exchanged) {
+    throw new RangeError('An outer nonsquare similitude requires a return space of dimension 2r+1');
+  }
+  const { mu, c, blocks, conditions, elements } = nonsquarePrimaries(input, rank - (2 * r + 1));
+  const exchanged = selectOrthogonalBlock(r, input.exchanged.unipotentLabel);
+  return Object.freeze({
+    parameter: Object.freeze({
+      multiplier: mu,
+      scalarRoot: c,
+      cycles: blocks,
+      exchanged: Object.freeze({ ...input.exchanged }),
+    }),
+    conditions,
+    elements,
+    blocks,
+    exchanged,
+  });
 }
 
 /** Verify a marked proper similitude, including the return Witt form. */

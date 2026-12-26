@@ -127,19 +127,25 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   readonly kind = 'adjoint-outer' as const;
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
+  /** Root order transporting the supplied adjoint datum to its vector frame. */
   readonly rootOrder: readonly number[];
+  /** Integral weights of the adjoint covering map in that frame. */
   readonly coveringWeights: Matrix;
+  /** Canonical GO expression from which this full rational PGO character descends. */
   readonly lift: GONonsquareOuterCharacterExpression;
   readonly character: GONonsquareOuterCharacterExpression['character'];
   readonly parameter: GONonsquareOuterClass;
   readonly degree: GONonsquareOuterCharacterExpression['degree'];
   readonly characterCoordinates: GONonsquareOuterCharacterExpression['characterCoordinates'];
+  /** Source character conditions together with full rational scalar descent. */
   readonly characterConditions: readonly OrthogonalCharacterCondition[];
   readonly conditions: GONonsquareOuterCharacterExpression['conditions'];
   readonly terms: GONonsquareOuterCharacterExpression['terms'];
 
   /** Use the supplied adjoint vector fork to descend a canonical GO trace.
    * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
+   * Polar quotient fibres require ambient rank at least four.
+   * Specialization checks 2*k_omega=0, or k_lambda+2*k_omega=0 for a weighted line.
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
@@ -178,7 +184,9 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
     Object.freeze(this);
   }
 
-  /** Check full scalar descent of the multiplier twist, including on a zero source trace. */
+  /** Specialize the GO lift and enforce full scalar descent, including on a zero trace.
+   * Character residues follow characterCoordinates. A weighted line precedes the multiplier.
+   * @throws RangeError for a source class or character condition, or a nontrivial scalar action. */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
@@ -209,7 +217,12 @@ export function fullOrthogonalImageCharacterExpression(
   );
 }
 
-/** Descend a canonical nonsquare outer GO trace, including weighted lines, to full rational PGO.
+/** Descend a canonical odd-q nonsquare outer GO trace to full rational PGO.
+ * Use an adjoint even orthogonal datum. Polar rows and their duals require rank at least three.
+ * Line induction with a polar quotient requires rank at least four.
+ * Multiplier and line-character residues are checked for scalar descent at specialization.
+ * @see GONonsquareOuterCharacter
+ * @see GOWeightedLineCharacter
  * @throws RangeError for a character outside this proved source scope or invalid class data. */
 export function projectiveOrthogonalOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,

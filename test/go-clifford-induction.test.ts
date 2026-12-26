@@ -13,7 +13,10 @@ const row = {
 
 it('induces the two split GSO4 tensor axes with exact mixed and semisimple coefficients', () => {
   const G = a.rootdatum('so', 4);
-  for (const mixed of [true, false])
+  for (const [partition, expected] of [
+    [[2], a.q.pow(0)],
+    [[1, 1], a.q.add(1)],
+  ] as const) {
     for (const orientation of ['even', 'odd'] as const) {
       const formula = a.goInducedCharacterExpression(G, row, {
         kind: 'connected',
@@ -27,7 +30,7 @@ it('induces the two split GSO4 tensor axes with exact mixed and semisimple coeff
               length: 1,
               sign: 1,
               multiplicity: 2,
-              unipotentPartition: mixed ? [2] : [1, 1],
+              unipotentPartition: partition,
               element: one,
             },
           ],
@@ -38,7 +41,7 @@ it('induces the two split GSO4 tensor axes with exact mixed and semisimple coeff
       // give St(A)+St(B) = 1 or 1+q before the common multiplier twist.
       expect(formula.degree.equals(a.q.mul(2))).toBe(true);
       expect(formula.terms).toHaveLength(1);
-      expect(formula.terms[0].coefficient.equals(mixed ? 1 : a.q.add(1))).toBe(true);
+      expect(formula.terms[0].coefficient.equals(expected)).toBe(true);
       expect(formula.terms[0].theta.argument).toEqual([mu.expression]);
       const value = formula.specialize({
         fieldSize: 5,
@@ -48,11 +51,14 @@ it('induces the two split GSO4 tensor axes with exact mixed and semisimple coeff
           c: new a.Rational(1, 8),
         },
       });
-      expect(value.value.equals(a.CyclotomicNumber.rootOfUnity(4).mul(mixed ? 1 : 6))).toBe(true);
+      expect(value.value.equals(a.CyclotomicNumber.rootOfUnity(4).mul(expected.evaluate(5)))).toBe(
+        true,
+      );
     }
+  }
 });
 
-it('cancels the opposite split GSO4 connected nonsquare marks rather than doubling one value', () => {
+it('cancels the opposite split GSO4 connected nonsquare marks', () => {
   const formula = a.goInducedCharacterExpression(a.rootdatum('so', 4), row, {
     kind: 'connected',
     class: {
@@ -128,7 +134,7 @@ it('covers a nonsplit full GO row and retains its dual-orbit conditions on the o
   expect(() => f.specialize({ ...options, character: [0, 0] })).toThrow(/orbit|regular|dual/);
 });
 
-it('rejects invariant source rows rather than claiming their ordered outer extension', () => {
+it('rejects invariant source rows outside the Clifford-induced family', () => {
   expect(() =>
     a.goInducedCharacterExpression(
       a.rootdatum('so', 4),
@@ -150,12 +156,15 @@ it('rejects invariant source rows rather than claiming their ordered outer exten
 it('recovers the full split D4 degenerate-pair column through an independent unipotent table', () => {
   const G = a.rootdatum('so', 8);
   const records = a.unipotentCharacters(G).characters;
-  const indices = records.flatMap((r, i) =>
-    r.parameter.kind === 'symbol' &&
-    r.parameter.symbol.rows.every((row) => row.length === 1 && row[0] === 2)
-      ? [i]
-      : [],
-  );
+  const indices = records.flatMap((record, index) => {
+    if (
+      record.parameter.kind === 'symbol' &&
+      record.parameter.symbol.rows.every((row) => row.length === 1 && row[0] === 2)
+    ) {
+      return [index];
+    }
+    return [];
+  });
   expect(indices).toHaveLength(2);
   const table = a.unipotentValues(a.unipotentClasses(G, 3));
   const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
@@ -240,8 +249,11 @@ it('keeps an arbitrary-rank nonsplit free-primary row and validates square outer
   ).toThrow();
 });
 
-it('transports the multiplier spin phase along graph conjugation, not just the SO row name', () => {
-  for (const mixed of [true, false]) {
+it('transports the multiplier spin phase along graph conjugation', () => {
+  for (const [partition, count] of [
+    [[2], 1],
+    [[1, 1], 2],
+  ] as const) {
     const f = a.goInducedCharacterExpression(
       a.rootdatum('so', 4),
       {
@@ -260,7 +272,7 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
               length: 1,
               sign: 1,
               multiplicity: 2,
-              unipotentPartition: mixed ? [2] : [1, 1],
+              unipotentPartition: partition,
               element: one,
             },
           ],
@@ -271,7 +283,7 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
     // character of det B. The two induced terms are
     // St(A)*eta(det B) + St(B)*eta(det A).
     // A=diag(1,mu), B=J2 or I2, with mu nonsquare.
-    expect(f.terms).toHaveLength(mixed ? 1 : 2);
+    expect(f.terms).toHaveLength(count);
     expect(
       f.terms.every(
         (term) =>
@@ -282,7 +294,7 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
     ).toBe(true);
     expect(f.terms[0].coefficient.equals(1)).toBe(true);
     expect(f.terms[0].orthogonalPhase).toBeUndefined();
-    if (!mixed) {
+    if (count === 2) {
       expect(f.terms[1].coefficient.equals(a.q)).toBe(true);
       expect(f.terms[1].orthogonalPhase).toEqual([
         {
@@ -292,6 +304,10 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
       ]);
     }
     for (const q of [3, 5, 7]) {
+      let expected = 1;
+      if (count === 2) {
+        expected = 1 - q;
+      }
       expect(
         f
           .specialize({
@@ -302,7 +318,7 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
               c: new a.Rational(1, 2 * (q - 1)),
             },
           })
-          .value.equals(mixed ? 1 : 1 - q),
+          .value.equals(expected),
       ).toBe(true);
     }
   }
@@ -310,7 +326,10 @@ it('transports the multiplier spin phase along graph conjugation, not just the S
 
 it('descends a nonzero induced PGO value and preserves scalar relifting', () => {
   const x = a.symbolicElement('x', { fieldDegree: 1 });
-  for (const mixed of [false, true]) {
+  for (const [partition, expected, value] of [
+    [[1, 1], a.q.add(1), -6],
+    [[2], a.q.pow(0), -1],
+  ] as const) {
     const f = a.projectiveOrthogonalInducedCharacterExpression(a.rootdatum('pso', 4), row, {
       kind: 'connected',
       class: {
@@ -323,14 +342,14 @@ it('descends a nonzero induced PGO value and preserves scalar relifting', () => 
             length: 1,
             sign: 1,
             multiplicity: 2,
-            unipotentPartition: mixed ? [2] : [1, 1],
+            unipotentPartition: partition,
             element: x,
           },
         ],
       },
     });
     expect(f.terms).toHaveLength(1);
-    expect(f.terms[0].coefficient.equals(mixed ? 1 : a.q.add(1))).toBe(true);
+    expect(f.terms[0].coefficient.equals(expected)).toBe(true);
     expect(f.terms[0].theta.argument).toEqual([mu.expression]);
     const atOrigin = f.specialize({
       fieldSize: 5,
@@ -346,7 +365,7 @@ it('descends a nonzero induced PGO value and preserves scalar relifting', () => 
         c: new a.Rational(3, 8),
       },
     }).value;
-    expect(atOrigin.equals(mixed ? -1 : -6)).toBe(true);
+    expect(atOrigin.equals(value)).toBe(true);
     expect(relifted.equals(atOrigin)).toBe(true);
   }
 });

@@ -2,40 +2,59 @@ import { q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynom
 import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
 import type { GOWeightedLineCharacter } from '../GSOTypes.js';
 import { goOuterSteinbergLineCoefficient, type GOOuterSteinbergData } from './GOOuterSteinberg.js';
-import { goOuterPolarLineCoefficient, goOuterPolarTraces } from './GOOuterPolar.js';
+import {
+  goOuterPolarLineCoefficient,
+  goOuterPolarTraces,
+  type GOOuterPolarRow,
+} from './GOOuterPolar.js';
 
-interface LineCoefficient {
+/** One quotient-fibre coefficient on a normalized split singleton eigenspace. */
+export interface GOOuterLineCoefficient {
   readonly block: NormalizedLinearBlock;
   readonly coefficient: LaurentPolynomial;
 }
 
-/** Count rational eigenlines with the canonical trivial, Steinberg or polar quotient fibre.
- * Quotient branches share the normalized GL primary and the existing ordered polar traces. */
+type LineFibre = (block: NormalizedLinearBlock, index: number) => LaurentPolynomial;
+
+function polarLineFibre(blocks: readonly NormalizedLinearBlock[], row: GOOuterPolarRow): LineFibre {
+  const traces = goOuterPolarTraces(blocks);
+  return (block) => goOuterPolarLineCoefficient(block, traces, row);
+}
+
+function lineFibre(
+  blocks: readonly NormalizedLinearBlock[],
+  steinberg: GOOuterSteinbergData,
+  row: GOWeightedLineCharacter['row'],
+): LineFibre {
+  switch (row) {
+    case 'weighted-line-steinberg':
+      return (block, index) => goOuterSteinbergLineCoefficient(block, index, steinberg);
+    case 'weighted-line':
+      return (block) => q.pow(block.unipotentPartition.length).sub(1).divExact(q.sub(1));
+    case 'weighted-line-polar-r':
+      return polarLineFibre(blocks, 'polar-r');
+    case 'weighted-line-polar-s':
+      return polarLineFibre(blocks, 'polar-s');
+  }
+}
+
+/** Sum a chosen quotient fibre over the fixed lines in each split singleton half.
+ * All fibre choices share primary selection and preserve the normalized eigenvalue order. */
 export function goOuterLineCoefficients(
   blocks: readonly NormalizedLinearBlock[],
   steinberg: GOOuterSteinbergData,
   row: GOWeightedLineCharacter['row'],
-): readonly LineCoefficient[] {
-  const coefficients: LineCoefficient[] = [];
-  const quotientSteinberg = row === 'weighted-line-steinberg';
-  const polarTraces = goOuterPolarTraces(blocks);
+): readonly GOOuterLineCoefficient[] {
+  const coefficients: GOOuterLineCoefficient[] = [];
+  const fibre = lineFibre(blocks, steinberg, row);
   for (const [i, block] of blocks.entries()) {
     if (block.length !== 1 || block.sign !== 1) {
       continue;
     }
-    let coefficient = q.pow(block.unipotentPartition.length).sub(1).divExact(q.sub(1));
-    if (quotientSteinberg) {
-      coefficient = goOuterSteinbergLineCoefficient(block, i, steinberg);
-      if (coefficient.isZero) {
-        continue;
-      }
+    const coefficient = fibre(block, i);
+    if (!coefficient.isZero) {
+      coefficients.push(Object.freeze({ block, coefficient }));
     }
-    if (row === 'weighted-line-polar-r') {
-      coefficient = goOuterPolarLineCoefficient(block, polarTraces, 'polar-r');
-    } else if (row === 'weighted-line-polar-s') {
-      coefficient = goOuterPolarLineCoefficient(block, polarTraces, 'polar-s');
-    }
-    coefficients.push(Object.freeze({ block, coefficient }));
   }
   return Object.freeze(coefficients);
 }
