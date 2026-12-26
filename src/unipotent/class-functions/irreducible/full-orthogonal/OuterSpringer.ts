@@ -1,5 +1,5 @@
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import { outerPrincipalGreenValue } from './OuterPrincipalGreen.js';
+import { outerGreenValue } from './OuterPrincipalGreen.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import {
@@ -46,7 +46,7 @@ export interface EvenOrthogonalOuterSpringerClass {
   readonly componentCharacters: readonly (readonly bigint[])[];
 }
 
-/** A generalized Springer series with principal torus and separate cuspidal-source evaluators. */
+/** One odd-defect Springer series for the outer Green functions. */
 export interface EvenOrthogonalOuterSpringerSeries {
   /** Positive odd symbol defect d. */
   readonly defect: number;
@@ -100,10 +100,9 @@ function componentTable(length: number): readonly (readonly bigint[])[] {
 /**
  * Classes, rational component marks and Springer labels for the characteristic-two
  * outer component of either form of O(2n). Uses Lusztig II, 12.8–13.11 and the rational
- * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. The principal Green
- * values use the proved disconnected Frobenius comparison. Unit-normalized
- * cuspidal sources have their own selector. Positive relative rank in those
- * series and ordinary extension coefficients retain their separate domains.
+ * orthogonal blocks of Gonshaw–Liebeck–O'Brien, 3.1–3.2. The Green values
+ * use the disconnected Frobenius comparison in every odd defect. The
+ * ordinary coefficients are available from `evenOrthogonalOuterExtensionData`.
  */
 export class EvenOrthogonalOuterSpringerData {
   /** Native SO vector datum of the identity component. */
@@ -261,7 +260,30 @@ export class EvenOrthogonalOuterSpringerData {
     parameter: EvenFieldOrthogonalOuterClass,
     maximumTerms: number = 100_000,
   ): ValuePolynomial {
-    return outerPrincipalGreenValue(this, torus, this.classInfo(parameter), maximumTerms);
+    return this.generalizedGreenValue(1, torus, parameter, maximumTerms);
+  }
+
+  /**
+   * Evaluate the unit-normalized relative Green trace Q_(d,w) at a marked unipotent.
+   * Both Witt forms use the same split component frame after translation.
+   * At d=1 this is `greenValue`. At n=d² the torus is [[], []].
+   * @param defect Positive odd d with d² at most n.
+   * @param torus Positive and negative cycle lists of total size n−d².
+   * @param parameter Rational orthogonal summands or a reflection or regular shorthand.
+   * @param maximumTerms Maximum number of entries in the relative Green matrix.
+   * @throws RangeError for invalid series, torus, rational class or budget.
+   * @example
+   * const data = evenOrthogonalOuterSpringerData(rootdatum('so', 20));
+   * const point = {kind: 'even-field', cycles: [], fixed: 'regular'} as const;
+   * data.generalizedGreenValue(3, [[], [1]], point).isZero; // true
+   */
+  generalizedGreenValue(
+    defect: number,
+    torus: Bipartition,
+    parameter: EvenFieldOrthogonalOuterClass,
+    maximumTerms: number = 100_000,
+  ): ValuePolynomial {
+    return outerGreenValue(this, defect, torus, this.classInfo(parameter), maximumTerms);
   }
 
   /**
@@ -288,7 +310,7 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, EvenOrthogonalOuterSpringe
 /**
  * Inspect characteristic-two outer classes and generalized Springer labels in any rank.
  * @param input Either even SO vector form. For the plane use GL₁ or U₁.
- * @returns Cached immutable class and Springer data with normalized principal Green evaluation.
+ * @returns Cached immutable class and Springer data with all odd-defect Green series.
  * @example
  * const data = evenOrthogonalOuterSpringerData(rootdatum('so', 10));
  * data.rationalClasses.length; // 20

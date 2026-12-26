@@ -172,14 +172,19 @@ it('returns clean-support zero only after validating the rational source-rank cl
   }).toThrow(/characteristic-two/i);
 });
 
-it('keeps uncertified ordinary extension coefficients guarded', () => {
+it('evaluates the completed height-zero row on the symmetry', () => {
   const G = a.rootdatum('so', 8);
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(
+  // A = (03 | 12). The four signed B3 columns have weights −,−,+,+ over two.
+  const expected = a.q.pow(2).mul(a.q.pow(3).sub(1)).mul(a.q.pow(2).add(1));
+  for (const sign of [1, -1] as const) {
+    const value = a.evenOrthogonalOuterCharacterExpression(
       G,
       { characteristic: 2, factors: [], residual: { rank: 4, characterIndex: 4 } },
       point('reflection'),
-      1,
-    ),
-  ).toThrow(/twisted expansion/i);
+      sign,
+    );
+    expect(
+      new a.RationalLaurentPolynomial(expected.mul(sign), 2).equals(value.terms[0].coefficient),
+    ).toBe(true);
+  }
 });

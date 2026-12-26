@@ -9,7 +9,8 @@ import {
 } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { Bipartition } from '../../../../classical/characters/ClassicalSymbols.js';
 import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
-import { checkPrincipalMatrixSize, outerPrincipalGreenValue } from '../OuterPrincipalGreen.js';
+import { checkOuterMatrixSize, outerGreenValue } from '../OuterPrincipalGreen.js';
+import { evenOrthogonalOuterCuspidalSource } from '../OuterCuspidalSource.js';
 import { orthogonalCoreGroup } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import {
   evenOrthogonalOuterSpringerData,
@@ -129,24 +130,25 @@ export function positiveFullCycleEntry(data: EvenFieldData): LaurentPolynomial |
 
 const localCatalogs = new Map<string, EvenOrthogonalOuterSpringerData>();
 
-/** Evaluate the principal Green entry on the actual one-space after removing the GL/U factors.
+/** Evaluate the relative Green entry on the actual one-space after removing the GL/U factors.
  * Each form has its own representatives. Their translated indices share the same matrix. */
-export function principalColumn(
+export function localGreenColumn(
   data: EvenFieldData,
   maximumTerms: number,
+  defect: number = 1,
 ): (torus: Bipartition) => LaurentPolynomial {
   const { fixedRank: rank, fixedForm: form } = data;
   const key = form + rank;
   let catalog = localCatalogs.get(key);
   if (catalog === undefined) {
-    checkPrincipalMatrixSize(rank - 1, maximumTerms);
+    checkOuterMatrixSize(rank - defect * defect, maximumTerms, defect);
     const input = orthogonalCoreGroup(true, { rank, form, characterIndex: 0 });
     catalog = evenOrthogonalOuterSpringerData(input);
     localCatalogs.set(key, catalog);
   }
   const point = catalog.classInfo({ kind: 'even-field', cycles: [], fixed: data.parameter.fixed });
   return (torus) => {
-    const value = outerPrincipalGreenValue(catalog, torus, point, maximumTerms);
+    const value = outerGreenValue(catalog, defect, torus, point, maximumTerms);
     return integralLeviPolynomialPower(value, 1);
   };
 }
@@ -155,9 +157,10 @@ export function principalColumn(
 export function foldedBlock(
   data: EvenFieldData,
   greenValue: SignedMatchingBlock['greenValue'],
+  defect: number = 1,
 ): SignedMatchingBlock {
   return {
-    capacity: data.fixedRank - 1,
+    capacity: data.fixedRank - defect * defect,
     phases: [symbolicConstant(1)],
     relativeCycle: (c) => c,
     greenValue,
@@ -189,7 +192,7 @@ export function principalFixedBlock(
     return direct;
   }
 
-  let column: ReturnType<typeof principalColumn> | undefined;
+  let column: ReturnType<typeof localGreenColumn> | undefined;
   return foldedBlock(data, (cycles) => {
     if (cycles.length === 1 && cycles[0].sign === 1) {
       const value = positiveFullCycleEntry(data);
@@ -197,7 +200,39 @@ export function principalFixedBlock(
         return value;
       }
     }
-    column ??= principalColumn(data, maximumTerms);
+    column ??= localGreenColumn(data, maximumTerms);
     return column(signedCycleType(cycles));
   });
+}
+
+/** A higher series consumes d² pairs at one. Its source has no free cycles. */
+export function higherFixedBlock(
+  data: EvenFieldData,
+  defect: number,
+  budget: number,
+): SignedMatchingBlock | undefined {
+  if (data.fixedRank < defect * defect || data.shape !== 'other') {
+    return undefined;
+  }
+  if (data.fixedRank === defect * defect) {
+    const source = evenOrthogonalOuterCuspidalSource(defect);
+    const value = source.unitNormalizedTrace(
+      { kind: 'even-field', cycles: [], fixed: data.parameter.fixed },
+      data.fixedForm,
+    );
+    if (value.isZero) {
+      return undefined;
+    }
+    return foldedBlock(data, () => value, defect);
+  }
+
+  let column: ReturnType<typeof localGreenColumn> | undefined;
+  return foldedBlock(
+    data,
+    (cycles) => {
+      column ??= localGreenColumn(data, budget, defect);
+      return column(signedCycleType(cycles));
+    },
+    defect,
+  );
 }

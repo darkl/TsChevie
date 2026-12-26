@@ -9,32 +9,17 @@ import type {
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import type { EvenFieldData } from './OuterTypes.js';
 import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
-import type { SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
 
 export type LineRow = 'reflection' | 'standard';
 
-function dualSymbol(rows: SymbolRows): SymbolRows {
-  const top = Math.max(...rows.flat());
-  const reverse = (row: readonly number[]) =>
-    Array.from({ length: top + 1 }, (_, i) => i).filter((i) => !row.includes(top - i));
-  return [reverse(rows[1]), reverse(rows[0])];
-}
-
 // The two nonconstant constituents of the singular-line permutation module.
 // In D4 two further rows of the same degree have fork labels.
-export function lineRow(core: OrthogonalCharacterCore, dual: boolean = false): LineRow | undefined {
+export function lineRow(core: OrthogonalCharacterCore): LineRow | undefined {
   const n = core.rank;
   if (n < 3) {
     return undefined;
   }
-  const rows = markedSymbol(core).rows;
-  let [a, b] = rows;
-  if (dual) {
-    [a, b] = dualSymbol(rows);
-  }
-  if (a.length === b.length && a.at(-1)! < b.at(-1)!) {
-    [a, b] = [b, a];
-  }
+  const [a, b] = markedSymbol(core).rows;
 
   const same = (row: readonly number[], expected: readonly number[]) =>
     row.length === expected.length && row.every((v, i) => v === expected[i]);

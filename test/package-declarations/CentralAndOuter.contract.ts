@@ -1,6 +1,8 @@
 import { rootdatum, Rational } from 'tschevie';
 import {
   evenOrthogonalOuterTorusExpression,
+  evenOrthogonalOuterExtensionData,
+  evenOrthogonalOuterCharacterExpression,
   evenOrthogonalOuterSpringerData,
   intermediateTypeACharacter,
   trialityCentralTransport,
@@ -74,3 +76,28 @@ evenOrthogonalOuterTorusExpression(outerEvenGroup, [[1], [2]], {
   cycles: [],
   fixed: 'reflection',
 });
+
+const invariant: import('tschevie').EvenOrthogonalCharacteristicTwoCharacter = {
+  characteristic: 2,
+  residual: { rank: 4, form: 'nonsplit', characterIndex: 0 },
+  factors: [],
+};
+const outerExpansion: import('tschevie').EvenOrthogonalOuterExtensionData =
+  evenOrthogonalOuterExtensionData(outerEvenGroup, invariant);
+const outerColumn: import('tschevie').EvenOrthogonalOuterColumn = outerExpansion.columns[0];
+const projected: readonly import('tschevie').OrthogonalCharacterTerm[] =
+  outerExpansion.termsAtDefect(outerColumn.defect, outerEvenPoint);
+const generalized: ValuePolynomial = outerEvenData.generalizedGreenValue(
+  1,
+  outerEvenTrace.torus,
+  outerEvenPoint,
+);
+const ordered = evenOrthogonalOuterCharacterExpression(
+  outerEvenGroup,
+  invariant,
+  outerEvenPoint,
+  outerExpansion.extension,
+);
+void [projected, generalized, ordered];
+// @ts-expect-error A characteristic-two extension needs an explicit characteristic.
+evenOrthogonalOuterExtensionData(outerEvenGroup, { factors: [], residual: invariant.residual });

@@ -27,7 +27,7 @@ import type {
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { outerClassData } from './OuterClasses.js';
 import { oddOuterTerms } from './OddFieldTraces.js';
-import { evenOuterTerms } from './EvenFieldTraces.js';
+import { checkEvenOuterRow, evenOuterTerms } from './EvenFieldTraces.js';
 import type {
   OddFieldOrthogonalOuterClass,
   EvenFieldOrthogonalOuterClass,
@@ -97,11 +97,8 @@ export class EvenOrthogonalOuterCharacterExpression {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     if ('characteristic' in character) {
-      if (
-        character.characteristic !== 2 ||
-        parameter.kind !== 'even-field' ||
-        ['negative', 'negativePlane', 'constituent', 'spinorTwist'].some((k) => k in character)
-      ) {
+      checkEvenOuterRow(character);
+      if (parameter.kind !== 'even-field') {
         throw new RangeError('Select compatible characteristic-two outer class and character data');
       }
     } else if (parameter.kind !== 'odd-field') {
@@ -140,7 +137,7 @@ export class EvenOrthogonalOuterCharacterExpression {
       if ('plus' in data) {
         this.terms = oddOuterTerms(domain, row, symbols, data, extension, budget);
       } else {
-        this.terms = evenOuterTerms(domain, row, data, extension, budget);
+        this.terms = evenOuterTerms(domain, row, symbols.first, data, extension, budget);
       }
     }
     Object.freeze(this);
@@ -158,10 +155,9 @@ export class EvenOrthogonalOuterCharacterExpression {
 /**
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
- * two the certified torus expansions have positive trace at a symmetry.
- * For a single raw torus in characteristic two use `evenOrthogonalOuterTorusExpression`.
- * Ordinary values also require extension coefficients for the fixed dual row.
- * On a single cyclic block the remaining invariant rows vanish for either sign.
+ * two +1 uses the marked symbol and folded rank sign. Pass the sign returned by
+ * `evenOrthogonalOuterExtensionData` for the connected-induction order of Theorem 8.1.
+ * For a single raw torus use `evenOrthogonalOuterTorusExpression`.
  * Induction from a noninvariant SO row gives zero throughout the outer component.
  * @throws RangeError for incompatible extension choices or unsupported labels.
  */

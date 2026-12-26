@@ -263,12 +263,9 @@ it('retains the dual orbit conditions for an induced row without fixed dual spac
   expect(() => F.specialize({ fieldSize: 8, character: [1, 2], eigenvalues: {} })).toThrow();
 });
 
-it('rejects unproved folded rows and incompatible outer labels before evaluating', () => {
+it('rejects incompatible outer labels before evaluating', () => {
   const G = vector(3, 'split');
   const c = { characteristic: 2, factors: [], residual: { rank: 3, characterIndex: 2 } } as const;
-  expect(() =>
-    outer(vector(4, 'split'), { ...c, residual: { rank: 4, characterIndex: 4 } }, reflection, 1),
-  ).toThrow(/Steinberg/);
   expect(() => outer(G, c, odd, 1)).toThrow(/characteristic/);
   expect(() => outer(G, { factors: [], residual: core(3, 'split') }, odd, 1)).toThrow(/rank/);
   expect(() =>

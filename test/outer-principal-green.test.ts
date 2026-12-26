@@ -115,7 +115,7 @@ it('starts in rank two and treats cyclic values independently of the field size'
   expect(() => data.greenValue([[], []], p)).toThrow(/torus/);
 });
 
-it('preserves the unproved higher ordinary expansion guard', () => {
+it('evaluates a non-flag ordinary row on a marked four-chain', () => {
   const G = group(5);
   const cusp = a.unipotentCharacters(G).characters.findIndex((c) => c.name === 'D4:2');
   expect(cusp).toBeGreaterThanOrEqual(0);
@@ -124,9 +124,10 @@ it('preserves the unproved higher ordinary expansion guard', () => {
     factors: [],
     residual: { rank: 5, characterIndex: cusp },
   } as const;
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(G, row, sum([V(4), W(1), W(1), W(1)]), 1),
-  ).toThrow(/twisted expansion/);
+  const value = a.evenOrthogonalOuterCharacterExpression(G, row, sum([V(4), W(1), W(1), W(1)]), 1);
+  // A = (0124 | ∅), with four height-one weights +,−,+,− over two.
+  const twice = a.q.pow(2).mul(a.q.sub(1)).mul(a.q.pow(3).neg().add(1));
+  expect(new a.RationalLaurentPolynomial(twice, 2).equals(value.terms[0].coefficient)).toBe(true);
 });
 
 it('keeps both reciprocal arguments when a mixed class returns to a split fixed primary', () => {

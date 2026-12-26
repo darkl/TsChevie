@@ -8,8 +8,8 @@ import {
 import type { EvenFieldOrthogonalOuterClass } from './OuterTypes.js';
 
 /**
- * The unit-normalized cuspidal Green source on the outer component of split O(2d²).
- * The rational origin is the all-split staircase of cyclic sizes 4d-2,...,2.
+ * The unit-normalized cuspidal Green source on the outer component of O(2d²).
+ * The split origin is the all-split staircase of cyclic sizes 4d-2,...,2.
  * The split Frobenius comparison gives multiplier +1 for every even q.
  * See docs/outer-cuspidal-frobenius.md for the stalk and perverse trace conventions.
  */
@@ -47,15 +47,22 @@ export class EvenOrthogonalOuterCuspidalSource {
 
   /**
    * Evaluate q^a times the cuspidal component character on a supplied rational class.
-   * The component character is negative on each marked staircase size congruent to 6 mod 8.
+   * After Witt translation the marked sizes congruent to 6 mod 8 contribute −1.
    * Cleanness gives zero on other valid unipotent supports at this source rank.
    * Raw torus Green functions and ordinary extension coefficients use their own evaluators.
-   * @param parameter A characteristic-two outer unipotent class in the split source form.
+   * @param parameter A characteristic-two outer unipotent class in the indicated form.
+   * @param form Actual Witt form of the source space. Defaults to split.
    * @returns An immutable integer Laurent polynomial, valid at every even field size.
    * @throws RangeError for nonunipotent inputs, another rank, or invalid rational summands.
    */
-  unitNormalizedTrace(parameter: EvenFieldOrthogonalOuterClass): LaurentPolynomial {
-    const fixed = outerUnipotentFixed(parameter, this.rank, 'split');
+  unitNormalizedTrace(
+    parameter: EvenFieldOrthogonalOuterClass,
+    form: 'split' | 'nonsplit' = 'split',
+  ): LaurentPolynomial {
+    if (form !== 'split' && form !== 'nonsplit') {
+      throw new RangeError('Select the Witt form of the source space');
+    }
+    const fixed = outerUnipotentFixed(parameter, this.rank, form);
     if (typeof fixed === 'string') {
       return ZERO;
     }
@@ -67,7 +74,7 @@ export class EvenOrthogonalOuterCuspidalSource {
     ) {
       return ZERO;
     }
-    const coordinates = outerFixedComponentCoordinates(fixed, outerComponentBlocks(support));
+    const coordinates = outerFixedComponentCoordinates(fixed, outerComponentBlocks(support), form);
     // d is odd, so the last block has positive sign. On s_i+s_last
     // the even one-based positions are exactly the negative generators.
     const sign = coordinates.reduce((value, bit, i) => (bit && i % 2 === 1 ? -value : value), 1n);

@@ -4,9 +4,6 @@ import {
   type RelativeSignedCycle,
   type SignedMatchingBlock,
 } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { LineRow } from '../SingularLines.js';
-
-type WeylRow = 'trivial' | LineRow;
 
 /** Low-degree cycle counts and determinant used by the outer torus weights. */
 interface OuterCycleStatistics {
@@ -31,26 +28,6 @@ export function outerCycleStatistics(cycles: readonly RelativeSignedCycle[]): Ou
     determinant *= (-1) ** (c.length - 1) * c.sign;
   }
   return { positive, negative, determinant };
-}
-
-/** Twisted Weyl coefficients in the positive-at-a-symmetry convention. */
-export function twistedWeight(
-  cycles: readonly RelativeSignedCycle[],
-  row: WeylRow,
-  dual: boolean,
-): number {
-  const { positive, negative, determinant } = outerCycleStatistics(cycles);
-  let trace = 1;
-  if (row === 'reflection') {
-    trace = positive - negative;
-  }
-  if (row === 'standard') {
-    trace = positive + negative - 1;
-  }
-  if (dual) {
-    return determinant * trace;
-  }
-  return trace;
 }
 
 /** Match each signed torus slot to a primary. The outer fixed space supplies

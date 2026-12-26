@@ -2,8 +2,9 @@ import { ONE, ZERO, type LaurentPolynomial } from '../../../../../algebra/Lauren
 import type { Bipartition } from '../../../../classical/characters/ClassicalSymbols.js';
 import {
   directFixedBlock,
+  higherFixedBlock,
   foldedBlock,
-  principalColumn,
+  localGreenColumn,
   positiveFullCycleEntry,
 } from './OuterGreenColumns.js';
 import { Rational } from '../../../../../algebra/Rational.js';
@@ -159,7 +160,7 @@ class OuterGreenAverages {
     const individual = positiveFullCycleEntry(this.#data);
     const individualKey = this.#types.get([{ length: this.#data.fixedRank - 1, sign: 1 }]);
     let basis: Pivot[] | undefined;
-    let column: ReturnType<typeof principalColumn> | undefined;
+    let column: ReturnType<typeof localGreenColumn> | undefined;
     for (const { argument, weights } of this.#requests.values()) {
       // A known individual entry needs no enumeration of the relative Weyl classes.
       if (
@@ -190,7 +191,7 @@ class OuterGreenAverages {
         if (coefficient.isZero) {
           continue;
         }
-        column ??= principalColumn(this.#data, this.#budget);
+        column ??= localGreenColumn(this.#data, this.#budget);
         terms.add(argument, valueProduct([column(torus), coefficient]), new Rational(1));
       }
     }
@@ -202,10 +203,20 @@ class OuterGreenAverages {
 export function ordinaryFixedBlock(
   data: EvenFieldData,
   budget: number,
-): {
-  readonly block: SignedMatchingBlock;
-  readonly averages?: OuterGreenAverages;
-} {
+  defect: number,
+):
+  | {
+      readonly block: SignedMatchingBlock;
+      readonly averages?: OuterGreenAverages;
+    }
+  | undefined {
+  if (defect !== 1) {
+    const higher = higherFixedBlock(data, defect, budget);
+    if (higher === undefined) {
+      return undefined;
+    }
+    return { block: higher };
+  }
   const block = directFixedBlock(data);
   if (block !== undefined) {
     return { block };
