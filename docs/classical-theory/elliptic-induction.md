@@ -168,16 +168,15 @@ a common reversal of the two rows.
 The last two tests hold also at columns 114, 116, 118 and
 their cubes 24, 26, 28, respectively.
 
-## Residual coefficient problem
+## Boundary of the paired Levi calculation
 
 At $x_i^2=-\mu$ the two selected spaces coincide with the
 opposite pair. At $x_i^2=\mu$ there can be whole classical
 factors exchanged by negation. Outside the semisimple and regular
 labels, the paired Levi argument does not resolve these cases.
-The missing input is the expansion of the individual diagonal
-Fourier sums across the inducing data, including relative
-coefficients for nonuniform labels. A basis of local Green
-functions alone does not specify this expansion. For rational
-half-spin classes outside the spin image the
-[separate transport problem](spinor-kernel.md#half-spin-classes-including-those-without-a-rational-spin-lift)
-also remains.
+The [exceptional slot formulas](exceptional-slots.md)
+give the individual differences for the indicated minimal
+2-cores and for defect-one symplectic labels on the quadratic
+return. They separate the remaining ordinary and signed
+coefficient problems and give the lifted transport on both
+half-spin cosets for the stated labels.

@@ -371,7 +371,9 @@ the upstairs row by the torus calculation. The restriction argument
 following (6) applies. This construction takes rational points
 **after** the central quotient in both groups.
 
-Here is a test for the support of a difference with $z$ acting
+The [lifted orbit formula](exceptional-slots.md#half-spin-on-the-other-coset)
+evaluates both cosets for the stated labels. Here is a more
+general test for the support of a difference with $z$ acting
 by minus at $x\in M$.
 It needs a geometric lift $X\in\mathbf{Spin}$ and the actual
 kernel $v$. Write
@@ -794,6 +796,12 @@ arbitrary partitions when the decorated spectrum is paired
 and negation and duality act freely together. They include
 elliptic examples with both covering signs and repeated unitary
 staircases.
+
+For the two exceptional slot types the
+[additional inductions](exceptional-slots.md) give differences
+for minimal 2-cores and for defect-one symplectic labels
+on a quadratic return. In the latter case the ordinary
+coefficients reduce to one new source in each rank $h(h+1)$.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns
