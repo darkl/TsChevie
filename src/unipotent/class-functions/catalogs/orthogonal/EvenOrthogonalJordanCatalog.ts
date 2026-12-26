@@ -115,7 +115,12 @@ export class EvenOrthogonalJordanCatalog {
   }
 
   *#entries(): Generator<EvenOrthogonalJordanInfo, void, undefined> {
-    const candidates = orthogonalJordanBlocks(this.rank, this.scope, evenBlockChoices);
+    const candidates = orthogonalJordanBlocks(
+      this.rank,
+      this.scope,
+      evenBlockChoices,
+      evenBlockChoices,
+    );
     for (const { primary, plus, minus } of candidates) {
       if (evenJordanForm(primary, plus, minus) !== this.form) {
         continue;

@@ -525,8 +525,8 @@ validation, matching and specialization by responsibility.
 - `projective/ProjectiveSymplecticCatalog.ts` retains the regular PGSp facade;
   `ProjectiveSymplecticJordanCatalog.ts` adds the all-Jordan scope. Their shared
   `ProjectiveSymplecticDomain.ts` certifies the original adjoint lattice and owns
-  lazy covering GSp catalogs. `ProjectiveSymplecticCounts.ts` combines trace
-  negation with the shared colored-subset counter; `ProjectiveSymplecticJordanData.ts`
+  lazy covering GSp catalogs. `ProjectiveTraceCounts.ts` combines trace
+  negation with the shared colored-subset counter. `ProjectiveSymplecticJordanData.ts`
   normalizes the rational self-dual tuple and computes its lazy exact centralizer.
   `ProjectiveSymplecticRepresentatives.ts` shares the original-lattice point
   map and signed Frobenius return words. `ProjectiveSymplecticMixedRepresentatives.ts`

@@ -1,4 +1,4 @@
-// Original trace-negation orbit counting by exact Mobius inversion and Burnside's lemma.
+// Trace-negation orbit counts shared by the symplectic and orthogonal similitudes.
 import { q, ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Polynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -7,10 +7,19 @@ import { mobius } from '../PrimaryCounting.js';
 import type { DecoratedTraceOrbit, TraceOrbitCapacity } from '../TraceOrbits.js';
 import { invariantSubsets } from './ScalarOrbitCounts.js';
 import type { MultiplierSquareClass } from '../SymplecticClassTypes.js';
-import type {
-  ProjectiveSymplecticCount,
-  ProjectiveSymplecticCountBranch,
-} from './ProjectiveSymplecticTypes.js';
+
+/** Exact polynomial on one inspectable field-size congruence branch. */
+export type TraceClassCountBranch =
+  | { readonly modulus: 4; readonly residue: 1 | 3; readonly polynomial: Polynomial }
+  | { readonly modulus: 1; readonly residue: 0; readonly polynomial: Polynomial };
+
+/** q-free count, with the q mod 4 correction for the trace-zero primary visible to callers. */
+export interface TraceClassCount {
+  readonly characteristic: 0 | 2;
+  readonly branches: readonly TraceClassCountBranch[];
+  /** Evaluate the unique active branch at a compatible prime power. @throws RangeError for another characteristic. */
+  evaluate(fieldSize: number | bigint): Rational;
+}
 
 function add(a: Polynomial, b: Polynomial): Polynomial {
   return new Polynomial(
@@ -28,28 +37,25 @@ function scale(a: Polynomial, n: number, d: number = 1): Polynomial {
 }
 
 /** Compatible field size for an ordinary or characteristic-two projective catalog. */
-export function projectiveSymplecticField(
-  fieldSize: number | bigint,
-  characteristic: 0 | 2,
-): bigint {
+export function traceClassField(fieldSize: number | bigint, characteristic: 0 | 2): bigint {
   const field = finiteField(fieldSize, characteristic);
   if (characteristic === 0 && field.characteristic === 2) {
-    throw new RangeError('The ordinary projective symplectic catalog requires odd characteristic');
+    throw new RangeError('The ordinary signed trace catalog requires odd characteristic');
   }
   return field.q;
 }
 
 /** Immutable exact congruence branches, without selecting a field during construction. */
-export function projectiveSymplecticCount(
+export function traceClassCount(
   characteristic: 0 | 2,
-  branches: readonly ProjectiveSymplecticCountBranch[],
-): ProjectiveSymplecticCount {
+  branches: readonly TraceClassCountBranch[],
+): TraceClassCount {
   const frozen = Object.freeze(branches.map((branch) => Object.freeze({ ...branch })));
   return Object.freeze({
     characteristic,
     branches: frozen,
     evaluate(fieldSize: number | bigint): Rational {
-      const size = projectiveSymplecticField(fieldSize, characteristic);
+      const size = traceClassField(fieldSize, characteristic);
       const branch = frozen.find((entry) => size % BigInt(entry.modulus) === BigInt(entry.residue));
       if (branch === undefined) {
         throw new Error('A compatible field must have a count branch');
@@ -133,8 +139,8 @@ function fixedSelection(
   return total;
 }
 
-/** Exact regular scalar strata: fixed sets have order two; free negation orbits have size two. */
-export function projectiveSymplecticMultiplicity(
+/** Exact scalar strata: fixed sets have order two; free negation orbits have size two. */
+export function projectiveTraceMultiplicity(
   total: Polynomial,
   pools: readonly TraceOrbitCapacity[],
   branch: MultiplierSquareClass,
@@ -144,11 +150,11 @@ export function projectiveSymplecticMultiplicity(
     readonly primary: readonly DecoratedTraceOrbit[];
     readonly selfDualFixed: boolean;
   },
-): ProjectiveSymplecticCount {
+): TraceClassCount {
   if (characteristic === 2) {
-    return projectiveSymplecticCount(2, [{ modulus: 1, residue: 0, polynomial: total }]);
+    return traceClassCount(2, [{ modulus: 1, residue: 0, polynomial: total }]);
   }
-  return projectiveSymplecticCount(
+  return traceClassCount(
     0,
     ([1, 3] as const).map((residue) => {
       if (decoration !== undefined && !decoration.selfDualFixed) {
@@ -168,11 +174,22 @@ export function projectiveSymplecticMultiplicity(
   );
 }
 
+/** Multiply both field branches by the same rational polynomial, e.g. the scalar fibre. */
+export function scaleTraceClassCount(count: TraceClassCount, factor: Polynomial): TraceClassCount {
+  return traceClassCount(
+    count.characteristic,
+    count.branches.map((branch) => ({
+      ...branch,
+      polynomial: multiply(branch.polynomial, factor),
+    })),
+  );
+}
+
 /** Add family multiplicities while retaining their exact field branches. */
-export function sumProjectiveSymplecticCounts(
-  counts: Iterable<ProjectiveSymplecticCount>,
+export function sumTraceClassCounts(
+  counts: Iterable<TraceClassCount>,
   characteristic: 0 | 2,
-): ProjectiveSymplecticCount {
+): TraceClassCount {
   const sums = [new Polynomial(0), new Polynomial(0)];
   for (const count of counts) {
     for (const [i, branch] of count.branches.entries()) {
@@ -180,9 +197,9 @@ export function sumProjectiveSymplecticCounts(
     }
   }
   if (characteristic === 2) {
-    return projectiveSymplecticCount(2, [{ modulus: 1, residue: 0, polynomial: sums[0] }]);
+    return traceClassCount(2, [{ modulus: 1, residue: 0, polynomial: sums[0] }]);
   }
-  return projectiveSymplecticCount(0, [
+  return traceClassCount(0, [
     { modulus: 4, residue: 1, polynomial: sums[0] },
     { modulus: 4, residue: 3, polynomial: sums[1] },
   ]);

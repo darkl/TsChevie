@@ -1,6 +1,7 @@
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { ClassicalBCUnipotentFamily } from '../../../classical/ClassicalBCProvider.js';
 import { classicalSpringerData } from '../../../classical/springer/ClassicalSpringer.js';
+import { similitudeComponent } from '../SimilitudeComponents.js';
 import type {
   SymbolicSelfDualUnipotentOrbit,
   SymbolicUnipotentClass,
@@ -64,23 +65,12 @@ export function symplecticBlockClass(
   let partner = component;
   if (characteristic === 0 && degree % 2 !== 0) {
     const data = classicalSpringerData('C', rank, false, characteristic);
-    const characters = data.series
-      .filter((series) => (rank - series.relativeRank) % 2 === 0)
-      .flatMap((series) =>
-        series.localSystems.filter(([c]) => c === geometric).map(([, chi]) => chi),
-      );
-    const matrix = data.classes[geometric].componentCharacters;
-    const kernel = Array.from({ length: matrix.length }, (_, i) => i).filter((i) =>
-      characters.every((chi) => matrix[chi][i] === 1n),
+    partner = similitudeComponent(
+      data,
+      geometric,
+      component,
+      (series) => (rank - series.relativeRank) % 2 === 0,
     );
-    if (kernel[0] !== 0 || (kernel.length !== 1 && kernel.length !== 2)) {
-      throw new Error(
-        'The symplectic central quotient must have component kernel of order one or two',
-      );
-    }
-    if (kernel.length === 2) {
-      partner = Number(BigInt(component) ^ BigInt(kernel[1]));
-    }
   }
   const partnerColumn = provider.rationalClasses.findIndex(
     ([c, j]) => c === geometric && j === partner,

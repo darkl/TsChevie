@@ -7,13 +7,14 @@ import { deligneLusztigExpression } from '../../symbolic/DeligneLusztigExpressio
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { oddOrthogonalDomain } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import {
-  orthogonalBlockChoices,
   orthogonalParameters,
   orthogonalWittSign,
   orthogonalSelections,
   type OrthogonalBlockChoice,
 } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import {
+  evenBlockChoices,
+  oddBlockChoices,
   numericJordanRecord,
   orthogonalJordanBlocks,
   orthogonalJordanRecord,
@@ -171,8 +172,11 @@ export class OddOrthogonalJordanCatalog {
   }
 
   *#entries(): Generator<OddOrthogonalJordanInfo, void, undefined> {
-    const candidates = orthogonalJordanBlocks(this.rank, this.scope, (rank, identity) =>
-      orthogonalBlockChoices(rank, undefined, identity),
+    const candidates = orthogonalJordanBlocks(
+      this.rank,
+      this.scope,
+      oddBlockChoices,
+      evenBlockChoices,
     );
     for (const { primary, plus, minus } of candidates) {
       yield record(primary, plus, minus);

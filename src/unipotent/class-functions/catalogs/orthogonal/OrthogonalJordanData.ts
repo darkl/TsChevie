@@ -41,27 +41,33 @@ export function* evenBlockChoices(
   }
 }
 
-interface JordanBlocks<Positive extends OrthogonalBlockChoice | undefined> {
+/** A rank-zero odd block is a line in either odd-dimensional eigenspace. */
+export function oddBlockChoices(rank: number, identity: boolean): readonly OrthogonalBlockChoice[] {
+  return orthogonalBlockChoices(rank, undefined, identity);
+}
+
+interface JordanBlocks<Positive, Negative> {
   readonly plus: Positive;
-  readonly minus: OrthogonalBlockChoice | undefined;
+  readonly minus: Negative;
   readonly primary: readonly DecoratedTraceOrbit[];
 }
 
 /**
  * Distribute the rank among +1, −1 and the remaining signed trace orbits.
- * A +1 block of rank zero is a line in odd dimension and empty in even
- * dimension. The −1 space is always even by the determinant condition.
+ * A rank-zero odd block is a line and an even one is empty. Subtract
+ * the rank occupied by the two lines first on the improper component.
  */
-export function* orthogonalJordanBlocks<Positive extends OrthogonalBlockChoice | undefined>(
+export function* orthogonalJordanBlocks<Positive, Negative>(
   rank: number,
   scope: 'semisimple' | 'all',
   positiveChoices: (size: number, identity: boolean) => Iterable<Positive, void, undefined>,
-): Generator<JordanBlocks<Positive>, void, undefined> {
+  negativeChoices: (size: number, identity: boolean) => Iterable<Negative, void, undefined>,
+): Generator<JordanBlocks<Positive, Negative>, void, undefined> {
   const identity = scope === 'semisimple';
   for (let i = 0; i <= rank; i++) {
     for (const plus of positiveChoices(i, identity)) {
       for (let j = 0; j <= rank - i; j++) {
-        for (const minus of evenBlockChoices(j, identity)) {
+        for (const minus of negativeChoices(j, identity)) {
           for (const primary of primaryProfiles(rank - i - j, scope)) {
             yield { primary, plus, minus };
           }

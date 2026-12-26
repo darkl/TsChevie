@@ -16,10 +16,10 @@ import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
 import { ProjectiveSymplecticJordanCatalog } from './ProjectiveSymplecticJordanCatalog.js';
 import type { ProjectiveSymplecticJordanCatalogOptions } from './ProjectiveSymplecticJordanTypes.js';
 import {
-  projectiveSymplecticField,
-  projectiveSymplecticMultiplicity,
-  sumProjectiveSymplecticCounts,
-} from './ProjectiveSymplecticCounts.js';
+  traceClassField,
+  projectiveTraceMultiplicity,
+  sumTraceClassCounts,
+} from './ProjectiveTraceCounts.js';
 import { projectiveSymplecticRepresentativeFactory } from './ProjectiveSymplecticRepresentatives.js';
 import type {
   ProjectiveSymplecticCatalogOptions,
@@ -125,7 +125,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
     const supply = traceOrbitMultiplicity(primary, (degree, sign) =>
       traceOrbitCount(degree, sign, branch, this.characteristic),
     );
-    const multiplicity = projectiveSymplecticMultiplicity(
+    const multiplicity = projectiveTraceMultiplicity(
       supply.multiplicity,
       supply.conditions,
       branch,
@@ -226,7 +226,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
 
   /** Exact total for this regular catalog, retaining congruence branches without selecting q. */
   get classCountFormula(): ProjectiveSymplecticCount {
-    this.#count ??= sumProjectiveSymplecticCounts(this.#multiplicities(), this.characteristic);
+    this.#count ??= sumTraceClassCounts(this.#multiplicities(), this.characteristic);
     return this.#count;
   }
 
@@ -240,7 +240,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericProjectiveSymplecticClassInfo, void, undefined> {
-    return this.#numeric(projectiveSymplecticField(fieldSize, this.characteristic));
+    return this.#numeric(traceClassField(fieldSize, this.characteristic));
   }
 
   *#numeric(size: bigint): Generator<NumericProjectiveSymplecticClassInfo, void, undefined> {

@@ -13,6 +13,7 @@ import type {
   SymplecticClassInfo,
 } from '../SymplecticClassTypes.js';
 import type { SignedTraceOrbit } from '../TraceOrbits.js';
+import type { TraceClassCount, TraceClassCountBranch } from './ProjectiveTraceCounts.js';
 import type { ProjectiveScalarStabilizer } from './ProjectiveLinearTypes.js';
 
 /** A regular trace profile in the full rational adjoint symplectic group. */
@@ -25,18 +26,11 @@ export interface ProjectiveSymplecticClassProfile {
   readonly scalarOrder: 1 | 2;
 }
 
-/** Exact polynomial on one inspectable field-size congruence branch. */
-export type ProjectiveSymplecticCountBranch =
-  | { readonly modulus: 4; readonly residue: 1 | 3; readonly polynomial: RationalLaurentPolynomial }
-  | { readonly modulus: 1; readonly residue: 0; readonly polynomial: RationalLaurentPolynomial };
+/** Polynomial on one field-size congruence branch of the projective symplectic count. */
+export type ProjectiveSymplecticCountBranch = TraceClassCountBranch;
 
-/** q-free count, with the q mod 4 correction for the trace-zero primary visible to callers. */
-export interface ProjectiveSymplecticCount {
-  readonly characteristic: 0 | 2;
-  readonly branches: readonly ProjectiveSymplecticCountBranch[];
-  /** Evaluate the unique active branch at a compatible prime power. @throws RangeError for another characteristic. */
-  evaluate(fieldSize: number | bigint): Rational;
-}
+/** Symbolic projective symplectic class count, including the trace-zero correction. */
+export type ProjectiveSymplecticCount = TraceClassCount;
 
 /** Marked lift using the same mu and x1, x2, ... variables as info.lift.parameter. */
 export type ProjectiveSymplecticSpecialization = SpectrumSpecialization;

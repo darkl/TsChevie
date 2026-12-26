@@ -18,10 +18,10 @@ import type {
 } from './ProjectiveSymplecticTypes.js';
 import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
 import {
-  projectiveSymplecticField,
-  projectiveSymplecticMultiplicity,
-  sumProjectiveSymplecticCounts,
-} from './ProjectiveSymplecticCounts.js';
+  traceClassField,
+  projectiveTraceMultiplicity,
+  sumTraceClassCounts,
+} from './ProjectiveTraceCounts.js';
 import {
   projectiveSymplecticJordanLift,
   projectiveSymplecticJordanCentralizer,
@@ -109,7 +109,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     const supply = traceOrbitMultiplicity(lift.profile.primary, (degree, sign) =>
       cover.orbitCount(degree, sign),
     );
-    const multiplicity = projectiveSymplecticMultiplicity(
+    const multiplicity = projectiveTraceMultiplicity(
       supply.multiplicity,
       supply.conditions,
       branch,
@@ -201,7 +201,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
 
   /** Total exact count, retaining field congruence branches and rational labels. */
   get classCountFormula(): ProjectiveSymplecticCount {
-    this.#count ??= sumProjectiveSymplecticCounts(this.#multiplicities(), this.characteristic);
+    this.#count ??= sumTraceClassCounts(this.#multiplicities(), this.characteristic);
     return this.#count;
   }
 
@@ -215,7 +215,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericProjectiveSymplecticJordanInfo, void, undefined> {
-    return this.#numeric(projectiveSymplecticField(fieldSize, this.characteristic));
+    return this.#numeric(traceClassField(fieldSize, this.characteristic));
   }
 
   *#numeric(size: bigint): Generator<NumericProjectiveSymplecticJordanInfo, void, undefined> {
