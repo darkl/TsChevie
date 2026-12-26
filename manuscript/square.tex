@@ -247,6 +247,158 @@ The even orthogonal factors have in addition simultaneous
 graph components. No identification of their signed
 coefficients is implied by this proof.
 
+\subsection{A reduction of the remaining ordinary coefficients}
+\label{sec:sqred}
+
+For clarity fix the nonsquare $\mu$ and first use just the
+two exceptional spaces. Let $\widetilde G_r=\mathrm{GSpin}_{4r+1}(q)$
+and take the series of the rational similitude with entries
+$c,-c$ as above. Write $\mathcal V_r$ for the real space with
+orthonormal basis the unipotent characters of $\Sp_{2r}(q^2)$.
+Let $J_r$ carry this basis to the corresponding positive
+irreducibles of $\widetilde G_r$ by inverse Jordan decomposition.
+Thus the restrictions of $J_r$ give the ordinary pair sums.
+Use $\mathcal V_0=\mathbb R$ with the multiplier torus
+interpretation at zero.
+
+The issue is to compute $J_r$ on a basis beyond ordinary
+torus inductions. The following reduction describes exactly
+how many new vectors are needed if one has the lower-rank
+values and the Lusztig induction operators. It does not assume
+that those operators are given by one-variable principal Green
+functions.
+
+\begin{prop}\label{prop:sqred}
+Put
+\[
+ \mathcal N_r=\bigcap_{1\le d\le r,\ \sigma=\pm}
+             \ker\big((H_d^\sigma)^*:\mathcal V_r
+                                       \to\mathcal V_{r-d}\big),
+\]
+using the adjoint of the ordinary torus addition above. Its
+dimension is one for $r=h(h+1)$, $h\ge0$, and zero otherwise.
+Choose a unit vector $N_h$ on each of these lines, for example
+by rational kernel elimination in the symbol basis followed
+by normalization and positive first nonzero entry. Then $J_r$
+is determined by the single class functions
+\[
+              J_{h(h+1)}(N_h),\qquad h(h+1)\le r ,
+\]
+and Lusztig induction with the indicated torus characters.
+The case $h=0$ gives the usual torus part. In particular the
+number of additional ordinary source functions up to rank
+$r$ is at most $\lfloor(\sqrt{1+4r}-1)/2\rfloor$.
+\end{prop}
+\begin{proof}
+On $\bigoplus_{r\ge0}\mathcal V_r$ the additions commute by
+transitivity and satisfy
+\[
+ (H_d^\sigma)^* H_j^\tau-H_j^\tau (H_d^\sigma)^*
+             = 2d\,[d=j,\ \sigma=\tau]\,\id .
+\]
+Here a removal past rank zero gives zero. To verify this,
+use Mackey \cite{BM} in the symplectic group over $q^2$
+and take the trivial coefficient on the removed torus.
+In the Weyl description mark the $d$ and $j$ sets of
+hyperbolic coordinate pairs. A common maximal torus puts
+both sets in a single signed permutation frame. The
+respective cycles on them are transitive, so the sets are
+disjoint or equal. For disjoint sets the two fixed signed
+cycles occupy disjoint coordinates. Up to signed permutations
+of the unmarked complements on each side this is one position:
+choose the image of the second cycle in the first complement
+and the inverse image of the first in the second complement.
+The two complement Weyl groups absorb all choices of ordered
+signed frames there. The intersection Levi has both tori and
+the common residual symplectic factor. This gives removal
+followed by addition, including zero if the sets cannot be
+disjoint. For equal sets an identification must conjugate
+the two signed cycles. There are $2d$ such identifications
+for matching type, from the image of one signed letter, and
+none otherwise. Neither complement acts on the marked set.
+These are the rational Mackey positions: in a fixed pair
+of geometric coordinate Levis the double cosets are by the
+two complement Weyl groups, and Frobenius stability requires
+the partial matching on the marked sets to intertwine the
+two cycles. A stable position gives one rational double coset
+by Lang on the connected intersection Levi. Each matched
+position acts as the identity on the residual characters and
+the trivial torus character. This proves the relation.
+
+Now form all products of additions on orthonormal bases
+of the $\mathcal N_i$. They span by induction on rank,
+since the complement of $\mathcal N_r$ is the sum of the
+images of the additions. They are orthogonal for distinct
+monomials and initial vectors: commute the adjoints past
+the additions, using that every removal kills each initial
+vector. For powers $m_{d,\sigma}$ the squared norm is
+$\prod_{d,\sigma}(2d)^{m_{d,\sigma}}m_{d,\sigma}!$.
+Consequently
+\[
+ \sum_{r\ge0}\dim\mathcal V_r\,t^r
+   = \left(\sum_{i\ge0}\dim\mathcal N_i\,t^i\right)
+                         \prod_{d\ge1}(1-t^d)^{-2}.
+\]
+On the other hand a symbol of absolute defect $2h+1$
+amounts to two partitions of total size $r-h(h+1)$,
+by subtracting the two beta-set staircases
+\cite{Lu84,LM}. This gives the claimed dimensions. In
+particular all coefficients on the monomial basis are
+computable by the signed hook and cohook rule and the
+displayed norms.
+
+To transport one addition, choose the specified signed
+$d$-cycle on the $q^2$-return factor. Take its torus and
+its Frobenius image on the second factor. Geometrically
+these have one independent diagonal coordinate on each of
+the $2d$ marked slots. In the ambient dual use the Levi
+keeping these lines and their partners individually with
+the remaining similitude group. It is rational because the
+slots are permuted up to duality. Its intersection with
+the connected dual centralizer is exactly the Levi for the
+ordinary addition. Write $\widetilde M$ for the rational
+primal Levi, $\widetilde C,\widetilde C_M$ for the large
+and small connected dual centralizers and $J_M$ for
+inverse Jordan decomposition in the Levi. Then
+\[
+ J_r(H_d^\sigma U)=
+ \epsilon_{\widetilde G_r}\epsilon_{\widetilde M}
+ \epsilon_{\widetilde C}\epsilon_{\widetilde C_M}
+ R_{\widetilde M}^{\widetilde G_r}J_M(1\boxtimes U)
+\]
+by \cite[Theorem 4.7.2]{GM}. The Levi input uses just
+$J_{r-d}(U)$ and the prescribed central character. Indeed
+the connected centre of this Levi and the residual general
+spin group multiply onto it geometrically, with intersection
+the connected scalar torus. This follows in the exterior-power
+coordinates on the line blocks, and remains true when those
+blocks are permuted or interchanged with their duals.
+Lang gives the same product rationally. On the residual group
+the dual point restricts to the remaining similitude slots,
+and the central character is the marked torus pairing.
+Equivalently pull back through this product with connected
+central kernel, which preserves the unipotent return label.
+At zero residual rank use the torus character alone.
+This proves the asserted reduction.
+
+For additional exchanged slots one can first take the
+Levi separating the free type A factors from these two
+symplectic spaces in the connected-centre group. It contains
+the full dual centralizer. The ordinary type A expansions
+there reduce to line tori with the residual group unchanged,
+so the same transport suffices.
+\end{proof}
+
+The functions in the proposition are specified by their
+coefficients on ordinary irreducibles. Computing their values
+directly from geometric traces still requires a comparison
+on the new lines. Even with these functions supplied, evaluation
+of the displayed induction at a mixed class uses the local
+two-variable Green operation on its unipotent restriction.
+The proposition separates these two inputs. Neither is a
+choice of order for $\Delta$.
+
+
 \subsection{Two checks in rank four}\label{sec:checks4}
 
 Here is a useful finite-group check on any comparison made
