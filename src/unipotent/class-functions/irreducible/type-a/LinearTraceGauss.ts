@@ -22,6 +22,35 @@ export function quadraticGaussPower(
   return new CyclotomicHalfPolynomial([coefficient], power / 2);
 }
 
+// For 1 ≤ j < d/2 the inverse pair contributes alpha^j(-1) q.
+function inversePairs(
+  field: FiniteField,
+  order: number,
+  power: number,
+): { sign: bigint; exponent: number } {
+  if (field.characteristic === 2 || (field.q - 1n) % BigInt(order) !== 0n) {
+    throw new RangeError('Even-order Gauss products require an odd field and order dividing q-1');
+  }
+  const k = order / 2;
+  const pairing =
+    (((field.q - 1n) / BigInt(order)) * BigInt((k * (k - 1)) / 2) * BigInt(power)) % 2n;
+  return { sign: (-1n) ** pairing, exponent: (k - 1) * power };
+}
+
+/** The same absolute-trace Gauss product with its half-integral powers of q left formal. */
+export function linearGaussPolynomial(
+  field: FiniteField,
+  order: number,
+  power: number,
+  squareClass: 1 | -1,
+): CyclotomicHalfPolynomial {
+  if (order % 2 !== 0) {
+    return new CyclotomicHalfPolynomial([1], ((order - 1) * power) / 2);
+  }
+  const pairs = inversePairs(field, order, power);
+  return quadraticGaussPower(field, power, squareClass).shift(pairs.exponent).scale(pairs.sign);
+}
+
 /** Product of all nontrivial order-d Gauss sums for the absolute-trace additive character.
  * Pair inverse characters first. Hasse–Davenport gives the quadratic sum over extensions. */
 export function linearGaussProduct(
@@ -36,18 +65,12 @@ export function linearGaussProduct(
   }
   const field = finiteField(fieldSize, 0),
     p = field.characteristic;
-  if (p === 2 || (fieldSize - 1n) % BigInt(order) !== 0n) {
-    throw new RangeError('Even-order Gauss products require an odd field and order dividing q-1');
-  }
-  const k = order / 2,
-    exponent = field.exponent * power;
-  const sign = quadraticScale(field, power, squareClass);
-  const pairing =
-    (((fieldSize - 1n) / BigInt(order)) * BigInt((k * (k - 1)) / 2) * BigInt(power)) % 2n;
+  const pairs = inversePairs(field, order, power);
+  const exponent = field.exponent * power;
   const scalar =
-    BigInt(sign) *
-    (-1n) ** pairing *
-    fieldSize ** BigInt((k - 1) * power) *
+    BigInt(quadraticScale(field, power, squareClass)) *
+    pairs.sign *
+    fieldSize ** BigInt(pairs.exponent) *
     ((-1n) ** BigInt((p - 1) / 2) * BigInt(p)) ** BigInt(Math.floor(exponent / 2));
   if (exponent % 2 === 0) {
     return CyclotomicNumber.of(scalar);

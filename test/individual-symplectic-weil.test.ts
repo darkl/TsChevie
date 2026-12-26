@@ -52,6 +52,9 @@ it('separates the two rational transvection labels in the degree-41 PSp4(9) pair
       row.map((f) => {
         const { degree, value } = f.specialize(options);
         expect(degree).toBe(41n);
+        const polynomial = f.polynomialValue(options);
+        expect(polynomial.coefficient(0).equals(new api.Rational(-1, 2))).toBe(true);
+        expect(polynomial.evaluate(9).toBigInt()).toBe(value.toBigInt());
         return value.toBigInt();
       }),
     );

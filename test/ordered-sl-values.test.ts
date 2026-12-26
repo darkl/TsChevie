@@ -64,7 +64,14 @@ it('evaluates the ordered SL2(3) pair through the public entry point', () => {
       expect(f.whittakerIntervals).toEqual([2]);
       expect(f.terms[0].coefficient.equals(new a.RationalLaurentPolynomial(-1, 2))).toBe(true);
       expect(f.components[1].gauss).toEqual({ kind: 'gauss-product', order: 2, power: 1 });
-      const value = f.specialize({ fieldSize: 3, character: [2], eigenvalues: {} });
+      const options = { fieldSize: 3, character: [2], eigenvalues: {} };
+      const value = f.specialize(options);
+      const polynomial = f.polynomialValue(options);
+      expect(polynomial.coefficient(0).equals(new a.Rational(-1, 2))).toBe(true);
+      const sign = (-1) ** (index + labelPower);
+      expect(
+        polynomial.coefficient(0.5).equals(a.CyclotomicNumber.rootOfUnity(4).mul(sign).div(2)),
+      ).toBe(true);
       expect(value.value.equals(z.pow(index === labelPower ? 1 : 2))).toBe(true);
       expect(value.label.power).toBe(labelPower);
       expect(value.projectiveLabel).toEqual(value.label);

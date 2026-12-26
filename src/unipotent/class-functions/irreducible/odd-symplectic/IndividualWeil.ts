@@ -48,6 +48,8 @@ export interface SymplecticWeilExpression {
   /** Evaluate the unique order-two character of each indicated cyclic group at its eigenvalue. */
   readonly quadraticArguments: ProjectiveSymplecticWeilExpression['quadraticArguments'];
   readonly branches: readonly SymplecticWeilBranch[];
+  /** Select the field and quadratic phases while retaining the polynomial in sqrt(q). */
+  polynomialValue(options: SymplecticUnipotentValueSpecialization): CyclotomicHalfPolynomial;
   /** Validate the class and the requested descent before evaluating in the exact radical field. */
   specialize(options: SymplecticUnipotentValueSpecialization): {
     readonly fieldSize: bigint;
@@ -127,7 +129,7 @@ export function symplecticWeilExpression(
       return Object.freeze({ qMod4, centralSign, coefficient });
     }),
   );
-  const specialize: SymplecticWeilExpression['specialize'] = (options) => {
+  function selected(options: SymplecticUnipotentValueSpecialization) {
     const { q: fieldSize, values } = specializeSymplecticValueClass(prepared, options);
     const branch = branches.find((b) => BigInt(b.qMod4) === fieldSize % 4n);
     if (!branch) {
@@ -143,10 +145,14 @@ export function symplecticWeilExpression(
         scalar = -scalar;
       }
     }
+    return { fieldSize, polynomial: branch.coefficient.scale(scalar) };
+  }
+  const specialize: SymplecticWeilExpression['specialize'] = (options) => {
+    const { fieldSize, polynomial } = selected(options);
     return Object.freeze({
       fieldSize,
       degree: degree.evaluate(fieldSize).toBigInt(),
-      value: branch.coefficient.scale(scalar).evaluate(fieldSize),
+      value: polynomial.evaluate(fieldSize),
     });
   };
   const frame: { coset?: RootDatumCoset } = {};
@@ -165,6 +171,8 @@ export function symplecticWeilExpression(
       Object.freeze({ kind: 'characteristic-not', prime: 2 } as const),
       ...data.conditions,
     ]),
+    polynomialValue: (options: SymplecticUnipotentValueSpecialization): CyclotomicHalfPolynomial =>
+      selected(options).polynomial,
     specialize,
   });
 }

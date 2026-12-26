@@ -8,7 +8,7 @@ import {
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { symbolicElement, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
-import { characterTermPhase } from '../even-symplectic/EvenCharacterSpecialization.js';
+import { linearPhasePolynomial } from '../type-a/OrderedTracePolynomial.js';
 import { linearCharacterDomain, linearCharacterResidues } from '../type-a/LinearCharacterDomain.js';
 import { linearCharacterTerms } from '../type-a/LinearCharacterExpansion.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
@@ -163,12 +163,7 @@ function ordinary(
     Array.from({ length: p.degree }, (_, j) => symbolicFrobenius(p.element, j)),
   );
   const terms = linearCharacterTerms(linear.character, primary, orbits, domain.maximumTerms);
-  let value = new CyclotomicHalfPolynomial([]);
-  for (const term of terms) {
-    const theta = characterTermPhase(term, domain.field.q, values, linear.residues);
-    value = value.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
-  }
-  return value;
+  return linearPhasePolynomial(terms, domain.field.q, values, linear.residues);
 }
 
 interface FlagCoefficient {

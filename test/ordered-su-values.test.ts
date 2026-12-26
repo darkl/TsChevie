@@ -291,8 +291,18 @@ it('preserves the order-four phases and the q-dependent alpha(-1) factor', () =>
           quadraticGauss: true,
         });
         const residues = [0, 1, 2, 3].map((k) => (k * (q + 1)) / 4);
-        const got = f.specialize({ fieldSize: q, character: residues, eigenvalues: { x: 0 } });
+        const options = { fieldSize: q, character: residues, eigenvalues: { x: 0 } };
+        const got = f.specialize(options);
         const phase = a.CyclotomicNumber.rootOfUnity(4).pow(labelPower - index);
+        const polynomial = f.polynomialValue(options);
+        const quarticPhase = phase
+          .add(phase.pow(3))
+          .mul(a.CyclotomicNumber.rootOfUnity(4))
+          .mul((-1) ** ((q + 1) / 4));
+        expect(polynomial.coefficient(1.5).equals(quarticPhase.div(4))).toBe(true);
+        expect(
+          polynomial.coefficient(1).equals(new a.Rational(-((-1) ** (labelPower - index)), 4)),
+        ).toBe(true);
         const trace = gauss.mul(q * (-1) ** ((q + 1) / 4));
         const expected = phase
           .add(phase.pow(3))

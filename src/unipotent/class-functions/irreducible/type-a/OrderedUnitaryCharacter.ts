@@ -1,3 +1,5 @@
+import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { orderedTracePolynomial } from './OrderedTracePolynomial.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -73,6 +75,13 @@ export class OrderedSpecialUnitaryCharacterExpression {
       ),
     );
     Object.freeze(this);
+  }
+
+  /** Validate the same marked class and dual data as specialize, keeping the powers of q formal.
+   * The field selects the Frobenius phases and the absolute-trace Gauss normalization.
+   * @throws RangeError for incompatible class, self-twist or descent data. */
+  polynomialValue(options: DeligneLusztigExpressionSpecialization): CyclotomicHalfPolynomial {
+    return orderedTracePolynomial(this, options, -1);
   }
 
   /** Validate the marked SU class, full signed self-twist permutation and optional PSU central descent.
