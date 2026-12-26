@@ -10,6 +10,7 @@ import {
   orthogonalSpinReturn,
   generalSpinCharacter,
   faithfulGSpinCharacterExpression,
+  faithfulSpinPacketExpression,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -281,6 +282,21 @@ const suppliedPoint: import('tschevie/unipotent').SpinPacketPoint = {
   spinor: 1,
 };
 assembled.values(suppliedPoint);
+const ordinaryLabel: import('tschevie').FaithfulSpinPacketLabel = { symbol: [[2], [0]] };
+const markedSpin: import('tschevie/unipotent').FaithfulSpinPacketPoint = {
+  primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }],
+  lift: 1,
+  spinor: 1,
+};
+const symbolicPacket: import('tschevie').FaithfulSpinPacketExpression =
+  faithfulSpinPacketExpression(ordinaryLabel, markedSpin, 3);
+const rowTerms: readonly import('tschevie').FaithfulSpinPacketTerm[] = symbolicPacket.rows[0].terms;
+const signedPacket: import('tschevie/unipotent').SpecializedFaithfulSpinPacket =
+  symbolicPacket.specialize({ fieldSize: 27n, eigenvalues: {} });
+// @ts-expect-error The field branch is a residue class modulo eight.
+faithfulSpinPacketExpression(ordinaryLabel, markedSpin, 27);
+// @ts-expect-error The Spinor comparison cannot be inferred from the covering lift.
+faithfulSpinPacketExpression(ordinaryLabel, { primary: markedSpin.primary, lift: 1 }, 3);
 halfSpinOrbitValue(assembled, [0, 2], { volume: 0, point: suppliedPoint });
 declare const projection: import('tschevie/unipotent').OrthogonalCharacterExpression;
 const vectorTwist: import('tschevie').VectorSpinTwist = {

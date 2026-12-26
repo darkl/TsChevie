@@ -4,7 +4,7 @@ import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoor
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { spinWeight, supported } from '../signed/SignedSpinDomain.js';
-import type { SpinLift } from '../spin/SpinEvaluation.js';
+import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import type { Sign, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import type { PairedDomain } from './PairedDomain.js';
 import type { PairedSpinPrimary } from './PairedSpinTypes.js';
@@ -40,7 +40,7 @@ export function scalarRatio(
  * Retain them separately, with a reversal on each of those spaces.
  */
 export function pairedLifts(
-  vector: SpinLift,
+  vector: SpinLiftShape,
   spinor: Sign,
   coveringSign: Sign,
   family: Sign,

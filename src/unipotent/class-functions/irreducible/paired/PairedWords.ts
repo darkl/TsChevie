@@ -16,8 +16,8 @@ import type { PairedSpinCut, PairedSpinPrimary } from './PairedSpinTypes.js';
 const singleton = Object.freeze([1]);
 
 /** All sources in one separating Levi, in the same frame as the target primaries. */
-export interface PairedWord {
-  readonly primaries: readonly PairedSpinPrimary[];
+export interface PairedWord<Primary = PairedSpinPrimary> {
+  readonly primaries: readonly Primary[];
   readonly sourceCycles: readonly (readonly number[])[];
   readonly returns: readonly Bipartition[];
   readonly coefficient: Polynomial;

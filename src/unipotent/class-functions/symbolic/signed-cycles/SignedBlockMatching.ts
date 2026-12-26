@@ -95,7 +95,7 @@ export interface SignedBlockAllocation<Phase = SymbolicElement> {
  * commonStarts positions may instead have a phase independent of their start
  * within each block. Emit one representative with its exact multiplicity. */
 export function visitSignedBlockAllocations<Phase = SymbolicElement>(
-  blocks: readonly SignedMatchingBlock<Phase>[],
+  blocks: readonly Omit<SignedMatchingBlock<Phase>, 'greenValue'>[],
   target: readonly TorusSignedCycle[],
   emit: (allocation: SignedBlockAllocation<Phase>) => void,
   mode?: { readonly reverse: boolean } | { readonly commonStarts: number },

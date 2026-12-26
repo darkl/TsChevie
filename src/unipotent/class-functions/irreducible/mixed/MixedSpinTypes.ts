@@ -50,9 +50,9 @@ export interface MixedSpinWord {
 }
 
 /** One scalar assignment and its common frame in the target centralizer. */
-export interface MixedSpinPosition extends MixedSpinWord {
+export interface MixedSpinPosition<Primary = PairedSpinPrimary> extends MixedSpinWord {
   /** Block order is additional returns, c cycles, then x cycles. */
-  readonly primaries: readonly PairedSpinPrimary[];
+  readonly primaries: readonly Primary[];
   /** Corresponding cycle partitions of the compressed type A rows. */
   readonly sourceCycles: readonly (readonly number[])[];
   /** Eigenvalue carrying the larger triangular seed. */

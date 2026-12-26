@@ -237,6 +237,23 @@ export type {
   FaithfulGSpinPower,
   FaithfulGSpinTerm,
 } from './irreducible/spin-expressions/FaithfulGSpinTerms.js';
+export {
+  faithfulSpinPacketExpression,
+  FaithfulSpinPacketExpression,
+  type SpecializedFaithfulSpinPacket,
+} from './irreducible/spin-packets/FaithfulSpinPacket.js';
+export type {
+  FaithfulSpinPacketLabel,
+  FaithfulSpinPacketPoint,
+  SpinFieldResidue,
+  SpinPacketOrbit,
+  SpinPacketStart,
+} from './irreducible/spin-packets/PacketShape.js';
+export type {
+  FaithfulSpinPacketRow,
+  FaithfulSpinPacketTerm,
+} from './irreducible/spin-packets/PacketTerms.js';
+export type { SpinPairAttachment } from './irreducible/spin-packets/PacketOrdinary.js';
 export type { SpinReturnSign } from './irreducible/spin/SpinReturnSigns.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';
 

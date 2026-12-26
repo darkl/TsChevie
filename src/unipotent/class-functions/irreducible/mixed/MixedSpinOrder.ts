@@ -25,7 +25,7 @@ import type { MixedSpinParameter } from './MixedSpinTypes.js';
 
 /** Two signed alphabets, with one volume sector when Frobenius exchanges the orthogonal factors. */
 export interface MixedSeries extends UnitaryPartitionData, QuadraticSigns {
-  readonly domain: PairedSourceDomain;
+  readonly domain: Pick<PairedSourceDomain, 'coveringSign' | 'maximumTerms' | 'dimension'>;
   readonly symbol: ClassicalSymbol;
   readonly odd: boolean;
   readonly oddSlot: boolean;

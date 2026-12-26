@@ -6,10 +6,12 @@ import { seed, triangularTargets } from '../elliptic/TriangularTargets.js';
 import { pairedLifts } from '../paired/PairedIntersection.js';
 import { spinTarget, targetProduct, transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinFlag, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { pairedWords } from '../paired/PairedWords.js';
+import type { PairedSourceDomain } from '../paired/PairedDomain.js';
+import type { PairedSpinPrimary } from '../paired/PairedSpinTypes.js';
+import { pairedWords, type PairedWord } from '../paired/PairedWords.js';
 import { checkedSign, spinWeight, supported } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
-import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
+import { spinTermCounter, type SpinLift, type SpinLiftShape } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import {
   central,
@@ -30,10 +32,25 @@ import { mixedIndices } from './MixedSpinWeights.js';
 const zero = new Polynomial([]);
 const one = new Polynomial([1]);
 
-interface Frame {
+/** Marks shared by numeric and symbolic scalar assignments. */
+export interface MixedMarks<P>
+  extends Pick<MixedSpinPoint, 'spinor' | 'transport' | 'complete' | 'completeVacuum'> {
+  transportTuple?(tuple: MixedSpinPosition<P>): PairedSpinTransport;
+}
+
+type Assign<P> = (
+  positive: number,
+  negative: number,
+  word: MixedSpinWord,
+  count: () => void,
+) => Iterable<PairedWord<P>, void, undefined>;
+
+interface Frame<P> {
   readonly order: MixedSeries;
-  readonly vector: SpinLift;
-  readonly point: MixedSpinPoint;
+  readonly vector: SpinLiftShape;
+  readonly point: MixedMarks<P>;
+  readonly assign: Assign<P>;
+  readonly pure: boolean;
   readonly count: () => void;
 }
 
@@ -47,7 +64,7 @@ interface Position {
 
 // A central residual position has two possible lifts. With two
 // nonempty triangular spaces the conjugate lifts give just one.
-function positions(frame: Frame, start: MixedSeed): readonly Position[] {
+function positions<P>(frame: Frame<P>, start: MixedSeed): readonly Position[] {
   const {
     order: {
       domain: { coveringSign },
@@ -68,9 +85,9 @@ function positions(frame: Frame, start: MixedSeed): readonly Position[] {
   return result;
 }
 
-function transport(
-  frame: Frame,
-  tuple: MixedSpinPosition,
+function transport<P>(
+  frame: Frame<P>,
+  tuple: MixedSpinPosition<P>,
   reference: boolean,
 ): PairedSpinTransport {
   const { point, vector } = frame;
@@ -91,8 +108,8 @@ function transport(
 
 // The two colours share one Green factor per target primary. A seed
 // of dimension zero has a maximal family that depends on the position.
-function assignment(
-  frame: Frame,
+function assignment<P>(
+  frame: Frame<P>,
   start: MixedSeed,
   large: Sign,
   sigma: Sign,
@@ -159,16 +176,7 @@ function assignment(
     // A square reflection restores the chosen volume character.
     const reflection = order.minus ** rank * (-1) ** word.c[1].length;
     let value = zero;
-    const tuples = pairedWords(
-      domain,
-      vector,
-      positive,
-      negative,
-      word.x,
-      count,
-      point.cut?.bind(point),
-      word.c,
-    );
+    const tuples = frame.assign(positive, negative, word, count);
     for (const tuple of tuples) {
       const { primaries, sourceCycles, coefficient, returns } = tuple;
       for (const { sign, ...position } of lifts) {
@@ -182,7 +190,7 @@ function assignment(
         const mark = transport(
           frame,
           { ...word, ...position, large, primaries, sourceCycles },
-          local.referenceOnly && domain.blocks.length === 0,
+          local.referenceOnly && frame.pure,
         );
         const product = targetProduct(targets, returns, mark);
         value = value.add(product.mul(coefficient).scale(sign * transportSign(mark)));
@@ -214,7 +222,7 @@ function assignment(
   };
 }
 
-function models(frame: Frame, start: MixedSeed): Evaluate[] {
+function models<P>(frame: Frame<P>, start: MixedSeed): Evaluate[] {
   const { vector, order } = frame;
   const result: Evaluate[] = [];
   let sigma: Sign = 1;
@@ -242,21 +250,17 @@ function models(frame: Frame, start: MixedSeed): Evaluate[] {
   return result;
 }
 
-/** Evaluate the two-colour expansion in the marked vector and covering frames. */
-export function mixedDifference(
+/** Assemble a signed Green expansion from marked scalar assignments, before evaluating q. */
+export function mixedTerms<P>(
   order: MixedSeries,
   words: (index: number) => readonly MixedSpinWord[],
-  point: MixedSpinPoint,
-  vector: SpinLift,
+  point: MixedMarks<P>,
+  vector: SpinLiftShape,
+  assign: Assign<P>,
+  pure: boolean,
   calibrate: (d: number, delta: Sign) => Sign,
-): MixedSpinTrace {
-  const {
-    domain: {
-      field: { q },
-      coveringSign,
-      maximumTerms,
-    },
-  } = order;
+): readonly MixedSpinTerm[] {
+  const { coveringSign, maximumTerms } = order.domain;
   const spinor = spinWeight(point.spinor, vector.lift, coveringSign);
   if (
     !supported(vector.primary, coveringSign) ||
@@ -264,13 +268,13 @@ export function mixedDifference(
       order.sector === undefined &&
       vector.primary.some((b) => 'eigenvalue' in b && b.signs.includes(-1)))
   ) {
-    return spinTrace<MixedSpinTerm>(q, coveringSign, []);
+    return [];
   }
   const count = spinTermCounter(maximumTerms, 'Mixed spin induction exceeds maximumTerms');
   const terms: MixedSpinTerm[] = [];
   for (const index of mixedIndices(order)) {
     const start = mixedSeed(order, index);
-    const local = models({ order, point, vector, count }, start);
+    const local = models({ order, point, vector, count, assign, pure }, start);
     if (local.length === 0) {
       continue;
     }
@@ -290,5 +294,28 @@ export function mixedDifference(
       terms.push(Object.freeze({ ...word, induction, contribution }));
     }
   }
-  return spinTrace(q, coveringSign, terms);
+  return terms;
+}
+
+/** Evaluate the two-colour expansion in the marked vector and covering frames. */
+export function mixedDifference(
+  order: MixedSeries & { readonly domain: PairedSourceDomain },
+  words: (index: number) => readonly MixedSpinWord[],
+  point: MixedSpinPoint,
+  vector: SpinLift,
+  calibrate: (d: number, delta: Sign) => Sign,
+): MixedSpinTrace {
+  const { domain } = order;
+  const assign: Assign<PairedSpinPrimary> = (positive, negative, word, count) =>
+    pairedWords(domain, vector, positive, negative, word.x, count, point.cut?.bind(point), word.c);
+  const terms = mixedTerms(
+    order,
+    words,
+    point,
+    vector,
+    assign,
+    domain.blocks.length === 0,
+    calibrate,
+  );
+  return spinTrace(domain.field.q, domain.coveringSign, terms);
 }

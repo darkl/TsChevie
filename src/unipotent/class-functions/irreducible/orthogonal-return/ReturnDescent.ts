@@ -7,7 +7,7 @@ import { returnForkSum, type ForkDatum } from '../half-spin-forks/HalfSpinForkTo
 import { matchingSeries } from '../half-spin-forks/HalfSpinMatching.js';
 import type { MixedSpinTrace } from '../mixed/MixedSpinTypes.js';
 import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { Sign, SignedSpinFixed, SignedSpinFree } from '../signed/SignedSpinTypes.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinConstituents } from '../spin/SpinTrace.js';
@@ -45,20 +45,28 @@ export interface HalfSpinInducedReturn {
 
 export type EvaluateReturn = (point: OrthogonalReturnPoint, vector: SpinLift) => MixedSpinTrace;
 
+/** On signed support odd lengths are distinct. A nonsquare similitude
+ * reverses each primitive sign, keeping even chains and free orbits. */
+export function diagonalPrimaries<Free extends Omit<SignedSpinFree, 'phase'>>(
+  primary: readonly (SignedSpinFixed | Free)[],
+): readonly (SignedSpinFixed | Free)[] {
+  return Object.freeze(
+    primary.map((b) => {
+      if (!('eigenvalue' in b)) {
+        return b;
+      }
+      return Object.freeze({ ...b, signs: Object.freeze(b.signs.map((s) => -s as Sign)) });
+    }),
+  );
+}
+
 /** Pull back the primary forms and compare in the supplied proper and covering frames. */
 export function diagonalPullback(
   vector: SpinLift,
   evaluate: EvaluateReturn,
   marks: ReturnPullback,
 ): MixedSpinTrace {
-  // On support all odd lengths are distinct. The nonsquare multiplier
-  // reverses each primitive sign, keeping even chains and free orbits.
-  const primary = vector.primary.map((b) => {
-    if (!('eigenvalue' in b)) {
-      return b;
-    }
-    return Object.freeze({ ...b, signs: Object.freeze(b.signs.map((s) => -s as Sign)) });
-  });
+  const primary = diagonalPrimaries(vector.primary);
   const lift = checkedSign(marks.lift, 'Diagonal kernel lift');
   checkedSign(marks.spinor, 'Diagonal spinor');
   const point = { ...marks, primary, orientation: vector.orientation };

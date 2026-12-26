@@ -51,7 +51,7 @@ function hermitian(axis: Axis, partition: Partition): number {
 }
 
 /** Equation (17.7) on a free target primary, normalized at determinant mark one. */
-export function linearTarget(block: SignedSpinFree): LocalTwist {
+export function linearTarget(block: Omit<SignedSpinFree, 'phase'>): LocalTwist {
   const { partition, degree, sign } = block;
   if (partition.some((k) => k % 2 !== 0)) {
     return () => new Polynomial([]);

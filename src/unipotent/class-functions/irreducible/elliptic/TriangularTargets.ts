@@ -8,7 +8,7 @@ import type {
   SignedSpinFixed,
   SignedSpinPrimary,
 } from '../signed/SignedSpinTypes.js';
-import type { SpinLift } from '../spin/SpinEvaluation.js';
+import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import { twoBlockFlags } from './SpinGreenFlags.js';
 import { triangularTwist, twoBlockTwist, type LocalTwist } from './SpinGreenSeries.js';
 
@@ -171,7 +171,7 @@ type Completion = (flag: QuadraticSpinFlag) => Sign;
 
 /** Local Green systems in vector order. Nonempty seeds must occur, empty ones can acquire two-blocks. */
 export function triangularTargets(
-  vector: SpinLift,
+  vector: SpinLiftShape,
   first: Seed,
   second: Seed,
   complete: Completion | undefined,

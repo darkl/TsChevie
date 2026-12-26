@@ -2,6 +2,7 @@ import {
   checkedSign,
   signedVectorClass,
   type SignedVectorClass,
+  type SpinPrimaryShape,
 } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinClass } from '../signed/SignedSpinTypes.js';
 
@@ -10,6 +11,11 @@ type Projection = Pick<SignedSpinClass, 'primary' | 'orientation'> & { readonly 
 /** A single validated lift shared by the ordinary sum and the ordered difference. */
 export interface SpinLift extends SignedVectorClass {
   readonly lift: Sign;
+}
+
+/** The signed Green calculations only use the class shapes and rational marks. */
+export interface SpinLiftShape extends Omit<SpinLift, 'orbits' | 'primary'> {
+  readonly primary: readonly SpinPrimaryShape[];
 }
 
 /** Freeze the vector primaries and resolve the covering mark once per evaluation. */

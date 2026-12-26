@@ -24,7 +24,7 @@ import {
   type HalfSpinReturnFork,
   type ReturnForkParameter,
 } from './ReturnDescent.js';
-import { returnOrder, type ReturnOrder } from './OrthogonalReturnOrder.js';
+import { returnOrder, type ReturnOrder, type ReturnShape } from './OrthogonalReturnOrder.js';
 import type {
   OrthogonalReturnPoint,
   OrthogonalReturnParameter,
@@ -66,27 +66,31 @@ export interface OrthogonalReturnFork extends ReturnSeries {
 /** The two possible packet sizes of the nonsquare orthogonal return. */
 export type OrthogonalSpinReturn = OrthogonalReturnOrdered | OrthogonalReturnFork;
 
-function diagonalTrace(trace: MixedSpinTrace, order: ReturnOrder): MixedSpinTrace {
-  return spinTrace(
-    trace.fieldSize,
-    -1,
-    trace.terms.map((term) => {
-      if (order.firstIndex === 0) {
-        const parity = (-1) ** term.c[1].length;
-        return Object.freeze({
-          ...term,
-          coefficient: term.coefficient.mul(parity),
-          contribution: term.contribution.scale(parity),
-        });
-      }
-      const sign = order.diagonal;
+/** Apply H to the signed alphabets at defect zero or to the translated primitive at positive defect. */
+export function diagonalTerms(
+  terms: MixedSpinTrace['terms'],
+  order: ReturnShape,
+): MixedSpinTrace['terms'] {
+  return terms.map((term) => {
+    if (order.firstIndex === 0) {
+      const parity = (-1) ** term.c[1].length;
       return Object.freeze({
         ...term,
-        induction: term.induction.scale(sign),
-        contribution: term.contribution.scale(sign),
+        coefficient: term.coefficient.mul(parity),
+        contribution: term.contribution.scale(parity),
       });
-    }),
-  );
+    }
+    const sign = order.diagonal;
+    return Object.freeze({
+      ...term,
+      induction: term.induction.scale(sign),
+      contribution: term.contribution.scale(sign),
+    });
+  });
+}
+
+function diagonalTrace(trace: MixedSpinTrace, order: ReturnShape): MixedSpinTrace {
+  return spinTrace(trace.fieldSize, -1, diagonalTerms(trace.terms, order));
 }
 
 function orderedTrace(

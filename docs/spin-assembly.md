@@ -1,22 +1,24 @@
 # From a marked spectrum to Spin character values
 
 In odd characteristic, start with the decorated dual spectrum and the rational
-Jordan class in its chosen frame. Vector rows and ordinary faithful GSpin rows
-admit a formula before choosing the field. For marked packets,
-supply the field and rational phases to fix the Frobenius orbits, signs and
-roots of unity. On a `CyclotomicHalfPolynomial`
+Jordan class in its chosen frame. Vector rows, faithful GSpin rows and
+the ordered faithful Spin packets with only the two exceptional slots
+admit formulas before choosing the field. For the other marked packets,
+supply the field and rational phases to fix the Frobenius orbits and signs.
+On a `CyclotomicHalfPolynomial`
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
 specialize the polynomial.
 
-| Target                                         | Entry point                                                                     | Output                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Spin or GSpin with positive covering sign      | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field) | Formal SO restriction or GSpin norm twist       |
-| Faithful GSpin with only GL and U returns      | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)  | Formal phases and polynomial coefficients       |
-| Faithful GSpin with a quadratic return         | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)   | One formal row with its source signs            |
-| Standard general spin $J$                      | `generalSpinCharacter`                                                          | One or two ordinary rows and the splitting test |
-| Spin, including the vector image $\Omega$      | `spinPacket`                                                                    | One, two or four individual values              |
-| Regular embedding with two central coordinates | `regularSpinValue`                                                              | One value with the prescribed central character |
-| Half-spin                                      | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)               | An induced row or two extensions                |
+| Target                                             | Entry point                                                                              | Output                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Spin or GSpin with positive covering sign          | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field)          | Formal SO restriction or GSpin norm twist       |
+| Faithful GSpin with only GL and U returns          | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)           | Formal phases and polynomial coefficients       |
+| Faithful GSpin with a quadratic return             | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)            | One formal row with its source signs            |
+| Ordered faithful Spin rows with a quadratic return | [`faithfulSpinPacketExpression`](#ordered-faithful-spin-packets-before-choosing-a-field) | Two or four formal rows on an odd residue class |
+| Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
+| Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values              |
+| Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character |
+| Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                |
 
 The spectrum determines which sum or pair to evaluate. The class marks
 fix the signs at the chosen lift. In particular, `lift` selects a point
@@ -263,7 +265,7 @@ result.splits; // true
 Use the native connected labels for the fixed spaces. The vector class
 and its marks follow the same conventions as for [type A returns](#faithful-gspin-rows-with-type-a-returns).
 On Spin, a split value is a pair sum. Ordering its two members requires
-the [signed difference](#individual-spin-rows).
+the [signed difference](#ordered-faithful-spin-packets-before-choosing-a-field).
 
 ### Reading the return phases
 
@@ -289,6 +291,65 @@ Here `lower` gives the $P_i$ and any earlier signs, `leading` gives
 $L$ and `modulus` gives $M$. An absent sign is $+1$. Sum the rational
 coefficients before taking the residue. Both `specialize` and
 `polynomialValue` resolve this condition at the specified odd prime power.
+
+## Ordered faithful Spin packets before choosing a field
+
+Use `faithfulSpinPacketExpression(label, point, residue)` for a nonsquare
+multiplier with a positive-rank symbol on $c^2=\mu$ and an optional
+partition on $x^2=-\mu$. These are the two dual slots. The **class** can
+have arbitrary reciprocal primaries. The odd residue of $q$ modulo eight
+fixes $\kappa(-1)$, $\kappa(2)$ and the volume phase for a whole field
+family. In D the return form must have sign $(-1)^{|\lambda|}$, where
+$\lambda$ is the partition on $x$. The ambient form is in `packet.form`.
+
+```ts
+import { faithfulSpinPacketExpression } from 'tschevie';
+
+const packet = faithfulSpinPacketExpression(
+  { symbol: [[2], [0]] },
+  { primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }], lift: 1, spinor: 1 },
+  3, // q ≡ 3 (mod 8)
+);
+packet.differences[0].toCanonical(1); // [[2, ['-1']]] represents −q
+packet.rows[0].terms[0].coefficient.toCanonical(1); // [[0, ['1/4']], [2, ['-3/4']]]
+const values = packet.specialize({ fieldSize: 27, eigenvalues: {} }).values;
+values.map((v) => v.toBigInt()); // [−20n, 7n, 7n, 7n]
+```
+
+Here the differences are $(-q,0)$ and the attached sums are
+$((1-q)/2,(1+q)/2)$. In each pair the two rows are $(S+\Delta)/2$
+and $(S-\Delta)/2$. Thus reversing `spinor` exchanges the members of
+each pair. Reversing `lift` negates all four values.
+
+**Choosing the marks.** Give the primitive Cayley determinants on the
+fixed spaces as in [the marked calculation](mixed-spin.md). In B also give
+the native SO label of each occupied space in `column`. In D the signs
+determine the fixed columns up to the specified SO orientation. Keep the
+chosen dual frame and volume, and supply `conjugateLift` and
+`conjugateSpinor` when the translated reference changes them.
+For a free class primary use `{ degree, sign, partition, element, quadratic }`.
+The last sign is the quadratic character of `element` in the torus of
+order $q^d-\epsilon$. Over a cycle of length $l$ this contributes
+$\texttt{quadratic}^{l/d}$ on the $c$ axis. A tuple transport receives
+each start as a primary index, a block index, a Frobenius power and an
+inversion bit. Use a common `transport` only when the comparisons agree.
+
+**Reading a row.** Each term has a cyclotomic coefficient in powers of
+$\sqrt q$ and a `theta`. Its powers use the
+[marked logarithms](#reading-the-return-phases) with $m=1$ and
+$k=(q-\epsilon+2)/4$ on the indicated $x$ side, where
+$\epsilon=-\kappa(-1)$. Multiply by the optional `sourceSign` and
+`attachment` signs. The latter implements the
+[reference congruence of Theorem 33.5](orthogonal-spin-return.md#ordinary-values-and-pair-order)
+when the residue modulo eight leaves it undecided. The reference
+determines which ordinary sum goes with each difference even on zero
+signed support. `polynomialValues` resolves all signs and phases while
+retaining the polynomial coefficients. `specialize` evaluates those
+polynomials and gives the common individual degree.
+
+For additional exchanged dual four-sets, pure type A spectra and the
+positive covering character, use [the marked evaluator](#individual-spin-rows)
+with the field and the rational phases.
 
 ## Ordinary rows and the splitting test
 

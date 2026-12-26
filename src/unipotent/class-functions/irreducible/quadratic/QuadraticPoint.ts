@@ -50,20 +50,29 @@ interface Target {
   readonly lift: Sign;
 }
 
-function checkShape(block: SignedSpinFixed, choice: OrthogonalBlockChoice): void {
+/** Resolve a marked SO column of the odd vector projection in the quadratic Cayley frame. */
+export function quadraticColumn(
+  block: SignedSpinFixed,
+  minus: Sign,
+  name: string,
+): OrthogonalBlockChoice {
+  const rank = Math.floor(primaryBlockSize(block) / 2);
+  let form: 'split' | 'nonsplit' | undefined;
+  if (block.eigenvalue === -1) {
+    form = 'split';
+    if (fixedDeterminant(block) * minus ** rank === -1) {
+      form = 'nonsplit';
+    }
+  }
+  const choice = selectOrthogonalBlock(rank, name, form);
   if (choice.orbit.partition.join(',') !== block.partition.join(',')) {
     throw new RangeError('The native SO column and the marked vector partition must agree');
   }
+  return choice;
 }
 
 function negativePrimary(block: SignedSpinFixed, minus: Sign, name: string): Block {
-  const rank = primaryBlockSize(block) / 2;
-  let form: 'split' | 'nonsplit' = 'split';
-  if (fixedDeterminant(block) * minus ** rank < 0) {
-    form = 'nonsplit';
-  }
-  const choice = selectOrthogonalBlock(rank, name, form);
-  checkShape(block, choice);
+  const choice = quadraticColumn(block, minus, name);
   const match = spinFixedBlock(choice, -1);
   return {
     ...match,
@@ -102,8 +111,7 @@ export function quadraticTarget(q: bigint, vector: SpinLift, column: QuadraticSp
       } else {
         name = column.plusOne;
       }
-      positive = selectOrthogonalBlock((primaryBlockSize(block) - 1) / 2, name);
-      checkShape(block, positive);
+      positive = quadraticColumn(block, vector.minus, name);
     } else {
       if (typeof column === 'string' || column.minusOne === undefined) {
         throw new RangeError('Supply the connected SO column on the negative space');

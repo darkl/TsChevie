@@ -33,6 +33,9 @@ export interface QuadraticSigns {
   readonly two: Sign;
 }
 
+/** Sizes, signs and partitions used before selecting the free eigenvalue phases. */
+export type SpinPrimaryShape = SignedSpinFixed | Omit<SignedSpinFree, 'phase'>;
+
 /** Vector projection in the spinor kernel, with the chosen SO orbit and all linear returns. */
 export interface SignedVectorClass extends QuadraticSigns {
   readonly dimension: number;
@@ -73,7 +76,7 @@ export function spinWeight(spinor: Sign, lift: Sign, coveringSign: Sign): Sign {
 
 /** Keep both proper orbits apart whenever all centralizing isometries have determinant one. */
 export function signedOrientation(
-  primary: readonly SignedSpinPrimary[],
+  primary: readonly SpinPrimaryShape[],
   mark: SignedSpinClass['orientation'],
 ): EvenOrthogonalLabel['orientation'] {
   const fixed = primary.flatMap((b) => ('eigenvalue' in b ? [b.partition] : []));
@@ -132,7 +135,7 @@ export function spinPartition(parts: readonly number[]): {
 
 /** Test the support of the joint spinor and covering character, including intermediate quotients. */
 export function supported(
-  primary: readonly (SignedSpinPrimary | undefined)[],
+  primary: readonly (SpinPrimaryShape | undefined)[],
   omega: Sign,
 ): boolean {
   const lines = new Set<number>();
