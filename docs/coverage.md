@@ -1577,7 +1577,7 @@ The determinant checks in `test/intermediate-type-a.test.ts` include a
 nonlifting pair of three-chains, an order-four generator descending to
 order two and independent unitary plane traces. The full orthogonal
 checks in `test/go-ordinary.test.ts` cover all four odd-field branches.
-In characteristic two `test/even-full-catalog.test.ts` checks the two
+In characteristic two `test/outer-orthogonal/even-full-catalog.test.ts` checks the two
 symbolic component masses and the CTblLib fusion fibres in dimension
 twelve. `test/spin-packet.test.ts` checks four ordered members, and
 `test/half-spin-fork-oracle.test.ts` checks the nonlifting half norm.

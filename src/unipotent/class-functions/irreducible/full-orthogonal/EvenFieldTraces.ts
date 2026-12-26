@@ -10,7 +10,7 @@ import { signedTerms, symbolFourier, type SignedTerm } from '../ClassicalSymbolE
 import { evenCharacterExpansions } from '../even-symplectic/EvenCharacterExpansion.js';
 import { orthogonalCharacterArguments } from '../orthogonal/OrthogonalCharacterArguments.js';
 import {
-  normalizedOrthogonalCharacter,
+  normalizedEvenFieldCharacter,
   orthogonalCharacterDomain,
   orthogonalCoreGroup,
   type OrthogonalCharacterDomain,
@@ -22,7 +22,7 @@ import type {
   OrthogonalJordanCharacter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
-import { outerClassData } from './OuterClasses.js';
+import { evenOuterClassData } from './OuterClasses.js';
 import type { EvenFieldData, EvenFieldOrthogonalOuterClass } from './OuterTypes.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ordinaryFixedBlock } from './tori/OuterGreenAverages.js';
@@ -60,16 +60,6 @@ export interface EvenOrthogonalOuterExtensionData {
     defect: number,
     parameter: EvenFieldOrthogonalOuterClass,
   ): readonly OrthogonalCharacterTerm[];
-}
-
-/** Check the characteristic and exclude the second fixed space specific to odd fields. */
-export function checkEvenOuterRow(character: EvenOrthogonalCharacteristicTwoCharacter): void {
-  if (
-    character.characteristic !== 2 ||
-    ['negative', 'negativePlane', 'constituent', 'spinorTwist'].some((k) => k in character)
-  ) {
-    throw new RangeError('Select a characteristic-two outer character');
-  }
 }
 
 function delta(defect: number): 1 | -1 {
@@ -231,8 +221,7 @@ export function evenOrthogonalOuterExtensionData(
 ): EvenOrthogonalOuterExtensionData {
   const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-  checkEvenOuterRow(character);
-  const label = normalizedOrthogonalCharacter(character, domain);
+  const label = normalizedEvenFieldCharacter(character, domain);
   const { rows, degenerate } = markedSymbol(label.residual);
   if (degenerate || label.residual === undefined) {
     throw new RangeError('The SO row is not invariant. Select induced');
@@ -250,10 +239,7 @@ export function evenOrthogonalOuterExtensionData(
           'Select a positive odd defect d with d² at most the dual one-space rank',
         );
       }
-      const data = outerClassData(domain, parameter);
-      if (!('fixedRank' in data)) {
-        throw new RangeError('Select a characteristic-two outer class');
-      }
+      const data = evenOuterClassData(domain, parameter);
       return orderedTerms(domain, label, data, row, 1, budget, defect);
     },
   });

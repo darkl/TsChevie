@@ -73,6 +73,18 @@ function outerFixedPrimary(
   return { fixed: Object.freeze(summands), shape };
 }
 
+/** Validate the marked Dickson-odd column shared by catalogs, torus and ordinary traces. */
+export function evenOuterClassData(
+  domain: OrthogonalCharacterDomain,
+  parameter: EvenFieldOrthogonalOuterClass,
+): EvenFieldData {
+  const data = outerClassData(domain, parameter);
+  if (!('fixedRank' in data)) {
+    throw new RangeError('Select a characteristic-two outer class');
+  }
+  return data;
+}
+
 /** Common unipotent domain for the Springer catalog and the direct cuspidal source. */
 export function outerUnipotentFixed(
   parameter: EvenFieldOrthogonalOuterClass,

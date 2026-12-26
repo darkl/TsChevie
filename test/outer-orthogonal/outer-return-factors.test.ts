@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { nonsplitOrder, nonsplitOuter, splitOrder, splitOuter } from './fixtures/OuterO12.js';
+import * as a from '../../src/index.js';
+import { nonsplitOrder, nonsplitOuter, splitOrder, splitOuter } from '../fixtures/OuterO12.js';
 
 const { q, Rational, rootdatum, evenOrthogonalOuterCharacterExpression: outer } = a;
 const plus = rootdatum('so', 12);

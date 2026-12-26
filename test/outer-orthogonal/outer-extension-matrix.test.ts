@@ -1,16 +1,12 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
+import * as a from '../../src/index.js';
 
-const { q, Rational, rootdatum, evenOrthogonalOuterExtensionData: expansion } = a;
+import {
+  goOuterDatum as vector,
+  type OrthogonalForm as Form,
+} from '../fixtures/OrthogonalSimilitudes.ts';
 
-type Form = 'split' | 'nonsplit';
-
-function vector(rank: number, form: Form): a.RootDatum | a.RootDatumCoset {
-  if (form === 'nonsplit') {
-    return rootdatum('so-', 2 * rank);
-  }
-  return rootdatum('so', 2 * rank);
-}
+const { q, Rational, evenOrthogonalOuterExtensionData: expansion } = a;
 
 function unipotent(
   rank: number,

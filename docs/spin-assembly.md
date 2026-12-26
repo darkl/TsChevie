@@ -84,7 +84,11 @@ pair-sum -2
 ```
 
 Read `terms`, `degree`, `conditions` and `characterConditions` before
-specialization. For GSpin the last entry of `character` is the exponent
+specialization. Use `polynomialValue` to resolve just the phases and
+signs. Use `specialize` for the exact value, the same polynomial and
+the splitting test.
+
+For GSpin the last entry of `character` is the exponent
 $k$ modulo $q-1$ of the character on $N$. In the marked-point convention
 below take `twist: k` and give `scalar` either half of the phase of $N$.
 Thus a scalar $t$ contributes the exponent $2k$. On Spin set $N=1$.
@@ -115,11 +119,8 @@ when the fixed labels and all orbit tests agree. This is the quadratic
 self-twist criterion of §34.1. A `conditional` restriction leaves the
 residue tests open. `specialize` returns the resolved `kind` on the
 requested group, `splits` on Spin and, for a split, the zero-based
-`negationPermutation`. A split Spin value and its degree describe the **pair
-sum**. Use `spinConstituentDegree` for one degree and
+`negationPermutation`. A split Spin value and its degree describe the **pair sum**. Use `spinConstituentDegree` for one degree and
 [the marked packet](#individual-spin-rows) for ordered values.
-`polynomialValue` resolves just the phases and signs and retains the
-exact powers of $q^{1/2}$.
 
 ## Ordinary rows and the splitting test
 

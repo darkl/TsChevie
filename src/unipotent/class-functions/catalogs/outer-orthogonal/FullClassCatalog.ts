@@ -1,4 +1,3 @@
-import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -15,19 +14,15 @@ import {
   characteristicTwoClassData,
   type CharacteristicTwoClassData,
 } from '../../symbolic/orthogonal/CharacteristicTwoExpressions.js';
-import {
-  EvenOrthogonalCharacteristicTwoCatalog,
-  evenOrthogonalField,
-} from '../orthogonal/CharacteristicTwoCatalog.js';
+import { EvenOrthogonalCharacteristicTwoCatalog } from '../orthogonal/CharacteristicTwoCatalog.js';
 import type {
   EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoInfo,
   EvenOrthogonalCharacteristicTwoParameter,
 } from '../orthogonal/CharacteristicTwoTypes.js';
 import {
-  evenFamily,
+  EvenClassCatalog,
   isometryChart,
-  numericEvenFamilies,
   primaryFromCycles,
   similitudeChart,
   type EvenClassChart,
@@ -43,7 +38,6 @@ import type {
   EvenGOOuterParameter,
   EvenOrthogonalOuterClassInfo,
   EvenOrthogonalOuterProfile,
-  NumericEvenFamily,
 } from './OuterClassTypes.js';
 import type {
   EvenGOConnectedParameter,
@@ -60,73 +54,34 @@ type Connected = EvenOrthogonalCharacteristicTwoParameter | EvenGOConnectedParam
 type Outer = EvenFieldOrthogonalOuterClass | EvenGOOuterParameter;
 type ClassInfo<C, O> = EvenOrthogonalFusion<C> | EvenOrthogonalOuterClassInfo<O>;
 
-function isometry(parameter: Connected): EvenOrthogonalCharacteristicTwoParameter {
-  if ('orthogonal' in parameter) {
-    return parameter.orthogonal;
-  }
-  return parameter;
-}
-
 /** Shared class selection for the three full groups over fields of characteristic two. */
-abstract class FullFamilies<C extends Connected, O extends Outer> {
-  /** Original vector or adjoint frame. */
-  readonly group: RootDatum;
-  readonly coset?: RootDatumCoset;
-  readonly specialOrthogonal: Datum;
-  readonly rank: number;
-  readonly form: 'split' | 'nonsplit';
-  readonly characteristic = 2 as const;
-  readonly target: 'O' | 'PGO' | 'GO';
+abstract class FullFamilies<C extends Connected, O extends Outer> extends EvenClassCatalog<
+  EvenOrthogonalFullProfile,
+  ClassInfo<C, O>
+> {
   /** Connected SO catalog before fusion. */
   readonly connected: EvenOrthogonalCharacteristicTwoCatalog;
   /** Dickson-odd families, including rational refinements of an unmarked partition. */
   readonly outer: OuterFamilies<O>;
-  readonly #scalars: LaurentPolynomial;
   #count?: RationalLaurentPolynomial;
 
   protected constructor(outer: OuterFamilies<O>) {
+    super(outer);
     this.outer = outer;
-    this.group = outer.group;
-    if (outer.coset !== undefined) {
-      this.coset = outer.coset;
-    }
-    this.specialOrthogonal = outer.specialOrthogonal;
     this.connected = new EvenOrthogonalCharacteristicTwoCatalog(outer.specialOrthogonal);
-    this.rank = outer.rank;
-    this.form = outer.form;
-    this.target = outer.target;
-    this.#scalars = ONE;
-    if (this.target === 'GO') {
-      this.#scalars = q.sub(1);
-    }
-  }
-
-  /** Exact order of the selected full group. */
-  get groupOrder(): LaurentPolynomial {
-    return this.outer.groupOrder;
   }
 
   /** Total number of rational classes in both components. The fractional
    * coefficients account for reciprocal pairs over all even fields. */
   get classCountFormula(): RationalLaurentPolynomial {
     if (this.#count === undefined) {
-      const twice = twiceSplitCount(this.rank, this.form).mul(this.#scalars);
+      const twice = twiceSplitCount(this.rank, this.form).mul(this.scalars);
       this.#count = new RationalLaurentPolynomial(
         this.outer.classCountFormula.mul(4).add(twice),
         2,
       );
     }
     return this.#count;
-  }
-
-  /** Count every class without listing unipotent labels or assigning eigenvalues. */
-  classCount(fieldSize: number | bigint): bigint {
-    return this.classCountFormula.evaluate(evenOrthogonalField(fieldSize)).toBigInt();
-  }
-
-  /** Signed supply of primitive nonzero trace orbits over a formal field. */
-  orbitCount(degree: number, sign: 1 | -1): RationalLaurentPolynomial {
-    return this.outer.orbitCount(degree, sign);
   }
 
   /** Stream each full-isometry orbit once, followed by all Dickson-odd families. */
@@ -167,18 +122,14 @@ abstract class FullFamilies<C extends Connected, O extends Outer> {
   /** Recover the family from marked Jordan data, retaining the supplied eigenvalue names. */
   recognize(parameter: C | O): ClassInfo<C, O>;
   recognize(parameter: C | O): ClassInfo<C, O> {
-    const hasMultiplier = 'orthogonal' in parameter;
-    if (hasMultiplier !== (this.target === 'GO')) {
-      throw new RangeError('Only GO uses a multiplier and a normalized isometry');
-    }
-    if (this.isOuter(parameter)) {
+    if (this.#isOuter(parameter)) {
       return this.outer.recognize(parameter);
     }
     return this.#recognizeConnected(parameter);
   }
 
   #recognizeConnected(parameter: C): EvenOrthogonalFusion<C> {
-    const data = characteristicTwoClassData(isometry(parameter), this.rank, this.form);
+    const data = characteristicTwoClassData(this.isometry(parameter), this.rank, this.form);
     const selected = this.connected.classInfo({
       ...data.parameter,
       primary: primaryFromCycles(data.parameter),
@@ -186,7 +137,13 @@ abstract class FullFamilies<C extends Connected, O extends Outer> {
     return this.#fusion(selected, this.chart(data, parameter));
   }
 
-  protected abstract isOuter(parameter: C | O): parameter is O;
+  #isOuter(parameter: C | O): parameter is O {
+    if ('orthogonal' in parameter) {
+      return parameter.orthogonal.kind === 'even-field';
+    }
+    return parameter.kind === 'even-field';
+  }
+
   protected abstract chart(data: CharacteristicTwoClassData, supplied?: C): EvenClassChart<C>;
 
   #fusion(
@@ -198,7 +155,7 @@ abstract class FullFamilies<C extends Connected, O extends Outer> {
     if (connectedClasses.length === 1) {
       centralizerIndex = 2;
     }
-    return evenFamily(
+    return this.family(
       {
         component: 'connected' as const,
         name: this.form + ':' + selected.orthogonalName,
@@ -208,8 +165,6 @@ abstract class FullFamilies<C extends Connected, O extends Outer> {
         isSemisimple: selected.isSemisimple,
       },
       {
-        groupOrder: () => this.groupOrder,
-        scalars: this.#scalars,
         multiplicity: selected.classMultiplicity,
         conditions: selected.conditions,
         centralizer: () => selected.centralizerOrderPolynomial.mul(centralizerIndex),
@@ -218,21 +173,6 @@ abstract class FullFamilies<C extends Connected, O extends Outer> {
           this.chart(characteristicTwoClassData(selected.parameter, this.rank, this.form)),
       },
     );
-  }
-
-  /** Stream nonempty class families at a power of two with their finite sizes and multiplicities. */
-  specialize(
-    fieldSize: number | bigint,
-  ): Iterable<NumericEvenFamily<ClassInfo<C, O>>, void, undefined> {
-    return numericEvenFamilies(this.classTypes, evenOrthogonalField(fieldSize));
-  }
-
-  /** Turn a profile into an evaluator input while keeping explicit charts unchanged. */
-  protected parameterFor(input: EvenOrthogonalFullProfile | C | O): C | O {
-    if ('primary' in input) {
-      return this.classInfo(input).parameter;
-    }
-    return input;
   }
 }
 
@@ -245,12 +185,6 @@ export class EvenOrthogonalFullClassCatalog extends FullFamilies<
   constructor(input: Datum, target: 'O' | 'PGO' = 'O') {
     super(new EvenOrthogonalOuterClassCatalog(input, target));
     Object.freeze(this);
-  }
-
-  protected isOuter(
-    parameter: EvenOrthogonalFullParameter,
-  ): parameter is EvenFieldOrthogonalOuterClass {
-    return parameter.kind === 'even-field';
   }
 
   protected chart(
@@ -286,10 +220,6 @@ export class EvenGOFullClassCatalog extends FullFamilies<
   constructor(input: Datum) {
     super(new EvenGOOuterClassCatalog(input));
     Object.freeze(this);
-  }
-
-  protected isOuter(parameter: EvenGOFullParameter): parameter is EvenGOOuterParameter {
-    return parameter.orthogonal.kind === 'even-field';
   }
 
   protected chart(

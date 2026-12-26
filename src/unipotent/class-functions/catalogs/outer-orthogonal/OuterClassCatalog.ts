@@ -1,15 +1,13 @@
-import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { orthogonalFactorOrder } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import {
   orthogonalCharacterDomain,
   type OrthogonalCharacterDomain,
 } from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
 import { projectiveOrthogonalDomain } from '../../irreducible/gso/projective/ProjectiveOrthogonalDomain.js';
-import { outerClassData } from '../../irreducible/full-orthogonal/OuterClasses.js';
+import { evenOuterClassData } from '../../irreducible/full-orthogonal/OuterClasses.js';
 import {
   evenOrthogonalOuterCharacterExpression,
   type EvenOrthogonalOuterCharacterExpression,
@@ -23,18 +21,15 @@ import {
   evenOrthogonalSimilitudeCharacterExpression,
   type EvenOrthogonalSimilitudeCharacterExpression,
 } from '../../irreducible/orthogonal-variants/OrthogonalSimilitudeExpression.js';
-import { evenOrthogonalField } from '../orthogonal/CharacteristicTwoCatalog.js';
 import type { EvenOrthogonalCharacteristicTwoCharacter } from '../orthogonal/CharacteristicTwoTypes.js';
 import { orthogonalCentralizerOrder } from '../orthogonal/OrthogonalJordanData.js';
 import {
-  evenFamily,
+  EvenClassCatalog,
   isometryChart,
   similitudeChart,
-  numericEvenFamilies,
   primaryFromCycles,
   type EvenClassChart,
 } from './ClassFamilies.js';
-import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import { jordanCycles, traceOrbitMultiplicity } from '../TraceOrbits.js';
 import {
   outerFamilyLabel,
@@ -50,83 +45,40 @@ import type {
   EvenOrthogonalOuterClassInfo,
   EvenOrthogonalOuterProfile,
   EvenOrthogonalOuterShape,
-  NumericEvenOrthogonalOuterClassInfo,
 } from './OuterClassTypes.js';
 
 type Datum = RootDatum | RootDatumCoset;
 type OuterParameter = EvenFieldOrthogonalOuterClass | EvenGOOuterParameter;
 
-function outerData(domain: OrthogonalCharacterDomain, parameter: OuterParameter): EvenFieldData {
-  let isometry: EvenFieldOrthogonalOuterClass;
-  if ('orthogonal' in parameter) {
-    isometry = parameter.orthogonal;
-  } else {
-    isometry = parameter;
-  }
-  const data = outerClassData(domain, isometry);
-  if (!('fixedRank' in data)) {
-    throw new RangeError('Select a Dickson-odd class in characteristic two');
-  }
-  return data;
-}
-
 /** Common outer class families in the unique rational isometry frame at even q. */
-export abstract class OuterFamilies<P extends OuterParameter> {
-  readonly group: RootDatum;
-  readonly coset?: RootDatumCoset;
-  /** Vector datum used for local marks and ordinary values, including for PGO. */
-  readonly specialOrthogonal: Datum;
-  readonly rank: number;
-  readonly form: EvenFieldData['fixedForm'];
-  readonly characteristic = 2 as const;
-  /** Full group whose centralizers and family multiplicities are returned. */
-  readonly target: 'O' | 'GO' | 'PGO';
+export abstract class OuterFamilies<P extends OuterParameter> extends EvenClassCatalog<
+  EvenOrthogonalOuterProfile,
+  EvenOrthogonalOuterClassInfo<P>
+> {
   readonly #domain: OrthogonalCharacterDomain;
   readonly #locals = new OuterLocalLabels();
-  readonly #scalars: LaurentPolynomial;
   #count?: LaurentPolynomial;
-  #order?: LaurentPolynomial;
 
   protected constructor(input: Datum, target: 'O' | 'GO' | 'PGO') {
     let projective;
     if (target === 'PGO') {
       projective = projectiveOrthogonalDomain(input);
     }
-    this.specialOrthogonal = projective?.specialOrthogonal ?? input;
-    const domain = orthogonalCharacterDomain(this.specialOrthogonal, { kind: 'even-orthogonal' });
+    const specialOrthogonal = projective?.specialOrthogonal ?? input;
+    const domain = orthogonalCharacterDomain(specialOrthogonal, { kind: 'even-orthogonal' });
+    super({
+      ...(projective ?? domain),
+      specialOrthogonal,
+      rank: domain.rank,
+      form: domain.form,
+      target,
+    });
     this.#domain = domain;
-    const { group, coset } = projective ?? domain;
-    this.group = group;
-    if (coset !== undefined) {
-      this.coset = coset;
-    }
-    this.rank = domain.rank;
-    this.form = domain.form;
-    this.target = target;
-    this.#scalars = ONE;
-    if (target === 'GO') {
-      this.#scalars = q.sub(1);
-    }
-  }
-
-  /** Order of the full group, including both Dickson components. */
-  get groupOrder(): LaurentPolynomial {
-    return (this.#order ??= orthogonalFactorOrder(this.rank, this.form).mul(2).mul(this.#scalars));
   }
 
   /** Total number of outer rational classes, computed by generating series. */
   get classCountFormula(): LaurentPolynomial {
-    return (this.#count ??= outerClassCount(this.rank).mul(this.#scalars));
-  }
-
-  /** Count the Dickson-odd classes over one power of two. */
-  classCount(fieldSize: number | bigint): bigint {
-    return this.classCountFormula.evaluate(evenOrthogonalField(fieldSize)).toBigInt();
-  }
-
-  /** Number of nonzero degree-d trace orbits with the specified splitting sign. */
-  orbitCount(degree: number, sign: 1 | -1): RationalLaurentPolynomial {
-    return traceOrbitCount(degree, sign, 'square', 2);
+    return (this.#count ??= outerClassCount(this.rank).mul(this.scalars));
   }
 
   /** Stream the symbolic families with every rational mark in the complementary Witt form. */
@@ -136,7 +88,7 @@ export abstract class OuterFamilies<P extends OuterParameter> {
 
   *#families(): Generator<EvenOrthogonalOuterClassInfo<P>, void, undefined> {
     for (const label of this.#locals.labels(this.#domain)) {
-      yield this.#family(label);
+      yield this.#outerFamily(label);
     }
   }
 
@@ -144,7 +96,7 @@ export abstract class OuterFamilies<P extends OuterParameter> {
    * @throws RangeError for incompatible dimensions, Dickson parity, Witt form or coordinates.
    */
   classInfo(profile: EvenOrthogonalOuterProfile): EvenOrthogonalOuterClassInfo<P> {
-    return this.#family(outerFamilyLabel(this.#domain, profile));
+    return this.#outerFamily(outerFamilyLabel(this.#domain, profile));
   }
 
   /** Stream rational choices over a fixed partition. Supply epsilonZeroParts
@@ -157,7 +109,7 @@ export abstract class OuterFamilies<P extends OuterParameter> {
     shape: EvenOrthogonalOuterShape,
   ): Generator<EvenOrthogonalOuterClassInfo<P>, void, undefined> {
     for (const label of outerRefinements(this.#domain, shape)) {
-      yield this.#family(label);
+      yield this.#outerFamily(label);
     }
   }
 
@@ -167,34 +119,25 @@ export abstract class OuterFamilies<P extends OuterParameter> {
    * @throws RangeError for an invalid isometry chart or incompatible scalar data.
    */
   recognize(parameter: P): EvenOrthogonalOuterClassInfo<P> {
-    const hasMultiplier = 'orthogonal' in parameter;
-    if (hasMultiplier !== (this.target === 'GO')) {
-      throw new RangeError('Only GO uses a multiplier and a normalized isometry');
-    }
-    const data = outerData(this.#domain, parameter);
+    const data = evenOuterClassData(this.#domain, this.isometry(parameter));
     const primary = primaryFromCycles(data.parameter);
     const label = outerFamilyLabel(this.#domain, { primary, fixed: data.parameter.fixed });
-    return this.#family(label, this.chart(data, parameter));
-  }
-
-  /** Leave explicitly named coordinates untouched when evaluating a supplied chart. */
-  protected parameterFor(input: EvenOrthogonalOuterProfile | P): P {
-    if ('primary' in input) {
-      return this.classInfo(input).parameter;
-    }
-    return input;
+    return this.#outerFamily(label, this.chart(data, parameter));
   }
 
   /** Include the scalar relation precisely in the similitude chart. */
   protected abstract chart(data: EvenFieldData, parameter?: P): EvenClassChart<P>;
 
-  #family(label: OuterFamilyLabel, supplied?: EvenClassChart<P>): EvenOrthogonalOuterClassInfo<P> {
+  #outerFamily(
+    label: OuterFamilyLabel,
+    supplied?: EvenClassChart<P>,
+  ): EvenOrthogonalOuterClassInfo<P> {
     const { primary, fixed, fixedRank, fixedForm, blocks, summands } = label;
     const profile = Object.freeze({ primary, fixed });
     const supply = traceOrbitMultiplicity(primary, (d, s) => this.orbitCount(d, s));
     const fixedClass = { kind: 'even-field', cycles: [], fixed: summands } as const;
     const local = () => this.#locals.springer(fixedRank, fixedForm).classInfo(fixedClass);
-    return evenFamily(
+    return this.family(
       {
         component: 'outer' as const,
         centralizerIndex: 2 as const,
@@ -208,8 +151,6 @@ export abstract class OuterFamilies<P extends OuterParameter> {
         },
       },
       {
-        groupOrder: () => this.groupOrder,
-        scalars: this.#scalars,
         multiplicity: supply.multiplicity,
         conditions: Object.freeze([
           { kind: 'characteristic-is', prime: 2 } as const,
@@ -222,20 +163,13 @@ export abstract class OuterFamilies<P extends OuterParameter> {
         chart: () =>
           supplied ??
           this.chart(
-            outerData(this.#domain, {
+            evenOuterClassData(this.#domain, {
               ...fixedClass,
               cycles: jordanCycles(primary, symbolicConstant(1)),
             }),
           ),
       },
     );
-  }
-
-  /** Stream only nonempty families at the selected power of two. */
-  specialize(
-    fieldSize: number | bigint,
-  ): Iterable<NumericEvenOrthogonalOuterClassInfo<P>, void, undefined> {
-    return numericEvenFamilies(this.classTypes, evenOrthogonalField(fieldSize));
   }
 }
 

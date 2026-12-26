@@ -16,7 +16,7 @@ import type {
 import { symbolicConstant, symbolicElement } from '../../symbolic/SymbolicElements.js';
 import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { orthogonalPhasePolynomial } from '../orthogonal/OrthogonalCharacterTerms.js';
+import { pairedPhasePolynomial } from '../CharacterPhases.js';
 import { orthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import type {
   OrthogonalCharacterCore,
@@ -190,6 +190,5 @@ export function markedVectorValue(
   sum: ReturnType<typeof orthogonalCharacterExpression> | GSOCharacterExpression,
   point: DeligneLusztigExpressionSpecialization,
 ): Polynomial {
-  const { fieldSize, terms } = sum.specialize(point);
-  return orthogonalPhasePolynomial(sum.terms, fieldSize, (_, i) => terms[i].theta);
+  return pairedPhasePolynomial(sum.terms, sum.specialize(point));
 }

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { rationalValue } from '../src/unipotent/green/factorization/GreenPolynomials.js';
-import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
+import * as a from '../../src/index.js';
+import { rationalValue } from '../../src/unipotent/green/factorization/GreenPolynomials.js';
+import { polynomialCombination } from '../../src/unipotent/green/GreenKernel.js';
 
 const one = a.symbolicConstant(1);
 
@@ -22,7 +22,9 @@ function glWeight(rank: number, partition: readonly number[]): a.LaurentPolynomi
 }
 function product(first: number, last: number, sign: 1 | -1): a.LaurentPolynomial {
   let result = new a.LaurentPolynomial([1]);
-  for (let i = first; i <= last; i++) result = result.mul(a.q.pow(i).add(sign));
+  for (let i = first; i <= last; i++) {
+    result = result.mul(a.q.pow(i).add(sign));
+  }
   return result;
 }
 

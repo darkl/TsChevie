@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
+import * as a from '../../src/index.js';
+import { readFixture, requiredFixture } from '../fixtures/FixtureIO.ts';
+import { canonicalHalfPolynomial } from '../fixtures/verify-symplectic-values.ts';
 
 const { evenOrthogonalFullClassTypes: catalog, q, rootdatum, Rational } = a;
 const ordered = readFixture(
   'even-twisted-d-values.json',
-  new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url),
+  new URL('../fixtures/oracles/even-twisted-d-values.json', import.meta.url),
 );
 
 it('preserves distinct twisted D4 rational labels and their ordered nonuniform coefficients', () => {

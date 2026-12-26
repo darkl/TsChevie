@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { goOuterDatum } from './fixtures/OrthogonalSimilitudes.ts';
-import { nonsplitOrder, nonsplitOuter, splitOrder, splitOuter } from './fixtures/OuterO12.js';
+import * as a from '../../src/index.js';
+import { goOuterDatum } from '../fixtures/OrthogonalSimilitudes.ts';
+import { nonsplitOrder, nonsplitOuter, splitOrder, splitOuter } from '../fixtures/OuterO12.js';
 
 const { evenOrthogonalOuterClassTypes: catalog, q, rootdatum, RationalLaurentPolynomial } = a;
 const forms = ['split', 'nonsplit'] as const;

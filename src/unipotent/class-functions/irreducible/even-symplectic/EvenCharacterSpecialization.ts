@@ -1,6 +1,7 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { Rational, integer, safeNumber } from '../../../../algebra/Rational.js';
+import { Rational, integer } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { characterTermPhase } from '../CharacterPhases.js';
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import {
   specializeSymplecticValueClass,
@@ -103,29 +104,6 @@ export function characterExponents(
   const exponents = selected.map(integer);
   characterOrbits(data, q, exponents);
   return exponents;
-}
-
-/** Evaluate free determinant and fixed character powers in the same calibrated root-of-unity convention. */
-export function characterTermPhase(
-  term: Pick<SymplecticCharacterExpressionData['terms'][number], 'orthogonalPhase' | 'theta'>,
-  q: bigint,
-  values: Parameters<typeof eigenvaluePhase>[2],
-  exponents: readonly bigint[],
-): CyclotomicNumber {
-  const prescribed = (term.orthogonalPhase ?? []).reduce(
-    (sum, power) =>
-      sum.add(
-        eigenvaluePhase(power.argument, q, values).mul(power.exponent.evaluate(q).toBigInt()),
-      ),
-    new Rational(0),
-  );
-  const phase = moduloOne(
-    term.theta.argument.reduce(
-      (sum, argument, i) => sum.add(eigenvaluePhase(argument, q, values).mul(exponents[i])),
-      prescribed,
-    ),
-  );
-  return CyclotomicNumber.rootOfUnity(safeNumber(phase.denominator), safeNumber(phase.numerator));
 }
 
 /** Specialize polynomial and character phases only after both independent domains are validated. */

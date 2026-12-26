@@ -56,7 +56,12 @@ do `3311(11)` and `3311(2)`. See the
 
 ## From a family to a value
 
-Use `evenOrthogonalOuterClassTypes` to work only with the outer component.
+Use `evenOrthogonalOuterClassTypes` for the Dickson-odd component alone.
+Both catalogs accept a profile or a marked parameter in `expression`.
+A profile creates standard variable names. To keep the eigenvalue names
+and scalar root of a supplied chart, pass `classes.recognize(chart).parameter`.
+For an invariant row, the [extension matrix](outer-orthogonal-traces.md#reading-the-fourier-row)
+gives the sign for connected induction.
 
 In $\mathrm{PGO}_4^-(q)$ take one nontrivial norm-one pair and a
 symmetry on the remaining plane. The trace of the pair has degree one,

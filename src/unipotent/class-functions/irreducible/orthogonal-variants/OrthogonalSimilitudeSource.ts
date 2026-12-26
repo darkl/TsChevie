@@ -8,6 +8,7 @@ import { CharacteristicTwoOrthogonalCharacterExpression } from '../orthogonal/Ch
 import {
   EvenOrthogonalOuterCharacterExpression,
   outerSymbols,
+  checkedOrthogonalExtension,
 } from '../full-orthogonal/OuterExpression.js';
 import type {
   OrthogonalCharacterCondition,
@@ -101,11 +102,7 @@ export function orthogonalSimilitudeSources(
     ];
   }
   const source = connectedSource(input, row, parameter, budget);
-  const labels = outerSymbols(source.character);
-  if (labels.induced) {
-    if (extension !== 'induced') {
-      throw new RangeError('The SO row is not invariant. Select induced');
-    }
+  if (checkedOrthogonalExtension(outerSymbols(source.character), extension) === 'induced') {
     let orientation: 'even' | 'odd' = 'odd';
     if (source.character.orientation === 'odd') {
       orientation = 'even';
@@ -114,9 +111,6 @@ export function orthogonalSimilitudeSources(
       source,
       connectedSource(input, { ...source.character, orientation }, parameter, budget),
     ];
-  }
-  if (extension !== 1 && extension !== -1) {
-    throw new RangeError('An invariant SO label requires an extension sign');
   }
   return [source];
 }

@@ -19,7 +19,7 @@ import {
 } from './OrthogonalCharacterTerms.js';
 import {
   orthogonalCharacterDomain,
-  normalizedOrthogonalCharacter,
+  normalizedEvenFieldCharacter,
   orthogonalCharacterDegree,
   orthogonalCharacterCoordinates,
 } from './OrthogonalCharacterDomain.js';
@@ -75,15 +75,9 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
     parameter: EvenOrthogonalCharacteristicTwoParameter,
     maximumTerms: number = 100_000,
   ) {
-    if (
-      character.characteristic !== 2 ||
-      ['negative', 'negativePlane', 'constituent', 'spinorTwist'].some((k) => k in character)
-    ) {
-      throw new RangeError('Select characteristic-two positive-core SO character labels');
-    }
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const domain = orthogonalCharacterDomain(input, parameter);
-    const normalized = normalizedOrthogonalCharacter(character, domain);
+    const normalized = normalizedEvenFieldCharacter(character, domain);
     this.group = domain.group;
     if (domain.coset !== undefined) {
       this.coset = domain.coset;
@@ -91,7 +85,7 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
     const data = characteristicTwoClassData(parameter, domain.rank, domain.form);
     this.#elements = data.elements;
     this.parameter = data.parameter;
-    this.character = Object.freeze({ ...normalized, characteristic: 2 });
+    this.character = normalized;
     this.degree = orthogonalCharacterDegree(normalized, domain);
     const coordinates = orthogonalCharacterCoordinates(normalized);
     this.characterCoordinates = coordinates.coordinates;

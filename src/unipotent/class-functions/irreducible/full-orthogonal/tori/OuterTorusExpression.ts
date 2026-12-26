@@ -18,7 +18,7 @@ import type {
 } from '../../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
 import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
-import { outerClassData } from '../OuterClasses.js';
+import { evenOuterClassData } from '../OuterClasses.js';
 import { principalFixedBlock } from './OuterGreenColumns.js';
 import { orderedOuterTorus } from '../OuterPrincipalGreen.js';
 import { outerTorusMatches } from './OuterTorusWeights.js';
@@ -70,10 +70,7 @@ export class EvenOrthogonalOuterTorusExpression {
   ) {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-    const data = outerClassData(domain, parameter);
-    if (!('fixedRank' in data)) {
-      throw new RangeError('Select a characteristic-two outer class');
-    }
+    const data = evenOuterClassData(domain, parameter);
     this.group = domain.group;
     if (domain.coset !== undefined) {
       this.coset = domain.coset;

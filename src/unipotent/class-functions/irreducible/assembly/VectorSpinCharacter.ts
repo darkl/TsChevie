@@ -1,23 +1,23 @@
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { Rational } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { immutableElement, thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
+import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
 import {
-  characterExponents,
-  characterTermPhase,
-} from '../even-symplectic/EvenCharacterSpecialization.js';
+  prescribedPhase,
+  negativeQuadraticSign,
+  pairedPhasePolynomial,
+  characterPhasePolynomial,
+} from '../CharacterPhases.js';
 import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
-import {
-  evaluateOrthogonalCharacter,
-  orthogonalPhasePolynomial,
-} from '../orthogonal/OrthogonalCharacterTerms.js';
+import { evaluateOrthogonalCharacter } from '../orthogonal/OrthogonalCharacterTerms.js';
 import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterTerm,
@@ -124,18 +124,14 @@ function checkNorm(
   values: ReadonlyMap<string, Rational>,
 ): Rational {
   const phase = eigenvaluePhase(norm.expression, fieldSize, values);
-  const powers = [...condition.powers, { argument: norm.expression, exponent: condition.exponent }];
-  const quotient = characterTermPhase(
-    { theta: thetaExpression([]), orthogonalPhase: powers },
-    fieldSize,
-    values,
-    [],
-  );
-  let sign: number = condition.sign;
-  if (condition.quadraticMinusOne && fieldSize % 4n === 3n) {
-    sign = -sign;
+  // Compare η(N) to the vector spinor norm in turns. The two sign bits
+  // contribute a half-turn exactly when they disagree.
+  const exponent = condition.exponent.evaluate(fieldSize).toBigInt();
+  let expected = prescribedPhase(condition.powers, fieldSize, values);
+  if ((condition.sign === -1) !== negativeQuadraticSign(fieldSize, condition.quadraticMinusOne)) {
+    expected = expected.add(new Rational(1, 2));
   }
-  if (!quotient.equals(sign)) {
+  if (phase.mul(exponent).sub(expected).denominator !== 1n) {
     throw new RangeError('The Clifford norm must have the square class of the vector spinor norm');
   }
   return phase;
@@ -246,7 +242,7 @@ export class VectorSpinCharacterExpression {
       splits: permutation !== undefined,
       norm,
       spinConstituentDegree,
-      polynomial: orthogonalPhasePolynomial(this.terms, fieldSize, (_, i) => result.terms[i].theta),
+      polynomial: pairedPhasePolynomial(this.terms, result),
     });
   }
 
@@ -255,9 +251,7 @@ export class VectorSpinCharacterExpression {
    * @throws RangeError for incompatible class, Clifford norm or dual residues. */
   polynomialValue(options: DeligneLusztigExpressionSpecialization): CyclotomicHalfPolynomial {
     const { fieldSize, values, exponents } = this.#resolve(options);
-    return orthogonalPhasePolynomial(this.terms, fieldSize, (term) =>
-      characterTermPhase(term, fieldSize, values, exponents),
-    );
+    return characterPhasePolynomial(this.terms, fieldSize, values, exponents);
   }
 }
 

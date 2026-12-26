@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { goOuterDatum } from './fixtures/OrthogonalSimilitudes.ts';
-import { splitFusion, nonsplitFusion } from './fixtures/ConnectedO12.ts';
-import { splitOuter, nonsplitOuter } from './fixtures/OuterO12.ts';
+import * as a from '../../src/index.js';
+import { goOuterDatum } from '../fixtures/OrthogonalSimilitudes.ts';
+import { splitFusion, nonsplitFusion } from '../fixtures/ConnectedO12.ts';
+import { splitOuter, nonsplitOuter } from '../fixtures/OuterO12.ts';
 
 const { evenOrthogonalFullClassTypes: catalog, q, rootdatum } = a;
 const forms = ['split', 'nonsplit'] as const;

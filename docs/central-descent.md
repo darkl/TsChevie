@@ -50,8 +50,12 @@ single `centralFactor` described below. The class and dual conditions
 are separate. The relative mark must be less than `classIndex` at the
 chosen field. The method `polynomialValue` checks these conditions and
 the central relations, resolves the phases and keeps the powers of $q$
-and $\sqrt q$ exact. Alternatively, `packet.values` recovers the full order and
-permutation from the residues and evaluates all rows together.
+and $\sqrt q$ exact.
+
+To evaluate all constituents at one point, `packet.values` recovers
+the full order and permutation from the residues. It computes the
+compressed traces once, then applies the Fourier weights for each
+index. Both routes use the same determinant origin and additive character.
 
 ### A nonlifting class
 

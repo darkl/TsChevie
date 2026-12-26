@@ -1,9 +1,8 @@
-import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import type { FiniteField } from '../../../../algebra/FiniteField.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
-import { gcd, safeNumber, type Rational } from '../../../../algebra/Rational.js';
+import { gcd, safeNumber } from '../../../../algebra/Rational.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import type {
   IntermediateTypeACharacter,
@@ -13,7 +12,6 @@ import type {
 } from './IntermediateTypeA.js';
 import type { LinearCharacterCondition } from './LinearCharacterTypes.js';
 import {
-  additiveScale,
   orderedLinearDomain,
   orderedTraceConditions,
   orderedTraceDegree,
@@ -26,7 +24,11 @@ import type {
   OrderedLinearTerm,
 } from './ordered/OrderedLinearTypes.js';
 import type { OrderedUnitaryComponent, OrderedUnitaryTerm } from './ordered/OrderedUnitaryTypes.js';
-import { tracePolynomials } from './ordered/OrderedTracePolynomial.js';
+import {
+  sumTracePolynomials,
+  tracePolynomials,
+  type TracePoint,
+} from './ordered/OrderedTracePolynomial.js';
 import { orderedTerms } from './ordered/TraceEvaluation.js';
 
 type Source = IntermediateTypeACharacter['source'];
@@ -87,13 +89,18 @@ interface TraceDomain
   validatePoint(
     point: IntermediateTypeAPhases,
     mark: number,
-  ): {
-    readonly field: FiniteField;
-    readonly residues: readonly bigint[];
-    readonly phases: ReadonlyMap<string, Rational>;
+    selection: OrderedLinearConstituent,
+  ): TracePoint & {
     readonly theta: CyclotomicNumber;
     readonly label: TypeARestriction;
   };
+}
+
+/** A formal label must fit the largest fibre. At specialization use its actual size. */
+export function checkIntermediateMark(mark: number, bound: bigint): void {
+  if (!Number.isSafeInteger(mark) || mark < 0 || BigInt(mark) >= bound) {
+    throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
+  }
 }
 
 /** The full rational stabilizer has h dividing q−ε. Intersecting it with
@@ -122,9 +129,7 @@ export function intermediateExpression(
   const full = orderedLinearDomain(source.character, input);
   const labelPower = input.labelPower ?? 0;
   const bound = classIndex.terms[classIndex.terms.length - 1].order;
-  if (!Number.isSafeInteger(labelPower) || labelPower < 0 || labelPower >= bound) {
-    throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
-  }
+  checkIntermediateMark(labelPower, BigInt(bound));
   const selection = Object.freeze({ ...full, labelPower });
   const restriction = intermediateRestriction(source, centralFactor.kernelOrder, full.order);
   const reduced = orderedLinearDomain(source.character, {
@@ -145,10 +150,10 @@ export function intermediateExpression(
     components,
     terms: orderedTerms(components),
     polynomialValue(point: IntermediateTypeAPhases): CyclotomicHalfPolynomial {
-      const { label, field, phases, residues, theta } = domain.validatePoint(point, labelPower);
+      const resolved = domain.validatePoint(point, labelPower, full);
+      const { label, field, residues, square } = resolved;
       // A wrong generator can have the correct power on the quotient.
       validateLinearPermutation(source.character, full, field.q, residues, label.fullOrder, step);
-      const square = additiveScale(field.q, full.additiveCharacterSquareClass);
       const origin = point.originPower ?? full.originPower;
       if (
         !Number.isSafeInteger(origin) ||
@@ -160,20 +165,8 @@ export function intermediateExpression(
           'The supplied marks disagree with the ordered intermediate expression',
         );
       }
-      const traces = tracePolynomials(
-        components,
-        source.character,
-        field,
-        phases,
-        residues,
-        step,
-        square,
-      );
-      let value = new CyclotomicHalfPolynomial([]);
-      for (const trace of traces) {
-        value = value.add(trace.value);
-      }
-      return value.scale(theta);
+      const traces = tracePolynomials(components, source.character, resolved);
+      return sumTracePolynomials(traces).scale(resolved.theta);
     },
   });
 }

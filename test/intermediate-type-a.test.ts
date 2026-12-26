@@ -74,6 +74,54 @@ it('uses full determinant traces on both nonlifting classes of the linear and un
   }
 });
 
+// The direct F9 Gauss sums in ordered-sl-values and ordered-su-values give
+// (−1 + s√q)/2 and (1 − s√q)/2 with the native linear and Hermitian origins.
+// A fixed row carries its additive scale even when the point omits it.
+it('uses the same additive scale in a fixed quotient row and its determinant packet', () => {
+  const row = { factors: [{ degree: 2, partition: [1], character: 'r' }] };
+  const linear = api.generalLinearCharacterExpression(api.rootdatum('gl', 2), row, [
+    { degree: 1, partition: [2], element: api.symbolicElement('x', { fieldDegree: 1 }) },
+  ]);
+  const normOne = api.symbolicElement('x', { fieldDegree: 2, norm: api.symbolicConstant(1) });
+  const unitary = api.unitaryCharacterExpression(api.rootdatum('u', 2), row, [
+    { degree: 1, partition: [2], element: normOne },
+  ]);
+  for (const [source, residue, step] of [
+    [linear, 5, 1],
+    [unitary, 4, -1],
+  ] as const) {
+    const packet = intermediateTypeACharacter(source, { kernelOrder: 1 });
+    const point = {
+      fieldSize: 9,
+      character: [residue],
+      eigenvalues: { x: zero },
+      scalar: zero,
+      originPower: 0,
+    };
+    for (const [scale, opposite] of [
+      [1, -1],
+      [-1, 1],
+    ] as const) {
+      const fixed = packet.orderedConstituent({
+        order: 2,
+        index: 0,
+        determinantPermutation: [1, 0],
+        originPower: 0,
+        additiveCharacterSquareClass: scale,
+      });
+      const gauss = new CyclotomicHalfPolynomial([step * scale], 0.5);
+      const expected = one.scale(-step).add(gauss).scale(new Rational(1, 2));
+      expect(fixed.polynomialValue(point).toCanonical(4)).toEqual(expected.toCanonical(4));
+      expect(
+        packet.values({ ...point, additiveCharacterSquareClass: scale })[0].toCanonical(4),
+      ).toEqual(expected.toCanonical(4));
+      expect(() =>
+        fixed.polynomialValue({ ...point, additiveCharacterSquareClass: opposite }),
+      ).toThrow(/marks/);
+    }
+  }
+});
+
 it('uses the square of the order-four intertwiner when just two powers descend', () => {
   for (const [step, fieldSize] of [
     [1, 5],

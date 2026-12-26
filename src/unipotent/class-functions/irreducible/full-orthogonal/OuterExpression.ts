@@ -11,6 +11,7 @@ import type {
 } from '../../symbolic/SymbolicElementTypes.js';
 import type { EvenOrthogonalCharacteristicTwoCharacter } from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
 import {
+  normalizedEvenFieldCharacter,
   normalizedOrthogonalCharacter,
   orthogonalCharacterDomain,
   orthogonalCharacterDegree,
@@ -27,7 +28,7 @@ import type {
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { outerClassData } from './OuterClasses.js';
 import { oddOuterTerms } from './OddFieldTraces.js';
-import { checkEvenOuterRow, evenOuterTerms } from './EvenFieldTraces.js';
+import { evenOuterTerms } from './EvenFieldTraces.js';
 import type {
   OddFieldOrthogonalOuterClass,
   EvenFieldOrthogonalOuterClass,
@@ -54,6 +55,21 @@ export function outerSymbols(character: OrthogonalJordanCharacter): OuterSymbols
     secondDegenerate: b.degenerate,
     induced: a.degenerate && b.degenerate,
   };
+}
+
+/** One extension choice applies on both Dickson components of the full isometry group. */
+export function checkedOrthogonalExtension(
+  labels: OuterSymbols,
+  extension: OrthogonalExtension,
+): OrthogonalExtension {
+  if (labels.induced) {
+    if (extension !== 'induced') {
+      throw new RangeError('The SO row is not invariant. Select induced');
+    }
+  } else if (extension !== 1 && extension !== -1) {
+    throw new RangeError('An invariant SO label requires an extension sign');
+  }
+  return extension;
 }
 
 /** An ordinary O(2n) row on the nonidentity component, in its supplied SO vector frame. */
@@ -96,15 +112,18 @@ export class EvenOrthogonalOuterCharacterExpression {
   ) {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
+    let row;
     if ('characteristic' in character) {
-      checkEvenOuterRow(character);
       if (parameter.kind !== 'even-field') {
         throw new RangeError('Select compatible characteristic-two outer class and character data');
       }
-    } else if (parameter.kind !== 'odd-field') {
-      throw new RangeError('Select an odd-field outer class for this SO label');
+      row = normalizedEvenFieldCharacter(character, domain);
+    } else {
+      if (parameter.kind !== 'odd-field') {
+        throw new RangeError('Select an odd-field outer class for this SO label');
+      }
+      row = normalizedOrthogonalCharacter(character, domain);
     }
-    const row = normalizedOrthogonalCharacter(character, domain);
     const symbols = outerSymbols(row);
     const data = outerClassData(domain, parameter);
     this.group = domain.group;
@@ -112,32 +131,23 @@ export class EvenOrthogonalOuterCharacterExpression {
       this.coset = domain.coset;
     }
     this.character = row;
-    if ('characteristic' in character) {
-      this.character = Object.freeze({ ...row, characteristic: 2 as const });
-    }
     this.parameter = data.parameter;
-    this.extension = extension;
+    this.extension = checkedOrthogonalExtension(symbols, extension);
     const { coordinates, conditions } = orthogonalCharacterCoordinates(row);
     this.characterCoordinates = coordinates;
     this.characterConditions = conditions;
     this.conditions = data.conditions;
     this.#elements = data.elements;
     const degree = orthogonalCharacterDegree(row, domain);
-    if (symbols.induced) {
-      if (extension !== 'induced') {
-        throw new RangeError('The SO row is not invariant. Select induced');
-      }
+    if (this.extension === 'induced') {
       this.degree = valueProduct([degree, new LaurentPolynomial([2])]);
       this.terms = Object.freeze([]);
     } else {
-      if (extension !== 1 && extension !== -1) {
-        throw new RangeError('An invariant SO label requires an extension sign');
-      }
       this.degree = degree;
       if ('plus' in data) {
-        this.terms = oddOuterTerms(domain, row, symbols, data, extension, budget);
+        this.terms = oddOuterTerms(domain, row, symbols, data, this.extension, budget);
       } else {
-        this.terms = evenOuterTerms(domain, row, symbols.first, data, extension, budget);
+        this.terms = evenOuterTerms(domain, row, symbols.first, data, this.extension, budget);
       }
     }
     Object.freeze(this);

@@ -6,7 +6,7 @@ import { normalizedTypeAPrimary } from '../../symbolic/signed-cycles/TypeAPrimar
 import { orbitConditions } from '../../symbolic/PrimarySpectrum.js';
 import { symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { characterTermPhase } from '../even-symplectic/EvenCharacterSpecialization.js';
+import { characterTermPhase } from '../CharacterPhases.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';

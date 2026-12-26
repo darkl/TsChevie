@@ -292,7 +292,7 @@ torus phases before assigning a coefficient to each distinct point.
 `class-functions/irreducible/orthogonal/` evaluates ordinary rows.
 `OrthogonalCharacterExpression.ts` dispatches the three routes described
 in the [SO coverage matrix](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes).
-The six `class-functions/irreducible/orthogonal-variants/` modules keep
+The `class-functions/irreducible/orthogonal-variants/` modules keep
 finite-group transport separate from the SO character computation.
 `OrthogonalVariantTransport.ts` certifies the root frame and central factors.
 `OrthogonalVariantExpression.ts` composes the source expression and scalar
@@ -308,7 +308,9 @@ The [full class catalog](even-outer-classes.md) in
 primary counts with the marked Springer classes on the 1-primary.
 `FullClassCatalog.ts` joins the SO families via `ConnectedFusion.ts`
 to the Dickson-odd families in `OuterClassCatalog.ts`. Both use the
-charts in `ClassFamilies.ts` and count series in `OuterClassOrders.ts`.
+shared `EvenClassCatalog` in `ClassFamilies.ts` for isometry charts,
+scalar factors, class sizes and field checks. `OuterClassOrders.ts`
+supplies the two count series.
 `OuterClassLabels.ts` lists the rational refinements of a partition.
 `class-functions/symbolic/orthogonal/EvenFixedOrders.ts` computes the
 local orthogonal centralizers on both components.
@@ -550,11 +552,16 @@ quotient helper applies the additional central-character condition.
 
 [Central descent](central-descent.md) uses `symbolic/CentralTorus.ts` for
 the Frobenius discrepancy and weight pairing. In `irreducible/type-a/`,
-`IntermediateTypeA.ts` selects the determinant subgroup. In `type-a/ordered/`,
+`IntermediateTypeA.ts` selects the determinant subgroup and
+`IntermediateTypeAExpression.ts` checks the full generator before descent.
+In `type-a/ordered/`,
 `TraceComponents.ts` compresses both the class and dual slots for each
 supported divisor. `TraceWeights.ts` keeps the split and Hermitian signs
-separate. `TraceEvaluation.ts` transports the residues for both the formal
-polynomial and its exact specialization. In `irreducible/triality/`, `TrialityCentral.ts`
+separate. `TraceEvaluation.ts` transports the residues and
+`OrderedTracePolynomial.ts` combines divisor traces for one row or a packet.
+`irreducible/CharacterPhases.ts` pairs determinant coordinates and prescribed
+powers for type A, symplectic and orthogonal values. The vector Spin norm
+check uses the same phases in turns. In `irreducible/triality/`, `TrialityCentral.ts`
 splits rational tori in the paired lattices and `TrialityMarks.ts` uses
 the rational normalizer to test common changes of generators.
 

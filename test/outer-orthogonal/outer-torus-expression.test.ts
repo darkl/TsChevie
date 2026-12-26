@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
+import * as a from '../../src/index.js';
 
 const {
   CyclotomicNumber,

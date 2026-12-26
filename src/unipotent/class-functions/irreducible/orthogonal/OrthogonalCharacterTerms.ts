@@ -1,4 +1,3 @@
-import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -14,10 +13,8 @@ import type {
 } from '../../symbolic/ExpressionTypes.js';
 import { expressionKey, thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
-import {
-  characterExponents,
-  characterTermPhase,
-} from '../even-symplectic/EvenCharacterSpecialization.js';
+import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
+import { characterTermPhase, negativeQuadraticSign } from '../CharacterPhases.js';
 import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import type {
   OrthogonalCharacterExpressionData,
@@ -109,7 +106,7 @@ export function evaluateOrthogonalCharacter(
   const terms = expression.terms.map((term) => {
     const theta = characterTermPhase(term, q, values, exponents);
     let coefficient = Rational.of(term.coefficient.evaluate(q));
-    if (term.quadraticMinusOne && q % 4n === 3n) {
+    if (negativeQuadraticSign(q, term.quadraticMinusOne)) {
       coefficient = coefficient.neg();
     }
     const contribution = theta.mul(coefficient);
@@ -122,21 +119,4 @@ export function evaluateOrthogonalCharacter(
     value,
     terms: Object.freeze(terms),
   });
-}
-
-/** Apply only the resolved torus phases and the quadratic sign, keeping q formal. */
-export function orthogonalPhasePolynomial(
-  terms: readonly OrthogonalCharacterTerm[],
-  fieldSize: bigint,
-  phase: (term: OrthogonalCharacterTerm, index: number) => CyclotomicNumber,
-): CyclotomicHalfPolynomial {
-  let result = new CyclotomicHalfPolynomial([]);
-  for (const [i, term] of terms.entries()) {
-    let factor = phase(term, i);
-    if (term.quadraticMinusOne && fieldSize % 4n === 3n) {
-      factor = factor.neg();
-    }
-    result = result.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(factor));
-  }
-  return result;
 }

@@ -7,6 +7,7 @@ import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { oddOrthogonalDomain } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { evenOrthogonalDomain } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
+import type { EvenOrthogonalCharacteristicTwoCharacter } from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
 import type { SignedCycleFrame } from '../../symbolic/signed-cycles/SignedCycleFrame.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
@@ -188,6 +189,22 @@ export function normalizedOrthogonalCharacter(
     factors: Object.freeze(factors),
     orientation: input.orientation ?? 'even',
   });
+}
+
+/** Normalize an even-field SO row once for the connected traces and both outer orders.
+ * Only the positive fixed space survives in characteristic two. */
+export function normalizedEvenFieldCharacter(
+  character: EvenOrthogonalCharacteristicTwoCharacter,
+  domain: OrthogonalCharacterDomain,
+): EvenOrthogonalCharacteristicTwoCharacter {
+  if (
+    character.characteristic !== 2 ||
+    ['negative', 'negativePlane', 'constituent', 'spinorTwist'].some((k) => k in character)
+  ) {
+    throw new RangeError('Select characteristic-two positive-core SO character labels');
+  }
+  const row = normalizedOrthogonalCharacter(character, domain);
+  return Object.freeze({ ...row, characteristic: 2 });
 }
 
 /** The isolated negative plane is one torus factor, with its quadratic phase fixed separately. */

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
-import * as a from '../src/index.js';
-import { signedCharacterData } from '../src/unipotent/classical/characters/SignedCharacters.js';
-import { springerSymbols } from '../src/unipotent/classical/springer/ClassicalSpringer.js';
-import { springerGreenBlock } from '../src/unipotent/green/SpringerGreen.js';
+import { polynomialCombination } from '../../src/unipotent/green/GreenKernel.js';
+import * as a from '../../src/index.js';
+import { signedCharacterData } from '../../src/unipotent/classical/characters/SignedCharacters.js';
+import { springerSymbols } from '../../src/unipotent/classical/springer/ClassicalSpringer.js';
+import { springerGreenBlock } from '../../src/unipotent/green/SpringerGreen.js';
 
 // Reproduce the principal comparison in docs/outer-principal-comparison.md
 // using public rational marks. No ordinary extension sign is included.
@@ -103,15 +103,23 @@ it.each([2, 3, 4, 5])(
       symmetry = point(2);
     const one = new a.LaurentPolynomial([1]);
     let numerator = one;
-    for (let j = 1; j <= r; j++) numerator = numerator.mul(a.q.pow(2 * j).sub(1));
+    for (let j = 1; j <= r; j++) {
+      numerator = numerator.mul(a.q.pow(2 * j).sub(1));
+    }
     for (const [i, [positive, negative]] of series.parameters.entries()) {
       let order = one;
-      for (const j of positive) order = order.mul(a.q.pow(j).sub(1));
-      for (const j of negative) order = order.mul(a.q.pow(j).add(1));
+      for (const j of positive) {
+        order = order.mul(a.q.pow(j).sub(1));
+      }
+      for (const j of negative) {
+        order = order.mul(a.q.pow(j).add(1));
+      }
       const sign = (r - positive.length) % 2 ? -1 : 1;
       expect(raw(i, cyclic).equals(1)).toBe(true);
       expect(raw(i, symmetry).equals(numerator.divExact(order).mul(sign))).toBe(true);
-      if (r < 2) continue;
+      if (r < 2) {
+        continue;
+      }
       for (const [cycles, tau] of [
         [positive, 1],
         [negative, -1],
@@ -160,9 +168,13 @@ it('removes one box with the expected line-stratum dimension through rank 12', (
   for (let n = 1; n <= 12; n++) {
     const current = new Map<string, number>();
     for (const { symbol, dimBu } of springerSymbols('outer-D', n - 1, 2).flat()) {
-      if (symbol[0].length - symbol[1].length !== 1) continue;
+      if (symbol[0].length - symbol[1].length !== 1) {
+        continue;
+      }
       current.set(JSON.stringify(symbol), dimBu);
-      if (n === 1) continue;
+      if (n === 1) {
+        continue;
+      }
       const entries = symbol
         .flatMap((r, row) => r.map((x, k) => ({ x, row, k })))
         .sort((a, b) => a.x - b.x);
@@ -172,14 +184,17 @@ it('removes one box with the expected line-stratum dimension through rank 12', (
         entries[j].x === 4 * j &&
         entries[j].row === entries[0].row &&
         (j + 1 === entries.length || entries[j + 1].x - entries[j].x >= 2)
-      )
+      ) {
         j++;
+      }
       let chosen = entries[j],
         dimension = entries.length - 1 - j;
       const next = entries[j + 1],
         prior = entries[j - 1];
       if (next?.x === chosen.x) {
-        if (prior?.row === chosen.row) chosen = next;
+        if (prior?.row === chosen.row) {
+          chosen = next;
+        }
       } else if (next?.x === chosen.x + 1 && prior?.x !== chosen.x - 3) {
         chosen = next;
         dimension--;

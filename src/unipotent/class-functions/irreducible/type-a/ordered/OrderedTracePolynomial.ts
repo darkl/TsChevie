@@ -3,7 +3,7 @@ import { finiteField, type FiniteField } from '../../../../../algebra/FiniteFiel
 import type { Rational } from '../../../../../algebra/Rational.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
-import { characterTermPhase } from '../../even-symplectic/EvenCharacterSpecialization.js';
+import { characterPhasePolynomial } from '../../CharacterPhases.js';
 import {
   symbolicConstant,
   symbolicElement,
@@ -11,11 +11,7 @@ import {
 } from '../../../symbolic/SymbolicElements.js';
 import { unitaryPhases } from '../../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
 import { linearCharacterTerms } from '../LinearCharacterExpansion.js';
-import type {
-  GeneralLinearJordanCharacter,
-  LinearCharacterTerm,
-  LinearJordanPrimary,
-} from '../LinearCharacterTypes.js';
+import type { GeneralLinearJordanCharacter, LinearJordanPrimary } from '../LinearCharacterTypes.js';
 import type { OrderedLinearComponent } from './OrderedLinearTypes.js';
 import type { OrderedUnitaryComponent, UnitaryRegularScalar } from './OrderedUnitaryTypes.js';
 import { traceResidues, traceStep } from './TraceEvaluation.js';
@@ -23,22 +19,7 @@ import { orderedTraceSpecialization } from './LinearTraceDomain.js';
 import { linearGaussPolynomial, quadraticGaussPower } from './LinearTraceGauss.js';
 import type { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
 import type { OrderedSpecialUnitaryCharacterExpression } from './OrderedUnitaryCharacter.js';
-import { unitaryRegularSign } from './TraceWeights.js';
-
-/** Evaluate only the roots of unity in an ordinary GL or GU expansion on a validated domain. */
-function linearPhasePolynomial(
-  terms: readonly LinearCharacterTerm[],
-  fieldSize: bigint,
-  values: ReadonlyMap<string, Rational>,
-  residues: readonly bigint[],
-): CyclotomicHalfPolynomial {
-  let result = new CyclotomicHalfPolynomial([]);
-  for (const term of terms) {
-    const theta = characterTermPhase(term, fieldSize, values, residues);
-    result = result.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
-  }
-  return result;
-}
+import { determinantFourierWeight, unitaryRegularSign } from './TraceWeights.js';
 
 /** The smaller GL or GU label and the residues after determinant compression. */
 export interface CompressedLinearRow {
@@ -81,7 +62,7 @@ export function compressedLinearValue(
   });
 
   const terms = linearCharacterTerms(row.character, primary, orbits, maximumTerms, step);
-  const ordinary = linearPhasePolynomial(terms, fieldSize, values, row.residues);
+  const ordinary = characterPhasePolynomial(terms, fieldSize, values, row.residues);
   return { primary, ordinary };
 }
 
@@ -114,16 +95,45 @@ export function orderedTracePolynomial(
     row.conditions,
     options,
   );
-  const parts = tracePolynomials(
-    row.components,
-    row.character,
+  const parts = tracePolynomials(row.components, row.character, {
     field,
-    values,
+    phases: values,
     residues,
     step,
     square,
-  );
-  return parts.reduce((total, part) => total.add(part.value), new CyclotomicHalfPolynomial([]));
+  });
+  return sumTracePolynomials(parts);
+}
+
+/** Common specialization data for all divisors of a linear or Hermitian determinant packet. */
+export interface TracePoint {
+  readonly field: FiniteField;
+  readonly phases: ReadonlyMap<string, Rational>;
+  readonly residues: readonly bigint[];
+  readonly step: 1 | -1;
+  readonly square: 1 | -1;
+}
+
+interface TracePolynomial {
+  readonly order: number;
+  readonly value: CyclotomicHalfPolynomial;
+}
+
+/** A fixed selector already includes its Fourier weights. For a packet, apply
+ * the requested power to the common divisor traces after compression. */
+export function sumTracePolynomials(
+  parts: readonly TracePolynomial[],
+  power?: number,
+): CyclotomicHalfPolynomial {
+  let sum = new CyclotomicHalfPolynomial([]);
+  for (const { order, value } of parts) {
+    if (power === undefined) {
+      sum = sum.add(value);
+    } else {
+      sum = sum.add(value.scale(determinantFourierWeight(order, power)));
+    }
+  }
+  return sum;
 }
 
 /** Evaluate the full-group intertwiners on one validated linear or Hermitian class.
@@ -131,12 +141,9 @@ export function orderedTracePolynomial(
 export function tracePolynomials(
   components: readonly (OrderedLinearComponent | OrderedUnitaryComponent)[],
   character: GeneralLinearJordanCharacter,
-  field: FiniteField,
-  values: ReadonlyMap<string, Rational>,
-  residues: readonly bigint[],
-  step: 1 | -1,
-  square: 1 | -1,
-): readonly { readonly order: number; readonly value: CyclotomicHalfPolynomial }[] {
+  point: TracePoint,
+): readonly TracePolynomial[] {
+  const { field, phases, residues, step, square } = point;
   const result = [];
   for (const part of components) {
     if (part.coefficient.isZero) {
@@ -150,7 +157,7 @@ export function tracePolynomials(
     if ('regularScalar' in part && part.regularScalar !== undefined) {
       weight = applyUnitaryRegularScalar(weight, part.regularScalar, field, square);
     }
-    const value = weight.mul(linearPhasePolynomial(part.source.terms, field.q, values, smaller));
+    const value = weight.mul(characterPhasePolynomial(part.source.terms, field.q, phases, smaller));
     result.push({ order: part.order, value });
   }
   return result;

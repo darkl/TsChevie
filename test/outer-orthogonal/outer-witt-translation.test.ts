@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
+import * as a from '../../src/index.js';
+import { readFixture, requiredFixture } from '../fixtures/FixtureIO.ts';
 
 const { q, evenOrthogonalOuterSpringerData, rootdatum, LaurentPolynomial } = a;
 const one = q.pow(0);
@@ -26,7 +26,7 @@ function parameter(...fixed: a.OrthogonalOuterSummand[]): a.EvenFieldOrthogonalO
 function fiveColumns() {
   const fixture = readFixture(
     'hecke-type-b-characters.json',
-    new URL('./fixtures/oracles/hecke-type-b-characters.json', import.meta.url),
+    new URL('../fixtures/oracles/hecke-type-b-characters.json', import.meta.url),
   );
   const table = requiredFixture(fixture.cases.find((x) => x.name === 'B5-unequal'));
   const row = (label: string): readonly bigint[] =>

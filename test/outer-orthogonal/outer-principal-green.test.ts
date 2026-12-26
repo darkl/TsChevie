@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
+import * as a from '../../src/index.js';
 
 const group = (n: number) => a.rootdatum('so', 2 * n);
 const sum = (fixed: readonly a.OrthogonalOuterSummand[]): a.EvenFieldOrthogonalOuterClass => ({
@@ -44,7 +44,7 @@ it('orders the two rank-five negative four-cycle values over every even field', 
     for (const [cycle, twist] of [
       [-1, 1],
       [1, -1],
-    ] as const)
+    ] as const) {
       for (const extension of [1, -1] as const) {
         const row = {
           characteristic: 2,
@@ -66,6 +66,7 @@ it('orders the two rank-five negative four-cycle values over every even field', 
             .value.equals(atTwo * twist * extension),
         ).toBe(true);
       }
+    }
   }
 });
 
@@ -92,8 +93,9 @@ it('validates torus rank and rational labels before computing the principal bloc
     [[0, 4], []],
     [[-4], []],
     [[Number.NaN], []],
-  ] as const)
+  ] as const) {
     expect(() => data.greenValue(torus, p)).toThrow(/torus/i);
+  }
   expect(() => data.greenValue([[4], []], sum([V(4, true), W(1), W(1), W(1)]))).toThrow(/Witt/);
   expect(() => data.greenValue([[4], []], sum([V(6), V(4)]))).toThrow(/Dickson/);
   expect(() => data.greenValue([[4], []], p, 1)).toThrow(/maximumTerms/);
@@ -155,6 +157,8 @@ it('keeps both reciprocal arguments when a mixed class returns to a split fixed 
       { kind: 'constant', value: 1 },
     ],
   ]);
-  for (const term of f.terms) expect(term.coefficient.equals(expected)).toBe(true);
+  for (const term of f.terms) {
+    expect(term.coefficient.equals(expected)).toBe(true);
+  }
   expect(f.conditions).toContainEqual({ kind: 'characteristic-is', prime: 2 });
 });

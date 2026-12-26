@@ -611,7 +611,7 @@ These sign comparisons use the [symmetry formula](outer-orthogonal-traces.md#twi
 and require a regular torus character for the ordinary row.
 
 Run the exact reproducer with the local Vitest runner on
-`test/outer-principal-comparison.test.ts`.
+`test/outer-orthogonal/outer-principal-comparison.test.ts`.
 It combines the public labels and the internal factorization for
 research checks. The public method `EvenOrthogonalOuterSpringerData.greenValue` now
 implements the principal formula. The ordinary evaluator uses these

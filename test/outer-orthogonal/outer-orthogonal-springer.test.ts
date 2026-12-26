@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { rationalValue } from '../src/unipotent/green/factorization/GreenPolynomials.js';
+import * as a from '../../src/index.js';
+import { rationalValue } from '../../src/unipotent/green/factorization/GreenPolynomials.js';
 
 const sum = (fixed: readonly a.OrthogonalOuterSummand[]): a.EvenFieldOrthogonalOuterClass => ({
   kind: 'even-field',
@@ -45,7 +45,9 @@ it.each([
   for (const c of data.rationalClasses) {
     expect(data.classInfo(c.parameter)).toBe(c);
     const fixed = c.parameter.fixed;
-    if (typeof fixed === 'string') throw new Error('Expected actual rational summands');
+    if (typeof fixed === 'string') {
+      throw new Error('Expected actual rational summands');
+    }
     expect(fixed.filter((b) => b.kind === 'cyclic').length % 2).toBe(1);
     expect(fixed.filter((b) => b.form === 'nonsplit').length % 2).toBe(0);
   }
@@ -215,18 +217,25 @@ function* naturalPartitions(
     yield [];
     return;
   }
-  for (let part = Math.min(total, largest); part >= 1; part--)
-    for (const rest of naturalPartitions(total - part, part)) yield [part, ...rest];
+  for (let part = Math.min(total, largest); part >= 1; part--) {
+    for (const rest of naturalPartitions(total - part, part)) {
+      yield [part, ...rest];
+    }
+  }
 }
 
 it('matches the independent partition and rational-component classification through rank ten', () => {
   for (let rank = 2; rank <= 10; rank++) {
     const expected = new Map<string, number>();
     for (const partition of naturalPartitions(2 * rank)) {
-      if (partition.length % 2 === 0) continue;
+      if (partition.length % 2 === 0) {
+        continue;
+      }
       const sizes = [...new Set(partition)];
       const multiplicity = (size: number) => partition.filter((p) => p === size).length;
-      if (sizes.some((size) => size % 2 === 1 && multiplicity(size) % 2 === 1)) continue;
+      if (sizes.some((size) => size % 2 === 1 && multiplicity(size) % 2 === 1)) {
+        continue;
+      }
       const choices = sizes.filter((size) => size % 2 === 0 && multiplicity(size) % 2 === 0);
       for (let mask = 0; mask < 2 ** choices.length; mask++) {
         const epsilon = choices

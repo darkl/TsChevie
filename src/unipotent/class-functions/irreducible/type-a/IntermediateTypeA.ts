@@ -1,4 +1,4 @@
-import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
 import { q as variable, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
@@ -24,17 +24,17 @@ import {
 } from '../../symbolic/signed-cycles/TypeACycles.js';
 import type { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
 import { linearCharacterResidues } from './LinearCharacterDomain.js';
-import { determinantFourierWeight } from './ordered/TraceWeights.js';
 import { linearTraceComponents, unitaryTraceComponents } from './ordered/TraceComponents.js';
 import {
   additiveScale,
   orderedLinearDomain,
   powerPermutation,
 } from './ordered/LinearTraceDomain.js';
-import { tracePolynomials } from './ordered/OrderedTracePolynomial.js';
+import { sumTracePolynomials, tracePolynomials } from './ordered/OrderedTracePolynomial.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 
 import {
+  checkIntermediateMark,
   intermediateExpression,
   intermediateRestriction,
   type IntermediateTypeAExpression,
@@ -263,7 +263,11 @@ export function intermediateTypeACharacter(
     return { label, field, residues, stabilizer, torusWeight };
   }
 
-  function validatePoint(point: IntermediateTypeAPhases, mark: number) {
+  function validatePoint(
+    point: IntermediateTypeAPhases,
+    mark: number,
+    selection?: OrderedLinearConstituent,
+  ) {
     const { label, field, residues, stabilizer, torusWeight } = restrict(point);
     const { kernelOrder, scalarWeight } = label;
     const { q } = field;
@@ -291,22 +295,23 @@ export function intermediateTypeACharacter(
         'The full matrix determinant must equal the correcting scalar to the nth power',
       );
     }
-    if (
-      !Number.isSafeInteger(mark) ||
-      mark < 0 ||
-      BigInt(mark) >= classIndex.evaluate(q).toBigInt()
-    ) {
-      throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
+    checkIntermediateMark(mark, classIndex.evaluate(q).toBigInt());
+    // For a formal row the certificate fixes the additive character even if
+    // its square class was omitted. The full packet uses the supplied point.
+    let scale = point.additiveCharacterSquareClass;
+    if (selection !== undefined) {
+      scale = selection.additiveCharacterSquareClass;
     }
+    const square = additiveScale(q, scale);
     const theta = rootOfUnity(moduloOne(t.add(xi.mul(scalarWeight))));
-    return { field, phases, residues, stabilizer, label, theta };
+    return { field, phases, residues, step, square, stabilizer, label, theta };
   }
 
   function values(point: IntermediateTypeAPoint): readonly Polynomial[] {
     const mark = point.labelPower ?? 0;
-    const { label, field, phases, residues, stabilizer, theta } = validatePoint(point, mark);
+    const resolved = validatePoint(point, mark);
+    const { label, stabilizer, square, theta } = resolved;
     const { order } = label;
-    const square = additiveScale(field.q, point.additiveCharacterSquareClass);
     // Translation by 1/h₀ on the decorated slots is the h/h₀ power
     // of the rational generator. The stored permutation is geometric.
     const selection = orderedLinearDomain(source.character, {
@@ -319,23 +324,11 @@ export function intermediateTypeACharacter(
         stabilizer.geometricOrder / order,
       ),
     });
-    const traces = tracePolynomials(
-      components(selection),
-      source.character,
-      field,
-      phases,
-      residues,
-      step,
-      square,
-    );
+    const traces = tracePolynomials(components(selection), source.character, resolved);
     return Object.freeze(
       Array.from({ length: order }, (_, index) => {
         const power = mark + selection.originPower - index;
-        let value = new Polynomial([]);
-        for (const part of traces) {
-          value = value.add(part.value.scale(determinantFourierWeight(part.order, power)));
-        }
-        return value.scale(theta);
+        return sumTracePolynomials(traces, power).scale(theta);
       }),
     );
   }

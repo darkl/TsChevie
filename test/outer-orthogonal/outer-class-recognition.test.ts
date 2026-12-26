@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { goOuterDatum } from './fixtures/OrthogonalSimilitudes.ts';
-import { nonsplitOuter, splitOuter } from './fixtures/OuterO12.js';
+import * as a from '../../src/index.js';
+import { goOuterDatum } from '../fixtures/OrthogonalSimilitudes.ts';
+import { nonsplitOuter, splitOuter } from '../fixtures/OuterO12.js';
 
 const { evenOrthogonalOuterClassTypes: catalog, q, rootdatum, Rational } = a;
 const unitary = { degree: 1, sign: -1, partition: [1] } as const;

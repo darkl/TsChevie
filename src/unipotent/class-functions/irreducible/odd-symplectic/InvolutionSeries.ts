@@ -19,10 +19,8 @@ import {
   specializeSymplecticValueClass,
 } from '../SymplecticValueForms.js';
 import { dualCharacterDomain } from '../even-symplectic/DualCharacterDomain.js';
-import {
-  characterExponents,
-  characterTermPhase,
-} from '../even-symplectic/EvenCharacterSpecialization.js';
+import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
+import { characterTermPhase } from '../CharacterPhases.js';
 import type {
   SymplecticCharacterFactor,
   SymplecticCharacterTerm,

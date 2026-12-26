@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import * as a from '../src/index.js';
-import { rationalValue } from '../src/unipotent/green/factorization/GreenPolynomials.js';
-import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
+import * as a from '../../src/index.js';
+import { rationalValue } from '../../src/unipotent/green/factorization/GreenPolynomials.js';
+import { polynomialCombination } from '../../src/unipotent/green/GreenKernel.js';
 
 const group = a.rootdatum('so', 8);
 const symmetry = { kind: 'even-field', cycles: [], fixed: 'reflection' } as const;
@@ -80,7 +80,9 @@ it('locates the symmetry and the marked order-four column by the point action', 
       expect(f.degree.evaluate(2).toBigInt()).toBe(BigInt(degree));
       const trace = f.specialize({ fieldSize: 2, eigenvalues: {}, character: [] }).value;
       expect(trace.equals(value)).toBe(true);
-      if (parameter === point) fixedPoints += trace.toBigInt();
+      if (parameter === point) {
+        fixedPoints += trace.toBigInt();
+      }
     }
   }
   const orderFourCounts = [11, 19, 3, 7, 3]; // outer columns 43 through 47
