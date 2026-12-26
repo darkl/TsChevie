@@ -17,6 +17,7 @@ import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinExpansion, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { spinFrame, type SpinFrame } from '../spin/SpinFrame.js';
 import {
+  negatingComponent,
   preservesLift,
   returnImage,
   returnFactors,
@@ -45,7 +46,7 @@ export interface ForkDatum {
 
 // The only frame reversal is on the first c=1 coordinate. It leaves
 // the displayed logarithm unchanged and conjugates the exchange.
-function oriented(image: number[], eta: 0 | 1): number[] {
+export function oriented(image: number[], eta: 0 | 1): number[] {
   if (eta === 1) {
     image[0] = -image[0];
     for (const [i, v] of image.entries()) {
@@ -131,7 +132,9 @@ interface TorusFactor {
   readonly other: bigint;
 }
 
-function orthogonalTori(data: ForkDatum): TorusFactor[] {
+type ForkFactors=Pick<ForkDatum,'partition'|'r'|'fork'|'coveringSign'>;
+
+function orthogonalTori(data: ForkFactors): TorusFactor[] {
   const { partition, r, fork } = data;
   // Class 1 meets the permutation parabolic of the selected spaces.
   // With this same index the split correction has positive sign, hence
@@ -165,7 +168,7 @@ interface FrameTerm {
 // For exchange choose the identity on the first arrow. The product
 // around the orbit then runs exactly once through W(D_r) classes.
 function* frames(
-  data: ForkDatum,
+  data: ForkFactors,
   factors: readonly TorusFactor[],
 ): Generator<FrameTerm, void, undefined> {
   const { r } = data;
@@ -193,36 +196,59 @@ export function forkSum(
   frame: SpinFrame,
   onSpin: boolean = false,
 ): FaithfulSpinCharacter {
-  const { limit } = data;
+  let componentOrder=2;
+  if(onSpin){
+    componentOrder=4;
+  }
+  return expandFork(data,frame,linearFactors(data,frame),halfSpinFrameIndex(data.quotient,data.addition),data.limit,componentOrder,onSpin);
+}
+
+/** Single connected fork at the quadratic return with arbitrary unpaired
+ * free labels. If negation preserves the sizes, its actual lift decides
+ * whether it also reverses the two forks. It moves the decorated label. */
+export function individualFork(frame:SpinFrame,partition:Partition,partitions:readonly Partition[],end:0|1):FaithfulSpinCharacter{
+  const r=2*partition.reduce((sum,d)=>sum+d,0);
+  const linear=returnFactors(frame,partitions,2*r);
+  const exchange=oriented(Array.from({length:2*r},(_,i)=>1+(i+r)%(2*r)),end);
+  let negation=negatingComponent(frame,linear,exchange);
+  let reverse=false;
+  if(!negation){
+    exchange[0]*=-1;
+    exchange[r]*=-1;
+    negation=negatingComponent(frame,linear,exchange);
+    reverse=negation!==undefined;
+  }
+  const data={r,partition,coveringSign:-1 as const,fork:1 as const};
+  return expandFork(data,frame,linear,end,100000,1+Number(negation!==undefined),reverse,negation);
+}
+
+function expandFork(data:ForkFactors,frame:SpinFrame,linear:ReturnType<typeof linearFactors>,end:0|1,limit:number,componentOrder:number,reverse:boolean,negation?:readonly number[]):FaithfulSpinCharacter {
   const factors = orthogonalTori(data);
   const tori: SpinTorusData[] = [];
-  const linear = linearFactors(data, frame);
   for (const term of frames(data, factors)) {
     const { image } = term;
-    visitReturnTori(linear, image, (order, character) => {
+    visitReturnTori(linear, image, (order, character,other) => {
       if (tori.length >= limit) {
         throw new RangeError('Fork torus expansion exceeds maximumTerms');
       }
       const multiplicities = [term.trace * character];
-      if (onSpin) {
-        multiplicities.push(term.other * character);
+      if (reverse) {
+        multiplicities.push(term.other * other);
+      }else if(negation){
+        multiplicities.push(term.trace * other);
       }
       tori.push({
         word: orthogonalImageWord(
           frame,
           frame.rootOrder,
-          oriented([...image], halfSpinFrameIndex(data.quotient, data.addition)),
+          oriented([...image],end),
         ),
         normalizerOrder: term.order * order,
         multiplicities,
       });
-    });
+    },negation);
   }
   // The two c factors have even total split rank, also after exchange.
   const rankSign = orthogonalInductionSign(frame, linear);
-  let componentOrder = 2;
-  if (onSpin) {
-    componentOrder = 4;
-  }
   return spinExpansion(frame, { componentOrder, rankSign, tori });
 }

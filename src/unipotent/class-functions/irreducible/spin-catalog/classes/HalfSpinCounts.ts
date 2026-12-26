@@ -3,11 +3,10 @@ import {
   addClassCounts,
   scaleClassCount,
 } from '../../../catalogs/projective/ProjectiveTraceCounts.js';
-import { quadraticSigns } from '../../signed/SignedSpinDomain.js';
 import { halfSpinKernel } from '../../spin-central/SpinCentre.js';
-import { volumeExponent } from '../../spin-central/SpinConditions.js';
+import { eligibleVectorStarts } from '../rows/Selection.js';
 import type { SpinDomain } from '../CatalogDomain.js';
-import { markOrbits, orbitCounts } from '../DualOrbits.js';
+import { orbitCounts } from '../DualOrbits.js';
 import { spinCharacterCatalog, type SpinCharacterFamily } from '../rows/SpinCharacterCatalog.js';
 
 /** Separate class counts in the index-two extension of a finite half-spin image. */
@@ -38,13 +37,9 @@ function vectorPairs(f: SpinCharacterFamily): Polynomial {
   if (test === false) {
     return zero;
   }
-  const { minus } = quadraticSigns(BigInt(f.residue));
   let sum = zero;
-  for (const marked of markOrbits(f.coordinates, minus)) {
-    const parity = marked.map((c) => BigInt(Number(!c.exchanged && c.quadratic === -1)));
-    if (volumeExponent(test, parity) === 0) {
-      sum = addClassCounts(sum, orbitCounts(marked, 1, f.residue).multiplicity);
-    }
+  for (const marked of eligibleVectorStarts(f)) {
+    sum = addClassCounts(sum, orbitCounts(marked,1,f.residue).multiplicity);
   }
   return sum;
 }

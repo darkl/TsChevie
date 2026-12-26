@@ -61,6 +61,23 @@ spinCharacterCatalog(8, 2);
 
 const columnCatalog: import('tschevie').SpinClassCatalog = spinClassCatalog(8, 3);
 const imageTarget: import('tschevie/unipotent').SpinImage = { quotient: 0 };
+for(const f of catalog.halfSpinFamilies(0)){
+  const full: import('tschevie/unipotent').HalfSpinRowFamily=f;
+  const degree: import('tschevie').RationalLaurentPolynomial=full.degree;
+  for(const c of columnCatalog.halfSpinFamilies(0)){
+    if(c.volume===0){
+      const image:readonly import('tschevie').HalfSpinImageFormula[]=full.imageExpressions(c);
+    } else {
+      const other:import('tschevie').HalfSpinNonliftingFormula=full.nonliftingFormula(c);
+    }
+  }
+}
+for(const row of catalog.halfSpinRows(3,1)){
+  const full: import('tschevie').HalfSpinCharacterRow=row;
+  for(const column of columnCatalog.halfSpinClasses(3,1)){
+    const value: import('tschevie').CyclotomicHalfPolynomial=full.value(column);
+  }
+}
 const cosets: import('tschevie').HalfSpinClassCounts = columnCatalog.halfSpinCounts(0);
 for (const full of columnCatalog.halfSpinClasses(3, 0)) {
   const column: import('tschevie').HalfSpinCatalogClass = full;

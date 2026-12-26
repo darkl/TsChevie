@@ -225,6 +225,10 @@ export type {
   HalfSpinNonliftingClass,
 } from './irreducible/spin-catalog/half-spin/ClassTypes.js';
 export type { HalfSpinClassCounts } from './irreducible/spin-catalog/classes/HalfSpinCounts.js';
+export type {
+  HalfSpinRowFamily, HalfSpinCharacterRow, HalfSpinRowLabel, HalfSpinRowMarks,
+  HalfSpinImageFormula, HalfSpinNonliftingFormula,
+} from './irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
 export type { SpinImage } from './irreducible/spin-catalog/CatalogDomain.js';
 
 export {

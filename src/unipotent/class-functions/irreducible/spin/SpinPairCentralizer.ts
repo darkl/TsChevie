@@ -114,15 +114,16 @@ export function preservesLift(frame: SpinFrame, image: readonly number[], scale:
 // The extra component, when present, takes y to -y. The signed
 // matching is unique modulo W_0. Test its difference in the actual X,
 // using the same basis change as in the character pairing.
-function negatingComponent(
+export function negatingComponent(
   frame: SpinFrame,
   factors: readonly ReturnFactor[],
+  exchange: readonly number[] = [],
 ): number[] | undefined {
   const { group, rank, even, normalized } = frame;
   if (group.rank !== rank || (even && rank % 2 !== 0)) {
     return undefined;
   }
-  const image = Array<number>(rank);
+  const image = [...exchange];
   const targets: number[] = [];
   const owner = Array<number>(rank);
   for (const [j, f] of factors.entries()) {

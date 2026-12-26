@@ -243,6 +243,17 @@ interface Member {
   readonly member: number;
 }
 
+/** Expand affine four-set weights into ordinary cyclic exponents. */
+export function ordinaryExponents(weights:readonly SpinCharacterWeight[],field:bigint,ks:readonly bigint[]):bigint[]{
+  return weights.map(({ coordinate, slope, offset }) => {
+      let k = offset.evaluate(field).toBigInt();
+      if (coordinate !== undefined) {
+        k += slope.evaluate(field).toBigInt() * ks[coordinate];
+      }
+      return k;
+    });
+}
+  
 /** Map the normalized coordinates directly into the packet evaluator.
  * A vector row is already a single choice of component. */
 export function packetMembers(
@@ -267,13 +278,7 @@ export function packetMembers(
       })),
     };
   } else {
-    const character = source.weights.map(({ coordinate, slope, offset }) => {
-      let k = offset.evaluate(field).toBigInt();
-      if (coordinate !== undefined) {
-        k += slope.evaluate(field).toBigInt() * ks[coordinate];
-      }
-      return k;
-    });
+    const character = ordinaryExponents(source.weights,field,ks);
     if (source.kind === 'vector') {
       return source.rows.map((row) => ({
         parameter: { kind: 'vector', dimension, form, row, character },

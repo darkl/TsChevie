@@ -147,7 +147,8 @@ function identityGreenDegree(
 }
 
 /** Keep identity degrees lazy; nonidentity classes share the ordinary type-A Green factors. */
-function blockGreenValue(
+/** Ordinary linear or unitary Green factor for one list of relative cycle lengths. */
+export function blockGreenValue(
   block: Omit<NormalizedLinearBlock, 'element'>,
   cycles: readonly number[],
 ): LaurentPolynomial {

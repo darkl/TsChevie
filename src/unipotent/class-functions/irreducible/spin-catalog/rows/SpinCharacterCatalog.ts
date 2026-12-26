@@ -8,25 +8,26 @@ import {
   type HalfSpinOrbit,
 } from '../../spin-central/SpinCentre.js';
 import {
-  branchCentre,
-  volumeExponent,
   type SpinCentralCondition,
   type SpinVolumeCongruence,
 } from '../../spin-central/SpinConditions.js';
-import { signedSpinCentre } from '../../spin-central/SpinOrbits.js';
 import type { SpinFieldResidue } from '../../spin-packets/PacketShape.js';
 import {
   spinDomain,
   imageData,
+  quotientData,
   checkField,
   type SpinImage,
   type SpinDomain,
   type SpinForm,
 } from '../CatalogDomain.js';
-import { orbitCounts, type SpinDualCoordinate, type SpinOrbitCapacity } from '../DualOrbits.js';
-import { checkedTuple, orbitTuples, type OrbitTuple } from '../OrbitStarts.js';
-import { spinSpectra, type SpinSpectrum } from './Spectra.js';
-import { packetMembers, spinSelector, type SpinCharacterSource } from './Selector.js';
+import type { OrbitCoordinate, SpinOrbitCapacity } from '../DualOrbits.js';
+import { orbitTuples } from '../OrbitStarts.js';
+import { spinSpectra } from './Spectra.js';
+import { familyOf, selection, satisfies } from './Selection.js';
+import { fullFamilies, fullRows } from './HalfSpinRows.js';
+import type { HalfSpinRowFamily, HalfSpinCharacterRow } from './HalfSpinRowTypes.js';
+import type { SpinCharacterSource } from './Selector.js';
 
 /** Finite images of Spin. The quotient index is the half-spin weight-lattice index η. */
 export type SpinCharacterTarget = SpinImage;
@@ -36,7 +37,7 @@ export interface SpinCharacterFamily extends SpinDomain {
   /** Common character value on the vector kernel divided by the degree. */
   readonly coveringSign: Sign;
   /** Compressed determinant coordinates, in return-type order. */
-  readonly coordinates: readonly SpinDualCoordinate[];
+  readonly coordinates: readonly OrbitCoordinate[];
   /** For each pool require available(q) ≥ required. */
   readonly capacities: readonly SpinOrbitCapacity[];
   /** Number of choices of the coordinates before applying any central congruence. */
@@ -122,114 +123,24 @@ export interface SpinCharacterCatalog extends SpinDomain {
     quotient: 0 | 1,
     cocycle?: (packet: SpinCharacterSelection) => 0 | 1,
   ): Generator<HalfSpinRowOrbit, void, undefined>;
-}
-
-// A nonsquare proper similitude interchanges the two disconnected
-// choices outside the spinor self-twist locus (§34.3).
-function ordinaryOrbits(count: number): readonly HalfSpinOrbit[] {
-  if (count === 1) {
-    return [[0]];
-  }
-  return [[0, 1]];
-}
-
-function selection(
-  family: SpinCharacterFamily,
-  tuple: OrbitTuple,
-  diagonalCocycle?: 0 | 1,
-): SpinCharacterSelection {
-  const { fieldSize, residues } = tuple;
-  const { dimension, coveringSign, residue, rowCount } = family;
-  let { source } = family;
-  if (diagonalCocycle !== undefined) {
-    if (source.kind !== 'paired') {
-      throw new RangeError('A diagonal cocycle marks a split unequal nonsquare return');
-    }
-    const label = { ...source.label, diagonalCocycle };
-    source = { kind: 'paired', label, centre: signedSpinCentre(label, residue) };
-  }
-
-  const members = packetMembers(family, source, rowCount, tuple);
-  let centre: SpinCentralCharacter;
-  if (source.kind === 'paired') {
-    centre = source.centre;
-  } else {
-    centre = branchCentre(dimension, coveringSign, family.centre, residues, () =>
-      ordinaryOrbits(rowCount),
-    );
-  }
-  const degree = family.degree.evaluate(fieldSize).toBigInt();
-  const choice = { family, fieldSize, residues, centre };
-  const rows = members.map((entry, index) => ({ ...choice, ...entry, index, degree }));
-  return { ...choice, rows };
-}
-
-function condition(
-  target: SpinCharacterTarget,
-  sign: Sign,
-  centre: SpinCentralCondition,
-): boolean | SpinVolumeCongruence {
-  switch (target) {
-    case 'spin':
-      return true;
-    case 'omega':
-      return sign === 1;
-    case 'projectiveOmega':
-      return centre.projectiveOmega;
-    default:
-      return halfSpinKernel(centre, target.quotient)?.eligible ?? false;
-  }
-}
-
-function satisfies(test: true | SpinVolumeCongruence, ks: readonly bigint[]): boolean {
-  return test === true || volumeExponent(test, ks) === 0;
-}
-
-function familyOf(
-  domain: SpinDomain,
-  spectrum: SpinSpectrum,
-  target: SpinCharacterTarget,
-): SpinCharacterFamily | undefined {
-  const { coveringSign, coordinates } = spectrum;
-  const selected = spinSelector(domain, spectrum);
-  const eligibility = condition(target, coveringSign, selected.centre);
-  if (eligibility === false) {
-    return undefined;
-  }
-
-  const { source, rowCount } = selected;
-  let diagonalOrbits: readonly HalfSpinOrbit[] | undefined;
-  if (typeof target !== 'string') {
-    if (source.kind === 'paired') {
-      diagonalOrbits = halfSpinKernel(source.centre, target.quotient)?.orbits;
-    } else {
-      diagonalOrbits = ordinaryOrbits(rowCount);
-    }
-  }
-
-  const family: SpinCharacterFamily = {
-    ...domain,
-    coveringSign,
-    coordinates,
-    ...orbitCounts(coordinates, coveringSign, domain.residue),
-    ...selected,
-    eligibility,
-    diagonalOrbits,
-    specialize(
-      size: number | bigint,
-      values: readonly (number | bigint)[] = [],
-      diagonalCocycle?: 0 | 1,
-    ): SpinCharacterSelection {
-      const tuple = checkedTuple(family, coveringSign, size, values);
-      if (!satisfies(eligibility, tuple.residues)) {
-        throw new RangeError(
-          'The chosen residues act nontrivially on the specified central kernel',
-        );
-      }
-      return selection(family, tuple, diagonalCocycle);
-    },
-  };
-  return family;
+  /** Individual row families of the full rational half-spin group.
+   * Multiplicities include central descent. Each stable image member occurs with both extensions.
+   * @param quotient Weight-lattice index η for split type D of even rank at least four.
+   * @param coveringSign Optional character of the remaining central involution.
+   * @example
+   * const [family] = spinCharacterCatalog(8,3).halfSpinFamilies(0);
+   * family.degree.evaluate(3); */
+  halfSpinFamilies(quotient: 0 | 1,coveringSign?:Sign): Generator<HalfSpinRowFamily,void,undefined>;
+  /** Enumerate irreducibles on both cosets. Supply a pullback cocycle to name
+   * both partners in unequal nonsquare packets. Otherwise the first member
+   * identifies the induced row and the partner stays unmarked.
+   * @example
+   * Array.from(spinCharacterCatalog(8,3).halfSpinRows(3,0)).length; // 250
+   * @throws RangeError for an incompatible field, kernel or diagonal mark. */
+  halfSpinRows(
+    fieldSize: number | bigint, quotient: 0 | 1,
+    cocycle?: (packet: SpinCharacterSelection) => 0 | 1,
+  ): Generator<HalfSpinCharacterRow,void,undefined>;
 }
 
 /** Enumerate ordinary Spin rows modulo norm twists and select finite central images.
@@ -315,5 +226,16 @@ export function spinCharacterCatalog(
     }
   }
 
-  return { ...domain, families, packets, rows, halfSpinOrbits };
+  function* halfSpinFamilies(quotient: 0|1,coveringSign?:Sign): Generator<HalfSpinRowFamily,void,undefined> {
+    yield* fullFamilies(domain,quotientData(kernels,quotient),coveringSign);
+  }
+
+  function* halfSpinRows(
+    size: number|bigint, quotient: 0|1, cocycle?: (packet:SpinCharacterSelection)=>0|1,
+  ): Generator<HalfSpinCharacterRow,void,undefined> {
+    const field = checkField(size,residue);
+    yield* fullRows(domain,quotientData(kernels,quotient),field,cocycle);
+  }
+
+  return { ...domain, families, packets, rows, halfSpinOrbits, halfSpinFamilies, halfSpinRows };
 }
