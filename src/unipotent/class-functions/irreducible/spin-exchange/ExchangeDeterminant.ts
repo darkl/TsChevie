@@ -22,7 +22,7 @@ import type { SignedSpinPacketPoint, ExchangeSpectrum } from './ExchangeSpectrum
  * depends only on the determinant, hence is constant across the Green matrix. */
 export function exchangeSources(
   spectrum: ExchangeSpectrum,
-  point: SignedSpinPacketPoint,
+  point: Pick<SignedSpinPacketPoint, 'cut'>,
   block: number,
   primaries: readonly ExchangedSpinStart[],
 ): readonly SourceCoefficient[] {

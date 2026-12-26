@@ -118,6 +118,13 @@ it('checks a faithful connected fork with an unequal decoration', () => {
     const torus = q.pow(4).sub(1).mul(q.pow(2).sub(1));
     expect(f.specialize(9, [2]).value(col)).toEqual(Poly.of(primeToP.divExact(torus)).scale(-2));
     expect(f.specialize(9, [3]).value(col).isZero).toBe(true);
+    const formula = f.nonliftingFormula(col.family);
+    if (formula.kind !== 'torus') {
+      throw new Error('Expected a quotient torus');
+    }
+    const expr = formula.expression();
+    expect(expr.polynomialValue(9, [2])).toEqual(Poly.of(primeToP.divExact(torus)).scale(-2));
+    expect(expr.polynomialValue(9, [3]).isZero).toBe(true);
     return;
   }
   throw new Error('no fork');
@@ -207,6 +214,24 @@ it('compares the transported q² regular reference', () => {
         throw new Error('The staircase needs the actual quotient torus');
       }
       const v = formula.polynomialValue(3);
+      const expr = formula.expression();
+      const test = expr.branches[0].terms.find((t) => t.calibration)?.calibration;
+      expect(test?.core).toBe(3);
+      expect(test?.centralizerDimension).toBe(3);
+      // Projection of the two obstruction sums gives 4q²+10q+15∓3.
+      expect(
+        test?.rotationTrace.equals(
+          q
+            .pow(2)
+            .mul(4)
+            .add(q.mul(10))
+            .add(15 - 3 * formula.dualLift),
+        ),
+      ).toBe(true);
+      // The stored D6 Green combination at 5511 gives q⁴, the
+      // other rotation at q=3 contributes −dualLift·q.
+      expect(test?.rotationTrace.evaluate(3).toBigInt()).toBe(81n - 3n * BigInt(formula.dualLift));
+      expect(expr.polynomialValue(3)).toEqual(v);
       values.push(v.toCanonical(4));
       if (values.length === 4) {
         break;
@@ -239,7 +264,18 @@ it('has the exact nonlifting Gram matrix for two faithful cyclic spectra', () =>
     let bb = CyclotomicNumber.of(0);
     for (const c of classes.halfSpinClasses(3, quotient, 1)) {
       const [a, b] = rows.map((row) => {
-        const value = row.value(c).evaluate(3);
+        const polynomial = row.value(c);
+        if (c.volume !== 1) {
+          throw new Error('Expected negative Frobenius');
+        }
+        const formula = row.family.nonliftingFormula(c.family);
+        if (formula.kind !== 'torus') {
+          throw new Error('Expected a quotient torus');
+        }
+        expect(formula.expression().polynomialValue(3, row.residues, c.residues)).toEqual(
+          polynomial,
+        );
+        const value = polynomial.evaluate(3);
         expect(value.b.isZero).toBe(true);
         return value.a;
       });

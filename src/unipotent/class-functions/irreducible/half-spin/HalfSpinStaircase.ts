@@ -9,7 +9,7 @@ import {
 } from '../elliptic/SpinCycleExpansion.js';
 import { triangularCorrection } from '../elliptic/SpinGreenSeries.js';
 import { charge, sameChains, seed, triangularTarget } from '../elliptic/TriangularTargets.js';
-import { quadraticSigns, spinWeight } from '../signed/SignedSpinDomain.js';
+import { spinWeight } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
@@ -52,32 +52,11 @@ export function halfSpinStaircaseSource(
   count: () => void,
 ): (prefix?: PositiveRefinement) => StaircaseSpinTrace {
   const { fieldSize: q, coveringSign: omega, core, relativeRank, coefficient } = lifting;
-  const { fixed } = vector;
-  const start = seed(core, 1, -omega as Sign);
-  const extra = vector.dimension - start.size;
-  const zero = spinTrace<QuadraticSpinSeriesTerm>(q, omega, []);
-  if (
-    !vector.supported ||
-    fixed === undefined ||
-    vector.determinant !== 1 ||
-    extra < 0 ||
-    extra % 4 !== 0 ||
-    charge(fixed) !== charge(start.space)
-  ) {
-    return () => zero;
+  const target = staircaseReturn(vector, core, omega, point, count);
+  if (!target) {
+    return () => spinTrace<QuadraticSpinSeriesTerm>(q, omega, []);
   }
-  if (extra === 0 && (!sameChains(fixed, start.space) || fixed.signs[0] !== -omega)) {
-    return () => zero;
-  }
-
-  const green = triangularTarget(
-    quadraticSigns(q * q),
-    fixed,
-    0,
-    start,
-    point.complete?.bind(point),
-    count,
-  );
+  const { start, green } = target;
   function ratio(cycles: Bipartition, prefix?: PositiveRefinement): Polynomial {
     let result = new Polynomial([]);
     for (const position of halfSpinPositions(vector, start.size, orbits(cycles), count, prefix)) {
@@ -119,4 +98,43 @@ export function halfSpinStaircaseSource(
       omega,
       cycleTerms(lifting.weights, coefficient, mark, (cycles) => normalized(cycles, prefix)),
     );
+}
+
+/** Shared support and transported triangular Green function at q².
+ * Both quadratic signs are positive on the quadratic extension. */
+export function staircaseReturn(
+  vector: Pick<HalfSpinVector, 'fixed' | 'dimension' | 'supported' | 'determinant'>,
+  core: number,
+  omega: Sign,
+  point: Pick<HalfSpinPoint, 'complete'>,
+  count: () => void,
+) {
+  const { fixed } = vector;
+  const start = seed(core, 1, -omega as Sign);
+  const extra = vector.dimension - start.size;
+
+  if (
+    !vector.supported ||
+    fixed === undefined ||
+    vector.determinant !== 1 ||
+    extra < 0 ||
+    extra % 4 !== 0 ||
+    charge(fixed) !== charge(start.space)
+  ) {
+    return undefined;
+  }
+  if (extra === 0 && (!sameChains(fixed, start.space) || fixed.signs[0] !== -omega)) {
+    return undefined;
+  }
+
+  const green = triangularTarget(
+    { minus: 1, two: 1 },
+    fixed,
+    0,
+    start,
+    point.complete?.bind(point),
+    count,
+  );
+
+  return { start, green };
 }

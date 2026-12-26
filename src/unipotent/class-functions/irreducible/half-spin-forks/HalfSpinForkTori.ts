@@ -166,11 +166,10 @@ interface FrameTerm {
 
 // For exchange choose the identity on the first arrow. The product
 // around the orbit then runs exactly once through W(D_r) classes.
-function* frames(
-  data: ForkFactors,
-  factors: readonly TorusFactor[],
-): Generator<FrameTerm, void, undefined> {
+/** Connected fork traces and actual ambient signed images before choosing any field. */
+export function* forkFrames(data: ForkFactors): Generator<FrameTerm, void, undefined> {
   const { r } = data;
+  const factors = orthogonalTori(data);
   for (const left of factors) {
     if (data.coveringSign === -1) {
       const image = [...Array.from({ length: r }, (_, i) => i + r + 1), ...left.image];
@@ -256,9 +255,8 @@ function expandFork(
   reverse: boolean,
   negation?: readonly number[],
 ): FaithfulSpinCharacter {
-  const factors = orthogonalTori(data);
   const tori: SpinTorusData[] = [];
-  for (const term of frames(data, factors)) {
+  for (const term of forkFrames(data)) {
     const { image } = term;
     visitReturnTori(
       linear,

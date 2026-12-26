@@ -16,7 +16,7 @@ import type { SpinTorusData, SpinCentralizerData } from './SpinUniformity.js';
 type Partition = readonly number[];
 const half = new Rational(1, 2);
 
-interface ReturnFactor {
+export interface ReturnFactor {
   // One signed, one-based slot list per pair in a Frobenius orbit.
   readonly slots: readonly (readonly number[])[];
   readonly sign: 1 | -1;

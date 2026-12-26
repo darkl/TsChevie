@@ -111,7 +111,9 @@ has 250 classes. On the class catalog, `.halfSpinClasses(3, 0)` gives
 On the [character catalog](docs/spin-character-catalog.md#full-rational-half-spin-rows),
 `.halfSpinRows(3, 0)` gives 204 extensions and 46 induced characters.
 Use `row.value(column, marks)` on either coset. Both catalogs expose
-`.halfSpinFamilies(0)` before choosing the field. The second lattice uses index 1.
+`.halfSpinFamilies(0)` before choosing the field. For a [quotient torus](docs/spin-character-catalog.md#symbolic-quotient-tori),
+`formula.expression(marks)` keeps the row and class starts symbolic.
+The second lattice uses index 1.
 
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)

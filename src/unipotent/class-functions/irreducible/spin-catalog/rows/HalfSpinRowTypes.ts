@@ -1,3 +1,4 @@
+import type { HalfSpinTorusExpression, HalfSpinTorusMarks } from '../torus/ExpressionTypes.js';
 import type { CyclotomicHalfPolynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { VectorSpinCharacterExpression } from '../../assembly/VectorSpinCharacter.js';
@@ -84,6 +85,8 @@ export type HalfSpinNonliftingFormula =
       readonly member: number;
       readonly sources: readonly SpinCharacterFamily[];
       readonly column: HalfSpinNonliftingFamily;
+      /** Expand all torus positions and signed comparisons on the supplied field branch. */
+      expression(marks?: HalfSpinTorusMarks): HalfSpinTorusExpression;
       /** Resolve the actual lattice pairing from the canonical dual and class starts,
        * leaving the polynomial coefficients formal. */
       polynomialValue(
@@ -117,7 +120,8 @@ export interface HalfSpinRowFamily extends SpinDomain, HalfSpinKernel {
     marks?: HalfSpinRowMarks,
   ): readonly HalfSpinImageFormula[];
   /** Return the zero, connected similitude formula or quotient-torus prescription
-   * on the other coset. The last case requires actual rational phases for evaluation. */
+   * on the other coset. For a quotient torus, use `expression(marks)` to
+   * retain the independent row and class starts. */
   nonliftingFormula(column: HalfSpinNonliftingFamily): HalfSpinNonliftingFormula;
   /** Resolve the canonical cyclic starts and the eligible proper end at one odd prime power. */
   specialize(

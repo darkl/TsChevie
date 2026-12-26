@@ -69,6 +69,26 @@ for (const f of catalog.halfSpinFamilies(0)) {
       const image: readonly import('tschevie').HalfSpinImageFormula[] = full.imageExpressions(c);
     } else {
       const other: import('tschevie').HalfSpinNonliftingFormula = full.nonliftingFormula(c);
+      if (other.kind === 'torus') {
+        const marks: import('tschevie').HalfSpinTorusMarks = {
+          transportTuple(position: import('tschevie').HalfSpinTorusPosition): 1 | -1 {
+            if (position.opposite) {
+              return -1;
+            }
+            return 1;
+          },
+        };
+        const formula: import('tschevie/unipotent').HalfSpinTorusExpression =
+          other.expression(marks);
+        const domain: import('tschevie').HalfSpinTorusDomain = formula.eigenvalues;
+        const terms: readonly import('tschevie').HalfSpinTorusTerm[] = formula.branches[0].terms;
+        const pairing: readonly import('tschevie').HalfSpinTorusPairing[] = terms[0].pairing;
+        const result: import('tschevie').CyclotomicHalfPolynomial = formula.polynomialValue(
+          3,
+          [1],
+          [1],
+        );
+      }
     }
   }
 }

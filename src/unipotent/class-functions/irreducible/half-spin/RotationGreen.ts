@@ -1,3 +1,4 @@
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
@@ -128,30 +129,33 @@ function phases(blocks: readonly Selection[], parity: number, omega: Sign): Cycl
  * Only odd cycles remain at a 2-core. Distributing them by primary replaces 1/z
  * by the product of the individual symmetric centralizer reciprocals. */
 export function rotationGreen(
-  field: bigint,
+  field: bigint | undefined,
   partition: Partition,
   gamma: Sign,
   omega: Sign,
-): (blocks: readonly RotationBlock[], parity: number) => CyclotomicNumber {
-  const cache = new Map<string, bigint>();
+): (blocks: readonly RotationBlock[], parity: number) => Polynomial {
+  const cache = new Map<string, LaurentPolynomial>();
   const characters = new Map<string, bigint>();
   const rank = partition.reduce((n, d) => n + d, 0);
   const scalar = BigInt(
     orthogonalInductionSign({ rank, form: 'split' }, [{ sign: gamma, partition }]),
   );
 
-  function value({ block, cycles }: Selection): bigint {
+  function value({ block, cycles }: Selection): LaurentPolynomial {
     const key = JSON.stringify([block.fixed !== undefined, block.chains, cycles]);
     let result = cache.get(key);
     if (result === undefined) {
-      result = localGreen(block, cycles, gamma).evaluate(field).toBigInt();
+      result = localGreen(block, cycles, gamma);
+      if (field !== undefined) {
+        result = q.pow(0).mul(result.evaluate(field).toBigInt());
+      }
       cache.set(key, result);
     }
     return result;
   }
   return (blocks, parity) => {
     const selections: Selection[] = [];
-    let sum = CyclotomicNumber.of(0);
+    let sum = new Polynomial([]);
     function visit(i: number, denominator: bigint): void {
       if (i === blocks.length) {
         const cycle = selections.flatMap((s) => s.cycles).sort((a, b) => b - a);
@@ -168,11 +172,11 @@ export function rotationGreen(
         if (theta.isZero) {
           return;
         }
-        let product = chi * scalar;
+        let product = q.pow(0).mul(chi * scalar);
         for (const selection of selections) {
-          product *= value(selection);
+          product = product.mul(value(selection));
         }
-        sum = sum.add(theta.mul(new Rational(product, denominator)));
+        sum = sum.add(Polynomial.of(product).scale(theta.mul(new Rational(1, denominator))));
         return;
       }
       const block = blocks[i];

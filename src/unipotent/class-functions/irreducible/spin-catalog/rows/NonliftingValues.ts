@@ -1,3 +1,5 @@
+import { torusExpression } from '../torus/Expression.js';
+import type { HalfSpinTorusExpression, HalfSpinTorusMarks } from '../torus/ExpressionTypes.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
@@ -42,6 +44,9 @@ export function nonliftingFormula(
       member: label.member,
       sources,
       column,
+      expression(marks: HalfSpinTorusMarks = {}): HalfSpinTorusExpression {
+        return torusExpression(family, column, dualLift, marks);
+      },
       polynomialValue(
         fieldSize: number | bigint,
         character: readonly (number | bigint)[] = [],

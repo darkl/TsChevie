@@ -7,7 +7,7 @@ import type { Bipartition } from '../../../classical/characters/ClassicalSymbols
 import type { SpinGreenPoint } from '../elliptic/SpinGreenTypes.js';
 import { spinTarget } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinFlag } from '../paired/PairedSpinTypes.js';
-import { checkedSign, quadraticSigns } from '../signed/SignedSpinDomain.js';
+import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
@@ -39,7 +39,7 @@ export function nonliftingDomino(
     maximumTerms,
     'Nonlifting scalar positions and flags exceed maximumTerms',
   );
-  const local = halfSpinVacuum(field.q, coveringSign, vector, point, count);
+  const local = halfSpinVacuum(coveringSign, vector, point, count);
   return normalizedDomino(domain, twists, (twist) =>
     local(twist.exceptional, freeScalarCharacter(domain, twist.cycles, dualLift), twist),
   );
@@ -55,33 +55,13 @@ type VacuumPositions = (
 
 /** Intersect the common empty-residual Levi of Sections 21 and 31 with the covering orbit. */
 export function halfSpinVacuum(
-  q: bigint,
   coveringSign: Sign,
   vector: HalfSpinVector,
   point: HalfSpinPoint,
   count: () => void,
 ): VacuumPositions {
   const { fixed } = vector;
-  let green: ReturnType<typeof spinTarget> | undefined;
-  if (fixed !== undefined) {
-    green = spinTarget(
-      fixed,
-      0,
-      quadraticSigns(q ** 2n),
-      {
-        complete(flag: PairedSpinFlag) {
-          if (point.completeMaximal === undefined) {
-            throw new RangeError(
-              'Supply the proper flag and maximal family over the quadratic return',
-            );
-          }
-          return point.completeMaximal(flag);
-        },
-      },
-      count,
-    );
-  }
-
+  const green = vacuumReturn(fixed, point, count);
   return (cycles, theta, twist, prefix) => {
     const points: SpinGreenPoint[] = [];
     for (const position of halfSpinPositions(
@@ -116,4 +96,33 @@ export function halfSpinVacuum(
     }
     return points;
   };
+}
+
+/** Shared maximal-flag Green function on the quadratic return. */
+export function vacuumReturn(
+  fixed: HalfSpinVector['fixed'],
+  point: Pick<HalfSpinPoint, 'completeMaximal'>,
+  count: () => void,
+) {
+  let green: ReturnType<typeof spinTarget> | undefined;
+  if (fixed !== undefined) {
+    green = spinTarget(
+      fixed,
+      0,
+      { minus: 1, two: 1 },
+      {
+        complete(flag: PairedSpinFlag) {
+          if (point.completeMaximal === undefined) {
+            throw new RangeError(
+              'Supply the proper flag and maximal family over the quadratic return',
+            );
+          }
+          return point.completeMaximal(flag);
+        },
+      },
+      count,
+    );
+  }
+
+  return green;
 }

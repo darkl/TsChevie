@@ -1549,7 +1549,7 @@ even where `unipotentCharacters` lists every local unipotent choice.
 | [Spin and quotient row catalogs](spin-character-catalog.md), odd                                         | Formal · `spinCharacterCatalog` gives degrees, capacities, residue tests and the separate half-spin actions. Phases · `rows` gives individual packet parameters.                                                | Finite images of Spin. Matching two exchanged pairs uses the marked pullback.                                                                       |
 | [Spin and quotient class catalogs](spin-class-catalog.md), odd                                           | Formal · `spinClassCatalog` gives class multiplicities, group and centralizer orders for finite images and [both full half-spin cosets](half-spin-classes.md).                                                  | Individual marked classes, including diagonal fusion and negative Frobenius returns. Keep row-specific Levi marks separate.                         |
 | [Finite PΩ](spin-assembly.md#central-quotients-of-marked-packets), odd                                   | Formal · `centralConditions` on vector rows and `signedSpinCentre` for pairs test the kernel. Evaluate an eligible row on a marked lift.                                                                        | [`spinClassFusion`](spin-class-fusion.md) fuses marked Spin lifts over $g$ and $-g$ and gives image centralizer orders.                             |
-| [Split half-spin](spin-character-catalog.md#full-rational-half-spin-rows), odd                           | Formal · `halfSpinFamilies` gives individual degrees, multiplicities, image expressions and vector extensions. Phases · `halfSpinRows` and `row.value` cover both cosets.                                       | Supply Levi marks and any [diagonal pullback](spin-assembly.md#matching-unequal-nonsquare-returns). Torus pairings use the field.                   |
+| [Split half-spin](spin-character-catalog.md#full-rational-half-spin-rows), odd                           | Formal · `halfSpinFamilies` gives degrees and formulas on both cosets, including [quotient tori](spin-character-catalog.md#symbolic-quotient-tori). Phases · `row.value` specializes them.                      | Supply the flag, Levi and [diagonal comparisons](spin-assembly.md#matching-unequal-nonsquare-returns) required by the row.                          |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
 | [Triality](triality-character-values.md#supported-rows-and-supplied-classes), both orientations          | Formal · eight unipotent rows and seven toral and seven positive-rank series, including the odd-field involution series. [Central transport](central-descent.md#triality-with-a-central-torus) resolves phases. | Supply the owned torus or marked Jordan class. The square centralizer orders the exceptional pair.                                                  |
 
@@ -1560,13 +1560,9 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Formal half-spin torus phases.** On the nonlifting coset, the
-   quotient weight pairing and signed transport still use the field and
-   actual cyclic starts. A fully formal expression would keep the pairing
-   and the conditions on the torus intersections symbolic as well.
-2. **Intermediate type A families.** Fuse determinant marks under kernel
+1. **Intermediate type A families.** Fuse determinant marks under kernel
    translates and divide the dual labels by the allowed determinant twists.
-3. **Recognition and external labels.** Identify the rational marks of a
+2. **Recognition and external labels.** Identify the rational marks of a
    supplied matrix in the chosen frame. [External class names](#external-labels-and-ordered-correspondence)
    and generator choices need independent anchors.
 

@@ -165,19 +165,7 @@ export function* freeSources(
     }
     for (const { cycles, coefficient } of pairedSources(domain, mark, rational)) {
       count();
-      const fixed: [number[], number[]] = [[], []];
-      const linear = vector.free.map((): number[] => []);
-      for (const [i, p] of primaries.entries()) {
-        const b = domain.blocks[p.block];
-        for (const k of cycles[i]) {
-          const length = (b.degree * p.degree * k) / targets[p.primary].degree;
-          if (p.primary === vector.free.length) {
-            fixed[(1 - b.sign ** (p.degree * k)) / 2].push(length);
-          } else {
-            linear[p.primary].push(length);
-          }
-        }
-      }
+      const { fixed, linear } = freeReturnCycles(domain.blocks, vector.free, primaries, cycles);
       const paired = Object.freeze({ primaries, rational, cycles });
       yield {
         paired,
@@ -187,4 +175,33 @@ export function* freeSources(
       };
     }
   }
+}
+
+/** Read the permutation cycles on the returning scalar factors. The
+ * final primary, when present, is the exchanged pair over q². */
+export function freeReturnCycles(
+  blocks: readonly { readonly degree: number; readonly sign: Sign }[],
+  free: readonly { readonly degree: number }[],
+  primaries: readonly {
+    readonly degree: number;
+    readonly block: number;
+    readonly primary: number;
+  }[],
+  cycles: readonly (readonly number[])[],
+) {
+  const fixed: [number[], number[]] = [[], []];
+  const linear = free.map((): number[] => []);
+  for (const [i, p] of primaries.entries()) {
+    const b = blocks[p.block];
+    for (const k of cycles[i]) {
+      const length = (b.degree * p.degree * k) / (free[p.primary]?.degree ?? 2);
+      if (p.primary === free.length) {
+        fixed[(1 - b.sign ** (p.degree * k)) / 2].push(length);
+      } else {
+        linear[p.primary].push(length);
+      }
+    }
+  }
+
+  return { fixed, linear };
 }

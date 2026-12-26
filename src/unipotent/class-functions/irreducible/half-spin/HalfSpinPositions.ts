@@ -155,62 +155,105 @@ export function* halfSpinPositions(
   if (prefix !== undefined) {
     cycles = [...prefix.cycles.map((degree) => ({ degree, sign: 1 as const })), ...residual];
   }
+  const sorted = (parts: readonly number[]): number[] => [...parts].sort((a, b) => b - a);
+
+  for (const slot of scalarPositions(vector, seed, cycles)) {
+    const { fixed, remaining, needed, linear } = slot;
+    const scalars: HalfSpinScalar[] = slot.scalars.map(({ primary, power, inverse }) => {
+      let phase = zero;
+      if (primary === null) {
+        if (power === 1) {
+          phase = half;
+        }
+      } else {
+        phase = vector.free[primary].phases[2 * power + Number(inverse)];
+      }
+      return Object.freeze({ primary, phase });
+    });
+    if (vector.addition !== undefined) {
+      for (const source of freeSources(
+        vector,
+        vector.addition,
+        vector.cut,
+        remaining,
+        needed,
+        count,
+      )) {
+        let free = source.coefficient;
+        for (const [index, orbit] of vector.free.entries()) {
+          free = free.mul(orbit.green([sorted([...linear[index], ...source.linear[index]]), []]));
+        }
+        yield {
+          paired: source.paired,
+          refinement: prefix?.at(scalars),
+          scalars: Object.freeze([...scalars]),
+          fixed: [
+            sorted([...fixed[0], ...source.fixed[0]]),
+            sorted([...fixed[1], ...source.fixed[1]]),
+          ],
+          free,
+        };
+      }
+      continue;
+    }
+    if (needed !== 0 || remaining.some((x) => x !== 0)) {
+      continue;
+    }
+    count();
+    let free = new Polynomial([1]);
+    for (const [index, orbit] of vector.free.entries()) {
+      free = free.mul(orbit.green([sorted(linear[index]), []]));
+    }
+    yield {
+      refinement: prefix?.at(scalars),
+      scalars: Object.freeze([...scalars]),
+      fixed: [sorted(fixed[0]), sorted(fixed[1])],
+      free,
+    };
+  }
+}
+
+interface ScalarSlot {
+  readonly primary: number | null;
+  readonly power: number;
+  readonly inverse: boolean;
+}
+
+export interface ScalarAllocation {
+  readonly fixed: Bipartition;
+  readonly linear: readonly (readonly number[])[];
+  readonly remaining: readonly number[];
+  readonly needed: number;
+  readonly scalars: readonly ScalarSlot[];
+}
+
+interface Shape {
+  readonly dimension: number;
+  readonly free: readonly Pick<Orbit, 'size' | 'degree' | 'sign'>[];
+}
+
+/** Assign labelled cycles to the two exchanged signs or negative Frobenius
+ * primaries. The arrays belong to the current iteration only. */
+export function* scalarPositions(
+  vector: Shape,
+  seed: number,
+  cycles: readonly Cycle[],
+): Generator<ScalarAllocation, void, undefined> {
   const remaining = vector.free.map((b) => b.size / 2);
   const linear = vector.free.map((): number[] => []);
   const fixed: [number[], number[]] = [[], []];
-  const scalars: HalfSpinScalar[] = [];
-  const sorted = (parts: readonly number[]): number[] => [...parts].sort((a, b) => b - a);
-
-  function* visit(i: number, needed: number): Generator<HalfSpinIntersection, void, undefined> {
+  const scalars: ScalarSlot[] = [];
+  function* visit(i: number, needed: number): Generator<ScalarAllocation, void, undefined> {
     if (i === cycles.length) {
-      if (vector.addition !== undefined) {
-        for (const source of freeSources(
-          vector,
-          vector.addition,
-          vector.cut,
-          remaining,
-          needed,
-          count,
-        )) {
-          let free = source.coefficient;
-          for (const [index, orbit] of vector.free.entries()) {
-            free = free.mul(orbit.green([sorted([...linear[index], ...source.linear[index]]), []]));
-          }
-          yield {
-            paired: source.paired,
-            refinement: prefix?.at(scalars),
-            scalars: Object.freeze([...scalars]),
-            fixed: [
-              sorted([...fixed[0], ...source.fixed[0]]),
-              sorted([...fixed[1], ...source.fixed[1]]),
-            ],
-            free,
-          };
-        }
-        return;
-      }
-      if (needed !== 0 || remaining.some((x) => x !== 0)) {
-        return;
-      }
-      count();
-      let free = new Polynomial([1]);
-      for (const [index, orbit] of vector.free.entries()) {
-        free = free.mul(orbit.green([sorted(linear[index]), []]));
-      }
-      yield {
-        refinement: prefix?.at(scalars),
-        scalars: Object.freeze([...scalars]),
-        fixed: [sorted(fixed[0]), sorted(fixed[1])],
-        free,
-      };
+      yield { fixed, remaining, needed, linear, scalars };
       return;
     }
     const { degree, sign } = cycles[i];
     if (degree % 2 === 0 && needed >= 2 * degree) {
       const parts = fixed[(1 - sign) / 2];
       parts.push(degree / 2);
-      for (const phase of [zero, half]) {
-        scalars.push(Object.freeze({ primary: null, phase }));
+      for (const power of [0, 1]) {
+        scalars.push(Object.freeze({ primary: null, power, inverse: false }));
         yield* visit(i + 1, needed - 2 * degree);
         scalars.pop();
       }
@@ -227,8 +270,10 @@ export function* halfSpinPositions(
       }
       linear[primary].push(length);
       remaining[primary] -= length;
-      for (const phase of orbit.phases) {
-        scalars.push(Object.freeze({ primary, phase }));
+      for (let variant = 0; variant < 2 * orbit.degree; variant++) {
+        scalars.push(
+          Object.freeze({ primary, power: Math.floor(variant / 2), inverse: variant % 2 !== 0 }),
+        );
         yield* visit(i + 1, needed);
         scalars.pop();
       }

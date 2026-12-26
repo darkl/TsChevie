@@ -108,7 +108,7 @@ function residualSource(ctx: Frame, lift: Sign): ResidualSource {
   if (vector.dimension % 4 !== 0) {
     return () => new Polynomial([]);
   }
-  const local = halfSpinVacuum(field, coveringSign, vector, point, count);
+  const local = halfSpinVacuum(coveringSign, vector, point, count);
   const weights = expansion(quotient, relativeRank, limit);
   const scalar = CyclotomicNumber.of(lift);
   return (prefix) => {

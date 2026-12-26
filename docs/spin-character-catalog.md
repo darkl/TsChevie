@@ -177,13 +177,102 @@ so multiplier exponent $-A/2$ cancels the scalar action. The remaining
 sign is the character of $M/I$. This is the scalar normalization of
 (34.1) in the [extension rule](spin-assembly.md#diagonal-orbits-and-extensions).
 
-For a quotient torus, the two signs use the oriented dual logarithm
-and its translate by $e_1$. The actual pairing uses the weight lattice
-and the dual cocharacter lattice. Use `formula.polynomialValue(q,
-rowStarts, classStarts, marks)` to resolve the torus intersections
-and signed comparisons. This step uses the field size. The Green
-coefficients remain formal. Extension signs refer to these frames.
-An external generator requires an independent identification.
+### Symbolic quotient tori
+
+For a torus formula call `expression(marks)` to expand the ordinary
+term and the ordered correction together. Both sets of cyclic starts
+remain variables. For example, take a regular positive four-cycle on
+each side in the branch $q\equiv3\pmod8$.
+
+```ts
+import { spinCharacterCatalog, spinClassCatalog } from 'tschevie';
+import type { HalfSpinRowFamily } from 'tschevie';
+
+function regular(f: Pick<HalfSpinRowFamily, 'coordinates'>): boolean {
+  const [a] = f.coordinates;
+  return f.coordinates.length === 1 && a.degree === 4 && a.sign === 1 && !a.exchanged;
+}
+
+const rows = Array.from(spinCharacterCatalog(8, 3).halfSpinFamilies(0, -1));
+const cols = Array.from(spinClassCatalog(8, 3).halfSpinFamilies(0, 1));
+const row = rows.find((r) => regular(r) && r.label.kind === 'extension')!;
+const column = cols.find(regular)!;
+if (column.volume === 1) {
+  const formula = row.nonliftingFormula(column);
+  if (formula.kind === 'torus') {
+    const value = formula.expression();
+    value.character.coordinates[0].modulus; // q⁴ − 1
+    value.branches.map((b) => b.terms.length); // eight rotations and inverses or zero
+    value.polynomialValue(3, [1], [1]); // specialize the two starts independently
+  }
+}
+```
+
+Choose an odd prime power in `residue` modulo eight. Both `character`
+and `eigenvalues` give the [orbit conditions](#counting-and-choosing-the-free-starts)
+and pool capacities. Use their `coordinates` for the starts. In the class
+domain this converts negative Frobenius to the ordinary cyclic chart
+by toggling `exchanged` in odd degree. Each branch requires its
+`source.eligibility` on the row starts and the parity of
+`orientation.offset + Σ orientation.weights[i] k[i]` on the class starts.
+An empty term list on the selected branch means zero.
+
+A term with coefficient $C$ has value
+$C\exp(2\pi i\sum_j f_j(q)x_j y_j)$, using `factor`, `dual` and `point`
+from each pairing. With start $a$ in turns, take the fractional part
+of $q^j a-m/(2(q-1))$ on the dual side and of $q^j a+j/2$ on the
+class side, adding $1/2$ first for the opposite side of a four-set.
+The weight pairing is $x(qE-1)y$ for the signed torus matrix $E$.
+Apply Weyl inversions to these reduced representatives and reduce the
+**sum** modulo one. Reducing each inverted coordinate again can change
+the covering sign. The two dual lifts differ by $e_1$ and the class
+lift acts by the row's central character. The coefficients include
+the Clifford factors and the selected member's sign.
+
+A cycle of length $L$ and sign $s$ fits a free return $(d,\epsilon)$
+when $L=dh$ and $s=\epsilon^h$. It has $2d$ starts. A cycle on the
+exchanged sign spaces has even length and two alternating starts.
+For the latter cycles let $P$ be the product of the signs of the
+arrows leaving negative slots on the character lattice. On the dual
+lattice the pinned first arrow has determinant $+1$. Thus the two
+changes of frame have determinants $u,Pu$, for $u=\pm1$. Their
+product fixes the parity required of the free transport. Summing over
+$u$ retains both connected Green values with the covering character
+on the negative reversal.
+
+The signed terms use the [flag and transport marks](half-spin.md#choosing-the-marks).
+`transportTuple` receives symbolic positions, including primary indices,
+powers, inversions and any exchanged blocks or fork refinement.
+`primary: null` denotes the alternating sign spaces. Use `transport` only
+for a constant comparison. The determinant `cut` uses the rational
+point after subtracting the shift $(d\bmod 2)/(2(sq^d-1))$ in turns.
+The original scalar character still sees that shift. On the supported
+even multiplicities the adjusted determinant is a square, giving zero
+Levi obstruction independently of the class lifting bit. A comparison
+with an external flag or generator needs its own identification.
+
+`absoluteGauss` inserts the normalized quadratic Gauss sum for the
+absolute trace. A `calibration` multiplies the term by $+1$ for
+`rotationTrace` congruent to two modulo four and $-1$ for zero.
+To see why this trace is polynomial, use the [rotation test](half-spin.md)
+of §29. Put $Q=q-\kappa(-1)\omega$ for covering character $\omega$.
+For obstruction $e$ the nonfixed reciprocal pairs have representatives
+$r$ from $1-e$ through $Q/2-1$. For each $r_0=1-e,\ldots,4-e$ the
+number in its residue modulo four is
+$(Q+6-2r_0-[Q+6-2r_0]_8)/8$, with least nonnegative remainder.
+This is affine on each branch. Falling multiplicities count successive
+distinct choices, including exhausted pools. For $t$ chains the balanced
+projection divides the resulting polynomial by $Q^t$. Its values are
+integers by the character projection. The polynomial part has bounded
+denominators and the proper fraction tends to zero along the infinitely
+many odd prime powers in the branch. Hence the remainder vanishes
+identically.
+
+`value.polynomialValue(q, rowStarts, classStarts)` checks the field,
+both tuples and their frame conditions. It resolves the displayed
+phases and keeps the powers of $\sqrt q$ formal. The direct
+`formula.polynomialValue(q, rowStarts, classStarts, marks)` evaluates
+the same character using the actual root datum and finite torus.
 
 The ordinary Green factor at a nonlifting class can be read on the
 signed image of each transported torus. A central isogeny preserves

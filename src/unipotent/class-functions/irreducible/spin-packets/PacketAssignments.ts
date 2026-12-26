@@ -5,6 +5,7 @@ import {
   type SpinAssignment,
   type SpinCandidate,
 } from '../paired/PairedIntersection.js';
+import type { SpinPrimaryShape } from '../signed/SignedSpinDomain.js';
 import type { PacketVector, SpinPacketStart } from './PacketShape.js';
 
 /** A primary for the compressed determinant. Over the block field its
@@ -18,10 +19,29 @@ type Start = Pick<SpinPacketStart, 'power' | 'inverse'>;
 
 // Enumerate the ε q^e-orbits on z, z^q, ... and their inverses. Passing
 // the end of a unitary primary reverses the side on every odd wrap.
-function candidates(domain: SpinAssignment, vector: PacketVector): SpinCandidate<Start>[] {
+function candidates(
+  domain: SpinAssignment,
+  primaryBlocks: readonly SpinPrimaryShape[],
+  transferred?: number,
+): SpinCandidate<Start>[] {
   const choices: SpinCandidate<Start>[] = [];
-  for (const [primary, b] of vector.primary.entries()) {
+  for (const [primary, b] of primaryBlocks.entries()) {
     for (const [block, row] of domain.blocks.entries()) {
+      if (primary === transferred) {
+        // On the exchanged signs inversion acts trivially. Even
+        // return degree gives separate starts, odd degree one joint orbit.
+        const degree = 1 + (row.degree % 2);
+        for (let power = 0; power < 2 / degree; power++) {
+          choices.push({
+            primary,
+            block,
+            phase: { power, inverse: false },
+            degree,
+            consumption: (row.degree * degree) / 2,
+          });
+        }
+        continue;
+      }
       if ('eigenvalue' in b) {
         choices.push({
           primary,
@@ -70,8 +90,19 @@ export function* packetAssignments(
   vector: PacketVector,
   count: () => void,
 ): Generator<readonly ExchangedSpinStart[], void, undefined> {
-  const choices = candidates(domain, vector);
-  for (const assigned of assignSpinOrbits(domain, vector.primary, choices, count)) {
+  yield* primaryAssignments(domain, vector.primary, count);
+}
+
+/** Scalar orbits in a compressed Levi, including an optional period-two
+ * primary whose two reciprocal choices coincide on each sign space. */
+export function* primaryAssignments(
+  domain: SpinAssignment,
+  primaries: readonly SpinPrimaryShape[],
+  count: () => void,
+  transferred?: number,
+): Generator<readonly ExchangedSpinStart[], void, undefined> {
+  const choices = candidates(domain, primaries, transferred);
+  for (const assigned of assignSpinOrbits(domain, primaries, choices, count)) {
     yield Object.freeze(
       assigned.map(({ phase, ...start }) => Object.freeze({ ...start, ...phase })),
     );

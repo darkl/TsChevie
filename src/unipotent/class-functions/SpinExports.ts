@@ -233,6 +233,17 @@ export type {
   HalfSpinImageFormula,
   HalfSpinNonliftingFormula,
 } from './irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
+export type {
+  HalfSpinTorusExpression,
+  HalfSpinTorusMarks,
+  HalfSpinTorusBranch,
+  HalfSpinTorusTerm,
+  HalfSpinTorusPairing,
+  HalfSpinLogarithm,
+  HalfSpinTorusPosition,
+  HalfSpinTorusDomain,
+  HalfSpinTorusCalibration,
+} from './irreducible/spin-catalog/torus/ExpressionTypes.js';
 export type { SpinImage } from './irreducible/spin-catalog/CatalogDomain.js';
 
 export {
