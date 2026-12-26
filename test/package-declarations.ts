@@ -539,8 +539,17 @@ if (orthogonalReturn.kind === 'fork') {
   const marks: import('tschevie').ReturnPullback = { spinor: 1, lift: -1 };
   void packet;
   induced.lifting(returnPoint, marks, suppliedSpinTotal);
-  // @ts-expect-error An unequal packet needs the actual four-row total on the image.
   induced.lifting(returnPoint, marks);
+  // @ts-expect-error The diagonal pullback needs its own lift and spinor marks.
+  induced.lifting(returnPoint);
+  const components: import('tschevie').OrthogonalReturnComponents =
+    orthogonalReturn.ordinary.value(returnPoint);
+  const sources: readonly import('tschevie/unipotent').OrthogonalReturnSource[] =
+    orthogonalReturn.ordinary.sources;
+  const computed: import('tschevie').GraphSpinValues = orthogonalReturn.values(returnPoint);
+  void components;
+  void sources;
+  void computed;
 }
 // @ts-expect-error The spinor mark alone does not identify the lift.
 orthogonalReturn.trace({ primary: returnPoint.primary, spinor: 1 });

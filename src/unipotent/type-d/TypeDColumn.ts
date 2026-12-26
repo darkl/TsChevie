@@ -20,6 +20,10 @@ import { evenSignedCharacterValue } from './EvenSignedCharacters.js';
 import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { twistedDCharacterBasis } from './TwistedDSymbols.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
+import type {
+  ClassicalSpringerData,
+  ClassicalSpringerSeries,
+} from '../classical/springer/ClassicalSpringer.js';
 import { twistedDComparisonSign } from './TypeDNormalization.js';
 
 interface ColumnFrame {
@@ -48,13 +52,18 @@ const frames = new Map<string, ColumnFrame>();
 const factors = new Map<string, ColumnFactors>();
 const columns = new Map<string, TypeDUnipotentColumn>();
 
-function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
-  const key = JSON.stringify([rank, twisted, defect]);
+function frame(
+  rank: number,
+  twisted: boolean,
+  ss: ClassicalSpringerSeries,
+  even: boolean,
+): ColumnFrame {
+  const { defect, relativeRank: relative } = ss;
+  const key = JSON.stringify([rank, twisted, defect, even]);
   const prior = frames.get(key);
   if (prior) {
     return prior;
   }
-  const relative = rank - defect ** 2;
   const principal = defect === 0;
   let parameters: readonly EvenSignedParameter[], classes: readonly EvenSignedParameter[];
   let value: ColumnFrame['value'];
@@ -91,17 +100,17 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
       ONE,
     ),
   );
-  let almost: readonly number[];
-  if (twisted) {
+  let almost: readonly number[] = [];
+  if (even && twisted) {
     almost = twistedDCharacterBasis(rank).almostSeries[defect / 2];
     if (!principal && relative === 1) {
       almost = [...almost].reverse();
     }
-  } else {
+  } else if (even) {
     almost = typeDSymbols(rank).flatMap((s, i) => (s.defect === 2 * defect ? [i] : []));
   }
   let sign: 1 | -1 = 1;
-  if (twisted) {
+  if (even && twisted) {
     sign = twistedDComparisonSign(defect);
   }
   const result: ColumnFrame = {
@@ -116,6 +125,115 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
   };
   frames.set(key, result);
   return result;
+}
+
+interface SeriesColumn {
+  readonly frame: ColumnFrame;
+  readonly values: readonly ValuePolynomial[];
+}
+
+function seriesColumn(
+  rank: number,
+  twisted: boolean,
+  data: ClassicalSpringerData,
+  ss: ClassicalSpringerSeries,
+  support: number,
+  point: number,
+  even: boolean,
+): SeriesColumn {
+  const bound = data.classes[support].dimBu;
+  const f = frame(rank, twisted, ss, even);
+  const k = JSON.stringify([rank, twisted, ss.defect, even, bound]);
+  let cached = factors.get(k);
+  if (!cached) {
+    const selected = ss.localSystems.flatMap(([c], i) =>
+      data.classes[c].dimBu <= bound ? [i] : [],
+    );
+    const solver = greenColumnSolver({
+      bound,
+      dimensions: selected.map((i) => data.classes[ss.localSystems[i][0]].dimBu),
+      reciprocal: {
+        characters: selected.map((i) => f.classes.map((c) => f.value(i, c))),
+        classSizes: f.classSizes,
+        order: f.order,
+        gradedRegular: f.determinants,
+      },
+    });
+    cached = { selected, solver };
+    factors.set(k, cached);
+  }
+  const selectedValues = cached.solver.column(
+    cached.selected.map((i) => {
+      const [c, chi] = ss.localSystems[i];
+      if (c === support) {
+        return data.classes[c].componentCharacters[chi][point];
+      } else {
+        return 0n;
+      }
+    }),
+  );
+  const values = Array<ValuePolynomial>(ss.localSystems.length).fill(ZERO);
+  for (const [j, i] of cached.selected.entries()) {
+    const v = selectedValues[j];
+    let shifted;
+    if ('denominator' in v) {
+      shifted = polynomialCombination([
+        [v.numerator.shift(f.shift), new Rational(f.sign, v.denominator)],
+      ]);
+    } else {
+      shifted = v.shift(f.shift).mul(f.sign);
+    }
+    values[i] = shifted;
+  }
+
+  return { frame: f, values };
+}
+
+function greenValue(
+  { frame, values }: SeriesColumn,
+  cycles: Bipartition,
+  degeneracy?: 0 | 1,
+): ValuePolynomial {
+  let cycle: EvenSignedParameter = { partitions: cycles };
+  if (degeneracy !== undefined) {
+    cycle = { partitions: cycles, degeneracy };
+  }
+  return polynomialCombination(
+    values.flatMap((value, i) => {
+      if (value.isZero) {
+        return [];
+      }
+      return [[value, frame.value(i, cycle)] as const];
+    }),
+  );
+}
+
+const oddColumns = new Map<string, SeriesColumn>();
+
+/** Evaluate one shifted Green entry on an odd-field SO column.
+ * The Springer series fixes the actual relative rank. Twisted
+ * almost-character comparisons do not enter the Green value. */
+export function typeDOddGreenColumn(
+  rank: number,
+  twisted: boolean,
+  column: number,
+  defect: number,
+  cycles: Bipartition,
+  degeneracy?: 0 | 1,
+): ValuePolynomial {
+  const key = JSON.stringify([rank, twisted, column, defect]);
+  let selected = oddColumns.get(key);
+  if (selected === undefined) {
+    const data = typeDSpringerData(rank, 0, false, twisted);
+    const [support, point] = effectiveRationalColumns(data)[column];
+    const ss = data.series.find((s) => s.defect === defect);
+    if (ss === undefined || !ss.localSystems.some(([c]) => c === support)) {
+      return ZERO;
+    }
+    selected = seriesColumn(rank, twisted, data, ss, support, point, false);
+    oddColumns.set(key, selected);
+  }
+  return greenValue(selected, cycles, degeneracy);
 }
 
 /**
@@ -140,66 +258,20 @@ export function typeDUnipotentColumn(
     throw new RangeError('Invalid characteristic-two D rational column');
   }
   const [support, point] = target;
-  const bound = data.classes[support].dimBu;
   const almost = new Map<number, ValuePolynomial>();
-  let principal:
-    | {
-        frame: ColumnFrame;
-        values: readonly ValuePolynomial[];
-      }
-    | undefined;
+  let principal: SeriesColumn | undefined;
   for (const ss of data.series) {
     if (!ss.localSystems.some(([c]) => c === support)) {
       continue;
     }
-    const f = frame(rank, twisted, ss.defect);
-    const k = JSON.stringify([rank, twisted, ss.defect, bound]);
-    let cached = factors.get(k);
-    if (!cached) {
-      const selected = ss.localSystems.flatMap(([c], i) =>
-        data.classes[c].dimBu <= bound ? [i] : [],
-      );
-      const solver = greenColumnSolver({
-        bound,
-        dimensions: selected.map((i) => data.classes[ss.localSystems[i][0]].dimBu),
-        reciprocal: {
-          characters: selected.map((i) => f.classes.map((c) => f.value(i, c))),
-          classSizes: f.classSizes,
-          order: f.order,
-          gradedRegular: f.determinants,
-        },
-      });
-      cached = { selected, solver };
-      factors.set(k, cached);
-    }
-    const selectedValues = cached.solver.column(
-      cached.selected.map((i) => {
-        const [c, chi] = ss.localSystems[i];
-        if (c === support) {
-          return data.classes[c].componentCharacters[chi][point];
-        } else {
-          return 0n;
-        }
-      }),
-    );
-    const values = Array<ValuePolynomial>(ss.localSystems.length).fill(ZERO);
-    for (const [j, i] of cached.selected.entries()) {
-      const v = selectedValues[j];
-      let shifted;
-      if ('denominator' in v) {
-        shifted = polynomialCombination([
-          [v.numerator.shift(f.shift), new Rational(f.sign, v.denominator)],
-        ]);
-      } else {
-        shifted = v.shift(f.shift).mul(f.sign);
-      }
-      values[i] = shifted;
+    const series = seriesColumn(rank, twisted, data, ss, support, point, true);
+    for (const [i, shifted] of series.values.entries()) {
       if (!shifted.isZero) {
-        almost.set(f.almost[i], shifted);
+        almost.set(series.frame.almost[i], shifted);
       }
     }
     if (ss.defect === 0) {
-      principal = { frame: f, values };
+      principal = series;
     }
   }
   let G;
@@ -230,19 +302,7 @@ export function typeDUnipotentColumn(
       if (!principal) {
         return ZERO;
       }
-      const { frame, values } = principal;
-      let cycle: EvenSignedParameter = { partitions: cycles };
-      if (degeneracy !== undefined) {
-        cycle = { partitions: cycles, degeneracy };
-      }
-      return polynomialCombination(
-        values.flatMap((value, i) => {
-          if (value.isZero) {
-            return [];
-          }
-          return [[value, frame.value(i, cycle)] as const];
-        }),
-      );
+      return greenValue(principal, cycles, degeneracy);
     },
   };
   columns.set(key, result);

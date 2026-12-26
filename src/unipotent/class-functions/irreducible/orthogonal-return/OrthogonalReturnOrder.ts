@@ -48,6 +48,7 @@ function volumePairing(
 export function returnOrder(
   fieldSize: number | bigint,
   label: OrthogonalReturnParameter,
+  requirePair: boolean = true,
 ): ReturnOrder {
   const field = finiteField(fieldSize, 0);
   if (field.characteristic === 2) {
@@ -61,8 +62,8 @@ export function returnOrder(
   }
   const lambda = Object.freeze([...(label.exceptional ?? [])]);
   const a = spinPartitionSize(lambda);
-  const delta = ((-1) ** a) as Sign;
-  if ((-1) ** (defect / 2) !== delta) {
+  const delta = ((-1) ** (defect / 2)) as Sign;
+  if (requirePair && (-1) ** a !== delta) {
     throw new RangeError('The return Witt sign must equal (−1)^a');
   }
   const orientation = checkedSign(label.orientation ?? 1, 'Return orientation');
@@ -72,11 +73,11 @@ export function returnOrder(
   }
   const beta = volumePairing(field.q, minus, rank, a, orientation, volume);
   let end: Sign = 1;
-  if (defect === 0 && beta.mul((-1) ** volume).toBigInt() === -1n) {
+  if (defect === 0 && a % 2 === 0 && beta.mul((-1) ** volume).toBigInt() === -1n) {
     end = -1;
   }
   let form: ReturnOrder['form'] = 'split';
-  if (delta === -1 && minus === -1) {
+  if (delta * (-minus) ** a === -1) {
     form = 'nonsplit';
   }
 
@@ -105,7 +106,7 @@ export function returnOrder(
     equal,
     firstIndex: defect,
     odd: false,
-    oddSlot: delta === -1,
+    oddSlot: a % 2 === 1,
     fixedDefect: true,
     sector: { ordered, beta, end },
     domain: {

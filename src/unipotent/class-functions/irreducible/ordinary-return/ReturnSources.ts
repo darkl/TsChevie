@@ -2,17 +2,23 @@ import { Rational } from '../../../../algebra/Rational.js';
 import {
   ClassicalSymbol,
   bipartitions,
+  type Bipartition,
   type SymbolRows,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { signedCycleCentralizer } from '../../../classical/characters/SignedCharacters.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { orbits } from '../elliptic/SpinCycleExpansion.js';
 import { removeOrdinaryHook } from '../quadratic/QuadraticHooks.js';
-import type { QuadraticSpinSource } from '../quadratic/QuadraticSources.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 /** One word of (33.3), with rational normalization for the total or the graph component. */
-export interface OrthogonalReturnSource extends QuadraticSpinSource {
+export interface OrthogonalReturnSource {
+  /** Residual dimension (2h)². Even h contributes to the total and odd h to the graph. */
+  readonly height: number;
+  /** Signed type over q² before doubling lengths. */
+  readonly cycles: Bipartition;
+  /** Coefficient with return centralizer denominator and the sign of the X insertion. */
+  readonly coefficient: Rational;
   /** Form of the residual space, including the vacuous split space at height zero. */
   readonly form: Sign;
 }

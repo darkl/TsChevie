@@ -144,8 +144,8 @@ export function orthogonalInductionSign(
     readonly sign: 1 | -1;
     readonly partition: readonly number[];
   }[],
-  core?: OrthogonalCharacterCore,
-  negative?: OrthogonalCharacterCore,
+  core?: Pick<OrthogonalCharacterCore, 'rank' | 'form'>,
+  negative?: Pick<OrthogonalCharacterCore, 'rank' | 'form'>,
 ): 1 | -1 {
   const coreRank =
     (core?.rank ?? 0) +

@@ -198,6 +198,6 @@ with its regular correction, also over the original field.
 
 See the [graph formula](classical-theory/graph-values.md) for
 the symbol basis and normalizations, the [component calculation](classical-theory/orthogonal-graph-pairs.md)
-for rational splitting and the [scope guide](classical-theory/scope.md)
+for rational splitting and the [coverage guide](coverage.md#remaining-classical-ordinary-character-scope)
 for the other dual configurations. The [ordinary nonsquare return](classical-theory/ordinary-return.md)
 has a different assignment of the two pair sums.

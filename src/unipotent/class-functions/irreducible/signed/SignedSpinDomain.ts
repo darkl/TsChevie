@@ -214,7 +214,8 @@ function freeOrbits(
 }
 
 /**
- * Normalize the marked projection and require square determinant in even dimension.
+ * Normalize the marked projection with the prescribed determinant in even dimension.
+ * A self-twisted series has square determinant. Ordinary returns allow both signs.
  * For parabolic products the primary sizes determine the ambient dimension.
  */
 export function signedVectorClass(
@@ -222,6 +223,7 @@ export function signedVectorClass(
   q: bigint,
   mark: SignedSpinClass['orientation'],
   expectedDimension?: number,
+  expectedDeterminant: Sign = 1,
 ): SignedVectorClass {
   const { minus, two } = quadraticSigns(q);
   const seen = new Set<string>();
@@ -282,7 +284,7 @@ export function signedVectorClass(
   if (expectedDimension !== undefined && expectedDimension !== dimension) {
     throw new RangeError('The class must have the specified dimension');
   }
-  if (dimension % 2 === 0 && determinant !== 1) {
+  if (dimension % 2 === 0 && determinant !== expectedDeterminant) {
     throw new RangeError('The primary forms disagree with the required even Witt form');
   }
 

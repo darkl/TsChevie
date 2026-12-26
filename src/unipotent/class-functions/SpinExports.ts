@@ -201,3 +201,11 @@ export type {
   ReturnPullback,
   ReturnForkParameter,
 } from './irreducible/orthogonal-return/ReturnDescent.js';
+
+export { orthogonalReturnSum } from './irreducible/ordinary-return/OrthogonalReturnSum.js';
+export type {
+  OrthogonalReturnSum,
+  OrthogonalReturnComponents,
+  OrdinaryReturnPoint,
+} from './irreducible/ordinary-return/OrthogonalReturnSum.js';
+export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';

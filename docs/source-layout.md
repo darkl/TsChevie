@@ -465,7 +465,12 @@ The [orthogonal return](orthogonal-spin-return.md) in
 defect. `OrthogonalReturnOrder.ts` pairs the marked volume with the
 rational dual character. `ReturnDescent.ts` handles both actions on
 the pair labels, using `half-spin-forks/HalfSpinMatching.ts` for the
-stable pair.
+stable pair. In `irreducible/ordinary-return/`, `ReturnSources.ts` expands
+both ordinary components and `ReturnPoint.ts` transports the marked
+Green columns. `OrthogonalReturnSum.ts` fixes the primitive signs,
+then `ReturnAssignment.ts` matches the sums to the ordered differences.
+The orthogonal and symplectic returns share covering lattice pairings
+and cycle assignments in `spin/SpinReturnTori.ts`.
 
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.

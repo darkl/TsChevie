@@ -150,7 +150,7 @@ export function reciprocalCyclePhases(
  * d*k positions. Only the parity of these counts enters W(D).
  */
 export function reciprocalPhaseIsOdd(
-  cycle: SignedEigenvalueCycle,
+  cycle: Pick<SignedEigenvalueCycle, 'length' | 'sign'>,
   variant: number,
   copies: number,
 ): boolean {

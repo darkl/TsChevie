@@ -1,3 +1,9 @@
+import {
+  ordinaryReturn,
+  type OrthogonalReturnSum,
+  type OrdinaryReturnPoint,
+} from '../ordinary-return/OrthogonalReturnSum.js';
+import { returnAssignment } from '../ordinary-return/ReturnAssignment.js';
 import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
 import { mixedDifference } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTrace, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
@@ -32,6 +38,12 @@ export interface OrthogonalReturnOrdered extends ReturnSeries {
   readonly kind: 'ordered';
   /** True for the cyclic component group of order four. */
   readonly cyclic: boolean;
+  /** Both ordinary components, in the largest-single convention of §33. */
+  readonly ordinary: OrthogonalReturnSum;
+  /** Match each ordinary sum to its own difference, even when both differences vanish. */
+  pairSums(point: OrdinaryReturnPoint): Pair;
+  /** The four individual values, ordered first by difference and then by spinor sign. */
+  values(point: OrthogonalReturnPoint): GraphSpinValues;
   /** Induce the two orbits when the marked volume acts trivially. */
   halfSpin(): HalfSpinInducedReturn;
   /** Evaluate both differences with the primitive support and orientation marks retained. */
@@ -43,8 +55,8 @@ export interface OrthogonalReturnFork extends ReturnSeries {
   readonly kind: 'fork';
   /** Uniform sum on Spin from either connected fork of the single return. */
   readonly ordinary: FaithfulSpinCharacter;
-  /** Recover both values from a column of the same marked Spin class. */
-  values(point: OrthogonalReturnPoint, column: HalfSpinColumn): Pair;
+  /** Evaluate both values, optionally using a precomputed column of the same marked class. */
+  values(point: OrthogonalReturnPoint, column?: HalfSpinColumn): Pair;
   /** Evaluate both nonlifting extensions when the marked volume acts trivially. */
   halfSpin(parameter: ReturnForkParameter): HalfSpinReturnFork;
   /** Evaluate the single signed difference on a marked class. */
@@ -135,6 +147,7 @@ export function orthogonalSpinReturn(
     symbol,
   } = order;
   const words = mixedExpansion(order);
+  const sums = ordinaryReturn(order);
   function vector(point: OrthogonalReturnPoint): SpinLift {
     checkedSign(point.spinor, 'Spinor mark');
     return spinLift(point, q, dimension);
@@ -170,8 +183,13 @@ export function orthogonalSpinReturn(
       get ordinary(): FaithfulSpinCharacter {
         return ordinary();
       },
-      values(point: OrthogonalReturnPoint, column: HalfSpinColumn): Pair {
-        return evaluate(point, vector(point)).constituents(spinColumnValue(ordinary(), column));
+      values(point: OrthogonalReturnPoint, column?: HalfSpinColumn): Pair {
+        const v = vector(point);
+        const signed = evaluate(point, v);
+        if (column === undefined) {
+          return signed.constituents(sums.valueAt(v).total);
+        }
+        return signed.constituents(spinColumnValue(ordinary(), column));
       },
       halfSpin(parameter: ReturnForkParameter): HalfSpinReturnFork {
         return returnExtensions(order, parameter);
@@ -181,15 +199,25 @@ export function orthogonalSpinReturn(
       },
     });
   }
+  const match = returnAssignment(order);
   return Object.freeze({
     ...common,
     kind: 'ordered' as const,
+    ordinary: sums.ordinary,
+    pairSums(point: OrdinaryReturnPoint): Pair {
+      return match(sums.ordinary.value(point));
+    },
+    values(point: OrthogonalReturnPoint): GraphSpinValues {
+      const v = vector(point);
+      const trace = orderedTrace(order, point, v, evaluate);
+      return trace.constituents(match(sums.valueAt(v)));
+    },
     get weights(): readonly MixedSpinWord[] {
       return words(symbol.defect);
     },
     cyclic: order.oddSlot,
     halfSpin(): HalfSpinInducedReturn {
-      return inducedReturn(order, evaluate);
+      return inducedReturn(order, evaluate, (v) => sums.valueAt(v).total);
     },
     trace(point: OrthogonalReturnPoint): OrthogonalReturnTrace {
       return orderedTrace(order, point, vector(point), evaluate);

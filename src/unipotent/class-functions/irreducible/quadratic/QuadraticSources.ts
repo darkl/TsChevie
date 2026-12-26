@@ -1,21 +1,12 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import {
   ClassicalSymbol,
   bipartitions,
   type Bipartition,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { signedCycleCentralizer } from '../../../classical/characters/SignedCharacters.js';
-import {
-  integerPartitions,
-  partitionCentralizer,
-} from '../../../classical/characters/SymmetricCharacters.js';
-import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { PairedSpectrum } from '../paired/PairedSpectrum.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
 import { removeOrdinaryHook } from './QuadraticHooks.js';
-import { spinReturnMultiplicity } from '../spin/SpinPairCentralizer.js';
 
 /** One coefficient of the symplectic return in the orthogonal basis of Proposition 20.2. */
 export interface QuadraticSpinSource {
@@ -91,71 +82,4 @@ export function quadraticSources(
     }
   }
   return Object.freeze(output);
-}
-
-/** Actual ambient torus cycle and first normalized dual logarithm. */
-export interface MarkedCycle extends RelativeSignedCycle {
-  readonly logarithm: Rational;
-}
-
-/** The signed return w over q² embeds with doubled lengths and the same signs. */
-export function doubledCycles(source: QuadraticSpinSource): MarkedCycle[] {
-  const cycles: MarkedCycle[] = [];
-  for (const sign of [1, -1] as const) {
-    for (const j of source.cycles[(1 - sign) / 2]) {
-      cycles.push({ length: 2 * j, sign, logarithm: new Rational(0) });
-    }
-  }
-  return cycles;
-}
-
-interface Monomial {
-  readonly height: number;
-  readonly cycles: readonly MarkedCycle[];
-  readonly coefficient: Rational;
-}
-
-function cycleSign(sign: Sign, length: number): Sign {
-  if (length % 2 === 0) {
-    return 1;
-  }
-  return sign;
-}
-
-/** Embed w in the ambient Levi by doubling lengths, then append all type A returns. */
-export function ordinaryMonomials(
-  spectrum: PairedSpectrum,
-  sources: readonly QuadraticSpinSource[],
-): readonly Monomial[] {
-  const output: Monomial[] = [];
-  const cycles: MarkedCycle[] = [];
-  function extend(height: number, index: number, coefficient: Rational): void {
-    if (index === spectrum.freeFactors.length) {
-      if (output.length >= spectrum.maximumTerms) {
-        throw new RangeError('Ordinary Spin expansion exceeds maximumTerms');
-      }
-      output.push({ height, cycles: [...cycles], coefficient });
-      return;
-    }
-    const factor = spectrum.freeFactors[index];
-    const logarithm = moduloOne(factor.phase.sub(spectrum.multiplier.div(2)));
-    const start = cycles.length;
-    for (const partition of integerPartitions(primaryBlockSize(factor))) {
-      const m = spinReturnMultiplicity(factor.sign, partition, factor.partition);
-      if (m === 0n) {
-        continue;
-      }
-      for (const d of partition) {
-        cycles.push({ length: factor.degree * d, sign: cycleSign(factor.sign, d), logarithm });
-      }
-      extend(height, index + 1, coefficient.mul(new Rational(m, partitionCentralizer(partition))));
-      cycles.length = start;
-    }
-  }
-  for (const source of sources) {
-    cycles.push(...doubledCycles(source));
-    extend(source.height, 0, source.coefficient);
-    cycles.length = 0;
-  }
-  return output;
 }

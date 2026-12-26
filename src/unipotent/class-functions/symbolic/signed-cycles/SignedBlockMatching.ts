@@ -37,8 +37,8 @@ export interface SignedMatchingBlock<Phase = SymbolicElement> {
  * Even SO selects one coefficient. In odd SO the +1 line compensates
  * either determinant and the two contributions are added.
  */
-function greenProducts(
-  blocks: readonly SignedMatchingBlock[],
+export function greenProducts<Phase>(
+  blocks: readonly SignedMatchingBlock<Phase>[],
   cycles: readonly (readonly RelativeSignedCycle[])[],
 ): OrientedGreenValues {
   let direct = ONE;

@@ -48,9 +48,10 @@ if (row.kind === 'ordered') {
 - `differences` lists $\Delta,H\Delta$ in the order of
   [Theorem 32.3](classical-theory/mixtures.md#nonsquare-orthogonal-return).
   `diagonal` applies $H$ once more, giving $H\Delta,(-1)^a\Delta$.
-  `constituents([S1, S2])` recovers both pairs from their **complete**
-  ordinary sums in this order. For unequal symbols the caller supplies
-  these sums, including any nonuniform terms.
+  `row.pairSums(point)` gives the two sums in this order.
+  `row.values(point)` gives both pairs, each with the positive
+  spinor choice first. With sums already in hand call
+  `row.trace(point).constituents([S1, S2])`.
 - At defect zero the input order of the equally long symbol rows
   selects $\Delta$. Interchanging the rows multiplies each word by the
   product of the signs of its orthogonal cycles. At positive defect
@@ -65,6 +66,71 @@ if (row.kind === 'ordered') {
   they differ from those in the transported reference. With
   $l=r-d^2/4$ and $m$ dominoes outside the staircase, the calculation
   includes the factor $(-\kappa(-1))^l(-1)^m$ of (32.2).
+
+## Ordinary values and pair order
+
+Use `orthogonalReturnSum(q, label)` for the ordinary components.
+It allows either return sign $\delta=(-1)^{d/2}$. The ambient sign
+is $\delta(-\kappa(-1))^a$. Give `value(point)` the primary spaces,
+proper frame and lift from the [mixed-class conventions](mixed-spin.md#marking-the-two-factors).
+Only the signed differences need the spinor comparisons.
+Use `unipotent(column, lift)` with a native SO label, or
+`unipotent()` for the identity.
+
+For unequal rows, `total` is $\sqrt2 X$ and `graph` is $\sqrt2 Z$.
+Their half-sum and half-difference give $S_+,S_-$ in the convention
+with the highest differing bead in the first symbol row. For equal
+rows the answer is $X$ with zero graph component. The expansion
+uses even heights for $X$, odd heights for $Z$ and the marked
+Green column of each sign space. The field size selects the rational
+phases and the integral sign tests. The values retain their exact
+polynomial coefficients.
+
+In the splitting sector $\delta=(-1)^a$, use `orthogonalSpinReturn`
+to attach the sums to the ordered differences. Here the total at
+the identity is four times 224. On the given regular class the
+first pair has sum 1 and the second has sum $-2$.
+
+```ts
+import { orthogonalSpinReturn } from 'tschevie';
+
+const row = orthogonalSpinReturn(3, { symbol: [[0, 1], []], exceptional: [1] });
+if (row.kind === 'ordered') {
+  const point = {
+    primary: [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }],
+    lift: 1,
+    spinor: 1,
+  } as const;
+  console.log(row.ordinary.unipotent().total.evaluate(3).toBigInt());
+  console.log(
+    row
+      .pairSums(point)
+      .map((x) => x.evaluate(3).toBigInt())
+      .join(' '),
+  );
+}
+```
+
+```text
+896n
+1 -2
+```
+
+At the starting symbol [Theorem 33.5](classical-theory/ordinary-return.md)
+tests the active difference at $su$ and the sums at $u$ alone. Merge
+the primitive determinants at each common length, counting all $t$
+chains in the modulus. The active sum is $2^{t/2-1}$ modulo $2^{t/2}$.
+It can belong to the second difference at defect zero.
+
+Along an ordered branching path a positive singleton preserves the
+signed copy, since its correction is independent of the word. A box in
+the ordered $2$-quotient of the second slot preserves the sum label.
+On an orthogonal edge the sign of $-A^-_{1,+}$ is minus the product
+of the two leading-row signs, each positive when the highest single
+is in the first row. Intermediate signs cancel in consecutive edges.
+Thus the final permutation needs only the initial choice, the number
+of orthogonal edges and the last leading row. It applies even on a
+class where both differences vanish.
 
 ## The marked volume
 
@@ -90,8 +156,9 @@ compensates each negative factor, so every term stays in this sector.
 
 At equal rows, `kind` is `'fork'`. The two connected forks over
 $q^2$ restrict to the same pair. `ordinary` gives its uniform sum,
-`trace` the signed difference and `values(point, column)` the two
-values. Construct the column with that expression's `ordinary.group`.
+`trace` the signed difference and `values(point)` the two values.
+An optional second argument accepts a column of the same class
+constructed with `ordinary.group`.
 
 For even $a$ and $\beta=1$, `halfSpin` uses the quotient killing
 the marked $V$. Its lattice index is $\eta=\rho+(2r+a)/2\bmod 2$.
@@ -127,9 +194,10 @@ if (row.kind === 'fork') {
 
 At unequal rows `row.halfSpin()` gives two induced characters.
 Both vanish on the nonlifting coset. On the image call
-`lifting(point, pullback, total)` with the marked comparisons for
-the actual diagonal class of cocycle $V$ and the supplied total
-$P$ of the four Spin characters. This gives
+`lifting(point, pullback)` with the marked comparisons for the
+actual diagonal class of cocycle $V$. The method computes the total
+$P$ of the four Spin characters or accepts it as a third argument.
+This gives
 $(P\pm(\Delta+\Delta^{h_V}))/2$. The graph component cancels.
 The [ordinary return formula](classical-theory/ordinary-return.md)
 specifies the total and the ordering of the individual pair sums.

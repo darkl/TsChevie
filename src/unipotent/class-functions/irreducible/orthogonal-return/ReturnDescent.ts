@@ -36,8 +36,8 @@ export type ReturnPullback = Omit<
 export interface HalfSpinInducedReturn {
   /** Index of the lattice annihilating the chosen volume. */
   readonly quotient: 0 | 1;
-  /** Combine the marked difference and its v-translate with the complete four-row total on the image. */
-  lifting(point: OrthogonalReturnPoint, pullback: ReturnPullback, total: Polynomial): Pair;
+  /** Combine the marked difference and its v-translate with the full four-row total. An already computed total may be supplied. */
+  lifting(point: OrthogonalReturnPoint, pullback: ReturnPullback, total?: Polynomial): Pair;
   /** Evaluate the two induced characters off the rational Spin image. */
   nonlifting(point: HalfSpinPoint): Pair;
 }
@@ -77,7 +77,11 @@ function quotientIndex(order: ReturnOrder): 0 | 1 {
 }
 
 /** Induce the two diagonal orbits. The graph component cancels from these two sums. */
-export function inducedReturn(order: ReturnOrder, evaluate: EvaluateReturn): HalfSpinInducedReturn {
+export function inducedReturn(
+  order: ReturnOrder,
+  evaluate: EvaluateReturn,
+  ordinary: (vector: SpinLift) => Polynomial,
+): HalfSpinInducedReturn {
   const quotient = quotientIndex(order);
   const {
     field: { q },
@@ -85,14 +89,14 @@ export function inducedReturn(order: ReturnOrder, evaluate: EvaluateReturn): Hal
   } = order.domain;
   return Object.freeze({
     quotient,
-    lifting(point: OrthogonalReturnPoint, pullback: ReturnPullback, total: Polynomial): Pair {
+    lifting(point: OrthogonalReturnPoint, pullback: ReturnPullback, total?: Polynomial): Pair {
       const v = spinLift(point, q, dimension);
       const first = evaluate(point, v);
       let difference = first.difference;
       if (supported(v.primary, -1)) {
         difference = difference.add(diagonalPullback(v, evaluate, pullback).difference);
       }
-      return spinConstituents(difference, total);
+      return spinConstituents(difference, total ?? ordinary(v));
     },
     nonlifting(point: HalfSpinPoint): Pair {
       halfSpinVector(q, dimension / 2, -1, point);

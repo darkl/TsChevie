@@ -17,11 +17,8 @@ import {
   type QuadraticSpinPoint,
   type QuadraticSpinColumn,
 } from './QuadraticPoint.js';
-import {
-  ordinaryMonomials,
-  quadraticSources,
-  type QuadraticSpinSource,
-} from './QuadraticSources.js';
+import { ordinaryMonomials } from '../spin/SpinReturnTori.js';
+import { quadraticSources, type QuadraticSpinSource } from './QuadraticSources.js';
 
 /** Label of the ordinary pair sum over a symplectic return, allowing every odd defect. */
 export interface QuadraticSpinSumParameter
@@ -94,10 +91,10 @@ export function ordinaryQuadraticReturn(
     let sum = new Polynomial([]);
     monomials ??= ordinaryMonomials(spectrum, expansion());
     for (const term of monomials) {
-      const local = quadraticIntersections(target, term.height, term.cycles, field.q, count);
+      const local = quadraticIntersections(target, term.source.height, term.cycles, field.q, count);
       if (!local.isZero) {
         // The two Levi ranks differ by k(k+1), which is even.
-        const coefficient = term.coefficient.mul(rankSign * sign(term.height));
+        const coefficient = term.coefficient.mul(rankSign * sign(term.source.height));
         sum = sum.add(local.scale(coefficient));
       }
     }

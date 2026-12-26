@@ -13,8 +13,13 @@ export interface SpinLift extends SignedVectorClass {
 }
 
 /** Freeze the vector primaries and resolve the covering mark once per evaluation. */
-export function spinLift(point: Projection, q: bigint, dimension: number): SpinLift {
-  const vector = signedVectorClass(point.primary, q, point.orientation, dimension);
+export function spinLift(
+  point: Projection,
+  q: bigint,
+  dimension: number,
+  determinant: Sign = 1,
+): SpinLift {
+  const vector = signedVectorClass(point.primary, q, point.orientation, dimension, determinant);
   return { ...vector, lift: checkedSign(point.lift, 'Spin lift') };
 }
 

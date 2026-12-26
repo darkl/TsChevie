@@ -8,7 +8,8 @@ import {
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { quadraticSources, doubledCycles } from './QuadraticSources.js';
+import { doubledCycles } from '../spin/SpinReturnTori.js';
+import { quadraticSources } from './QuadraticSources.js';
 
 /** Shifted odd SO Green value with the sign of transport on the largest residual chain. */
 export function positiveGreen(

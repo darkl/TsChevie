@@ -189,12 +189,20 @@ function assignment(
       }
     }
     if (sector !== undefined) {
-      if (start.big.size === 0 || large === 1) {
-        return value;
+      // At the empty seed all blocks of a volume translate of a
+      // unipotent class are negative. Their scalars already contribute
+      // the reflection factor, so the chosen end must supply β divided
+      // by that factor, just as on the negative triangular assignment.
+      const [block] = vector.primary;
+      const translatedVacuum =
+        start.big.size === 0 &&
+        vector.primary.length === 1 &&
+        'eigenvalue' in block &&
+        block.eigenvalue === -1;
+      if (large === -1 || translatedVacuum) {
+        return value.scale(sector.beta.mul(reflection));
       }
-      // On V y the odd-chain negation in the large space reverses
-      // the kernel lift. Its eigenvalue for square reflection is −1.
-      return value.scale(sector.beta.mul(reflection));
+      return value;
     }
     if (start.big.size === 0) {
       return value.scale(rootTwo.div(2));

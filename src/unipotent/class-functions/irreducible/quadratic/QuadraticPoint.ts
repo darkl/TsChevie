@@ -1,14 +1,11 @@
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational, safeNumber } from '../../../../algebra/Rational.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import {
   selectOrthogonalBlock,
   type OrthogonalBlockChoice,
 } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
-import { linearGreenBlock } from '../../symbolic/signed-cycles/LinearBlocks.js';
 import {
   visitSignedBlockAllocations,
   type SignedMatchingBlock,
@@ -16,14 +13,9 @@ import {
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
 import { fixedDeterminant } from '../signed/SignedSpinDomain.js';
-import type {
-  Sign,
-  SignedSpinFixed,
-  SignedSpinFree,
-  SignedSpinPrimary,
-} from '../signed/SignedSpinTypes.js';
+import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import { positiveGreen } from './QuadraticGreen.js';
-import type { MarkedCycle } from './QuadraticSources.js';
+import { freePrimary, theta, type Phase, type MarkedCycle } from '../spin/SpinReturnTori.js';
 
 /** Reference vector primaries and the sign of the actual lift relative to the marked half-determinant. */
 export interface QuadraticSpinPoint {
@@ -43,7 +35,6 @@ export type QuadraticSpinColumn =
       readonly minusOne?: string;
     };
 
-type Phase = (power: number) => Rational;
 type Block = SignedMatchingBlock<Phase>;
 const zero = new Polynomial([]);
 const half = new Rational(1, 2);
@@ -52,35 +43,6 @@ interface Target {
   readonly positive: OrthogonalBlockChoice;
   readonly others: readonly Block[];
   readonly lift: Sign;
-}
-
-function freePrimary(block: SignedSpinFree, q: bigint): Block {
-  const { degree, sign, partition } = block;
-  const orbit: Rational[] = [];
-  for (let j = 0; j < degree; j++) {
-    orbit.push(moduloOne(block.phase.mul(q ** BigInt(j))));
-  }
-  // Fix the half determinant in the original reciprocal pairs. Transport
-  // by signed permutations without reducing a negative phase modulo one.
-  const phases: Phase[] = [];
-  for (let start = 0; start < degree; start++) {
-    for (const direction of [1, -1]) {
-      phases.push((j) => {
-        const n = j + start;
-        const orientation = direction * sign ** Math.floor(n / degree);
-        return orbit[n % degree].mul(orientation);
-      });
-    }
-  }
-  return linearGreenBlock(
-    {
-      length: degree,
-      sign,
-      multiplicity: primaryBlockSize(block),
-      unipotentPartition: partition,
-    },
-    phases,
-  );
 }
 
 function checkShape(block: SignedSpinFixed, choice: OrthogonalBlockChoice): void {
@@ -152,35 +114,6 @@ export function quadraticTarget(q: bigint, vector: SpinLift, column: QuadraticSp
     throw new RangeError('The SO columns must match the two fixed spaces');
   }
   return { positive, others, lift };
-}
-
-// For a cycle with final edge τ, choose its last primal coordinate b.
-// Read the others as b^q, b^(q²), ... backwards in the marked frame.
-// Pair y(qF−1) with these coordinates before reducing the resulting phase.
-function theta(
-  cycles: readonly MarkedCycle[],
-  starts: readonly Phase[],
-  q: bigint,
-): CyclotomicNumber {
-  let angle = new Rational(0);
-  for (const [index, cycle] of cycles.entries()) {
-    const { length, sign } = cycle;
-    const at = starts[index];
-    let y = cycle.logarithm;
-    for (let j = length - 1; j >= 0; j--) {
-      let next: Rational;
-      if (j > 0) {
-        next = at(j - 1);
-      } else {
-        next = at(length - 1).mul(sign);
-      }
-      const integer = next.mul(q).sub(at(j)).toBigInt();
-      angle = angle.add(y.mul(integer));
-      y = moduloOne(y.mul(q).add(half));
-    }
-  }
-  angle = moduloOne(angle);
-  return CyclotomicNumber.rootOfUnity(safeNumber(angle.denominator), safeNumber(angle.numerator));
 }
 
 /** The point sum B_{k,w} with the transported torus orientations and actual covering sign. */

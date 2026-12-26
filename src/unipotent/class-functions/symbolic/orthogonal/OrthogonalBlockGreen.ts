@@ -1,5 +1,5 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { typeDUnipotentColumn } from '../../../type-d/TypeDColumn.js';
+import { typeDOddGreenColumn, typeDUnipotentColumn } from '../../../type-d/TypeDColumn.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { so4PositiveSwapRow } from '../../../type-d/so4/SO4Data.js';
 import { classicalValueData } from '../../../classical/ClassicalFamily.js';
@@ -88,6 +88,23 @@ export function orthogonalGreenRow(
     return (column) =>
       integralLeviPolynomialPower(
         typeDUnipotentColumn(rank, form === 'nonsplit', column).green(partitions, 1),
+        1,
+      );
+  }
+  if (!('info' in block) && block.form !== undefined && block.orbit.rank >= 4) {
+    const twisted = block.form === 'nonsplit';
+    let fork: 1 | undefined;
+    if (
+      defect === 0 &&
+      !twisted &&
+      partitions[1].length === 0 &&
+      partitions[0].every((n) => n % 2 === 0)
+    ) {
+      fork = 1;
+    }
+    return (column) =>
+      integralLeviPolynomialPower(
+        typeDOddGreenColumn(block.orbit.rank, twisted, column, defect, partitions, fork),
         1,
       );
   }
