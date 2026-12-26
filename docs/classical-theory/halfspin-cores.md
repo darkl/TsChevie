@@ -6,24 +6,24 @@ cosets for the pure self-opposite slot $x^2=-\mu$. Use split
 type $D_n$, $q$ odd, $n=T_k+2m$ even and $k\ge3$, with
 $T_k=k(k+1)/2$. This includes either covering character
 $\omega=\kappa(\mu)$. Section 21 gives the smaller cores
-under its own hypotheses. This calculation does not include
-a second exceptional slot.
+under its own hypotheses. For a simultaneous orthogonal
+slot see [Sections 31 and 32.6](mixtures.md).
 
 ## Data to retain
 
-* Write $f:\widehat{\mathbf G}\to\mathbf G$ for the quotient
+- Write $f:\widehat{\mathbf G}\to\mathbf G$ for the quotient
   of spin by the chosen volume $v$, and $z$ for the vector
   kernel. Retain the actual half-spin dual torus point in
   the lattice of Section 21. If the negating component fails
   (21.1), use the ordinary single row. Otherwise use the
   ordinary pair sum $S$ for this precise lift with (21.2).
   Its other lift would give a different extension.
-* For a rational argument $su$ take the unique unipotent lift
+- For a rational argument $su$ take the unique unipotent lift
   and a semisimple lift with $F(\widehat s)=v^e\widehat s$.
   For $e=0$ evaluate the difference by Theorem 25.1 on spin.
   This fixes the order of the two rows on the image. The
   sign test below fixes the relative order for $e=1$.
-* Twisting by the nonlifting quotient character takes the
+- Twisting by the nonlifting quotient character takes the
   given rational series to a disjoint one. Pullback to spin
   is isometric on the prescribed series. This is why it
   suffices to calibrate every cycle on a lifting argument.

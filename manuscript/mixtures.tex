@@ -1,0 +1,976 @@
+\section{Two exceptional slots in one series}\label{sec:mix}
+
+Negation may act at the same time on two sign spaces
+and on a self-opposite pair. Separating the latter by
+ordinary type A induction loses the component that
+orders the characters. We keep both operations on
+two-dimensional blocks. The main point is to identify
+their \emph{common} starting functions. The relevant
+partitions need no search among decompositions into
+triangular numbers.
+
+\subsection{Domain and labels}
+
+Take $q$ odd, $G=\mathrm{Spin}_{N}(q)$,
+$N=4r+2a+e$, $e=1$ in type B and $e=0$ in type D.
+Use a rational dual similitude lift with multiplier
+$\mu$ and the following entire spectrum on the dual
+natural space:
+\[
+ \begin{array}{c|cc}
+     & c,-c & x,-x\\ \hline
+     \text{square of either eigenvalue}&\mu&-\mu\\
+     \text{multiplicity of each}&2r&a
+ \end{array}
+\]
+Write $\omega=\kappa(\mu)$, the character of $z$.
+This section treats both signs in B and $\omega=1$
+in D. Retain the actual rational forms and frames.
+The two slots are denoted by $c$ and $x$. We include
+empty slots since they enter the induction.
+Write $\lambda\vdash a$ for the linear or unitary
+partition on $x$, with $2$-core $\delta_k$ and
+$a=T_k+2m$. Use the runner convention of
+Section~\ref{sec:cores}, including $k=0,1$.
+
+In B take equal symplectic labels on the two rational
+$c$-spaces if $\omega=1$, a single symplectic label
+over $q^2$ otherwise. Write $U$ for that symbol of
+rank $r$. These are precisely the labels admitting
+negation, since on $x$ it acts by duality and preserves
+all partitions. The ordinary pair sum is given by
+Section~\ref{sec:orth} for square multiplier and by
+Section~\ref{sec:ordsource}, including its additional
+type A rule, otherwise.
+
+In D normalize $\mu=1$. With $r>0$ require equal
+Witt sign $\delta$ on the two $c$-spaces. The ambient
+Witt sign is then $\kappa(-1)^a$. Use the unordered
+even symbol $U$ of rank $r$ and sign $\delta$ on
+both spaces. When $a$ is even this includes both
+relative forks as in Section~\ref{sec:graph-values}.
+When $a$ is odd omit all equal-row symbols. With
+$r=0$ only even $a$ admits pairs. In that case
+there are two orientations of the pure $x$ parameter.
+The ordinary rows are calculated in
+Section~\ref{sec:orth} with the additional linear or
+unitary label.
+
+Here is the component check for these conventions.
+On $x$ the negator interchanges the two halves, of
+determinant $(-1)^a$. In D denote simultaneous
+improper isometry of the $c$-spaces by $a_0$. The
+exchange $b$ of the two $c$-spaces must now include
+a reversal of one frame when $a$ is odd, so
+$b^2=a_0^a$ in components. It is rational precisely
+when the two Witt signs agree, by the frame determinant
+test of Proposition~\ref{prop:graph-pairs}; inversion
+on all the $x$ coordinates commutes with their
+Frobenius. The $x$-space has Witt sign $\kappa(-1)^a$
+by its linear or dual return. For odd $a$, stabilization
+by $b$ or $a_0 b$ requires stabilization by $a_0$,
+excluding forks. With no $c$-spaces there is no
+determinant correction. This proves the list, including
+the absence of spinor pairs for unequal Witt signs.
+On $-I$ in the vector spinor kernel the central sign is
+\begin{equation}\label{eq:mix-central}
+          \chi_Z=\delta\,\kappa(-1)^r\kappa(2)^a ,
+\end{equation}
+taking $\delta=1$ at rank zero. Indeed the extra
+order-four torus parameter on a cycle of length $j$
+gives $(-1)^{(q^j-\kappa(-1)^j)/4}=\kappa(2)^j$.
+
+Use the half scalar product. In B use one actual
+difference $E_{U,\lambda}$ per label. In D take
+the even unit vector of Section~\ref{sec:graph-values}
+for reflection in a line of square quadratic value.
+At $r=0$, $a>0$, take the two orientation differences
+$D,D^R$ and use $(D+D^R)/\sqrt2$. In both types use
+the formal unit vacuum in dimension $e$. For
+nondegenerate $U$ in D the even difference still
+belongs to $\chi_{\kappa(2)}$. Indeed in the proof of
+Lemma~\ref{lem:gr-ext} the extra torus characters
+acquire their quadratic determinant twists on exchanging
+the two lists. This replaces $x$ by $-x=x^{-1}$,
+removed by inverting each extra cycle, leaving the
+partition weights unchanged. Equivalently the extra
+linear or unitary row is fixed by the quadratic
+determinant twist. The ordinary outer comparison
+therefore gives the same reflection test. A proper
+nonsquare similitude $h_0$ supplies the other difference
+$E_{U,\lambda}^{h_0}$, since it changes the spinor
+sign on reflections. Such similitudes exist by Lang
+on the special orthogonal kernel of the multiplier.
+For odd $a$ its square acts by minus on differences
+by the cyclic component pairing. In that case the
+two component eigenvectors use coefficients $1,\pm i$
+on the two differences. The differences themselves
+still give the ordered rows by half sum and difference.
+For relative forks use Corollary~\ref{cor:gr-fork}
+with the component of the \emph{whole} marked point.
+
+\subsection{Symbol spaces and two colours of induction}
+
+For each slot we give reference matrices for insertion
+of a cycle $(j,\tau)$, as in Section~\ref{sec:graph-values}.
+A bipartition space uses multiplication by
+$p_j(X)+\tau p_j(Y)$ in its orthonormal Schur basis.
+Use this on the quotient of $\lambda$ at fixed $k$,
+and in B for nonsquare multiplier on the bipartition
+of $U$ at fixed absolute defect $d$.
+
+For the remaining $c$ operations use the exterior
+shifts of Section~\ref{sec:abacus}.
+\begin{itemize}
+\item In B with square multiplier use $2K+1$ beads
+above the cutoff, that is, one additional bead of level
+zero in the vacuum, and take the invariant space for
+the same signed interchange. The rank is again the
+increase in the sum of levels.
+\item In D with even $a$ use Section~\ref{sec:abacus}.
+With odd $a$ use the $-1$ eigenspace of the signed
+interchange on the same exterior space. This removes
+the fixed configurations.
+\end{itemize}
+Write $p_d$ for a unit primitive, that is, a vector
+killed by all removals on this $c$ space. The table
+lists them, with the smallest possible $d$ first in
+each space:
+\[
+\begin{array}{c|c|c}
+ &d & r_d\\ \hline
+ B,\ \omega=-1&\text{fixed odd defect}&(d^2-1)/4\\
+ B,\ \omega=1 &1,3,5,\ldots &(d^2-1)/4\\
+ D,\ a\text{ even}&0,4,8,\ldots &d^2/4\\
+ D,\ a\text{ odd}&2,6,10,\ldots &d^2/4
+\end{array}
+\]
+In the first line $p_d$ is the single cuspidal symbol
+of that defect. In the other lines take all distributions
+of $0,\ldots,d-1$ with the prescribed Witt sign when
+applicable. Use the exterior orbit vector positive
+on its chosen representative. The primitive coefficients
+there may all be taken positive, of magnitude
+$2^{-(d-1)/2}$ in B and $2^{1-d/2}$ in D for $d>0$.
+In D use one line for each sign, except at rank zero
+where only the unit vacuum occurs.
+
+Indeed the sum and difference colours of
+Lemma~\ref{lem:ab-primitive} give, for even total,
+lowest ranks $l^2$ and interchange sign $(-1)^l$,
+now retaining odd $l$ in the last line. In odd total
+the counts are $K+l+1,K-l$, with lowest rank $l(l+1)$
+and interchange sign $(-1)^l$. Exactly one of $l,-1-l$
+survives. At minimal cutoff the occupied interval uses
+only the sum colour or only the difference colour.
+In the latter case its coefficients have sign
+$(-1)^{\#\text{beads in the second row}}$ on the
+ordered configurations. Thus in the odd-total line
+choose the representative with an even second row
+at this cutoff to obtain the positive convention.
+In even total one may use the sum colour and project
+to a Witt sign. This proves the prescriptions and
+the monomial norm rule of Lemma~\ref{lem:ab-primitive}
+in all cases. Signs at other orbit representatives
+must of course be transported with the orbit vectors.
+
+We will also use the rigidity conclusion of
+Theorem~\ref{thm:ab-rigid} in these two variants.
+In odd total the distinguished trivial symbol moves
+the extra level-zero bead to level $r$. Both colours
+of removal give the unique trivial predecessor.
+In the last line use $T_r^\delta$ as before starting
+at $r=1$. Both rank-one symbols are distinguished.
+
+\begin{lem}\label{lem:mix-rigid}
+Theorem~\ref{thm:ab-rigid} holds in the odd-total and
+the negative-interchange spaces with these conventions.
+\end{lem}
+\begin{proof}
+One may use the ordered proof even with the fixed
+vertices deleted. On any finite interval first perform
+the distant auxiliary move of \eqref{eq:ab-mark}.
+All marked configurations are free and all old moves
+now have the ordered comparison. Apply the proof on
+three positions and the finite subset argument there,
+including the auxiliary levels needed for equal-level
+transfers inside the two distant levels. On the
+original free edges \eqref{eq:ab-mark} recovers this
+same decomposition into position and vertex signs,
+absorbing the signs of the auxiliary edges at their
+vertices. Taking the diagonal subsequence gives the
+same position relations on the full line. In odd
+total there is no fixed vertex and the argument
+works unchanged.
+
+After straightening the position signs the quotient
+$u(\sigma A)/u(A)$ is constant. Indeed the free ordered
+graph is connected: in even total one can add a
+distant move to both ends of any proposed path, then
+perform the path with both remote levels single.
+In odd total the constant can be absorbed by multiplying
+$u$ by the parity sign of the first row count relative
+to the cutoff, which changes just the common sign on
+crossings. In even total the constant must be positive.
+Otherwise the matrices agree up to vertex signs and
+common factors per input rank, sign and shift with
+the \emph{positive} interchange matrices with the
+fixed vertices deleted. This follows by changing
+the relative sign between the two representatives
+of every orbit. But then the images of $T_1^+$ under
+the negative unit shift and of $T_1^-$ under the
+positive unit shift have nonzero scalar product.
+Indeed in the positive space it is the product
+through the vacuum, of magnitude two by the
+commutator, and both images have negative Witt sign,
+so no fixed output was deleted. In the negative space
+the scalar product must be zero since rank zero is
+absent. This contradiction proves the assertion.
+The distinguished normalization now removes the
+common factors as before.
+\end{proof}
+Write $J^c_{j,\tau},J^x_{j,\tau}$ for the actual
+operators. Use the two-block frames of
+Section~\ref{sec:graph-values}, with the following
+source prescription. Extend by zero off the product
+of the lifted block scalars and the derived factors.
+On this product use the residual input, the value
+$g_{q^j}Y$ at a regular returning two-block as in
+\eqref{eq:gr-block}, and the following characters
+on the connected scalar parameter:
+\[
+        c:\ \kappa_\tau,\qquad x:\ 1 .
+\]
+Indeed the dual scalar cocharacter evaluates to
+$-c^2/\mu=-1$ or $-x^2/\mu=1$. Use the actual
+kernel character $\omega$ on $z$ also in the absence
+of a residual group. Induce in spin. At the empty
+vacuum in D sum the two end orientations divided by
+$\sqrt2$. At positive residual dimension use a single
+frame with the even residual input. In particular the
+choice of a regular reference on each returning
+special group must be independent of the other cycles.
+
+\begin{prop}\label{prop:mix-ind}
+In the indicated unit bases the two sets of operators
+have exactly the absolute entries of their reference
+matrices on the specified factor, with the other label
+unchanged. They have real coefficients. They commute
+upwards and satisfy \eqref{eq:ab-heis} within each
+set. An insertion and a removal in different sets
+commute. The simultaneous kernel of all removals
+consists of absolutely cuspidal functions.
+\end{prop}
+\begin{proof}
+We detail the changes in Propositions~\ref{prop:triangular-K}
+and~\ref{prop:gr-ind}. A contributing linear selection
+has to be invariant under negation, hence balanced
+\emph{separately} on the two slots. This follows from
+the quadratic norm twist in general spin, or the
+spinor twist in the vector group. On a two-block
+one must therefore select one of the two indicated
+pairs. On a larger block the partitions for each
+pair agree when the two eigenvalues return separately
+and are a single partition when they return together.
+In D each $c$ selection of multiplicity $b$ on either
+side removes the same Witt factor $\tau^b$ from
+both spaces. An $x$ selection uses an even number
+of $x$ slots and preserves the residual Witt signs.
+The parity of $a$ does not change. The rational
+classes are determined by the eigenspaces and these
+forms, keeping both orientations when the last
+$c$ spaces disappear. For a unitary block this
+description uses the actual return on the selected
+eigenvalues, including duality. Rational uniqueness
+inside the block follows by Lang on its connected
+linear centralizer. On the residual group the
+determinant correction is available on either
+nonempty sign space, and otherwise the two orientations
+are precisely the pure $x$ choices of
+Section~\ref{sec:cores}.
+
+The product of the factor differences in a refined
+Levi is the individual difference up to order,
+before taking even combinations. In the vector case
+this is the index-two product argument of
+Proposition~\ref{prop:gr-ind}. In the negative kernel
+case use the general spin product of
+Section~\ref{sec:cores}. Its connected scalar kernel
+and the common norm character give the same tensor
+of intertwiners. On the special two-dimensional
+returns the projective ratio is $-1$, so their
+regular differences are those used above. The
+central character and the two-chain test give the
+full prescription from this restriction. The two
+colours are orthogonal on a returning block even if
+the special-group labels coincide: their connected
+scalar characters differ. Refinement inside any
+linear block spans the differences as in
+Section~\ref{sec:triangular}, now using two lists of
+cycle types for the two partitions. Coincident
+refinements must preserve the colours, since a
+mismatched pair gives zero. The permutation centralizers
+on the two lists thus give orthogonal vectors in
+the required number.
+
+Transitivity and Mackey now give the stated
+commutators. Indeed splitting a pair is still
+impossible, and a signed identification on a full
+cycle fixes the regular reference by the symplectic
+multiplicity transport. Only identical colours,
+lengths and signs yield the $2j$ coincidence terms.
+For disjoint cycles use the contraction of the two
+residual differences in the product basis. In D,
+with unused coordinates the common parity correction
+of Proposition~\ref{prop:gr-ind} gives one position.
+With none, the two positions are related by a square
+reflection on both sides. Both are retained by the
+even projection and their sum gives precisely the
+two $\sqrt2$ factors at vacuum removal. This also
+applies when the cycles have different colours.
+In B there is a single disjoint position and no
+orientation average. For odd $a$ in D the empty
+boundary cannot occur. All these assertions use
+rational positions by Lang on the intersection as
+in that proposition.
+
+For absolute entries, use parity of ordinary
+multiplicities in the connected-centre comparison
+\cite[Theorem 4.7.2]{GM}, leaving the unaltered
+factor fixed. In B the $c$ comparison is the square
+of a hook or cohook coefficient for two rational
+labels, and the squared-permutation comparison of
+Proposition~\ref{prop:triangular-K} for the quadratic
+return. In D the same product and relative fork count
+as in Proposition~\ref{prop:gr-ind} applies. When
+$a$ is odd the target and source are both nondegenerate
+at every allowed edge. The odd source has zero signed
+entry at an even target, hence even ordinary coefficient
+there, exactly as before. If the source has $r=0$
+but $a>0$, its two pure orientations take the place
+of the two end choices at the vacuum: either orientation
+has the signed-unit ordinary comparison at a two-single
+target, and the even sum gives the factor $\sqrt2$.
+For the $x$ comparison the two returning torus cycles
+give $p_{2j}$ modulo two by Section~\ref{sec:cores},
+thus a single runner hook, also when the core is empty.
+A relative fork is unchanged by this operation since
+the two orthogonal factors pass through identically.
+For its even sum, or the two orientations at $r=0$,
+use the same signed coefficient on the reflected copy.
+At the empty vacuum in D, $x$ induction in a given
+orientation reaches just the corresponding pure
+orientation. This gives the ordinary unit bound
+after the two averages. These parity bounds exhaust
+the norms by induction on total rank using the
+commutators, proving the absolute values and, by
+integrality before the orbit averages, reality.
+Finally the spanning by refinements and transitivity
+reduce every proper restriction to a last cycle,
+with the odd part orthogonal in D. This proves the
+kernel assertion.
+\end{proof}
+
+\subsection{A triangular matching}
+
+For the moment ignore the unknown signs in the
+matrices. In every exterior space
+Theorem~\ref{thm:ab-rigid} and
+Lemma~\ref{lem:mix-rigid} identify the $c$-matrices
+up to signs on vertices and on whole homogeneous
+maps. Thus the joint kernel has the primitives in
+the table at $a=T_k$, up to signs on their entries.
+For a bipartition factor this last assertion needs
+no advance choice of signs. The upward monomials from the empty bipartition
+are orthogonal with squared norms $z_w$ by the
+commutators. Their number in each size is the full
+bipartition count. This works with either other
+label fixed. Thus no common downward kernel occurs
+at a positive bipartition size.
+
+For any primitive index $(d,k)$ put
+\begin{equation}\label{eq:mix-match}
+  i=k+d,\qquad j=\begin{cases}k-d&k\ge d,\\
+                            d-k-1&k<d,\end{cases}
+   \qquad N_0=d^2+2T_k=T_i+T_j .
+\end{equation}
+Use the two partitions $\lambda_i,\lambda_j$ of
+Section~\ref{sec:triangular}. Put
+\[
+        B(d,k)=(d^3-d+k^3-k)/3+T_k .
+\]
+
+\begin{lem}\label{lem:mix-arith}
+For fixed $N_0$ the table, allowing all defects in B,
+indexes the unordered triangular decompositions of
+$N_0$, in D with both summands even. Count a Witt
+choice separately only after this bijection. The
+centralizer dimension of $\lambda_i\cup\lambda_j$
+in the ambient orthogonal group is $B(d,k)$.
+The bounds $B(d,k)$ for distinct indices of the same
+dimension are distinct.
+\end{lem}
+\begin{proof}
+For $i\ge j$ of equal parity take
+$(d,k)=((i-j)/2,(i+j)/2)$. For opposite parity take
+$((i+j+1)/2,(i-j-1)/2)$. Then $d$ has the parity of
+$N_0$. For $d$ even, $T_i,T_j$ are even just when
+$T_k\equiv d/2\bmod2$, giving the two D lines.
+For the dimension use the all-odd formula of
+Section~\ref{sec:triangular}. In addition to
+$D_i+D_j$ one sums the pairwise minima between
+the lists. Explicitly, with $v_b=\lceil b/2\rceil$
+and $w=\lfloor(i-j)/2\rfloor$, this extra sum is
+\[
+ \sum_{l=1}^{v_j}\big((l+w)(2j+3-4l)
+                      +u_l(2u_l+(-1)^i)\big),
+       \qquad u_l=v_i-l-w .
+\]
+Indeed the first $l+w$ entries of the longer list
+are at least the indicated part of the shorter one.
+Adding
+$D_b=(T_b-v_b)/2+(2b-1)\binom{v_b}2-
+2v_b(v_b-1)(2v_b-1)/3$ for $b=i,j$, summing the
+linear and quadratic terms and substituting the two
+inverse formulas gives $B(d,k)$.
+
+For separation set $u=k+1/2$, $R=d^2+u^2$,
+$s=d+u$. Then
+\[
+ 3B(d,k)=(3Rs-s^3)/2-5s/8-3(d-u)/8 .
+\]
+At fixed $R$ the sum $s$ determines the ordered pair
+by integrality of $d$. If $s$ increases by $b\ge1$,
+the decrease of the first two terms is at least
+$b(3sb/2+b^2/2+5/8)$ since $s^2\ge R$. This exceeds
+the possible change $6s/8$ of the third term.
+\end{proof}
+\subsection{The common cuspidal source}
+
+At \eqref{eq:mix-match} take the indicated sign
+spaces with partitions $\lambda_i,\lambda_j$. In B
+assign the odd dimension to the positive space.
+Use constant primitive signs $\sigma,\omega\sigma$
+on the positive and negative spaces, choosing $\sigma$
+by the ambient determinant. In D take $T_i$ positive
+and all primitive signs positive. These are quadratic
+primitive signs as in \eqref{eq:joint-sign}.
+The negative space has square determinant in each
+case. Choose an actual lift $y=su$ in spin. Put
+\[
+       M(z^l\,{}^g y)=\omega^l\eta(g)
+\]
+for proper rational vector isometries $g$. In D use
+also the central translate over $-I$ with multiplier
+\eqref{eq:mix-central}, with $r=r_d$, $a=T_k$.
+Use zero off this support. Let $t$ be the total
+number of chains and put
+\[
+       A=2^{t-1}q^{D_i+D_j},\qquad
+       b_0=\begin{cases}2 & e=0,\ d>0,\\1&\text{otherwise}.
+               \end{cases}
+\]
+For $N_0=e$ use the formal vacuum separately.
+
+\begin{prop}\label{prop:mix-source}
+The unit primitive in the actual difference space is
+\begin{equation}\label{eq:mix-source}
+                 F_{d,k}=\pm\xi \sqrt{A/b_0}\ M .
+\end{equation}
+Here and below suppress an initial Witt sign if present.
+Use $\xi=1$ or $i_{\C}$ according as $M(y^{-1})=1$
+or $-1$, computed by the alternating levels rule in
+Section~\ref{sec:cores}.
+\end{prop}
+\begin{proof}
+Use Proposition~\ref{prop:mix-ind} and
+Lemma~\ref{lem:ordsource-local}. The spin correspondence
+argument of Section~\ref{sec:triangular} applies to any
+primitive vector. Its local systems have negative
+kernel sign on both covering factors by the diagonal
+action, irrespective of $\omega$. The possible supports
+therefore have two triangular dimensions with their
+minimum partitions, including a missing space or
+a line. On each assignment the joint sign test
+\eqref{eq:joint-sign} forces the indicated primitive
+pattern in B. In D use evenness under a square
+reflection as in Proposition~\ref{prop:gr-prim} to
+obtain all positive signs. Thus each assignment gives
+at most one line, with the prescribed mark. In D
+the two assignments are related by $-I$. When they
+are distinct there is at most one line for each
+central sign. When they agree there is just one
+line in total. At a given index with $d>0$ in D
+the two choices of $\delta$ have opposite central
+signs.
+
+For every primitive the wave-front argument of
+Proposition~\ref{prop:gr-prim} gives centralizer dimension
+at least $B(d,k)$ on its ambient unipotent partitions.
+Indeed its constituents have equal degree exponents.
+The $c$ contribution to rank plus twice the exponent
+is $(d^3-d)/3$, by the odd or even symbol calculation
+of Sections~\ref{sec:triangular} and~\ref{sec:graph-values}.
+Two identical labels over $q$ give the same exponent
+as one over $q^2$. The staircase adds
+$T_k+(k^3-k)/3$. Absolute cuspidality makes duality
+scalar on the vector, so that the exponents apply
+also to the dual constituents. The linear form of
+Lemma~\ref{lem:triangular-detect} gives the asserted
+bound.
+
+Fix the dimension, $\omega$ and ambient group. In
+B use all defects together, and in D the ambient
+form is the same for all indices since
+$a\equiv N_0/2\bmod 2$. The primitive vectors for
+distinct indices are orthogonal by their distinct
+series. Start with the largest bound. By
+Lemma~\ref{lem:mix-arith} only its prescribed
+triangular decomposition is possible. The vector
+or the two vectors of different central signs use
+up its entire allowed space, by the line count above.
+Continue downwards. This proves the support for every
+index and consistency of the mark, also when the two
+assignments agree. The vector centralizer order on
+each class is $A$ by the chain calculation in
+Section~\ref{sec:cores}. There are $b_0$ such classes.
+Half norm one and inversion give \eqref{eq:mix-source}.
+\end{proof}
+
+\subsection{Calibration on the two axes}
+
+Use a fixed $k$, and in B for $\omega=-1$ a fixed
+defect. Let $d_*$ be the smallest index in this
+space. Its primitive is a single vector for each
+allowed initial sign. Start it with the plus choice
+in \eqref{eq:mix-source}. Use one of the following
+two axes at a time:
+\begin{enumerate}
+\item Hold the partition at $\delta_k$ and vary the
+$c$ label. Distinguish the trivial symbol in an
+exterior space, the first-alphabet row in a bipartition
+space.
+\item Hold the $c$ label at a single chosen smallest
+vertex, using sign $+$ if there are two. Vary the
+quotient of $\lambda$, distinguishing the first-runner
+row, that is, lengthening the first row of the
+staircase.
+\end{enumerate}
+An axis starts with the other label fixed, also for
+the empty starting vertex. Write $J_w$ for the product
+of insertions on the axis. For total length $l$ use
+a common argument $y_l$ obtained from the starting
+$y$ by lengthening the largest chain of $\lambda_i$
+by $4l$, keeping the primitive sign, and taking an
+actual lift. In D with $i=j$ choose the positive
+space. In D with empty vacuum and $l>0$ use the
+regular class of Lemma~\ref{lem:gr-cal} instead.
+In B the formal one-space has a chain of length one.
+
+For each target rank and sign use all words $w$ of
+the required size from the smallest vertices. On
+the exterior D axis the initial sign is determined
+by the final sign and $\nu(w)$. Omit a word if
+that initial vertex does not exist. Set
+\[
+       v_w=(J_w F_{d_*,k})(y_l),\qquad
+       c_l=\begin{cases}
+           \sqrt2&\text{on the exterior D axis from }
+                        d_*=0,\ l>0,\\
+           1&\text{otherwise}.
+           \end{cases}
+\]
+For the empty word take coefficient one. For positive
+length choose one word $w_*$ per target and set
+\begin{equation}\label{eq:mix-axis}
+                    b_w=c_l\,v_w/v_{w_*}.
+\end{equation}
+
+\begin{lem}\label{lem:mix-axis}
+All $v_w$ are nonzero. One can order the distinguished
+vectors so that $b_w$ is the coefficient of $J_w F_{d_*,k}$
+at that vector. In particular each single insertion
+from one distinguished vertex to another has coefficient
+$b_{w\cup(j,\tau)}/b_w$ for any path to the first.
+\end{lem}
+\begin{proof}
+The distinguished vertex has a unique predecessor at
+each step, with the appropriate initial sign. Thus
+the absolute coefficient is $c_l$. The words are
+orthogonal with squared norms $z_w$ by the commutators.
+The sum of $c_l^2/z_w$ is one, since only in the
+$\sqrt2$ case is the sum restricted to one signed
+coset. The distinguished vector is consequently in
+the span of the starting words.
+
+We must distinguish a value on this span from a value
+on the whole space, since other primitive indices may
+exist at the same target. Write $\Pi$ for orthogonal
+projection onto the span. We claim that
+$(\Pi E)(y_l)$ vanishes for each basis vector $E$
+apart from the distinguished one.
+
+First assume the starting dimension is greater than
+one. At the semisimple part of $y_l$ all separated
+blocks in a contributing starting word must be on
+the enlarged space, by the dimensions. If the two
+initial dimensions were equal, there is just one
+assignment in the source. In D with unequal dimensions
+the opposite assignment cannot fit the smaller
+space. The local argument of
+Section~\ref{sec:rel} gives the product of the two
+faithful Springer blocks with these seeds, allowing
+both systems when necessary. The lengthening is open
+with a unique flag by the same largest-chain proof.
+In particular every $v_w$ is nonzero. More explicitly,
+the untwisted flag has nonzero value and the open
+coefficient in each block is multiplied on twisting
+by the regular-reference factor and
+\eqref{eq:rel-twist}, common to the two systems.
+The connected scalar character at the prescribed
+block sign is also nonzero. For a missing factor
+omit it, and for a line use the regular calculation.
+
+Here is the projection detail in applying
+Lemma~\ref{lem:rel-detect}. The whole space is spanned
+by words from its primitives: in each rank take the
+orthogonal complement of the images of all insertions.
+The different starting spaces remain orthogonal by
+the commutators. Each word is an eigenvector of
+Alvis--Curtis duality with eigenvalue the ambient
+rank sign times the centre rank sign of its separating
+Levi, by absolute cuspidality as in
+\eqref{eq:rel-dual}. In particular $\Pi$ commutes
+with duality. At the chosen semisimple argument all
+other primitive indices contribute only to different
+local Springer blocks. Indeed their two cuspidal
+dimensions determine their index by
+\eqref{eq:mix-match}. A zero-dimensional seed on a
+factor means the two-block series there with no
+residual group. Passing to the covering centralizer
+product preserves these distinctions.
+
+In any of the starting blocks the slice calculation
+in Lemma~\ref{lem:rel-detect} therefore applies to
+$\Pi E$. If its indicated value is nonzero, the
+open-orbit traces give a nonzero pairing of the
+localized dual with some generalized Gelfand--Graev
+character for this orbit. One may take the linear
+combination for an individual open local system:
+these combinations are an invertible change of basis
+by component orthogonality, and each belongs to its
+own block by \cite[(11.15), Lemma 11.16]{TGG}.
+Thus the nonzero pairing still holds for the
+localization of $\mathsf D E$ itself. Use the
+covering product here, or equivalently its unipotent
+sets and Lie algebras with the associated gradings of
+Lemma~\ref{lem:triangular-detect}. The trace identity
+\eqref{eq:triangular-twist} supplies an ambient
+occurrence for a constituent of $\mathsf D E$.
+
+The ambient centralizer dimension at the lengthening
+is $B(d_*,k)+2l$. It equals rank plus twice the
+least degree exponent on this axis. The minimum is
+unique at the distinguished label: in a free symbol
+space the trivial character alone has exponent zero,
+at fixed odd defect use the largest-bead argument of
+Section~\ref{sec:rel}, and on partitions use the
+first-row argument of Section~\ref{sec:cores}.
+All members of the same diagonal orbit have equal
+exponent. The wave-front bound for the dual thus
+proves the claim. For a formal starting dimension
+zero or one the test is at a regular unipotent.
+All the words are nonzero there by $(G')$ of
+Section~\ref{sec:ell}, the two end values agreeing
+at the chosen fixed point of $R$. Only the semisimple
+labels can contribute there by the regular restriction
+formula for dual Gelfand--Graev characters. Equivalently
+the dual Gelfand--Graev characters span the regular
+class functions by the nonsingular diagonal pairing
+in the proof of Theorem~\ref{thm:ell}, and their
+constituents are semisimple. This gives the same
+conclusion.
+
+On the starting span, evaluation at $y_l$ is therefore
+a nonzero multiple of extraction of the distinguished
+coordinate. Choose its order by the coefficient
+$c_l$ of the designated word. This proves
+\eqref{eq:mix-axis} and the ratio assertion.
+\end{proof}
+\subsection{Putting the two axes together}
+
+Scale each reference matrix on its axis, per source
+rank and Witt sign, by the sign giving the distinguished
+entry of Lemma~\ref{lem:mix-axis}. Denote the scaled
+matrices by $A^c,A^x$ and extend each by the identity
+in the other label.
+
+\begin{prop}\label{prop:mix-identify}
+There are orders on the unit vectors $E_{U,\lambda}$
+giving an isometry $\Phi$ from the tensor of the
+two reference spaces with
+\[
+               J^\ast_{j,\tau}\Phi=\Phi A^\ast_{j,\tau}
+                    \qquad(\ast=c,x).
+\]
+Here the superscript denotes the slot. At the smallest
+vertices use the orders specified at the start of
+the axes.
+\end{prop}
+\begin{proof}
+On an exterior axis this is the rigidity theorem.
+For a bipartition axis the integral identification
+in Section~\ref{sec:rel} applies. We specify the
+inputs to that argument. The words from the smallest
+vertex give an orthogonal basis of norms squared
+$z_w$, and their row coefficients, after dividing
+each insertion by its distinguished entry, are one.
+The one-box plus and minus comparisons therefore
+apply by Proposition~\ref{prop:mix-ind}. The required
+integral operation \eqref{eq:rel-h} is obtained by
+grouping a positive permutation into a single split
+linear selection. For the quadratic $c$ axis the
+ordinary comparison is \eqref{eq:rel-group}, with the
+$x$ label fixed. For the $x$ axis it is
+$s_\rho^2 s_{\lambda'}$ or $s_\rho[p_2]s_{\lambda'}$
+as in Section~\ref{sec:cores}, with the $c$ label
+fixed. The ordinary coefficient at the target row
+is one for a row on the grouped block and a residual
+row, zero otherwise. In D with a nonempty $c$ label
+on this axis the two nondegenerate residual pair
+sums occur together in the ordinary comparison.
+At an even target the odd source contributes evenly,
+so positivity of rational parabolic induction again
+gives multiplicity one from the even source in the
+unit case and zero in the zero case. With $r=0$ in
+D use the argument separately in the two pure
+orientations and take their even sum. From an empty
+vacuum the corresponding pure axis is precisely the
+minimal-core or defect-one calculation of
+Sections~\ref{sec:dom} and~\ref{sec:sq}.
+The normalized permutation average hence gives
+\eqref{eq:rel-h} integrally by the tensor and
+transitivity argument there. Its parity at the
+empty input is unchanged by the fixed label, so
+also distinguishes the row and column of size two.
+These are all the inputs to the Schur basis argument
+of Section~\ref{sec:rel}, proving the axis assertion.
+
+Finally the ratio of actual to prescribed entries
+has product one around a square consisting of a move
+in each slot. There is only one intermediate label
+in each order, and the commutators include adjoints.
+Both underlying graphs are connected, allowing
+reverse moves. For the exterior graphs this follows
+from the matching argument of
+Theorem~\ref{thm:ab-rigid} and Lemma~\ref{lem:mix-rigid}.
+Any loop is a product of such squares and loops
+in the two axes: interchange successive moves of
+different slots, then transport loops to the axes
+by a path in the other graph. Thus the ratios are
+vertex signs, fixed from the common origin. This
+gives the simultaneous orders.
+\end{proof}
+
+\subsection{An integral test even for repeated lengths}
+
+For the other primitives in \eqref{eq:mix-source}
+one sign per line is left to determine. This arises
+only for $\omega=1$, with $d>d_*$. Work in the vector
+spinor kernel. In its fixed chain model let $V$ be the
+elementary abelian group of all even products of the
+individual chain negations. In B scale the form to
+make the common primitive sign positive. Such scaling
+does not affect proper spinor signs. Thus $V$ lies
+in the spinor kernel and centralizes $u$.
+
+\begin{thm}\label{thm:mix}
+With the above choices, for arbitrary mixed rational
+arguments the signed value is
+\begin{equation}\label{eq:mix-main}
+ E_{U,\lambda}
+   =\sum_{d,[w],[v]}
+     \frac{\pair{U\otimes[\lambda]}
+       {A^c_w A^x_v(p_d\otimes 1)}}{z_w z_v}\,
+                              J^c_w J^x_v F_{d,k}.
+\end{equation}
+Here $[\lambda]$ denotes the unit vector for the
+quotient bipartition. Use $|w|=r-r_d$, $|v|=m$,
+and each compatible initial Witt sign, with one term
+per pair of signed cycle types. In a fixed defect
+space only that $d$ occurs.
+
+Determine the signs for $d>d_*$ in increasing order,
+at $r=r_d$, $\lambda=\delta_k$. Take any symbol $U$
+in the primitive distribution of the specified sign.
+Let $\chi$ be its ordinary self-twisted row, using
+$\chi_{\kappa(2)}$ in D. Keep the unique sign for
+which
+\begin{equation}\label{eq:mix-int}
+        b\longmapsto
+       \tfrac12(\chi(bu)+E_{U,\delta_k}(bu))
+                         \qquad (b\in V)
+\end{equation}
+has algebraic integer Fourier coefficients on $V$.
+This gives the individual spinor pairs by the
+ordinary sums and the transports at the beginning
+of the section. In B with $\omega=-1$ use the actual
+spin lifts also in \eqref{eq:mix-main}.
+\end{thm}
+\begin{proof}
+The formula is orthogonal expansion by
+Proposition~\ref{prop:mix-identify}. The sign of
+$F_{d,k}=\Phi(p_d\otimes 1)$ at the smallest vertices
+was a choice of order. At any later test only the
+empty monomial of the new line occurs. An actual
+character passes \eqref{eq:mix-int}, since the
+coefficients are traces of $u$ on the $V$ weight
+spaces.
+
+Put $b'=(t-d)/2$. The two triangular lists have
+exactly $b'$ common lengths, each repeated twice
+in the union, with $d$ single lengths. Indeed for
+$k<d$ the two lists have opposite residues modulo
+four, and for $k\ge d$ the shorter is a tail of
+the longer. For a prescribed assignment to the
+sign spaces the support on $V$ has $2^{b'}$ elements.
+Choose one negative chain of each repeated length,
+keeping the singles fixed. In D take also the
+central translates, a disjoint second set since
+$d>0$. On this affine subspace the mark is a constant
+times a linear character. To see it, interchanging
+two equal chains uses a reflection on their
+multiplicity plane with primitive sign $\kappa(2)$.
+Correct determinant by one chain negation of square
+spinor sign. Thus each swap multiplies the mark by
+$\kappa(2)$, and the central translate has its fixed
+central character.
+
+The difference of the two candidates for
+\eqref{eq:mix-int} has magnitude on this support
+\[
+        2^{b'} q^{(D_i+D_j)/2}
+\]
+by the primitive coefficient and \eqref{eq:mix-source}.
+Extend the linear character just found to $V$.
+The corresponding Fourier coefficient of the
+discrepancy has absolute value
+\[
+        2^{1+[e=0]-d}q^{(D_i+D_j)/2}
+\]
+since $|V|=2^{t-1}$. It is a power of two times a
+unit at every prime above two, with negative exponent
+of two since $d\ge3$ in B and $d\ge4$ in D at this
+test. Hence both signs cannot pass. This proves
+the recursion and the theorem.
+\end{proof}
+
+\subsection{Local evaluation of a word}
+
+The following specifications suffice to use
+\eqref{eq:mix-main} and \eqref{eq:mix-axis} without
+a new two-variable Green matrix. In a nonempty
+starting group use \eqref{eq:gr-local}, with
+\eqref{eq:mix-source} in place of \eqref{eq:gr-seed}
+and the two cycle lists kept distinct. On a tuple
+of block scalars $\alpha$ the weight is
+$\prod_{c\text{ cycles}}\kappa_\tau(\alpha_{j,\tau})$,
+one factor per actual cycle, and the regular constant
+is $\prod g_{q^j}$ over both lists. Use one residual
+semisimple position per assignment, keeping both
+kernel translates separately if the residual
+semisimple point is central. In the latter case
+evaluate the actual mark at each translate.
+If both spaces are present their volume translates
+are conjugate by a reflection in each of the same
+norm class, as in Section~\ref{sec:cores}.
+A repeated assignment when $i=j$ counts just once.
+Always test conjugacy of the full tuple and transport
+the local mark by that conjugator.
+
+Indeed transitivity and the product in
+Proposition~\ref{prop:mix-ind} force exactly these
+positions, so the connected-centralizer count of
+\eqref{eq:rel-local-sum} applies. On each sign factor
+use its $\lambda_i$ or $\lambda_j$ and the assigned
+primitive signs. Both lists of cycles assigned there
+enter the same relative Weyl permutation, with twist
+\eqref{eq:rel-twist}. An empty seed on an enlarged
+space uses the corresponding two-block calculation
+of Section~\ref{sec:ell}, with both end orientations
+kept when required. The free factors use
+\eqref{eq:ell-a}. For the formal vacuum use
+\eqref{eq:ell-local} with the actual block source
+and central character, and in D the two orientations
+as specified above. This also covers the empty
+residual semisimple position. In particular
+$\omega=-1$ leaves a signed dependence on the
+covering lift in the final answer.
+
+\subsection{Two checks using central sectors}
+
+There is a useful check of orthogonality between
+the slots. Take $i>j\ge2$ in \eqref{eq:mix-match}
+and the four single insertions of length one,
+two signs for each slot. In D choose the initial
+Witt signs to give the same final central sign.
+These columns need not belong to the same series.
+Use one lift over each eligible projective class,
+with weight the reciprocal of the projective
+centralizer order. This is the full inner product
+within one central sector by counting lifts. As
+before divide by two for differences.
+
+Use the first assignment in D, suppressing the
+common absolute factor $\sqrt{Aq/b_0}$. As in the
+checks of Sections~\ref{sec:rel}
+and~\ref{sec:graph-values}, the effective weight
+per vector class is $Aq/|C|$ for vector centralizer
+$C$. The assignments remain distinct: even if the
+dimensions become equal, lengthening by four or
+adding two parts of size two does not give the
+other seed. On enlarging $T_b$, $b=i,j$, the two
+rows of the local table have entries
+\[
+       (1,(-1)^b),\qquad
+       q^b(q+1,(-1)^b(1-q))
+\]
+for $x$, up to common row phases and whole column
+signs. For $c$ multiply the entry of return $\tau$
+by $\tau\kappa(-1)$ on the negative space only.
+Indeed the scalar character is the only change on
+this assignment. The two returns are orthogonal
+on each enlargement by the rank-one calculation.
+For equal return the cross product between the
+slots from the two enlargements is therefore
+$2(1+\tau\kappa(-1))/(q-\tau)$.
+The free inversion pairs in the cyclic group
+of order $q-\tau$, omitting $1,-1$, contribute
+$4/(q-\tau)$ times the sum of their quadratic
+characters, namely $-(1+\tau\kappa(-1))/2$.
+Thus this cross product vanishes too. Each squared
+norm is two by the same rank-one table.
+
+For an independent check take $q=3$, $r=a=1$ in B.
+Use \texttt{O7(3)} of \cite{CT}, its projective
+rows for \texttt{2.O7(3)} and the fusion to
+\texttt{O7(3).2}. The predicted pair degrees for
+trivial and Steinberg labels are $910,8190$ for
+$\omega=1$, and $1456,13104$ for $\omega=-1$,
+by dividing the connected Jordan degrees by two.
+For each degree take the two rows exchanged by
+the diagonal action. In the projective sector
+there are three rows at each degree, but just one
+exchanged pair even on taking absolute values in
+the fusion test. On the $58$ projective columns
+($30$ eligible for negative sign), in each sector
+the four residuals after subtracting the two pair
+means have ordinary Gram
+$I_2\otimes(\delta_{ij}-1/2)_{1\le i,j\le2}$.
+On the two regular columns of centralizer order
+$27$ the lower pair in each sector has entries
+$1,-2$ in opposite orders and the other pair
+vanishes. This agrees with the magnitude three
+from lengthening the chain of size three, with
+$g_q^2=-3$. The comparison does not assign the
+absolute rational marks.

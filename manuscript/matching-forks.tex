@@ -1,0 +1,371 @@
+\section{Matching forks in a half-spin quotient}\label{sec:mix-half}
+
+Take the type D mixture of Section~\ref{sec:mix} with
+$r,a>0$ and $a$ even. The group is split, $x^2=-1$
+and $c=1$. Use the quotient $f$, volume $v$ and coset
+character $\varepsilon$ of Sections~\ref{sec:half}
+and~\ref{sec:hc}. We treat the spinor pairs. Descent
+to the image of spin requires $\chi_Z=1$ in
+\eqref{eq:mix-central}. For a nondegenerate $U$ the
+diagonal action with cocycle $v$ exchanges the two
+ordinary rows. Thus each orbit of two constituents
+gives an induced irreducible of the half-spin group
+which vanishes on the other coset. The restriction
+is the corresponding sum from Theorem~\ref{thm:mix}.
+Here we use ordinary index-two Clifford theory.
+
+For a degenerate symbol, necessarily $\delta=+$ and
+$r$ even, exactly one relative fork gives an exchanged
+pair, treated in the same way. The other gives two
+stable characters, each with two extensions. We call
+this the matching relative fork, taking as $b$ the
+exchange with $\lambda_b(v)=1$. This convention is
+specified by the quotient. The problem is to calculate
+the two extensions for a specified dual label, including
+their relative order on the other coset. Pullback
+alone cannot distinguish them.
+
+\subsection{A parabolic with two possible lifts}
+
+Put $r=2l$. A degenerate symbol has two identical
+partitions $\nu\vdash l$. In the dual vector space
+select maximal isotropic $r$-spaces on each of the
+two $c$ factors and take their sum. Use matching
+frames such that the exchange of the selected spaces,
+together with inversion on the $x$-space, preserves
+the quotient dual point. One of the two relative
+choices does so: changing one frame multiplies the
+component by $a_0$, which pairs negatively with $v$.
+Denote by $M$ the corresponding rational split
+parabolic Levi, with linear selection of size $2r$
+and residual rank $a$. Use a fixed lift in its dual.
+The other lift is distinguished in this Levi, just
+as in Section~\ref{sec:hc}: its only possible
+nonidentity projected component is the indicated
+negation, which survives. Thus pullback is isometric
+on this Levi series.
+
+In the ambient group multiplication of the dual
+point by the central kernel of projection is realized
+by $a_0$, by the same commutator test. It acts on
+the labels by reversing both forks. Equivalently,
+central twisting by $\varepsilon$ interchanges
+the two choices of simultaneous forks. The surviving
+component $b$ fixes both matching choices. Each gives
+a pair with the chosen $\lambda$ on $x$.
+Its sum $S_\nu$ is the ordinary quotient torus expansion
+for that connected label, with \eqref{eq:half-k}.
+Indeed both forks are uniform by
+Section~\ref{sec:orth}, as is the linear or unitary
+factor. Restriction of this expansion from a regular
+embedding gives the two members once each. The
+identifications follow by the component pairing
+\cite[\S\S8--11]{Bonnafe}. All four extensions restrict
+to the two stable members already calculated. Order
+the differences on the image by taking the matching
+difference of Corollary~\ref{cor:gr-fork}, using
+$E_{U,\lambda}$ of \eqref{eq:mix-main}.
+
+For each $\rho\vdash r$ take the individual difference
+$T_\rho$ of $M$ with the two selected labels $\rho,\rho$
+and residual label $\lambda$. We specify its order
+below. In the ordinary induction from this Levi, the
+single-factor coefficient at a fork of $\nu$ is its
+Weyl group multiplicity on restriction from $W(D_r)$
+to the selected $S_r$. Indeed this is principal series
+parabolic induction in the connected Jordan comparison
+\cite[Theorem 4.7.2]{GM}. The sum over both forks is
+$c_{\nu\nu}^{\rho}$, the Littlewood--Richardson
+coefficient, by restriction of the signed permutation
+character with bipartition $(\nu,\nu)$ to the permutation
+group. In particular for $\rho=2\mu$, doubling each
+part of $\mu\vdash l$, one must have $\nu\unrhd\mu$.
+At $\nu=\mu$ exactly one fork occurs, once, by the
+highest weight term of $s_\mu^2$. Use that fork
+on both factors as the first choice at $\mu$.
+This fixes the labels by the selected spaces, without
+an implicit naming convention for a split torus.
+
+The ordinary comparison gives the product of these
+multiplicities for a matching choice, since its
+component orbit in the quotient is a singleton. The
+source pair sum is likewise the restriction of one
+connected label. Positivity for the rational parabolic
+then gives the same triangular vanishing for the
+signed coefficients. At $\nu=\mu$ the first choice
+receives a signed unit, the other zero. Indeed the
+two source members are exchanged by the diagonal
+action interchanging the target members and their
+ordinary sum has multiplicity one there.
+
+\subsection{Positive cycles}
+
+For $\pi$ a permutation type of $r$ write
+$c_\pi=|C_{S_r}(\pi)|$ and $s_\pi$ for its number
+of cycles. Inside the selected linear group refine
+into two-blocks with permutation $\pi$, using the
+diagonal permutation in the two connected factors.
+Transport the chosen dual lift \emph{inside} the
+connected centralizer in the dual Levi. Let $B_\pi$
+be the resulting source difference on the refinement
+and $C_\pi$ its induction to $M$. Choose its order by
+pullback so the regular two-block references and
+residual order agree with Section~\ref{sec:mix}.
+Here the residual difference is the one orientation
+whose negator preserves the dual lift. Choose its
+order $D_0$ so that $(D_0+D_0^R)/\sqrt2$ is the
+even vector there. The refinement is isometric under
+pullback for the same reason as $M$.
+
+Choose a sign $e_\pi$ so that the linear part of the
+pulled-back $e_\pi C_\pi$ has the same value at a
+fixed regular unipotent of $\SL_{2r}(q)$ as for
+$\pi=1$. Use $e_1=1$. This comparison uses the
+regular restriction rule $(G')$ in
+Section~\ref{sec:ell}, with the residual factor
+omitted. Equivalently take the regular reference on
+a product with a residual regular class function of
+value one for this calculation. Set
+\[
+       F_\pi=e_\pi R_M^G C_\pi,\qquad
+       Z_\rho=\sum_{[\pi]}\frac{[\rho](\pi)}{c_\pi}F_\pi .
+\]
+
+\begin{lem}\label{lem:mh-order}
+There are orders for which $Z_\rho=R_M^G T_\rho$.
+In the half scalar product on the nonlifting coset,
+with its own probability measure, one has
+\begin{equation}\label{eq:mh-gram}
+        \pair{F_\pi}{F_{\pi'}}_{\rm out}
+           =[\pi=\pi']\,[\text{all parts of }\pi
+                         \text{ even}]\,2^{s_\pi}c_\pi .
+\end{equation}
+\end{lem}
+\begin{proof}
+First work inside $M$ after pullback. Refinement
+gives orthogonal columns of half squared norms
+$c_\pi$ by the linear-block calculation in
+Section~\ref{sec:triangular}. Only $T_{(r)}$
+is nonzero on a regular linear unipotent times
+a nonzero residual test, by the compression formula
+of Section~\ref{sec:signed} and the ordinary type A
+regular value. Its coefficient is odd by the ordinary
+comparison, so Parseval makes it a signed unit for
+each $\pi$. This proves the sign rule. The comparison
+works inside any grouped split linear block as well.
+
+For an ordered partition of $r$ average the normalized
+columns over the product of permutation groups on
+the parts. By transitivity this is induction of
+the tensor with trivial partition on each grouped
+block, with a common order. Indeed on each group
+the normalized average gives its row by the preceding
+unit coefficients and equality of norms. The product
+signs agree with the normalization on $M$ by the
+unique rational flag at the regular linear class,
+or by the coefficient at the row, as in
+\eqref{eq:rel-h}. In the ordinary comparison the
+multiplicities are the squares of the Kostka numbers
+for this partition. Hence the signed coefficients
+are triangular in dominance order with unit diagonal
+up to signs, by positivity and parity. The isometry
+taking permutation class indicators multiplied by
+$c_\pi$ to $e_\pi C_\pi$ therefore takes the irreducible
+symmetric group rows to the $T_\rho$ up to order:
+orthogonalization of the permutation characters in
+decreasing dominance order gives those rows. The
+Levi isometry lifts the identity to the quotient.
+
+For the second assertion use transitivity directly
+from the refined Levi. A split pair gives zero in
+Mackey's formula. No selected pair can go into the
+other residual group since its two eigenvalues are
+of type $c$ and the residual spectrum is of type $x$.
+Thus the identifications are the $c_\pi$ permutations
+commuting with the return and the independent
+reversals of whole cycles. There is no identification
+for different types. The residual group absorbs the
+unused even frame changes. All positions are rational
+by the connected intersection argument of
+Proposition~\ref{prop:gr-ind}.
+
+A reversal on $j$ letters changes the lift in the
+refined dual Levi by the $j$th power of the central
+kernel element. In fact each selected pair has
+logarithms $0,1/2$ modulo integers, and inverting
+both changes their sum by an odd integer. Use the
+lattice $X_\eta$ of Section~\ref{sec:half}. Commuting
+permutations preserving the selected signs do not
+change the lift. After pullback the matching signs
+are positive: the symplectic multiplicity transport
+fixes the regular reference and acts identically on
+the residual group. The isometry on each lifted
+series therefore gives a contribution one to the
+ordinary half scalar product for an even total number
+of reversed letters and to the product with the
+$\varepsilon$ twist for an odd total. Subtraction
+gives the coset product. Summing over the choices
+of reversals gives $\prod_{j\in\pi}(1+(-1)^j)$,
+as asserted.
+\end{proof}
+\subsection{Triangular recovery}
+
+For descending dominance order on partitions of $l$
+form the matrix
+\begin{equation}\label{eq:mh-chol}
+  H_{\mu\nu}
+     =\sum_{\pi\ {\rm all\ even}}
+         \frac{2^{s_\pi}}{c_\pi}
+                    [2\mu](\pi)[2\nu](\pi).
+\end{equation}
+Put $U_\mu$ equal to the degenerate symbol at $\mu$.
+Use the matrices of Section~\ref{sec:mix} at the
+given $x$ label and set
+\begin{equation}\label{eq:mh-diag}
+   d_\mu=\sum_{[\pi]}\frac{[2\mu](\pi)e_\pi}{c_\pi}
+                 \pair{U_\mu}{A^c_{\pi^+}1},
+\end{equation}
+where $\pi^+$ uses positive cycles and $1$ is the
+empty $c$ symbol.
+
+\begin{thm}\label{thm:mh}
+Each $d_\mu$ is a sign. Factor $H=LL^{\rm t}$ with
+$L$ lower triangular of diagonal $d_\mu$. On the
+nonlifting coset the ordered differences for the
+first fork choices are the column
+\[
+                     L^{-1}(Z_{2\mu})_\mu .
+\]
+For the simultaneous opposite choices negate the
+column. Together with the prescribed restrictions
+and the ordinary sums this gives all the extensions
+in question.
+\end{thm}
+\begin{proof}
+Each induction is negative under the diagonal action
+of cocycle $z$, since the source is. Thus its expansion
+uses only differences, by equivariance. Nondegenerate
+targets have zero values off the image, and the two
+oriented differences at $\nu$ agree on the image and
+are opposite on the other coset by the $\varepsilon$
+twist. For distinct $\nu$ the first differences on
+that coset are orthonormal in half norm by ordinary
+orthogonality against each other and their twists.
+The coefficient matrix there is triangular with
+signed unit diagonal by the parabolic calculation.
+Its Gram matrix is \eqref{eq:mh-chol} by
+Lemma~\ref{lem:mh-order}.
+
+At the diagonal only the first fork choice occurs.
+Its signed coefficient can consequently be read on
+spin. For the pullback of $F_\pi$ add the reflected
+copy and divide by $\sqrt2$, taking the reflection
+in the residual space. By the order of $D_0$ and
+transitivity the result is
+$e_\pi J^c_{\pi^+} E_{0,\lambda}$. The corresponding
+combination for the matching difference is
+$E_{U_\mu,\lambda}$, giving \eqref{eq:mh-diag}.
+A triangular Gram factor with prescribed nonzero
+diagonal is unique, since the quotient of two such
+factors is orthogonal and unitriangular. This proves
+the theorem. In particular the choice of signs uses
+more than the Gram matrix.
+\end{proof}
+
+There is a check independent of the character values.
+For $\pi=2\sigma$ one has
+$c_\pi=2^{s_\sigma}c_\sigma$. The rim-hook rule on
+the two runners gives
+\[
+          [2\mu](2\sigma)=
+             \sum_\nu c_{\nu_0\nu_1}^{\nu}[\nu](\sigma),
+       \qquad (\nu_0,\nu_1)=\text{the $2$-quotient of }2\mu .
+\]
+Indeed every even removal is on one runner and the
+total interleaving sign is positive since the diagram
+can be tiled by horizontal dominoes. The two quotient
+partitions consist of alternate parts of $\mu$.
+Thus \eqref{eq:mh-chol} also equals $KK^{\rm t}$ where
+$K_{\mu\nu}=c_{\nu_0\nu_1}^{\nu}$. The least dominant
+term in the product is the union of those parts,
+with coefficient one by transposing the highest
+weight rule. Consequently $L_{\mu\nu}=K_{\mu\nu}d_\nu$.
+
+\subsection{Evaluation of the refined input}
+
+We describe how to compute $F_\pi$ on the nonlifting
+coset. There is a central character to retain before
+applying Section~\ref{sec:hc}. Let $\mathbf A$ be the
+connected torus of the $r$ block scalars in the
+refinement, and decompose $v=\alpha(-1)v_0$ as there.
+Let $\widehat{\bG}_0$ be the residual spin group
+and $\bG_0$ its quotient by $v_0$. Replace the
+residual product in \eqref{eq:hc-prod} by
+\[
+    \mathbf U=(\mathbf A\times\widehat{\bG}_0)/
+                       \langle(\alpha(-1),v_0)\rangle .
+\]
+Together with the special two-block factors this
+maps by central isogeny onto the refined Levi. The
+kernel generators identify the special $-I_i$
+with the product of the scalar $-1$ on that block
+and $z_0$, by the determinant-root calculation of
+Section~\ref{sec:hc}.
+
+On $\mathbf A^F$ use the product $\theta$ of the
+quadratic characters on the returning parameters.
+It is trivial on $\alpha(-1)$ since $r$ is even
+and all cycles are positive. Extend it to a character
+$\theta'$ of $(\mathbf A/\langle\alpha(-1)\rangle)^F$.
+This uses just a torus of index two on rational
+images. Pull back the actual dual point to the
+product datum, and on $\mathbf U$ remove the central
+twist corresponding to $\theta'$ via the map to
+this last torus. The remaining function factors
+through $\mathbf U/\mathbf A=\bG_0$. Use this
+residual dual lift for the ordered difference
+$\Delta_0$ of Sections~\ref{sec:half} and~\ref{sec:hc}.
+Indeed the scalar character is then trivial and
+Lang applies to $\mathbf A$. Equivalently project
+the twisted dual point along the connected quotient.
+The residual negator survives since the simultaneous
+negator centralizes the initial lift and the removed
+central twist. At residual rank two the minimal-core
+argument of Theorem~\ref{thm:half} is unchanged:
+$D_2=A_1+A_1$, the minimal Levi selects one $A_1$,
+the relative group has one signed letter, and the
+two partitions are already the semisimple and regular
+choices of that theorem.
+
+As in Lemma~\ref{lem:hc-prod}, use the product of the
+rank-one differences and $\theta'\Delta_0$ on the
+rational product image, zero outside it. The same
+proof applies because the kernel cocycle still
+flips exactly the two indicated factors. The two
+extensions of $\theta$ change the residual lift by
+the coset twist, which cancels in the product.
+In \eqref{eq:hc-local} use now $F(\alpha)=\alpha(-1)\alpha$
+on the $c$ cycles and the additional factor
+$\theta'(\bar\alpha)$, with $\bar\alpha$ the image
+in the quotient torus. Retain the rank-one values
+in $f_t$ and the factor $e_\pi$ in $F_\pi$.
+
+For a residual partition above its staircase first
+expand $\Delta_0$ into the cycle sources of
+\eqref{eq:hc-main}, or of Theorem~\ref{thm:half} for
+an empty core. Induce in one step from the refined
+Levi with both lists. To verify this use
+\eqref{eq:ell-pull} on the preceding product and
+transitivity. The product assertion determines the
+induced function also off the rational image: a
+semisimple position in the rational image can only
+induce to that image since the quotient is abelian,
+unipotents lift and the obstruction is unchanged
+under inclusion of the inverse image Levi. Thus
+the same orbit count applies to the full refinement.
+Use \eqref{eq:half-k} when no residual group remains,
+keeping both central translates if present. For
+a nonempty staircase use \eqref{eq:hc-local} with
+its single residual position. This prescription
+uses only the earlier unipotent inductions and the
+one extra torus character.

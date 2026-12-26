@@ -15,8 +15,8 @@ Normalize by $c$. For a spinor pair the ambient type is split
 $D_{2r}$ and both dual orthogonal factors have the same Witt
 sign $\delta$. Allow either $\delta$, including the two planes
 at $r=1$. There are no such pairs for negative ambient type.
-Nonsquare multiplier and additional slots are outside this
-formula. The kernel sign $z$ is positive, so evaluate on
+For nonsquare multiplier or a simultaneous self-opposite
+slot use the [two-slot formulas](mixtures.md). The kernel sign $z$ is positive, so evaluate on
 $N=\Omega_{4r}^+(q)$ after vector projection. The central
 sign at $-I$ is $\delta\kappa(-1)^r$.
 
@@ -26,14 +26,14 @@ a proper nonsquare similitude $h_0$ scaling one maximal
 isotropic space. Use actual rational conjugation, with the
 pullback convention of Section 26.
 
-* For equal nondegenerate symbols $U$, the even difference
+- For equal nondegenerate symbols $U$, the even difference
   $E_U$ belongs to $\chi_{\kappa(2)}$. This includes the
   factor $\kappa(2)$ converting the outer formula's
   bilinear reflection sign. The other difference is
   $E_U^{h_0}$ under $\chi_{-\kappa(2)}$. Their sum is the
   unscaled Fourier sum $P$ in (26.1). Form $(\chi\pm D)/2$
   on each pair separately, plus first.
-* For equal-row symbols $U$ take the connected fork choices
+- For equal-row symbols $U$ take the connected fork choices
   separately. Put $\lambda=\lambda_b(\partial h_0)$ using
   the matching frames and lattice pairing of Sections 17
   and 26. The differences for matching and opposite forks
@@ -41,7 +41,7 @@ pullback convention of Section 26.
   $(E_U-\lambda E_U^{h_0})/\sqrt2$. Reversing a matching
   frame changes the component name together with the
   relative fork label.
-* These exhaust the spinor pairs in this domain by
+- These exhaust the spinor pairs in this domain by
   Proposition 26.1. Use the ordinary SO values from
   Section 6, including the nonuniform columns.
 
@@ -152,17 +152,17 @@ proper conjugator sign.
 
 ## Exact regression data
 
-* The numbers of unit orbit vectors, including the equal-row
+- The numbers of unit orbit vectors, including the equal-row
   vectors once, by dual sign from rank zero through eight are
   $(1,0),(1,1),(3,2),(5,5),(12,10),(20,20),(39,36),
   (65,65),(115,110)$. Direct exterior arithmetic gives
   squared norms $z_w$ and zero cross products. The primitive
   distributions at ranks 4 and 16 are killed by all removals.
-* Section 28.8 gives the mixed one-cycle projective Gram
+- Section 28.8 gives the mixed one-cycle projective Gram
   identity for arbitrary $q$. Computing centralizers directly
   from partitions reproduces it for $d=4,8,12,16,20,24$ at
   $q=3,5,7,9,11,25,27,49,81$ for either final sign.
-* In CTblLib <code>O8+(3)</code> the projective rows for
+- In CTblLib <code>O8+(3)</code> the projective rows for
   <code>2.O8+(3)</code> are zero on all 34 ineligible columns.
   The $80$ rows give the identity Gram matrix under the
   projective centralizer weights, using exact cyclotomic
