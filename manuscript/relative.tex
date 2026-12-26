@@ -776,3 +776,239 @@ extension traces persist along the same prime progressions
 as there. This proves the formula even when a denominator
 of the rational interpolation needs cancellation. No
 field-size condition enters the calculation.
+
+\subsection{A check using the whole support in relative rank one}
+
+Take $m=1$ and write $P_+,P_-$ for the two cycle columns.
+One can verify the scalar products directly on classes,
+including the coincidence of the two normalized columns
+on both open partitions. We give the calculation since
+omitting the central scalar on a dual block would change
+the identification of the two rows.
+
+Put $A=2^{2h}q^{E_d/2}=|C_0|^2$. In a sign space of
+initial dimension $T_i$, $i=d,d-1$, call the lengthening
+by four the upper partition, and adjoining two parts of
+size two the lower partition. These are the only partitions
+in this rank-one faithful series. Indeed at fixed difference
+of the numbers of odd parts of the two residues modulo four
+the minimum partition is $\lambda_i$. Adding an extra
+pair of opposite residues costs more than four, since
+$i\ge2$. Increasing existing odd parts by a total of
+four can only lengthen the largest, and the only other
+possibility is the pair of even parts.
+
+The following entries are divided by $C_1$ and taken up
+to a simultaneous sign on each vector class. The last
+column gives the vector special orthogonal centralizer
+order divided by $A$.
+\[
+\begin{array}{l|rr|c}
+   & P_+/C_1&P_-/C_1& |C|/A\\ \hline
+ \text{upper in }T_i+4&1&1&q^2\\
+ \text{lower in }T_i+4&q^i(q+1)&q^i(1-q)&q^{2i+4}(1-q^{-2})\\
+ \text{free linear}&2&0&q(q-1)\\
+ \text{free unitary}&0&2&q(q+1)
+\end{array}
+\]
+There is one class per sign and partition, retaining the
+prescribed primitive signs, and respectively $(q-3)/2$
+and $(q-1)/2$ free classes.
+
+Here is a verification. At the lower partition take the
+first line in the rational flag calculation. If its first
+graded component is on an odd chain of length $r\ge5$,
+the second step after graph cancellation must use
+length $r-2$ by the boundary map. This leaves the
+two-chains in the quotient, which is impossible for the
+seed. For $r=3$ the new length-one line is anisotropic
+and there is no old length one. Thus use one of the
+$q+1$ lines on the paired two-chains. Each of the two
+steps allows arbitrary graphs to the $\lfloor i/2\rfloor$
+longer chains. At the second step, in the hyperbolic
+plane of new lines fix the boundary coordinate to one.
+If there is an old length-one line its coordinate is
+arbitrary, and in either case isotropy determines the
+remaining hyperbolic coordinate. The choices have equal
+weight by the unipotent shears fixing the opposite line.
+The remaining primitive forms are unchanged. This gives
+$q^i(q+1)$, while at the upper partition there is one flag.
+The rank-one matrix \eqref{eq:ell-matrix} has subdiagonal
+$q^{-1}$, so the twisted-to-untwisted ratios before
+correction are one at the upper and $(1-q)/(1+q)$ at
+the lower.
+
+For the transport take the reversal in the symplectic
+multiplicity group of the two-chains and solve Lang
+there. This fixes the reference tuple and the scalar
+lifts of $1,-1$ on the block. Hence the extra factor
+between the two columns is $(-1)^i$ by
+\eqref{eq:rel-twist}, times $1$ on the positive space
+and $-1$ on the negative space. The latter is the ratio
+$(-1)^{(q+1)/2}/(-1)^{(q-1)/2}$ at the negative scalar.
+The product is the same for the two adjacent indices,
+so cancels on normalizing at $x_1$. For a free pair of
+eigenvalues the two scalar positions are inverse to
+one another. They have equal quadratic character and
+are interchanged by a rational normalizer of the split
+or nonsplit torus of the same symplectic multiplicity
+group, preserving the regular tuple. Such a representative
+exists by Lang on the torus. The free factor must have
+a regular two-chain. This gives the last two lines and
+the counts, by deleting $1,-1$ and dividing by inversion.
+
+The orthogonal dimension formula gives the stated orders:
+the lower partition increases the first two column
+heights by two, and its reductive part acquires
+$\Sp_2$. The free centralizers are regular centralizers in
+$\GL_2$ or $\GU_2$. The determinant constraint on the
+unchanged odd chains contributes the same factor as in
+$A$. All vector elements counted have two lifts. As
+in Section~\ref{sec:triangular}, the two lifts and the
+half scalar product cancel. Thus the contribution of
+each displayed vector class is $q/(|C|/A)$ times the
+outer product of its two entries. Each sign space
+contributes $2/(q-1)$ and $2/(q+1)$ on the diagonal
+and zero off it. The free rows supply the rest, giving
+$2I_2$. Hence the two differences $(P_+\pm P_-)/2$
+are orthonormal in half norm. With ordinary scalar
+products the four individual rows after subtracting
+their respective pair averages have Gram matrix
+\[
+                  I_2\otimes
+             \frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+This calculation uses only one value over each vector
+class and remains valid when there are no free linear
+classes.
+
+\subsection{Adjoining the exchanged factors}
+
+We can allow all the additional slots of
+Theorem~\ref{thm:sq}. The subtlety in doing this by a
+product is that the rational points of a central product
+can be larger than the product of the rational images.
+
+\begin{thm}\label{thm:rel-extra}
+Take the hypotheses of Theorem~\ref{thm:sq}, replacing
+defect one by arbitrary odd defect. For higher defect use
+$G_m$ and $\Delta_{\alpha,\beta}$ as in
+Theorem~\ref{thm:rel} on the pure summand. Write $G$ for
+the full spin group, $M$ for the Levi separating the
+exchanged factors as in Section~\ref{sec:paired} and
+$M_{\rm e}$ for their Levi in the spin group of their
+orthogonal summand. Use $D_{\rm e}$ of
+Theorem~\ref{thm:paired} on $M_{\rm e}$ with the same
+multiplier. On $M$ put
+\begin{equation}\label{eq:rel-extra}
+   D(yx)=D_{\rm e}(y)\Delta_{\alpha,\beta}(x),
+       \qquad y\in M_{\rm e},\quad x\in G_m,
+\end{equation}
+and set $D$ to zero outside this product of rational
+images. The ordered difference is
+$\epsilon_G\epsilon_M R_M^G D$. Its sum is given by
+Section~\ref{sec:ordsource} with the additional type A
+factors. These rules compute both individual values on
+every rational class.
+\end{thm}
+\begin{proof}
+We may suppose the exchanged part nonempty. It is split
+of dimension divisible by four. In the Clifford algebra,
+multiplication from the two general spin Levis, taking
+the full residual general spin group on the second
+summand, has connected central kernel
+$\{(a,a^{-1})\}$ on scalars. Indeed the vector images
+are the two indicated factors and the two groups meet
+exactly in the scalars. The factors commute by even
+degree. Hence multiplication is onto also on rational
+points by Lang. The Clifford norms multiply.
+
+The row of this regular embedding pulls back to the
+tensor product of the two rows for the restrictions of
+the dual point, with the same multiplier $\mu$.
+In torus coordinates the two scalar restrictions agree,
+and the connected kernel preserves the return labels.
+More explicitly, torus induction pulls back with
+unchanged Weyl types, by the torus quotient argument or
+\eqref{eq:ell-pull} for the finite part and Lang for
+the connected kernel. The resulting torus projections
+determine the two labels by ordinary type A orthogonality
+and \cite[Proposition 3.3]{P1} on the symplectic return.
+Use the scalar adjustment of Section~\ref{sec:paired}
+on the exchanged factor. Both factor rows have quadratic
+norm self-twist. Tensor their involutions, ordered by the
+two given differences. The tensor descends through the
+scalar kernel and gives the two constituents on $M$,
+since its trace changes sign under nonsquare norm and
+the only possible norm self-twists are the identity and
+the quadratic character.
+
+A rational product representing an element of $M$ has
+inverse norms. Square norms can be made one by an inverse
+pair of rational scalars. For nonsquare norms each
+intertwiner trace is zero by covariance. This proves
+\eqref{eq:rel-extra}, including the zero prescription.
+The two possible decompositions with norms one differ
+by $(z,z)$, which leaves the product unchanged.
+The full adjoint dual centralizer is in the dual Levi:
+the lift centralizer preserves the summands and the
+component negates all entries simultaneously, preserving
+the selected exchanged blocks and the residual space.
+Thus \cite[Theorem B$'$]{BR} gives irreducibility up to
+the indicated degree sign, as in
+Theorem~\ref{thm:paired}. The ordinary Jordan comparison
+in the connected-centre group identifies the label
+because the dual centralizer has not changed. Restriction
+commutes with induction, so the two resulting rows
+indeed have the asserted sum.
+
+We specify the remaining evaluation of $R_M^G D$.
+For each $w$ use the function $b_w$ on $M_w$ given on
+the positions $\alpha t_0 v$ by
+$\theta(\alpha)f_t(v)$ in \eqref{eq:rel-local-sum} and
+zero off their conjugates. Thus $R_{M_w}^{G_m} b_w=B_w$.
+Inside $M$ take the Levi $N_w$ obtained by refining the
+residual group to $M_w$. On it use
+\[
+       d_w(yx)=D_{\rm e}(y)b_w(x),
+       \qquad y\in M_{\rm e},\quad x\in M_w ,
+\]
+again zero outside the rational product. Then
+\begin{equation}\label{eq:rel-extra-eval}
+       R_M^G D=
+       \sum_{[w]}\frac{C_m\varphi_{\alpha,\beta}(w)}
+                          {z_w B_w(x_m)}\,R_{N_w}^G d_w .
+\end{equation}
+Indeed the algebraic product of the two spin factors
+has kernel $\langle(z,z)\rangle$ and the inverse image
+of the refined Levi is the product of the indicated
+Levis. Apply \eqref{eq:ell-pull} to induction inside
+$M$. This gives the product with $B_w$ on the rational
+image. Outside it the induction is zero by the character
+formula: the image is the kernel of the connecting sign,
+contains all unipotents and is invariant under conjugation.
+Now use transitivity.
+
+Finally use the semisimple positions of
+Section~\ref{sec:paired} in $N_w$. Discard those outside
+the rational product. For each of the others choose an
+actual decomposition of its semisimple representative.
+Its unipotent centralizer arguments lift uniquely to the
+two factors. On the exchanged part expand the local
+function by Proposition~\ref{prop:paired-local}. On the
+other part keep $f_t$ and its scalar. These expansions
+multiply on the centralizer by \eqref{eq:ell-pull}:
+the inverse image of the connected centralizer is the
+product of the two centralizers. Indeed a simultaneous
+commutator $(z,z)$ is excluded already on the exchanged
+side, whose vector semisimple centralizer in the linear
+blocks is connected. Equivalently one can take identity
+components and use surjectivity of their product by
+dimension. All new linear blocks now have size two,
+with the two triangular residual systems unchanged.
+Transitivity gives precisely the local computations of
+\eqref{eq:rel-local-sum}, with the added blocks included
+in the same primary factors as the old ones. Transport
+the full source tuple in determining each scalar. This
+proves the evaluation assertion.
+\end{proof}
