@@ -1534,6 +1534,31 @@ ordinary-table numbering, GU induction, or a new quadratic-exchanged
 B₆ value. The separate [outer O₈⁺ computation](outer-orthogonal-traces.md#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)
 also uses rational parabolic induction, with a cubic cuspidal GL factor.
 
+## Two-transvection S8(3) regression
+
+For $g=T(1)\perp I_2\perp I_2\perp(-T(b))$, where $T(b)$ is
+the upper transvection, the ordered symbols $(0,4|1)$, $(1,4|0)$,
+$(0,1|4)$ and $(0,1,4|\varnothing)$ give respectively
+$(74,47,-44,-17)$ at $b=1$ and $(47,74,-17,-44)$ at $b=2$.
+They correspond to rows 9, 8, 7 and 4 of
+[CTblLib 1.3.11, S8(3)](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctosymp2.tbl#L12691).
+
+The column pairs are anchored without comparing those row values.
+The mixed centralizer has order 75,582,720 and the cube is the
+6+2 involution in column 2. The squares have centralizers
+36,733,201,920 and 18,366,600,960 for $b=1,2$, respectively,
+selecting square targets 7 and 8, hence column pairs 30–31 and 28–29.
+The first centralizer is the product of the two transvection
+centralizers, divided by the scalar centre. On squaring, the
+$(2,2,1,1,1,1)$ centralizer has radical order $3^{11}$ and
+reductive factor $\mathrm{Sp}_4(3)\times\mathrm O_2^-(3)$ or
+$\mathrm{Sp}_4(3)\times\mathrm O_2^+(3)$ before that same quotient.
+
+`test/sp8-two-transvection-regression.test.ts` records this alignment
+and checks the full symbolic coefficient polynomials from (6)–(7)
+before the q=3 table values, for both Sp and PSp. The comparison
+includes both negative entries.
+
 ## References
 
 Labels in the proofs identify the inputs used. Section and theorem
