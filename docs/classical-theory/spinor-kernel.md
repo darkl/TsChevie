@@ -845,14 +845,18 @@ staircases.
 For the two exceptional slot types the
 [additional inductions](exceptional-slots.md) give differences
 for minimal 2-cores and for defect-one symplectic labels
-on a quadratic return. In the latter case the ordinary
-coefficients reduce to one new source in each rank $h(h+1)$.
+on a quadratic return. In the latter case the
+[ordinary source formula](ordinary-sources.md) computes all
+pair sums, including the nonuniform part at every defect.
+For the cuspidal symbol in the pure series the
+[signed formula](signed-cuspidal.md) gives the individual
+characters on and off their single mixed difference support.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns
 outside these domains and the recursion. The second is obtaining the part
-orthogonal to torus induction for a nonuniform connected dual
-label, including the exchanged exceptional factors over $q^2$.
+orthogonal to torus induction for nonuniform connected dual
+labels outside the quadratic symplectic return.
 Neither can be inferred from agreement of principal Green tables.
 
 ## Sources

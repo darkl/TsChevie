@@ -1,6 +1,6 @@
 # Exceptional slots and half-spin transport
 
-The proofs are in Sections 19–21 of the article `manuscript/values.pdf` in the source tree.
+The proofs are in Sections 19–23 of the article `manuscript/values.pdf` in the source tree.
 The following rules extend the
 [ordered cuspidal inputs](elliptic-induction.md). All use odd $q$
 with no lower bound, including characteristic three. The group
@@ -18,11 +18,11 @@ distinct slots interchanged by negation. Every such pair in
 the rules below must have matching partitions, constant on
 the Frobenius orbit.
 
-| Centralizer data                                                                                       | Scope and output                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No $x^2=\mu$. Negation is present in the dual Weyl group.                                              | Theorem 19.1 gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. In Spin of type D require even rank.                                                                       |
-| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | Theorem 20.1 gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. Its pair sum is computed by the ordinary torus average only for a uniform label. |
-| Split half-spin in dimension $2n$ with even $n\ge4$.                                                   | Theorem 21.1 applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test.                                               |
+| Centralizer data                                                                                       | Scope and output                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No $x^2=\mu$. Negation is present in the dual Weyl group.                                              | Theorem 19.1 gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. In Spin of type D require even rank.                                                                                                                                                                                                 |
+| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | Theorem 20.1 gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. With no other slots, [Theorem 23.1](signed-cuspidal.md) gives the difference for the cuspidal symbol. |
+| Split half-spin in dimension $2n$ with even $n\ge4$.                                                   | Theorem 21.1 applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test.                                                                                                                                                                         |
 
 In both first cases the geometric and rational component groups
 have order two. Write $a$ for the nonidentity component,
@@ -93,7 +93,7 @@ defect-one labels have projected norm squared $3/4$. On
 these labels the signed difference is fully specified even
 though $E$ is nonzero.
 
-Proposition 20.2 makes the remaining ordinary comparison smaller.
+Proposition 20.2 reduces the ordinary calculation to a set of sources.
 In the symbol basis form the signed matrices for adjoining one
 positive or negative $d$-cycle, by adding a hook or cohook.
 Take the joint kernel of the transposes from the current rank.
@@ -106,14 +106,17 @@ class function per such positive rank, the inverse Jordan
 image of $N_h$ in standard general spin. The rank-zero
 input is the ordinary torus term.
 
-This is a reduction. It still requires the values on the new
-lines and the appropriate two-variable Green operations for
-Lusztig induction. The latter carry known coefficients to
-mixed classes. Choosing an order of the two rows cannot
-supply either input. The argument leaves open the separately
-rational exceptional spaces, the analogous orthogonal
-factors with graph components, and the combination of the
-two exceptional slot types outside the labels of §17.
+The [ordinary source formula](ordinary-sources.md) fixes this
+line by the alternating staircase trace, including its scalar
+by a congruence. On mixed classes the induction uses the shifted
+generalized Green row on the positive space, with the ordinary
+Green rows on the other factors. This gives the whole pair
+sum also for nonuniform labels. Section 23 computes the signed
+cuspidal difference in the pure series. The signed calculation
+leaves open other higher defects, the separately rational exceptional
+spaces, the analogous orthogonal factors with graph components
+and combinations of both exceptional slot types outside the
+labels of §17.
 
 ## Half-spin on the other coset
 

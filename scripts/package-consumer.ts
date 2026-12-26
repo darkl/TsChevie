@@ -75,6 +75,8 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'docs/classical-theory/elliptic-induction.md',
     'docs/classical-theory/exceptional-slots.md',
     'docs/classical-theory/faithful-uniform.md',
+    'docs/classical-theory/ordinary-sources.md',
+    'docs/classical-theory/signed-cuspidal.md',
     'docs/classical-theory/signed-induction.md',
     'docs/classical-theory/spinor-kernel.md',
     'docs/coverage.md',
