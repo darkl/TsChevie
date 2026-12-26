@@ -314,3 +314,200 @@ $L_1(x_m)=\pm C_m$. Since every $L_w$ has coefficient
 $\pm1$ on the row, this proves the first assertion of
 Theorem~\ref{thm:rel}. Order the row by its value $C_m$.
 Then every $P_w$ has coefficient one on it.
+
+\subsection{Compatibility of the orders}
+
+Write $\Phi_m$ for the isometry from class functions of
+$W_m$ to $\mathcal D_m$ taking $z_w{\bf1}_{[w]}$ to $P_w$.
+Use the characteristic map with alphabets $X,Y$ as in
+Section~\ref{sec:dom}. We have proved
+$\Phi_m(h_m(X))=\Delta_{(m),\varnothing}$ by taking the
+scalar product with the row and using equality of norms.
+We next need two integral operations on these isometries.
+The issue is that changing the order separately in the
+different terms of an induction would spoil integrality
+of an average.
+
+Separate one cycle $(j,\tau)$ with $\tau=\pm1$ and write
+$k=m-j$. For a difference in $\mathcal D_k$ take the
+individual difference in the separating Levi with this
+residual label. Fix its sign by requiring its restriction
+to the derived product to be
+\[
+                       D_2\boxtimes\Delta ,
+\]
+where $D_2$ is a fixed order of the rank-one difference
+on return and $\Delta$ is the given difference. The
+tensor rule of Section~\ref{sec:triangular} gives a unique
+linear map with this prescription. The label on the
+residual group is unchanged: restriction of the regular
+embedding to the factor transports its torus projections,
+which distinguish its unipotent labels
+\cite[Proposition 3.3]{P1}. In particular restriction to
+the derived product is injective on the indicated
+difference space.
+
+Follow this map by induction to $G_m$ and choose the
+overall sign giving coefficient one from row to row.
+This is possible by Proposition~\ref{prop:triangular-K},
+which also shows that no other input has a coefficient
+at the row. Denote the resulting operation by $I_{j,\tau}$.
+Then
+\begin{equation}\label{eq:rel-insert}
+             I_{j,\tau}P_v=P_{v\cup(j,\tau)} .
+\end{equation}
+Indeed refine the residual group according to $v$. On
+restriction to the derived product, induction from the
+refinement acts by the identity on the first factor and
+by the residual induction on the other. This follows
+by the torus quotient argument of
+Lemma~\ref{lem:all-det-unitary}. The smaller Levi contains
+the connected centre and maps onto the same quotient torus,
+with connected kernel the Levi in the derived group.
+The difference of the refinement restricts there to
+$\pm D_2\boxtimes E_v$ by the tensor rule. To see the
+rule on the \emph{whole} residual Levi, one can first
+restrict both factors further to their derived groups.
+Off the product of this derived group and the connected
+scalar tori the difference vanishes by the two-chain test,
+and on those tori the common scalar character is fixed
+by the balanced dual point. Hence transitivity and
+injectivity give \eqref{eq:rel-insert} up to sign.
+Comparing the two coefficients at the row gives the plus
+sign. In particular the right hand side is independent
+of the order in which the letters were separated.
+
+We give the second operation in detail. Group $j$ letters
+into a single rational split block of dimension $2j$,
+with Levi $M$. In the regular embedding its group is
+$\GL_{2j}(q)\times\mathrm{GSpin}_{d^2+4k}(q)$ with norm
+the product of determinant and residual norm, using the
+usual lift on the hyperbolic summand. Its kernel is $M$.
+The linear label is a partition $\lambda$ of $j$ in
+$\GL_j(q^2)$. Fix either order $D_\lambda$ of the
+difference on $\SL_{2j}(q)$ for this label. There are
+exactly two determinant self-twists of the general linear
+row, since a scalar preserving $\{c,-c\}$ is $1$ or $-1$
+and the two entries are on one orbit. Thus we obtain
+maps $T_\lambda$ to differences on $M$, specified by
+restriction $D_\lambda\boxtimes\Delta$ to its derived
+product. Indeed the product of the two quadratic
+intertwiners on the general linear and general spin
+factors has these signed traces. The common self-twists
+give squared norm two for the restricted sum, and the
+two eigenspaces are exchanged by nonsquare norm. The same
+argument works with the linear block refined into orbits
+of two-blocks, using the product of return determinants
+with field norms. In particular the signs in this
+description are independent of the residual label.
+
+Refine the linear part by $\pi\in S_j$ on its two-blocks,
+all positive, and induce inside $M$. For a fixed residual
+difference the resulting vectors $A_\pi$ for the different
+cycle types are an orthogonal basis with half squared
+norms $|C_{S_j}(\pi)|$, by the refinement calculation of
+Section~\ref{sec:triangular}. Their matrix in the
+$T_\lambda$ is independent of that difference when ordered
+by the product prescription. In fact on the derived
+product the induction is again the exterior induction
+tensored with the identity. The coefficient at
+$T_{(j)}$ is odd by \eqref{eq:dom-par}: the torus on the
+linear return has type $\pi^2$ and the trivial character
+has torus coefficient one. Parseval as above forces every
+such coefficient to have absolute value one. Choose the
+sign of each $A_\pi$ to give coefficient one. Then, as
+maps,
+\[
+                   T_{(j)}
+          =\sum_{[\pi]}\frac{A_\pi}{|C_{S_j}(\pi)|}.
+\]
+
+For induction from $M$ to $G_m$ the ordinary comparison
+at residual label $(\gamma,\delta)$ has coefficients of
+\begin{equation}\label{eq:rel-group}
+       s_\lambda(X\cup Y)s_\gamma(X)s_\delta(Y).
+\end{equation}
+Indeed the Levi is split with a rational parabolic.
+In the Jordan comparison of Section~\ref{sec:sq} expand
+the linear unipotent label in the tori of $\GL_j(q^2)$
+itself. Each positive cycle of length $a$ gives $H_a^+$,
+which acts by $p_a(X)+p_a(Y)$ for any fixed odd defect:
+the crossed beads are precisely the rim-hook height.
+Thus the ordinary multiplicity at the row is one for
+$\lambda=(j)$ and the residual row, zero otherwise.
+The same vanishing holds for differences since rational
+parabolic induction is positive on each constituent.
+In the multiplicity-one case the signed coefficient is
+a unit. Choose its sign to be positive by choosing
+$D_{(j)}$.
+
+For $A_\pi$ followed by this induction, transitivity gives
+$P_{v\cup\pi^+}$ on input $P_v$, up to sign. This is the
+same restriction-to-product argument as for
+\eqref{eq:rel-insert}, now with the refined linear factor
+kept fixed. Here $\pi^+$ has all cycles positive. The
+coefficient at the row again gives the plus sign by the
+two preceding paragraphs. Consequently the image under
+$\Phi_m$ of
+\begin{equation}\label{eq:rel-h}
+          h_j(X\cup Y) f(X,Y)
+\end{equation}
+is integral in individual differences whenever $\Phi_k(f)$
+is integral. This uses the characteristic map identity
+$h_j(X\cup Y)=\sum_{[\pi]}\prod_{a\in\pi}
+(p_a(X)+p_a(Y))/|C_{S_j}(\pi)|$, with cycle lengths
+counted with multiplicity. For $j=m$ its coefficients
+modulo two are precisely those of $h_m(X\cup Y)$ by
+\eqref{eq:dom-par} and \eqref{eq:rel-group}.
+
+\subsection{Identification of the characters}
+
+Induct on $m$ from Theorem~\ref{thm:triangular}.
+Under $\Phi$, insertion of $(j,\tau)$ is multiplication
+by $p_j(X)+\tau p_j(Y)$, by \eqref{eq:rel-insert}.
+Its support on a Schur product of smaller total size and
+the absolute values of its coefficients are the prescribed
+ones by Proposition~\ref{prop:triangular-K}. We may now
+apply the integral argument of Section~\ref{sec:dom}.
+We recall how each ambiguity is removed.
+
+Two different one-box parents share at most one child.
+Their plus scalar product makes their signs there agree,
+so one can order the target differences with all one-box
+plus entries positive. Pairing the minus vectors with
+these plus vectors forces the first- and second-partition
+signs at every child with two parents. The children left
+at any nonempty parent are rectangles in the same single
+partition, so its own plus and minus pairing forces those
+signs as well. For the empty parent use the known row.
+Thus one-box multiplication in each alphabet separately
+is identified. At a mixed child of a longer hook, remove
+one box in the unchanged partition. The corresponding
+one-box vector in that alphabet has just this child in
+common with the cycle vector, fixing its coefficient.
+Since cycle vectors span, all mixed coordinates agree.
+
+Subtract those coordinates from \eqref{eq:rel-h} for
+$f$ a Schur function of positive size in one alphabet.
+This gives integrality for multiplication by $h_j$ in
+that alphabet. At $j=m$ use the known row to obtain the
+other row by subtraction. Jacobi--Trudi and norm one
+now give signed individual differences in all coordinates.
+The one-box vectors recover each predecessor set and hence
+each partition, with the sole ambiguity between the row
+and column of size two. The known row in $X$ and the
+parity of \eqref{eq:rel-h} distinguish them in both
+alphabets. The plus entries give the chosen signs. This
+proves \eqref{eq:rel-diff} and Theorem~\ref{thm:rel}.
+\hfill$\square$
+
+\begin{cor}\label{cor:rel-hooks}
+With these orders the matrix of $I_{j,\tau}$ has entry
+$(-1)^a$ for a rim hook of height $a$ added to the first
+partition and $\tau(-1)^a$ for one added to the second,
+and zero otherwise.
+\end{cor}
+\begin{proof}
+Apply \eqref{eq:rel-insert} and the ordinary rim-hook
+rule to \eqref{eq:rel-diff}.
+\end{proof}
