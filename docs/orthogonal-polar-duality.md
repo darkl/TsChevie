@@ -469,37 +469,34 @@ The following comparisons use formal polynomial coefficients.
 
 ## Implementation and further fibres
 
-The two unweighted selectors below are implemented. The weighted dual quotient
-fibres in the final construction remain a separate implementation slice.
+The unweighted selectors `polar-r-dual` and `polar-s-dual` implement the
+following contract. The two weighted quotient families constructed at the end
+have their formulas proved here and await public selectors.
 
-1. Keep these two selectors in the **unweighted** GO and PGO family
-   with the single multiplier coordinate and vector rank at least
-   three. Select the partner by its source R or S. Use the degree
-   formulas directly, including the signed middle term for S.
-2. After the usual validation use `goOuterSteinbergData` once.
-   Its `sign` and `exponent` are $\sigma,E$. Return zero for a
-   nonidentity exchanged label or more than one mixed block.
-   With exactly one mixed block, only that block can contribute,
-   and it must have length one and $m_i-\ell(\alpha_i)=1$.
-   With none, initialize Z and consider every singleton.
-3. Share the per-block Steinberg coefficient calculation with
-   `goOuterLineCoefficients`. On a split singleton the coefficient
-   already used for **one** eigenspace contributes to X once.
-   On a norm singleton use the signed geometric sum and the additional
-   parity in Y, including in the transvection case. Assemble $X-Y$
-   or $X+Y-Z$ before emitting the multiplier term. There are no
-   line phases or factor two in these individual values. Keep class
-   and scalar validation even if the result vanishes.
-4. Besides the table, test a split pair of multiplicity two together
-   with a norm pair of multiplicity three and an exchanged plane.
+1. The two selectors are in the **unweighted** GO and PGO family with one
+   multiplier coordinate and vector rank at least three. Their names retain the
+   source R or S. The degree includes the signed middle term for S.
+2. Shared class normalization precedes `goOuterSteinbergData`, whose
+   `sign` and `exponent` are $\sigma,E$. A nonidentity exchanged label
+   or more than one mixed block gives zero. With one mixed block, only that
+   block can contribute, and it has length one and $m_i-\ell(\alpha_i)=1$.
+   With none, Z is the canonical Steinberg trace and every singleton is considered.
+3. `goOuterSteinbergLineCoefficient` supplies the common singleton
+   calculation for dual rows and `goOuterLineCoefficients`. A split
+   singleton contributes the coefficient for **one** eigenspace to X.
+   A norm singleton uses the signed geometric sum and the extra parity in Y,
+   including for a transvection. The multiplier term receives $X-Y$ or
+   $X+Y-Z$, with all class and scalar conditions retained.
+4. The regression tests include the table and a split pair of multiplicity
+   two together with a norm pair of multiplicity three and an exchanged plane.
    In rank six the semisimple result is
    $(2q^3-q^2,q^4+q^2)$. A single transvection on the split or norm
    factor gives $(q^3,q^3)$ or $(-q^2,q^2)$ respectively. Two give
-   zero. For a larger test take $r=4$, split multiplicity two, norm
-   multiplicity four and a negative length-two primary of multiplicity
-   two. With just a transvection on the norm factor, $n=19,b=9,E=41$
-   give $(-q^{38},q^{38})$. Also check the sum with Z against twice
-   the split coefficient sum, the reflection signs and projective relifts.
+   zero. A larger test uses $r=4$, split multiplicity two, norm
+   multiplicity four and a negative length-two primary of multiplicity two.
+   With a transvection on the norm factor, $n=19,b=9,E=41$ give
+   $(-q^{38},q^{38})$. The sum with Z agrees with twice the split coefficient
+   sum. The tests also retain the involution signs and projective relifts.
 
 There is an immediate additional pair of irreducible families. For $n\ge4$ and $\lambda\ne1$, use
 $R_W^\star$ or $S_W^\star$ as the quotient fibre in the

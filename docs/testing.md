@@ -124,6 +124,15 @@ three fast lanes retain their existing triggers and checks.
 
 ## Independent symbolic comparisons
 
+`test/fixtures/OrthogonalSimilitudes.ts` shares vector/adjoint datum selection
+and the public GO/PGO entry-point setup. Each test retains its expected
+polynomials, matrix counts and independently labelled oracle inputs.
+The outer-class tests verify that canonical values and Clifford-induced zeros
+share normalization and class constraints, retain immutable snapshots, and
+reject invalid return labels or partitions before specialization.
+Jordan line-quotient tests compare polynomial coefficients directly.
+
+r
 `test/nonsquare-go-polar-dual.test.ts` checks the
 [ordered polar Alvis–Curtis duals](orthogonal-polar-duality.md) through the
 public GO/PGO entry points. Exact coefficients separate norm transvections

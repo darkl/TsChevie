@@ -40,6 +40,46 @@ the class and central character.
 General graph-invariant outer extensions retain the
 [stated trace boundary](#other-projective-variants-and-the-remaining-boundary).
 
+## Choosing a nonsquare outer GO row
+
+Use `goNonsquareOuterCharacterExpression` with the vector SO datum, or
+`projectiveOrthogonalOuterCharacterExpression` with the corresponding adjoint
+datum for full rational PGO. Both accept the same character and class labels.
+
+| Character `row`                                  | Construction                                                                                                                  | Minimum vector rank | Character coordinates                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `trivial`, `steinberg`                           | Canonical trivial or Steinberg extension                                                                                      | 2                   | Multiplier $\omega$                                           |
+| `polar-r`, `polar-s`                             | The two ordered singular-line permutation summands                                                                            | 3                   | Multiplier $\omega$                                           |
+| `polar-r-dual`, `polar-s-dual`                   | Their [Alvis–Curtis partners](orthogonal-polar-duality.md)                                                                    | 3                   | Multiplier $\omega$                                           |
+| `weighted-line`, `weighted-line-steinberg`       | [Line induction](#weighted-singular-line-characters) with trivial or [Steinberg quotient fibre](orthogonal-line-steinberg.md) | 3                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
+| `weighted-line-polar-r`, `weighted-line-polar-s` | [Line induction with either ordered polar quotient fibre](orthogonal-line-polar.md)                                           | 4                   | Nontrivial line character $\lambda$, then multiplier $\omega$ |
+
+Every row accepts arbitrary supplied Jordan partitions and native exchanged
+return labels at every odd q, in either Witt form. The minimum rank records
+the dimension needed for its quotient representation. The `multiplierCharacter`
+and optional `lineCharacter` fields name the formal character coordinates.
+Quadratic nontrivial line characters are included.
+
+Choose `extension: 1` for the canonical action. For a polar row this is the
+action on its singular-line eigenspace. Its dual is the corresponding
+summand in trivial-line Steinberg induction. For a weighted line it is the
+actual induced quotient action. Choose `extension: -1` for the component
+twist by $\nu=\det/\mu^n$.
+
+A `GONonsquareOuterClass` records the multiplier $\mu$, its quadratic-field
+root c with $c^2=\mu$ and $c^q=-c$, and the signed primaries of g itself.
+Its `exchanged.rank` is r for one odd return space of dimension $2r+1$
+over $\mathbb F_{q^2}$. The implementation merges identical primary orbits,
+sorts the Jordan partitions, and retains an immutable class snapshot.
+Supply the native unipotent label on that return space when it is nonidentity.
+The [class convention](#nonsquare-class-marks) describes the signs and field
+conditions.
+
+Specialization takes character residues in `characterCoordinates` order.
+Full rational PGO additionally requires $2k_\omega=0\bmod(q-1)$ for an
+unweighted row, or $k_\lambda+2k_\omega=0\bmod(q-1)$ for a weighted line.
+Both class and character conditions are checked when the trace is zero.
+
 ## Scalar transport
 
 Use `evenOrthogonalSimilitudeCharacterExpression` with an SO vector

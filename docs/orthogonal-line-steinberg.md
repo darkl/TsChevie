@@ -211,7 +211,8 @@ At trivial line character the induction has three summands. The
 that the canonical Steinberg extension occurs with positive sign and
 gives the individual ordered traces of the two Alvis–Curtis polar
 partners. The fixed-line trace alone gives only their sum after
-subtracting Steinberg. These partners require separate row labels.
+subtracting Steinberg. The unweighted labels `polar-r-dual` and
+`polar-s-dual` select those individual partners.
 
 The [polar quotient construction](orthogonal-line-polar.md) separately
 handles nontrivial line characters with either ordered polar quotient

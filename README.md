@@ -63,7 +63,10 @@ show the complete workflow. Class catalogs provide profiles and existence
 conditions, while ordinary irreducible rows are supplied by the caller.
 Orthogonal values include [scalar and isogeny variants](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction),
 [traces on the outer component of even O](docs/outer-orthogonal-traces.md),
-and [even-dimensional GO/GSO scalar transport](docs/orthogonal-similitudes.md).
+and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-map).
+The [GO row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
+explains the character coordinates, canonical extension signs, quotient fibres
+and projective scalar conditions.
 
 ## From a class to a symbolic formula
 

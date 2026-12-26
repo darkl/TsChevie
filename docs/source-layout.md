@@ -394,8 +394,17 @@ retaining the simultaneous action across factors.
 
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`
-subdirectory contains the GO Clifford-induced and canonical outer routes. Its
-`projective/` subdirectory contains the adjoint/vector quotient domains and expressions;
+subdirectory contains the GO Clifford-induced and canonical outer routes.
+`GSOClass.ts` shares nonsquare primary normalization between the two determinant
+components. Its improper class normalizer serves canonical values and induced
+zeros, retaining the same native return labels, conditions and immutable
+primary snapshot. `full/GOOuterRows.ts` describes each canonical row by its
+degree, minimum rank and scalar trace or singular-line fibre behavior.
+`GOOuterCharacterExpression.ts` assembles the character arguments from that
+model. `GOOuterLineInduction.ts` selects each quotient fibre once and shares
+the split-singleton loop. The polar and Steinberg helpers retain the exact
+mathematical coefficients, including the common singleton support test.
+The `projective/` subdirectory contains the adjoint/vector quotient domains and expressions.
 `ProjectiveOrthogonalDescent.ts` shares their scalar conditions and quotient
 specialization. Source evaluators validate the rational class before the
 quotient helper applies the additional central-character condition.
