@@ -5,6 +5,7 @@ import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
   quadraticSpinCharacter,
+  quadraticSpinSum,
   pairedSpinCharacter,
   signedSpinInduction,
   signedSpinStartingPair,
@@ -1727,3 +1728,24 @@ quadraticSpinCharacter(3, {
   // @ts-expect-error Symplectic return and self-opposite slot cannot be combined here.
   exceptional: { phase: new Rational(0), partition: [2] },
 });
+const ordinaryQuadraticLabel: import('tschevie/unipotent').QuadraticSpinSumParameter = {
+  ...quadraticLabel,
+  symbol: [[0, 1, 2], []],
+};
+const ordinaryQuadraticRow: import('tschevie').QuadraticSpinSum = quadraticSpinSum(
+  3,
+  ordinaryQuadraticLabel,
+);
+const sourceExpansion: readonly import('tschevie').QuadraticSpinSource[] =
+  ordinaryQuadraticRow.sources;
+const ordinaryPoint: import('tschevie').QuadraticSpinPoint = {
+  primary: [{ eigenvalue: 1, partition: [9], signs: [1] }],
+  lift: 1,
+};
+const ordinaryColumn: import('tschevie/unipotent').QuadraticSpinColumn = '9';
+void ordinaryQuadraticRow.value(ordinaryPoint, ordinaryColumn);
+void sourceExpansion;
+// @ts-expect-error The ordinary projection cannot omit the covering lift.
+ordinaryQuadraticRow.value({ primary: ordinaryPoint.primary }, ordinaryColumn);
+// @ts-expect-error An ordinary sum alone provides no ordered difference.
+ordinaryQuadraticRow.trace(ordinaryPoint);

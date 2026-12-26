@@ -1,40 +1,47 @@
+import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import {
   ClassicalSymbol,
   type Bipartition,
-  type SymbolRows,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
 import { pairedSpectrum } from '../paired/PairedSpectrum.js';
-import { fixedWeylDifference } from './DominoSpinCharacter.js';
+import { fixedWeylDifference } from '../domino/DominoSpinCharacter.js';
 import type {
-  DominoSpinParameter,
+  DominoSpinClass,
   DominoSpinTwist,
   SpinWeylDifference,
-} from './DominoSpinTypes.js';
-import { fixedWeylDomain } from './DominoWeyl.js';
+} from '../domino/DominoSpinTypes.js';
+import { fixedWeylDomain } from '../domino/DominoWeyl.js';
+import {
+  ordinaryQuadraticReturn,
+  type QuadraticSpinSum,
+  type QuadraticSpinSumParameter,
+} from './QuadraticSpinSum.js';
+import type { QuadraticSpinColumn } from './QuadraticPoint.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
 
-/** Nonsquare multiplier, a symplectic return over q² and any further matched four-sets. */
-export interface QuadraticSpinParameter
-  extends Pick<
-    DominoSpinParameter,
-    'dimension' | 'multiplier' | 'blocks' | 'additiveScaleProduct' | 'maximumTerms'
-  > {
-  /** Two increasing beta sets of absolute defect one for Sp(2r,q²), with r positive. */
-  readonly symbol: SymbolRows;
+/** Nonsquare multiplier, a defect-one symplectic label over q² and any further matched four-sets. */
+export interface QuadraticSpinParameter extends QuadraticSpinSumParameter {
+  /** Product of the quadratic signs of the active simple-root scales. Defaults to +1. */
+  readonly additiveScaleProduct?: Sign;
 }
 
-/** Ordered difference for two symplectic factors exchanged by the based Frobenius. */
+/** Two ordered Spin rows over symplectic factors exchanged by the based Frobenius. */
 export interface QuadraticSpinCharacter extends SpinWeylDifference {
   /** Normalized symbol of the rational return. */
   readonly symbol: ClassicalSymbol;
   /** Positive and negative colours of the diagonal signed permutation character. */
   readonly bipartition: Bipartition;
+  /** Complete ordinary sum on the same covering lift. */
+  readonly ordinary: QuadraticSpinSum;
+  /** Compute (S+Δ)/2 and (S−Δ)/2, using native SO columns on the fixed spaces. */
+  values(point: DominoSpinClass, column: QuadraticSpinColumn): readonly [Polynomial, Polynomial];
 }
 
 /**
  * Evaluate Theorem 20.1 in odd characteristic, including nonuniform defect-one labels.
  * The first constituent on the semisimple pair is ρ₁ for the pinned additive character.
- * Use `trace(point).constituents(sum)` with the full ordinary sum on the same lift.
+ * Use `values(point, column)` for both rows or `trace(point)` for their ordered difference.
  * @throws RangeError for a square multiplier, invalid symbol or incompatible paired spectrum.
  * @example
  * const row = quadraticSpinCharacter(3, {
@@ -61,8 +68,14 @@ export function quadraticSpinCharacter(
     parameter.additiveScaleProduct,
   );
   const difference = fixedWeylDifference(domain);
+  const ordinary = ordinaryQuadraticReturn(spectrum, symbol);
   return Object.freeze({
     ...difference.common,
+    ordinary,
+    values(point: DominoSpinClass, column: QuadraticSpinColumn): readonly [Polynomial, Polynomial] {
+      const sum = ordinary.value(point, column);
+      return difference.common.trace(point).constituents(sum);
+    },
     symbol,
     bipartition,
     get twists(): readonly DominoSpinTwist[] {

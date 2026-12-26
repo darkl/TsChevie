@@ -18,13 +18,13 @@ export interface OrientedGreenValues {
 }
 
 /** Family-specific capacities, phases and Green operation for the common point matcher. */
-export interface SignedMatchingBlock {
+export interface SignedMatchingBlock<Phase = SymbolicElement> {
   /** GL/U trace orbit whose Frobenius phases contribute to the orientation. */
   readonly primary?: SignedEigenvalueCycle;
   /** For an exchanged pair a change of starting member may reverse the ambient orientation. */
   phaseIsOdd?(torus: TorusSignedCycle, variant: number): boolean;
   readonly capacity: number;
-  readonly phases: readonly SymbolicElement[];
+  readonly phases: readonly Phase[];
   relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined;
   /** The product of cycle signs must match the rational form of an even orthogonal block. */
   readonly requiredSign?: 1 | -1;
@@ -58,8 +58,8 @@ function greenProducts(
 }
 
 /** A transient signed allocation. The arrays are shared with the traversal until the callback returns. */
-export interface SignedBlockAllocation {
-  readonly point: readonly SymbolicElement[];
+export interface SignedBlockAllocation<Phase = SymbolicElement> {
+  readonly point: readonly Phase[];
   /** Index of the receiving block for each marked slot. */
   readonly indices: readonly number[];
   /** Product of start counts for positions whose phase is known to be constant. */
@@ -73,10 +73,10 @@ export interface SignedBlockAllocation {
  * A determinant frame keeps every start. In an unoriented average the first
  * commonStarts positions may instead have a phase independent of their start
  * within each block. Emit one representative with its exact multiplicity. */
-export function visitSignedBlockAllocations(
-  blocks: readonly SignedMatchingBlock[],
+export function visitSignedBlockAllocations<Phase = SymbolicElement>(
+  blocks: readonly SignedMatchingBlock<Phase>[],
   target: readonly TorusSignedCycle[],
-  emit: (allocation: SignedBlockAllocation) => void,
+  emit: (allocation: SignedBlockAllocation<Phase>) => void,
   mode?: { readonly reverse: boolean } | { readonly commonStarts: number },
 ): void {
   const oriented = mode !== undefined && 'reverse' in mode;
@@ -87,7 +87,7 @@ export function visitSignedBlockAllocations(
   const indices: number[] = [];
   const remaining = blocks.map((block) => block.capacity);
   const cycles = blocks.map((): RelativeSignedCycle[] => []);
-  const point: SymbolicElement[] = [];
+  const point: Phase[] = [];
   const visit = (position: number, odd: boolean, multiplicity: bigint): void => {
     if (position === target.length) {
       emit({ point, indices, cycles, remaining, odd, multiplicity });

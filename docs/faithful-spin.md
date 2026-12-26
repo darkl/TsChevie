@@ -27,7 +27,7 @@ spectrum with negation-stable partitions, [paired Spin rows](paired-spin.md)
 also handle elliptic returns. The [minimal-core formula](domino-spin.md)
 allows an additional self-opposite pair with $x^2=-\mu$.
 For two [exchanged symplectic factors](quadratic-spin.md), the
-ordered difference is available on all defect-one symbols.
+complete sum is available on every odd defect and the ordered rows on defect one.
 
 ## From a dual logarithm to a row
 
@@ -173,7 +173,7 @@ multiplicity, even when the norm test uses a longer orbit.
 For two $C_2$ factors exchanged by Frobenius, place a torus word on the
 return arrow. The cuspidal $C_2$ multiplicities in the five signed
 cycle classes leave one quarter of the connected norm outside the
-principal series.
+principal series. For the full sum use [quadraticSpinSum](quadratic-spin.md#the-ordinary-terms).
 
 ```ts
 import { faithfulSpinCharacter, Rational, rootdatum } from 'tschevie';

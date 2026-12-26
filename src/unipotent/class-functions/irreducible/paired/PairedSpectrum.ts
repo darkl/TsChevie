@@ -5,6 +5,7 @@ import {
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
@@ -32,7 +33,12 @@ export interface PairedSpectrum {
   readonly logarithm: readonly Rational[];
   readonly partitions: readonly (readonly number[])[];
   readonly returns: readonly Orbit[];
-  readonly exceptionalReturn: Sign;
+  /** Connected type A factors in order of first occurrence, with their actual return degrees. */
+  readonly freeFactors: readonly Pair[];
+  /** Rank sign ε_G ε_C for the fixed Weyl average and the ordinary induction. */
+  readonly inductionSign: Sign;
+  /** Sum of the two normalized logarithms on a distinguished two-space. */
+  readonly exceptionalPhase: Rational;
 }
 
 function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
@@ -107,7 +113,10 @@ export function pairedSpectrum(
   const logarithm: Rational[] = [];
   const partitions: (readonly number[])[] = [];
   const returns: Orbit[] = [];
-  let exceptionalReturn: Sign = 1;
+  const freeFactors: Pair[] = [];
+  const factors: Pick<Pair, 'sign' | 'partition'>[] = [];
+  let relativeRank = Math.floor(dimension / 2);
+  let exceptionalPhase = new Rational(0);
   if (symplectic) {
     if (coveringSign !== -1) {
       throw new RangeError('The two symplectic spaces require a nonsquare multiplier');
@@ -117,7 +126,9 @@ export function pairedSpectrum(
       throw new RangeError('The positive rank of the symplectic return must fit the dimension');
     }
     // In coordinates divided by √μ the two matched spaces have
-    // eigenvalues 1 and −1. The rational return interchanges them.
+    // eigenvalues 1 and −1. Sp(2r,q²) contributes split rank r once.
+    relativeRank -= rank;
+    exceptionalPhase = half;
     for (const y of [new Rational(0), half]) {
       for (let i = 0; i < rank; i++) {
         logarithm.push(y);
@@ -130,13 +141,16 @@ export function pairedSpectrum(
     if (2 * multiplicity > dimension || !moduloOne(phase.mul(2).sub(multiplier)).equals(half)) {
       throw new RangeError('The self-opposite slot must fit the dimension and satisfy x² = −μ');
     }
+    let exceptionalReturn: Sign = 1;
     if (!moduloOne(phase.mul(field.q)).equals(phase)) {
       exceptionalReturn = -1;
     }
     const y = moduloOne(phase.sub(multiplier.div(2)));
     logarithm.push(...Array<Rational>(multiplicity).fill(y));
     partitions.push(partition);
+    factors.push({ sign: exceptionalReturn, partition });
   }
+
   for (const block of label.blocks) {
     const { degree, sign } = block;
     checkedSign(sign, 'Return sign');
@@ -168,10 +182,17 @@ export function pairedSpectrum(
       throw new RangeError('The supplied four-set return has the wrong sign or degree');
     }
     returns.push({ degree, sign, partition, phase: x, size: d, exchanged });
-    partitions.push(partition);
-    if (!exchanged) {
-      partitions.push(partition);
+    if (exchanged) {
+      freeFactors.push({ degree: 2 * degree, sign: 1, partition, phase: x });
+    } else {
+      for (const phase of [x, moduloOne(x.add(half))]) {
+        freeFactors.push({ degree, sign, partition, phase });
+      }
     }
+  }
+  for (const factor of freeFactors) {
+    factors.push(factor);
+    partitions.push(factor.partition);
   }
   if (logarithm.length !== Math.floor(dimension / 2)) {
     throw new RangeError('The paired orbits must fill the vector spectrum');
@@ -190,6 +211,8 @@ export function pairedSpectrum(
     logarithm,
     partitions,
     returns,
-    exceptionalReturn,
+    freeFactors,
+    exceptionalPhase,
+    inductionSign: orthogonalInductionSign({ rank: relativeRank, form: 'split' }, factors),
   };
 }

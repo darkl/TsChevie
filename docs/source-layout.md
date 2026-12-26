@@ -437,10 +437,13 @@ rank signs in the semisimple and regular terms.
 For a [self-opposite slot](domino-spin.md), `irreducible/domino/DominoWeyl.ts`
 forms the two runners and the fixed Weyl average. `DominoIntersection.ts`
 evaluates the normalized terms at the marked central points.
-`QuadraticSpinCharacter.ts` uses the same average and intersections
+`irreducible/quadratic/QuadraticSpinCharacter.ts` uses the same average and intersections
 for [exchanged symplectic spaces](quadratic-spin.md), with a diagonal
 Weyl label and quadratic scalar on each exceptional cycle.
-The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
+`QuadraticSources.ts` pairs signed symbol removals with the ordinary
+unit sources. `QuadraticPoint.ts` transports the lifted torus phases
+and `QuadraticGreen.ts` computes the shifted positive factor and
+the recursive source sign. The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
 lift, `PairedIntersection.ts` for rational assignments and covering
 signs, and `PairedSpinGreen.ts` for common centralizer factors.
 

@@ -35,6 +35,9 @@ class lift $s$ and the rational unipotent class $u$ in its centralizer.
   spin calculation with arbitrary type A slots does not assert
   splitting on restriction.
 
+For Spin with these paired slots, the [quadratic return guide](../quadratic-spin.md)
+gives the ordinary sum API and the marking convention on mixed classes.
+
 ## Coefficients from symbols
 
 Set $r_k=k(k+1)$, $D=2k+1$, $M_D=(D^3-D)/6$. For all

@@ -12,7 +12,6 @@ import {
   symmetricCharacter,
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
-import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
 import { pairedSpectrum, type PairedSpectrum } from '../paired/PairedSpectrum.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
@@ -22,8 +21,6 @@ import type { DominoSpinCycle, DominoSpinParameter, DominoSpinTwist } from './Do
 /** Fixed-Weyl data in the marked similitude lift. */
 export interface DominoDomain extends PairedSpectrum {
   readonly quotient: Bipartition;
-  /** Sum of the two normalized dual coordinates on an exceptional two-space. */
-  readonly exceptionalPhase: Rational;
   readonly pairs: number;
   readonly residualDimension: 0 | 1 | 3;
   readonly maximalFamily: Sign;
@@ -44,18 +41,12 @@ export function dominoDomain(q: number | bigint, label: DominoSpinParameter): Do
     throw new RangeError('The self-opposite partition must have minimal 2-core');
   }
 
-  return fixedWeylDomain(
-    spectrum,
-    { quotient, pairs, core, partition },
-    label.additiveScaleProduct,
-  );
+  return fixedWeylDomain(spectrum, { quotient, pairs, core }, label.additiveScaleProduct);
 }
 
 interface FixedSlot {
   readonly quotient: Bipartition;
   readonly pairs: number;
-  /** Absent for the two symplectic spaces interchanged by Frobenius. */
-  readonly partition?: readonly number[];
   readonly core?: number;
 }
 
@@ -66,7 +57,7 @@ export function fixedWeylDomain(
   additiveScaleProduct?: Sign,
 ): DominoDomain {
   const { field, dimension, end } = spectrum;
-  const { quotient, pairs, core, partition } = slot;
+  const { quotient, pairs, core } = slot;
   const rank = Math.floor(dimension / 2);
   let residualDimension: 0 | 1 | 3 = 0;
   if (dimension % 2 !== 0) {
@@ -83,27 +74,6 @@ export function fixedWeylDomain(
     }
   }
 
-  // A single doubled orbit has a positive return. Two separate
-  // returns have the same sign on the two sides of the four-set.
-  const factors: { sign: Sign; partition: readonly number[] }[] = [];
-  let relativeRank = rank;
-  let exceptionalPhase = new Rational(0);
-  if (partition !== undefined) {
-    factors.push({ sign: spectrum.exceptionalReturn, partition });
-  } else {
-    // Sp(2r,q²) contributes split rank r once. Matched lines have
-    // normalized logarithms 0 and 1/2, so their sum has order two.
-    relativeRank -= pairs;
-    exceptionalPhase = new Rational(1, 2);
-  }
-  for (const orbit of spectrum.returns) {
-    if (orbit.exchanged) {
-      factors.push({ sign: 1, partition: orbit.partition });
-    } else {
-      factors.push(orbit, orbit);
-    }
-  }
-  const rankSign = orthogonalInductionSign({ rank: relativeRank, form: 'split' }, factors);
   const scale = checkedSign(additiveScaleProduct ?? 1, 'Product of additive scales');
   // One active simple root per two-space and one more on a residual
   // three-space. Every other simple root contributes −1 in (17.1).
@@ -113,10 +83,9 @@ export function fixedWeylDomain(
     ...spectrum,
     quotient,
     pairs,
-    exceptionalPhase,
     residualDimension,
     maximalFamily,
-    rankSign,
+    rankSign: spectrum.inductionSign,
     gaussProduct,
   };
 }

@@ -145,14 +145,19 @@ function negatingComponent(
   return targets;
 }
 
-function multiplicity(factor: ReturnFactor, cycle: Partition, partition: Partition): bigint {
+/** Type A torus multiplicity, including the ordinary unitary return sign. */
+export function spinReturnMultiplicity(
+  sign: 1 | -1,
+  cycle: Partition,
+  partition: Partition,
+): bigint {
   const trace = symmetricCharacter(partition, cycle);
-  if (factor.sign === 1) {
+  if (sign === 1) {
     return trace;
   }
   const parity = partition.reduce(
     (s, k) => s + (k * (k - 1)) / 2,
-    Math.floor(factor.slots[0].length / 2),
+    Math.floor(partition.reduce((sum, k) => sum + k, 0) / 2),
   );
   return (-1n) ** BigInt(parity) * trace;
 }
@@ -207,10 +212,10 @@ export function spinPairCentralizer(
     const f = factors[index];
     for (const cycle of integerPartitions(f.slots[0].length)) {
       returnImage(image, f, cycle);
-      const m = multiplicity(f, cycle, f.partition);
+      const m = spinReturnMultiplicity(f.sign, cycle, f.partition);
       let second = m;
       if (moved && negation !== undefined) {
-        second = multiplicity(f, cycle, factors[negation[index]].partition);
+        second = spinReturnMultiplicity(f.sign, cycle, factors[negation[index]].partition);
       }
       visit(index + 1, z * partitionCentralizer(cycle), trace * m, other * second);
     }

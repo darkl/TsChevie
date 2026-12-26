@@ -6,9 +6,11 @@ $c,-c$ with $c^2=\mu$. If each has dimension $2r>0$, the rational
 return is $\mathrm{Sp}_{2r}(q^2)$. Use `quadraticSpinCharacter`
 with the two increasing beta sets of a symbol of absolute defect
 one on this factor. The result gives the ordered difference
-$\Delta=\rho_1-\rho_2$ of the two Spin characters in
-[Theorem 20.1](classical-theory/exceptional-slots.md).
-This includes nonuniform labels.
+$\Delta=\rho_1-\rho_2$ of [Theorem 20.1](classical-theory/exceptional-slots.md)
+and both individual values, including on nonuniform labels.
+For any positive rank and any odd defect, `quadraticSpinSum`
+computes the complete ordinary sum $S=\rho_1+\rho_2$ in the
+same paired spectrum.
 
 ## An ordered difference in Spin₉
 
@@ -34,11 +36,14 @@ const point: DominoSpinClass = {
 };
 const value = row.trace(point).difference;
 const other = row.trace({ ...point, spinor: -1 }).difference;
+const [first, second] = row.values(point, '22221');
 console.log(value.evaluate(3).toBigInt(), other.evaluate(3).toBigInt());
+console.log(first.evaluate(3).toBigInt(), second.evaluate(3).toBigInt());
 ```
 
 ```text
 -7290n 7290n
+-1800n 5490n
 ```
 
 The absolute differences in the two columns agree with CTblLib
@@ -71,8 +76,84 @@ Supply the actual flag completions and the transported sign and
 maximal families on mixed classes. Nonsquare spinor conjugation
 interchanges the rows. Changing the covering lift negates both values.
 
-Use `trace(point).column(anchor)` for the signed convolution. Given
-the full [ordinary sum](classical-theory/ordinary-sources.md) on the
-same lift, `trace(point).constituents(sum)` returns
-$(S+\Delta)/2,(S-\Delta)/2$. A nonuniform symbol needs its full
-source contribution in $S$.
+Use `trace(point).column(anchor)` for the signed convolution.
+The two outputs of `values(point, column)` are $(S+\Delta)/2,(S-\Delta)/2$.
+If the ordinary sum is already known, `trace(point).constituents(sum)`
+combines the inputs directly.
+
+## The ordinary terms
+
+[Theorem 22.6](classical-theory/ordinary-sources.md) gives the sum
+on the same Spin lift. `row.ordinary` and the independent
+`quadraticSpinSum` use the same calculation. For example, the four
+rational columns over $(5,3,1)$ distinguish a contribution of
+$\pm q^4/2$ that is absent from the torus projection.
+
+```ts
+import { quadraticSpinSum, Rational } from 'tschevie';
+
+const label = { dimension: 9, multiplier: new Rational(1, 2), blocks: [] };
+const special = quadraticSpinSum(3, { ...label, symbol: [[0, 2], [1]] });
+const cuspidal = quadraticSpinSum(3, { ...label, symbol: [[0, 1, 2], []] });
+const sum = special.unipotent('531(11,2)');
+console.log(sum.scale(2).toRationalPolynomial().toString());
+console.log(sum.evaluate(3).toBigInt(), cuspidal.unipotent('531(11,2)').evaluate(3).toBigInt());
+```
+
+```text
+q^4 - q^2
+36n 54n
+```
+
+The list `sources` contains the nonzero coefficients $a_{k,w}$.
+Each removal product uses the signed cycle lengths over $q^2$
+and the corresponding Weyl centralizer. The ambient line pairs
+then have twice those lengths, with the same cycle signs.
+The height $k$ leaves a residual space of dimension $(2k+1)^2$.
+The positive fixed space carries the shifted Green row of defect
+$2k+1$ with the factor $\nu(w_+)^k$ on **all** cycles reaching
+it. The source sign is determined recursively by the integral
+congruence at the marked staircase. The field size chooses this
+sign and the torus phases. The Green values remain polynomials.
+
+## Ordinary columns and lifts
+
+For `unipotent(column, lift)` use a native SO column, such as
+`'22221'`. The default lift is the unipotent lift. Use $-1$ for
+its kernel translate. For mixed classes pass `{ plusOne, minusOne }`
+as the column to `values` or `ordinary.value`. These are native
+connected SO labels on the corresponding fixed spaces. Omit
+`minusOne` when that space is absent. Scale the odd positive space
+to discriminant sign one. The SO labels specify rational columns
+and are checked against the vector partitions. Choose the same
+representatives as for the primitive signs and transports of the
+signed calculation.
+
+In a free primary start with the supplied phase $b$ and list the
+representatives of $q^i b$ in $[0,1)$ for $0\le i<d$, each with its
+given multiplicity. Include $0$ and $1/2$ on the positive and
+negative halves of the fixed spaces. This list of vector logarithms
+fixes the reference lift by half their sum. On the signed support
+it gives the [doubled determinant lift](paired-spin.md#marking-an-input-class).
+Use `lift` relative to this reference. A signed permutation
+transports these numbers with their signs, before reduction modulo
+one. Indeed a change by integral coordinates represents the same
+Spin point exactly when their sum is even.
+
+On a forward cycle of length $l$ let $s_i=1$ except for the final
+edge $s_{l-1}=\tau$. With primal phases $b_i$ and normalized dual
+phases $y_i$, the contribution to the additive torus phase is
+
+$$
+  \sum_{i=0}^{l-1} y_i(qs_i b_{i+1}-b_i),\qquad b_l=b_0.
+$$
+
+This is the character pairing $y(qF-1)b$. The parentheses are
+integers, so reducing each $y_i$ is harmless. For the primal phases
+keep the unreduced transported representatives. On the negative
+space, reversal of one coordinate carrying $1/2$ changes the lift.
+Compensating the reversal on the odd positive space gives a proper
+isometry. Thus the two Green transports on the negative space
+enter with opposite weights. They cancel unless the SO classes
+of the unipotent part are distinct. In the very even case the
+chosen native fork at `minusOne` fixes the first transport.

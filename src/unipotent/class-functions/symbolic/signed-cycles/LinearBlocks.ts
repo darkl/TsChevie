@@ -116,7 +116,7 @@ export function normalizedLinearBlocks(
  * polynomial directly, with no full Green table or field specialization.
  */
 function identityGreenDegree(
-  block: SignedJordanCycle,
+  block: Pick<SignedJordanCycle, 'sign' | 'length' | 'multiplicity'>,
   cycles: readonly number[],
 ): LaurentPolynomial {
   const factor = (i: number): LaurentPolynomial => {
@@ -148,7 +148,7 @@ function identityGreenDegree(
 
 /** Keep identity degrees lazy; nonidentity classes share the ordinary type-A Green factors. */
 function blockGreenValue(
-  block: NormalizedLinearBlock,
+  block: Omit<NormalizedLinearBlock, 'element'>,
   cycles: readonly number[],
 ): LaurentPolynomial {
   if (block.unipotentPartition.every((part) => part === 1)) {
@@ -175,8 +175,15 @@ export function linearMatchingBlock(
   mu: SymbolicElement,
   phases: readonly SymbolicElement[] = reciprocalCyclePhases(block, mu),
 ): SignedMatchingBlock {
+  return Object.freeze({ primary: block, ...linearGreenBlock(block, phases) });
+}
+
+/** Match one GL or GU Green factor with symbolic or marked rational starts. */
+export function linearGreenBlock<Phase>(
+  block: Omit<NormalizedLinearBlock, 'element'>,
+  phases: readonly Phase[],
+): SignedMatchingBlock<Phase> {
   return Object.freeze({
-    primary: block,
     capacity: block.multiplicity,
     phases,
     relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined {

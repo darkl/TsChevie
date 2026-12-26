@@ -407,8 +407,8 @@ $4m+1$, with linear or unitary returns. A
 2-core can accompany any such exchanged slots, including in dimension
 $4m+3$. The pinned Fourier order gives both individual values.
 [Exchanged symplectic spaces](quadratic-spin.md) at $x^2=\mu$ and
-nonsquare $\mu$ give the ordered difference for any defect-one
-symbol, including nonlinear and nonuniform labels.
+nonsquare $\mu$ give both ordered rows for defect-one symbols.
+The ordinary sum includes all odd defects and nonuniform labels.
 [Marked local Spin Green functions](spin-local-green.md) cover two-space
 flags with a residual three- or six-space and line flags with a residual
 four-space. The relative rank is arbitrary. The local values include the
@@ -1630,7 +1630,8 @@ For the [minimal-core labels of Theorem 19.1](domino-spin.md), the
 selector also computes the intersections, pinned Gauss sums and
 Fourier average. The [defect-one formula](quadratic-spin.md) uses
 the same marked terms on two symplectic factors exchanged by
-Frobenius. Other dual centralizers require their own assembly.
-The [remaining exceptional slots and half-spin formulas](classical-theory/exceptional-slots.md)
-describe the extra inputs for exchanged symplectic factors and signed
-values on the other half-spin coset.
+Frobenius. The [ordinary sources](classical-theory/ordinary-sources.md)
+give their full sum on every odd defect. Further signed calculations
+are described for [higher defects](classical-theory/relative-signs.md),
+[larger cores](classical-theory/staircase-cores.md) and the
+[other half-spin coset](classical-theory/exceptional-slots.md).
