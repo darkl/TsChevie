@@ -728,3 +728,268 @@ multiplier modulo squares is onto with this image as kernel.
 An individual $S$-row descends to the image precisely when its
 scalar sign at $-I$ is positive. One should impose only the latter
 condition when evaluating on the finite image.
+
+\section{Two polar characters and their duals}\label{sec:polar}
+There is a geometric way to check an extension on the nonsquare
+outer component. Counting fixed lines gives only the \emph{sum}
+of the two nontrivial constituents of a permutation representation.
+Counting lines nonperpendicular to their images separates them. The
+second count is a pencil of quadrics, and it is important to keep
+the radical at every singular member of the pencil. We work this
+out also for a nontrivial unipotent part.
+
+In this section $V$ has dimension $2n$, $n\ge3$, Witt sign
+$\epsilon$, $q$ is odd, $G=\GO(V)$, $H=\GSO(V)$, and
+$\nu=\det/\mu^n$ for the multiplier $\mu$. Use the actual action
+of $G$ on the set $\mathcal P$ of singular lines. Let $D$ be the
+zero-one matrix for nonperpendicularity. On the augmentation let
+$R,S$ be the characters of the eigenspaces in the order
+$\epsilon q^{n-2},-\epsilon q^{n-1}$. In particular this choice
+fixes the signs of the extensions.
+
+Take $g=su$ with $\nu(g)=-1$ and $\mu=\mu(g)$ nonsquare.
+Over the algebraic closure the two spaces at $\pm\sqrt{\mu}$
+are exchanged by Frobenius and have common dimension $2r+1$.
+Indeed the determinant quotient is $(-1)$ to the power of their
+common dimension. Index the remaining Frobenius orbits of \emph{pairs}
+$\{x,\mu/x\}$ by $i$. Let $d_i$ be the orbit length, $\tau_i=1$
+if the return fixes $x$ and $-1$ if it interchanges the entries.
+Write $m_i$ for the multiplicity of $x$ and $\alpha_i$ for the
+partition of $u$ there. Set $k_i=\ell(\alpha_i)$,
+$I_\eta=\{i:d_i=1,\ \tau_i=\eta\}$ and $[k]_z=\sum_{j=0}^{k-1}z^j$.
+
+\begin{thm}\label{thm:polar}
+The two characters restrict irreducibly and distinctly to $\SO(V)$.
+Put $P=\sum_{i\in I_+}[k_i]_q$ and $U=\sum_{i\in I_-}[k_i]_{-q}$.
+Then
+\[
+ R(g)=P-U,\qquad S(g)=P+U-1 .
+\]
+\end{thm}
+\begin{proof}
+Witt extension gives three orbits on ordered pairs of lines, according
+to equality, distinct perpendicularity or nonperpendicularity.
+A reflection perpendicular to both lines corrects the determinant
+if needed. For a totally singular two-space such a reflection exists
+since the nonsingular quotient of its perpendicular has dimension
+$2n-4>0$. Thus the permutation character has squared norm three
+already on $\SO(V)$.
+
+For clarity, $D$ has valency $q^{2n-2}$, by fixing the pairing with
+a chosen singular vector to be one and solving the equation of the
+quadric in a hyperbolic plane. Two distinct perpendicular lines have
+$(q-1)q^{2n-3}$ common neighbours, since the second pairing is a
+nonzero linear coordinate on the remaining $2n-2$ variables. For
+nonperpendicular lines the second pairing is a nonzero value of the
+quadratic form on the complement of their hyperbolic plane. The count
+is $(q-1)(q^{2n-3}-\epsilon q^{n-2})$, by counting zeros on
+hyperbolic and anisotropic planes. Consequently on the augmentation
+\[
+ D^2=q^{2n-3}I-\epsilon(q-1)q^{n-2}D .
+\]
+Both roots occur, since a scalar action there would make all
+off-diagonal entries equal. This proves the irreducibility assertion.
+
+Write $F_0$ for the number of fixed lines, $J$ for the number
+nonperpendicular to their images. Taking traces with $I$ and $D$
+gives
+\[
+ R+S=F_0-1,\qquad
+ \epsilon q^{n-2}(R-qS)=J-q^{2n-2}.
+\]
+The only rational eigenvalues belong to split singleton pairs.
+Their eigenspaces are totally singular, as $x^2\ne\mu$, of dimension
+$k_i$ on each side. Thus $F_0=2P$.
+
+Write $Q$ for the quadratic form, $B$ for its polar form,
+$T=g+\mu g^{-1}$ and $T_0=s+\mu s^{-1}$. Then $T$ is self-adjoint
+and $B(v,gv)=B(v,Tv)/2$. Let $N$ count the simultaneous vector
+zeros of $Q(v)$ and $B(v,gv)$. We have
+\[
+ J=|\mathcal P|-(N-1)/(q-1),\qquad
+ |\mathcal P|=(q^n-\epsilon)(q^{n-1}+\epsilon)/(q-1).
+\]
+For a fixed nontrivial additive character, the vector sum of its
+values at $B(v,(aI+bT)v)/2$ is $q^{n+k}$ times the sign of the
+nonsingular quotient if the radical has dimension $2k$. Indeed a
+hyperbolic plane contributes $q$, a norm plane $-q$ by the fibre
+sizes of the norm, and each radical coordinate contributes $q$.
+
+At a nonsingular projective direction $[a:b]$ the sign is
+$\epsilon\kappa(a^2-4\mu b^2)$, with $\kappa$ quadratic. The
+determinant of $aI+bT$ equals that for $T_0$. Every eigenvalue
+other than $\pm2\sqrt\mu$ occurs with even multiplicity, so this
+claim follows by the discriminant criterion. The sum of the indicated
+quadratic characters over the entire projective line is zero, by
+counting $(t-y)(t+y)=4\mu$ and including the point at infinity.
+
+A singular rational direction $[-t:1]$ corresponds to just one
+singleton, with $t=x+\mu/x$ and $\delta=\kappa(t^2-4\mu)=\tau_i$.
+On $W=\ker(T_0-t)$ of dimension $2m_i$, write $L=T-t$.
+On the $x$-space
+\[
+ L=(u-1)(xI-(\mu/x)u^{-1}).
+\]
+The second factor is invertible, hence the radical on $W$ has
+dimension $2k_i$. The original sign of $W$ is $\delta^{m_i}$,
+and that of its nonsingular quotient for $B(v,Lw)$ is
+$\delta^{m_i-k_i}$. For a split pair the two halves remain totally
+singular and pair perfectly after quotient. Otherwise the adjoint
+on $\F_q[s|_W]$ is quadratic conjugation and $L$ commutes with
+this field. Both nonsingular forms thus decompose into norm planes
+by successively taking the field span of a nonisotropic vector and
+its perpendicular. On $W^\perp$ the determinant character of $L$
+is $\delta$ from the exchanged odd spaces. This gives total quotient
+sign $\epsilon\delta^{1+k_i}$.
+
+The sum over each projective direction has $q-1$ equal terms.
+Correcting the generic value at each singleton and including the
+zero pencil, additive orthogonality gives
+\[
+ \begin{aligned}
+ N&=q^{2n-2}+(q-1)\epsilon q^{n-2}
+       \sum_{d_i=1}\tau_i\big((\tau_i q)^{k_i}-1\big)\\
+  &=q^{2n-2}+(q-1)\epsilon q^{n-2}\big((q-1)P+(q+1)U\big).
+ \end{aligned}
+\]
+Substitution in the trace equations proves the formulas.
+\end{proof}
+
+\subsection{Duality detects a single transvection}
+The line action with Steinberg on the orthogonal quotient again
+gives a sum. A transvection on a unitary singleton can make this sum
+zero with neither individual trace zero. The following use of
+component duality recovers both values.
+
+Use the Digne--Michel alternating sum $\mathcal D$ on each component,
+with $\mathcal D1=\St^+$, as in \cite[\S3]{DM94} and
+\cite[Definition 2.11]{DM15}. Put
+\[
+ b=r+\sum_{\tau_i=1}m_i+\sum_{\tau_i=-1}\lfloor m_i/2\rfloor,\qquad
+ E=2r^2+\sum_i d_i\binom{m_i}{2},\qquad \sigma=(-1)^{n-1-b}.
+\]
+For $d_i=1$ let $A_i=[m_i]_{\tau_i q}$ if $u=1$, let $A_i=1$
+if $\alpha_i=(2,1^{m_i-2})$ and $u$ is trivial on all other
+factors, and set $A_i=0$ otherwise. Define
+\[
+ Z=\sigma q^E\mathbf1_{u=1},\qquad
+ X_\eta=\sigma\sum_{i\in I_\eta}
+        \eta^{m_i-1}q^{E-m_i+1}A_i .
+\]
+\begin{prop}
+$\St^+,R^\star=\mathcal D R,S^\star=\mathcal D S$ are actual
+irreducible summands of induction from a line stabilizer with
+canonical Steinberg action on the orthogonal quotient. Their
+values in this order at $g$ are
+\[
+ Z,\qquad X_+-X_-,\qquad X_++X_--Z .
+\]
+\end{prop}
+\begin{proof}
+A reflection in the complementary space splits the component group
+also in the line Levi. It is quasi-central. Indeed it normalizes a
+Borel pair over the closure, and the dimension of the centralizer
+in $\SO$ of any semisimple improper isometry is at most
+$\binom{2n-1}{2}$. Its two odd eigenspaces contribute
+$\binom{a}{2}$ each for their respective dimensions $a$, and a
+paired space of dimension $2m$ contributes $m^2\le\binom{2m}{2}$.
+Combining parts maximizes the bound at $1,2n-1$, attained by the
+reflection. Scalars add the same dimension throughout. By
+\cite[Theorem 3.11, Corollary 3.12 and Proposition 3.13]{DM94},
+duality commutes with rational parabolic induction here and gives
+signed irreducibles with distinct restrictions from $1,R,S$.
+The outer folded split ranks of group and Levi agree, including
+the line and scalar tori. The line stabilizer meets both components,
+so the component inductions are the two restrictions of ordinary
+induction. Their sum after duality is a genuine module and the
+three restrictions are distinct, forcing all signs positive.
+
+For a class function $f$ on the outer component put $f_s(v)=f(sv)$
+on unipotents of $C=C_{\mathbf{GSO}}(s)^{\circ F}$. The exchanged
+odd spaces and the free pairs give
+\[
+ C\simeq\F_q^\times\times\SO_{2r+1}(q^2)
+ \times\prod_{\tau_i=1}\GL_{m_i}(q^{d_i})
+ \times\prod_{\tau_i=-1}\GU_{m_i}(q^{d_i}).
+\]
+Indeed the scalar intersection with the indicated isometry factors
+is trivial by odd dimension, and the return action on a swapped pair
+is inverse transpose followed by field Frobenius. Now $u\in C$ and
+$s$ centralizes this group. Thus \cite[Proposition 3.14]{DM94}
+gives $(\mathcal Df)(su)=\sigma(\mathcal D_C f_s)(u)$, with rank
+signs from $n$ and $1+b$. The central translate by $s$ identifies
+the local parabolic averages. Only unipotent arguments occur in
+them since a unipotent element times the radical of its parabolic
+is still unipotent.
+
+For a singleton of sign $\eta$ the local function
+$[\ell(\alpha)]_{\eta q}$ has dual on unipotents
+\[
+ \eta^{m-1}q^{\binom{m-1}{2}}
+ \begin{cases}
+ [m]_{\eta q}&\alpha=(1^m),\\
+ 1&\alpha=(2,1^{m-2}),\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+For $\GL_m$ dualize the fixed-line character. A line quotient is
+trivial on $u$ exactly when the line contains $\operatorname{im}(u-1)$,
+giving the three cases by the Steinberg formula. For $\GU_m$ write
+the split character as the average of $a_1(w)Q_w^\alpha(t)$ over
+$S_m$, with $a_1$ the number of fixed letters. Marking the letter
+gives this average by transitivity from the trivial torus average
+in rank $m-1$. Duality multiplies each term by $\sgn(w)$ in the
+split case \cite[Corollary 4.6]{DM94}. Both identities are polynomial
+in $t$ since they hold at all prime powers. Set $t=-q$ by
+\cite[Theorem 4.1]{TV}. The torus now has one split dimension per
+even cycle, giving the same torus sign. The group adds
+$(-1)^{\lfloor m/2\rfloor}$, and
+$\lfloor m/2\rfloor+\binom{m-1}{2}\equiv m-1\pmod2$.
+The case $m=1$ is immediate. All unmarked factors give their
+Steinberg values, supported at the identity on unipotents. Applying
+this calculation term by term to Theorem~\ref{thm:polar} proves
+the proposition.
+\end{proof}
+
+\subsection{Adding a line character}
+A uniform branching rule now handles several weighted inductions
+without a fresh choice of extension. Let $P_L$ stabilize a singular
+line $L$, let $a$ denote its scalar there and let $W=L^\perp/L$.
+Choose $\rho$ on $\GO(W)$ among $1,\St^+,R,S,R^\star,S^\star$,
+using the polar rows only when $n-1\ge3$. Let $\lambda\ne1$ and
+$\omega$ be characters of $\F_q^\times$.
+\begin{cor}
+$\Ind_{P_L}^G(\lambda(a)\omega(\mu)\rho)$ restricts irreducibly to
+$H$. Its value at $g$ is
+\[
+ \omega(\mu)\sum_{i\in I_+}
+ \big(\lambda(x_i)+\lambda(\mu/x_i)\big)
+ \sum_{h\in\mathrm{parts}(\alpha_i)}
+ \frac{q^{b_{\ge h}}-q^{b_{>h}}}{q-1}\,\rho(g_{i,h}),
+\]
+where distinct sizes $h$ occur once, $b_{\ge h},b_{>h}$ count
+the indicated parts of $\alpha_i$ with multiplicity, and $g_{i,h}$
+shortens one $h$ to $h-1$ on both halves of $i$, omitting zero.
+\end{cor}
+\begin{proof}
+Restriction is rational parabolic induction since $G=HP_L$.
+In the dual group $\mathrm{GSpin}$ the derived group is simply
+connected, so the dual semisimple centralizer is connected.
+On the torus $(a_1,\dots,a_n,\mu)$ each coroot meeting the first
+slot pairs with $\lambda(a_1)\omega(\mu)$ by $\lambda^{\pm1}$,
+and all other coroots pair trivially. Hence the full centralizer
+is the dual line Levi, even for quadratic $\lambda$. The connected
+quotient rows are unipotent by line induction and duality.
+The Levi reduction \cite[Theorem 13.25]{DM} gives irreducibility.
+
+Trace on the induced module sums over fixed lines. On a split
+eigenspace the filtration $\ker(u-1)\cap\operatorname{im}(u-1)^{h-1}$
+has dimension $b_{\ge h}$. Its successive differences give the
+stated line counts. For a line in such a difference choose a bottom
+vector on a chain of size $h$ with nonzero coefficient. Basis changes
+among equal chains and additions of terminal segments of longer
+chains take that chain bottom to the given vector. The quotient
+shortens the chain by one, and the opposite half is the dual
+annihilator. The component, multiplier and Witt sign are unchanged
+since we have removed a hyperbolic pair. This proves the formula.
+\end{proof}

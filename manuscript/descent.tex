@@ -84,6 +84,162 @@ unique square root of its error in the radical line. Indeed the error
 is a quadratic form with zero polar form, hence the square of a linear
 form. This proves surjectivity and the correction commutes with $F$.
 
+
+\subsection{Which component group enters a column?}
+Quotienting by a central torus is particularly simple at the
+level of lattices. If $R$ is the simple-root matrix in row
+coordinates and $RV$ has its last $\dim Z(\bG)$ columns zero for
+a unimodular $V$, the other coordinate axes in this basis give
+$X\cap\langle R\rangle_{\Q}$. This is the annihilator of the
+maximal central torus. Use the first $\rk R$ columns of $RV$ for
+the quotient roots and of $R^\vee V^{-t}$ for the coroots.
+The action is the corresponding leading block of $V^{-1}F^*V$,
+since the rational root span is stable. In particular a finite
+central subgroup can remain after this operation.
+
+The distinction matters even for a regular unipotent. A field can
+remove local systems from the list of stable systems without changing
+the geometric component group. We record the calculation behind this
+distinction for the spin cover. We use Lusztig's description of the
+supports in \cite[II, \S14.1]{Dis} and the orthogonal Jordan
+decomposition, as in \cite{DF}.
+
+\begin{prop}\label{prop:spinclass}
+Let $p$ be odd, $N\ge3$, and take the spin cover of $\SO_N$ with
+split Frobenius or the orthogonal graph twist. On a stable geometric
+unipotent class let $k>0$ be the number of distinct odd Jordan sizes.
+Write $A$ for the spin component group, $z$ for the kernel sign,
+and $E$ for the even subsets of the $k$ sizes, added by symmetric
+difference.
+\begin{enumerate}
+\item A repeated odd size gives $A=E$. Otherwise
+$1\to\langle z\rangle\to A\to E\to1$ has commutator pairing
+$(I,J)\mapsto z^{|I\cap J|}$. For odd $k$ the center is
+$\langle z\rangle$. For even $k$ write $N=2n$. A lift $v$ of the
+full subset completes the center and $v^2=z^n$.
+\item In the second case the rational class count is
+$(|A|+|Z(A)|)/2$ if Frobenius fixes the center, and $|A|/2$
+otherwise. In the latter case $k$ is even and
+$F(v)=zv$. More explicitly $F(v)=z^e v^q$ where $e=0,1$
+for the split and graph forms. For a repeated odd size the count
+is $|E|$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+The orthogonal component signs are the determinants on the symmetric
+multiplicity spaces for odd sizes, of total product one. Even sizes
+have symplectic multiplicity spaces. The connected unipotent radical
+lifts isomorphically through the prime-to-$p$ cover. With a repeated
+odd size $j$, take a rotation torus in that multiplicity space.
+Its cocharacter on the vector group has $j$ unit entries up to
+sign. It does not lift through the spin cocharacter lattice of
+even coordinate sum. Thus its inverse image is connected and
+contains $z$. Without repetitions the connected reductive factors
+are simply connected symplectic groups, so lift isomorphically
+on their identity component. This proves the assertion on the
+kernel.
+
+Choose orthogonal chain spaces for the odd sizes. In the Clifford
+algebra take the product of orthonormal bases on the chains in an
+even subset. These products lift the sign changes, and moving
+one past another gives exactly the displayed commutator. The
+perpendicular of $E$ in $\F_2^k$ is the all-ones line. For even
+$k$ the volume on all odd chains differs from the ambient volume
+only by the lift on the paired even chains and a possible sign.
+On those even chains minus identity belongs to the connected
+symplectic factors. The full volume squares to
+$(-1)^{2n(2n-1)/2}$ and maps to the indicated central lift up
+to sign. Its split action is the $q$th power on the center, and
+an improper reflection reverses the volume. This gives the asserted
+action, independent of the chosen sign.
+
+Frobenius fixes $E$, hence acts on lifts by a sign character.
+If trivial on the radical this character is given by pairing with
+one element of $E$. Thus Frobenius acts by an inner automorphism
+and translation identifies twisted and ordinary conjugacy classes.
+Noncentral classes are the pairs $x,zx$. Otherwise twisted
+conjugation by $v$ pairs every $x$ with $zx$ and no further fusion
+is possible since $E$ is fixed. Lang's theorem identifies these
+twisted classes with the rational classes.
+\end{proof}
+For instance $(9,5,3,1)$ in dimension eighteen gives a group of
+order sixteen with cyclic center of order four. The split counts
+are eight and ten at $q=3,9$, respectively. A stable half-spin
+quotient in dimension divisible by four divides $A$ by the image
+of the chosen central volume lift, because the central isogeny
+identifies the unipotent loci and maps the connected centralizers
+onto each other. When the cover sign survives and $k>0$, this
+removes the radical of $E$ and the remaining sign action is inner.
+The case of no odd sizes needs the two very-even orientations
+separately and is outside Proposition~\ref{prop:spinclass}.
+
+\subsection{An exact test for a Green matrix}\label{sec:green}
+We recall the normalization of the intersection cohomology (IC)
+calculation used below. The geometric input is the generalized
+Springer correspondence and the Lusztig--Shoji pairing algorithm
+\cite{CSV}, \cite[\S1]{ShojiI}. It supplies the relative Weyl
+group, the ordered pairs of supports and local systems, and the
+Frobenius extensions. The following algebraic observation permits
+interpolation of the large matrices while keeping the result exact.
+
+For a real block write $b_i=\dim\mathcal B_{u_i}$ for the dimension
+of the Borel variety at the support. Order by decreasing $b_i$.
+In the convention with the determinant twist absorbed in the graded
+regular character, the pairing has the form
+\[
+ M_{ij}=\frac{q^{e}}{|W|}
+ \sum_{w\in W}\widetilde\chi_i(w\phi)\widetilde\chi_j(w\phi)
+ \frac{\prod_a(q^{d_a}-\epsilon_a)}{\det(qI-w\phi)} .
+\]
+Here $\phi$ is the diagram action on the reflection space, $d_a$
+are the invariant degrees and $\epsilon_a$ the corresponding
+Frobenius factors of the coset order polynomial. The principal
+exponent is the number of positive roots. In the relative classical
+normalization used for types $B,C,D$ subtract the difference of
+the absolute and relative semisimple ranks from that number.
+A common rescaling of $M$ rescales the middle factor below only.
+Write $M=XYX^t$, where $Y$ has blocks by equal dimension and $X$
+is block lower triangular with diagonal $q^{b_i}$ and zero
+off-diagonal entries within each diagonal block. With rows indexed
+by IC complexes, the value on the rational form marked by $a$ of
+the support $C$ is obtained by
+\[
+ \sum_{j:\,C_j=C} X_{ij}\,\widetilde\xi_j(aF).
+\]
+Here $\widetilde\xi_j$ is the chosen extension of the local-system
+character of the component group at the origin. A cuspidal scalar
+and the change of Weyl action are applied separately. In particular,
+determining $X$ cannot settle an ambiguity in either of them.
+
+\begin{lem}\label{lem:certificate}
+Assume that $M$ is an integral polynomial matrix of size $s$ with
+invertible leading block minors over $\Q(q)$. There is at most one
+factorization of the indicated shape. For candidate polynomial
+factors of degrees at most $D$, write $A=aX,B=bY$ with positive
+integers $a,b$ clearing the denominators. Let $h$ denote maximum
+absolute coefficient and put
+\[
+ H=s^2(D+1)^2h(A)^2h(B)+a^2b\,h(M).
+\]
+Once the shape is checked, equality at one integer $T>2H+1$
+certifies the factorization.
+\end{lem}
+\begin{proof}
+The first diagonal block determines the first block of $Y$ by
+division by $q^{2b_1}$. It is invertible, so the first block column
+determines the first column of $X$. Subtract its contribution and
+continue with the Schur complement. For the certificate each
+coefficient of $ABA^t-a^2bM$ has size at most $H$, since fixing two
+exponents determines the third. A nonzero entry of degree $l$ has
+leading term of absolute value at least $T^l$ at $T$, while the
+remaining terms have sum of absolute values at most
+$H(T^l-1)/(T-1)<T^l$.
+\end{proof}
+In particular singular interpolation nodes can be discarded and
+the successful ones used only to propose the factors. The proof
+of the polynomial identity uses neither a probabilistic assumption
+nor a bound for the unknown coefficients.
+
 \subsection{A descent principle}
 A geometric comparison may be proved only above an unspecified
 bound. Interpolating degrees will not generally identify the rows
