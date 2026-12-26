@@ -42,8 +42,8 @@ $$
 $$
 
 It is a nonsingular quadratic plane. The positive sign means that
-$P$ is split over $\mathbb F_{q^3}$. The test requires this
-rational form, not just a geometric Jordan partition.
+$P$ is split over $\mathbb F_{q^3}$. The geometric Jordan partition alone does not give the
+rational form required by the test.
 
 **Proof.** We use [Spaltenstein, §§0.5, 0.8, 1 and Table 2](https://www.e-periodica.ch/cntmng?pid=com-001%3A1982%3A57%3A%3A42).
 After extending the field to the cubic field the two classes of
@@ -183,8 +183,8 @@ printed table, are not assumed to be coherent replacements.
   same rotation by $17\bmod28$ in place of $3$, and use the
   identity on every prime-power factor away from seven. The
   cube on the triple has dual inverse $19\bmod28$ when using
-  $3$ itself in the cyclic coordinates. The lift of $3\bmod28$ used above
-  is congruent to one on the three-part of the group exponent.
+  $3$ itself in the cyclic coordinates. The lift of $3\bmod28$ used
+  above is congruent to one on the three-part of the group exponent.
   It preserves unipotents even though the literal cube would
   kill the unipotent part of the indicated mixed columns.
 
