@@ -1,8 +1,8 @@
 # Orthogonal graph components and spinor pairs
 
 Section 26 of `manuscript/values.pdf` in the source tree gives a splitting
-test and a reduction. The remaining signed Fourier sum is an
-input to this reduction.
+test and a reduction. [Sections 27 and 28](graph-values.md)
+supply the signed sum in the square-multiplier case.
 
 ## Rational component labels
 
@@ -64,10 +64,11 @@ the versions of <code>O8+(3).2*1</code> permute the four
 rows by the three double transpositions. The two to
 <code>O8+(3).2_2</code> give the two separate transpositions
 within the first pairing. Both residual Gram tests over the
-114 columns give two blocks with entries $\delta*{ij}-1/2$.
+114 columns give two blocks with entries $\delta_{ij}-1/2$.
 These checks do not identify absolute triality labels.
 
-The proposition does not give $P$ for an arbitrary nonuniform
-label. The reflection step uses a square multiplier. On the
-nonsquare return the two geometric spaces are exchanged, and
+For the formula for $P$, the extension test in the two
+marked orders and the relative forks see [the signed
+evaluation](graph-values.md). The reflection step uses a square
+multiplier. On the nonsquare return the two geometric spaces are exchanged, and
 an improper reflection can change the rational series.

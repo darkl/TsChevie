@@ -135,10 +135,8 @@ $k=3,4,7,8$ in D, at $q=3,5,7,9,25,27$.
 The spin calculation descends to a central image only
 when its central character permits descent. Section 21
 gives separate formulas for its stated domains on the
-nonlifting half-spin coset. Extending (25.3) there would
-require the trace on an exchanged pair of triangular
-factors and its order relative to the lifting coset.
-The theorem does not make that extension. Orthogonal
-dual factors with graph action at $x^2=\mu$ and series
+nonlifting half-spin coset. [Section 29](halfspin-cores.md)
+extends (25.3) to that coset in the pure series with a staircase
+core. Orthogonal dual factors with graph action at $x^2=\mu$ and series
 combining the two exceptional types also lie outside
 this result.

@@ -119,7 +119,9 @@ exceptional slot types outside §17 require further input. In the
 pure orthogonal case [Section 26](orthogonal-graph-pairs.md)
 gives the rational pair test and projects a single signed Fourier
 sum onto the two differences when the multiplier is square and
-there are four members. Evaluating that sum in general is open.
+there are four members. [Sections 27 and 28](graph-values.md)
+evaluate this sum at every defect and recover both relative
+fork differences in that square-multiplier series.
 
 ## Half-spin on the other coset
 
@@ -160,6 +162,10 @@ to the signed terms in the theorem.
    normalize at the usual regular unipotent with $e=0$.
    Replacing $\widehat s$ by $v\widehat s$ reindexes the
    same sum.
+
+For every larger staircase core in the pure self-opposite
+series, [Section 29](halfspin-cores.md) gives the residual
+half-spin trace and a finite sign test on the other coset.
 
 ## Exact checks
 
