@@ -11,7 +11,7 @@
 \usepackage[a4paper,textwidth=151mm,textheight=231mm,centering,headsep=7mm]{geometry}
 \usepackage{amssymb,microtype}
 \usepackage[unicode,colorlinks,linkcolor=black,citecolor=black,urlcolor=blue,
-  pdftitle={Outer Green functions for both Witt forms of even orthogonal groups in characteristic two}]{hyperref}
+  pdftitle={Outer character values for both Witt forms of even orthogonal groups in characteristic two}]{hyperref}
 \newtheorem{thm}{Theorem}[section]
 \newtheorem{prop}[thm]{Proposition}
 \newtheorem{lem}[thm]{Lemma}
@@ -68,7 +68,7 @@
 \raggedbottom
 \begin{document}
 
-\title[Outer Green functions in characteristic two]{Outer Green functions for both Witt forms\\
+\title[Outer characters in characteristic two]{Outer character values for both Witt forms\\
 of even orthogonal groups in characteristic two}
 \begin{abstract}
 A flag fixed by an outer unipotent is unchanged when Frobenius is
@@ -78,9 +78,10 @@ matrix for the nonsplit form at every power of two. We also compute
 the leading Frobenius factors in the higher generalized Springer
 series, and the sign incurred when a negative cycle leaves the
 one-eigenspace. These formulas evaluate normalized geometric traces
-on mixed classes. On the nonsplit cuspidal source we determine the coefficients of
-all ordinary extensions occurring in rational flags. We isolate the
-remaining character comparison.
+on mixed classes. We determine the full Fourier matrix for extensions of stable
+unipotent characters. The two restrictions obtained by removing a split
+or an anisotropic plane locate individual rows, including those outside
+the rational flag representation.
 \end{abstract}
 \maketitle
 
@@ -101,7 +102,9 @@ the relative Weyl group. The last step is needed for semisimple
 parts. For the ordinary flag projection we use the two-sided cell
 of the cuspidal sheaf to constrain the possible folded Hecke
 characters. A minimum for a pair of symbols then isolates their
-common family. Roman numerals refer to Lusztig's series \cite{Dis}.
+common family. To reach the other ordinary characters we use
+convolution to preserve that family, and compare one moving symbol
+entry in both Witt forms. Roman numerals refer to Lusztig's series \cite{Dis}.
 In particular we distinguish its geometric induction from the finite
 group induction of Digne and Michel \cite{DM}. Their Shintani
 commutation theorem, Proposition 8.1, assumes a semisimple
@@ -1328,6 +1331,599 @@ $\sum_{k=2}^d k\equiv(d-1)/2\bmod 2$. Consequently
 This proves Theorem~\ref{proj}, including the norm by ordinary
 coset orthogonality.\qed
 
+\section{From sheaf labels to signed permutations}\label{bridge}
+There are two differences of row lengths in this calculation.
+The generalized Springer correspondence uses rows with step four
+and odd defect $d$. The Fourier pairing uses ordinary beta sets
+and defect $2d$. Even the direction of the two relative colors
+matters. We first identify these conventions on the geometric side.
+We then prove that the passage to finite characters preserves the
+families. This will allow us to test an individual entry of a
+symbol by varying one plane.
+
+\subsection{The symbols}
+Use ordered pairs of strictly increasing beta sets, up to common
+shift as in \S\ref{ordinary}. The rank is the sum of their entries
+minus $M(M-1)$ when the two lengths sum to $2M$. Call half the
+signed difference of lengths the height. A family consists of a
+fixed multiset of entries. Write $2s$ for the number of singles
+and number them in increasing order from $0$ to $2s-1$. Throughout
+this section and the next take $s>0$. Define
+\[
+ J(A)=\{i:\text{the row of single }i\text{ in }A
+          \text{ differs from the alternating assignment}\},
+\]
+where even positions go to the second row. Its parity is the
+height modulo two. For $C$ of positive odd height $d$ the two
+lengths are $M+d,M-d$. Subtracting the ordinary staircases gives
+a bipartition $(\alpha,\beta)$ of $n-d^2$, in that order.
+For $E$ of height zero put
+\[
+ B_{E,C}=2^{1-s}(-1)^{|J(E)\cap J(C)|}
+\]
+in a common family, and zero across families. Interchanging the
+rows of $E$ changes the sign. A simultaneous shift adds a double
+and preserves the numbering of the singles.
+
+By X, \S\S46.10--46.14, the simple unipotent character sheaves on
+$D$ have labels $C$ as above. In fact the odd subset $J(C)$,
+modulo complement, gives the functional on even subsets by the
+binary dot product. It takes value one on the full set.
+Every such functional occurs, since an odd-height symbol has
+exactly one orientation of positive height. The formula there is
+\begin{equation}\label{XB}
+                 (A_C:R_E)=B_{E,C}.
+\end{equation}
+Here $R_E$ is the \emph{formal} sheaf combination of X, \S44.6
+for the extension of a type D Weyl module to the signed group
+specified by $E$. The trivial color is first. The two orientations
+are negatives in this formal space. An equal pair restricts to
+interchanged Weyl constituents and contributes zero.
+By X, \S46.23 the same sheaves occur exactly once as simple
+types in the induction complexes of \S\ref{higher}. At $n=1$
+these conventions mean one constant sheaf, with the two choices
+of Weyl extension on the plane.
+
+\begin{prop}\label{label}
+The multiplicity complex for $(\alpha,\beta)$ in
+Theorem~\ref{block}, after perverse shift, has label $C$.
+For split Frobenius let $\rho_E$ be the flag constituent extended
+by using the Hecke deformation of $E$ on its multiplicity space
+as in \cite[\S14]{A}. Then
+\begin{equation}\label{splitflag}
+                 \pair{\rho_E|_{D^F}}{\Gamma_C^0}=B_{E,C}.
+\end{equation}
+Here and below $\Gamma_C^\epsilon$ denotes the unshifted trace
+of the indicated relative module.
+\end{prop}
+
+\begin{proof}
+We give the argument in three steps since single-box branching
+alone admits several changes of labels.
+
+\paragraph{The branching graph.}
+Use the Levi of a singular line with the constant system on its
+linear factor. In the relative modules the restriction matrix
+between simple sheaves is box removal in either partition.
+Indeed induction in stages from the source is the inclusion of
+the relative group algebras in II, \S9.2 and Lemma 11.8, using
+the common dense normalization. One can see induction in stages
+on the open cover by forgetting the inner ordering of the free
+lines. The perverse induction is the intermediate extension
+of this direct image by I, \S5, II, \S7 and VI, \S27.
+Adjointness gives the stated restriction. With two lines grouped
+into a linear two-space, projection to the constant sheaf of
+$\GL_2$ is the trivial projection for the two-letter permutation
+subgroup. Indeed the permutation of the two lines acts by one
+on constants, as in Proposition~\ref{sign}. This projects to
+horizontal strips in the two colors.
+
+We verify the one-box statement also in the labels of
+\eqref{XB}. The restriction and its adjoint are nonnegative
+integral matrices on simple sheaves and intertwine \eqref{XB}
+with restriction and induction of the extended Weyl modules
+by X, \S\S44.10--44.12. On the height-zero symbols this is ordinary
+one-box branching with row interchange acting by minus one.
+Between specified families a move $x\mapsto x-1$ is unique
+as a move of multiplicities. Write the multiplicities at
+$x-1,x$ in that order.
+
+For $(0,1)\to(1,0)$ and $(1,2)\to(2,1)$ there is a unique
+ordinary removal and the surviving single keeps its row.
+The alternating height-zero symbol goes to the alternating one.
+Thus \eqref{XB} on this symbol forces exactly one partner
+for each sheaf. Testing all other height-zero symbols forces
+the sharp subset $J$ to be preserved modulo complement. Indeed
+the symmetric differences of arbitrary half-sets with a fixed
+half-set span the even subsets, by taking differences of
+half-sets related by a single exchange.
+
+For $(1,1)\to(2,0)$ use induction from the smaller set of
+singles. For $(0,2)\to(1,1)$ use restriction in the opposite
+direction of change in the number of singles, again starting
+with fewer singles. In both cases a height-zero symbol acquires
+two consecutive singles in opposite rows in both possible orders.
+Their sharp bits are $00$ and $11$. Thus the coefficient at a
+specified sheaf on the larger set of singles vanishes for unequal
+sharp bits and otherwise equals the old coefficient with the two
+bits erased. Testing the alternating symbol again forces zero or
+one partner, and all the other tests identify that partner.
+For unrelated families the alternating test gives zero.
+If erasing leaves no singles there is no target sheaf. In this
+case a positive odd height could not have had the two singles
+in opposite rows. This proves that the graph on $C$ is exactly
+one-box branching, separately at each $d$.
+
+\paragraph{The split flag coefficients.}
+Temporarily attach $\Gamma_C$ by the sheaf label alone.
+The calculation of \cite[\S14, (C3)--(C4)]{A} gives
+\eqref{splitflag} up to a common scalar $\xi_C$ of modulus one
+for each column. We recall the scope of that calculation.
+For the unshifted complex the perverse shift is $\dim H-2a$
+by the dimension of the open inducing stratum. On its open
+cover the system is finite after removal of $q^a$, so its
+structure and the dual one satisfy VII, \S35.16 with weight
+$\dim H$. All types are split Frobenius stable by the relative
+group description. The constant-coefficient case of VII,
+Proposition 35.18(b), as in X, \S44.9, gives the multiplicity
+eigenvalue $\xi_C(\sqrt q)^{i-\dim H}$ in perverse degree $i$
+of every closed gallery. Its orthogonality hypothesis follows
+from V, Proposition 24.18 for the clean sources of
+\S\ref{higher}. Inclusion-exclusion gives the corresponding
+open-position traces. Applying X, \S\S44.5, 44.7 to their
+alternating weight classes gives exactly
+$\xi_C\sum_E B_{E,C}\tr(T_z\sigma,E_{\sqrt q})$
+as coefficient of $\Gamma_C$ for orbital $z$, using one order
+of each $E$. The parity of the shift cancels the formal
+$(-1)^{\dim H}$. Independence of the twisted Hecke traces gives
+the assertion.
+
+In fact these scalars are constant along every edge. Rational
+line induction on the $\Gamma$ basis is the same positive
+branching matrix as on the sheaves. In the partial flag
+description one sums over rational stable lines with the
+quotient stalk, using the same $q^a$ and identity on the
+multiplicity spaces. On the split flag constituents the
+branching is the signed height-zero branching used above.
+To see this, project full flags to their singular line.
+The algebra on each fiber is the smaller flag algebra with
+its graph operator. Decomposing the full flag module before
+or after projection gives restriction of the larger extended
+Hecke modules to that algebra. The multiplicities are those at
+$q=1$ by deformation, with opposite extensions subtracted on
+the coset. Exchanged pairs have trace zero. Thus, in the
+intertwining identity for $B$, multiplying each column by
+$\xi_C$ gives a second identity. For each family change the
+test from the side with fewer singles used above isolates a
+single edge at the specified opposite endpoint. Its nonzero
+coefficient gives equality of the two scalars. At the unique
+initial vertex in each component the scalar is one by
+\cite[\S14, (C4)]{A}, or by the plane calculation for $d=1$.
+This proves \eqref{splitflag}.
+
+\paragraph{Colors and transpositions.}
+The two graphs have the same initial vertices in ranks $d^2$.
+Their identification could still exchange the colors or transpose
+either partition. These are the only possibilities. The two
+level-one vertices can be exchanged, and the two shapes of size
+two in each color have the same predecessor. Thereafter a shape
+with two or more predecessors is their union. A shape with
+one predecessor is a single rectangle in one color, determined
+by that predecessor beyond size two.
+
+First exclude the transpositions. In the component starting at
+$d^2$, the two symbols with a row partition $(2)$ in a single
+color both restrict to the source with the trivial $\GL_2$
+factor. Here is a test using X, \S44.12(e). For the first color
+the multiset is $0,\ldots,2d-2,2d+1$. Lowering $2d+1$ by two
+gives the source family by a horizontal strip in any balanced
+distribution. For the second color the multiset is
+$0,\ldots,2d$ with a second copy of $2$. Choose a balanced
+distribution with $0,1$ in the same row. Moving $2$ to $0$ in
+the other row is again horizontal. In each case there is only
+one such two-step path to the source family for the chosen
+balanced symbol. The coefficient at the source is nonzero by
+\eqref{XB}. Among the five relative shapes of size two, the
+one being tested is the only one in its family. Indeed for the
+two column shapes the multisets are $0,\ldots,2d-3,2d-1,2d$
+and $0,\ldots,2d+1$ with extra $1,2$, and for the two singleton
+partitions it is $0,\ldots,2d-1,2d+1$ with extra $1$.
+Empty ranges are omitted. These are distinct up to shift.
+Thus the trivial two-letter projection detects the two row
+shapes, proving the assertion about transposition.
+
+Finally the trivial relative module at $n=d^2+1$ is the one
+on the dense induced unipotent orbit, by II, Proposition 11.9.
+For $d=1$ its sheaf is constant, hence it gives the trivial
+flag constituent, the first color. For $d\ge3$ use the
+position of \S\ref{ordinary} with the first negative length
+increased from $2d-1$ to $2d$. Its list is
+$2d,2d-3,\ldots,1$. Take split rational flags, with the last
+family adjusted by $\sigma$. The dense orbit has exactly the
+cyclic blocks twice these lengths, by Proposition~\ref{sign}.
+The same normalized frames as in \S\ref{ordinary} give a single
+free orbit of pairs. The rational split model exists also for
+the new even half-length. In the cyclic frame the first half
+is totally singular, the cross pairing is unit triangular and
+the cyclic relation is $(g-1)^{4d}=0$ on the enlarged block,
+as in \cite[\S14, (C1)]{A}. Thus the flag count is
+$2^{d-1}q^{2a+1}$ at the unmarked point and zero at all other
+marks. Fourier extraction on these marks singles out the
+dense-system column. Indeed \eqref{blockvalue} separates the
+defects, and the other shape at this defect vanishes on the
+dense orbit. Its leading scalar here is $q^a$.
+Consequently the dense column has coefficient $q^{a+1}$ in
+this flag count.
+
+Only the first color can give this coefficient.
+For the second color the balanced symbols in \eqref{splitflag}
+have length $d+1$ in each row and multiset $0,\ldots,2d$
+with a second copy of $1$. Use the split extended Hecke rule
+as in \cite[\S14]{A}, with fold parameters $(1,-1)$.
+For clarity, this is the ribbon calculation of
+\S\ref{ordinary} with fold weight zero, keeping the final
+negative singleton. The largest cycle removes $2d\mapsto0$,
+of bottom-left content $-d$, giving absolute factor
+$q^{n-1-d}$. After removing the two common zeros by shifts
+(the doubled entries $0,1$), the remaining singles are
+$0,\ldots,2d-3$, evenly divided. The successive lengths
+$2k-1$, $k=d-1,\ldots,1$, force the two extreme singles
+to be separated and give absolute factors $q^{k(k-1)}$.
+There are $2^{d-1}$ choices modulo interchange, each with
+coefficient of magnitude $2^{1-d}$. Their sum in absolute
+value is at most $q^a$. This excludes the second color.
+It proves the required identification at every rank.
+\end{proof}
+
+\subsection{Why the finite comparison stays in a family}
+On $D^{F_\epsilon}$ let $U^\epsilon$ be the span of restrictions
+of extensions of the graph-stable unipotent characters of
+$H^{F_\epsilon}$. Use one extension per character, provisionally
+in either order. These functions form an orthonormal basis by
+Clifford theory. By the connected classification
+\cite[\S\S4.6, 4.18, 4.23--4.24]{L84} their labels $A$ are
+nondegenerate symbols modulo interchange with height congruent
+to $\epsilon$ modulo two. The two degenerate split labels over
+an equal pair are exchanged and have no individual extension.
+Group the basis by family as above.
+
+\begin{lem}\label{cells}
+For both $\epsilon$ the $\Gamma_C^\epsilon$ of one family form
+an orthonormal basis of the corresponding part of $U^\epsilon$.
+\end{lem}
+\begin{proof}
+We include the cell argument. Membership in $U^\epsilon$ alone
+would not suffice to move an individually specified single.
+Write $\mathfrak c$ for the cell of the family of $A_C$.
+By X, Proposition 44.18, a shift of $A_C$ is a summand of
+a closed-position complex $\bar K_D^x$ with $x\in w_0\mathfrak c$.
+Here $w_0$ is the longest element of $W(D_n)$ and the order
+is that of X, \S43. Every simple perverse constituent of
+the compactly supported multiplication convolution $A_C*A_C$
+on $H$ is unipotent by VII, \S32.5 and Corollary 32.21(b).
+We claim its family cell $\mathfrak c'$ satisfies
+\begin{equation}\label{cellineq}
+                 w_0\mathfrak c'\le_{LR} w_0\mathfrak c .
+\end{equation}
+
+Convolve the closed complexes themselves. Write $h=g_1g_2$,
+$g_i\in D$, and denote the two flags by $B,B'$. Stratify by
+$z=\mathrm{pos}(B,B')$. For $\iota$ the graph automorphism of
+the Weyl group, use the successive flags
+\[
+ B,\quad {}^{g_1}B,\quad {}^{g_1}B',\quad
+             {}^h B',\quad {}^h B .
+\]
+The four kernels are the IC kernel for $x$, the open orbit
+kernel for $\iota(z)$, the IC kernel for $\iota(x)$ and the
+open kernel for $z^{-1}$. Indeed the second IC kernel is
+transported by $g_1$. Over these data $B'$ is recovered from
+$\,{}^h B'$, and the choices of $g_1$ carrying the first pair
+to the prescribed pair form a torsor under the intersection
+of two Borels. Trivialize both pairs by transport from standard
+pairs on their orbits. The changes on the transporter fiber are
+left and right translations by connected stabilizers, trivial
+on compact cohomology. Thus forgetting this choice adds only
+constant cohomology factors. This gives the successive kernel
+description up to shifts, twists and extensions.
+
+An open kernel is obtained by triangles from shifted IC kernels
+by removing boundary orbits. Equivariant local systems on
+the orbits are constant by connectedness of the stabilizers.
+Convolution of IC kernels on flags decomposes according to
+products in the Kazhdan--Lusztig basis \cite{KL,BBD}.
+Indeed the proper convolution is pure and the graded
+multiplicities are the coefficients of the product by
+the IC trace formula over split extensions.
+In particular every term has index $y\le_{LR}x$ by the
+two-sided ideal property, independently of the other kernels.
+Pull back at $(B,{}^h B)$ and integrate over $B$. The resulting
+complexes are the $\bar K_H^y$. By X, Proposition 44.18(c),
+a constituent of family $\mathfrak c'$ requires
+$w_0\mathfrak c'\le_{LR}y$. The bound survives triangles and
+summands, proving \eqref{cellineq}.
+
+On rational points the trace of convolution is group convolution
+without division by $|H^{F_\epsilon}|$. Taking perverse cohomology
+and the socle filtrations shows that only stable simple types
+contribute, since permuted types have zero trace. By the connected
+comparison of Shoji \cite[Theorem 2.7 and the following discussion]{G},
+the trace of each stable constituent is a scalar multiple of a
+connected almost character in its family. This uses the adjoint
+group of type D, with no restriction on the characteristic in
+the classical case. The family is the one detected by the
+formal $R_E$ in X, \S44.18, equivalently the family of the
+almost character in the connected parametrization.
+The central isogeny is radicial here. For $D_2$ one can use
+the two type $A_1$ factors directly. The stable connected
+types under factor interchange are the equal pairs.
+Their traces for the interchanging Frobenius are the traces
+on one factor over $q^2$ by the tensor flip identity.
+For split Frobenius use the ordinary product. The plane is immediate.
+
+Write $f_\chi$ for one extension restricted to the coset for
+each stable irreducible, allowing all series. Extend these
+functions by zero to the finite group. Schur orthogonality gives
+\[
+       (f_\chi*f_\psi)|_{H^{F_\epsilon}}
+       ={\bf1}_{\chi=\psi}\frac{|H^{F_\epsilon}|}{\chi(1)}\chi.
+\]
+Indeed the zero extension is half the difference of the two
+extensions. Expanding $\Gamma_C^\epsilon$ in this basis, each
+nonzero coefficient has nonzero square on its own connected
+row. Hence only unipotent rows satisfying \eqref{cellineq}
+occur. There are $2^{2s-2}$ labels on each side in each family
+by the two parity conditions modulo complement.
+The $\Gamma_C^\epsilon$ are orthonormal by Theorem~\ref{block}.
+In a linear extension of the order \eqref{cellineq} the change
+of basis is therefore block triangular and unitary with square
+diagonal blocks. It is block diagonal.
+\end{proof}
+
+\section{Ordinary extensions on the outer component}\label{full}
+We can now determine the coefficients left open by the flag
+calculation. In a fixed family let $A$ be an ordered symbol
+of height congruent to $\epsilon$ modulo two. Write $\chi_A$
+for the corresponding connected unipotent character. Define
+\[
+       D_{A,C}^\epsilon
+      =2^{1-s}\delta_d^\epsilon
+                 (-1)^{\epsilon+|J(A)\cap J(C)|},
+         \qquad d=\text{height of } C>0\text{ odd}.
+\]
+Transposing $A$ negates every entry. The following also gives
+an order convention in families with no prescribed external
+extension labels.
+
+\begin{thm}\label{all}
+For each $A$ as above the two extensions of $\chi_A$ have
+opposite traces on $D^{F_\epsilon}$. Their traces, indexed by
+the two orders of $A$, are
+\begin{equation}\label{ordinaryformula}
+            f_A^\epsilon=\sum_{C}D_{A,C}^\epsilon\Gamma_C^\epsilon ,
+\end{equation}
+where the sum runs over the positive odd heights in the same
+family. Equivalently one can specify the order by the sign
+of the coefficient at any one specified height-one column.
+All these coefficients are nonzero. At height zero of $A$
+the order agrees with the split flag convention. At height
+one of $A$, longer row first, it agrees with the nonsplit
+flag convention of \S\ref{ordinary}.
+\end{thm}
+
+\subsection{Two restrictions}
+We first give a useful observation about the finite induction
+of \cite[Definition 2.4]{DM}. Use a rational connected Levi
+consisting of a torus on some free coordinates and a residual
+even orthogonal connected group of positive rank. Take the
+corresponding component with an outer symmetry on the residual
+space. Choose a geometric parabolic normalized by this symmetry.
+Write $R$ for component induction and $\,{}^*R$ for its adjoint.
+The torus on the free coordinates has signed type $w$, and
+the residual bit is $\epsilon'=\epsilon+\nu(w)$ modulo two.
+
+Both maps preserve the spaces of unipotent extensions, using
+trivial torus character on the smaller side. Moreover, in
+ordinary extension bases their coefficients are integers
+congruent modulo two to the corresponding connected induction
+or restriction coefficients. Here are the details.
+By simultaneous left and right action, in each degree the
+coefficient is the trace of the graph involution on the
+connected multiplicity space, using the two chosen extensions.
+This follows by projecting to connected isotypic components
+in Definition 2.4. An exchanged pair contributes zero, and a
+stable type contributes its extension trace times the trace on
+multiplicities. The trace of an involution is integral and
+congruent to the dimension modulo two, also in the alternating
+sum. For preservation of series one needs disjointness in
+\emph{individual} degrees. Every inducing irreducible occurs
+in some degree of torus cohomology of its connected Levi.
+For nested unipotent radicals $U,V$ of the outer parabolic
+and a parabolic inside its Levi $L$, multiplication identifies
+\[
+ Y_U\times_{L^F}Y_V\simeq Y_{UV},\qquad
+                  Y_U=\{x:x^{-1}F(x)\in U\},
+\]
+writing $F$ for the Frobenius in use. Indeed, solve Lang's
+equation for the Levi projection of $z^{-1}F(z)$ and divide
+$z$ on the right by the solution. Its ambiguity gives exactly
+the stated quotient. This is equivariant for the simultaneous
+operators when the parabolics are normalized. K\"unneth and
+exactness in characteristic zero therefore place the relevant
+tensor summand in one degree of torus cohomology. Geometric
+disjointness \cite[Theorem 5.6]{Rou} separates the trivial
+dual parameter from every nontrivial one. This proves both
+assertions, and also proves transitivity for compatible flags.
+
+Let $P$ be the restriction removing a split plane, and $N$
+the one removing an anisotropic plane. Discard the trivial
+torus factor. For $P$ take the rational line parabolic.
+For $N$ the residual form is opposite. In the geometric basis
+both remove a single box in either partition of the relative
+bipartition, equivalently a move $x\mapsto x-1$ within a row
+of $C$. Their weights are
+\begin{equation}\label{PN}
+ \begin{array}{c|cc}
+       &\text{first row}&\text{second row}\\ \hline
+ P&1&1\\
+ N&\delta_d&-\delta_d .
+ \end{array}
+\end{equation}
+The statement for $P$ follows from the stable-line induction
+in Proposition~\ref{label}. The same incidence applies on
+the nonsplit form since both Frobenius maps fix the deck
+operators and the quotient has the same form as the ambient
+space. To prove the other statement take $t$ of order
+$q+1$ on the plane. It exists even at $q=2$. For a residual
+outer \emph{unipotent} $u$ the connected centralizer of $t$
+is exactly the Levi. Hence by \cite[Proposition 2.5(iii)]{DM}
+\[
+             ({}^*R f)(1,u)=({}^*R f)(t,u)=f(t\perp u)
+                         \qquad (f\in U^\epsilon).
+\]
+The first equality uses preservation of series. In the second
+the local restriction has identical source and target.
+The restriction is determined here, since \eqref{blockvalue}
+is invertible on unipotents, simultaneously in all defects.
+This avoids evaluating at a residual semisimple part sharing
+an eigenvalue with $t$.
+
+Apply Theorem~\ref{mixed} to $\Gamma_C^\epsilon$. The plane
+occupies one negative singleton with two starts. If there
+are $b$ such cycles the factor $2b$ cancels the ratio of Weyl
+centralizer orders before and after deleting it. The resulting
+average uses the relative character on the remaining type
+with one negative singleton adjoined, multiplied by $\delta_d$.
+Restriction to $W(B_{r-1})\times W(B_1)$ gives
+\eqref{PN}, including zero at $r=0$.
+
+\subsection{Recovering the individual moves}
+On connected unipotent characters the rule for $P$ is removal
+of $x$ in one row and insertion of $x-1$ in the same row.
+For $N$ insert it in the \emph{other} row. These are the
+one-hook and one-cohook cases of
+\cite[Theorem 3.2]{LM}, see also \cite[Theorem 1]{Asai}.
+Only parity will be needed for the cohook sign. Ignore any
+result with equal rows, since its two constituents are exchanged.
+These rules also hold down to a plane. For the last step from
+$D_2$ the two stable labels are the trivial and Steinberg rows,
+and each has one term of magnitude one at either torus by the
+torus degree and Steinberg formulas.
+
+Project the source and target to two particular families by
+Lemma~\ref{cells}. There is at most one multiplicity move
+between them. For $N$ the following table counts the expected
+nonzero entries in the ordinary matrix, up to signs.
+Write $s$ for half the number of singles before removal.
+\[
+\begin{array}{c|c|c}
+\text{move}&\text{condition or choice on the ordinary side}
+                &\text{number}\\ \hline
+ (0,1)\to(1,0)&\text{one choice}&2^{2s-2}\\
+ (1,2)\to(2,1)&\text{one choice}&2^{2s-2}\\
+ (0,2)\to(1,1)&\text{two choices}&2\cdot2^{2s-2}\\
+ (1,1)\to(2,0)&\text{same row required}&2^{2s-3}
+\end{array}
+\]
+The last line assumes $s\ge2$ as the target must have singles.
+In the third line the two answers are distinct modulo complement
+because some other single remains. In the fourth, precisely
+half the assignments of the required parity have the two
+singles in the same row. The other singles can absorb either
+parity. For $P$ the last line requires opposite rows.
+
+In \eqref{PN} the count is identical, now using odd-height
+symbols and the opposite-row condition in the fourth line
+for both maps. The count there is the squared Hilbert--Schmidt
+norm of the projected operator. Every entry indicated by the
+connected rule has odd integral coefficient on the extension
+side, so these entries already exhaust that norm. Therefore
+every such coefficient is $1$ or $-1$ and all others vanish.
+In particular this test locates the entries in actual connected
+labels, even when the rank admits cuspidal representations.
+
+\subsection{Changing one row assignment}
+Combine the two Witt forms by direct sum. In a given family
+we construct for each single $i$ an operator $T_i$ exchanging
+the two forms. In the basis of ordinary extensions it moves
+$i$ to the other row, with a possible sign. In the geometric
+basis it sends
+\begin{equation}\label{toggle}
+       \Gamma_C^\epsilon\longmapsto
+           \delta_d(-1)^{[i\text{ in the second row of }C]}
+                        \Gamma_C^{1-\epsilon}.
+\end{equation}
+
+First suppose the next integer above the single is vacant.
+Use $P^*$ projected to the family raising this single by one,
+then $N$ projected back. Here $P^*$ denotes the adjoint of
+$P$. In the ordinary basis both matrices are signed permutations
+by the first line of the table, with the indicated net change
+of row. In the geometric basis \eqref{PN} gives \eqref{toggle}.
+
+For the general case move singles in decreasing order, beginning
+at the largest. A single can travel upwards through a vacancy
+by $P^*$ or through a double by $P$ (lower the member of the
+double in the opposite row). Project at each step to the
+indicated new family. Each step is invertible, preserves the
+ordered list of row assignments up to the ordinary sign, and has
+coefficient one in the geometric basis. Move each single beyond
+the original entries, leaving gaps, with the largest sent
+farthest. One may for example prescribe final positions
+$K+2i$ with $K$ larger than every original entry.
+Conjugating the vacant-position operation by this path gives
+the required operator. This proof uses higher ranks only to
+identify signs. Formula \eqref{ordinaryformula} is evaluated
+at the given rank.
+
+\begin{proof}[Proof of Theorem~\ref{all}]
+Begin with the alternating height-zero symbol in the split
+flag module. Its coefficients are all $2^{1-s}$ in its family
+by Proposition~\ref{label}. Apply $T_i$ at exactly the singles
+in $J(A)$. The ordinary result is a single extension of the
+specified connected character, up to sign. The coefficient
+at $C$ is
+\[
+ 2^{1-s}\delta_d^\epsilon
+       (-1)^{|J(A)\cap\{\text{second-row singles of }C\}|}.
+\]
+The second-row indices differ from $J(C)$ by the fixed set
+of even positions. Hence this formula differs from
+\eqref{ordinaryformula} by a single row sign, independent of
+$C$. Both choices are actual extensions. Complementing $J(A)$
+negates \eqref{ordinaryformula} since $|J(C)|$ is odd.
+This proves the claimed order and its agreement with split
+flags.
+
+For nonsplit flags the rational Hecke labels are the
+height-one symbols with longer row first, as in
+\S\ref{ordinary} and the principal series parametrization of
+\cite{L84}. Their extensions restrict along the line parabolic
+by ordinary bipartition branching with all signs positive.
+Indeed the graph permutation commutes with the folded algebra
+on flags and on its smaller flag fibers. Decomposition over a
+stable line gives ordinary restriction of folded Hecke modules,
+with identity graph operator on each multiplicity factor.
+The formula \eqref{ordinaryformula} obeys the very same
+positive branching on ordered height-one rows. In the two
+single-preserving moves the sharp bits are unchanged. When
+two consecutive singles are created the two opposite-row
+choices give sharp bits $00,11$ and their sum cancels unless
+the two tested bits agree, doubling the coefficient otherwise.
+Erasure is the transpose identity. The factor
+$(-\delta_d)^\epsilon$ is unchanged since $P$ preserves $d$.
+At the plane the coefficient is one. Every height-one row
+reaches the plane by box removals, so the signs agree throughout.
+\end{proof}
+
+At $n=d^2$ the column with empty second row has $J(C)$ equal
+to the even positions. On the nonsplit flag rows the sign in
+\eqref{ordinaryformula} reduces to that of Theorem~\ref{proj}.
+At $d=3$ the missing $1/16$ is the square of the coefficient
+of the unique row of height three in this family, namely
+$-1/4$ in the longer-first order. In the split form the six
+rows of height two account for the missing $6/16$.
+
 \section{Checks on the rational marks}\label{check}
 For $c=V(2)\perp W(5)$ write $b=(c_2,c_5)$, with indices
 indicating the summand sizes. Equation~\eqref{ae} gives $(c_5,c_5)$.
@@ -1431,7 +2027,7 @@ separating flag, are
 Evaluating the ribbon products directly at $q=2,4$ gave
 $-q^8,q^{40},-q^{112}$ in the three cases.
 
-\section{Connected twisted type D and the remaining comparison}
+\section{Connected twisted type D}
 In the \emph{connected} nonsplit group the graph enters through
 Frobenius alone. We specify the distinction since the same word
 \emph{twisted} can refer to either calculation. The facts about
@@ -1481,21 +2077,11 @@ $q^8,q^{200}$ and the ordered unmarked almost values are
 $q^2,-q^{20}$. These three normalizations answer different
 questions.
 
-For the outer problem Theorems~\ref{principal-t}, \ref{block}
-and \ref{mixed} give an explicit geometric basis on the
-unipotent set, its extension by constant torus data to mixed
-classes, and the finite torus formula. Theorem~\ref{proj}
-determines one column of scalar products on the rational
-flag constituents. At rank nine the part of the source
-orthogonal to this projection has squared norm $1/16$.
-Norm alone cannot place it in an ordinary row.
-For a full ordinary calculation it remains to determine the
-coefficients against extensions outside the flag module,
-the other columns in positive relative rank, and the
-comparison for induction with nontrivial returning linear
-parameters in the higher blocks. In particular
-\eqref{mixd} computes a geometric trace. It gives no automatic
-identification with induction of an arbitrary ordinary extension.
+The geometric traces on the outer component and the ordinary
+comparison of Theorem~\ref{all} give values for every extension
+of a stable unipotent character. The remaining induction question
+concerns additional linear factors with nontrivial characters on
+the returning cycles.
 
 In even characteristic every rational similitude has a unique
 expression $ch$ with $h$ an isometry and $c$ the square root of
@@ -1504,8 +2090,7 @@ passing to projective similitudes removes exactly this scalar
 factor by Lang's theorem for the central torus. Thus a specified
 scalar character multiplies the corresponding formula for $h$,
 and projective descent requires the trivial scalar character.
-The unresolved ordinary coefficients are the same on these
-three forms after this reduction.
+
 
 \clearpage
 \begin{thebibliography}{99}
@@ -1519,15 +2104,20 @@ three forms after this reduction.
 \bibitem{DM91} F. Digne and J. Michel, \emph{Representations of Finite Groups of Lie Type}, Cambridge Univ. Press, Cambridge, 1991.
 \bibitem{DM} F. Digne and J. Michel, \emph{Complements on disconnected reductive groups}, Pacific J. Math. \textbf{279} (2015), \arx{1502.06751}.
 \bibitem{DF} G. De Franceschi, M. W. Liebeck and E. A. O'Brien, \emph{Conjugacy in finite classical groups}, \arx{2401.07557}.
+\bibitem{G} M. Geck, \emph{On the values of unipotent characters in bad characteristic}, \arx{1711.05778}.
 \bibitem{GeckH} M. Geck, \emph{Green functions and Glauberman degree-divisibility}, \arx{1904.04586}.
 \bibitem{GLO} S. Gonshaw, M. W. Liebeck and E. A. O'Brien, \href{https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf}{\emph{Unipotent class representatives for finite classical groups}}, J. Group Theory \textbf{20} (2017), \doi{10.1515/jgth-2016-0047}.
 \bibitem{GI} M. Geck and L. Iancu, \emph{Ordering Lusztig's families in type $B_n$}, \arx{1205.3762}.
 \bibitem{HR} T. Halverson and A. Ram, \emph{Murnaghan--Nakayama rules for characters of Iwahori-Hecke algebras of the complex reflection groups $G(r,p,n)$}, \arx{math/9511222}.
 \bibitem{KL} D. Kazhdan and G. Lusztig, \emph{Schubert varieties and Poincar\'e duality}, Proc. Sympos. Pure Math. \textbf{36} (1980), 185--203.
+\bibitem{LM} F. L\"ubeck and G. Malle, \emph{A Murnaghan--Nakayama rule for values of unipotent characters in classical groups}, \arx{1508.01627}.
+\bibitem{L84} G. Lusztig, \emph{Characters of Reductive Groups over a Finite Field}, Ann. of Math. Stud. \textbf{107}, Princeton Univ. Press, Princeton, 1984.
 \bibitem{U} G. Lusztig, \emph{Hecke algebras with unequal parameters}, revised version, \arx{math/0208154}.
 \bibitem{Dis} G. Lusztig, \emph{Character sheaves on disconnected groups}, parts I--VII and X, \arx{math/0305206}, \arx{math/0307268}, \arx{math/0308126}, \arx{math/0312338}, \arx{math/0403048}, \arx{math/0406115}, \arx{math/0412168}, \arx{0807.2618}.
 \bibitem{Generic} G. Lusztig, \emph{Generic character sheaves on disconnected groups and character values}, \arx{0704.0999}.
 \bibitem{Lu3} G. Lusztig, \emph{From conjugacy classes in the Weyl group to unipotent classes, III}, \arx{1104.3112}.
+\bibitem{Asai} G. Malle, \emph{The decomposition of Lusztig induction in classical groups}, J. Algebra \textbf{558} (2020), \doi{10.1016/j.jalgebra.2019.10.055}.
+\bibitem{Rou} R. Rouquier, \emph{Six lectures on Deligne--Lusztig theory}, notes by G. Williamson and D. Craven.
 \bibitem{S} T. Shoji, \emph{Generalized Green functions and unipotent classes for finite reductive groups, II}, \arx{math/0611415v1}.
 \end{thebibliography}
 \end{document}
