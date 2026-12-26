@@ -15,7 +15,7 @@ import {
   central,
   initialRank,
   mixedSeed,
-  type MixedOrder,
+  type MixedSeries,
   type MixedSeed,
 } from './MixedSpinOrder.js';
 import type {
@@ -31,7 +31,7 @@ const zero = new Polynomial([]);
 const one = new Polynomial([1]);
 
 interface Frame {
-  readonly order: MixedOrder;
+  readonly order: MixedSeries;
   readonly vector: SpinLift;
   readonly point: MixedSpinPoint;
   readonly count: () => void;
@@ -55,8 +55,10 @@ function positions(frame: Frame, start: MixedSeed): readonly Position[] {
     vector,
   } = frame;
   if (start.big.size === 0) {
+    // The actual lift is already in the common spinor weight.
+    const reference = { ...vector, lift: 1 as const };
     return ([1, -1] as const).flatMap((end) =>
-      pairedLifts(vector, 1, coveringSign, end).map((p) => ({ ...p, end })),
+      pairedLifts(reference, 1, coveringSign, end).map((p) => ({ ...p, end })),
     );
   }
   const result: Position[] = [{ sign: 1, opposite: false }];
@@ -150,7 +152,12 @@ function assignment(
   if (large === -1) {
     [positive, negative] = [negative, positive];
   }
+  const sector = order.sector;
+  const rank = order.symbol.rank - initialRank(start.index);
   return (word) => {
+    // The product of the inserted block scalars at −1 is ν(w)κ(−1)^l.
+    // A square reflection restores the chosen volume character.
+    const reflection = order.minus ** rank * (-1) ** word.c[1].length;
     let value = zero;
     const tuples = pairedWords(
       domain,
@@ -165,6 +172,13 @@ function assignment(
     for (const tuple of tuples) {
       const { primaries, sourceCycles, coefficient, returns } = tuple;
       for (const { sign, ...position } of lifts) {
+        if (
+          sector !== undefined &&
+          position.end !== undefined &&
+          position.end !== sector.end * reflection
+        ) {
+          continue;
+        }
         const mark = transport(
           frame,
           { ...word, ...position, large, primaries, sourceCycles },
@@ -173,6 +187,14 @@ function assignment(
         const product = targetProduct(targets, returns, mark);
         value = value.add(product.mul(coefficient).scale(sign * transportSign(mark)));
       }
+    }
+    if (sector !== undefined) {
+      if (start.big.size === 0 || large === 1) {
+        return value;
+      }
+      // On V y the odd-chain negation in the large space reverses
+      // the kernel lift. Its eigenvalue for square reflection is −1.
+      return value.scale(sector.beta.mul(reflection));
     }
     if (start.big.size === 0) {
       return value.scale(rootTwo.div(2));
@@ -196,11 +218,15 @@ function models(frame: Frame, start: MixedSeed): Evaluate[] {
     sigma = positive.signs[0];
   }
   const sides: Sign[] = [start.big.space.eigenvalue];
-  if (!order.odd && start.index !== 0) {
+  if (!order.odd && (start.index !== 0 || (order.sector !== undefined && start.big.size > 0))) {
     sides.push(-1);
   }
   for (const side of sides) {
-    const evaluate = assignment(frame, start, side, sigma);
+    let pattern = sigma;
+    if (order.sector !== undefined) {
+      pattern = side;
+    }
+    const evaluate = assignment(frame, start, side, pattern);
     if (evaluate !== undefined) {
       result.push(evaluate);
     }
@@ -209,8 +235,8 @@ function models(frame: Frame, start: MixedSeed): Evaluate[] {
 }
 
 /** Evaluate the two-colour expansion in the marked vector and covering frames. */
-export function mixedEven(
-  order: MixedOrder,
+export function mixedDifference(
+  order: MixedSeries,
   words: (index: number) => readonly MixedSpinWord[],
   point: MixedSpinPoint,
   vector: SpinLift,
@@ -226,7 +252,9 @@ export function mixedEven(
   const spinor = spinWeight(point.spinor, vector.lift, coveringSign);
   if (
     !supported(vector.primary, coveringSign) ||
-    (!order.odd && vector.primary.some((b) => 'eigenvalue' in b && b.signs.includes(-1)))
+    (!order.odd &&
+      order.sector === undefined &&
+      vector.primary.some((b) => 'eigenvalue' in b && b.signs.includes(-1)))
   ) {
     return spinTrace<MixedSpinTerm>(q, coveringSign, []);
   }

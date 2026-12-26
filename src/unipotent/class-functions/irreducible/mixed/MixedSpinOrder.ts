@@ -1,11 +1,18 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  ClassicalSymbol,
+  type Bipartition,
+} from '../../../classical/characters/ClassicalSymbols.js';
 import { twoRunnerData, type UnitaryPartitionData } from '../../../type-a/UnitaryPartitions.js';
 import { seed, type Seed } from '../elliptic/TriangularTargets.js';
 import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
-import { pairedDomain, type PairedDomain } from '../paired/PairedDomain.js';
+import {
+  pairedDomain,
+  type PairedDomain,
+  type PairedSourceDomain,
+} from '../paired/PairedDomain.js';
 import {
   checkedSign,
   quadraticSigns,
@@ -20,18 +27,28 @@ import {
 } from '../staircase/StaircaseOrder.js';
 import type { MixedSpinParameter } from './MixedSpinTypes.js';
 
-/** Normalized common dual data of (30.1)–(30.5). */
-export interface MixedOrder extends UnitaryPartitionData, QuadraticSigns {
-  readonly domain: PairedDomain;
+/** Two signed alphabets, with one volume sector when Frobenius exchanges the orthogonal factors. */
+export interface MixedSeries extends UnitaryPartitionData, QuadraticSigns {
+  readonly domain: PairedSourceDomain;
   readonly symbol: ClassicalSymbol;
   readonly odd: boolean;
   readonly oddSlot: boolean;
   readonly delta: Sign;
+  readonly firstIndex: number;
+  readonly fixedDefect: boolean;
+  readonly sector?: {
+    readonly ordered: Bipartition;
+    readonly beta: CyclotomicNumber;
+    readonly end: Sign;
+  };
+}
+
+/** Normalized common dual data of (30.1)–(30.5). */
+export interface MixedOrder extends MixedSeries {
+  readonly domain: PairedDomain;
   readonly matching: Sign;
   readonly pairing: Sign;
   readonly forks: boolean;
-  readonly firstIndex: number;
-  readonly fixedDefect: boolean;
   readonly calibrationPoint: MixedSpinParameter['calibrationPoint'];
 }
 
@@ -105,7 +122,7 @@ export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter
 }
 
 /** The central character of (30.1), applied at the indicated initial or final rank. */
-export function central(order: MixedOrder, rank: number, delta: Sign): Sign {
+export function central(order: MixedSeries, rank: number, delta: Sign): Sign {
   let result = delta * order.minus ** rank;
   if (order.oddSlot) {
     result *= order.two;
@@ -122,7 +139,7 @@ export interface MixedSeed {
 }
 
 /** Choose the positive odd space in B and the larger positive space in D. */
-export function mixedSeed(order: MixedOrder, index: number): MixedSeed {
+export function mixedSeed(order: MixedSeries, index: number): MixedSeed {
   const {
     core: k,
     odd,
@@ -143,7 +160,9 @@ export function mixedSeed(order: MixedOrder, index: number): MixedSeed {
   }
   const chains = big.space.partition.length + small.space.partition.length;
   const degree = staircaseCentralizer(big.space) + staircaseCentralizer(small.space);
-  const exponent = chains - 1 - Number(!odd && index > 0);
+  // The fixed-defect D return uses a single orientation of the pure
+  // staircase at d=0 and the two disjoint lines of (32.3) at d>0.
+  const exponent = chains - 1 - Number(!odd && (index > 0 || order.sector !== undefined));
   if (chains === 0) {
     return { index, big, small, scale: new Polynomial([1]) };
   }

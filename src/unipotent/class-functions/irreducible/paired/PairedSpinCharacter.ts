@@ -8,6 +8,7 @@ import {
   pairedOrdinary,
   pairedParabolic,
   type PairedDomain,
+  type PairedSourceDomain,
 } from './PairedDomain.js';
 import {
   extensionValue,
@@ -28,7 +29,7 @@ import type {
 
 /** Expand all exchanged factors together, with the extension and induction signs once. */
 export function* pairedSources(
-  domain: PairedDomain,
+  domain: PairedSourceDomain,
   cut: PairedSpinClass['cut'],
   primaries: readonly PairedSpinPrimary[],
 ): Generator<SourceCoefficient, void, undefined> {

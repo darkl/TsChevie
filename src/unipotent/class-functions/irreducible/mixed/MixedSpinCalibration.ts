@@ -5,7 +5,7 @@ import { sameChains } from '../elliptic/TriangularTargets.js';
 import { graphSpinCalibration } from '../graph/GraphSpinCalibration.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinLift } from '../spin/SpinEvaluation.js';
-import { mixedEven } from './MixedSpinLocal.js';
+import { mixedDifference } from './MixedSpinLocal.js';
 import { central, mixedSeed, type MixedOrder, type MixedSeed } from './MixedSpinOrder.js';
 import { mixedOrdinary } from './MixedSpinOrdinary.js';
 import type { MixedSpinTest } from './MixedSpinTypes.js';
@@ -193,7 +193,7 @@ function test(order: MixedOrder, index: number, delta: Sign, calibrate: Calibrat
     } else {
       // On the complement the new line vanishes. Only smaller
       // starting indices can enter, even with repeated lengths.
-      const earlier = mixedEven(order, words, point, vector, calibrate);
+      const earlier = mixedDifference(order, words, point, vector, calibrate);
       const common = sum.add(earlier.difference);
       positive.push(common);
       negative.push(common);

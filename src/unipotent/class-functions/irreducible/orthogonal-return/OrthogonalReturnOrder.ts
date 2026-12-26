@@ -1,0 +1,121 @@
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import {
+  ClassicalSymbol,
+  type Bipartition,
+} from '../../../classical/characters/ClassicalSymbols.js';
+import { finiteField } from '../../../FiniteField.js';
+import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
+import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
+import { initialRank, type MixedSeries } from '../mixed/MixedSpinOrder.js';
+import { checkedSign, quadraticSigns, spinPartitionSize } from '../signed/SignedSpinDomain.js';
+import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { OrthogonalReturnParameter } from './OrthogonalReturnTypes.js';
+
+/** One fixed-defect series with its Frobenius exchange and marked central character. */
+export interface ReturnOrder extends MixedSeries {
+  readonly sector: NonNullable<MixedSeries['sector']>;
+  readonly a: number;
+  readonly lambda: readonly number[];
+  readonly volume: 0 | 1;
+  readonly orientation: Sign;
+  readonly form: 'split' | 'nonsplit';
+  readonly diagonal: Sign;
+  readonly equal: boolean;
+}
+
+// Pair q u w_F − u with V before reduction. The two c lists 0,1/2
+// exchange. Put the return determinant on the arrow from the zero
+// list. Reversing the first zero coordinate changes the sum by −q.
+// On x the return sign is −κ(−1).
+function volumePairing(
+  q: bigint,
+  minus: Sign,
+  r: number,
+  a: number,
+  orientation: Sign,
+  volume: 0 | 1,
+): CyclotomicNumber {
+  let quarters = BigInt(r) * (q - 1n) + (BigInt(a) * (-BigInt(minus) * q - 1n)) / 2n;
+  if (orientation === -1) {
+    quarters -= 2n * q;
+  }
+  quarters += 2n * BigInt(volume);
+  return CyclotomicNumber.rootOfUnity(4, Number(((quarters % 4n) + 4n) % 4n));
+}
+
+/** Fix the return form, retain ordered defect-zero rows and pin the two block alphabets. */
+export function returnOrder(
+  fieldSize: number | bigint,
+  label: OrthogonalReturnParameter,
+): ReturnOrder {
+  const field = finiteField(fieldSize, 0);
+  if (field.characteristic === 2) {
+    throw new RangeError('An orthogonal return requires an odd field');
+  }
+  const { minus, two } = quadraticSigns(field.q);
+  const symbol = new ClassicalSymbol(label.symbol);
+  const { rank, defect } = symbol;
+  if (rank < 1 || defect % 2 !== 0) {
+    throw new RangeError('Use positive rank and even defect for the orthogonal return');
+  }
+  const lambda = Object.freeze([...(label.exceptional ?? [])]);
+  const a = spinPartitionSize(lambda);
+  const delta = ((-1) ** a) as Sign;
+  if ((-1) ** (defect / 2) !== delta) {
+    throw new RangeError('The return Witt sign must equal (−1)^a');
+  }
+  const orientation = checkedSign(label.orientation ?? 1, 'Return orientation');
+  const volume = label.volume ?? 0;
+  if (volume !== 0 && volume !== 1) {
+    throw new RangeError('The volume coordinate must be zero or one');
+  }
+  const beta = volumePairing(field.q, minus, rank, a, orientation, volume);
+  let end: Sign = 1;
+  if (defect === 0 && beta.mul((-1) ** volume).toBigInt() === -1n) {
+    end = -1;
+  }
+  let form: ReturnOrder['form'] = 'split';
+  if (delta === -1 && minus === -1) {
+    form = 'nonsplit';
+  }
+
+  const data = twoRunnerData(lambda);
+  let pair = symbolBipartition(symbol);
+  if (defect === 0) {
+    pair = symbolBipartition({ rows: label.symbol });
+  }
+  const ordered: Bipartition = Object.freeze([Object.freeze(pair[0]), Object.freeze(pair[1])]);
+  const equal = ordered[0].join() === ordered[1].join() && defect === 0;
+  const l = rank - initialRank(defect);
+  const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
+  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms');
+  return {
+    ...data,
+    minus,
+    two,
+    delta,
+    form,
+    orientation,
+    symbol,
+    lambda,
+    a,
+    volume,
+    diagonal,
+    equal,
+    firstIndex: defect,
+    odd: false,
+    oddSlot: delta === -1,
+    fixedDefect: true,
+    sector: { ordered, beta, end },
+    domain: {
+      dimension: 4 * rank + 2 * a,
+      field,
+      coveringSign: -1,
+      blocks: [],
+      rankSign: 1,
+      scalarExponent: 1n,
+      maximumTerms,
+    },
+  };
+}

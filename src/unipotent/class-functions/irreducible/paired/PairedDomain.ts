@@ -33,6 +33,12 @@ export interface PairedDomain extends PairedSpectrum {
   readonly blocks: readonly PairedReturn[];
 }
 
+/** Part of a separating Levi needed for signed assignments, independent of the ordinary torus expansion. */
+export type PairedSourceDomain = Pick<
+  PairedDomain,
+  'blocks' | 'rankSign' | 'field' | 'dimension' | 'maximumTerms' | 'coveringSign' | 'scalarExponent'
+>;
+
 function returnRow(
   field: FiniteField,
   multiplier: Rational,

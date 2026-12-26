@@ -5,7 +5,7 @@ import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { mixedCalibration } from './MixedSpinCalibration.js';
-import { mixedEven } from './MixedSpinLocal.js';
+import { mixedDifference } from './MixedSpinLocal.js';
 import { central, mixedOrder } from './MixedSpinOrder.js';
 import { mixedOrdinary } from './MixedSpinOrdinary.js';
 import type {
@@ -59,7 +59,7 @@ export function mixedSpinCharacter(
     return spinLift(point, q, dimension);
   }
   function evaluate(v: SpinLift, point: MixedSpinPoint): MixedSpinTrace {
-    return mixedEven(order, words, point, v, calibrate);
+    return mixedDifference(order, words, point, v, calibrate);
   }
   function sums(v: SpinLift, column: EvenOrthogonalConnectedLabels): Polynomial[] {
     ordinary ??= mixedOrdinary(order);

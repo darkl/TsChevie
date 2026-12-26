@@ -3,7 +3,7 @@ import type { Bipartition } from '../../../classical/characters/ClassicalSymbols
 import { orbits } from '../elliptic/SpinCycleExpansion.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
-import type { PairedDomain } from './PairedDomain.js';
+import type { PairedSourceDomain } from './PairedDomain.js';
 import {
   scalarRatio,
   semisimpleAssignments,
@@ -25,7 +25,7 @@ export interface PairedWord {
 
 /** Enumerate the combined intersection of exchanged returns and one or two signed words. */
 export function* pairedWords(
-  domain: PairedDomain,
+  domain: PairedSourceDomain,
   vector: SpinLift,
   positive: number,
   negative: number,

@@ -5,7 +5,7 @@ import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.
 import { expansion, regularComparison } from '../elliptic/SpinCycleExpansion.js';
 import { exteriorEntry } from '../graph/GraphSpinWeights.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { initialRank, mixedSeed, type MixedOrder } from './MixedSpinOrder.js';
+import { initialRank, mixedSeed, type MixedSeries } from './MixedSpinOrder.js';
 import type { MixedSpinWord } from './MixedSpinTypes.js';
 
 interface AxisEntry {
@@ -17,7 +17,7 @@ interface AxisEntry {
 // Use the all-positive singletons as w*. On the D axis from zero
 // and negative final sign, change one singleton to negative. The
 // parity of the negative returns is then fixed on the entire coset.
-function axis(order: MixedOrder, quadratic: boolean): (cycles: Bipartition, size: number) => Sign {
+function axis(order: MixedSeries, quadratic: boolean): (cycles: Bipartition, size: number) => Sign {
   const { big } = mixedSeed(order, order.firstIndex);
   let exponent = big.index;
   if (quadratic) {
@@ -32,13 +32,13 @@ function axis(order: MixedOrder, quadratic: boolean): (cycles: Bipartition, size
     (regularComparison(order.minus, cycles, size) * (-1) ** (exponent * cycles[1].length)) as Sign;
 }
 
-function* fixedFactor(order: MixedOrder, d: number): Generator<AxisEntry, void, undefined> {
+function* fixedFactor(order: MixedSeries, d: number): Generator<AxisEntry, void, undefined> {
   const { symbol, delta, odd, domain } = order;
   const size = symbol.rank - initialRank(d);
   const scale = axis(order, true);
   if (order.fixedDefect) {
     for (const { cycles, coefficient } of expansion(
-      symbolBipartition(symbol),
+      order.sector?.ordered ?? symbolBipartition(symbol),
       size,
       domain.maximumTerms,
     )) {
@@ -67,7 +67,7 @@ function* fixedFactor(order: MixedOrder, d: number): Generator<AxisEntry, void, 
 }
 
 /** Enumerate the starting lines at fixed quotient, respecting the component action. */
-export function* mixedIndices(order: MixedOrder): Generator<number, void, undefined> {
+export function* mixedIndices(order: MixedSeries): Generator<number, void, undefined> {
   let step = 4;
   if (order.odd) {
     step = 2;
@@ -81,7 +81,7 @@ export function* mixedIndices(order: MixedOrder): Generator<number, void, undefi
 }
 
 /** Tensor the two calibrated axes before assigning either colour to a primary. */
-export function mixedExpansion(order: MixedOrder): (index: number) => readonly MixedSpinWord[] {
+export function mixedExpansion(order: MixedSeries): (index: number) => readonly MixedSpinWord[] {
   const {
     quotient,
     relativeRank,

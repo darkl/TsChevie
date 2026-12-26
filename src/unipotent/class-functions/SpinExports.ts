@@ -184,3 +184,14 @@ export type {
   MixedSpinTest,
   MixedSpinTestMarks,
 } from './irreducible/mixed/MixedSpinTypes.js';
+export {
+  orthogonalSpinReturn,
+  type OrthogonalSpinReturn,
+  type OrthogonalReturnFork,
+  type OrthogonalReturnOrdered,
+} from './irreducible/orthogonal-return/OrthogonalReturn.js';
+export type {
+  OrthogonalReturnParameter,
+  OrthogonalReturnPoint,
+  OrthogonalReturnTrace,
+} from './irreducible/orthogonal-return/OrthogonalReturnTypes.js';

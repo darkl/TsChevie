@@ -203,7 +203,7 @@ export function* semisimpleAssignments(
 
 /** Scalar extension on the spin lift of a doubled determinant, including every return field. */
 export function extensionValue(
-  domain: PairedDomain,
+  domain: Pick<PairedDomain, 'blocks' | 'field' | 'scalarExponent'>,
   primaries: readonly PairedSpinPrimary[],
 ): CyclotomicNumber {
   const q = domain.field.q;
