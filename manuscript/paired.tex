@@ -1,0 +1,467 @@
+\section{Repeated eigenvalues exchanged by negation}\label{sec:paired}
+
+When two elliptic eigenvalue lists are exchanged by negation,
+their common partition can be nontrivial. In particular a unitary
+return can carry a cuspidal unipotent partition of size greater
+than one. The toral-centralizer argument no longer singles out
+the row. We group the two multiplicity spaces into one larger
+linear block. This gives a Levi over the field but the associated
+parabolic need not be rational. The local calculation will use
+only the two-block traces of Section~\ref{sec:ell}.
+
+\subsection{The unitary determinant coefficient on all elements}
+
+The determinant on one block of a spin Levi need not be one.
+For linear groups Lemma~\ref{lem:all-det} addressed this
+problem. There is a unitary analogue with a different induction
+argument.
+
+\begin{lem}\label{lem:all-det-unitary}
+Let $\tau$ be an irreducible character of $\GU_{2m}(q)$ for
+odd $q$, fixed by the quadratic determinant twist. Use the
+involution $A^{h/2}$ of Theorem~\ref{thm:A} and write $D_\tau$
+for its trace against the representation. The same vanishing
+test and formula \eqref{eq:unitA} with $d=2$ hold on all of
+$\GU_{2m}(q)$, without the requirement $\det y=\pm1$ on the
+compressed element.
+\end{lem}
+\begin{proof}
+Denote the proposed expression by $B_\tau(g)$. The vanishing
+test follows from covariance, so take $g$ with even lengths.
+Choose an odd prime $e>2m+2$ sufficiently large, and a prime
+$l$ dividing $(q^e+1)/(q+1)$. For $e>q+1$ this quotient is
+coprime to $q+1$, so $-q$ has order $e$ modulo $l$ and
+$l\ge2e+1$. Avoid the orders of the finitely many original
+phases. Take $\sigma$ on $\GU_{2e}(q)$ with the two phase
+orbits of $1/l$ and $1/l+1/2$, each with singleton partitions.
+Its compression is regular on one orbit of length $e$.
+
+Let $b$ have orbit length $e$ in the group of order $q^e+1$
+under the unitary Frobenius, and let $h_b$ have this primary
+with one two-chain. Its determinant is $N(b)^2$, where the norm
+exponent is $(q^e+1)/(q+1)$. Each norm fibre contains such a
+$b$, since its size exceeds $q+1$. The compressed value entering
+$B_\sigma(h_b)$ is nonzero. In the ordinary type A formula
+it is, up to a common nonzero factor, a sum of $e$ powers of
+an $l$th root. The quadratic factor of the compressed phase
+is constant around the orbit. Vanishing would force $l\mid e$
+by the prime cyclotomic polynomial.
+
+Take $\lambda=\tau$ or the quadratic self-twist $\lambda'$ of
+$\GU_2(q)$ with phases $0,1/2$. Use the orthogonal decomposition
+into the two unitary spaces for $\lambda$ and $\sigma$, with
+block Levi $\widetilde M$ and ambient full unitary group
+$\widetilde J$. In the special group $J$ take
+$M=\widetilde M\cap J$. Let $\Lambda$ be the character of
+$\widetilde J$ with the union of the two labels. The full
+dual centralizer lies in the dual Levi for both groups.
+In the projective group a scalar preserving the spectrum must
+preserve its old part: on taking the $l$-primary parts the set
+has size $e+1<l$ inside the $l$th roots, including $1$ for the
+old part. No nonidentity translation preserves this set.
+The scalar therefore has trivial $l$-part and on the new slots
+can only be $1$ or $-1$. Both work. In particular $\Lambda$
+has exactly two determinant self-twists.
+
+In the full group, signed Lusztig induction gives $\Lambda$
+by transitivity of the ordinary type A torus expansions
+\cite{Green,TV}. Restriction to $J$ commutes with induction
+from these Levis. Indeed the two ambient groups have the same
+derived subgroup and the determinant quotient is a torus, the
+same for the two Levis. In the induction variety the determinant
+of a coset is rational, its fibre at one is the special-group
+variety and the right rational Levi acts transitively on the
+fibres. Tensoring over the Levi proves the assertion. On $M$
+the restricted tensor product has two constituents. Its norm
+squared is two by the common determinant self-twists, and the
+two eigenspaces of the tensor involution separate them, since
+a nonsquare determinant interchanges the eigenspaces.
+By \cite[Theorem B$'$]{BR} in characteristic zero, with the
+full centralizer containment just checked, Lusztig induction
+on this rational series carries each to an irreducible up to
+the same sign. One may take the auxiliary coefficient prime
+coprime to the group orders. The restrictions lie in this
+series by compatibility of torus induction and restriction
+\cite[\S\S9,11]{Bonnafe}. Hence the induced difference equals
+$D_\Lambda$ on $J$ up to one sign.
+
+If $g'\oplus h_b\in J$ with $g'$ of the size of $\lambda$,
+the semisimple part has just one invariant decomposition of
+the indicated dimensions into rational primary summands.
+The new orbit is disjoint from all old orbits and has length
+greater than $\dim g'$. Its centralizer in $J$ is contained
+in $M$ and connected. Thus the character formula gives
+\[
+ D_\Lambda(g'\oplus h_b)
+             =c\,D_\lambda(g')D_\sigma(h_b),\qquad c=\pm1
+\]
+independently of $g',b$. The same argument in the compressed
+full unitary group gives the product of ordinary compressed
+values up to a constant sign. Consequently for even lengths
+\[
+ B_\Lambda(g'\oplus h_b)=c'\,B_\lambda(g')B_\sigma(h_b)
+\]
+with $c'$ independent of $g',b$. Indeed $k$ adds, the cross term
+in $b_-$ depends only on the dimensions, and the determinant
+of the cut multiplies up to a constant. For the last assertion
+identify the cut of the large reference chain once and for all
+with the orthogonal sum of the two smaller reference cuts, then
+compose with the two cut isometries. All these cuts have only
+two-chains.
+
+First take $g'$ of type $(2^{\dim g'/2})$ and $N(b)=1$.
+All values are nonzero, the first compressed value being a
+degree. Theorem~\ref{thm:A} on all three special groups gives
+$c=c'$. Now choose $N(b)$ so that $g\oplus h_b$ has determinant
+one. For the comparison with $\lambda'$ take
+$g'=N(b)^{-1}J_2$, where $J_2$ is the regular reference block.
+Here $D_{\lambda'}(g')=B_{\lambda'}(g')\ne0$ by central
+translation, since the compressed phase is the product of the
+two original phases. The two product identities give
+$D_\sigma(h_b)=B_\sigma(h_b)$. Cancel this value in the product
+with $\tau$. This proves the assertion including at zeros of
+the old compressed value.
+\end{proof}
+
+\subsection{A Levi for the paired multiplicities}
+
+Retain the dual multiplier convention of Section~\ref{sec:ell}.
+Here $s^*$ need not be regular. Assume that the vector spectrum
+of its similitude lift has
+\begin{equation}\label{eq:paired-free}
+         x^2\notin\{\mu,-\mu\}\quad\text{for every eigenvalue }x,
+           \qquad -\Sigma=\Sigma,
+\end{equation}
+where $\Sigma$ is the whole multiset of eigenvalues. Assume
+negation preserves all the partition labels as well. On the dual
+vector space gather the four entries
+\[
+           x,\ -x,\ \mu/x,\ -\mu/x
+\]
+with their multiplicities. Select the first two together and pair
+their sum with the sum of the last two. Keep the embedding of
+these spaces. Frobenius can exchange the selected and paired
+spaces, and can permute the two entries inside a selection.
+Write $\mathbf M^*$ for the dual Levi preserving each such
+space individually, and $\mathbf M$ for its primal Levi in
+$\bG$. Denote by $M=\mathbf M^F$ its points.
+
+\begin{thm}\label{thm:paired}
+Under \eqref{eq:paired-free} with the partition condition, the
+two characters over the specified decorated orbit have the following
+ordered formula. The label in the Levi consists of a scalar
+extension $\alpha$ and ordinary type A rows $\tau_i$ described
+below. For $m\in M$ let $m_i$ be its vector return matrices and put
+\[
+      S(m)=\alpha(m)\prod_i\tau_i(m_i),\qquad
+      D(m)=\alpha(m)\prod_i D_{\tau_i}(m_i).
+\]
+The determinant traces use Lemmas~\ref{lem:all-det}
+and~\ref{lem:all-det-unitary} over their return fields. Then
+\begin{equation}\label{eq:paired-answer}
+          \rho_\pm(x)=\frac{\epsilon_G\epsilon_M}{2}
+                   \big(R_M^G S(x)\ \pm\ R_M^G D(x)\big).
+\end{equation}
+Here $\rho_\pm$ just denote the two ordinary rows, with arbitrary
+common partition on each pair of exchanged factors. The sum uses
+ordinary torus induction. The difference uses
+\eqref{eq:ell-a} and \eqref{eq:ell-twist} by the procedure below.
+The theorem holds with either covering sign and for all odd $q$.
+\end{thm}
+\begin{proof}
+The space selected from a four-set is totally isotropic of
+dimension $2d$, where $d$ is the common multiplicity. Its
+opposite is its exact dual for the form. Frobenius preserves the
+family of pairs and hence the Levi. The connected dual centralizer
+is the product of the linear factors on individual eigenvalues,
+up to central tori and central quotient. A conjugator in the
+full adjoint centralizer takes a similitude lift to itself or
+its negative, by comparison of multipliers. Thus the \emph{full}
+centralizer is contained in $\mathbf M^*$. The negation component
+exists geometrically by simultaneously exchanging the entries on
+both sides of each pair. These are proper conjugators. There are
+exactly two components, hence the nonidentity one is fixed and
+has rational representatives by Lang. These observations also
+show the dimensions here are $4m$ of plus type and $4m+1$:
+unitary returns on even-dimensional spaces add split vector
+spaces, as in Section~\ref{sec:ell-factors}.
+
+Use the inverse image $\widetilde{\mathbf M}$ of the vector
+Levi in standard general spin. Its derived group is that of
+$\mathbf M$, a product of simply connected special linear
+groups. The quotient by the scalar torus is the vector Levi
+$\overline{\mathbf M}$, geometrically a product of general
+linear groups. The residual vector space has dimension zero
+or one. The centre of $\widetilde{\mathbf M}$ is connected:
+in the exterior-power coordinates of Section~\ref{sec:signed}
+it consists of the scalar and the scalar matrices on the
+individual blocks. This description is geometric and needs
+no splitting of a rational unitary extension.
+In particular the derived group meets the scalar torus
+trivially. By Lang the map on rational points is onto
+\[
+ \overline M=\prod_i\GL_{2d_i}^{\varepsilon_i}(q^{e_i}),
+ \qquad \GL^-=\GU,\qquad \GL^+=\GL .
+\]
+Here $e_i$ is the orbit length of the paired spaces and the
+sign describes the return to the selected side or its opposite.
+The image of $M$ is the kernel of
+$\prod_i\kappa_i\det$, with $\kappa_i$ quadratic on the cyclic
+determinant group. This is the spinor norm formula on the free
+blocks \cite[Lemma 5.2.4 and Remark 5.2.5]{FKS}, or its
+hyperbolic version. The quotient $\widetilde M/M$ is the
+rational Clifford norm group.
+
+To obtain the Levi label, lift the dual parameter to
+$\widetilde{\mathbf M}^*$ over the rational field, possible
+by Lang on the dual kernel torus. Retain its partitions.
+Compute the scalar character $\zeta$ of this row by the marked
+torus pairing. Choose a linear character $\alpha$ of
+$\widetilde M$ trivial on the rational derived group and
+restricting to $\zeta$ on rational scalars. Such a character
+exists because that scalar group embeds into the rational points
+of the abelianization torus, and a character of a subgroup of
+a finite abelian group extends. This is a calculation with
+integral torus lattices. After removing $\alpha$ the row descends
+to $\overline M$, giving the rows $\tau_i$. Equivalently remove
+the dual central point of $\alpha$ on a marked torus and read
+the resulting ordinary type A labels on the quotient. The
+torus description follows from \cite[\S9]{Bonnafe}, or from
+the unchanged torus expansion on pulling back through the
+connected central kernel. The type A expansions are exact by
+\cite{Green,TV}. In particular using unadjusted vector eigenvalues
+as the phases at a unitary return could omit a scalar.
+
+The regular embedding multiplicity theorem \cite{Lu88} gives
+a restriction of squared norm two, since the component fixes
+the decorated label. The only possible nonidentity self-twist
+is quadratic on the norm, since scalars have square norms.
+On the product this is the simultaneous twist
+$\prod_i\kappa_i\det$, so each individual row has the required
+self-twist. Tensor the involutions in the statement. Their
+eigenspaces on restriction are both nonzero since an element
+of nonsquare norm interchanges them. They give precisely the
+two irreducibles of $M$, with sum $S$ and difference $D$.
+In particular $\alpha(z)$ is kept even though the vector
+return matrices of $z$ are all identity.
+
+Now apply \cite[Theorem B$'$]{BR} in characteristic zero, as
+in Lemma~\ref{lem:all-det-unitary}. Full centralizer containment
+gives irreducibility up to sign and distinctness. The sign is
+$\epsilon_G\epsilon_M$ by the degree formula. The decorated
+label agrees with the one specified above: the torus expansion
+in the Levi transports by transitivity with the same connected
+centralizer, where all unipotent labels are uniform. Its scalar
+products are the Jordan scalar products of \cite{Lu88}. They
+separate decorated orbits by ordinary type A Weyl orthogonality.
+Thus these are the desired two rows. Conjugation by a
+nonsquare spinor element exchanges them by compatibility of
+induction with diagonal automorphisms \cite[(10.4)]{Bonnafe}.
+\end{proof}
+
+\subsection{Local evaluation in the larger Levi}
+
+We spell out the finite linear algebra implementing
+\eqref{eq:paired-answer}. The sum $S$ has its ordinary torus
+expansion by pulling back to $M$ from $\widetilde M$ and
+using transitivity. For the difference let $x=su$, $H=C_G(s)$.
+Use one representative $t$ of each $M$-class in $M\cap s^G$,
+choose $h_t t h_t^{-1}=s$ in $G$, and put $K=C_M(t)$.
+Both algebraic centralizers are connected because the derived
+groups are simply connected. These representatives are therefore
+obtained by taking the rational geometric classes, that is, the
+Frobenius-stable Levi Weyl orbits in the geometric orbit of $s$,
+with rational transport as in Section~\ref{sec:base}. In the
+character formula
+\[
+       (R_M^G D)(su)=
+       \sum_{[t]} \big(R_{{}^{h_t}K}^{H}({}^{h_t}f_t)\big)(u),
+             \qquad f_t(v)=D(tv)\quad(v\text{ unipotent in } K),
+\]
+take $f_t$ zero elsewhere. Indeed each $t$ has an $H$-torsor
+of transporters, and grouping the $|M|/|K|$ points of its
+$M$-class changes the Levi denominator from $|M|$ to $|K|$.
+Thus noncentral $t$ are included without a further component
+factor.
+
+The vector projection of $K$ is described by the primary
+centralizers of $t_i$ in the type A blocks. It comes from
+a connected vector Levi after taking the centralizer there:
+geometrically the inverse image of this centralizer centralizes
+$t$, since the vector centralizer is connected and commutators
+lie in the finite kernel. On each unipotent primary the lift
+is unique. If any primary multiplicity is odd, $f_t=0$.
+Otherwise take rational decompositions of the primary spaces
+into two-slots, allowing permutations under Frobenius. For each
+return of size $2b$ let $\tau$ range over cycle types in $S_b$,
+using the actual permutation including any unitary reversal.
+Together these choices give rational Levis $\mathbf D$ of
+$\mathbf K$ with only two-blocks. On $D=\mathbf D^F$ use
+the product $Y_D$ of the regular two-chain signs, with an
+explicit regular tuple as reference and zero off the regular
+unipotents. On each orbit of blocks the sign is quadratic
+determinant covariance over the return field. The product
+is invariant under $D$: the product of these determinant
+characters is its vector spinor character, trivial on spin
+points. This follows also by taking the norm on a cycle,
+which pulls the quadratic character back to the quadratic
+character of the cyclic return determinant.
+
+\begin{prop}\label{prop:paired-local}
+Expand $f_t$ on unipotents in the matrix whose columns are
+$R_D^K Y_D$ for these tuples of cycle types. Use the same
+coefficients on $R_{{}^{h_t}D}^{H}({}^{h_t}Y_D)$.
+This computes the summand at $t$. The first matrix is square
+and invertible when evaluated on one framed element per
+tuple of even chain types. Its entries use only
+\eqref{eq:ell-a} and the regular marks.
+\end{prop}
+\begin{proof}
+On the simply connected derived cover of the centralizer,
+\eqref{eq:ell-pull} gives the product of the type A functions
+\eqref{eq:ell-a}. In case the imposed central constraint
+fuses classes, use the pulled-back product on all unipotents:
+each downstairs unipotent has a unique lift. Each function
+has the same quadratic determinant covariance on each primary
+as $f_t$, and is zero off even lengths. For $f_t$ this follows
+by conjugating in the full type A factors. The scalar character
+is constant on $tv$ as $v$ varies, and the determinant on each
+multiplicity space enters by the return norm. Conversely even
+lengths make every centralizer determinant a square, so one
+framed value per tuple determines a function with this covariance.
+By \eqref{eq:ell-a} the remaining matrix is, up to nonzero
+row and column scalings, the product of ordinary type A Green
+matrices in the halved dimensions. These are invertible by the
+ordinary Springer transition and Weyl character orthogonality.
+This proves the asserted expansion, including on every rational
+class by covariance. Transitivity gives the second step.
+Each new two-block Levi centralizes $s$, so the second step is
+exactly the computation of Section~\ref{sec:ell-factors}.
+In particular the same transported tuple must be used to
+evaluate its source, even if a change of rational two-chain
+frames would simplify the second matrix.
+\end{proof}
+
+The theorem includes cuspidal series with a nontoral connected
+centralizer. For example replace each eigenvalue in the two
+negative $m$-cycles of Section~\ref{sec:ell} by $d$ copies,
+where $d=j(j+1)/2$, and keep the same staircase partition
+$(j,j-1,\ldots,1)$ on both returns. The two adjoint return
+factors are unitary of size $d$ over $q^m$. Use dimensions
+$4md$ or $4md+1$. The unipotent characters of the two factors
+are cuspidal by \cite{Lu84}. To check cuspidality of the
+lifted rows, suppose a proper rational parabolic Levi has a
+nonzero restriction. Conjugate the dual point into its dual
+Levi by rational series compatibility. The split central
+torus defining this Levi is a subtorus of the connected dual
+centralizer. It cannot be central in it: the connected
+centralizer's own connected centre has no split subtorus,
+since both cycles act by a negative return on their scalar
+coordinates. Thus it defines a proper rational parabolic
+Levi of the connected centralizer.
+
+To see the resulting vanishing directly,
+the pair sum is uniform by the type A torus expansion. Its
+Harish--Chandra restriction is still uniform by Mackey with
+a torus. Pair the restriction with any torus induction in
+the smaller Levi. By transitivity and the Jordan scalar products
+\cite{Lu88} the result is zero outside the dual series and,
+inside it, is a signed multiple of the multiplicity of the
+unipotent label in the corresponding torus induction of the
+connected centralizer. The latter torus lies in the proper
+rational parabolic Levi just found. Its induction factors
+through that Levi, so the multiplicity is zero. This kills
+the uniform restriction. Since ordinary Harish--Chandra
+restriction gives actual characters, each member has zero
+restriction separately. This proves the claim.
+
+The choice of $\alpha$ and the ordered determinant traces
+is part of the labelling in \eqref{eq:paired-answer}. Another
+choice can reverse the two rows. It leaves the signed convolution
+unchanged. Where the two constructions in this and the
+preceding section overlap, one nonzero value aligns the orders.
+
+\subsection{A repeated pair in dimension eight}
+
+Here is a check in which the two relative Weyl terms have
+different return signs. Take $q=3$, $\mu=-1$, $x$ of order
+eight as for the five-space, now with multiplicities two
+in $\mathrm{Spin}_8^+(3)$. Use trivial labels on the two
+unitary returns for the semisimple pair and Steinberg labels
+for its dual pair. Their individual degrees are
+\[
+ \frac{(3^4-1)\prod_{i=1}^3(3^{2i}-1)}{2(4\cdot8)^2}
+             =18200,\qquad 3^2\cdot18200=163800.
+\]
+In the nonidentity Fourier component $W^a$ is the diagonal
+$S_2$ in $S_2\times S_2$. The two terms have respectively
+two negative one-cycles and one positive two-cycle on the
+two-block Levi, since the Frobenius exchanges each selected
+space with its opposite. Thus $h$ in the relative $B_2$ is
+respectively minus identity and a signed interchange with
+positive cycle product.
+
+Use the regular seven-chain and line with the choice of
+orientation in Section~\ref{sec:signed}, and its cube of
+type $(3,2,2,1)$. Use the end node corresponding to that
+orientation, changing both by the graph automorphism if
+necessary. At the cube the rational flag count is
+$3^2(3+1)^2$. Indeed the $3(3+1)$ four-spaces of that
+calculation have the indicated positive frame sign. Inside
+each, a two-chain with two-chain quotient is a free direct
+summand of a free rank-two module over $\F_3[t]/t^2$.
+There are $3(3+1)$ such summands, with equal pair weights
+since a change of module basis has square determinant.
+At the regular point the rational flag count is one.
+
+Order the supports by
+$(2^4),(3,2,2,1),(4,4),(5,3),(7,1)$ in the chosen series.
+The characters are respectively determinant, permutation
+sign, reflection representation, product of coordinate signs
+and trivial by \cite[II, \S14]{Dis}. With $z'=X^{-1}$ the
+second column of $U$ in \eqref{eq:ell-matrix} is
+$(0,1,z',0,(z')^2)^t$. For example after the first elimination
+the two nontrivial ratios are
+$(z'+(z')^3)(1-(z')^2)/(1-(z')^4)$ and
+$((z')^2-(z')^6)/(1-(z')^4)$ by the eight signed
+permutations. The values of $p_j(h)$ on the two terms are
+$(1-z')^2$ and $(z')^2-1$, while $p_j(1)=(1+z')^2$.
+The regular correction cancels in \eqref{eq:ell-scale}.
+Consequently the semisimple difference at the cube divided
+by its value at the regular point is
+\[
+       \frac{3^4}{2}
+           \left((1-1/3)^2+1/9-1\right)=-18.
+\]
+Its regular absolute value is three by \eqref{eq:ell-gauss}.
+For the regular characters the second term changes sign,
+so the difference vanishes on the regular unipotent and
+has absolute value $3\cdot3^4(1-1/3)=162$ at the cube.
+
+The covering sign is negative. Each pair kills one of the
+two other central involutions, so by triality its central
+quotient can be checked in \texttt{2.O8+(3)} of \cite{CT}.
+Triality preserves regularity and the cube map. On each of
+the four regular columns of Section~\ref{sec:signed} the
+degree-$18200$ entries $-1,2$ become $56,2$ respectively
+at the cube. The degree-$163800$ entries $0,0$ become
+$-63,99$ in some order. Thus both tests are independent
+of the particular triality identification.
+
+\subsection{Boundary of the two calculations}
+
+For a general parameter the semisimple and regular formulas
+choose just two unipotent labels of the connected centralizer,
+which agree when it is a torus. The larger Levi calculation
+uses a stronger hypothesis on the spectrum but allows arbitrary
+partitions. In particular it uses the separation into distinct
+selected and opposite spaces. At $x^2=-\mu$ these coincide.
+At $x^2=\mu$ an entire classical centralizer factor can occur,
+and the translation may exchange two such factors. There is
+then no decomposition of those spaces into the paired
+multiplicities used in Theorem~\ref{thm:paired}. Nor does
+\eqref{eq:ell-twist} by itself assign an ordinary cuspidal
+label to an arbitrary combination of the remaining generalized
+Green functions. The missing information is the expansion
+of the other individual diagonal Fourier sums, with their
+relative coefficients on the different inducing data.
