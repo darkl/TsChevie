@@ -1,5 +1,7 @@
 import { equalMatrices, identity } from '../../algebra/Matrix.js';
-import { Rational } from '../../algebra/Rational.js';
+import { CyclotomicNumber } from '../../algebra/CyclotomicNumber.js';
+import type { SemisimpleTorusPoint } from '../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
+import { Rational, safeNumber } from '../../algebra/Rational.js';
 import type { SemisimpleTorusIntersection } from '../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
 import { finiteField } from '../FiniteField.js';
 import { familyOrdinaryGreenRow } from '../green/ClassProviders.js';
@@ -118,4 +120,31 @@ export function connectedGreenContributions(
     }),
   );
   return Object.freeze({ unipotentClass, entries: Object.freeze(entries) });
+}
+
+/** Pair each distinct intersection point once in the full lattice, leaving the Green factors formal. */
+export function* torusGreenContributions(
+  intersection: SemisimpleTorusIntersection,
+  uc: UnipotentClasses,
+  selected: string | DeligneLusztigUnipotentClassIndex,
+  character: readonly bigint[],
+): Generator<
+  DeligneLusztigGreenContribution & { readonly theta: CyclotomicNumber },
+  void,
+  undefined
+> {
+  const plan = connectedGreenContributions(intersection, uc, selected);
+  const characters = new Map<SemisimpleTorusPoint, CyclotomicNumber>();
+  for (const entry of plan.entries) {
+    let theta = characters.get(entry.point);
+    if (theta === undefined) {
+      const phase = entry.point.point.evaluate(character);
+      theta = CyclotomicNumber.rootOfUnity(
+        safeNumber(phase.denominator),
+        safeNumber(phase.numerator),
+      );
+      characters.set(entry.point, theta);
+    }
+    yield { ...entry, theta };
+  }
 }

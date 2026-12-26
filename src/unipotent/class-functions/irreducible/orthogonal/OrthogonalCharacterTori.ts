@@ -106,10 +106,23 @@ export function orthogonalCharacterWord(
   cycles: readonly EvenTorusCycle[],
   orientation: 'even' | 'odd',
 ): readonly number[] {
-  const image = [...characterImage(domain, cycles, orientation)];
+  return orthogonalImageWord(
+    domain,
+    domain.frame.rootOrder,
+    characterImage(domain, cycles, orientation),
+  );
+}
+
+/** Remove the graph action from an embedded signed torus before descent to a Weyl word. */
+export function orthogonalImageWord(
+  domain: Pick<OrthogonalCharacterDomain, 'rank' | 'form' | 'even'>,
+  rootOrder: readonly number[],
+  action: readonly number[],
+): readonly number[] {
   if (!domain.even) {
-    return signedPermutationWord(image, domain.frame.rootOrder);
+    return signedPermutationWord(action, rootOrder);
   }
+  const image = [...action];
   // wF is the signed action above. Remove the nonsplit outer sign from its output.
   if (domain.form === 'nonsplit') {
     for (const [i, value] of image.entries()) {
@@ -121,12 +134,12 @@ export function orthogonalCharacterWord(
   if (domain.rank === 1) {
     return Object.freeze([]);
   }
-  return Object.freeze(evenSignedImageWord(image).map((i) => domain.frame.rootOrder[i]));
+  return Object.freeze(evenSignedImageWord(image).map((i) => rootOrder[i]));
 }
 
 /** The sign epsilon_G epsilon_L for the actual rational Levi, including the nonsplit D rank. */
 export function orthogonalInductionSign(
-  domain: OrthogonalCharacterDomain,
+  domain: Pick<OrthogonalCharacterDomain, 'rank' | 'form'>,
   factors: readonly {
     readonly sign: 1 | -1;
     readonly partition: readonly number[];

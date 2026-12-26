@@ -2,6 +2,7 @@ import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
+  faithfulSpinCharacter,
   ProjectiveUnitaryClassCatalog,
   ProjectiveUnitaryJordanCatalog,
   type ProjectiveUnitaryJordanInfo,
@@ -248,6 +249,17 @@ const wrongF4Scalar: ValuePolynomial = f4Polynomial;
 f4Numeric.scalar[0].push(f4Scalar);
 // @ts-expect-error Select a supported scalar mode for actual values.
 unipotentValues(rootdatum('F4'), { exact: true, squareRoots: true });
+const spinPair: import('tschevie').SpinPairParameter = {
+  logarithm: [new Rational(-1, 8), new Rational(-1, 4)],
+};
+const faithful: import('tschevie/unipotent').FaithfulSpinCharacter = faithfulSpinCharacter(
+  rootdatum('spin', 5),
+  3,
+  spinPair,
+);
+const conditionalKind: 'individual' | 'sum' | 'projection' = faithful.kind;
+const faithfulTerms: readonly import('tschevie').SpinTorusTerm[] = faithful.terms;
+const faithfulValues: import('tschevie').SpinUniformValues = faithful.unipotent;
 const spinOptions: import('tschevie/unipotent').ExactValueTableOptions = {
   exact: true,
   fieldSize: 3,

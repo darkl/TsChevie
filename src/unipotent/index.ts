@@ -913,3 +913,16 @@ export type {
   TrialityNonsplitA1Contribution,
   SpecializedTrialityNonsplitA1Character,
 } from './class-functions/irreducible/triality/a1/TrialityNonsplitA1SeriesTypes.js';
+
+export {
+  faithfulSpinCharacter,
+  type FaithfulSpinCharacter,
+  type SpinUniformValues,
+  type SpinPairParameter,
+  type MarkedSpinParameter,
+} from './class-functions/irreducible/spin/FaithfulSpinCharacter.js';
+export type {
+  SpinTorusTerm,
+  SpinTorusData,
+  SpinUniformity,
+} from './class-functions/irreducible/spin/SpinUniformity.js';

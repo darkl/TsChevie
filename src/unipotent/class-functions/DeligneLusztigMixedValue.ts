@@ -1,5 +1,5 @@
 import { CyclotomicNumber } from '../../algebra/CyclotomicNumber.js';
-import { integer, safeNumber } from '../../algebra/Rational.js';
+import { integer } from '../../algebra/Rational.js';
 import { MixedClasses } from '../../conjugacy/MixedClasses.js';
 import type { MixedClass, MixedUnipotentClass } from '../../conjugacy/MixedClassTypes.js';
 import type { RootDatumSubcoset } from '../../rootdata/RootDatumSubcoset.js';
@@ -7,8 +7,7 @@ import {
   semisimpleTorusIntersection,
   type SemisimpleTorusIntersection,
 } from '../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
-import { connectedGreenContributions } from './DeligneLusztigContributions.js';
-import type { SemisimpleTorusPoint } from '../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
+import { torusGreenContributions } from './DeligneLusztigContributions.js';
 import type {
   DeligneLusztigMixedOptions,
   DeligneLusztigMixedTerm,
@@ -27,6 +26,23 @@ function selectedClass(mixed: MixedClasses, selected: number | MixedClass): Mixe
     throw new RangeError('Select an owned rational mixed class or its zero-based index');
   }
   return result;
+}
+
+/** Resolve an owned rational mixed class and a connected representative before component fusion. */
+export function selectedMixedMember(
+  mixed: MixedClasses,
+  selected: number | MixedClass,
+  options: DeligneLusztigMixedOptions,
+): { readonly rational: MixedClass; readonly representative: MixedUnipotentClass } {
+  if (!(mixed instanceof MixedClasses)) {
+    throw new TypeError('A Deligne-Lusztig mixed value requires a rational mixed-class catalog');
+  }
+  const rational = selectedClass(mixed, selected);
+  const representative = options.representative ?? rational.representative;
+  if (!rational.members.includes(representative)) {
+    throw new RangeError('The connected representative must belong to the selected mixed class');
+  }
+  return { rational, representative };
 }
 
 /**
@@ -78,14 +94,7 @@ export class DeligneLusztigMixedValue {
     selected: number | MixedClass = 0,
     options: DeligneLusztigMixedOptions = {},
   ) {
-    if (!(mixed instanceof MixedClasses)) {
-      throw new TypeError('A Deligne-Lusztig mixed value requires a rational mixed-class catalog');
-    }
-    const rational = selectedClass(mixed, selected);
-    const representative = options.representative ?? rational.representative;
-    if (!rational.members.includes(representative)) {
-      throw new RangeError('The connected representative must belong to the selected mixed class');
-    }
+    const { rational, representative } = selectedMixedMember(mixed, selected, options);
     let character: readonly (number | bigint)[] = Array<bigint>(mixed.semisimple.W.rank).fill(0n);
     if (options.character !== undefined) {
       character = options.character;
@@ -107,25 +116,15 @@ export class DeligneLusztigMixedValue {
     );
     const terms: DeligneLusztigMixedTerm[] = [];
     let value = CyclotomicNumber.of(0);
-    const plan = connectedGreenContributions(
+    for (const entry of torusGreenContributions(
       this.intersection,
       mixed.unipotentClasses,
       representative,
-    );
-    const characters = new Map<SemisimpleTorusPoint, CyclotomicNumber>();
-    for (const entry of plan.entries) {
-      let theta = characters.get(entry.point);
-      if (theta === undefined) {
-        const phase = entry.point.point.evaluate(this.character);
-        theta = CyclotomicNumber.rootOfUnity(
-          safeNumber(phase.denominator),
-          safeNumber(phase.numerator),
-        );
-        characters.set(entry.point, theta);
-      }
+      this.character,
+    )) {
       const greenValue = CyclotomicNumber.of(entry.green.evaluate(this.fieldSize).toBigInt());
-      const contribution = theta.mul(greenValue).mul(entry.weight);
-      terms.push(Object.freeze({ ...entry, greenValue, theta, contribution }));
+      const contribution = entry.theta.mul(greenValue).mul(entry.weight);
+      terms.push(Object.freeze({ ...entry, greenValue, contribution }));
       value = value.add(contribution);
     }
     this.terms = Object.freeze(terms);
