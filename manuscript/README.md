@@ -1,15 +1,23 @@
 # Rational classes and ordered character values in finite classical groups
 
-[Read the article](values.pdf) or open [the main TeX file](values.tex).
+[Download the PDF](values.pdf?raw=true) · [Preview](values.pdf) · [TeX source](values.tex)
+
+For a direct download on GitHub, use a browser signed in to an account with repository access.
 The manuscript is a standalone research draft. The bibliography is part of the source.
 
 ## Building the article
 
-Run the following command from this directory three times to settle the contents, citations and cross-references.
+Run these commands in this directory with pdfLaTeX and QPDF. Three passes settle the contents, citations and cross-references.
 
 ```sh
-pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode values.tex
+for pass in 1 2 3; do
+  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode values.tex || exit 1
+done
+qpdf --object-streams=disable --deterministic-id --replace-input values.pdf
+qpdf --check values.pdf
 ```
+
+The preamble selects PDF 1.4. Keep a single classic cross-reference table and leave object streams disabled for compatibility with browser previews. QPDF derives the file identifier from the document and checks the resulting file.
 
 The document uses the AMS article class, amssymb, geometry, microtype and hyperref. It needs no bibliography processor, external data or library build.
 
