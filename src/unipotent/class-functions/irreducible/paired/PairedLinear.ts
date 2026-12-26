@@ -9,16 +9,13 @@ import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters
 import { typeAFactorization } from '../../../type-a/TypeAFactorization.js';
 import { typeAEnnola } from '../../../type-a/TypeADegrees.js';
 import { typeAGreenValue } from '../../../type-a/TypeAGreenValues.js';
-import {
-  symbolicConstant,
-  symbolicElement,
-  symbolicFrobenius,
-} from '../../symbolic/SymbolicElements.js';
-import { unitaryPhases } from '../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
-import { linearCharacterTerms, linearWeylSign } from '../type-a/LinearCharacterExpansion.js';
+import { linearTraceStatistics } from '../type-a/LinearTraceComponents.js';
 import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
-import { linearPhasePolynomial } from '../type-a/OrderedTracePolynomial.js';
-import { unitaryRegularSign, unitaryTraceWeight } from '../type-a/UnitaryTraceComponents.js';
+import {
+  applyUnitaryRegularScalar,
+  compressedLinearValue,
+} from '../type-a/OrderedTracePolynomial.js';
+import { unitaryTraceWeight } from '../type-a/UnitaryTraceComponents.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { PairedReturn } from './PairedDomain.js';
@@ -87,54 +84,35 @@ function compressedValue(
   shape: readonly Partition[],
   maximumTerms: number,
 ): Polynomial {
-  const values = new Map<string, Rational>();
-  const primary = primaries.map(({ degree, phase }, i) => {
-    const name = 'x' + i;
-    values.set(name, phase);
-    let element = symbolicElement(name, { fieldDegree: degree });
-    if (row.sign === -1 && degree % 2 !== 0) {
-      element = symbolicElement(name, { fieldDegree: 2 * degree, norm: symbolicConstant(1) });
-    }
-    return { degree, partition: shape[i], element };
-  });
-  const orbits = primary.map((p) => {
-    if (row.sign === -1) {
-      return unitaryPhases(p.element, p.degree);
-    }
-    return Array.from({ length: p.degree }, (_, j) => symbolicFrobenius(p.element, j));
-  });
-  const terms = linearCharacterTerms(row.smaller, primary, orbits, maximumTerms, row.sign);
-  const ordinary = linearPhasePolynomial(terms, row.field.q, values, row.compressed);
+  const { primary, ordinary } = compressedLinearValue(
+    row.compressed,
+    row.field.q,
+    primaries,
+    shape,
+    maximumTerms,
+    row.sign,
+  );
 
   // Lemmas 16.1 and 18.1 allow the determinant of the compressed
   // element to be arbitrary. Use the same normalization as the
   // order-two component of the special-group restriction.
   if (row.sign === 1) {
-    const exponent = primaries.reduce((s, f) => s + (f.degree - 1) * f.size, 0);
-    const k = primary.reduce((s, f) => s + f.degree * partitionStatistic(f.partition), 0);
+    const { k, b } = linearTraceStatistics(primary);
     return ordinary
       .mul(quadraticGaussPower(row.field, row.size, row.scale))
       .shift(k)
-      .scale((-1) ** exponent);
+      .scale((-1) ** b);
   }
-  const { k, b, half, multiples, constant, regularScalar } = unitaryTraceWeight(
+
+  const { shift, sign, regularScalar } = unitaryTraceWeight(
     2 * row.size,
     2,
     primary,
+    row.character,
+    row.compressed.character,
   );
-  const sign =
-    constant *
-    linearWeylSign(row.character, -1) *
-    linearWeylSign(row.smaller, -1) *
-    (-1) ** (b + k);
-  let value = ordinary
-    .scale(sign)
-    .shift(k + half - multiples)
-    .scale(unitaryRegularSign(regularScalar, row.field.q));
-  if (regularScalar.quadraticGauss) {
-    value = value.mul(quadraticGaussPower(row.field, 1, row.scale));
-  }
-  return value;
+  const value = ordinary.scale(sign).shift(shift);
+  return applyUnitaryRegularScalar(value, regularScalar, row.field, row.scale);
 }
 
 // Invert one tensor axis in Proposition 18.3. The ordinary matrix is

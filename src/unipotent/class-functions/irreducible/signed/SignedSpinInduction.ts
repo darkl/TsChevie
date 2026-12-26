@@ -1,10 +1,8 @@
-import {
-  CyclotomicHalfPolynomial,
-  type CyclotomicHalfInput,
-} from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { Rational, safeNumber } from '../../../../algebra/Rational.js';
+import { safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { spinTrace } from '../spin/SpinTrace.js';
 import {
   checkedSign,
   signedDomain,
@@ -111,57 +109,23 @@ function transport(
   return value.scale(scalar.mul(sign));
 }
 
-/** Common Clifford reconstruction and signed column pairing in a fixed central sector. */
-export function spinTrace<T>(
-  fieldSize: bigint,
-  coveringSign: 1 | -1,
-  terms: readonly (T & { readonly contribution: CyclotomicHalfPolynomial })[],
-) {
-  const difference = terms.reduce(
-    (sum, t) => sum.add(t.contribution),
-    new CyclotomicHalfPolynomial([]),
-  );
-  function constituents(
-    ordinary: CyclotomicHalfInput,
-  ): readonly [CyclotomicHalfPolynomial, CyclotomicHalfPolynomial] {
-    const half = new Rational(1, 2);
-    const average = CyclotomicHalfPolynomial.of(ordinary).scale(half);
-    return Object.freeze([
-      average.add(difference.scale(half)),
-      average.add(difference.scale(half.neg())),
-    ]);
-  }
-  function column(
-    anchor: Pick<SignedSpinTrace, 'fieldSize' | 'coveringSign' | 'difference'>,
-  ): CyclotomicHalfPolynomial {
-    if (fieldSize !== anchor.fieldSize || coveringSign !== anchor.coveringSign) {
-      throw new RangeError('Choose an anchor in the same field and covering sector');
-    }
-    const other = anchor.difference;
-    return difference.mul(
-      new CyclotomicHalfPolynomial(
-        other.coefficients.map((c) => c.conjugate()),
-        other.valuation,
-      ),
-    );
-  }
-  return Object.freeze({
-    fieldSize,
-    coveringSign,
-    terms: Object.freeze(terms),
-    difference,
-    constituents,
-    column,
-  });
-}
-
 /**
  * Evaluate the ordered difference for an irreducible rational parabolic product
  * SO → Ω or standard GSpin → Spin by Theorem 16.2 and Proposition 16.5.
  * The field fixes Frobenius, Gauss and scalar phases. Green and flag coefficients
  * remain polynomials in sqrt(q). Supply the actual class and completion marks
- * and the ordered residual self-twist trace, with the tensor involution order.
+ * and the residual self-twist trace in tensor involution order.
+ * Use `constituents(sum)` with the ordinary character value on this same lift.
  * @throws RangeError for invalid field, labels, involution data or missing irreducibility certificate.
+ * @example
+ * const trace = signedSpinInduction(3, {
+ *   group: 'GSpin', scalarExponent: 1, residualDimension: 1,
+ *   linear: { factors: [{ degree: 6, partition: [1], character: 'b' }] }, character: [14],
+ * }, {
+ *   primary: [{ eigenvalue: 1, partition: [13], signs: [1] }], spinor: 1, lift: 1,
+ *   complete: () => ({ spinor: 1, residualLift: 1 }),
+ * });
+ * trace.column(trace).toRationalPolynomial().toString(); // 'q^3'
  */
 export function signedSpinInduction(
   q: number | bigint,

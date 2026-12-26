@@ -26,15 +26,24 @@ export interface SignedOrbit {
   readonly phase: Rational;
 }
 
-/** Validated data common to every primary assignment on this class. */
-export interface SignedDomain {
-  readonly field: FiniteField;
-  readonly halfDimension: number;
+/** Quadratic characters of −1 and 2 over the actual finite field, including extensions. */
+export interface QuadraticSigns {
+  readonly minus: Sign;
+  readonly two: Sign;
+}
+
+/** Vector projection in the spinor kernel, with the chosen SO orbit and all linear returns. */
+export interface SignedVectorClass extends QuadraticSigns {
+  readonly dimension: number;
   readonly orbits: readonly SignedOrbit[];
   readonly primary: readonly SignedSpinPrimary[];
   readonly orientation: EvenOrthogonalLabel['orientation'];
-  readonly minus: Sign;
-  readonly two: Sign;
+}
+
+/** Validated data common to every primary assignment on this class. */
+export interface SignedDomain extends SignedVectorClass {
+  readonly field: FiniteField;
+  readonly halfDimension: number;
   readonly coveringSign: Sign;
   readonly scalarExponent: bigint;
   readonly maximumTerms: number;
@@ -68,7 +77,7 @@ export function signedOrientation(
 }
 
 /** Square class signs for the two odd-field constants used in the column formula. */
-function constants(q: bigint): { minus: Sign; two: Sign } {
+function constants(q: bigint): QuadraticSigns {
   let minus: Sign = 1,
     two: Sign = 1;
   if (q % 4n === 3n) {
@@ -162,13 +171,16 @@ function freeOrbits(
   ];
 }
 
-interface VectorClass extends Pick<SignedDomain, 'orbits' | 'primary' | 'minus' | 'two'> {
-  readonly dimension: number;
-  readonly determinant: number;
-}
-
-/** Check the vector projection in the common parabolic and starting-pair domain. */
-export function signedVectorClass(input: readonly SignedSpinPrimary[], q: bigint): VectorClass {
+/**
+ * Normalize the marked projection and require square determinant in even dimension.
+ * For parabolic products the primary sizes determine the ambient dimension.
+ */
+export function signedVectorClass(
+  input: readonly SignedSpinPrimary[],
+  q: bigint,
+  mark: SignedSpinClass['orientation'],
+  expectedDimension?: number,
+): SignedVectorClass {
   const { minus, two } = constants(q);
   const seen = new Set<string>();
   const fixed = new Set<number>();
@@ -234,7 +246,15 @@ export function signedVectorClass(input: readonly SignedSpinPrimary[], q: bigint
   }
   determinant *= orthogonalWittSign(free) * minus ** freeRank;
   dimension += 2 * freeRank;
-  return { dimension, determinant, orbits, primary: Object.freeze(blocks), minus, two };
+  if (expectedDimension !== undefined && expectedDimension !== dimension) {
+    throw new RangeError('The class must have the specified dimension');
+  }
+  if (dimension % 2 === 0 && determinant !== 1) {
+    throw new RangeError('The primary forms disagree with the required even Witt form');
+  }
+
+  const orientation = signedOrientation(blocks, mark);
+  return { dimension, orbits, primary: Object.freeze(blocks), orientation, minus, two };
 }
 
 /** Check all class, Witt and scalar data before applying a vanishing test. */
@@ -247,10 +267,8 @@ export function signedDomain(
   if (field.characteristic === 2) {
     throw new RangeError('Signed induction requires odd characteristic');
   }
-  const { dimension, determinant, orbits, primary, minus, two } = signedVectorClass(
-    point.primary,
-    field.q,
-  );
+  const vector = signedVectorClass(point.primary, field.q, point.orientation);
+  const { dimension, minus } = vector;
   const w = product.residualDimension,
     halfDimension = (dimension - w) / 4;
   if (
@@ -276,9 +294,6 @@ export function signedDomain(
       throw new RangeError(
         'A self-twisted product requires square determinant of the quadratic form',
       );
-    }
-    if (determinant !== 1) {
-      throw new RangeError('The primary forms disagree with the specified Witt form');
     }
   } else if (product.form !== undefined) {
     throw new RangeError('Only an even-dimensional space takes a Witt form');
@@ -324,13 +339,9 @@ export function signedDomain(
   checkedSign(product.additiveCharacterSquareClass ?? 1, 'Additive scale');
   const maximumTerms = enumerationBudget(product.maximumTerms ?? 100_000, 'maximumTerms');
   return {
+    ...vector,
     field,
     halfDimension,
-    orbits,
-    primary,
-    orientation: signedOrientation(primary, point.orientation),
-    minus,
-    two,
     coveringSign,
     scalarExponent,
     maximumTerms,

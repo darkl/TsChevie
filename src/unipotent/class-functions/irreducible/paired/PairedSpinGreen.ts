@@ -3,9 +3,13 @@ import {
   RationalLaurentPolynomial,
   type ValuePolynomial,
 } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational, gcd } from '../../../../algebra/Rational.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { signedCharacterData } from '../../../classical/characters/SignedCharacters.js';
+import {
+  signedCharacterData,
+  signedCyclePolynomial,
+} from '../../../classical/characters/SignedCharacters.js';
 import {
   integerPartitions,
   partitionStatistic,
@@ -13,7 +17,7 @@ import {
 import { spinBipartition } from '../../../classical/springer/SpinSpringer.js';
 import { springerGreenBlock, type SpringerGreenBlock } from '../../../green/SpringerGreen.js';
 import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
-import { checkedSign, supported, type SignedDomain } from '../signed/SignedSpinDomain.js';
+import { checkedSign, supported, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
 import { signedQuotients } from '../signed/SignedQuotients.js';
 import type {
   Sign,
@@ -24,6 +28,7 @@ import type {
 import type { PairedSpinClass } from './PairedSpinTypes.js';
 
 interface SpinBlock {
+  readonly origin: number;
   readonly rows: ReadonlyMap<string, number>;
   readonly data: SpringerGreenBlock;
 }
@@ -83,13 +88,14 @@ function spinSeries(dimension: number): SpinBlock {
     weyl,
     dimensions,
   });
-  const result = { rows, data };
+  const origin = weyl.partitions.findIndex(([positive]) => positive.length === relativeRank);
+  const result = { rows, origin, data };
   cache.set(dimension, result);
   return result;
 }
 
 interface FlagProblem {
-  readonly field: Pick<SignedDomain, 'two' | 'minus'>;
+  readonly field: QuadraticSigns;
   readonly primary: number;
   readonly point: PairedSpinClass;
   readonly family: Sign;
@@ -154,7 +160,7 @@ function calibrated(
 export function spinTarget(
   block: SignedSpinFixed,
   primary: number,
-  field: Pick<SignedDomain, 'two' | 'minus'>,
+  field: QuadraticSigns,
   point: PairedSpinClass,
   count: () => void,
 ): (cycles: Bipartition, family?: Sign) => Polynomial {
@@ -190,26 +196,19 @@ export function spinTarget(
     if (block.partition[0] === dimension - Number(!odd)) {
       return base.scale(correction);
     }
-    const weyl = signedCharacterData(rank);
-    const origin = weyl.partitions.findIndex(([positive]) => positive.length === rank);
-    const key = JSON.stringify(cycles);
-    const row = weyl.partitions.findIndex((p) => JSON.stringify(p) === key);
-    if (row < 0 || origin < 0) {
-      throw new Error('Incompatible signed return on the Spin block');
-    }
-    // The determinant system is first in decreasing fibre dimension.
-    // Its U column is the first pairing column divided by its diagonal.
-    // Character orthogonality therefore selects det(h) times the
-    // graded regular character, without factoring the other columns.
+    // For the determinant system the first U column is the pairing column
+    // divided by its diagonal. In the ratio of graded regular characters
+    // the common degree product cancels. Only det(qI − h) remains.
     if (parameter[1].length === rank) {
       const determinant = permutationSign * (-1) ** cycles[1].length;
-      return calibrated(base, weyl.gradedRegular[row], weyl.gradedRegular[origin]).scale(
-        correction * determinant,
-      );
+      const ratio = calibrated(base, q.sub(1).pow(rank), signedCyclePolynomial(cycles));
+      return ratio.scale(correction * determinant);
     }
-    const { rows, data } = spinSeries(dimension);
+
+    const { rows, origin, data } = spinSeries(dimension);
+    const row = rows.get(JSON.stringify(cycles));
     const column = rows.get(JSON.stringify(parameter));
-    if (column === undefined) {
+    if (row === undefined || column === undefined || origin < 0) {
       throw new Error('The transported cycles and support must belong to the same Spin series');
     }
     return calibrated(base, data.green[row][column], data.green[origin][column]).scale(correction);

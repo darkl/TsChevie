@@ -176,8 +176,17 @@ $\sigma(h)p_j(h)/p_j(1)$. The common column scale of $X$ cancels,
 so the existing Springer Green rows give this ratio directly.
 On the first support the column is the pairing column divided by
 its diagonal. Orthogonality gives the determinant character times
-the graded regular character, up to a common scalar. All polynomial
-division takes place before field specialization.
+the graded regular character, up to a common scalar. Thus on this support
+
+$
+\frac{p_j(h)}{p_j(1)}
+=\det(h)\frac{(q-1)^r}{\det(qI-h)}.
+$
+
+The common degree product cancels. A positive cycle of length $d$
+contributes $q^d-1$ to the denominator, and a negative cycle contributes
+$q^d+1$. Multiply by the split flag polynomial before exact division.
+This evaluation needs only the cycle lengths, signs and rational marks.
 
 ## A repeated unitary staircase
 

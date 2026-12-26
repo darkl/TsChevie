@@ -1,13 +1,28 @@
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { partitionStatistic } from '../../../classical/characters/SymmetricCharacters.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { OrderedLinearConstituent, OrderedLinearComponent } from './OrderedLinearTypes.js';
-import type { GeneralLinearJordanCharacter } from './LinearCharacterTypes.js';
+import type { GeneralLinearJordanCharacter, LinearJordanPrimary } from './LinearCharacterTypes.js';
 import type { SpecialLinearCharacterExpression } from './LinearCharacterDescent.js';
 import { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
 import { compressLinearCharacter } from './LinearTraceDomain.js';
+
+/** Degree-weighted fibre dimension k and Frobenius permutation exponent b on a compressed class. */
+export function linearTraceStatistics(
+  primary: readonly Pick<LinearJordanPrimary, 'degree' | 'partition'>[],
+): { readonly k: number; readonly b: number } {
+  let k = 0;
+  let b = 0;
+  for (const block of primary) {
+    k += block.degree * partitionStatistic(block.partition);
+    b += (block.degree - 1) * primaryBlockSize(block);
+  }
+  return { k, b };
+}
 
 /** Sum the generating order-d phases with an integral determinant and Fourier exponent. */
 export function determinantFourierWeight(d: number, power: number): number {
@@ -103,20 +118,13 @@ export function linearTraceComponents(
       }),
     );
     const m = n / d;
-    const codimension = primary.reduce(
-      (sum, p) => sum + 2 * p.degree * p.partition.reduce((s, k, i) => s + i * k, 0),
-      0,
-    );
-    const b = primary.reduce(
-      (sum, p) => sum + (p.degree - 1) * p.partition.reduce((s, k) => s + k, 0),
-      0,
-    );
+    const { k, b } = linearTraceStatistics(primary);
     const r = determinantFourierWeight(
       d,
       source.parameter.labelPower + selection.originPower - selection.index,
     );
     const coefficient = new RationalLaurentPolynomial(
-      q.pow(((d - 1) * codimension) / 2).mul((-1) ** ((d - 1) * b) * r),
+      q.pow((d - 1) * k).mul((-1) ** ((d - 1) * b) * r),
       h,
     );
     const smaller = new GeneralLinearCharacterExpression(

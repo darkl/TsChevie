@@ -2,11 +2,11 @@ import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/Cycl
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import {
   checkedSign,
-  signedOrientation,
   signedVectorClass,
+  type SignedVectorClass,
   supported,
 } from '../signed/SignedSpinDomain.js';
-import { spinTrace } from '../signed/SignedSpinInduction.js';
+import { spinTrace } from '../spin/SpinTrace.js';
 import type { SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import {
@@ -71,9 +71,9 @@ function* sources(
 function targetFunction(
   domain: PairedDomain,
   point: PairedSpinClass,
-  vector: ReturnType<typeof signedVectorClass>,
+  vector: SignedVectorClass,
   count: () => void,
-) {
+): (source: PairedSpinSource) => Polynomial {
   const targets = vector.primary.map((block, index) => {
     if ('eigenvalue' in block) {
       const evaluate = spinTarget(block, index, vector, point, count);
@@ -107,11 +107,7 @@ function targetFunction(
 
 function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTrace {
   const { field, coveringSign, dimension } = domain;
-  const vector = signedVectorClass(point.primary, field.q);
-  if (vector.dimension !== dimension || (dimension % 2 === 0 && vector.determinant !== 1)) {
-    throw new RangeError('The class must have the specified dimension and Witt form');
-  }
-  const orientation = signedOrientation(vector.primary, point.orientation);
+  const vector = signedVectorClass(point.primary, field.q, point.orientation, dimension);
   const spinor = checkedSign(point.spinor, 'Spinor mark');
   const lift = checkedSign(point.lift, 'Spin lift');
   if (
@@ -125,7 +121,7 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
   const fixed = vector.primary.filter((f) => 'eigenvalue' in f);
   if (
     !supported(vector.primary, coveringSign) ||
-    (fixed.length === 0 && (orientation === 'even') !== (domain.end === 1))
+    (fixed.length === 0 && (vector.orientation === 'even') !== (domain.end === 1))
   ) {
     return spinTrace(field.q, coveringSign, terms);
   }
@@ -164,12 +160,18 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
 }
 
 /**
- * Order the two Spin rows of Theorem 18.2 on a free negation-stable dual spectrum.
- * The scalar extension and the determinant involutions specify the order. Use
- * trace for their signed difference, ordinary for the lattice sum, and
- * trace(point).constituents(sum) at the same point for individual values.
+ * Order the two Spin rows for exchanged four-element orbits with x² ≠ ±μ (Theorem 18.2).
+ * Supply one side of each orbit and its common partition. The scalar extension and
+ * determinant involutions fix which row comes first. Evaluate `ordinary` on the same
+ * class and lift, then call `trace(point).constituents(sum)` for the two values.
  * @throws RangeError for exceptional or overlapping orbits, an incompatible
  * return, form or scalar extension, or a field outside odd characteristic.
+ * @example
+ * const pair = pairedSpinCharacter(3, {
+ *   dimension: 5, multiplier: new Rational(1, 2),
+ *   blocks: [{ degree: 1, sign: -1, phase: new Rational(1, 8), partition: [1] }],
+ * });
+ * pair.ordinary.constituentDegree.evaluate(3).toBigInt(); // 20n
  */
 export function pairedSpinCharacter(
   q: number | bigint,

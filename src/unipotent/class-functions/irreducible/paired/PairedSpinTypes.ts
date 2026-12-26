@@ -1,7 +1,5 @@
-import type {
-  CyclotomicHalfInput,
-  CyclotomicHalfPolynomial,
-} from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { SpinTrace } from '../spin/SpinTrace.js';
+import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type {
   SignedSpinColumn,
@@ -106,18 +104,7 @@ export interface PairedSpinTerm extends PairedSpinSource {
 }
 
 /** The two ordered Clifford combinations of Theorem 18.2, with individual local terms. */
-export interface PairedSpinTrace {
-  readonly fieldSize: bigint;
-  readonly coveringSign: Sign;
-  readonly difference: CyclotomicHalfPolynomial;
-  readonly terms: readonly PairedSpinTerm[];
-  /** Evaluate the two rows in the tensor involution order with the sum on the same class. */
-  constituents(
-    ordinary: CyclotomicHalfInput,
-  ): readonly [CyclotomicHalfPolynomial, CyclotomicHalfPolynomial];
-  /** Evaluate Δ(x) times the conjugate of Δ(anchor) for the same pair. */
-  column(anchor: PairedSpinTrace): CyclotomicHalfPolynomial;
-}
+export interface PairedSpinTrace extends SpinTrace<PairedSpinTerm> {}
 
 /** The free paired spectrum with its actual scalar extension and involution order. */
 export interface PairedSpinCharacter {
@@ -126,7 +113,12 @@ export interface PairedSpinCharacter {
   readonly coveringSign: Sign;
   /** Ordinary sum, evaluated lazily on the Spin character lattice, also for central sign +1. */
   readonly ordinary: FaithfulSpinCharacter;
-  /** Evaluate the signed induction on a marked Spin point, keeping q symbolic. */
+  /**
+   * Evaluate on a marked Spin point, keeping q symbolic. The cut, transport and
+   * completion callbacks use the chosen reference frame. The trace applies the
+   * supplied spinor and lift signs to the result.
+   * @throws RangeError for an incompatible class, missing marks or an exceeded term budget.
+   */
   trace(point: PairedSpinClass): PairedSpinTrace;
   /** Use parabolic evaluation for a single split ground-field block, with the same ordering.
    * @throws RangeError if the specified Levi is outside that domain. */

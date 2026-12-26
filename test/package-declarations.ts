@@ -286,6 +286,7 @@ const framedPoint: import('tschevie').PairedSpinClass = {
   complete: (_flag: import('tschevie').PairedSpinFlag) => ({ spinor: 1 }),
 };
 const pairedTrace: import('tschevie/unipotent').PairedSpinTrace = paired.trace(framedPoint);
+const pairedOrdinary: import('tschevie').FaithfulSpinCharacter = paired.ordinary;
 const pairedTerms: readonly import('tschevie').PairedSpinTerm[] = pairedTrace.terms;
 const pairedColumn: import('tschevie').CyclotomicHalfPolynomial = pairedTrace.column(pairedTrace);
 // @ts-expect-error The sign of the actual spin lift is mandatory.
@@ -314,6 +315,10 @@ const signedColumn: import('tschevie/unipotent').CyclotomicHalfPolynomial =
   signedTrace.column(signedTrace);
 const signedPair: readonly [typeof signedColumn, typeof signedColumn] =
   signedTrace.constituents(signedColumn);
+// @ts-expect-error A parabolic trace has different marked terms from a paired Levi trace.
+pairedTrace.column(signedTrace);
+// @ts-expect-error The ordered pair retains its immutable tuple type.
+signedPair[0] = signedColumn;
 const spinSeed: import('tschevie').SignedSpinStart = {
   dimension: 6,
   index: 0,

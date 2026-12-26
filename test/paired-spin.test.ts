@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import * as signedWeyl from '../src/unipotent/classical/characters/SignedCharacters.js';
 
 type Sign = 1 | -1;
 const r = (n: number, d = 1): api.Rational => new api.Rational(n, d);
@@ -186,6 +187,33 @@ it('transports the GU3 staircase on two negative two-cycles to Spin25 over F3', 
   expect(v.difference.scale(3).toCanonical(1)).toEqual(
     api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
   );
+});
+
+it('computes the Spin41 determinant column without constructing the full B10 table', () => {
+  // One negative 10-cycle h. On this support the two signs cancel in type B.
+  // The split flag count times det(q−1)/det(q−h) cancels ten factors of q−1.
+  const rank = 10;
+  const pair = api.pairedSpinCharacter(3, {
+    dimension: 4 * rank + 1,
+    multiplier: r(0),
+    blocks: [{ degree: rank, sign: -1, phase: r(1, 3 ** rank + 1), partition: [1] }],
+  });
+  const fullTable = vi.spyOn(signedWeyl, 'signedCharacterData').mockImplementation(() => {
+    throw new Error('Unexpected full signed Weyl table');
+  });
+  try {
+    const twos = Array<number>(2 * rank).fill(2);
+    const trace = pair.trace(reference([positive([...twos, 1], 1)]));
+    expect(trace.terms).toHaveLength(1);
+    let order = api.q.pow(rank ** 2);
+    for (let j = 1; j <= rank; j++) {
+      order = order.mul(api.q.pow(2 * j).sub(1));
+    }
+    const expected = api.CyclotomicHalfPolynomial.of(order.divExact(api.q.pow(rank).add(1)));
+    expect(trace.terms[0].local.toCanonical(1)).toEqual(expected.toCanonical(1));
+  } finally {
+    fullTable.mockRestore();
+  }
 });
 
 it('matches the single split return with the rational signed induction including the Cayley scale', () => {

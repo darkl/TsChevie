@@ -64,6 +64,7 @@ export function auditDocumentation(root: string, source: boolean = false) {
     checked = new Set(),
     callables = new Set(),
     exports: Record<string, string[]> = {},
+    rootValues: string[] = [],
     documentation: {
       label: string;
       summary: string | undefined;
@@ -166,6 +167,15 @@ export function auditDocumentation(root: string, source: boolean = false) {
       } else {
         symbol = exported;
       }
+      // A class may be re-exported with "type". Only runtime bindings
+      // can be imported by the executable JSDoc examples.
+      if (
+        entry === '.' &&
+        (symbol.flags & ts.SymbolFlags.Value) !== 0 &&
+        !exported.declarations?.some(ts.isTypeOnlyExportDeclaration)
+      ) {
+        rootValues.push(exported.name);
+      }
       for (const node of symbol.declarations ?? []) {
         if (ts.isFunctionDeclaration(node)) {
           if (
@@ -204,5 +214,11 @@ export function auditDocumentation(root: string, source: boolean = false) {
   if (issues.length) {
     throw new Error('Missing declaration-visible documentation:\n' + issues.join('\n'));
   }
-  return { exports, declarations: checked.size, callables: callables.size, documentation };
+  return {
+    exports,
+    rootValues: rootValues.sort(),
+    declarations: checked.size,
+    callables: callables.size,
+    documentation,
+  };
 }

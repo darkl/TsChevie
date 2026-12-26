@@ -7,20 +7,18 @@ import {
   partitionStatistic,
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
-import { symbolicElement, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
-import { linearPhasePolynomial } from '../type-a/OrderedTracePolynomial.js';
+import {
+  compressedLinearValue,
+  type CompressedLinearRow,
+} from '../type-a/OrderedTracePolynomial.js';
 import { linearCharacterDomain, linearCharacterResidues } from '../type-a/LinearCharacterDomain.js';
-import { linearCharacterTerms } from '../type-a/LinearCharacterExpansion.js';
-import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
 import { compressLinearCharacter, compressedLinearResidues } from '../type-a/LinearTraceDomain.js';
 import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
 import { OrdinaryFlags, columnLengths } from './OrdinaryFlags.js';
 import type { SignedDomain, SignedOrbit } from './SignedSpinDomain.js';
 import type { SignedSpinProduct } from './SignedSpinTypes.js';
 
-interface Compressed {
-  readonly character: GeneralLinearJordanCharacter;
-  readonly residues: readonly bigint[];
+interface Compressed extends CompressedLinearRow {
   readonly gauss: CyclotomicHalfPolynomial;
 }
 
@@ -147,25 +145,6 @@ function* shapes(
   }
 }
 
-function ordinary(
-  domain: SignedDomain,
-  linear: Compressed,
-  assigned: readonly Assigned[],
-  shape: Shape,
-): CyclotomicHalfPolynomial {
-  const values = new Map<string, Rational>();
-  const primary = assigned.map(({ degree, phase }, i) => {
-    const name = 'x' + i;
-    values.set(name, phase);
-    return { degree, partition: shape[i], element: symbolicElement(name, { fieldDegree: degree }) };
-  });
-  const orbits = primary.map((p) =>
-    Array.from({ length: p.degree }, (_, j) => symbolicFrobenius(p.element, j)),
-  );
-  const terms = linearCharacterTerms(linear.character, primary, orbits, domain.maximumTerms);
-  return linearPhasePolynomial(terms, domain.field.q, values, linear.residues);
-}
-
 interface FlagCoefficient {
   readonly shape: Shape;
   readonly value: CyclotomicHalfPolynomial;
@@ -186,7 +165,15 @@ function expansion(
 ): FlagCoefficient[] {
   const coefficients: FlagCoefficient[] = [];
   for (const shape of shapes(assigned)) {
-    let value = ordinary(domain, linear, assigned, shape);
+    let value = compressedLinearValue(
+      linear,
+      domain.field.q,
+      assigned,
+      shape,
+      domain.maximumTerms,
+      1,
+    ).ordinary;
+
     // Solve c F = ordinary. Only earlier nonzero coefficients contribute.
     for (const earlier of coefficients) {
       let entry = ONE;

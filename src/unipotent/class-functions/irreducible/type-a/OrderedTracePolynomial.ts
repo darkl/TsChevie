@@ -1,10 +1,22 @@
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { finiteField } from '../../../../algebra/FiniteField.js';
+import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import { characterTermPhase } from '../even-symplectic/EvenCharacterSpecialization.js';
-import type { LinearCharacterTerm } from './LinearCharacterTypes.js';
+import {
+  symbolicConstant,
+  symbolicElement,
+  symbolicFrobenius,
+} from '../../symbolic/SymbolicElements.js';
+import { unitaryPhases } from '../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
+import { linearCharacterTerms } from './LinearCharacterExpansion.js';
+import type {
+  GeneralLinearJordanCharacter,
+  LinearCharacterTerm,
+  LinearJordanPrimary,
+} from './LinearCharacterTypes.js';
+import type { UnitaryRegularScalar } from './OrderedUnitaryTypes.js';
 import { compressedLinearResidues, orderedTraceSpecialization } from './LinearTraceDomain.js';
 import { linearGaussPolynomial, quadraticGaussPower } from './LinearTraceGauss.js';
 import type { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
@@ -12,7 +24,7 @@ import type { OrderedSpecialUnitaryCharacterExpression } from './OrderedUnitaryC
 import { unitaryRegularSign } from './UnitaryTraceComponents.js';
 
 /** Evaluate only the roots of unity in an ordinary GL or GU expansion on a validated domain. */
-export function linearPhasePolynomial(
+function linearPhasePolynomial(
   terms: readonly LinearCharacterTerm[],
   fieldSize: bigint,
   values: ReadonlyMap<string, Rational>,
@@ -24,6 +36,65 @@ export function linearPhasePolynomial(
     result = result.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
   }
   return result;
+}
+
+/** The smaller GL or GU label and the residues after determinant compression. */
+export interface CompressedLinearRow {
+  readonly character: GeneralLinearJordanCharacter;
+  readonly residues: readonly bigint[];
+}
+
+/**
+ * Evaluate a compressed determinant trace's ordinary factor on a given Jordan shape.
+ * A unitary orbit of odd degree lives in the norm-one subgroup of the doubled field.
+ */
+export function compressedLinearValue(
+  row: CompressedLinearRow,
+  fieldSize: bigint,
+  primaries: readonly { readonly degree: number; readonly phase: Rational }[],
+  shape: readonly (readonly number[])[],
+  maximumTerms: number,
+  step: 1 | -1,
+): {
+  readonly primary: readonly LinearJordanPrimary[];
+  readonly ordinary: CyclotomicHalfPolynomial;
+} {
+  const values = new Map<string, Rational>();
+  const primary = primaries.map(({ degree, phase }, i) => {
+    const name = 'x' + i;
+    values.set(name, phase);
+    let element;
+    if (step === -1 && degree % 2 !== 0) {
+      element = symbolicElement(name, { fieldDegree: 2 * degree, norm: symbolicConstant(1) });
+    } else {
+      element = symbolicElement(name, { fieldDegree: degree });
+    }
+    return { degree, partition: shape[i], element };
+  });
+  const orbits = primary.map(({ degree, element }) => {
+    if (step === -1) {
+      return unitaryPhases(element, degree);
+    }
+    return Array.from({ length: degree }, (_, j) => symbolicFrobenius(element, j));
+  });
+
+  const terms = linearCharacterTerms(row.character, primary, orbits, maximumTerms, step);
+  const ordinary = linearPhasePolynomial(terms, fieldSize, values, row.residues);
+  return { primary, ordinary };
+}
+
+/** Apply the Hermitian regular sign and the possible middle quadratic Gauss factor. */
+export function applyUnitaryRegularScalar(
+  value: CyclotomicHalfPolynomial,
+  scalar: UnitaryRegularScalar,
+  field: FiniteField,
+  square: 1 | -1,
+): CyclotomicHalfPolynomial {
+  const signed = value.scale(unitaryRegularSign(scalar, field.q));
+  if (scalar.quadraticGauss) {
+    return signed.mul(quadraticGaussPower(field, 1, square));
+  }
+  return signed;
 }
 
 /** Assemble existing ordered Fourier components with only their phases specialized.
@@ -59,10 +130,7 @@ export function orderedTracePolynomial(
       weight = weight.mul(linearGaussPolynomial(field, part.gauss.order, part.gauss.power, square));
     }
     if ('regularScalar' in part && part.regularScalar !== undefined) {
-      weight = weight.scale(unitaryRegularSign(part.regularScalar, field.q));
-      if (part.regularScalar.quadraticGauss) {
-        weight = weight.mul(quadraticGaussPower(field, 1, square));
-      }
+      weight = applyUnitaryRegularScalar(weight, part.regularScalar, field, square);
     }
     result = result.add(
       weight.mul(linearPhasePolynomial(part.source.terms, field.q, values, smaller)),

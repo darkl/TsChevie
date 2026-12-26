@@ -73,10 +73,23 @@ export interface SignedCharacterData {
 }
 const cache = new Map<number, SignedCharacterData>();
 
+/** Characteristic polynomial det(qI − h) of a signed permutation in the reflection representation. */
+export function signedCyclePolynomial([positive, negative]: Bipartition): LaurentPolynomial {
+  let result = ONE;
+  for (const length of positive) {
+    result = result.mul(q.pow(length).sub(1));
+  }
+  for (const length of negative) {
+    result = result.mul(q.pow(length).add(1));
+  }
+  return result;
+}
+
+/** Character table, class sizes and graded regular values in the same signed cycle order. */
 export function signedCharacterData(rank: number): SignedCharacterData {
   const cached = cache.get(rank);
 
-  if (cached) {
+  if (cached !== undefined) {
     return cached;
   }
 
@@ -106,14 +119,7 @@ export function signedCharacterData(rank: number): SignedCharacterData {
       ),
     ),
     gradedRegular: Object.freeze(
-      partitions.map(([positive, negative]) =>
-        numerator.divExact(
-          [...positive.map((i) => q.pow(i).sub(1)), ...negative.map((i) => q.pow(i).add(1))].reduce(
-            (p, c) => p.mul(c),
-            ONE,
-          ),
-        ),
-      ),
+      partitions.map((cycles) => numerator.divExact(signedCyclePolynomial(cycles))),
     ),
   });
   cache.set(rank, result);

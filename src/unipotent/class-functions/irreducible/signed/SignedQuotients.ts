@@ -10,7 +10,7 @@ import {
   shortened,
   type Bottom,
 } from './OrdinaryFlags.js';
-import type { SignedDomain, SignedOrbit } from './SignedSpinDomain.js';
+import type { QuadraticSigns, SignedOrbit } from './SignedSpinDomain.js';
 import type {
   SignedSpinColumn,
   SignedSpinComplement,
@@ -174,7 +174,7 @@ function boundaries(first: readonly Selection[]): Boundary[] {
 }
 
 function* oddChoices(
-  domain: Pick<SignedDomain, 'minus' | 'two'>,
+  domain: QuadraticSigns,
   b: Boundary,
   primitive: ReadonlyMap<number, Sign>,
 ): Generator<Choice, void, undefined> {
@@ -242,7 +242,7 @@ function checkedProduct(a: Sign, b: Sign): Sign {
 }
 
 function* complements(
-  domain: Pick<SignedDomain, 'minus' | 'two'>,
+  domain: QuadraticSigns,
   b: Boundary,
   returnDegree: number,
   primitive: ReadonlyMap<number, Sign>,
@@ -302,7 +302,7 @@ function quotient(
 }
 
 function* isometryStep(
-  domain: Pick<SignedDomain, 'minus' | 'two'>,
+  domain: QuadraticSigns,
   step: Step,
   block: SignedSpinPrimary,
   first: readonly Selection[],
@@ -351,7 +351,7 @@ function* isometryStep(
 
 /** Two successive bottom spaces for one prescribed signed flag quotient, with all cancellations. */
 export function* signedQuotients(
-  domain: Pick<SignedDomain, 'minus' | 'two'>,
+  domain: QuadraticSigns,
   step: Step,
   block: SignedSpinPrimary,
 ): Generator<ColumnResult, void, undefined> {

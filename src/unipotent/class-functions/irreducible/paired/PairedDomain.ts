@@ -12,6 +12,7 @@ import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinChara
 import { spinFrame } from '../spin/SpinFrame.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
 import { compressedLinearResidues, compressLinearCharacter } from '../type-a/LinearTraceDomain.js';
+import type { CompressedLinearRow } from '../type-a/OrderedTracePolynomial.js';
 import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
 
 const half = new Rational(1, 2);
@@ -26,8 +27,7 @@ export interface PairedReturn {
   readonly scalarWeight: bigint;
   readonly character: GeneralLinearJordanCharacter;
   readonly residues: readonly bigint[];
-  readonly smaller: GeneralLinearJordanCharacter;
-  readonly compressed: readonly bigint[];
+  readonly compressed: CompressedLinearRow;
 }
 
 /** Normalized input, keeping the actual ordered lift for the ordinary sum. */
@@ -119,8 +119,7 @@ function returnRow(
     scalarWeight: weight.numerator,
     character,
     residues,
-    smaller,
-    compressed,
+    compressed: { character: smaller, residues: compressed },
     field: { q: Q, characteristic: field.characteristic, exponent: field.exponent * degree },
   };
 }

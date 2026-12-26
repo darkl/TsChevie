@@ -1,11 +1,6 @@
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { finiteField } from '../../../FiniteField.js';
-import {
-  checkedSign,
-  signedOrientation,
-  signedVectorClass,
-  supported,
-} from './SignedSpinDomain.js';
+import { checkedSign, signedVectorClass, supported } from './SignedSpinDomain.js';
 import type {
   SignedSpinStart,
   SignedSpinStartingPair,
@@ -16,10 +11,15 @@ import { weilStartingModel } from './WeilStartingPair.js';
 
 /**
  * Construct the ordered pair of Corollary 16.8 on Spin or Ω in dimension three through six.
- * Use at for an actual spin model class and pass this object as the residual of signedSpinInduction.
+ * Call `at(point)` for both values on a marked class in the low-dimensional model.
+ * Pass the pair as `residual` to `signedSpinInduction` for the reference difference.
  * In dimension six the form is split for q ≡ 1 and nonsplit for q ≡ 3 modulo four.
  * A supplied determinant-cut origin fixes the primitive class used for row zero.
  * @throws RangeError for an even field, invalid sign, dimension, factor or ordering.
+ * @example
+ * const pair = signedSpinStartingPair(9, { dimension: 3, coveringSign: -1 });
+ * const delta = pair.residual([{ eigenvalue: 1, partition: [3], signs: [1] }], 'unique');
+ * delta.evaluate(9).toBigInt(); // 3n
  */
 export function signedSpinStartingPair(
   fieldSize: number | bigint,
@@ -42,15 +42,9 @@ export function signedSpinStartingPair(
   }
 
   const residual: SignedSpinStartingPair['residual'] = (primary, orientation) => {
-    const vector = signedVectorClass(primary, q);
-    if (vector.dimension !== dimension || (dimension % 2 === 0 && vector.determinant !== 1)) {
-      throw new RangeError(
-        'The starting class must have the specified dimension and quadratic form',
-      );
-    }
-    const mark = signedOrientation(vector.primary, orientation);
+    const vector = signedVectorClass(primary, q, orientation, dimension);
     if (supported(vector.primary, coveringSign)) {
-      const point = model.reference(vector.primary, mark);
+      const point = model.reference(vector.primary, vector.orientation);
       if (point !== undefined) {
         return model.at(point).difference;
       }

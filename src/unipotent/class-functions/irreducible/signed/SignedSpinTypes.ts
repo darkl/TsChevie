@@ -6,6 +6,7 @@ import type { Rational } from '../../../../algebra/Rational.js';
 import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
+import type { SpinTrace } from '../spin/SpinTrace.js';
 import type { SignedSpinStartingPair } from './StartingPairTypes.js';
 
 export type Sign = 1 | -1;
@@ -156,15 +157,4 @@ export interface SignedSpinTerm {
 }
 
 /** Difference in the tensor involution order, for a single rational parabolic product. */
-export interface SignedSpinTrace {
-  readonly fieldSize: bigint;
-  readonly coveringSign: Sign;
-  readonly terms: readonly SignedSpinTerm[];
-  readonly difference: CyclotomicHalfPolynomial;
-  /** Recover the ordered pair given the ordinary value of the same product at this point. */
-  constituents(
-    ordinary: CyclotomicHalfInput,
-  ): readonly [CyclotomicHalfPolynomial, CyclotomicHalfPolynomial];
-  /** Signed convolution at an anchor for the same row, using the same involution. */
-  column(anchor: SignedSpinTrace): CyclotomicHalfPolynomial;
-}
+export interface SignedSpinTrace extends SpinTrace<SignedSpinTerm> {}

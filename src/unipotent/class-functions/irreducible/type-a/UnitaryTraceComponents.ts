@@ -14,7 +14,8 @@ import type {
 } from './OrderedUnitaryTypes.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 import { compressLinearCharacter } from './LinearTraceDomain.js';
-import { determinantFourierWeight } from './LinearTraceComponents.js';
+import type { GeneralLinearJordanCharacter, LinearJordanPrimary } from './LinearCharacterTypes.js';
+import { determinantFourierWeight, linearTraceStatistics } from './LinearTraceComponents.js';
 import { linearGaussProduct } from './LinearTraceGauss.js';
 import { linearWeylSign } from './LinearCharacterExpansion.js';
 
@@ -49,22 +50,19 @@ export function unitaryRegularScalar(
 export function unitaryTraceWeight(
   n: number,
   d: number,
-  primary: readonly { readonly degree: number; readonly partition: readonly number[] }[],
-) {
+  primary: readonly Pick<LinearJordanPrimary, 'degree' | 'partition'>[],
+  character: GeneralLinearJordanCharacter,
+  smaller: GeneralLinearJordanCharacter,
+): { readonly shift: number; readonly sign: number; readonly regularScalar: UnitaryRegularScalar } {
   const m = n / d;
-  const k = primary.reduce(
-    (sum, p) => sum + p.degree * p.partition.reduce((s, part, j) => s + j * part, 0),
-    0,
-  );
-  const b =
+  const { k, b } = linearTraceStatistics(primary);
+  const reversal =
     (m * (m - 1)) / 2 +
     primary.reduce(
-      (sum, p) =>
-        sum +
-        (p.degree - 1) * p.partition.reduce((s, part) => s + part, 0) +
-        p.degree * p.partition.reduce((s, part) => s + (part * (part - 1)) / 2, 0),
+      (sum, p) => sum + p.degree * p.partition.reduce((s, part) => s + (part * (part - 1)) / 2, 0),
       0,
     );
+
   const half = Math.floor((n - 1) / 2),
     multiples = Math.floor(half / d);
   const quadraticGauss = n % 2 === 0 && (n / 2) % d !== 0;
@@ -80,7 +78,12 @@ export function unitaryTraceWeight(
     quadraticGauss,
   });
 
-  return { k, b, half, multiples, constant, regularScalar };
+  const sign =
+    constant *
+    linearWeylSign(character, -1) *
+    linearWeylSign(smaller, -1) *
+    (-1) ** ((d - 1) * (b + reversal + k));
+  return { shift: (d - 1) * k + half - multiples, sign, regularScalar };
 }
 
 /** Build q-free divisor components with ordinary GU rows in dimensions n/d.
@@ -127,20 +130,18 @@ export function unitaryTraceComponents(
       }),
     );
     const m = n / d;
-    const { k, b, half, multiples, constant, regularScalar } = unitaryTraceWeight(n, d, primary);
+    const { shift, sign, regularScalar } = unitaryTraceWeight(
+      n,
+      d,
+      primary,
+      source.character,
+      compressed.character,
+    );
     const r = determinantFourierWeight(
       d,
       source.parameter.labelPower + selection.originPower - selection.index,
     );
-    const sign =
-      constant *
-      linearWeylSign(source.character, -1) *
-      linearWeylSign(compressed.character, -1) *
-      (-1) ** ((d - 1) * (b + k));
-    const coefficient = new RationalLaurentPolynomial(
-      q.pow((d - 1) * k + half - multiples).mul(sign * r),
-      h,
-    );
+    const coefficient = new RationalLaurentPolynomial(q.pow(shift).mul(sign * r), h);
     const smaller = new UnitaryCharacterExpression(
       rootdatum('u', m),
       compressed.character,

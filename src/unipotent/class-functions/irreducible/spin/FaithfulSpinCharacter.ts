@@ -65,7 +65,11 @@ export interface SpinUniformValues {
   readonly values: readonly CyclotomicHalfPolynomial[];
 }
 
-/** Uniform expression for a labelled faithful fibre. Check kind before using it as an irreducible. */
+/**
+ * Uniform expression on the supplied lattice. Check `kind` before using it as an irreducible.
+ * `faithfulSpinCharacter` selects the negative covering sign. The same expression type
+ * describes `pairedSpinCharacter(...).ordinary` for either sign.
+ */
 export interface FaithfulSpinCharacter extends SpinUniformity {
   /** Original paired root datum. */
   readonly group: RootDatum;
@@ -148,8 +152,14 @@ function unipotentRestriction(
  * With pair partitions the connected tori and their scalar products are derived automatically.
  * With a marked centralizer the caller supplies the complete connected torus list and scalar
  * products. In both cases the true character lattice determines the torus phases and covering sign.
- * The result is an individual row exactly when kind is 'individual'. A sum has no implicit ordering.
+ * Check `kind` for an individual row, the entire sum or its uniform projection.
+ * For mixed classes use `connectedValue` before class fusion or `mixedValue` on the fused class.
  * @throws RangeError for incompatible lattice, Frobenius, field, logarithm or connected labels.
+ * @example
+ * const row = faithfulSpinCharacter(rootdatum('spin', 5), 3, {
+ *   logarithm: [new Rational(-1, 8), new Rational(-1, 4)],
+ * });
+ * row.unipotent.values[0].toRationalPolynomial().toString(); // 'q^4 - 1'
  */
 export function faithfulSpinCharacter(
   input: RootDatum | RootDatumCoset,

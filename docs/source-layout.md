@@ -411,7 +411,7 @@ signs and the spinor kernel. `SignedLinearFactor.ts` compresses a quadratic
 self-twist using the type A character expansion and the triangular
 matrix in `OrdinaryFlags.ts`. `SignedQuotients.ts` counts paired frames
 on the three primitive forms. `SignedSpinInduction.ts` transports the
-residual difference and assembles the ordered pair and signed column.
+residual difference in the chosen tensor order.
 `SignedSpinStartingPair.ts` supplies marked residual traces through
 `TypeAStartingPair.ts` and `WeilStartingPair.ts`. The former uses
 `type-a/OrderedTracePolynomial.ts` to evaluate phases while keeping
@@ -423,6 +423,13 @@ enumerates rational Levi representatives. `PairedLinear.ts` inverts
 the local type A transform and `PairedSpinGreen.ts` calibrates the
 twisted Spin Green values using rational two-chain flags.
 `PairedSpinCharacter.ts` combines these with the ordinary torus sum.
+On the determinant support, `SignedCharacters.ts` supplies the signed
+cycle polynomial directly.
+
+Both inductions use `signed/SignedSpinDomain.ts` for the rational vector
+class, `type-a/OrderedTracePolynomial.ts` for the compressed GL or GU
+value and `spin/SpinTrace.ts` for the ordered pair and signed column.
+The two trace types retain their own terms and geometric marks.
 
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`
