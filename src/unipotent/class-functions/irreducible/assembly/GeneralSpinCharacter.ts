@@ -26,7 +26,12 @@ import { checkedSign, quadraticSigns, signedVectorClass } from '../signed/Signed
 import type { Sign, SignedSpinClass } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
 import { spinConstituents } from '../spin/SpinTrace.js';
-import { spinSlots, vectorNegation, type GeneralSpinFactor } from './SpinSlots.js';
+import {
+  faithfulMultiplier,
+  spinSlots,
+  vectorNegation,
+  type GeneralSpinFactor,
+} from './SpinSlots.js';
 
 type Form = 'split' | 'nonsplit';
 interface Common {
@@ -149,11 +154,7 @@ function faithfulSeries(
   label: GeneralSpinParameter & { kind: 'faithful' },
   maximumTerms: number,
 ): Series {
-  const multiplier = moduloOne(label.multiplier);
-  const exponent = multiplier.mul(field.q - 1n);
-  if (exponent.denominator !== 1n || exponent.numerator % 2n !== 1n) {
-    throw new RangeError('The faithful series needs a rational nonsquare multiplier');
-  }
+  const { multiplier, exponent } = faithfulMultiplier(field.q, label.multiplier);
   const symbol = new ClassicalSymbol(label.symbol);
   const odd = symbol.defect % 2 !== 0;
   const { freeFactors, rank, sign, a, matched } = spinSlots(field.q, multiplier, label.factors);
@@ -161,7 +162,7 @@ function faithfulSeries(
   if (dimension < 3) {
     throw new RangeError('Choose a nonempty marked spectrum');
   }
-  const common = { dimension, coveringSign: -1 as const, scalarExponent: exponent.numerator };
+  const common = { dimension, coveringSign: -1 as const, scalarExponent: exponent };
   const domain = {
     field,
     dimension,

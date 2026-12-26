@@ -12,6 +12,19 @@ const half = new Rational(1, 2);
 /** An ordinary linear or unitary dual return, before identification under negation. */
 export type GeneralSpinFactor = Pick<PairedSpinBlock, 'degree' | 'sign' | 'phase' | 'partition'>;
 
+/** Canonical nonsquare multiplier and its odd scalar exponent in the chosen lift. */
+export function faithfulMultiplier(
+  q: bigint,
+  phase: Rational,
+): { readonly multiplier: Rational; readonly exponent: bigint } {
+  const multiplier = moduloOne(phase);
+  const exponent = multiplier.mul(q - 1n);
+  if (exponent.denominator !== 1n || exponent.numerator % 2n !== 1n) {
+    throw new RangeError('The faithful series needs a rational nonsquare multiplier');
+  }
+  return { multiplier, exponent: exponent.numerator };
+}
+
 /** Retain the full rational orbits. Only the splitting test identifies negated labels. */
 export function spinSlots(q: bigint, multiplier: Rational, input: readonly GeneralSpinFactor[]) {
   const seen = new Map<string, number>();

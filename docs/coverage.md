@@ -1542,6 +1542,7 @@ even where `unipotentCharacters` lists every local unipotent choice.
 | Finite SO and O images, even dimension, odd field                                                        | Formal · `orthogonalImageCharacterExpression` and `fullOrthogonalImageCharacterExpression`                                                                                                                      | Use SO or O lifts and test the character at $-I$.                                                                                                   |
 | [Even-dimensional SO, O, GSO, GO, PSO and PGO](even-outer-classes.md), even field                        | Formal · connected SO, `evenOrthogonalSimilitudeCharacterExpression` and the full catalog's `expression`                                                                                                        | `evenOrthogonalFullClassTypes` retains the SO fibre and both Dickson components. Keep the native twisted D marks.                                   |
 | [Spin, Ω and GSpin vector sector](spin-assembly.md#vector-restrictions-before-choosing-a-field), odd     | Formal · `vectorSpinCharacterExpression` gives one GSpin row or a Spin restriction, conditional on the dual orbits when needed.                                                                                 | Use SO class families and the norm condition. A split restriction gives the pair sum.                                                               |
+| [Faithful GSpin with type A returns](spin-assembly.md#faithful-gspin-rows-with-type-a-returns), odd      | Formal · `faithfulGSpinCharacterExpression` retains the nonsquare multiplier, linear and unitary residues, scalar and norm twist.                                                                               | Use the marked SO projection and covering lift. The specialization also tests whether the row splits on Spin.                                       |
 | [Marked Spin, Ω and GSpin](spin-assembly.md), odd                                                        | Phases · `generalSpinCharacter`, `spinPacket` and `regularSpinValue` for the two-centre embedding                                                                                                               | Supply the spectrum, lift, signs and local transport for faithful rows or ordered pairs. For PΩ also check the remaining rational centre.           |
 | [Split half-spin](spin-assembly.md#diagonal-orbits-and-extensions), odd                                  | Phases · `halfSpinOrbitValue`, `stableHalfSpinValues`, [paired extensions](half-spin.md) and `halfSpinLeviValues`                                                                                               | Supply the kernel, volume character, diagonal orbit and lifting bit. The separate Levi obstruction uses marked determinants.                        |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
@@ -1554,12 +1555,10 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Keep the remaining Spin phases formal.** For nonsquare dual multiplier
-   $\mu$, start with ordinary GSpin rows whose centralizer has only type A
-   factors. Record linear and unitary returns under $y\mapsto\mu/y$ and
-   the covering phase. Then handle the $c^2=\mu$ return and the signed
-   differences of split restrictions, retaining the [marked packet](spin-assembly.md#individual-spin-rows),
-   determinant cuts and transport choices.
+1. **Keep the remaining Spin phases formal.** Extend the [type A formula](spin-assembly.md#faithful-gspin-rows-with-type-a-returns)
+   to the quadratic return $c^2=\mu$ for nonsquare dual multiplier $\mu$.
+   Then handle signed differences of split restrictions, retaining the
+   [marked packet](spin-assembly.md#individual-spin-rows), determinant cuts and transport choices.
 2. **Connect the finite images and quotient choices.** Expose the central
    test for PΩ and the diagonal action on the marked half-spin packet.
    Today the caller supplies this information. Check both volume kernels,

@@ -1,15 +1,17 @@
 # From a marked spectrum to Spin character values
 
 In odd characteristic, start with the decorated dual spectrum and the rational
-Jordan class in its chosen frame. Vector rows admit a formula before choosing
-the field. For marked packets, supply the field and rational phases to fix
-the Frobenius orbits, signs and roots of unity. On a `CyclotomicHalfPolynomial`
+Jordan class in its chosen frame. Vector rows and faithful GSpin rows with only
+type A returns admit a formula before choosing the field. For marked packets,
+supply the field and rational phases to fix the Frobenius orbits, signs and
+roots of unity. On a `CyclotomicHalfPolynomial`
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
 specialize the polynomial.
 
 | Target                                         | Entry point                                                                     | Output                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Spin or GSpin with positive covering sign      | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field) | Formal SO restriction or GSpin norm twist       |
+| Faithful GSpin with only GL and U returns      | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)  | Formal phases and polynomial coefficients       |
 | Standard general spin $J$                      | `generalSpinCharacter`                                                          | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$      | `spinPacket`                                                                    | One, two or four individual values              |
 | Regular embedding with two central coordinates | `regularSpinValue`                                                              | One value with the prescribed central character |
@@ -121,6 +123,92 @@ residue tests open. `specialize` returns the resolved `kind` on the
 requested group, `splits` on Spin and, for a split, the zero-based
 `negationPermutation`. A split Spin value and its degree describe the **pair sum**. Use `spinConstituentDegree` for one degree and
 [the marked packet](#individual-spin-rows) for ordered values.
+
+## Faithful GSpin rows with type A returns
+
+Use `faithfulGSpinCharacterExpression` when the dual multiplier is nonsquare
+and the centralizer has only GL and U factors (Proposition 34.1). Supply the
+SO vector datum, the return partitions and a marked `semisimple-cycles`
+class. The vector class may include both fixed spaces, repeated primaries
+and arbitrary compatible unipotent labels. In D, `character.orientation`
+chooses the dual frame independently of `vector.orientation`. In B, keep
+the actual connected label on the negative space. Exchanging the two labels
+of a very even partition reverses the covering sign.
+
+For example, the principal series of $\mathrm{GSpin}_3=\mathrm{GL}_2$ on
+$\operatorname{diag}(X,1)$ has weights $k$ and $m-k$ before a determinant
+twist. The vector projection records $X$ and the scalar satisfies $t^2=X$.
+
+```ts
+import { faithfulGSpinCharacterExpression, Rational, rootdatum, symbolicElement } from 'tschevie';
+
+const x = symbolicElement('x', { fieldDegree: 1 });
+const t = symbolicElement('t', { fieldDegree: 2 });
+const row = faithfulGSpinCharacterExpression(
+  rootdatum('so', 3),
+  {
+    factors: [{ degree: 1, sign: 1, partition: [1], character: 'k' }],
+    multiplierCharacter: 'm',
+    normCharacter: 'a',
+  },
+  {
+    vector: {
+      kind: 'odd-orthogonal',
+      stratum: 'semisimple-cycles',
+      cycles: [{ length: 1, sign: 1, multiplicity: 1, element: x }],
+      plusOne: { rank: 0 },
+    },
+    scalar: t,
+    lift: 1,
+  },
+);
+row.terms; // Two coefficients 1 with phases t^(m+2a) x^(±(k−m/2))
+const result = row.specialize({
+  fieldSize: 5,
+  eigenvalues: { x: new Rational(1, 4), t: new Rational(1, 8) },
+  character: [1, 1, 0],
+});
+result.value; // 1 + i
+```
+
+The entries of `characterCoordinates` are the primary residues $k_i$, the
+multiplier residue $m$ and the optional norm exponent $a$. Use odd $q$ and
+reduce $m$ to an **odd** integer in $[0,q-1)$ before taking halves. Write
+$\mu=m/(q-1)$ in turns. For a degree-$d$ return of sign $\epsilon$ the dual
+phase is
+
+$$
+y=\frac{k+\delta\mu}{q^d-\epsilon},\qquad
+\delta=\frac{1-\epsilon}{2}.
+$$
+
+The coordinate's `multiplierPower` records the unitary shift $\delta=1$.
+The $2d$ entries $q^j y,\mu-q^j y$ for $0\le j<d$ must be distinct modulo one,
+and the lists for different primaries must be disjoint. These are the
+`characterConditions`. In particular $2y=\mu$ is excluded, while
+$2y=\mu+1/2$ is allowed. For a quadratic return $c^2=\mu$ in multiplicative
+notation use [the marked evaluator](#ordinary-rows-and-the-splitting-test).
+
+Each `theta.powers` entry multiplies a residue indexed by `coordinate`,
+a rational polynomial `exponent` and the phase of `argument` in $[0,1)$.
+Sum in turns before reducing modulo one. For a torus cycle of length $L$
+and sign $s$, let $b_j$ be the marked vector phases with inversion signs
+applied **after** choosing representatives. The normalized dual logarithms
+are $q^j y-\mu/2$ modulo one since $m$ is odd. In the pairing with
+$qF-1$ the $y$ terms telescope. The cycle contributes
+
+$$
+(sq^L-1)y\,b_{L-1}
+-\frac{m}{2}\sum_{j=0}^{L-1} b_j
++\frac{1-s}{2}q\mu\,b_{L-1}.
+$$
+
+The scalar adds $(m+2a)\log(t)$ in turns. Its square must be rational
+and satisfy `normCondition`. Changing $t$ to $-t$ and reversing `lift`
+leaves the value unchanged. Omit `scalar` for a Spin point.
+`polynomialValue` resolves only the phases. `specialize` also returns the
+degree, the exact value and the restriction test `splits`. On Spin a split
+row still gives the sum of the two constituents.
 
 ## Ordinary rows and the splitting test
 

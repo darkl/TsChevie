@@ -5,7 +5,6 @@ import {
   selectOrthogonalBlock,
   type OrthogonalBlockChoice,
 } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
 import {
   visitSignedBlockAllocations,
   type SignedMatchingBlock,
@@ -15,7 +14,13 @@ import type { SpinLift } from '../spin/SpinEvaluation.js';
 import { fixedDeterminant } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import { positiveGreen } from './QuadraticGreen.js';
-import { freePrimary, theta, type Phase, type MarkedCycle } from '../spin/SpinReturnTori.js';
+import {
+  freePrimary,
+  spinFixedBlock,
+  theta,
+  type Phase,
+  type MarkedCycle,
+} from '../spin/SpinReturnTori.js';
 
 /** Reference vector primaries and the sign of the actual lift relative to the marked half-determinant. */
 export interface QuadraticSpinPoint {
@@ -59,7 +64,7 @@ function negativePrimary(block: SignedSpinFixed, minus: Sign, name: string): Blo
   }
   const choice = selectOrthogonalBlock(rank, name, form);
   checkShape(block, choice);
-  const match = orthogonalMatchingBlock(choice, -1);
+  const match = spinFixedBlock(choice, -1);
   return {
     ...match,
     phases: [() => half],
@@ -71,9 +76,9 @@ function negativePrimary(block: SignedSpinFixed, minus: Sign, name: string): Blo
       // Reversal on V₋, compensated on V₊, conjugates t to zt.
       // The faithful weights are opposite. Equal SO transports cancel.
       if (choice.orbit.labels[0] === name) {
-        return pair.direct.sub(pair.reversed);
+        return pair.direct.add(pair.reversed);
       }
-      return pair.reversed.sub(pair.direct);
+      return pair.direct.add(pair.reversed).neg();
     },
   };
 }

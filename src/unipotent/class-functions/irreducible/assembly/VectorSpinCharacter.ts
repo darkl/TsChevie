@@ -1,20 +1,14 @@
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
-import {
-  prescribedPhase,
-  negativeQuadraticSign,
-  pairedPhasePolynomial,
-  characterPhasePolynomial,
-} from '../CharacterPhases.js';
+import { pairedPhasePolynomial, characterPhasePolynomial } from '../CharacterPhases.js';
 import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import { evaluateOrthogonalCharacter } from '../orthogonal/OrthogonalCharacterTerms.js';
@@ -23,7 +17,11 @@ import type {
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
-import { orthogonalSpinorPhase } from '../orthogonal/OrthogonalSpinorPhase.js';
+import {
+  spinNormCondition,
+  checkNorm,
+  type VectorSpinNormCondition,
+} from '../spin-expressions/SpinNorm.js';
 import {
   orthogonalSourceTerms,
   scalarCoordinates,
@@ -59,16 +57,6 @@ export interface VectorSpinRestriction {
   readonly fixed: 'different' | 'equal' | 'degenerate';
   /** All tests must hold simultaneously for a split restriction. */
   readonly orbits: readonly VectorSpinOrbitTest[];
-}
-
-/** The quadratic character of the Clifford norm must equal the product
- * of sign, the indicated quadratic character of −1 and the displayed powers. */
-export interface VectorSpinNormCondition {
-  readonly sign: 1 | -1;
-  readonly quadraticMinusOne: boolean;
-  readonly powers: NonNullable<OrthogonalCharacterTerm['orthogonalPhase']>;
-  /** Exponent (q−1)/2 on the norm, which is one for a Spin argument. */
-  readonly exponent: RationalLaurentPolynomial;
 }
 
 /** The value on the requested group, with the restriction test at the actual dual point. */
@@ -117,26 +105,6 @@ function restriction(source: OrthogonalCharacterExpression, odd: boolean): Vecto
   return Object.freeze({ kind, fixed, orbits: Object.freeze(orbits) });
 }
 
-function checkNorm(
-  condition: VectorSpinNormCondition,
-  norm: SymbolicElement,
-  fieldSize: bigint,
-  values: ReadonlyMap<string, Rational>,
-): Rational {
-  const phase = eigenvaluePhase(norm.expression, fieldSize, values);
-  // Compare η(N) to the vector spinor norm in turns. The two sign bits
-  // contribute a half-turn exactly when they disagree.
-  const exponent = condition.exponent.evaluate(fieldSize).toBigInt();
-  let expected = prescribedPhase(condition.powers, fieldSize, values);
-  if ((condition.sign === -1) !== negativeQuadraticSign(fieldSize, condition.quadraticMinusOne)) {
-    expected = expected.add(new Rational(1, 2));
-  }
-  if (phase.mul(exponent).sub(expected).denominator !== 1n) {
-    throw new RangeError('The Clifford norm must have the square class of the vector spinor norm');
-  }
-  return phase;
-}
-
 /** Symbolic inflation and norm twist of an odd-field SO character, or its Spin restriction. */
 export class VectorSpinCharacterExpression {
   readonly source: OrthogonalCharacterExpression;
@@ -175,10 +143,7 @@ export class VectorSpinCharacterExpression {
     this.degree = source.degree;
     this.characterConditions = source.characterConditions;
     this.conditions = source.conditions;
-    this.normCondition = Object.freeze({
-      ...orthogonalSpinorPhase(source.parameter, true),
-      exponent: new RationalLaurentPolynomial(q.sub(1), 2),
-    });
+    this.normCondition = spinNormCondition(source.parameter);
     this.restriction = restriction(source, !frame.even);
     if (twist === undefined) {
       this.target = 'Spin';

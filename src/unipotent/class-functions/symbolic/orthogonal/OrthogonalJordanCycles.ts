@@ -75,7 +75,15 @@ export function oddOrthogonalJordanData(
   parameter: OddOrthogonalJordanParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData<OddOrthogonalJordanParameter> {
-  const rank = context.group.semisimpleRank;
+  const { marked, linear, plus, minus } = oddOrthogonalJordanClass(
+    context.group.semisimpleRank,
+    parameter,
+  );
+  return jordanExpression(context, marked, linear, plus, minus, maximumTerms);
+}
+
+/** Resolve the native odd SO labels and the free primaries before allocating tori. */
+export function oddOrthogonalJordanClass(rank: number, parameter: OddOrthogonalJordanParameter) {
   const { positive, negative } = orthogonalSelections(rank, parameter.plusOne, parameter.minusOne);
   const remaining = rank - positive.orbit.rank - (negative?.orbit.rank ?? 0);
   const linear = linearData(parameter, remaining);
@@ -85,7 +93,7 @@ export function oddOrthogonalJordanData(
     cycles: linear.blocks,
     ...orthogonalParameters(positive, negative),
   });
-  return jordanExpression(context, marked, linear, positive, negative, maximumTerms);
+  return { marked, linear, plus: positive, minus: negative };
 }
 
 /** Resolve the connected labels and orientation independently of a torus match. */

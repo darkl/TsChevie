@@ -222,9 +222,21 @@ export {
   type VectorSpinTwist,
   type VectorSpinRestriction,
   type VectorSpinOrbitTest,
-  type VectorSpinNormCondition,
   type SpecializedVectorSpinCharacter,
 } from './irreducible/assembly/VectorSpinCharacter.js';
+export type { VectorSpinNormCondition } from './irreducible/spin-expressions/SpinNorm.js';
+export {
+  faithfulGSpinCharacterExpression,
+  FaithfulGSpinCharacterExpression,
+  type FaithfulGSpinCharacter,
+  type FaithfulGSpinPoint,
+  type FaithfulGSpinCondition,
+  type SpecializedFaithfulGSpinCharacter,
+} from './irreducible/spin-expressions/FaithfulGSpinCharacter.js';
+export type {
+  FaithfulGSpinPower,
+  FaithfulGSpinTerm,
+} from './irreducible/spin-expressions/FaithfulGSpinTerms.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';
 
 export {

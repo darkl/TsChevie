@@ -23,7 +23,7 @@ import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
 /** A unitary relative cycle traverses the reciprocal half on alternate turns.
  * Each such turn exchanges d pairs in the original vector frame. */
 export function reverseUnitaryFrame(
-  factors: readonly OrthogonalCharacterFactor[],
+  factors: readonly Pick<OrthogonalCharacterFactor, 'degree' | 'sign'>[],
   cycles: readonly EvenTorusCycle[],
 ): boolean {
   let odd = false;

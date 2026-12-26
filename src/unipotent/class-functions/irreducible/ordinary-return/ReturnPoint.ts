@@ -12,8 +12,13 @@ import {
   type SignedMatchingBlock,
   type RelativeSignedCycle,
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
-import { freePrimary, theta, type Phase, type MarkedCycle } from '../spin/SpinReturnTori.js';
+import {
+  freePrimary,
+  spinFixedBlock,
+  theta,
+  type Phase,
+  type MarkedCycle,
+} from '../spin/SpinReturnTori.js';
 import { chainCounts } from '../signed/OrdinaryFlags.js';
 import { fixedDeterminant, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
@@ -110,19 +115,8 @@ export function returnTarget(vector: SpinLift, q: bigint, volume: 0 | 1): Return
 // The same two component transports as on SO, with the kernel
 // character on the determinant reversal of the negative space.
 function fixed(block: OrthogonalBlockChoice, eigenvalue: Sign, height: number): Block {
-  const match = traceBlock(block, eigenvalue, 2 * height);
   const phase = half.mul((1 - eigenvalue) / 2);
-  return {
-    ...match,
-    phases: [() => phase],
-    greenValue(cycles: readonly RelativeSignedCycle[]) {
-      const v = match.greenValue(cycles);
-      if ('direct' in v) {
-        return { direct: v.direct, reversed: v.reversed.mul(eigenvalue) };
-      }
-      return { direct: v, reversed: v.mul(eigenvalue) };
-    },
-  };
+  return { ...spinFixedBlock(block, eigenvalue, height), phases: [() => phase] };
 }
 
 function position(

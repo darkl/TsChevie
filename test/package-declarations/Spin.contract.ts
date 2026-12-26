@@ -9,6 +9,7 @@ import {
   mixedSpinCharacter,
   orthogonalSpinReturn,
   generalSpinCharacter,
+  faithfulGSpinCharacterExpression,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -298,6 +299,29 @@ const specialized: import('tschevie').SpecializedVectorSpinCharacter = normRow.s
 });
 // @ts-expect-error A norm twist also needs the Clifford norm of the point.
 vectorSpinCharacterExpression(projection, { normCharacter: 'nu' });
+const faithfulFormula: import('tschevie').FaithfulGSpinCharacterExpression =
+  faithfulGSpinCharacterExpression(
+    rootdatum('so', 3),
+    {
+      factors: [{ degree: 1, sign: -1, character: 'k', partition: [1] }],
+      multiplierCharacter: 'm',
+    },
+    {
+      vector: {
+        kind: 'odd-orthogonal',
+        stratum: 'semisimple-cycles',
+        cycles: [],
+        plusOne: { rank: 1 },
+      },
+      lift: 1,
+    },
+  );
+const faithfulPowers: readonly import('tschevie/unipotent').FaithfulGSpinPower[] =
+  faithfulFormula.terms[0].theta.powers;
+const specializedFaithful: import('tschevie').SpecializedFaithfulGSpinCharacter =
+  faithfulFormula.specialize({ fieldSize: 3, eigenvalues: {}, character: [0, 1] });
+// @ts-expect-error A faithful label includes the nonsquare multiplier.
+const incompleteFaithful: import('tschevie').FaithfulGSpinCharacter = { factors: [] };
 const general: import('tschevie').GeneralSpinCharacter = generalSpinCharacter(3, {
   kind: 'faithful',
   symbol: [[2], [0]],
