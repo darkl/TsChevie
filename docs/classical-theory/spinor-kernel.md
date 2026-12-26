@@ -803,6 +803,9 @@ for minimal 2-cores and for defect-one symplectic labels
 on a quadratic return. In the latter case the
 [ordinary source formula](ordinary-sources.md) computes all
 pair sums, including the nonuniform part at every defect.
+For the cuspidal symbol in the pure series the
+[signed formula](signed-cuspidal.md) gives the individual
+characters on and off their single mixed difference support.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns

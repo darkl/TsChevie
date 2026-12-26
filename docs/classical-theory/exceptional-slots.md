@@ -1,6 +1,6 @@
 # Exceptional slots and half-spin transport
 
-The proofs are in Sections 19–22 of the [article](../../manuscript/values.pdf).
+The proofs are in Sections 19–23 of the [article](../../manuscript/values.pdf).
 The following rules extend the
 [ordered cuspidal inputs](elliptic-induction.md). All use odd $q$
 with no lower bound, including characteristic three. The group
@@ -21,7 +21,7 @@ the Frobenius orbit.
 | Centralizer data | Scope and output |
 | --- | --- |
 | No $x^2=\mu$. Negation is present in the dual Weyl group. | [Theorem 19.1](../../manuscript/domino.tex) gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. In Spin of type D require even rank. |
-| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | [Theorem 20.1](../../manuscript/square.tex) gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. |
+| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | [Theorem 20.1](../../manuscript/square.tex) gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. With no other slots, [Theorem 23.1](signed-cuspidal.md) gives the difference for the cuspidal symbol. |
 | Split half-spin in dimension $2n$ with even $n\ge4$. | [Theorem 21.1](../../manuscript/halfspin.tex) applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test. |
 
 In both first cases the geometric and rational component groups
@@ -107,8 +107,9 @@ line by the alternating staircase trace, including its scalar
 by a congruence. On mixed classes the induction uses the shifted
 generalized Green row on the positive space, with the ordinary
 Green rows on the other factors. This gives the whole pair
-sum also for nonuniform labels. The signed calculation leaves
-open the higher defects, the separately rational exceptional
+sum also for nonuniform labels. Section 23 computes the signed
+cuspidal difference in the pure series. The signed calculation
+leaves open other higher defects, the separately rational exceptional
 spaces, the analogous orthogonal factors with graph components
 and combinations of both exceptional slot types outside the
 labels of §17.

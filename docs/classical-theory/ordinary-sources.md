@@ -28,8 +28,9 @@ class lift $s$ and the rational unipotent class $u$ in its centralizer.
   pair sum $S$. At absolute defect one use the
   [signed calculation](exceptional-slots.md) of Theorem 20.1
   to get $(S+\Delta)/2,(S-\Delta)/2$ in that order.
-* The sum uses all odd defects. An individual higher-defect
-  difference still needs a separate signed calculation. A general
+* The sum uses all odd defects. For the pure cuspidal symbol use
+  the [signed cuspidal difference](signed-cuspidal.md) of §23.
+  Other higher-defect differences need a separate calculation. A general
   spin calculation with arbitrary type A slots does not assert
   splitting on restriction.
 
