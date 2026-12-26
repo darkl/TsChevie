@@ -136,6 +136,20 @@ it('assigns a mixed linear primary to either the symplectic or the free slot', (
   expect(first.rankSign).toBe(1);
   expect(exact(first.trace(point).difference)).toEqual(exact(zero));
   expect(exact(last.trace(point).difference)).toEqual(exact(new Polynomial([-1], 1)));
+  // Both local ordinary factors are regular. The two-cycle on
+  // the symplectic return gives 2/2, and the type A two-cycle
+  // contributes −1 for the trivial label and 0 for Steinberg.
+  const column = { plusOne: '5' };
+  expect(first.values(point, column)).toEqual([zero, zero]);
+  const [a, b] = last.values(point, column);
+  expect(a.scale(2).toCanonical(1)).toEqual([
+    [0, ['1']],
+    [2, ['-1']],
+  ]);
+  expect(b.scale(2).toCanonical(1)).toEqual([
+    [0, ['1']],
+    [2, ['1']],
+  ]);
   expect(exact(last.trace({ ...point, lift: -1 }).difference)).toEqual(
     exact(new Polynomial([1], 1)),
   );

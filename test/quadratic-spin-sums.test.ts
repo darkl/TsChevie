@@ -79,6 +79,9 @@ it('reconstructs the special degree sum and the two marked rows at the first sta
   const sum = row.ordinary.unipotent(column);
   expect(sum.scale(2).toCanonical(1)).toEqual(Polynomial.of(q.pow(4).sub(q.pow(2))).toCanonical(1));
   expect(sum.evaluate(3).toBigInt()).toBe(36n);
+  for (const field of [5, 7, 9, 25]) {
+    expect(pure(field, special).unipotent(column)).toEqual(sum);
+  }
   expect(row.ordinary.unipotent('111111111').evaluate(3).toBigInt()).toBe(2n * 1310400n);
   const point: api.DominoSpinClass = {
     primary: [{ eigenvalue: 1, partition: [5, 3, 1], signs: [-1, 1, -1] }],
@@ -236,23 +239,29 @@ it('agrees with the independent Spin₉ torus calculation on a free orbit of deg
     ].map((word) => ({ word, normalizerOrder: 2n, multiplicities: [1n] })),
   });
   const selected = requiredFixture(mixed.classes.find((c) => c.representative.name === '211'));
-  const row = api.quadraticSpinSum(7, {
+  const row = api.quadraticSpinCharacter(7, {
     ...parameters(7, [[1], []]),
     dimension: 9,
     blocks: [{ degree: 1, sign: 1, phase: new Rational(1, 4), partition: [1] }],
   });
-  const value = row.value(
-    {
-      primary: [
-        { eigenvalue: 1, partition: [2, 2, 1], signs: [1] },
-        { degree: 2, sign: 1, phase, partition: [1] },
-      ],
-      lift: 1,
+  const point: api.DominoSpinClass = {
+    primary: [
+      { eigenvalue: 1, partition: [2, 2, 1], signs: [1] },
+      { degree: 2, sign: 1, phase, partition: [1] },
+    ],
+    lift: 1,
+    spinor: 1,
+    complete: () => {
+      throw new Error('Odd free multiplicity excludes every signed flag');
     },
-    { plusOne: '221' },
-  );
+  };
+  const column = { plusOne: '221' };
+  const value = row.ordinary.value(point, column);
   expect(value).toEqual(reference.mixedValue(mixed, selected));
   expect(value.toCanonical(1)).toEqual([[4, ['2']]]);
+  const common = Polynomial.of(q.pow(2));
+  expect(row.values(point, column)).toEqual([common, common]);
+  expect(row.values({ ...point, lift: -1 }, column)).toEqual([common.scale(-1), common.scale(-1)]);
 });
 
 // The unit vector N₂ has 16 signed summands. All lower monomials

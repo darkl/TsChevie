@@ -1717,8 +1717,19 @@ const quadratic: import('tschevie/unipotent').QuadraticSpinCharacter = quadratic
   quadraticLabel,
 );
 const quadraticDifference: import('tschevie').SpinWeylDifference = quadratic;
+const quadraticPoint: import('tschevie').DominoSpinClass = {
+  primary: [{ eigenvalue: 1, partition: [2, 2, 2, 2, 1], signs: [1] }],
+  spinor: 1,
+  lift: 1,
+  complete: () => ({ spinor: 1 }),
+};
 const quadraticTrace: import('tschevie/unipotent').DominoSpinTrace =
-  quadraticDifference.trace(dominoPoint);
+  quadraticDifference.trace(quadraticPoint);
+const quadraticPair: readonly [typeof signedColumn, typeof signedColumn] = quadratic.values(
+  quadraticPoint,
+  '22221',
+);
+void quadraticPair;
 void quadraticTrace;
 void quadratic.bipartition;
 // @ts-expect-error Both rows of the beta set are required.
@@ -1745,7 +1756,7 @@ const ordinaryPoint: import('tschevie').QuadraticSpinPoint = {
 const ordinaryColumn: import('tschevie/unipotent').QuadraticSpinColumn = '9';
 void ordinaryQuadraticRow.value(ordinaryPoint, ordinaryColumn);
 void sourceExpansion;
-// @ts-expect-error The ordinary projection cannot omit the covering lift.
+// @ts-expect-error The ordinary sum requires the covering lift.
 ordinaryQuadraticRow.value({ primary: ordinaryPoint.primary }, ordinaryColumn);
 // @ts-expect-error An ordinary sum alone provides no ordered difference.
 ordinaryQuadraticRow.trace(ordinaryPoint);
