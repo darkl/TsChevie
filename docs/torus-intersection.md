@@ -136,10 +136,11 @@ in this example. `unipotentValues` shares the same quotient labels and sizes.
 
 ## Algorithm and completeness
 
-For the torus finite part F_T, the existing Smith kernel of qF_T−I enumerates
-its rational points exactly. The shared geometric point-orbit traversal
-retains a word for each point in the Weyl orbit of s. Reversing that word
-gives a base transporter u₀ from the matching torus point to s.
+The Smith form of qF_T−I gives the rational torus order and invariants.
+For each distinct point y in the geometric Weyl orbit of s, test qF_T y = y
+modulo the full cocharacter lattice. This avoids enumerating a torus whose
+order grows with q. Reversing the word that produced y gives a base
+transporter u₀ from the matching torus point to s.
 
 For every representative b in the geometric component complement, form
 u=b·u₀ and B=uF_Tu⁻¹. The torus point belongs to the selected rational class
@@ -163,7 +164,7 @@ have exact matrix regressions.
 
 | Option or scope                  | Contract                                                                                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maximumPoints`                  | Positive safe-integer bound on the full rational torus order before point enumeration; default 100,000                                                                       |
+| `maximumPoints`                  | Optional positive safe-integer bound on the full rational torus order                                                                                                        |
 | `maximumElements`                | Positive safe-integer bound on distinct points in the geometric Weyl orbit; default 100,000                                                                                  |
 | Ordinary finite root data/cosets | Uniform lattice, Weyl and component algorithm; no family-specific table                                                                                                      |
 | Independent verification         | GL through dimension five, SL₂, PGL₃/PGL₄, U₁/U₂, split/nonsplit tori and rational component branches                                                                        |

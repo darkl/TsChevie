@@ -34,6 +34,24 @@ it('preserves mixed-class values for either fused connected representative', () 
   );
 });
 
+it('finds a central torus point without enumerating a field-sized group and preserves explicit bounds', () => {
+  const G = api.rootdatum('spin', 5);
+  const q = 3n ** 15n;
+  const kernel = api.ss(G, [new api.Rational(1, 2), 0]);
+  const mixed = api.mixedClasses(api.rationalSemisimpleClasses(G, kernel, q));
+  const torus = api.subspets(G, [], [0]);
+  const terms = api.deligneLusztigMixedValue(mixed, torus, 0, {
+    character: [-1, 1],
+    maximumElements: 1,
+  });
+  expect(terms.intersection.torusOrder).toBe(q * q - 1n);
+  expect(terms.terms[0].greenRow).toBe(1);
+  expect(terms.value.toBigInt()).toBe(q ** 4n - 1n);
+  expect(() =>
+    api.semisimpleTorusIntersection(mixed.semisimple, torus, 0, { maximumPoints: 100 }),
+  ).toThrow(/point enumeration limit/);
+});
+
 it('retains equal Green values and equal torus matrices as separate weighted contributions', () => {
   const c = deligneLusztigMixedFixture().cases.find(
     (c) => c.name === 'PGL3-4-root-free-C3-theta0',

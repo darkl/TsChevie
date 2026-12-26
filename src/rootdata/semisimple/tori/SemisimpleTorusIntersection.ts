@@ -6,7 +6,7 @@ import {
   selectRationalSemisimpleClass,
 } from '../rational/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rational/RationalSemisimpleTypes.js';
-import { fixedTorusLattice, fixedTorusPoints } from './RationalTorusPoints.js';
+import { fixedTorusLattice } from './RationalTorusPoints.js';
 import { semisimplePointKey } from '../geometric/SemisimpleElement.js';
 import { orbitEntries } from '../geometric/SemisimpleOrbit.js';
 import { enumerationBudget } from '../geometric/TorsionCoordinates.js';
@@ -54,8 +54,8 @@ export class SemisimpleTorusIntersection {
 
   /**
    * Match a directly embedded root-free subspets against selected (index or owned
-   * rational record, default 0). Smith residues enumerate T^F in the original
-   * lattice; one geometric point orbit supplies transporters. Component descent
+   * rational record, default 0). Test q*F_T on the original lattice at
+   * each point of one geometric Weyl orbit, retaining its transporter. Component descent
    * then keeps exactly the requested rational class and every connected-torus
    * transport. No Green or unipotent tables are constructed.
    * @throws RangeError for a different owner/Frobenius, a non-torus subcoset,
@@ -73,7 +73,6 @@ export class SemisimpleTorusIntersection {
     }
     const rational = selectRationalSemisimpleClass(semisimple, selected);
     requireAmbient(semisimple, torus);
-    const maximumPoints = enumerationBudget(options.maximumPoints ?? 100_000, 'maximumPoints');
     const maximumElements = enumerationBudget(
       options.maximumElements ?? 100_000,
       'maximumElements',
@@ -86,25 +85,25 @@ export class SemisimpleTorusIntersection {
     const lattice = fixedTorusLattice(torus.F, this.fieldSize);
     this.torusOrder = lattice.order;
     this.torusInvariants = Object.freeze(lattice.diagonal.filter((d) => d > 1n));
-    if (lattice.order > BigInt(maximumPoints)) {
+    if (
+      options.maximumPoints !== undefined &&
+      lattice.order > BigInt(enumerationBudget(options.maximumPoints, 'maximumPoints'))
+    ) {
       throw new RangeError('The rational torus exceeds the point enumeration limit');
     }
 
     const points: Omit<SemisimpleTorusPoint, 'index'>[] = [];
     if (lattice.order % semisimple.element.order === 0n) {
-      const orbit = new Map(
-        [...orbitEntries(this.W, semisimple.element, maximumElements)].map((entry) => [
-          semisimplePointKey(entry.point),
-          entry.word,
-        ]),
-      );
       const frame = new CentralizerTorusTransports(semisimple, rational, torus);
-      for (const point of fixedTorusPoints(this.W, lattice)) {
-        const label = semisimplePointKey(point);
-        const outward = orbit.get(label);
-        if (outward === undefined) {
+      for (const { point, word: outward } of orbitEntries(
+        this.W,
+        semisimple.element,
+        maximumElements,
+      )) {
+        if (!point.pullback(torus.F).pow(this.fieldSize).equals(point)) {
           continue;
         }
+        const label = semisimplePointKey(point);
         const geometricTransporter = Object.freeze([...outward].reverse());
         const transports = frame.forPoint(geometricTransporter);
         if (transports.length !== 0) {

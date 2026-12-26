@@ -6,7 +6,7 @@ import type { SemisimpleComponent } from '../geometric/SemisimpleTypes.js';
 
 /** Explicit bounds for a complete finite-torus and geometric point-orbit intersection. */
 export interface SemisimpleTorusIntersectionOptions {
-  /** Maximum rational torus order before Smith points are generated; defaults to 100,000. */
+  /** Optional bound on the rational torus order. Only the geometric orbit is enumerated. */
   readonly maximumPoints?: number;
   /** Maximum distinct points in the geometric Weyl orbit; defaults to 100,000. */
   readonly maximumElements?: number;

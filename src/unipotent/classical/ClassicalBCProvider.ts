@@ -15,8 +15,7 @@ import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily } from './ClassicalFamily.js';
 import { classicalBCFamilyData } from './ClassicalBCData.js';
 import { classicalSpringerData } from './springer/ClassicalSpringer.js';
-import { bipartitions } from './characters/ClassicalSymbols.js';
-import { signedImageCycles, signedRootFrame, signedWordImage } from './characters/SignedWords.js';
+import { signedOrdinaryGreenRow, signedRootFrame } from './characters/SignedWords.js';
 
 /**
  * Rank-general split B/C metadata and values with characteristic-specific Springer inputs.
@@ -99,13 +98,7 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
     if (this.classMetadata.springerSeries?.[0]?.relativeRank !== rank) {
       throw new Error('The first B/C Springer block must be the principal series');
     }
-    const cycles = signedImageCycles(signedWordImage(this.#ordinaryFrame, word)).partitions;
-    const key = JSON.stringify(cycles);
-    const row = bipartitions(rank).findIndex((pair) => JSON.stringify(pair) === key);
-    if (row < 0) {
-      throw new Error('A signed Weyl word must determine a principal Green row');
-    }
-    return row;
+    return signedOrdinaryGreenRow(this.#ordinaryFrame, word);
   }
 
   /**

@@ -6,6 +6,7 @@ import {
   ordinaryOrthogonalAmbient,
   orthogonalRootClassPermutation,
 } from '../../type-d/OrthogonalClassActions.js';
+import { signedOrdinaryGreenRow, signedRootFrame } from '../characters/SignedWords.js';
 import { typeDOrdinaryGreenRow } from '../../type-d/TypeDGreenRows.js';
 import type { ICCSeriesData } from '../../green/ICCTypes.js';
 import { SpinValues, type SpinValueFamily } from './SpinValues.js';
@@ -233,7 +234,7 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     );
   }
 
-  /** Index an ordinary D torus word in the exact field-aware table's principal block. */
+  /** Index an ordinary B or D torus word in the exact field-aware table's principal block. */
   ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
     this.classMetadataAt(field);
     return this.symbolicOrdinaryGreenRow(word);
@@ -241,6 +242,9 @@ export class SpinUnipotentFamily implements UnipotentFamily {
 
   /** Retain split-class parity and the actual order-two root action without computing Green factors. */
   symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    if (this.group.components[0].type === 'B') {
+      return signedOrdinaryGreenRow(signedRootFrame(this.group, 'B'), word);
+    }
     return typeDOrdinaryGreenRow(this.group, word, this.coset);
   }
 

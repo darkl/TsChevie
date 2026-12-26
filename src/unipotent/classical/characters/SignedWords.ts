@@ -5,7 +5,7 @@
 import { equalMatrices } from '../../../algebra/Matrix.js';
 import { cartanmat } from '../../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { Bipartition } from './ClassicalSymbols.js';
+import { bipartitions, type Bipartition } from './ClassicalSymbols.js';
 
 /** Signed-cycle partitions, with the diagonal parity needed to distinguish split D classes. */
 export interface SignedCycleData {
@@ -149,4 +149,15 @@ export function signedImageCycles(image: readonly number[]): SignedCycleData {
   positive.sort((a, b) => b - a);
   negative.sort((a, b) => b - a);
   return { partitions: [positive, negative], diagonalParity };
+}
+
+/** Index the principal Green row in the common B/C bipartition order, including Spin B. */
+export function signedOrdinaryGreenRow(chain: readonly number[], word: readonly number[]): number {
+  const cycles = signedImageCycles(signedWordImage(chain, word)).partitions;
+  const key = JSON.stringify(cycles);
+  const row = bipartitions(chain.length).findIndex((pair) => JSON.stringify(pair) === key);
+  if (row < 0) {
+    throw new Error('A signed Weyl word must determine a principal Green row');
+  }
+  return row;
 }
