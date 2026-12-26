@@ -26,7 +26,7 @@ export function higherSymbol(rows: SymbolRows): ClassicalSymbol {
   return symbol;
 }
 
-type Visitor = (next: ClassicalSymbol, sign: bigint) => void;
+type Visitor = (next: ClassicalSymbol, sign: bigint, ordered: SymbolRows) => void;
 
 // The sum of the two bead positions gives the hook parity in one
 // row and Asai's sign for a cohook between the two rows.
@@ -48,7 +48,8 @@ function move(
     next[row].splice(position, 1);
     const index = next[destination].filter((x) => x < i).length;
     next[destination].splice(index, 0, i);
-    visit(new ClassicalSymbol([next[0], next[1]]), scalar * (-1n) ** BigInt(position + index));
+    const ordered: SymbolRows = [next[0], next[1]];
+    visit(new ClassicalSymbol(ordered), scalar * (-1n) ** BigInt(position + index), ordered);
   }
 }
 
