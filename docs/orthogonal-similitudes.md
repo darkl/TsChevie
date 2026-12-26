@@ -7,7 +7,7 @@ characters and the multiplier. A separate choice specifies its extension
 or induction to the full group.
 
 - For the input conventions see [connected lifts](#choosing-the-extension),
-  [nonsquare class marks](#nonsquare-class-marks) and [scalar quotients](#the-two-scalar-quotients).
+  [class construction](#constructing-a-go-class) and [scalar quotients](#the-two-scalar-quotients).
 - For the ordered values see [odd-height exchange](orthogonal-outer-exchange.md),
   [ordinary transport](orthogonal-outer-ordinary.md) and [Clifford induction](#clifford-induced-full-go-and-pgo).
 - For the geometric constructions see [the polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes),
@@ -151,6 +151,68 @@ The [count and ordering](orthogonal-outer-ordinary.md#labels-over-a-fixed-so-cha
 account for the quadratic shift of the multiplier. Keep the original
 free exponents, including unreduced unitary ones, when following this
 order.
+
+### Constructing a GO class
+
+Use `goClass` in the SO vector frame for either multiplier type.
+With `orthogonal` it calls `goSquareClass`. With the signed `cycles` of $g$
+it calls [`goNonsquareClass`](#constructing-a-nonsquare-go-class).
+The result is a rational GO lift for either `goCharacterExpression` or
+`pgoCharacterExpression`. Only the latter takes an adjoint datum.
+
+For a square multiplier write $g=ch$ with $c$ in the base field.
+Supply `scalarRoot: c` and the marked class of **h**. The multiplier
+defaults to $c^2$. Giving it a separate symbol keeps the equation
+$c^2=\mu$ as a specialization condition. Since $\det(g)/\mu^n=\det(h)$,
+the isometry determines the component.
+
+- For $h$ in SO, pass the `parameter` of a regular, semisimple or general
+  Jordan record from `evenOrthogonalClassTypes`. The result's `class`
+  field also works in GSO and retains the SO orientation.
+- For improper $h$, pass an [odd-field O parameter](outer-orthogonal-traces.md#odd-characteristic).
+  It records the two odd-dimensional unipotent labels and
+  `minusDiscriminant`, including when either eigenspace is a line.
+
+Here the two very-even labels `11,2` and `2,11` distinguish the tensor
+axes of split SO₄. Each gives the same induced GO value. The first
+projective lift has coefficient $q$ on the chosen class.
+
+```ts
+import {
+  evenOrthogonalClassTypes,
+  goCharacterParameters,
+  goClass,
+  pgoCharacterExpression,
+  rootdatum,
+  symbolicConstant,
+} from 'tschevie';
+
+const V = rootdatum('so', 4);
+const h = evenOrthogonalClassTypes(V, { scope: 'all' }).classInfo({
+  primary: [],
+  plusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+}).parameter;
+const point = goClass(V, { scalarRoot: symbolicConstant(-1), orthogonal: h });
+const family = goCharacterParameters(
+  V,
+  { factors: [], residual: { rank: 2, characterIndex: 1 } },
+  'omega',
+);
+const [lift] = family.projectiveCharacters(3);
+const f = pgoCharacterExpression(rootdatum('pso', 4), lift.character, point);
+console.log(String(f.terms[0].coefficient)); // q
+console.log(
+  String(f.specialize({ fieldSize: 3, character: lift.exponents, eigenvalues: {} }).value),
+); // 3
+```
+
+The [other root](#proof-of-the-scalar-reduction-and-the-parity) presents
+the same element as $(-c)(-h)$. Use the marks of $-h$ in that case.
+For an improper isometry its negative eigenspace is the old positive
+space, so the new discriminant is the signed discriminant of that space.
+A scalar relift in PGO instead keeps $h$ fixed and scales $c$ by $z$
+and $\mu$ by $z^2$. The [scalar condition](orthogonal-outer-ordinary.md#scalar-descent)
+ensures equality of the values.
 
 ### Constructing a nonsquare GO class
 

@@ -88,6 +88,26 @@ export function oddOrthogonalJordanData(
   return jordanExpression(context, marked, linear, positive, negative, maximumTerms);
 }
 
+/** Resolve the connected labels and orientation independently of a torus match. */
+export function evenOrthogonalJordanClass(
+  rank: number,
+  form: 'split' | 'nonsplit',
+  parameter: EvenOrthogonalJordanParameter,
+) {
+  const remaining = evenJordanLinearRank(rank, parameter);
+  const linear = linearData(parameter, remaining);
+  const { plus, minus, orientation } = evenJordanSelection(parameter, linear.blocks, form);
+  const { chosen } = evenJordanLabels(plus, minus, orientation);
+  const marked = Object.freeze({
+    kind: 'even-orthogonal' as const,
+    stratum: 'semisimple-cycles' as const,
+    cycles: linear.blocks,
+    ...chosen,
+    orientation,
+  });
+  return { marked, linear, plus, minus };
+}
+
 /**
  * In even SO the inversion parity of the torus frame and the linear
  * phases determines the residual parity on the occupied ±1 spaces.
@@ -98,16 +118,10 @@ export function evenOrthogonalJordanData(
   parameter: EvenOrthogonalJordanParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData<EvenOrthogonalJordanParameter> {
-  const remaining = evenJordanLinearRank(context.frame.weights.length, parameter);
-  const linear = linearData(parameter, remaining);
-  const { plus, minus, orientation } = evenJordanSelection(parameter, linear.blocks, context.form);
-  const { chosen } = evenJordanLabels(plus, minus, orientation);
-  const marked = Object.freeze({
-    kind: 'even-orthogonal' as const,
-    stratum: 'semisimple-cycles' as const,
-    cycles: linear.blocks,
-    ...chosen,
-    orientation,
-  });
+  const { marked, linear, plus, minus } = evenOrthogonalJordanClass(
+    context.frame.weights.length,
+    context.form,
+    parameter,
+  );
   return jordanExpression(context, marked, linear, plus, minus, maximumTerms);
 }

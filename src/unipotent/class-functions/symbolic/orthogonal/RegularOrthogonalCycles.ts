@@ -15,6 +15,8 @@ import {
 } from '../signed-cycles/SignedCycleData.js';
 import { regularSignedCycleMatches } from '../signed-cycles/SignedCycleMatching.js';
 
+const unit = symbolicConstant(1);
+
 type RegularParameter = EvenOrthogonalRegularCycleParameter | OddOrthogonalRegularCycleParameter;
 
 /** A ±1 plane contributes a torus of order q minus its Witt sign. */
@@ -34,7 +36,11 @@ export function planeSign(plane: OrthogonalPlane): 1 | -1 | undefined {
 /** Preserve the supplied representatives and require one copy of each reciprocal orbit. */
 export function regularOrthogonalCycles(
   parameter: RegularParameter,
-): readonly SignedEigenvalueCycle[] {
+  rank: number,
+): {
+  readonly cycles: readonly SignedEigenvalueCycle[];
+  readonly matching: readonly SignedEigenvalueCycle[];
+} {
   if (
     parameter.stratum !== 'regular-cycles' ||
     !Array.isArray(parameter.cycles) ||
@@ -45,8 +51,7 @@ export function regularOrthogonalCycles(
   ) {
     throw new RangeError('Choose a regular orthogonal class with multiplier one');
   }
-  const unit = symbolicConstant(1);
-  return Object.freeze(
+  const cycles = Object.freeze(
     parameter.cycles.map((cycle: SignedEigenvalueCycle) => {
       if (
         cycle === null ||
@@ -61,18 +66,7 @@ export function regularOrthogonalCycles(
       return normalizedSignedCycle(cycle, unit);
     }),
   );
-}
-
-/** Match the marked trace cycles together with the centralizer's rational SO₂ factors. */
-export function regularOrthogonalData<P extends RegularParameter>(
-  context: SignedCycleContext,
-  parameter: P,
-  componentGroupOrder: 1n | 2n,
-  maximumTerms: number,
-  parity?: 'even' | 'odd',
-): ConstrainedExpressionData<P> {
-  const matching = [...parameter.cycles];
-  const unit = symbolicConstant(1);
+  const matching = [...cycles];
   if ('plusOne' in parameter) {
     const sign = planeSign(parameter.plusOne);
     if (sign !== undefined) {
@@ -83,9 +77,21 @@ export function regularOrthogonalData<P extends RegularParameter>(
   if (minus !== undefined) {
     matching.push({ length: 1, sign: minus, element: symbolicConstant(-1) });
   }
-  if (matching.reduce((n, c) => n + c.length, 0) !== context.frame.weights.length) {
+  if (matching.reduce((n, c) => n + c.length, 0) !== rank) {
     throw new RangeError('The trace cycles and orthogonal planes must fill the defining rank');
   }
+  return { cycles, matching };
+}
+
+/** Match the marked trace cycles together with the centralizer's rational SO₂ factors. */
+export function regularOrthogonalData<P extends RegularParameter>(
+  context: SignedCycleContext,
+  parameter: P,
+  matching: readonly SignedEigenvalueCycle[],
+  componentGroupOrder: 1n | 2n,
+  maximumTerms: number,
+  parity?: 'even' | 'odd',
+): ConstrainedExpressionData<P> {
   const coefficient = ONE.mul(componentGroupOrder);
   return cycleExpressionData(
     context,

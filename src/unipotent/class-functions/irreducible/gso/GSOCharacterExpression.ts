@@ -8,11 +8,7 @@ import type {
   SymbolicClassCondition,
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
-import {
-  expressionPower,
-  expressionProduct,
-  immutableElement,
-} from '../../symbolic/SymbolicElementArithmetic.js';
+import { expressionPower, expressionProduct } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import { gsoCharacterData, type GSOCharacterData } from './GSOCharacterData.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
@@ -27,7 +23,7 @@ import type {
   SpecializedOrthogonalCharacterExpression,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { orthogonalScalarDescent } from '../orthogonal-variants/OrthogonalSimilitudeSource.js';
-import { gsoClassElements, nonsquareClass } from './GSOClass.js';
+import { gsoClassElements, nonsquareClass, squareScalars } from './GSOClass.js';
 import { nonsquareTerms } from './GSONonsquareTerms.js';
 import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from './GSOTypes.js';
 
@@ -77,16 +73,7 @@ function squareValue(
   parameter: GSOSquareClass,
   budget: number,
 ) {
-  const mu = immutableElement(parameter.multiplier);
-  const c = immutableElement(parameter.scalarRoot);
-  if (
-    mu.field.degree !== 1 ||
-    c.field.degree !== 1 ||
-    parameter.orthogonal.kind !== 'even-orthogonal' ||
-    ('characteristic' in parameter.orthogonal && parameter.orthogonal.characteristic === 2)
-  ) {
-    throw new RangeError('Square GSO data require a base-field scalar and an odd-q even SO class');
-  }
+  const { mu, c, condition } = squareScalars(parameter);
   const row = character.orthogonal;
   const first = new OrthogonalCharacterExpression(input, row, parameter.orthogonal, budget);
   const orthogonal = first.parameter;
@@ -108,14 +95,7 @@ function squareValue(
       ).terms,
     );
   }
-  const conditions: SymbolicClassCondition[] = [
-    ...first.conditions,
-    Object.freeze({
-      kind: 'equal' as const,
-      left: expressionPower(c.expression, 2),
-      right: mu.expression,
-    }),
-  ];
+  const conditions: SymbolicClassCondition[] = [...first.conditions, condition];
   return {
     conditions: Object.freeze(conditions),
     elements: gsoClassElements(parameter),

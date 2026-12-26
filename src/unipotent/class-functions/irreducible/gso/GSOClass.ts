@@ -61,6 +61,34 @@ export function gsoClassElements(
 
 type SquareOuterClass = Extract<GOClass, { kind: 'square-outer' }>;
 
+/** Retain the chosen rational root, with the same scalar condition on either component. */
+export function squareScalars(parameter: GSOSquareClass | SquareOuterClass): {
+  readonly mu: SymbolicElement;
+  readonly c: SymbolicElement;
+  readonly condition: SymbolicClassCondition;
+} {
+  const mu = immutableElement(parameter.multiplier);
+  const c = immutableElement(parameter.scalarRoot);
+  if (mu.field.degree !== 1 || c.field.degree !== 1) {
+    throw new RangeError('Square GO data need a base-field multiplier and scalar root');
+  }
+  const h = parameter.orthogonal;
+  if (parameter.kind === 'square') {
+    if (h.kind !== 'even-orthogonal' || ('characteristic' in h && h.characteristic === 2)) {
+      throw new RangeError('Square GSO data require an odd-q even SO class');
+    }
+  } else if (h.kind !== 'odd-field') {
+    throw new RangeError('Expected odd-field outer class data');
+  }
+
+  const condition = Object.freeze({
+    kind: 'equal' as const,
+    left: expressionPower(c.expression, 2),
+    right: mu.expression,
+  });
+  return { mu, c, condition };
+}
+
 /** Normalize the outer isometry and the scalar in g=c h, including on induced zero rows. */
 export function squareOuterClass(
   domain: OrthogonalCharacterDomain,
@@ -71,11 +99,7 @@ export function squareOuterClass(
   readonly elements: readonly SymbolicElement[];
   readonly isometry: OddFieldData;
 } {
-  const mu = immutableElement(parameter.multiplier),
-    c = immutableElement(parameter.scalarRoot);
-  if (mu.field.degree !== 1 || c.field.degree !== 1) {
-    throw new RangeError('Square outer GO data need a base-field multiplier and scalar root');
-  }
+  const { mu, c, condition } = squareScalars(parameter);
   const validator = outerClassData(domain, parameter.orthogonal);
   if (!('plus' in validator)) {
     throw new RangeError('Expected odd-field outer class data');
@@ -86,14 +110,7 @@ export function squareOuterClass(
     scalarRoot: c,
     orthogonal: validator.parameter,
   });
-  const conditions = Object.freeze([
-    ...validator.conditions,
-    Object.freeze({
-      kind: 'equal' as const,
-      left: expressionPower(c.expression, 2),
-      right: mu.expression,
-    }),
-  ]);
+  const conditions = Object.freeze([...validator.conditions, condition]);
   const elements = Object.freeze([mu, c, ...validator.elements]);
 
   return { parameter: normalized, conditions, elements, isometry: validator };

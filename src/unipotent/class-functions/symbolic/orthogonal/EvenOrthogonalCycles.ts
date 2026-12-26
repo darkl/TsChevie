@@ -100,6 +100,26 @@ export function evenOrthogonalComponents(
   return labels.componentGroupOrder;
 }
 
+/** Validate a marked regular SO class without choosing a torus or a character. */
+export function evenOrthogonalRegularClass(
+  rank: number,
+  form: WittForm,
+  parameter: EvenOrthogonalRegularCycleParameter,
+) {
+  const { cycles, matching } = regularOrthogonalCycles(parameter, rank);
+  const components = evenOrthogonalComponents(form, cycles, parameter);
+  const { plusOne, minusOne, orientation } = parameter;
+  const marked: EvenOrthogonalRegularCycleParameter = Object.freeze({
+    kind: 'even-orthogonal',
+    stratum: 'regular-cycles',
+    cycles,
+    plusOne,
+    minusOne,
+    orientation,
+  });
+  return { marked, matching, components };
+}
+
 /** Restrict the signed-cycle sum to the indicated rational Witt form and SO orbit. */
 export function evenOrthogonalExpressionData(
   input: RootDatum | RootDatumCoset,
@@ -115,23 +135,19 @@ export function evenOrthogonalExpressionData(
     }
     return evenOrthogonalJordanData(context, parameter, maximumTerms);
   }
-  const cycles = regularOrthogonalCycles(parameter);
-  const { plusOne, minusOne, orientation } = parameter;
-  const components = evenOrthogonalComponents(domain.form, cycles, parameter);
+  const { marked, matching, components } = evenOrthogonalRegularClass(
+    domain.frame.weights.length,
+    domain.form,
+    parameter,
+  );
   let parity: 'even' | 'odd' | undefined;
-  if (orientation !== 'unique') {
-    parity = orientation;
+  if (marked.orientation !== 'unique') {
+    parity = marked.orientation;
   }
   return regularOrthogonalData(
     { ...domain, torus: subspets(input, [], word) },
-    Object.freeze({
-      kind: 'even-orthogonal',
-      stratum: 'regular-cycles',
-      cycles,
-      plusOne,
-      minusOne,
-      orientation,
-    }),
+    marked,
+    matching,
     components,
     maximumTerms,
     parity,

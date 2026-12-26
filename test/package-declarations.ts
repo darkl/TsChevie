@@ -1423,6 +1423,42 @@ if (inferredGOClass.kind === 'connected') {
   // @ts-expect-error An improper nonsquare class has no GSO orientation.
   inferredGOClass.orientation;
 }
+const goVector = rootdatum('so', 18);
+const goSquareOuter: import('tschevie/unipotent').GOSquareClassInput<
+  import('tschevie').OddFieldOrthogonalOuterClass
+> = {
+  scalarRoot: goOuterMu,
+  orthogonal: {
+    kind: 'odd-field',
+    cycles: [],
+    plusOne: { rank: 8 },
+    minusOne: { rank: 0 },
+    minusDiscriminant: -1,
+  },
+};
+const squareImproper = goOuterAPI.goSquareClass(goVector, goSquareOuter);
+const squareImproperMark: 1 | -1 = squareImproper.orthogonal.minusDiscriminant;
+// @ts-expect-error An odd-field outer isometry has no connected GSO lift.
+squareImproper.class;
+const goRegular: import('tschevie').EvenOrthogonalRegularCycleParameter = goOuterAPI
+  .evenOrthogonalClassTypes(goVector)
+  .classInfo({
+    primary: [{ degree: 9, sign: 1 }],
+    plusOne: 'absent',
+    minusOne: 'absent',
+    orientation: 'odd',
+  }).parameter;
+const squareProper = goOuterAPI.goClass(goVector, { scalarRoot: goOuterMu, orthogonal: goRegular });
+const squareRegular: import('tschevie').GOSquareClass = squareProper;
+const properSO: import('tschevie').EvenOrthogonalRegularCycleParameter =
+  squareProper.class.orthogonal;
+const properGSO: import('tschevie').GSOSquareClass = squareProper.class;
+const goInputs: readonly import('tschevie').GOClassInput[] = [goSquareOuter, nonsquareInput];
+const allGOClasses: readonly import('tschevie/unipotent').GOClass[] = goInputs.map((data) =>
+  goOuterAPI.goClass(goVector, data),
+);
+// @ts-expect-error A square multiplier needs a marked rational scalar root.
+goOuterAPI.goSquareClass(goVector, { multiplier: goOuterMu, orthogonal: goRegular });
 const fullGOLabel: import('tschevie').GOCharacter = ordinaryGOCharacter;
 const fullGO: import('tschevie/unipotent').GOCharacterExpression = goOuterAPI.goCharacterExpression(
   rootdatum('so', 18),

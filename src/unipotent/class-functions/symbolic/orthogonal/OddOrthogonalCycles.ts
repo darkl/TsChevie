@@ -47,7 +47,7 @@ export function oddOrthogonalExpressionData(
   if (parameter.stratum === 'semisimple-cycles') {
     return oddOrthogonalJordanData(context, parameter, maximumTerms);
   }
-  const cycles = regularOrthogonalCycles(parameter);
+  const { cycles, matching } = regularOrthogonalCycles(parameter, context.frame.weights.length);
   return regularOrthogonalData(
     context,
     Object.freeze({
@@ -56,6 +56,7 @@ export function oddOrthogonalExpressionData(
       cycles,
       minusOne: parameter.minusOne,
     }),
+    matching,
     oddOrthogonalComponents(parameter.minusOne),
     maximumTerms,
   );
