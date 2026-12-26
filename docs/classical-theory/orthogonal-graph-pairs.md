@@ -73,3 +73,5 @@ evaluation](graph-values.md). The reflection step uses
 a square multiplier. On the
 nonsquare return the two geometric spaces are exchanged, and
 an improper reflection can change the rational series.
+[Section 32](mixtures.md) gives a separate sign calculation
+using both orientations.

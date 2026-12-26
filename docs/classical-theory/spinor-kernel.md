@@ -814,7 +814,11 @@ symplectic or orthogonal exceptional factors. The
 [orthogonal calculation](graph-values.md) computes the
 spinor pairs for two rational orthogonal factors of the
 same dimension with a square multiplier, including both
-relative forks.
+relative forks. The [two-slot calculation](mixtures.md)
+gives all signed differences for the indicated spectrum,
+including nonsquare orthogonal return. In that case the
+ordinary component paired positively with the spinor action
+and the nonuniform part of the total require separate care.
 
 Two distinct coefficient problems remain. The first is the
 symbolic evaluation of the signed trace on eligible columns

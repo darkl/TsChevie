@@ -113,16 +113,17 @@ Green rows on the other factors. This gives the whole pair
 sum also for nonuniform labels. Section 23 computes the signed
 cuspidal difference in the pure series. [Section 24](relative-signs.md)
 computes every higher-defect difference, including additional
-exchanged slots. Outside this calculation are the separately rational exceptional
-spaces, the analogous orthogonal factors with graph components
-and combinations of both exceptional slot types outside the
-labels of §17. For the pure orthogonal case,
+exchanged slots. For the pure orthogonal case,
 [Section 26](orthogonal-graph-pairs.md) gives the rational
 pair test and, for four members and square multiplier,
 a projection of one signed Fourier sum onto the two
 differences. [Sections 27 and 28](graph-values.md)
 evaluate this sum at every defect and recover both
 relative fork differences in that square-multiplier series.
+[Sections 30–32](mixtures.md) combine the two exceptional
+slots. They also give the individual signed differences
+on the nonsquare orthogonal return, with the remaining
+ordinary component specified in §32.5.
 
 ## Half-spin on the other coset
 

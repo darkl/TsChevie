@@ -6,8 +6,8 @@ cosets for the pure self-opposite slot $x^2=-\mu$. Use split
 type $D_n$, $q$ odd, $n=T_k+2m$ even and $k\ge3$, with
 $T_k=k(k+1)/2$. This includes either covering character
 $\omega=\kappa(\mu)$. Section 21 gives the smaller cores
-under its own hypotheses. This calculation does not include
-a second exceptional slot.
+under its own hypotheses. For a simultaneous orthogonal
+slot see [Sections 31 and 32.6](mixtures.md).
 
 ## Data to retain
 

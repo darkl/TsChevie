@@ -15,8 +15,8 @@ Normalize by $c$. For a spinor pair the ambient type is split
 $D_{2r}$ and both dual orthogonal factors have the same Witt
 sign $\delta$. Allow either $\delta$, including the two planes
 at $r=1$. There are no such pairs for negative ambient type.
-Nonsquare multiplier and additional slots are outside this
-formula. The kernel sign $z$ is positive, so evaluate on
+For nonsquare multiplier or a simultaneous self-opposite
+slot use the [two-slot formulas](mixtures.md). The kernel sign $z$ is positive, so evaluate on
 $N=\Omega_{4r}^+(q)$ after vector projection. The central
 sign at $-I$ is $\delta\kappa(-1)^r$.
 

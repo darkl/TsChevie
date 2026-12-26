@@ -133,7 +133,6 @@ when its central character permits descent. Section 21
 gives separate formulas for its stated domains on the
 nonlifting half-spin coset. [Section 29](halfspin-cores.md)
 extends (25.3) to that coset in the pure series with
-a staircase core. Orthogonal
-dual factors with graph action at $x^2=\mu$ and series
-combining the two exceptional types also lie outside
-this result.
+a staircase core. For a simultaneous orthogonal
+or symplectic slot at $c^2=\mu$ use the
+[two-slot formulas](mixtures.md).

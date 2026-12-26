@@ -99,16 +99,18 @@ by an element lifting rationally to spin.
 
 Use a proper nonsquare similitude $h$ on the original
 space of dimension $d^2+2T_k$ and extend it by the
-same plane matrix of its determinant on each new
-tensor block (the plane determinant is the common
-multiplier). Put
+same matrix on the symplectic plane of each new
+tensor block, of determinant the common multiplier. Put
 \begin{equation}\label{eq:nr-h}
            H=(-\kappa(-1))^l(-1)^m h
 \end{equation}
 on differences, choosing the initial representative
 for $d=0$ to act by $+1$ on the starting difference.
 For the first formal vacuum use $h=1$, for its
-reflection $h=-1$. The sign choice is possible by
+reflection $h=-1$. When using the reflected vacuum
+as the starting vertex, reverse the sign of $h$
+throughout this construction, or simply transport
+the answer by $R$. The sign choice is possible by
 the component test of Section~\ref{sec:cores}, or by
 changing the representative by a nonsquare spinor
 isometry. Then
@@ -248,7 +250,7 @@ correction.
 
 At $d=0$ use the pure $x$ starting difference of
 Section~\ref{sec:cores} or the corresponding formal
-vacuum. For $d>0$ take $i,j,t,A$ from
+vacuum. For $d>0$ take $i,j,t$ and $\mathcal A=A$ from
 \eqref{eq:mix-match} and Proposition~\ref{prop:mix-source}.
 Choose $y=su$ with $T_i$ positive and primitive signs
 positive there and negative on $T_j$. Define
@@ -264,7 +266,7 @@ The prescription is consistent by
 The two starting differences for $d>0$ can be ordered
 as
 \begin{equation}\label{eq:nr-start}
-        D=\xi\sqrt{A/2}\ M,\qquad HD ,
+        D=\xi\sqrt{\mathcal A/2}\ M,\qquad HD ,
 \end{equation}
 with $\xi$ the inversion phase of
 Proposition~\ref{prop:mix-source}.
@@ -285,22 +287,21 @@ give equality successively in decreasing order of
 the bounds. In particular at $d>0$ the two orthogonal
 lines spanned by $M,hM$ give the whole space. Their
 supports are disjoint and each has half squared norm
-$2/A$.
+$2/\mathcal A$.
 
 For an actual starting difference $D'$ write
 $x=D'(y)$, $x'=(HD')(y)$. The two actual differences
-are orthogonal and
+form an orthonormal basis in half norm, hence
 \begin{equation}\label{eq:nr-squares}
-         |x|^2+|x'|^2=A/2=2^{t-2}q^D,\qquad
-                         D=D_i+D_j
+         |x|^2+|x'|^2=\mathcal A/2=2^{t-2}q^{D_*},\qquad
+                         D_*=D_i+D_j .
 \end{equation}
-where $D$ on this display and in the next two
-paragraphs denotes a dimension. A real rotation
+A real rotation
 of the two lines is a potential ambiguity when
 $H^2=-1$.
 
 We give the divisibility needed to exclude it.
-Both $x/q^{D/2}$ and $x'/q^{D/2}$ are algebraic
+Both $x/q^{D_*/2}$ and $x'/q^{D_*/2}$ are algebraic
 integers. It suffices to check primes above $p$,
 the characteristic. Work in the connected
 centralizer of $s$ and take the unipotent function
@@ -310,35 +311,34 @@ partitions, as in Lemma~\ref{lem:triangular-detect}.
 With the Lie algebra normalization of
 Lemma~\ref{lem:rel-detect} the Fourier scalar on
 each such product block is a root of unity times
-$q^{\dim C_G(s)/2}$, using algebraic dimension.
+$q^{\dim C_{\bG}(s)/2}$, using algebraic dimension.
 Indeed in the comparison (K6) the relative group
 is trivial, the two orbits coincide and the Levi
 has zero-dimensional centre
-\cite[Remark 10.7, (10.11), Proposition 11.5]{TGG}.
+\cite[Corollary 9.7, Remark 10.7, (10.11), Proposition 11.5]{TGG}.
 There is no plane or torus among these triangular
 factors. The slice calculation in that lemma therefore
 gives, for every rational open representative $e$,
 \[
   \frac1{|U_H|}\sum_{v\in U_H}
                   \overline{\psi_e(v)} f(v)
-       = q^{-D/2}\sum_\iota \zeta_\iota f_\iota(e),
+       = q^{-D_*/2}\sum_\iota \zeta_\iota f_\iota(e),
 \]
 where $f_\iota$ are the block components, $\zeta_\iota$
-roots of unity, and $|U_H|=q^{(\dim C_G(s)-D)/2}$
+roots of unity, and $|U_H|=q^{(\dim C_{\bG}(s)-D_*)/2}$
 since the grading is even. The left side is integral
 as a trace on a character space by
-\eqref{eq:triangular-twist}. The open local-system
-traces are orthogonal by component orthogonality.
-Their coefficient extraction is integral at $p$:
+\eqref{eq:triangular-twist}. Apply component orthogonality to the open traces.
+The coefficient extraction is integral at $p$:
 the components are $2$-groups, the trace structures
 may be taken of finite order, and the twisted
 character orthogonality inverse divides only by
 the component orders. Thus one can separate the
 summands, undo the roots of unity and recover
-$q^{-D/2}f$ integrally there. Apply the same argument
+$q^{-D_*/2}f$ integrally there. Apply the same argument
 to the second difference.
 
-The two absolute squares divided by $q^D$ are
+The two absolute squares divided by $q^{D_*}$ are
 rational integers. Indeed powering $y$ by a unit
 modulo its order preserves each primitive sign:
 on an odd chain the primitive multiplier is an
@@ -349,14 +349,17 @@ covariance. In particular their ratio, when defined
 and nonzero, is rational. Two positive integers
 of square ratio with sum $2^{t-2}$ must be equal:
 remove their common divisor and use squares modulo
-four. This would give $|x|^2=2^{t-3}q^D$. But $t$
+four. This would give $|x|^2=2^{t-3}q^{D_*}$. But $t$
 is even by the common-length count of
 Section~\ref{sec:mix}, and inversion makes $x$
 real or purely imaginary. Such an $x$ would generate
 a quadratic field ramified at two with discriminant
 divisible by eight, impossible in the field of
 $4p^b$-th roots of unity containing its values
-for $b$ sufficiently large. Hence exactly one value
+for $b$ sufficiently large. Indeed the quadratic
+characters of its Galois group factor as a
+character modulo four times one of odd conductor.
+Hence exactly one value
 is nonzero. Inversion and \eqref{eq:nr-squares} give
 \eqref{eq:nr-start}.
 \end{proof}
@@ -737,8 +740,9 @@ after restriction. In fact each fork restricts
 to the same two members. Thus \eqref{eq:nr-main}
 gives both individual values in this case. With
 two pairs one still needs their total and their
-difference as \emph{pair sums}. The latter is the
-component $a_0$, positive on the spinor cocycle.
+difference as \emph{pair sums}. The latter is, up to sign, the component $a_0$:
+it is invariant under the spinor action and
+negated by the other diagonal generator.
 A torus projection of the total can also miss a
 nonuniform part.
 
@@ -783,6 +787,136 @@ pair of columns up to order. This is
 Each column has projective centralizer order $27$.
 With one lift over each of the twenty columns the
 four rows have Gram $I_4$ and the two pair residuals
-give the two blocks $(\delta_{ij}-1/2)$. This
-checks separation of the supports without assigning
-the signs of the table representatives.
+give the two blocks $(\delta_{ij}-1/2)$. This checks the two disjoint supports up to the
+choice of order and signs of the lifts.
+
+\subsection{Half-spin descent on the return}
+
+In split type with $a$ even take $V=v$ for the
+chosen quotient. Require $\beta=1$. For two pairs
+take a proper similitude $h_v$ with cocycle $v$,
+so the constituents exchanged by $h_v$ induce.
+Off the spin image these induced characters are
+zero. On it they are
+\[
+       \tfrac12\big(P\pm(\Delta+\Delta^{h_v})\big)
+\]
+where $P$ is the sum of the four spin characters
+and $\Delta$ one difference of Theorem~\ref{thm:nr}.
+Indeed $h_v$ interchanges the pair sums. Thus
+only the total, including its possible nonuniform
+part, is needed here.
+
+\begin{cor}\label{cor:nr-half}
+Suppose $r=2l>0$ and $U$ has equal rows, with
+partition $\nu$ of $l$. The single spin pair is
+stable member by member. Use the construction
+of Theorem~\ref{thm:mh} with one linear return
+over $q^2$ and the residual pure $x$ difference
+of the chosen orientation. The two forks of the
+orthogonal return give opposite extension
+differences on the nonlifting coset. In the
+triangular calculation replace \eqref{eq:mh-diag}
+by
+\[
+      d_\mu=\sum_{[\pi]}\frac{[2\mu](\pi)e_\pi}{c_\pi}
+               \,b_c(\pi^+)\varphi_{\mu,\mu}(\pi^+),
+                      \qquad \mu\vdash l .
+\]
+The same procedure allows $a=0$, omitting the
+residual group. The ordinary sum for each extension
+pair is the quotient torus formula for its fork.
+\end{cor}
+\begin{proof}
+In return frames take the logarithms $u$ of the
+normalized dual point to be $0,1/2,1/4$ on $r,r,a$
+coordinates. Use the image of the first frame on
+the second and orient the lattice of the quotient
+in these coordinates. For Frobenius the permutation
+$w_F$ exchanges the first two lists, with sign
+$\alpha=\kappa(-\mu)$ on the last. For the matching
+negator $b$ exchange the first lists and invert
+the last. Both $quw_F-u$ and $ub-u$ are half-integral
+in every coordinate. Subtracting the half vector,
+their integer sums are respectively
+\[
+             r(q-3)/2+a(\alpha q-3)/4,\qquad -r-a.
+\]
+Both are even since $\alpha q\equiv3\bmod4$.
+Triviality on $v$ is exactly the membership of
+the first difference in $X_\eta$ by rational torus
+duality. Hence the second belongs too. Consequently
+$b$, the stabilizer generator of a fork, pairs
+positively with $v$. This proves stability and
+also specifies the matching Levi: take an isotropic
+$r$-space over $q^2$ and its Frobenius image.
+Their sum is rational and selected by $b$.
+
+In this Levi and its positive refinements only
+$b$ can occur besides the identity in the projected
+component group. It preserves the lift. In the
+ambient group $a_0$ takes the lift to the other
+lift, interchanging the connected forks. Thus the
+Levi isometry and ambient coset twist of
+Section~\ref{sec:mix-half} apply, with a single
+fork choice in place of the simultaneous choice.
+The connected parabolic comparison is now a single
+induction from $\GL_r(q^2)$. The sum of its fork
+multiplicities is again $c_{\nu\nu}^{\rho}$, so
+the first fork is still specified by $2\nu$.
+The permutation averaging proof of
+Lemma~\ref{lem:mh-order} uses the linear torus
+type $\pi^2$ on this return. The row coefficient
+remains a unit, and grouping uses ordinary Kostka
+numbers in place of their squares, still triangular
+with unit diagonal. For the coset Gram calculation
+the selected logarithms on each pair are still
+$0,1/2$. A reversal on $j$ letters therefore
+still changes the lift by the $j$th power of the
+kernel element. This proves \eqref{eq:mh-gram}
+unchanged. Nondegenerate targets vanish off the
+image as above. On spin the positive refinements
+use $K^c_{\pi^+}=J^c_{\pi^+}$ since $r$ is even.
+Their coefficient at the equal pair is exactly
+$b_c(\pi^+)\varphi_{\mu,\mu}(\pi^+)$ by
+\eqref{eq:nr-main} and orthogonality on the $x$
+slot. This proves the diagonal rule and hence
+the triangular inversion.
+
+For $a>0$ use the evaluation at the end of
+Section~\ref{sec:mix-half} with kernel character
+minus. The scalar character is still quadratic
+on each positive $c$ cycle and trivial on the
+product of minus ones. The product proof uses
+the actual residual lift with the same kernel
+character on both sides of each relation.
+For $a=0$ use the selected end orientation alone.
+Here $v$ is the product of the lifted scalars
+$-1$. Indeed evaluating their common cocharacter
+at $-1$ gives the half vector, which annihilates
+$X_0$ since $r$ is even. All Mackey identifications used above
+are even reversals of coordinates or permutations,
+so no residual correction is required. For the
+input to induction use the quotient character on
+the full centre of the refinement times the
+regular two-block trace, ordered by pullback.
+Indeed the negator interchanges the two entries
+of every block and the connected centralizer
+there is toral. The central times regular
+calculation of Theorem~\ref{thm:half} applies
+directly. In particular use \eqref{eq:half-k}
+with the actual lift, also for the nonlifting
+coset.
+\end{proof}
+
+The empty-residual prescription also completes
+Theorem~\ref{thm:mh} at $a=0$ for square multiplier.
+Choose the end realizing the matching exchange,
+so $ub-u$ gives $X_0$ by the same second integer
+sum. The two spaces now have separate rational
+frames. Their parabolic comparison is the product
+of the two multiplicities as in that theorem.
+Taking the reflected sum on spin gives exactly
+the normalized two ends of the formal vacuum
+in Section~\ref{sec:mix}. Thus in this case retain
+\eqref{eq:mh-diag} itself.
