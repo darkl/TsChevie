@@ -405,3 +405,375 @@ $c_a\pair{Y_{\lambda_a}}{\mathsf D\Gamma}=\epsilon_G$.
 By covariance the regular part of $P_{a,w}$ is
 $P_{a,w}(u_*)Y_{\lambda_a}$. This proves \eqref{eq:ell-scale}.
 \end{proof}
+
+\subsection{Separating the local factors}\label{sec:ell-factors}
+
+We now give the unipotent calculation promised in
+\eqref{eq:ell-local}. The remaining ingredients will be ordinary
+type A Green functions, the generalized Springer correspondence,
+a relative Weyl matrix and one rational flag calculation per spin
+block. In particular, one need not identify a split unipotent
+in every twisted Levi by comparing character tables.
+
+We use a compatibility with central isogeny. If
+$f:\widetilde{\bH}\to\bH$ is a central isogeny of connected
+groups, $\mathbf M$ a rational Levi and $\widetilde{\mathbf M}$
+its inverse image, then
+\begin{equation}\label{eq:ell-pull}
+       f^*R_M^H(b)=R_{\widetilde M}^{\widetilde H}(f^*b).
+\end{equation}
+Here $f^*$ means evaluation after $f$ on fixed points. In
+particular it does not presume surjectivity there.
+To prove this, take the variety of cosets $hU$ with
+$h^{-1}F(h)\in U F(U)$ for the radical of a defining parabolic.
+In the inverse image the Lang condition is membership in
+$d\widetilde U F(\widetilde U)$ for a unique geometric kernel
+element $d$. The translates are disjoint, since products of the
+two radicals have unique factors up to their intersection,
+which lifts isomorphically. They are open and closed in their
+union, by the finite covering of $U F(U)$ with the section
+obtained by lifting both unipotent factors. The purely inseparable
+part, if present, gives a universal homeomorphism and does not
+change cohomology. Changing the lift changes $d$ by a coboundary.
+Thus downstairs there are pieces indexed by the kernel
+cohomology. The right $M$-action permutes them transitively by
+Lang in $\widetilde{\mathbf M}$, with stabilizer
+$f(\widetilde M)$. The neutral piece is the upstairs variety
+modulo the rational kernel, and is preserved by the left
+$\widetilde H$-action. Taking alternating compactly supported
+cohomology, then tensoring over $M$ with a module affording
+$b$, amounts to using this one piece and the restricted module.
+Taking rational kernel invariants is automatic after tensoring
+upstairs since the module is inflated. This proves
+\eqref{eq:ell-pull} by linearity.
+
+Apply \eqref{eq:ell-pull} to the product of the simply connected
+cover of the derived group and the connected centre of
+$\bH=C_{\bG}(s)$. Every unipotent lifts uniquely. In the vector
+space the factors come from the fixed spaces $V_+,V_-$ and the
+pairs of free eigenspaces. On the latter use the return over
+$Q=q^e$ at an orbit of $e$ unordered pairs, with linear or
+unitary sign. Thus the groups to use are spin groups on the
+fixed spaces and special linear or unitary groups on one
+eigenspace of a free pair. Torus factors give one. Products of
+factors separate by K\"unneth. For a cycle one can take the
+return group directly. Indeed choose the parabolics successively
+as Frobenius translates until the last step, using independence
+of parabolic \cite{BM}. In the coset variety all intermediate
+cosets are then forced by the first, and the last condition is
+the return condition.
+
+Pull back the transported $Y$ in \eqref{eq:ell-local} in these
+coordinates. Each factor uses the regular system of its part
+of the Levi, with the character on its component centre given
+by restriction. This follows either by evaluating the cocycle
+on a tuple of conjugators, or by the product of the centre
+characters on the derived factors in Lemma~\ref{lem:ell-list}.
+To specify the scalar, choose one rational regular point of the
+Levi on each factor. Normalize the factor functions there to one.
+Multiply the resulting product by $Y$ on the image of the tuple,
+transported back by $h_t^{-1}$. Only this one evaluation is
+needed. In particular signs of lifts on two perpendicular
+spaces need not be chosen independently.
+
+Each hyperbolic block has scalar vector action on its selected
+space and reciprocal action on the opposite space. A residual
+space has one scalar sign, necessarily positive in odd dimension.
+Consequently a free factor has either a torus Levi or a Levi
+of equal two-blocks. A fixed space has the same block size as
+the original Levi, and either retains the residual space or
+has residual dimension zero. For two-blocks the part without
+residual space is split. Indeed an orbit of blocks gives
+hyperbolic spaces for a linear return, and for a unitary return
+the two-dimensional Hermitian space has a totally isotropic
+line, which gives half the ground-field dimension after restriction
+of scalars. The same argument shows that including such orbits
+preserves the form of the residual space up to adding hyperbolic
+planes in pairs. For one-blocks on a space without the residual
+four-space the Levi is a torus.
+
+\subsection{The regular mark on a single factor}
+
+Write $J$ for the current return group, now defined over a field
+of size $Q$. Use a Levi $M_0$ of a rational parabolic geometrically
+conjugate to the required Levi $M$. The parabolic exists by the
+preceding description. Use the actual end node if two choices
+are possible. Choose a rational regular unipotent $u_0$ above a
+regular point $v_0$ in $M_0$ under parabolic projection.
+Write $D=N_{\mathbf J}(\mathbf M_0)/\mathbf M_0$ for the relative
+Weyl group. Use the following transport for a twist $h\in D$.
+Take $n$ representing $h$ in the connected centralizer of $v_0$,
+$g^{-1}F(g)=n$ and
+\[
+             M_h={}^{g}M_0,\qquad v_h={}^{g}v_0.
+\]
+Rationally conjugate this marked Levi to the required embedded
+one. These representatives exist by \cite[\S9.A, \S15]{BW}.
+Equivalently one uses the usual classification by $F$-conjugacy
+in $D$, with the connected-centralizer condition on the lift
+of the relative Weyl element. Write $Y_h$ for the regular trace
+in $M_h$ equal to one at $v_h$, and put $B_h=R_{M_h}^J Y_h$
+on unipotents. A different supplied regular mark multiplies this
+formula by the value of its trace at $v_h$.
+
+The regular value $B_h(u_0)$ is $\sigma(h)$ in the following
+table. Each entry is the multiplier for a simple generator.
+An interchange swaps consecutive equal blocks. A reversal
+replaces the last block by its opposite, with the compensating
+action on the residual space in type D when needed.
+\[
+\begin{array}{l|cc}
+ &\text{interchange}&\text{reversal}\\ \hline
+ \SL_{2m}\text{ or }\SU_{2m},\ \text{two-blocks} & -1 & \\
+ \mathrm{Spin}_{4m+1},\ \text{two-blocks} & -1 &-1\\
+ \mathrm{Spin}_{4m+3},\ \text{two-blocks} & -1 & 1\\
+ \mathrm{Spin}_{4m},\ \text{two-blocks}   & -1 & 1\\
+ \mathrm{Spin}_{4m+6},\ \text{two-blocks}& -1 &-1\\
+ \mathrm{Spin}_{2m+4},\ \text{one-blocks and }D_2 & 1 &-1
+\end{array}
+\]
+Ignore absent generators. The torus case always gives one.
+These are \cite[Table 12.5, (15.8), Theorem 15.10]{BW}
+applied to the primitive system. In particular the minus on the
+order-four component denotes the square of a generator.
+For a four-space with a single two-block the two $A_1$ factors
+give the reversal sign one directly. In dimension six the last
+line also follows from the middle interchange of two size-two
+blocks in $A_3$. The field-size restriction disappears as in
+the proof of Theorem~\ref{thm:ell}. The correction belongs to
+the geometric component group. Evaluating a quadratic character
+of the field on the displayed minus signs would change the answer.
+
+For a torus use the ordinary Green function. In type A with
+two-blocks take the reference $u_0$ of Section~\ref{sec:det}.
+At any primary unipotent $y$ the answer is zero unless all
+lengths are even. Write its type $2\mu$, set
+$k=\sum_j(j-1)\mu_j$ and let $\tau$ be the actual permutation
+of the blocks under the twisted Frobenius, including the
+reference reversal for unitary Frobenius. Then
+\begin{equation}\label{eq:ell-a}
+ B_h(y)=\sigma(h)\delta_\alpha(y) Q^k
+ Q_\tau(\mu;Q)
+ \begin{cases}
+  1 & \text{linear},\\
+  (-1)^{k+\binom m2+\sum_j\binom{\mu_j}2} & \text{unitary}.
+ \end{cases}
+\end{equation}
+Here $\alpha$ has order two and $Q_\tau$ is the ordinary Green
+function of the indicated return. This is the local ratio
+\eqref{eq:ratio} with the chain separation of
+Section~\ref{sec:det}, at a single primary. That calculation
+compares the two Springer matrices before the Weyl average.
+The unknown scalar on a support is common to all permutations,
+so the separation using the auxiliary trivial compressed row
+determines it for each permutation. For the specialization use
+the same prime extensions as there, keeping $h$, $v_h$ and the
+marks fixed by including their periods. The determinant and
+chain signs on old points persist, the ordinary Green polynomials
+reduce, and Lemma~\ref{lem:congruence-ind} gives the formula at
+$Q$. This use of the ratio requires no choice of extension of
+an ordinary row to a disconnected group.
+
+\subsection{Calibrating a spin block by one parabolic}
+
+For each remaining spin factor $J$, $D$ is a signed permutation
+group on the blocks. Frobenius acts trivially on it, also in
+the graph case. Indeed it preserves an ordered hyperbolic frame
+of blocks in $M_0$ and acts on the residual diagram, hence
+commutes with the permutations and reversals on the central
+torus. Use the Springer correspondence for the series of
+$(M_0,v_0,Y_0)$, with the action putting the trivial
+representation on the regular orbit. For the two-blocks this is
+the series nontrivial on the covering sign in
+\cite[II, \S14]{Dis}, taking the specified component character.
+For the one-blocks it is the vector series from the regular
+pair of $\SO_4$, using \cite{IC,CSV,S}. Transport the character
+of the centre when changing end node. In dimension a multiple
+of four this determines which very-even orientation carries
+it, by whether the specified volume or its negative is in the
+connected centralizer. This can also be read by lifting the
+symplectic groups on the even multiplicity spaces.
+
+Index the pairs of the series by $i$, with corresponding
+$D$-characters $\varphi_i$. Put $b_i=\dim\mathcal B_{y_i}$ for
+a point of the supporting class. All pairs are stable since
+$F$ acts trivially on $D$. Use an indeterminate $X$, order
+by decreasing $b_i$ and factor
+\begin{equation}\label{eq:ell-matrix}
+ \frac1{|D|}\left(
+ \sum_{h\in D}\frac{\varphi_i(h)\varphi_j(h)}
+                  {\det(1-X^{-1}h)}\right)_{ij}
+       = U \Lambda U^{t},
+\end{equation}
+where the determinant uses the signed permutation representation,
+$U$ is block lower unitriangular and $\Lambda$ is block diagonal
+by equal $b_i$. Write $p_j(h)=\sum_i\varphi_i(h)U_{ij}$.
+At infinity the matrix is the identity by character orthogonality,
+so the factorization exists uniquely over $\Q(X)$ and
+$p_j(1)=\varphi_j(1)+O(X^{-1})$.
+
+For a fixed geometric class choose a rational origin. Write
+$A_y$ for its component group and $y_c$ for the rational mark
+of $cF$. Use any finite-order unitary extension traces
+$T_j(cF)$ for the systems supported on this class. Denote by
+$b(c;X)$ the rational flag calculation of $B_1(y_c)$ given
+below, with field size replaced by $X$, keeping the specified
+marks. Set
+\[
+           b_j(X)=\frac1{|A_y|}
+                    \sum_{c\in A_y} b(c;X)\overline{T_j(cF)}.
+\]
+Only the systems in the specified block on this geometric class
+are used.
+
+\begin{prop}\label{prop:ell-calibrate}
+With these conventions the twisted coefficient is
+\begin{equation}\label{eq:ell-twist}
+ B_h(y_c)=\sigma(h)\sum_j
+       \left.\left(b_j(X)\frac{p_j(h)}{p_j(1)}\right)\right|_{X=Q}
+                                   T_j(cF).
+\end{equation}
+Cancel rational functions before specialization. All the
+indicated values exist. An empty sum gives zero.
+\end{prop}
+\begin{proof}
+First work over sufficiently large extensions of degree
+$r\equiv1$ modulo the periods used in the regular restriction
+calculation, the component and extension orders and the finite
+choices of frames below. Write $X=Q^r$ temporarily. By the
+generalized Springer expansion \cite[8.4, 8.5, (15.8)]{BW},
+$B_h$ is given, up to the twist correction, by the single
+row $(\varphi_i(h))_i$ applied to the IC functions with the
+same Frobenius maps for every $h$. The correction relative to
+$h=1$ is exactly $\sigma(h)$, as one also sees by evaluating
+on the regular class, where only the trivial character
+contributes. For the IC functions the matrix on local traces,
+with rows indexed by IC complexes, is
+\[
+                (X^{b_i} P_{ji})_{ij}
+\]
+up to a common factor. Here $P$ is the unitriangular matrix of
+\cite[(1.16.1)--(1.16.4)]{LS}. Indeed
+$(\operatorname{codim} C_i-\dim Z(\mathbf M_0))/2$
+differs from $b_i$ by a constant. The matrix of (1.16.2) there,
+multiplied on both sides by $\operatorname{diag}(X^{b_i})$,
+is the left side of \eqref{eq:ell-matrix} up to a common
+scalar. The connected centre contributes the signed permutation
+determinant. Thus
+$U_{ij}=X^{b_i-b_j}P_{ji}$ by uniqueness. In this argument the
+extensions on $D$ have Frobenius acting as the identity.
+The corresponding extension of the local system on the open
+orbit may differ from $T_j$ by a scalar. Crucially, it is the
+\emph{same} scalar in column $j$ for every $h$.
+
+By twisted character orthogonality on $A_y$, the coefficient of
+$T_j$ for $B_1$ is $b_j(X)$. The whole column, including its
+unknown scalar, is therefore multiplied by
+$\sigma(h)p_j(h)/p_j(1)$ for $B_h$. Since the denominator is
+nonzero as a rational function, the formula holds over all
+sufficiently large extensions in this progression. It is
+unchanged by multiplying any $T_j$ by a complex unit of finite
+order.
+
+Here is a way of specializing even in the event of a zero in
+that denominator. The coefficient on the right is a fixed
+rational function over a number field. At these extension
+sizes its product with $|A_y||M_h^{F^r}|$ is an algebraic
+integer, where the latter order means the points of the
+algebraic twisted Levi. Indeed the projection uses only finite
+extension traces and the character formula averages alternating
+cohomology traces against roots of unity with denominator the
+Levi order. The order is a fixed polynomial on the progression
+and is nonzero at $Q$. A rational function taking integral
+values at an unbounded sequence of integers is a polynomial
+in this situation. Divide off its polynomial part and clear the
+fixed denominators of that part. The proper remainder then has
+integral values tending to zero under every field embedding,
+so vanishes by the norm. This proves regularity at $Q$ of the
+original coefficient. Finally choose large prime degrees $r$
+in the progression. The actual coefficients reduce to the base
+ones by Lemma~\ref{lem:congruence-ind}, since the regular trace
+has the same values on old elements and is $F$-invariant. The
+formula reduces to its value at $Q$ as well. Infinitely many
+such congruences prove \eqref{eq:ell-twist}.
+\end{proof}
+
+\subsection{The rational flag calculation}
+
+We specify the calculation of $b(c;X)$ and its dependence on
+the field. Use the parabolic with ordered blocks defining $M_0$.
+At a unipotent element parabolic induction adds the trace of
+the projected element over its invariant flags. This is also
+a vector flag calculation, since the central isogeny identifies
+the flag varieties over the ground field.
+
+For two-blocks a quotient must be a regular two-chain. Give it
+the frame $(Lw,w)$ in the notation of Section~\ref{sec:signed}.
+With the two-chain reference in the Levi equal to this standard
+upper shift in Cayley coordinates, the frame has weight one.
+The weight after changing to the reference space is the spinor
+sign of the completing proper isometry, times the residual
+regular trace. Indeed the obstruction to lifting the completion
+to a rational spin element is the cocycle $z$ and our component
+character is minus on $z$. A change of the frame multiplies the
+weight by its quadratic determinant, which is the covariance
+of the rank-one regular trace. Thus one uses the column step
+of Section~\ref{sec:two-spaces} with $d=1$ repeatedly, without
+a linear character coefficient. The graph cancellations and
+counts there use only the covariance and the perpendicular
+quotient, so apply to these class functions. Use the required
+maximal-isotropic family in residual dimension zero. The final
+factor is one in dimensions zero and one. In dimensions three
+and six it is the regular trace of $\SL_2$ or of $\SL_4,\SU_4$
+with the specified primitive character of the centre, computed
+by the cocycle of a conjugator from the reference regular class.
+All other residual classes contribute zero.
+
+For one-blocks the residual four-space has the product of the
+two quadratic centre characters on $A_1+A_1$. This character
+kills $z$, so no spinor sign is needed. The regular trace
+descends to the vector four-space and is the primitive line
+sign at length three divided by its value at the reference
+point. Indeed the regular partition is $(3,1)$, its vector
+component group is generated by minus identity and its two
+rational forms exchange the two primitive signs. It follows
+in particular that every isometry of the four-space preserves
+this trace, including an improper one.
+
+For precision, a stable isotropic line is selected in $\ker L$.
+Its first nonzero graded component in the filtration by
+$\ker L\cap\mathrm{im}\,L^{j-1}$ is a line in the multiplicity
+space at some length $j$. All choices of higher components
+contribute a factor $X^{\sum_{i>j}m_i}$, where $m_i$ counts
+length $i$. They are conjugate by the graph isometries of
+Section~\ref{sec:signed}. At $j=1$ require the graded line
+to be isotropic. At $j>1$ the bottom line is automatically
+isotropic. For an alternating multiplicity space use all
+$(X^{m_j}-1)/(X-1)$ lines. On a symmetric space count lines
+of each nonzero norm class represented by $a$ by
+\[
+      \frac{|\Or(M_j)|}{2|\Or(a^\perp)|},
+\]
+where $a^\perp$ denotes the complement of a line of value $a$.
+Use zero for an unrepresented class and subtract the two counts
+from the total for the isotropic count. These are the isometry
+orbit sizes by Witt extension. Take one representative per
+type, pass to its perpendicular quotient and repeat. Full
+isometry orbits suffice because the residual trace is invariant
+under improper isometries and the completed flags stop before
+a maximal isotropic choice.
+
+All calculations just described give fixed rational functions
+of $X$ on the extensions in the proof. Indeed the dimension,
+radical and norm choices in the graph sums are the same, with
+the same representative chain spaces, and the displayed group
+orders are the usual order polynomials on the chosen form.
+Every old square class is preserved in odd degree. One can
+choose representatives over the base field at every step,
+since the isotropy and representation conditions of the
+multiplicity spaces persist and the two directions in the
+split plane are already rational. Include periods for the
+finitely many regular cocycles and component labels in the
+extension degree congruence. This also explains why
+\eqref{eq:ell-twist} requires neither interpolation in a list
+of fields nor a separate arbitrary scalar at a mixed class.
