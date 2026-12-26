@@ -5,7 +5,7 @@ import {
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
-import { checkedSign, spinPartition } from '../signed/SignedSpinDomain.js';
+import { checkedSign, spinPartition, spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
 
@@ -42,6 +42,25 @@ export interface PairedSpectrum {
   readonly inductionSign: Sign;
   /** Sum of the two normalized logarithms on a distinguished two-space. */
   readonly exceptionalPhase: Rational;
+}
+
+/** Canonical side of x² = −μ before any end-node reversal. */
+export function oppositeSlot(multiplier: Rational, partition: readonly number[]): Slot {
+  return { phase: multiplier.div(2).add(new Rational(1, 4)), partition };
+}
+
+/** Vector dimension of the free four-sets, the self-opposite pair and the two fixed factors. */
+export function pairedDimension(
+  blocks: readonly Pick<Pair, 'degree' | 'partition'>[],
+  exceptionalSize = 0,
+  fixedRank = 0,
+  odd = false,
+): number {
+  let rank = fixedRank;
+  for (const block of blocks) {
+    rank += block.degree * spinPartitionSize(block.partition);
+  }
+  return 4 * rank + 2 * exceptionalSize + Number(odd);
 }
 
 function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {

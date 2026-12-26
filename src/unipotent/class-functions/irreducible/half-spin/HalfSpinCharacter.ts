@@ -1,4 +1,4 @@
-import { halfSpinAddition } from '../assembly/HalfSpinFree.js';
+import { halfSpinAddition, halfSpinFrameIndex } from '../assembly/HalfSpinFree.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { dominoRows } from '../domino/DominoSpinCharacter.js';
 import { fixedWeylDomain } from '../domino/DominoWeyl.js';
@@ -96,7 +96,7 @@ export function halfSpinCharacter(
     throw new Error('The nonempty core requires an order-four slot');
   }
   const addition = halfSpinAddition(field.q, input.multiplier, blocks, maximumTerms);
-  const residualIndex = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
+  const residualIndex = halfSpinFrameIndex(quotient, addition);
 
   const lifting = staircaseSpinCharacter(field.q, { ...input, exceptional });
   let test: HalfSpinCalibration | undefined;

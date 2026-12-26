@@ -1,5 +1,6 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
+import { oppositeSlot } from '../paired/PairedSpectrum.js';
 import { fixedDomain, freeVolume, type PairedDomain } from '../paired/PairedDomain.js';
 import {
   ClassicalSymbol,
@@ -94,14 +95,13 @@ export function returnOrder(
   const l = rank - initialRank(defect);
   const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
   const multiplier = label.multiplier ?? new Rational(1, field.q - 1n);
-  const phase = multiplier.div(2).add(new Rational(1, 4));
   const domain = fixedDomain(
     field.q,
     rank,
     false,
     multiplier,
     label.blocks ?? [],
-    { phase, partition: lambda },
+    oppositeSlot(multiplier, lambda),
     label.maximumTerms,
   );
   if (domain.coveringSign !== -1) {

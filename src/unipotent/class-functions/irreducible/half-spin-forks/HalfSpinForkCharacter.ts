@@ -1,4 +1,4 @@
-import { halfSpinAddition } from '../assembly/HalfSpinFree.js';
+import { halfSpinAddition, halfSpinFrameIndex } from '../assembly/HalfSpinFree.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
@@ -51,7 +51,7 @@ export function halfSpinForkCharacter(
   const limit = enumerationBudget(parameter.maximumTerms ?? 100000, 'maximumTerms');
   const blocks = parameter.blocks ?? [];
   const addition = halfSpinAddition(q, new Rational(0), blocks, limit);
-  const frameIndex = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
+  const frameIndex = halfSpinFrameIndex(quotient, addition);
   const common = matchingSeries(
     {
       coveringSign: 1,

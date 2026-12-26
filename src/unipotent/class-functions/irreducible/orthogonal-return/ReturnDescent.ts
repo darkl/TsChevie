@@ -1,4 +1,4 @@
-import { returnAddition } from '../assembly/HalfSpinFree.js';
+import { returnAddition, halfSpinFrameIndex } from '../assembly/HalfSpinFree.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { halfSpinVector } from '../half-spin/HalfSpinPositions.js';
 import type { HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
@@ -118,7 +118,7 @@ function datum(
     quotient = 1;
   }
   const addition = returnAddition(domain, target === 'half-spin');
-  quotient = ((quotient + (addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
+  quotient = halfSpinFrameIndex(quotient, addition);
   return {
     addition,
     field: domain.field.q,

@@ -2,7 +2,13 @@ import { Rational } from '../../../../algebra/Rational.js';
 import type { FiniteField } from '../../../FiniteField.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { pairedSpectrum, type PairedSlot, type PairedSpectrum } from './PairedSpectrum.js';
+import {
+  oppositeSlot,
+  pairedDimension,
+  pairedSpectrum,
+  type PairedSlot,
+  type PairedSpectrum,
+} from './PairedSpectrum.js';
 import { checkedSign, spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
@@ -134,10 +140,9 @@ export function fixedDomain(
   exceptional: Pick<PairedSpinBlock, 'phase' | 'partition'> | undefined,
   maximumTerms: number = 100000,
 ): PairedDomain {
-  const slot = exceptional ?? { phase: multiplier.div(2).add(new Rational(1, 4)), partition: [] };
+  const slot = exceptional ?? oppositeSlot(multiplier, []);
   const a = spinPartitionSize(slot.partition);
-  const size = blocks.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
-  const dimension = 4 * (rank + size) + 2 * a + Number(odd);
+  const dimension = pairedDimension(blocks, a, rank, odd);
   return pairedDomain(
     q,
     { dimension, multiplier, blocks, maximumTerms },

@@ -1,4 +1,4 @@
-import type { HalfSpinAddition } from '../assembly/HalfSpinFree.js';
+import { halfSpinFrameIndex, type HalfSpinAddition } from '../assembly/HalfSpinFree.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import {
@@ -57,10 +57,6 @@ function oriented(image: number[], eta: 0 | 1): number[] {
   return image;
 }
 
-function frameIndex(data: ForkDatum): 0 | 1 {
-  return ((data.quotient + (data.addition?.domain.dimension ?? 0) / 4) % 2) as 0 | 1;
-}
-
 function forkLogarithm({ r, a, addition }: ForkDatum): Rational[] {
   return [
     ...Array<Rational>(r).fill(new Rational(0)),
@@ -102,7 +98,7 @@ function exchange(data: ForkDatum, sign: Sign, frame: SpinFrame, returning: bool
       }
     }
   }
-  return oriented(image, frameIndex(data));
+  return oriented(image, halfSpinFrameIndex(data.quotient, data.addition));
 }
 
 /** Check the matching exchange and the marked Frobenius in the actual quotient lattice. */
@@ -212,7 +208,11 @@ export function forkSum(
         multiplicities.push(term.other * character);
       }
       tori.push({
-        word: orthogonalImageWord(frame, frame.rootOrder, oriented([...image], frameIndex(data))),
+        word: orthogonalImageWord(
+          frame,
+          frame.rootOrder,
+          oriented([...image], halfSpinFrameIndex(data.quotient, data.addition)),
+        ),
         normalizerOrder: term.order * order,
         multiplicities,
       });

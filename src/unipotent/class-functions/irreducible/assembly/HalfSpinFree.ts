@@ -6,11 +6,10 @@ import { freeScalarCharacter } from '../half-spin/HalfSpinScalar.js';
 import type { HalfSpinVector } from '../half-spin/HalfSpinPositions.js';
 import type { HalfSpinFreePosition, HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
 import { pairedDomain, freeVolume, type PairedDomain } from '../paired/PairedDomain.js';
-import { pairedSpectrum } from '../paired/PairedSpectrum.js';
+import { pairedDimension, pairedSpectrum } from '../paired/PairedSpectrum.js';
 import { semisimpleAssignments } from '../paired/PairedIntersection.js';
 import { pairedSources } from '../paired/PairedSpinCharacter.js';
 import type { PairedSpinBlock, PairedSpinCut } from '../paired/PairedSpinTypes.js';
-import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { SignedSpinFree, Sign } from '../signed/SignedSpinTypes.js';
 import { halfSpinObstruction, leviExtension } from './HalfSpinLevi.js';
 
@@ -19,6 +18,17 @@ export interface HalfSpinAddition {
   readonly domain: PairedDomain;
   readonly shifts: readonly Rational[];
   readonly gamma: CyclotomicNumber;
+}
+
+/**
+ * Transport a quotient index across the free four-sets. A summand of
+ * dimension 4j shifts the end by j mod 2, in either direction.
+ */
+export function halfSpinFrameIndex(index: 0 | 1, addition: HalfSpinAddition | undefined): 0 | 1 {
+  if (addition === undefined || addition.domain.dimension % 8 === 0) {
+    return index;
+  }
+  return (1 - index) as 0 | 1;
 }
 
 /**
@@ -35,7 +45,7 @@ export function halfSpinAddition(
   if (blocks.length === 0) {
     return;
   }
-  const dimension = 4 * blocks.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
+  const dimension = pairedDimension(blocks);
   const input = {
     dimension,
     form: 'split' as const,

@@ -4,8 +4,7 @@ import { graphPullback, resolveGraph } from '../graph/GraphSpinCharacter.js';
 import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
 import { freeVolume } from '../paired/PairedDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import { checkedSign } from '../signed/SignedSpinDomain.js';
-import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
+import { markedSpinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { mixedCalibration } from './MixedSpinCalibration.js';
 import { mixedDifference } from './MixedSpinLocal.js';
 import { central, mixedOrder } from './MixedSpinOrder.js';
@@ -56,10 +55,9 @@ export function mixedSpinCharacter(
   const calibrate = mixedCalibration(order);
   let ordinary: ReturnType<typeof mixedOrdinary> | undefined;
   let cache: readonly MixedSpinWord[] | undefined;
-  function vector(point: MixedSpinPoint): SpinLift {
-    checkedSign(point.spinor, 'Spinor mark');
-    return spinLift(point, q, dimension);
-  }
+
+  const vector = markedSpinLift(q, dimension);
+
   function evaluate(v: SpinLift, point: MixedSpinPoint): MixedSpinTrace {
     return mixedDifference(order, words, point, v, calibrate);
   }

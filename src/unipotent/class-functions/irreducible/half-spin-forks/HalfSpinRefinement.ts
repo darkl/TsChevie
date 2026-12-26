@@ -1,3 +1,4 @@
+import { oppositeSlot } from '../paired/PairedSpectrum.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -89,7 +90,7 @@ function residualSource(ctx: Frame, lift: Sign): ResidualSource {
       end: 1,
       multiplier,
       blocks: [],
-      exceptional: { phase: multiplier.div(2).add(new Rational(1, 4)), partition: lambda },
+      exceptional: oppositeSlot(multiplier, lambda),
       maximumTerms: limit,
     });
     if (residual.kind !== 'staircase') {

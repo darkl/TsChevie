@@ -11,7 +11,9 @@ import { mixedSpinCharacter } from '../mixed/MixedSpinCharacter.js';
 import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { orthogonalSpinReturn } from '../orthogonal-return/OrthogonalReturn.js';
 import type { OrthogonalReturnPoint } from '../orthogonal-return/OrthogonalReturnTypes.js';
-import { pairedSpinCharacter } from '../paired/PairedSpinCharacter.js';
+import { oppositeSlot, pairedDimension } from '../paired/PairedSpectrum.js';
+import { pairedDomain } from '../paired/PairedDomain.js';
+import { pairedRows, pairedTrace } from '../paired/PairedSpinCharacter.js';
 import type { PairedSpinClass } from '../paired/PairedSpinTypes.js';
 import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
@@ -70,6 +72,7 @@ export interface SpinPacket {
 }
 
 type Header = Pick<SpinPacket, 'dimension' | 'fieldSize' | 'coveringSign'>;
+
 function packet(
   row: Header,
   form: SpinPacket['form'],
@@ -93,25 +96,25 @@ function ordinary(q: bigint, label: GeneralSpinParameter): SpinPacket {
 function typeA(q: bigint, label: SpinPairedLabel, odd: boolean): SpinPacket {
   const { multiplier, blocks = [], maximumTerms = 100000, exceptional: partition = [] } = label;
   const a = spinPartitionSize(partition);
-  const size = blocks.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
-  const dimension = 4 * size + 2 * a + Number(odd);
+  const dimension = pairedDimension(blocks, a, 0, odd);
   const data = { dimension, multiplier, blocks, maximumTerms };
   let frame: { form?: 'split'; end?: Sign } = {};
   if (!odd) {
     frame = { form: 'split', end: label.orientation ?? 1 };
   }
   if (a === 0) {
-    const row = pairedSpinCharacter(q, { ...data, ...frame });
+    const domain = pairedDomain(q, { ...data, ...frame });
+    const row = pairedRows(domain);
     return packet(row, 'split', 2, (point) => {
       if (point.free === undefined || point.coveringColumn === undefined) {
         throw new RangeError('Supply free transport marks and the ordinary covering column');
       }
-      const trace = row.trace({ ...point, ...point.free });
       const vector = spinLift(point, q, dimension);
+      const trace = pairedTrace(domain, { ...point, ...point.free }, vector);
       return trace.constituents(pairedSumValue(row, row.ordinary, vector, point.coveringColumn));
     });
   }
-  const exceptional = { phase: multiplier.div(2).add(new Rational(1, 4)), partition };
+  const exceptional = oppositeSlot(multiplier, partition);
   if (twoRunnerData(partition).core >= 2) {
     const row = staircaseSpinCharacter(q, {
       ...data,
@@ -172,7 +175,7 @@ export function spinPacket(fieldSize: number | bigint, label: SpinPacketParamete
     }
     return packet(row, row.form, 4, (point) => Object.freeze(row.values(point).flat()));
   }
-  const exceptional = { phase: multiplier.div(2).add(new Rational(1, 4)), partition };
+  const exceptional = oppositeSlot(multiplier, partition);
   const row = mixedSpinCharacter(q, { ...label, exceptional });
   if (row.kind === 'spinor') {
     return packet(row, 'split', 2, (point) => row.values(point, point.column ?? {}));

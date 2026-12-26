@@ -23,6 +23,17 @@ export function spinLift(
   return { ...vector, lift: checkedSign(point.lift, 'Spin lift') };
 }
 
+/** Validate the spinor and covering marks before testing signed support. */
+export function markedSpinLift(
+  q: bigint,
+  dimension: number,
+): (point: Projection & Pick<SignedSpinClass, 'spinor'>) => SpinLift {
+  return (point) => {
+    checkedSign(point.spinor, 'Spinor mark');
+    return spinLift(point, q, dimension);
+  };
+}
+
 /** Charge all contributing flags and assignments to the same evaluation limit. */
 export function spinTermCounter(limit: number, message: string): () => void {
   let remaining = limit;

@@ -9,7 +9,7 @@ import { mixedDifference } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTrace, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
 import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
-import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
+import { markedSpinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { HalfSpinColumn } from '../half-spin/HalfSpinTypes.js';
 import { spinColumnValue } from '../half-spin/HalfSpinSeries.js';
@@ -149,10 +149,9 @@ export function orthogonalSpinReturn(
   } = order;
   const words = mixedExpansion(order);
   const sums = ordinaryReturn(order);
-  function vector(point: OrthogonalReturnPoint): SpinLift {
-    checkedSign(point.spinor, 'Spinor mark');
-    return spinLift(point, q, dimension);
-  }
+
+  const vector = markedSpinLift(q, dimension);
+
   function evaluate(point: OrthogonalReturnPoint, v: SpinLift): MixedSpinTrace {
     return mixedDifference(order, words, point, v, () => 1);
   }

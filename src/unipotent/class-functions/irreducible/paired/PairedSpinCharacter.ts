@@ -1,5 +1,5 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { spinLift, spinTermCounter } from '../spin/SpinEvaluation.js';
+import { spinLift, spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
@@ -67,9 +67,13 @@ export function* pairedSources(
   yield* visit(0, initial, 0);
 }
 
-function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTrace {
-  const { field, coveringSign, dimension } = domain;
-  const vector = spinLift(point, field.q, dimension);
+/** Use the same marked vector class for the paired difference and the ordinary column. */
+export function pairedTrace(
+  domain: PairedDomain,
+  point: PairedSpinClass,
+  vector: SpinLift,
+): PairedSpinTrace {
+  const { field, coveringSign } = domain;
   const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.end);
   if (
     typeof point.cut !== 'function' ||
@@ -122,7 +126,11 @@ export function pairedSpinCharacter(
   q: number | bigint,
   parameter: PairedSpinParameter,
 ): PairedSpinCharacter {
-  const domain = pairedDomain(q, parameter);
+  return pairedRows(pairedDomain(q, parameter));
+}
+
+/** Build the public trace and lazy ordinary sum from a normalized paired spectrum. */
+export function pairedRows(domain: PairedDomain): PairedSpinCharacter {
   let sum: FaithfulSpinCharacter | undefined;
   return Object.freeze({
     fieldSize: domain.field.q,
@@ -132,7 +140,9 @@ export function pairedSpinCharacter(
       sum ??= pairedOrdinary(domain);
       return sum;
     },
-    trace: (point: PairedSpinClass): PairedSpinTrace => pairedTrace(domain, point),
+    trace(point: PairedSpinClass): PairedSpinTrace {
+      return pairedTrace(domain, point, spinLift(point, domain.field.q, domain.dimension));
+    },
     parabolic: (): SignedSpinProduct => pairedParabolic(domain),
   });
 }
