@@ -116,7 +116,11 @@ computes every higher-defect difference, including additional
 exchanged slots. Outside this calculation are the separately rational exceptional
 spaces, the analogous orthogonal factors with graph components
 and combinations of both exceptional slot types outside the
-labels of §17.
+labels of §17. For the pure orthogonal case,
+[Section 26](orthogonal-graph-pairs.md) gives the rational
+pair test and, for four members and square multiplier,
+a projection of one signed Fourier sum onto the two
+differences. Evaluating that sum in general is still open.
 
 ## Half-spin on the other coset
 
