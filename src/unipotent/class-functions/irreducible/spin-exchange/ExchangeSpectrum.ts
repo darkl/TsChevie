@@ -130,6 +130,20 @@ export interface FourSetWeight {
   readonly twiceConstant: LaurentPolynomial;
 }
 
+/** The norm polynomial on a return of degree d, times the normalized
+ * multiplier exponent. The vector sector has zero multiplier shift. */
+export function fourSetPowers(
+  degree: number,
+  exponent: number,
+): Pick<ExchangeRow, 'fieldOrder' | 'multiplierNorm'> {
+  const fieldOrder = q.pow(degree);
+  let multiplierNorm = ZERO;
+  if (exponent !== 0) {
+    multiplierNorm = fieldOrder.sub(1).divExact(q.sub(1)).mul(exponent);
+  }
+  return { fieldOrder, multiplierNorm };
+}
+
 // Each ordinary factor carries an affine weight on one four-set.
 // Separate returns give k,k+(Q−ε)/2. An exchanged 2e-cycle gives
 // (Q+ε)(k+1/2)+δmR, with R=(Q−1)/(q−1).
@@ -223,9 +237,8 @@ export function exchangeSpectrum(
     checkedSign(sign, 'Return sign');
     const { partition, size } = spinPartition(b.partition);
     const scale = checkedSign(b.additiveCharacterSquareClass ?? 1, 'Additive scale');
-    const fieldOrder = q.pow(degree);
+    const { fieldOrder, multiplierNorm } = fourSetPowers(degree, multiplierExponent);
     const modulus = fieldOrder.sub(sign);
-    const multiplierNorm = fieldOrder.sub(1).divExact(q.sub(1)).mul(multiplierExponent);
     const twiceOffset = modulus.add(multiplierNorm.sub(Number(exchanged)).mul(-2 * sign));
     const coordinate = Object.freeze({
       name,

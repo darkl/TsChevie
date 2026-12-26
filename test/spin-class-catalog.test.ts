@@ -14,6 +14,14 @@ import {
 } from '../src/index.js';
 import { evenJordanTotals } from './fixtures/verify-even-orthogonal-jordan.ts';
 
+function unitaryOrder(rank: number): LaurentPolynomial {
+  let order = q.pow((rank * (rank - 1)) / 2);
+  for (let j = 1; j <= rank; j++) {
+    order = order.mul(q.pow(j).sub((-1) ** j));
+  }
+  return order;
+}
+
 function mass(families: Iterable<SpinClassFamily>): RationalLaurentPolynomial {
   let sum = new RationalLaurentPolynomial(0);
   for (const { multiplicity: m, classSize: s } of families) {
@@ -212,10 +220,7 @@ it('keeps the volume branch and the reduced half determinant on both sides of mi
 it('retains a unique SO end representative for an improper matching in nonsplit rank thirteen', () => {
   const rank = 13;
   const catalog = spinClassCatalog(2 * rank, 7, 'nonsplit');
-  let order = q.pow((rank * (rank - 1)) / 2);
-  for (let j = 1; j <= rank; j++) {
-    order = order.mul(q.pow(j).sub((-1) ** j));
-  }
+  const order = unitaryOrder(rank);
   const [first, second, third, fourth] = catalog.families();
   expect(first.fusion.soCentralizerOrder).toEqual(order);
   expect(first.branch.kind).toBe('distinct');
@@ -228,6 +233,28 @@ it('retains a unique SO end representative for an improper matching in nonsplit 
   }
   expect(first.specialize(7).point.primary[0]).toMatchObject({ phase: new Rational(1, 4) });
   expect(third.specialize(7).point.primary[0]).toMatchObject({ phase: new Rational(3, 4) });
+});
+
+// At rank six the quotient lattice η kills V_{1−η}. On the even end
+// of the unitary order-four class, (n+R)/2=6, so V₀ fixes each lift.
+it('uses the dual volume for the kernel, class size and stabilizer in rank six', () => {
+  const catalog = spinClassCatalog(12, 7);
+  const [first] = catalog.families({ quotient: 0 });
+  const [second] = catalog.families({ quotient: 1 });
+  expect(first.quotient.kernel).toEqual(['1', 'V1']);
+  expect(second.quotient.kernel).toEqual(['1', 'V0']);
+  expect(first.quotient.stabilizer).toEqual(['1']);
+  expect(second.quotient.stabilizer).toEqual(['1', 'V0']);
+  expect(first.orbit).toHaveLength(2);
+  expect(second.orbit).toHaveLength(1);
+  // The centralizer projects onto the spinor signs of U6, so its order
+  // in Spin equals the SO centralizer order before the kernel quotient.
+  const unitary = unitaryOrder(6);
+  expect(first.centralizerOrder).toEqual(new RationalLaurentPolynomial(unitary, 2));
+  expect(second.centralizerOrder).toEqual(new RationalLaurentPolynomial(unitary));
+  expect(first.classSize).toEqual(
+    new RationalLaurentPolynomial(second.classSize.numerator.mul(2), second.classSize.denominator),
+  );
 });
 
 // The split D4 diagram identifies either full rational quotient with SO8+.

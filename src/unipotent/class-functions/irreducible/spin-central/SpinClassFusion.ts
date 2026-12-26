@@ -7,10 +7,15 @@ import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import type { HalfSpinObstruction } from '../assembly/HalfSpinLevi.js';
 import { chainCounts, orthogonalCentralizerDimension } from '../signed/OrdinaryFlags.js';
-import { checkedSign } from '../signed/SignedSpinDomain.js';
+import { checkedSign, primitiveForm } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import type { SpinFieldResidue, SpinPacketOrbit } from '../spin-packets/PacketShape.js';
-import { rationalVolumes, volumeKernels, type HalfSpinKernel } from './SpinCentre.js';
+import {
+  spinKernels,
+  type HalfSpinKernel,
+  type SpinCentralElement,
+  type SpinKernels,
+} from './SpinCentre.js';
 import { spinClassFrame, type SpinClassFibre, type SpinClassMarks } from './SpinClassFibre.js';
 import {
   fusionOrbit,
@@ -27,8 +32,7 @@ import {
   type SpinOrbitOptions,
 } from './SpinClassTransport.js';
 
-/** Central translations of Spin. V₁=zV₀ and V₀²=z^n in dimension 2n. */
-export type SpinCentralElement = '1' | 'z' | 'V0' | 'V1';
+export type { SpinCentralElement } from './SpinCentre.js';
 
 /** Relative coordinates in the two frames over g and −g. The two
  * obstruction bits belong to a selected Levi position, independently of the frame. */
@@ -53,9 +57,11 @@ export interface SpinQuotientFusion {
 export interface SpinClassFusionBranch extends SpinNegationCase {
   /** Representatives in fibre order, followed by the opposite fibre if distinct. */
   readonly spinClasses: readonly SpinFusionMarks[];
-  /** Individual lifts and their vector images before projective descent. */
+  /** Trivial kernel, retaining each Spin class separately. */
   readonly spin: SpinQuotientFusion;
+  /** Vector projection, with the two central lifts identified. */
   readonly omega: SpinQuotientFusion;
+  /** Quotient by the full rational centre, including the volumes when present. */
   readonly projectiveOmega: SpinQuotientFusion;
   /** Quotients of rational Spin only, ordered by their weight lattices. */
   readonly halfSpin: readonly (HalfSpinKernel & SpinQuotientFusion)[];
@@ -101,13 +107,7 @@ function fixedOrder(block: SignedSpinFixed, minus: Sign): LaurentPolynomial {
     const rank = Math.floor(multiplicity / 2);
     let form: SpinClassFibre['form'] | undefined;
     if (length % 2 !== 0) {
-      const determinant = block.signs[index++];
-      if (multiplicity % 2 === 0) {
-        form = 'split';
-        if (determinant !== minus ** rank) {
-          form = 'nonsplit';
-        }
-      }
+      form = primitiveForm(multiplicity, block.signs[index++], minus);
       order = order.mul(2);
     }
     order = order.mul(orthogonalFactorOrder(rank, form));
@@ -131,7 +131,8 @@ function centralizer(point: SpinFusionProjection, minus: Sign): LaurentPolynomia
   return order.divExact(determinantIndex);
 }
 
-function frameAction(fibre: SpinClassFibre, volumes: boolean, comparison?: SpinClassMarks) {
+function frameAction(fibre: SpinClassFibre, kernels: SpinKernels, comparison?: SpinClassMarks) {
+  const { volumes } = kernels;
   if (!volumes && comparison !== undefined) {
     throw new RangeError('A second reference requires a rational volume');
   }
@@ -139,7 +140,7 @@ function frameAction(fibre: SpinClassFibre, volumes: boolean, comparison?: SpinC
   const spinor = checkedSign(change.spinor, 'Opposite spinor mark');
   const lift = checkedSign(change.lift, 'Opposite covering lift');
   const rank = fibre.dimension / 2;
-  const halfSpin = volumes && volumeKernels(fibre.dimension).length > 0;
+  const halfSpin = kernels.halfSpin.length > 0;
 
   function validate(marks: SpinFusionMarks): void {
     if (marks.side !== 0 && !(volumes && marks.side === 1)) {
@@ -180,7 +181,7 @@ function frameAction(fibre: SpinClassFibre, volumes: boolean, comparison?: SpinC
     const { volume, kernel } = marks.obstruction;
     return Object.freeze({ ...next, obstruction: Object.freeze({ volume, kernel }) });
   }
-  return { validate, translate, spinor, lift };
+  return { validate, translate, spinor, lift, kernels };
 }
 
 type Action = ReturnType<typeof frameAction>;
@@ -260,25 +261,18 @@ function fusionBranch(
     });
   }
 
-  const quotient = (kernel: readonly SpinCentralElement[]) =>
+  const { kernels } = action;
+  const quotient = ({ kernel }: SpinKernels['spin']) =>
     fuseKernel(kernel, spinClasses, classIndex, action.translate, order);
-  const centre: SpinCentralElement[] = ['1', 'z'];
-  const halfSpin: (HalfSpinKernel & SpinQuotientFusion)[] = [];
-  if (kind !== 'no-volume') {
-    centre.push('V0', 'V1');
-    const names = ['V0', 'V1'] as const;
-    for (const kernel of volumeKernels(fibre.dimension)) {
-      const volume = names[kernel.volumeIndex];
-      halfSpin.push(Object.freeze({ ...kernel, ...quotient(['1', volume]) }));
-    }
-  }
+  const halfSpin = kernels.halfSpin.map((k) => Object.freeze({ ...k, ...quotient(k) }));
+
   return Object.freeze({
     ...branch,
     spinClasses: Object.freeze(spinClasses),
     classIndex,
-    spin: quotient(['1']),
-    omega: quotient(['1', 'z']),
-    projectiveOmega: quotient(centre),
+    spin: quotient(kernels.spin),
+    omega: quotient(kernels.omega),
+    projectiveOmega: quotient(kernels.projectiveOmega),
     halfSpin: Object.freeze(halfSpin),
   });
 }
@@ -309,8 +303,9 @@ export function spinClassFusion(
     minus,
   } = spinClassFrame(point, residue, fusionOrbit);
   const projection = Object.freeze({ primary, orientation: fibre.orientation });
-  const volumes = rationalVolumes(fibre.dimension, fibre.form, residue);
-  const action = frameAction(fibre, volumes, comparison);
+  const kernels = spinKernels(fibre, residue);
+  const { volumes } = kernels;
+  const action = frameAction(fibre, kernels, comparison);
   const conditions = nonSelfDualCycleConditions(
     orbits.map(({ degree, sign, element }) => ({ length: degree, sign, element })),
     symbolicConstant(1),
@@ -330,7 +325,7 @@ export function spinClassFusion(
   if (volumes) {
     opposite = oppositeProjection(projection, minus);
     lift = oppositeLift(domain, fixed.get(-1), fibre);
-    matches = negationTests(orbits, minus, residue);
+    matches = negationTests(orbits, residue);
   }
 
   const branches = Object.freeze(

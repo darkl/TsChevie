@@ -95,6 +95,31 @@ export function quadraticSigns(q: bigint): QuadraticSigns {
   return { minus, two };
 }
 
+/** Quadratic character of −1 on a return of order q^d−s.
+ * Negating the start multiplies its quadratic mark by this sign. */
+export function negationCharacter(
+  { degree, sign }: Pick<DecoratedTraceOrbit, 'degree' | 'sign'>,
+  minus: Sign,
+): Sign {
+  return (sign * minus ** degree) as Sign;
+}
+
+/** Witt form of an orthogonal space from its determinant. Odd dimension
+ * has no Witt choice in the connected orthogonal order and class formulas. */
+export function primitiveForm(
+  dimension: number,
+  determinant: number,
+  minus: Sign,
+): 'split' | 'nonsplit' | undefined {
+  if (dimension % 2 !== 0) {
+    return undefined;
+  }
+  if (determinant === minus ** (dimension / 2)) {
+    return 'split';
+  }
+  return 'nonsplit';
+}
+
 /** Validate a Jordan or signed cycle partition, allowing the empty Weyl partition. */
 export function spinPartitionSize(parts: readonly number[]): number {
   let total = 0;

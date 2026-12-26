@@ -13,17 +13,16 @@ const catalog = spinClassCatalog(8, 3);
 catalog.classNumber('projectiveOmega').evaluate(3).toBigInt(); // 114n
 const target = { quotient: 0 } as const;
 catalog.classNumber(target).evaluate(3).toBigInt(); // 194n
-const counts = catalog.halfSpinCounts(0);
-counts.fusedImage.evaluate(3).toBigInt(); // 148n
-counts.nonlifting.evaluate(3).toBigInt(); // 102n
-counts.total.evaluate(3).toBigInt(); // 250n
+Array.from(catalog.classes(3, target)).length; // 194
 ```
 
 `families(target)`, `order(target)` and `classNumber(target)` work before
 choosing a field. Use `'spin'` (default), `'omega'`, `'projectiveOmega'`
 or a half-spin lattice `{ quotient: 0 }` or `{ quotient: 1 }`.
-The latter are available in split dimension divisible by four, at least
-eight. The targets are the **finite images of rational Spin**.
+The two half-spin targets are available in split dimension divisible by
+four, at least eight. Each target uses conjugacy in the **finite image
+of rational Spin**. For the larger rational half-spin group see the
+[counts by coset](#full-rational-half-spin-counts).
 
 Each family has an exact `centralizerOrder`, `classSize` and
 `multiplicity`. One tuple of eigenvalue coordinates gives one class.
@@ -118,10 +117,32 @@ The orbit of each lift gives its image centralizer and class size.
 
 ## Full rational half-spin counts
 
-The method `halfSpinCounts(quotient)` counts classes in the two cosets
-of the full rational group. The catalog's representative iterators cover
-the finite image. The diagonal action on the image and the lifting
-obstruction on the other coset are separate from central multiplication.
+Write $I$ for the finite image of Spin and $H$ for the full group of
+rational half-spin points. Then $[H:I]=2$. The method
+`halfSpinCounts(quotient)` returns five polynomials on the selected
+field branch. In split dimension eight at $q=3$, the diagonal action
+joins 46 pairs of image classes.
+
+```ts
+import { spinClassCatalog } from 'tschevie';
+
+const counts = spinClassCatalog(8, 3).halfSpinCounts(0);
+counts.image.evaluate(3).toBigInt(); // 194n
+counts.exchangedPairs.evaluate(3).toBigInt(); // 46n
+counts.fusedImage.evaluate(3).toBigInt(); // 148n
+counts.nonlifting.evaluate(3).toBigInt(); // 102n
+counts.total.evaluate(3).toBigInt(); // 250n
+```
+
+| Conjugacy classes            | Count        | Representatives                                                                                      |
+| ---------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| $I$ acting on itself         | `image`      | `classes(q, { quotient })`                                                                           |
+| $H$ acting on $I$            | `fusedImage` | Supply an image lift for evaluation. The iterator keeps the two members of a diagonal pair separate. |
+| $H$ acting on $H\setminus I$ | `nonlifting` | Supply a [twisted lift](half-spin.md#a-marked-nonlifting-class) satisfying $F(x)=V_\rho x$.          |
+
+The catalog counts the last two sets without enumerating individual
+$H$-class representatives. For the corresponding diagonal action on
+characters, use [`halfSpinOrbits`](spin-character-catalog.md#the-two-actions).
 
 Let $R$ be the class number of the image and $E$ the number of
 exchanged pairs of its irreducibles for the quotient's diagonal action.

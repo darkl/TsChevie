@@ -39,7 +39,12 @@ export interface SpinCentralCondition {
 }
 
 type Form = 'split' | 'nonsplit';
+type VolumePhase = Omit<SpinVolumeCongruence, 'modulus'>;
+/** Unreduced quarter-turn coefficients at the chosen odd residue. */
+export type VolumeFormula = (residue: SpinFieldResidue) => VolumePhase;
+
 const residues = [1, 3, 5, 7] as const;
+const fourthRoots = [0, 1, 2, 3].map((k) => CyclotomicNumber.rootOfUnity(4, k));
 
 function quarters(x: number): number {
   return ((x % 4) + 4) % 4;
@@ -65,7 +70,7 @@ export function centralCondition(
   dimension: number,
   sign: Sign,
   residue: SpinFieldResidue,
-  phase?: Omit<SpinVolumeCongruence, 'modulus'>,
+  phase?: VolumePhase,
 ): SpinCentralCondition {
   if (phase === undefined) {
     return Object.freeze({ residue, projectiveOmega: sign === 1, halfSpin: Object.freeze([]) });
@@ -87,11 +92,33 @@ export function centralCondition(
   });
 }
 
+/** Express a paired packet's constant central phase in the same coordinates
+ * as an ordinary row. Free four-sets have zero slope on either volume. */
+export function packetCondition(
+  dimension: number,
+  residue: SpinFieldResidue,
+  centre: SpinCentralCharacter,
+  coordinates: number,
+): SpinCentralCondition {
+  const { coveringSign, volumes } = centre;
+  if (volumes === undefined) {
+    return centralCondition(dimension, coveringSign, residue);
+  }
+  const offset = fourthRoots.findIndex((root) => volumes[0].equals(root));
+  if (offset === -1) {
+    throw new Error('A central volume must have order dividing four');
+  }
+  return centralCondition(dimension, coveringSign, residue, {
+    offset,
+    weights: Array<number>(coordinates).fill(0),
+  });
+}
+
 function branches(
   dimension: number,
   form: Form,
   sign: Sign,
-  phase: (residue: SpinFieldResidue) => Omit<SpinVolumeCongruence, 'modulus'>,
+  phase: VolumeFormula,
 ): readonly SpinCentralCondition[] {
   return Object.freeze(
     residues.map((residue): SpinCentralCondition => {
@@ -105,21 +132,31 @@ function branches(
 
 /** Restrict the scalar central-product condition to the SO factor.
  * The Clifford norm twist is trivial on both Spin lifts of −I. */
+export function vectorVolume(
+  dimension: number,
+  form: Form,
+  row: OrthogonalJordanCharacter,
+  twist: boolean,
+): VolumeFormula {
+  const test = orthogonalScalarDescent(row, Math.floor(dimension / 2), form);
+  const weights = test.weights.slice(0, -1).map((w) => 2 * w);
+  if (twist) {
+    weights.push(0);
+  }
+  return (residue) => ({
+    weights,
+    offset: 2 * Number((test.offset?.evaluate(residue).toBigInt() ?? 0n) % 2n),
+  });
+}
+
+/** Vector central tests on all four odd residue classes. */
 export function vectorCentralConditions(
   dimension: number,
   form: Form,
   row: OrthogonalJordanCharacter,
   twist: boolean,
 ): readonly SpinCentralCondition[] {
-  const test = orthogonalScalarDescent(row, Math.floor(dimension / 2), form);
-  const weights = test.weights.slice(0, -1).map((w) => 2 * w);
-  if (twist) {
-    weights.push(0);
-  }
-  return branches(dimension, form, 1, (residue) => ({
-    weights,
-    offset: 2 * Number((test.offset?.evaluate(residue).toBigInt() ?? 0n) % 2n),
-  }));
+  return branches(dimension, form, 1, vectorVolume(dimension, form, row, twist));
 }
 
 interface Return {
@@ -131,21 +168,19 @@ interface Return {
 /** Pair the faithful lift with V₀ on singleton cycles. The quadratic
  * factor contributes mr(q−1) quarters. A GL/U primary contributes
  * |λ|·(2εk + (1−ε−d)m). Reversing a frame adds the vector kernel sign. */
-export function faithfulCentralConditions(
-  dimension: number,
-  form: Form,
+export function faithfulVolume(
   rank: number,
   orientation: Sign,
   factors: readonly Return[],
   twist: boolean,
-): readonly SpinCentralCondition[] {
+): VolumeFormula {
   let adjustment = 0;
   const free = factors.map(({ degree, sign, partition }) => {
     const size = spinPartitionSize(partition);
     adjustment += (1 - sign - degree) * size;
     return 2 * size * sign;
   });
-  return branches(dimension, form, -1, (residue) => {
+  return (residue) => {
     let m = quarters(rank * (residue - 1) + adjustment);
     let offset = 1 - orientation;
     // The multiplier coordinate is odd. Its actual residue modulo four
@@ -159,7 +194,19 @@ export function faithfulCentralConditions(
       weights.push(0);
     }
     return { weights, offset };
-  });
+  };
+}
+
+/** Faithful central tests on all four odd residue classes. */
+export function faithfulCentralConditions(
+  dimension: number,
+  form: Form,
+  rank: number,
+  orientation: Sign,
+  factors: readonly Return[],
+  twist: boolean,
+): readonly SpinCentralCondition[] {
+  return branches(dimension, form, -1, faithfulVolume(rank, orientation, factors, twist));
 }
 
 /** Evaluate a central test on integer determinant residues, in quarters. */
@@ -178,16 +225,25 @@ export function resolveCentre(
   conditions: readonly SpinCentralCondition[],
   q: bigint,
   exponents: readonly bigint[],
-  action?: (index: 0 | 1) => readonly HalfSpinOrbit[],
 ): SpinCentralCharacter {
   const branch = conditions.find((c) => BigInt(c.residue) === q % 8n);
   if (branch === undefined) {
     throw new RangeError('A Spin central character requires an odd field');
   }
-  const { volume } = branch;
+  return branchCentre(dimension, sign, branch, exponents);
+}
+
+/** Evaluate the chosen field branch, preserving any known diagonal action. */
+export function branchCentre(
+  dimension: number,
+  sign: Sign,
+  { volume }: SpinCentralCondition,
+  exponents: readonly bigint[],
+  action?: (index: 0 | 1) => readonly HalfSpinOrbit[],
+): SpinCentralCharacter {
   if (volume === undefined) {
     return spinCentre(dimension, sign);
   }
   const power = volumeExponent(volume, exponents);
-  return spinCentre(dimension, sign, CyclotomicNumber.rootOfUnity(4, power), action);
+  return spinCentre(dimension, sign, fourthRoots[power], action);
 }

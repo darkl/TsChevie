@@ -2,6 +2,7 @@ import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/Cycl
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { orthogonalFactorOrder } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { primitiveForm } from '../signed/SignedSpinDomain.js';
 import { chainCounts } from '../signed/OrdinaryFlags.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { twistColumn, vectorSeries, type LocalTwist } from './SpinGreenSeries.js';
@@ -18,14 +19,7 @@ const one = new Polynomial([1]);
 const half = new Rational(1, 2);
 
 function connectedOrder(size: number, determinant: number, minus: Sign): LaurentPolynomial {
-  const rank = Math.floor(size / 2);
-  if (size % 2 !== 0) {
-    return orthogonalFactorOrder(rank, undefined);
-  }
-  if (minus ** rank === determinant) {
-    return orthogonalFactorOrder(rank, 'split');
-  }
-  return orthogonalFactorOrder(rank, 'nonsplit');
+  return orthogonalFactorOrder(Math.floor(size / 2), primitiveForm(size, determinant, minus));
 }
 
 // |O(M)| / (2 |O(a^⊥)|). In dimension one the complement is trivial.

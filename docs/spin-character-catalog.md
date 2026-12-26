@@ -29,7 +29,9 @@ const packet = spinPacket(row.fieldSize, row.parameter);
 The targets are **finite images of Spin**. Keep the rational lift marks on
 the argument, available from the [class catalog](spin-class-catalog.md)
 and [central class fusion](spin-class-fusion.md).
-The full rational half-spin group has an additional coset.
+The full rational half-spin group joins diagonally conjugate image classes
+and has an additional coset. Use the [counts by coset](spin-class-catalog.md#full-rational-half-spin-counts)
+to compare the image rows with the full group.
 
 ## Working before choosing a field
 
@@ -92,6 +94,9 @@ rows and represents two exchanged pairs. The pairing uses the
 [actual diagonal pullback](spin-assembly.md#matching-unequal-nonsquare-returns).
 Supply the cocycle as the third argument of `family.specialize` or a
 function returning it as the third argument of `halfSpinOrbits`.
+The callback receives the packet whose matching needs the comparison.
+In the unmarked case both matchings contribute two induced rows to
+the full group, so the class counts are independent of this choice.
 The kernel index, class lifting bit and Levi obstruction are independent.
 
 ## Counting and choosing the free starts

@@ -1,14 +1,14 @@
-import { RationalLaurentPolynomial as Polynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { RationalLaurentPolynomial as Polynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import {
   addClassCounts,
   scaleClassCount,
-} from '../../catalogs/projective/ProjectiveTraceCounts.js';
-import { quadraticSigns } from '../signed/SignedSpinDomain.js';
-import { volumeExponent } from '../spin-central/SpinConditions.js';
-import type { SpinDomain } from './CatalogDomain.js';
-import { markOrbits } from './ClassLabels.js';
-import { orbitCounts } from './DualOrbits.js';
-import { spinCharacterCatalog, type SpinCharacterFamily } from './SpinCharacterCatalog.js';
+} from '../../../catalogs/projective/ProjectiveTraceCounts.js';
+import { quadraticSigns } from '../../signed/SignedSpinDomain.js';
+import { halfSpinKernel } from '../../spin-central/SpinCentre.js';
+import { volumeExponent } from '../../spin-central/SpinConditions.js';
+import type { SpinDomain } from '../CatalogDomain.js';
+import { markOrbits, orbitCounts } from '../DualOrbits.js';
+import { spinCharacterCatalog, type SpinCharacterFamily } from '../rows/SpinCharacterCatalog.js';
 
 /** Separate class counts in the index-two extension of a finite half-spin image. */
 export interface HalfSpinClassCounts {
@@ -62,7 +62,7 @@ function exchanged(f: SpinCharacterFamily, quotient: 0 | 1): Polynomial {
     // Diagram conjugation exchanges those images and preserves this locus.
     return scaleClassCount(multiplicity, 1, 2);
   }
-  const kernel = source.centre.halfSpin.find((k) => k.quotient === quotient);
+  const kernel = halfSpinKernel(source.centre, quotient);
   if (!kernel) {
     return zero;
   }

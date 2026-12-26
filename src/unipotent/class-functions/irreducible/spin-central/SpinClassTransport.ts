@@ -15,7 +15,12 @@ import type {
   SymbolicClassCondition,
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
-import { primaryQuadratic } from '../signed/SignedSpinDomain.js';
+import {
+  negationCharacter,
+  primaryQuadratic,
+  quadraticSigns,
+  type QuadraticSigns,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinPhase, SpinPowers, type SpinPacketPower } from '../spin-expressions/SpinPhases.js';
 import type { SpinFieldResidue, SpinPacketOrbit } from '../spin-packets/PacketShape.js';
@@ -142,8 +147,7 @@ export function fusionOrbit(block: SpinPacketOrbit, partition: readonly number[]
 }
 
 function oppositeSign(block: SpinPacketOrbit, minus: Sign): Sign {
-  // (−1)^((q^d−s)/2) = s κ(−1)^d.
-  return (block.quadratic * block.sign * minus ** block.degree) as Sign;
+  return (block.quadratic * negationCharacter(block, minus)) as Sign;
 }
 
 /** Carry the marked side of each reciprocal pair with the eigenvalue.
@@ -179,21 +183,16 @@ function selfMatch(
   block: SpinPacketOrbit,
   power: number,
   inverse: boolean,
-  residue: SpinFieldResidue,
+  { minus, two }: QuadraticSigns,
 ): boolean {
   const { degree, sign, quadratic } = block;
   if (power === 0) {
-    return (
-      degree === 1 &&
-      inverse &&
-      (residue - sign) % 4 === 0 &&
-      (-1) ** ((residue - sign) / 4) === quadratic
-    );
+    // The order-four orbit has sign κ(−1) and quadratic character κ(2).
+    return degree === 1 && inverse && sign === minus && quadratic === two;
   }
   if (2 * power !== degree || sign !== 1) {
     return false;
   }
-  const minus = (-1) ** ((residue - 1) / 2);
   const expected = minus ** power;
   if (inverse) {
     return expected === quadratic;
@@ -204,8 +203,7 @@ function selfMatch(
 function orbitMatches(
   orbits: readonly SpinPacketOrbit[],
   source: SpinPacketOrbit,
-  minus: Sign,
-  residue: SpinFieldResidue,
+  signs: QuadraticSigns,
 ): readonly SpinNegationTest[] {
   const { degree, sign, partition } = source;
   const left = elementProduct([symbolicConstant(-1), source.element]).expression;
@@ -214,7 +212,7 @@ function orbitMatches(
     if (
       block.degree !== degree ||
       block.sign !== sign ||
-      block.quadratic !== oppositeSign(source, minus) ||
+      block.quadratic !== oppositeSign(source, signs.minus) ||
       !same(block.partition, partition)
     ) {
       continue;
@@ -222,7 +220,7 @@ function orbitMatches(
     for (let power = 0; power < degree; power++) {
       const start = symbolicFrobenius(block.element, power);
       for (const inverse of [false, true]) {
-        if (source === block && !selfMatch(block, power, inverse, residue)) {
+        if (source === block && !selfMatch(block, power, inverse, signs)) {
           continue;
         }
         let right = start.expression;
@@ -256,10 +254,10 @@ function orbitMatches(
  * of permutations of repeated primary types is necessary. */
 export function negationTests(
   orbits: readonly SpinPacketOrbit[],
-  minus: Sign,
   residue: SpinFieldResidue,
 ): readonly (readonly SpinNegationTest[])[] {
-  return Object.freeze(orbits.map((o) => orbitMatches(orbits, o, minus, residue)));
+  const signs = quadraticSigns(BigInt(residue));
+  return Object.freeze(orbits.map((o) => orbitMatches(orbits, o, signs)));
 }
 
 /** Alternatives for proper conjugacy under central negation. */

@@ -12,7 +12,7 @@ to find the input requirements for each group. The guides give worked examples.
 - [Linear and unitary groups](type-a-character-values.md#coverage) and [intermediate central quotients](central-descent.md#intermediate-type-a-groups)
 - [Symplectic mixed classes](unipotent-mixed-values.md) and [orthogonal characters](#ordinary-orthogonal-characters)
 - [Orthogonal similitudes](orthogonal-similitudes.md#ordinary-rows-on-all-components) and [characteristic-two outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
-- [Spin packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
+- [Spin row](spin-character-catalog.md) and [class catalogs](spin-class-catalog.md), [packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
@@ -1560,12 +1560,12 @@ The source map in `docs/classical-theory/scope.md` and the papers in
 No further ordinary coefficient is identified for their marked domains.
 The main implementation gaps concern how those inputs are represented.
 
-1. **Represent the full rational half-spin classes.** The
-   [class catalog](spin-class-catalog.md) enumerates both finite images
-   and counts the two rational cosets after diagonal fusion. Individual
-   representatives for the full group require the diagonal transporter
-   on marked image classes and a separate enumeration of twisted lifts
-   on the nonlifting coset.
+1. **Enumerate full rational half-spin classes.** The
+   [class catalog](spin-class-catalog.md#full-rational-half-spin-counts)
+   gives individual representatives in both finite Spin images and
+   full-group counts by coset. Choosing one representative per full-group
+   class requires the diagonal transporter on image classes and twisted
+   lifts $F(x)=V_\rho x$ on the nonlifting coset.
 2. **Enumerate only when families are needed.** For intermediate A, fuse
    determinant marks under kernel translates and divide the dual labels by
    the allowed determinant twists. Raw-matrix recognition and

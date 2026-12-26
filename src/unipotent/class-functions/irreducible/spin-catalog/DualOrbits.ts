@@ -1,13 +1,14 @@
 import { q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { Rational, integer } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { bipartitions, type Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  bipartitions,
+  comparePartitions,
+  type Bipartition,
+} from '../../../classical/characters/ClassicalSymbols.js';
 import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
 import { mobius, primaryMultiplicity } from '../../catalogs/PrimaryCounting.js';
-import { dualFourSet, fourSetPhase } from '../paired/PairedSpectrum.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
-import { quadraticSigns } from '../signed/SignedSpinDomain.js';
+import { negationCharacter, quadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 /** Return of a Frobenius orbit of {y,−y,μ/y,−μ/y} after degree steps. */
@@ -22,16 +23,29 @@ export interface SpinOrbitType {
 /** One cyclic parameter k with partitions on the marked side and its negative.
  * Empty sides are allowed on separate returns. An exchange repeats the first partition. */
 export interface SpinDualCoordinate extends SpinOrbitType {
+  /** Residues lie in [0, q^degree − sign). */
   readonly modulus: LaurentPolynomial;
+  /** Partition on the chosen start, empty if only its negative occurs. */
   readonly first: readonly number[];
+  /** Partition on the negative start. Equal to first on an exchanged return. */
   readonly second: readonly number[];
+}
+
+/** A primitive four-set with a marked eigenvalue. On exchanged returns
+ * quadratic is taken on the single linear primary of degree 2d. */
+export interface SpinClassCoordinate extends SpinDualCoordinate {
+  /** Key in the eigenvalue assignment for the reference projection. */
+  readonly name: string;
+  readonly quadratic: Sign;
 }
 
 /** Realizability requires available(q) ≥ required in each pool. */
 export interface SpinOrbitCapacity extends SpinOrbitType {
   /** Character of the marked eigenvalue when counting vector classes. */
   readonly quadratic?: Sign;
+  /** Supply of primitive orbits of this type on the chosen field branch. */
   readonly available: RationalLaurentPolynomial;
+  /** Number of distinct orbits to choose from that supply. */
   readonly required: number;
 }
 
@@ -50,9 +64,7 @@ function* types(rank: number): Generator<SpinOrbitType, void, undefined> {
 
 /** Sort orbit types, then sort actual starts within each type. The ordered
  * decorations on those starts are free, even when two partitions agree. */
-export function* coordinateLists(
-  rank: number,
-): Generator<readonly SpinDualCoordinate[], void, undefined> {
+function* coordinateLists(rank: number): Generator<readonly SpinDualCoordinate[], void, undefined> {
   const pools = [...types(rank)];
   function* visit(
     remaining: number,
@@ -88,6 +100,64 @@ export function* coordinateLists(
   yield* visit(rank, 0);
 }
 
+/** Allocate the free rank between x²=−μ and the other four-sets.
+ * Compare with the simultaneous negation in coordinate order, before
+ * refining any of the starts by their quadratic characters. */
+export function* orbitProfiles(rank: number): Generator<
+  {
+    readonly oppositeSize: number;
+    readonly coordinates: readonly SpinDualCoordinate[];
+    readonly order: number;
+  },
+  void,
+  undefined
+> {
+  for (let oppositeSize = rank; oppositeSize >= 0; oppositeSize--) {
+    for (const coordinates of coordinateLists(rank - oppositeSize)) {
+      let order = 0;
+      for (const { first, second } of coordinates) {
+        order = comparePartitions(first, second);
+        if (order !== 0) {
+          break;
+        }
+      }
+      yield { oppositeSize, coordinates, order };
+    }
+  }
+}
+
+/** For separate returns choose the square side if the two signs differ.
+ * Otherwise put all square orbits before all nonsquare orbits of a type. */
+export function* markOrbits(
+  list: readonly SpinDualCoordinate[],
+  minus: Sign,
+): Generator<readonly SpinClassCoordinate[], void, undefined> {
+  const marked: SpinClassCoordinate[] = [];
+  function* visit(i: number): Generator<readonly SpinClassCoordinate[], void, undefined> {
+    if (i === list.length) {
+      yield marked.slice();
+      return;
+    }
+    const c = list[i];
+    const change = negationCharacter(c, minus);
+    let choices: readonly Sign[] = signs;
+    if (c.exchanged) {
+      // y^(Q−s)=−1, so the (Q²−1)/2 power is (−1)^((Q+s)/2).
+      choices = [-change as Sign];
+    } else if (change === -1) {
+      choices = [1];
+    } else if (i > 0 && sameReturn(c, marked[i - 1]) && marked[i - 1].quadratic === -1) {
+      choices = [-1];
+    }
+    for (const quadratic of choices) {
+      marked.push({ ...c, name: 'x' + (i + 1), quadratic });
+      yield* visit(i + 1);
+      marked.pop();
+    }
+  }
+  yield* visit(0);
+}
+
 // Möbius inversion with return in the Klein four group. An even
 // iterate sends every return to the identity. Remove c²=μ and x²=−μ
 // before inversion, since their four-sets have only two points.
@@ -113,14 +183,16 @@ function available(type: SpinOrbitType, cover: Sign, minus: Sign): RationalLaure
 }
 
 type Pool = SpinOrbitType & { readonly quadratic?: Sign };
-type Coordinate = SpinDualCoordinate & Pool;
+/** Both sides use the same four-set coordinates. Only vector classes refine by sign. */
+export type OrbitCoordinate = SpinDualCoordinate & Pool;
 
 /** Compare the Frobenius return data before refinement by a quadratic character. */
-export function sameReturn(a: SpinOrbitType, b: SpinOrbitType): boolean {
+function sameReturn(a: SpinOrbitType, b: SpinOrbitType): boolean {
   return a.degree === b.degree && a.sign === b.sign && a.exchanged === b.exchanged;
 }
 
-function same(a: Pool, b: Pool): boolean {
+/** Increasing residues are required only within the same refined pool. */
+export function samePool(a: Pool, b: Pool): boolean {
   return sameReturn(a, b) && a.quadratic === b.quadratic;
 }
 
@@ -132,10 +204,10 @@ function refined(
   total: RationalLaurentPolynomial,
   type: Pool,
   residue: SpinFieldResidue,
+  minus: Sign,
 ): RationalLaurentPolynomial {
   const { degree, sign, exchanged, quadratic } = type;
-  const { minus } = quadraticSigns(BigInt(residue));
-  if (quadratic === undefined || exchanged || sign * minus ** degree === -1) {
+  if (quadratic === undefined || exchanged || negationCharacter(type, minus) === -1) {
     return total;
   }
   let bias = ZERO;
@@ -167,7 +239,7 @@ function refined(
 
 /** Count choices of increasing starts independently for each return type. */
 export function orbitCounts(
-  coords: readonly Coordinate[],
+  coords: readonly OrbitCoordinate[],
   cover: Sign,
   residue: SpinFieldResidue,
 ): {
@@ -179,7 +251,7 @@ export function orbitCounts(
   for (let i = 0; i < coords.length; ) {
     const type = coords[i];
     let j = i + 1;
-    while (j < coords.length && same(type, coords[j])) {
+    while (j < coords.length && samePool(type, coords[j])) {
       j++;
     }
     const { degree, sign, exchanged, quadratic } = type;
@@ -189,7 +261,7 @@ export function orbitCounts(
       sign,
       exchanged,
       required: j - i,
-      available: refined(count, type, residue),
+      available: refined(count, type, residue, minus),
     };
     if (quadratic === undefined) {
       capacities.push(pool);
@@ -205,86 +277,4 @@ export function orbitCounts(
     })),
   );
   return { capacities, multiplicity };
-}
-
-function canonical(c: Coordinate, field: bigint, multiplier: Rational, k: bigint): boolean {
-  const modulus = c.modulus.evaluate(field).toBigInt();
-  if (k < 0n || k >= modulus) {
-    return false;
-  }
-  // When negation swaps the quadratic signs, mark the square side
-  // and minimize over Frobenius and inversion on that side alone.
-  const separate = c.quadratic !== undefined && !c.exchanged;
-  if (separate && (k % 2n === 0n) !== (c.quadratic === 1)) {
-    return false;
-  }
-  const squareSide = separate && modulus % 4n === 2n;
-  const start = fourSetPhase(k, modulus, multiplier, c.sign, c.exchanged);
-  let y = start;
-  for (let i = 0; i < c.degree; i++) {
-    for (const [j, x] of dualFourSet(y, multiplier).entries()) {
-      if (squareSide && j % 2 !== 0) {
-        continue;
-      }
-      if ((i !== 0 || j !== 0) && x.sub(start).numerator <= 0n) {
-        return false;
-      }
-    }
-    y = moduloOne(y.mul(field));
-  }
-  return true;
-}
-
-/** The least turn in each primitive orbit gives one origin, without
- * enumerating earlier parameters to test a supplied tuple. */
-export function verifyStarts(
-  coords: readonly Coordinate[],
-  field: bigint,
-  multiplier: Rational,
-  values: readonly (number | bigint)[],
-): readonly bigint[] {
-  if (values.length !== coords.length) {
-    throw new RangeError('Supply one residue for each free four-set');
-  }
-  const ks = values.map((k) => integer(k));
-  for (const [i, c] of coords.entries()) {
-    if (
-      !canonical(c, field, multiplier, ks[i]) ||
-      (i > 0 && same(coords[i - 1], c) && ks[i - 1] >= ks[i])
-    ) {
-      throw new RangeError(
-        'Choose increasing canonical residues on primitive four-sets of each type',
-      );
-    }
-  }
-  return ks;
-}
-
-/** Iterate distinct cyclic choices in the same order as the symbolic binomial factors. */
-export function* orbitStarts(
-  coords: readonly Coordinate[],
-  field: bigint,
-  multiplier: Rational,
-): Generator<readonly bigint[], void, undefined> {
-  const chosen: bigint[] = [];
-  function* visit(i: number): Generator<readonly bigint[], void, undefined> {
-    if (i === coords.length) {
-      yield chosen.slice();
-      return;
-    }
-    const c = coords[i];
-    let start = 0n;
-    if (i > 0 && same(coords[i - 1], c)) {
-      start = chosen[i - 1] + 1n;
-    }
-    const upper = c.modulus.evaluate(field).toBigInt();
-    for (let k = start; k < upper; k++) {
-      if (canonical(c, field, multiplier, k)) {
-        chosen.push(k);
-        yield* visit(i + 1);
-        chosen.pop();
-      }
-    }
-  }
-  yield* visit(0);
 }

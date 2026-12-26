@@ -1,8 +1,5 @@
-import { checkDiagonalCocycle } from '../spin-central/ReturnAction.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { spinCentre, type SpinCentralCharacter } from '../spin-central/SpinCentre.js';
-import { graphCentre, negatorSign, singlePairCentre } from '../spin-central/SpinOrbits.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { finiteField } from '../../../FiniteField.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
@@ -25,6 +22,13 @@ import type { PairedSpinClass } from '../paired/PairedSpinTypes.js';
 import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinLift } from '../spin/SpinEvaluation.js';
+import { checkDiagonalCocycle } from '../spin-central/ReturnAction.js';
+import {
+  halfSpinKernel,
+  spinCentre,
+  type SpinCentralCharacter,
+} from '../spin-central/SpinCentre.js';
+import { graphCentre, negatorSign, singlePairCentre } from '../spin-central/SpinOrbits.js';
 import {
   staircaseSpinCharacter,
   type StaircaseSpinPoint,
@@ -242,7 +246,7 @@ function inducedMembers(
   row: SpinPacket,
   selection: HalfSpinOrbitSelection,
 ): readonly [number, number] {
-  const kernel = row.centre.halfSpin.find((k) => k.quotient === selection.quotient);
+  const kernel = halfSpinKernel(row.centre, selection.quotient);
   if (kernel === undefined) {
     throw new RangeError('The row does not descend to the selected volume quotient');
   }

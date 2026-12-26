@@ -192,6 +192,11 @@ export function packetAttachment(
 
 /** On x=μ/2+1/4 the ordinary residue is (q−ε+2m)/4 with
  * ε=ωκ(−1), 2m=1−ω. This covers both covering signs and both returns. */
+export function oppositeExponent(cover: Sign, sign: Sign): RationalLaurentPolynomial {
+  return new RationalLaurentPolynomial(q.sub(sign).add(1 - cover), 4);
+}
+
+/** Substitute the self-opposite coordinate into its ordinary torus power. */
 export function packetExponent(
   order: PacketShape | VectorOrder,
   coordinate: number,
@@ -201,9 +206,9 @@ export function packetExponent(
     return exponent;
   }
   const omega = order.domain.coveringSign;
-  const epsilon = omega * order.minus;
+  const x = oppositeExponent(omega, (omega * order.minus) as Sign);
   return new RationalLaurentPolynomial(
-    exponent.numerator.mul(q.sub(epsilon).add(1 - omega)),
-    4n * exponent.denominator,
+    exponent.numerator.mul(x.numerator),
+    x.denominator * exponent.denominator,
   );
 }

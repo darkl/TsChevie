@@ -1,12 +1,17 @@
 import { finiteField } from '../../../FiniteField.js';
 import { checkedResidue } from '../signed/SignedSpinDomain.js';
+import { halfSpinKernel, type SpinImages } from '../spin-central/SpinCentre.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
 
 export type SpinForm = 'split' | 'nonsplit';
 
+/** Common vector frame and odd field branch for class and character families. */
 export interface SpinDomain {
+  /** Dimension of the orthogonal vector representation. */
   readonly dimension: number;
+  /** Witt form in even dimension. Odd dimension uses split. */
   readonly form: SpinForm;
+  /** Field size modulo eight. */
   readonly residue: SpinFieldResidue;
 }
 
@@ -32,20 +37,22 @@ export function spinDomain(
   return { dimension, residue, form };
 }
 
-/** Check the lattice before filtering either classes or characters. */
-export function checkImage({ dimension, form }: SpinDomain, target: SpinImage): void {
+/** Read a kernel or its fusion data by image name or weight-lattice index. */
+export function imageData<T>(data: SpinImages<T>, target: SpinImage): T {
   if (typeof target === 'string') {
-    if (!['spin', 'omega', 'projectiveOmega'].includes(target)) {
+    if (target !== 'spin' && target !== 'omega' && target !== 'projectiveOmega') {
       throw new RangeError('Unknown Spin image');
     }
-    return;
+    return data[target];
   }
-  const index = target.quotient;
-  if (dimension < 8 || dimension % 4 !== 0 || form !== 'split' || (index !== 0 && index !== 1)) {
+
+  const kernel = halfSpinKernel(data, target.quotient);
+  if (kernel === undefined) {
     throw new RangeError(
       'Use half-spin quotient 0 or 1 in split dimension divisible by four, at least eight',
     );
   }
+  return kernel;
 }
 
 /** Verify that the prescribed field belongs to this symbolic branch. */

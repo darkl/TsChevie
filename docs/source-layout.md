@@ -508,18 +508,21 @@ on rational primaries, using the same orbit enumeration for fixed and free
 factors. `paired/PairedWords.ts` orders the cycles for both formal and
 specialized traces.
 
-For [Spin row families](spin-character-catalog.md),
-`irreducible/spin-catalog/DualOrbits.ts` counts and orders free four-sets.
-`Spectra.ts` divides the decorated labels by the residual twist.
-`Selector.ts` translates each representative to the ordinary or signed
-character coordinates and `SpinCharacterCatalog.ts` applies the central
-conditions to families, individual rows and diagonal orbits.
+In `irreducible/spin-catalog/`, `CatalogDomain.ts` selects the field
+branch and image. `DualOrbits.ts` counts and orders free four-sets.
+`OrbitStarts.ts` checks a supplied residue tuple or enumerates all
+canonical starts with their phases.
 
-For the [corresponding class families](spin-class-catalog.md),
-`ClassLabels.ts` combines the four-set counts with the Cayley determinant
-conditions. `SpinClassCatalog.ts` selects a central fusion branch for
-each family. `HalfSpinCounts.ts` uses the row permutation to count
-classes in the two cosets of the full rational group.
+- [Row families](spin-character-catalog.md) live in `rows/`.
+  `Spectra.ts` divides the decorated labels by the residual twist.
+  `Selector.ts` translates each representative to ordinary or signed
+  coordinates. `SpinCharacterCatalog.ts` applies the central conditions
+  to families, individual rows and diagonal orbits.
+- [Class families](spin-class-catalog.md) live in `classes/`.
+  `ClassLabels.ts` imposes the Cayley determinant conditions.
+  `SpinClassCatalog.ts` selects a central fusion branch for each
+  family. `HalfSpinCounts.ts` uses the row permutation to count
+  classes in the two cosets of the full rational group.
 
 For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
 `spin-central/SpinConditions.ts` derives the volume congruences from the

@@ -116,7 +116,7 @@ it('keeps both frames of the unequal nonsquare return and conditions the diagona
       f.source.kind === 'paired' &&
       f.rowCount === 4 &&
       f.coordinates.length === 0 &&
-      !f.source.label.exceptional?.length,
+      (f.source.label.exceptional?.length ?? 0) === 0,
   );
   const first = families[0];
   expect(first).toBeDefined();
@@ -337,4 +337,20 @@ it('transports a mixed nonsquare four-set through both ordinary determinant char
     ],
   });
   expect(spinPacket(9, parameter).centre.volumes).toEqual(selection.centre.volumes);
+});
+
+it('uses the same canonical phases in the iterator and direct specialization over F9', () => {
+  const sectors = new Set<number>();
+  for (const packet of spinCharacterCatalog(5, 1).packets(9)) {
+    const { family, residues, rows } = packet;
+    if (family.source.kind !== 'paired' || residues.length === 0) {
+      continue;
+    }
+    const direct = family.specialize(9, residues);
+    sectors.add(family.coveringSign);
+    expect(direct.rows.map((r) => r.parameter)).toEqual(rows.map((r) => r.parameter));
+    expect(direct.centre).toEqual(packet.centre);
+    expect(spinPacket(9, rows[0].parameter).centre).toEqual(packet.centre);
+  }
+  expect(sectors).toEqual(new Set([1, -1]));
 });

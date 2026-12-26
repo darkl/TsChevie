@@ -215,9 +215,8 @@ export {
   type SpinClassCatalog,
   type SpinClassFamily,
   type SpinCatalogClass,
-} from './irreducible/spin-catalog/SpinClassCatalog.js';
-export type { SpinClassCoordinate } from './irreducible/spin-catalog/ClassLabels.js';
-export type { HalfSpinClassCounts } from './irreducible/spin-catalog/HalfSpinCounts.js';
+} from './irreducible/spin-catalog/classes/SpinClassCatalog.js';
+export type { HalfSpinClassCounts } from './irreducible/spin-catalog/classes/HalfSpinCounts.js';
 export type { SpinImage } from './irreducible/spin-catalog/CatalogDomain.js';
 
 export {
@@ -228,8 +227,9 @@ export {
   type SpinCharacterSelection,
   type SpinCharacterTarget,
   type HalfSpinRowOrbit,
-} from './irreducible/spin-catalog/SpinCharacterCatalog.js';
+} from './irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
 export type {
+  SpinClassCoordinate,
   SpinDualCoordinate,
   SpinOrbitCapacity,
   SpinOrbitType,
@@ -237,7 +237,7 @@ export type {
 export type {
   SpinCharacterSource,
   SpinCharacterWeight,
-} from './irreducible/spin-catalog/Selector.js';
+} from './irreducible/spin-catalog/rows/Selector.js';
 
 export {
   spinClassFusion,

@@ -3,6 +3,7 @@ import {
   checkedResidue,
   checkedSign,
   markedProjection,
+  primitiveForm,
   quadraticSigns,
   supported,
 } from '../signed/SignedSpinDomain.js';
@@ -82,10 +83,7 @@ export function spinClassFrame<B extends Omit<SpinPacketOrbit, 'element'>>(
   if (dimension < 3) {
     throw new RangeError('Use a vector space of dimension at least three');
   }
-  let form: SpinClassFibre['form'] = 'split';
-  if (dimension % 2 === 0 && determinant !== minus ** (dimension / 2)) {
-    form = 'nonsplit';
-  }
+  const form = primitiveForm(dimension, determinant, minus) ?? 'split';
 
   // The three nontrivial characters of the two signs are η, η·det₋
   // and det₋. The first two are the signed support tests. A simultaneous

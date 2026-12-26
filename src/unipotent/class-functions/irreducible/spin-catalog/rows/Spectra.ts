@@ -1,18 +1,17 @@
-import { classicalRelativeCharacter } from '../../../levi/shared/ClassicalLeviCharacters.js';
-import { unipotentCharacters } from '../../../UnipotentCharacters.js';
+import { classicalRelativeCharacter } from '../../../../levi/shared/ClassicalLeviCharacters.js';
+import { unipotentCharacters } from '../../../../UnipotentCharacters.js';
 import {
-  comparePartitions,
   symbolFromBipartition,
   type SymbolRows,
-} from '../../../classical/characters/ClassicalSymbols.js';
-import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
-import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
-import type { OrthogonalCharacterCore } from '../orthogonal/OrthogonalCharacterTypes.js';
-import { quadraticSigns, spinPartitionSize } from '../signed/SignedSpinDomain.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
-import type { SpinDomain } from './CatalogDomain.js';
-import { coordinateLists, type SpinDualCoordinate } from './DualOrbits.js';
+} from '../../../../classical/characters/ClassicalSymbols.js';
+import { integerPartitions } from '../../../../classical/characters/SymmetricCharacters.js';
+import { orthogonalCoreGroup } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import { markedSymbol } from '../../orthogonal/OrthogonalPairedExpansion.js';
+import type { OrthogonalCharacterCore } from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { quadraticSigns, spinPartitionSize } from '../../signed/SignedSpinDomain.js';
+import type { Sign } from '../../signed/SignedSpinTypes.js';
+import type { SpinDomain } from '../CatalogDomain.js';
+import { orbitProfiles, type SpinDualCoordinate } from '../DualOrbits.js';
 
 interface FixedLabel {
   readonly rows: SymbolRows;
@@ -150,6 +149,7 @@ export function* spinSpectra(
   const target = 1 - 2 * Number(form === 'nonsplit');
   const { minus } = quadraticSigns(BigInt(residue));
   const cache = new Map<number, readonly FixedLabel[]>();
+
   function labels(r: number): readonly FixedLabel[] {
     let choices = cache.get(r);
     if (choices === undefined) {
@@ -158,34 +158,39 @@ export function* spinSpectra(
     }
     return choices;
   }
+
   for (const coveringSign of signs) {
     const oppositeSign = (minus * coveringSign) as Sign;
     for (let fixed = 0; fixed <= rank; fixed++) {
       for (const choice of fixedChoices(coveringSign, fixed, labels)) {
         const witt = choice.first.witt * (choice.second?.witt ?? 1);
-        for (let a = rank - fixed; a >= 0; a--) {
-          for (const coordinates of coordinateLists(rank - fixed - a)) {
-            let order = choice.order;
-            let sign = witt * oppositeSign ** a;
-            for (const c of coordinates) {
-              if (order === 0) {
-                order = comparePartitions(c.first, c.second);
-              }
-              sign *= c.sign ** (spinPartitionSize(c.first) + spinPartitionSize(c.second));
-            }
-            if (order < 0 || (even && sign !== target)) {
-              continue;
-            }
-            for (const exceptional of integerPartitions(a)) {
-              yield* frames(even, {
-                ...choice,
-                order,
-                coveringSign,
-                coordinates,
-                exceptional,
-                oppositeSign,
-              });
-            }
+        for (const profile of orbitProfiles(rank - fixed)) {
+          const { coordinates, oppositeSize } = profile;
+          let order = choice.order;
+          if (order === 0) {
+            order = profile.order;
+          }
+          if (order < 0) {
+            continue;
+          }
+
+          let sign = witt * oppositeSign ** oppositeSize;
+          for (const c of coordinates) {
+            sign *= c.sign ** (spinPartitionSize(c.first) + spinPartitionSize(c.second));
+          }
+          if (even && sign !== target) {
+            continue;
+          }
+
+          for (const exceptional of integerPartitions(oppositeSize)) {
+            yield* frames(even, {
+              ...choice,
+              order,
+              coveringSign,
+              coordinates,
+              exceptional,
+              oppositeSign,
+            });
           }
         }
       }

@@ -1,35 +1,40 @@
-import { q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
-import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
-import type { SpinPacketParameter } from '../assembly/SpinPacket.js';
-import { orthogonalCharacterDegree } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { ZERO, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { SymbolRows } from '../../../../classical/characters/ClassicalSymbols.js';
+import { rationalValue } from '../../../../green/factorization/GreenPolynomials.js';
+import type { SpinPacketParameter } from '../../assembly/SpinPacket.js';
+import { orthogonalCharacterDegree } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import type {
   OrthogonalCharacterFactor,
   OrthogonalJordanCharacter,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
-import { fourSetPhase } from '../paired/PairedSpectrum.js';
-import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { fourSetPhase } from '../../paired/PairedSpectrum.js';
+import { rationalVolumes, type SpinCentralCharacter } from '../../spin-central/SpinCentre.js';
 import {
   centralCondition,
-  faithfulCentralConditions,
-  vectorCentralConditions,
+  faithfulVolume,
+  packetCondition,
+  vectorVolume,
   type SpinCentralCondition,
-} from '../spin-central/SpinConditions.js';
-import { signedSpinCentre } from '../spin-central/SpinOrbits.js';
+  type VolumeFormula,
+} from '../../spin-central/SpinConditions.js';
+import { packetCentre } from '../../spin-central/SpinOrbits.js';
 import {
+  exchangeSpectrum,
+  fourSetPowers,
   ordinaryFourSetChart,
   type SignedSpinPacketLabel,
-} from '../spin-exchange/ExchangeSpectrum.js';
-import type { FaithfulGSpinCharacter } from '../spin-expressions/FaithfulGSpinCharacter.js';
-import type { SpinDomain } from './CatalogDomain.js';
+} from '../../spin-exchange/ExchangeSpectrum.js';
+import type { FaithfulGSpinCharacter } from '../../spin-expressions/FaithfulGSpinCharacter.js';
+import { oppositeExponent } from '../../spin-packets/PacketOrdinary.js';
+import type { SpinDomain } from '../CatalogDomain.js';
+import type { OrbitTuple } from '../OrbitStarts.js';
 import type { SpinSpectrum } from './Spectra.js';
 
 /** An ordinary factor has exponent slope·k[coordinate] + offset.
  * The self-opposite factor has only an offset. */
 export interface SpinCharacterWeight {
+  /** Zero-based four-set index. The self-opposite slot is constant. */
   readonly coordinate?: number;
   readonly slope: LaurentPolynomial;
   readonly offset: RationalLaurentPolynomial;
@@ -62,11 +67,7 @@ function chart(
   const { coordinates, coveringSign, exceptional, oppositeSign } = spectrum;
   const m = Number(coveringSign === -1);
   const { free, weights } = ordinaryFourSetChart(
-    coordinates.map((c) => {
-      const fieldOrder = q.pow(c.degree);
-      const multiplierNorm = fieldOrder.sub(1).divExact(q.sub(1)).mul(m);
-      return { ...c, partition: c.first, fieldOrder, multiplierNorm };
-    }),
+    coordinates.map((c) => ({ ...c, partition: c.first, ...fourSetPowers(c.degree, m) })),
   );
   const powers: SpinCharacterWeight[] = weights.map(({ coordinate, slope, twiceConstant }) => ({
     coordinate,
@@ -77,7 +78,7 @@ function chart(
     return { factors: free, weights: powers };
   }
   const x = { degree: 1, sign: oppositeSign, partition: exceptional, character: 'x' };
-  const offset = new RationalLaurentPolynomial(q.sub(oppositeSign).add(2 * m), 4);
+  const offset = oppositeExponent(coveringSign, oppositeSign);
   return { factors: [x, ...free], weights: [{ slope: ZERO, offset }, ...powers] };
 }
 
@@ -126,9 +127,10 @@ function endFrame(
 function select(
   { residue }: SpinDomain,
   spectrum: SpinSpectrum,
-  factors: readonly OrthogonalCharacterFactor[],
-  weights: readonly SpinCharacterWeight[],
-): SpinCharacterSource {
+): {
+  readonly factors: readonly OrthogonalCharacterFactor[];
+  readonly source: SpinCharacterSource;
+} {
   const { first, coveringSign, paired, disconnected, coordinates, exceptional, orientation } =
     spectrum;
   const end = endFrame(orientation);
@@ -141,13 +143,19 @@ function select(
       character: 'k' + i,
     }));
     const label = { symbol: first.rows, coveringSign, ...end, blocks, exceptional };
-    return { kind: 'paired', label, centre: signedSpinCentre(label, residue) };
+    const { order, volume, factors } = exchangeSpectrum(label, residue);
+    const centre = packetCentre(order, volume);
+    return { factors, source: { kind: 'paired', label, centre } };
   }
+
+  const { factors, weights } = chart(spectrum);
   if (coveringSign === 1) {
-    return { kind: 'vector', weights, rows: labels(vectorRow(spectrum, factors), disconnected) };
+    const rows = labels(vectorRow(spectrum, factors), disconnected);
+    return { factors, source: { kind: 'vector', weights, rows } };
   }
+
   const row = { symbol: first.rows, factors, multiplierCharacter: 'm', ...end };
-  return { kind: 'faithful', weights, rows: labels(row, disconnected) };
+  return { factors, source: { kind: 'faithful', weights, rows: labels(row, disconnected) } };
 }
 
 // Pull the ordinary scalar test back to the smaller set of four-set
@@ -160,35 +168,27 @@ function kernelConditions(
 ): SpinCentralCondition {
   const { dimension, form, residue } = domain;
   const { coveringSign: sign, coordinates } = spectrum;
-  const weights = coordinates.map(() => 0);
   if (source.kind === 'paired') {
-    const { volumes } = source.centre;
-    if (!volumes) {
-      return centralCondition(dimension, sign, residue);
-    }
-    const offset = [0, 1, 2, 3].find((k) => volumes[0].equals(CyclotomicNumber.rootOfUnity(4, k)));
-    if (offset === undefined) {
-      throw new Error('A central volume must have order dividing four');
-    }
-    return centralCondition(dimension, sign, residue, { offset, weights });
+    return packetCondition(dimension, residue, source.centre, coordinates.length);
   }
-  let conditions: readonly SpinCentralCondition[];
+  if (!rationalVolumes(dimension, form, residue)) {
+    return centralCondition(dimension, sign, residue);
+  }
+
+  let formula: VolumeFormula;
   if (source.kind === 'vector') {
-    conditions = vectorCentralConditions(dimension, form, source.rows[0], false);
+    formula = vectorVolume(dimension, form, source.rows[0], false);
   } else {
-    conditions = faithfulCentralConditions(
-      dimension,
-      form,
+    formula = faithfulVolume(
       spectrum.first.core?.rank ?? 0,
       spectrum.orientation ?? 1,
       source.rows[0].factors,
       false,
     );
   }
-  const { volume } = conditions.find((branch) => branch.residue === residue)!;
-  if (!volume) {
-    return centralCondition(dimension, sign, residue);
-  }
+
+  const volume = formula(residue);
+  const weights = coordinates.map(() => 0);
   let offset = volume.offset;
   if (source.kind === 'faithful') {
     offset += volume.weights[source.weights.length];
@@ -207,12 +207,17 @@ function kernelConditions(
  * The two stabilizers (ordinary component and norm twist) divide independently. */
 export function spinSelector(domain: SpinDomain, spectrum: SpinSpectrum) {
   const { dimension, form } = domain;
-  const { factors, weights } = chart(spectrum);
-  const source = select(domain, spectrum, factors, weights);
+  const { source, factors } = select(domain, spectrum);
   const { paired, coveringSign, disconnected } = spectrum;
   const even = dimension % 2 === 0;
   const rank = Math.floor(dimension / 2);
-  const row = labels(vectorRow(spectrum, factors), disconnected)[0];
+  let row: OrthogonalJordanCharacter;
+  if (source.kind === 'vector') {
+    row = source.rows[0];
+  } else {
+    row = labels(vectorRow(spectrum, factors), disconnected)[0];
+  }
+
   let fixedDegree: 1 | 2 = 1;
   if (coveringSign === -1) {
     fixedDegree = 2;
@@ -244,9 +249,7 @@ export function packetMembers(
   domain: SpinDomain,
   source: SpinCharacterSource,
   count: number,
-  field: bigint,
-  multiplier: Rational,
-  ks: readonly bigint[],
+  { fieldSize: field, multiplier, residues: ks, phases }: OrbitTuple,
 ): readonly Member[] {
   const { dimension, form } = domain;
   let parameter: SpinPacketParameter;
@@ -256,11 +259,12 @@ export function packetMembers(
       kind: 'paired',
       ...label,
       multiplier,
-      blocks: blocks.map(({ degree, sign, partition, exchanged }, i) => {
-        const modulus = field ** BigInt(degree) - BigInt(sign);
-        const phase = fourSetPhase(ks[i], modulus, multiplier, sign, exchanged);
-        return { degree, sign, partition, phase };
-      }),
+      blocks: blocks.map(({ degree, sign, partition }, i) => ({
+        degree,
+        sign,
+        partition,
+        phase: phases[i],
+      })),
     };
   } else {
     const character = source.weights.map(({ coordinate, slope, offset }) => {

@@ -1,64 +1,30 @@
-import { comparePartitions } from '../../../classical/characters/ClassicalSymbols.js';
-import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
-import { orthogonalOrientations } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
+import { comparePartitions } from '../../../../classical/characters/ClassicalSymbols.js';
+import { integerPartitions } from '../../../../classical/characters/SymmetricCharacters.js';
+import { orthogonalOrientations } from '../../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import {
   orthogonalBlockChoices,
   orthogonalWittSign,
-} from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { symbolicCycleElement } from '../../symbolic/signed-cycles/SignedCycleData.js';
-import { elementProduct } from '../../symbolic/SymbolicElementArithmetic.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { chainCounts } from '../signed/OrdinaryFlags.js';
-import { quadraticSigns, spinPartitionSize } from '../signed/SignedSpinDomain.js';
-import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
-import { rationalVolumes } from '../spin-central/SpinCentre.js';
-import type { SpinFusionProjection } from '../spin-central/SpinClassTransport.js';
-import type { SpinFieldResidue, SpinPacketOrbit } from '../spin-packets/PacketShape.js';
-import type { SpinDomain, SpinForm } from './CatalogDomain.js';
-import { coordinateLists, sameReturn, type SpinDualCoordinate } from './DualOrbits.js';
-
-/** A primitive four-set with a marked eigenvalue. On exchanged returns
- * quadratic is taken on the single linear primary of degree 2d. */
-export interface SpinClassCoordinate extends SpinDualCoordinate {
-  readonly name: string;
-  readonly quadratic: Sign;
-}
+} from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { symbolicCycleElement } from '../../../symbolic/signed-cycles/SignedCycleData.js';
+import { elementProduct } from '../../../symbolic/SymbolicElementArithmetic.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
+import { chainCounts } from '../../signed/OrdinaryFlags.js';
+import {
+  negationCharacter,
+  primitiveForm,
+  quadraticSigns,
+  spinPartitionSize,
+} from '../../signed/SignedSpinDomain.js';
+import type { Sign, SignedSpinFixed } from '../../signed/SignedSpinTypes.js';
+import { rationalVolumes } from '../../spin-central/SpinCentre.js';
+import type { SpinFusionProjection } from '../../spin-central/SpinClassTransport.js';
+import type { SpinFieldResidue, SpinPacketOrbit } from '../../spin-packets/PacketShape.js';
+import type { SpinDomain } from '../CatalogDomain.js';
+import { markOrbits, orbitProfiles, type SpinClassCoordinate } from '../DualOrbits.js';
 
 const one = symbolicConstant(1);
 const negative = symbolicConstant(-1);
 const signs = [1, -1] as const;
-
-/** For separate returns choose the square side if the two signs differ.
- * Otherwise put all square orbits before all nonsquare orbits of a type. */
-export function* markOrbits(
-  list: readonly SpinDualCoordinate[],
-  minus: Sign,
-): Generator<readonly SpinClassCoordinate[], void, undefined> {
-  const marked: SpinClassCoordinate[] = [];
-  function* visit(i: number): Generator<readonly SpinClassCoordinate[], void, undefined> {
-    if (i === list.length) {
-      yield marked.slice();
-      return;
-    }
-    const c = list[i];
-    const sameSign = c.sign * minus ** c.degree === 1;
-    let choices: readonly Sign[] = signs;
-    if (c.exchanged) {
-      // y^(Q−s)=−1, so the (Q²−1)/2 power is (−1)^((Q+s)/2).
-      choices = [(-c.sign * minus ** c.degree) as Sign];
-    } else if (!sameSign) {
-      choices = [1];
-    } else if (i > 0 && sameReturn(c, marked[i - 1]) && marked[i - 1].quadratic === -1) {
-      choices = [-1];
-    }
-    for (const quadratic of choices) {
-      marked.push({ ...c, name: 'x' + (i + 1), quadratic });
-      yield* visit(i + 1);
-      marked.pop();
-    }
-  }
-  yield* visit(0);
-}
 
 interface FreeSpectrum {
   readonly coordinates: readonly SpinClassCoordinate[];
@@ -72,18 +38,17 @@ interface FreeSpectrum {
 function freeSpectrum(
   coordinates: readonly SpinClassCoordinate[],
   opposite: readonly number[],
+  order: number,
   residue: SpinFieldResidue,
 ): FreeSpectrum {
-  const { minus } = quadraticSigns(BigInt(residue));
+  const { minus, two } = quadraticSigns(BigInt(residue));
   const free: SpinPacketOrbit[] = [];
-  let order = 0;
   let reversals = spinPartitionSize(opposite);
   if (opposite.length > 0) {
-    const quadratic = ((-1) ** ((residue - minus) / 4)) as Sign;
     free.push({
       degree: 1,
       sign: minus,
-      quadratic,
+      quadratic: two,
       element: symbolicCycleElement('i', 1, minus, one),
       partition: opposite,
     });
@@ -97,16 +62,13 @@ function freeSpectrum(
       }
       continue;
     }
-    if (order === 0) {
-      order = comparePartitions(first, second);
-    }
     const element = symbolicCycleElement(name, degree, sign, one);
     if (first.length > 0) {
       free.push({ degree, sign, quadratic, partition: first, element });
     }
     if (second.length > 0) {
       const other = elementProduct([negative, element]);
-      const character = (quadratic * sign * minus ** degree) as Sign;
+      const character = (quadratic * negationCharacter({ degree, sign }, minus)) as Sign;
       free.push({ degree, sign, quadratic: character, partition: second, element: other });
     }
   }
@@ -150,13 +112,8 @@ function* fixed(
     return;
   }
   const rank = Math.floor(dimension / 2);
-  let form: SpinForm | undefined;
-  if (dimension % 2 === 0) {
-    form = 'split';
-    if (determinant !== minus ** rank) {
-      form = 'nonsplit';
-    }
-  }
+  const form = primitiveForm(dimension, determinant, minus);
+
   // Keep the native vector partitions but enumerate the actual Cayley
   // determinants. Several native columns can have the same partition.
   const seen = new Set<string>();
@@ -240,12 +197,11 @@ function* projections(
 export function* classLabels(domain: SpinDomain): Generator<ClassLabel, void, undefined> {
   const { minus } = quadraticSigns(BigInt(domain.residue));
   for (let rank = Math.floor(domain.dimension / 2); rank >= 0; rank--) {
-    for (let a = rank; a >= 0; a--) {
-      for (const list of coordinateLists(rank - a)) {
-        for (const coordinates of markOrbits(list, minus)) {
-          for (const opposite of integerPartitions(a)) {
-            yield* projections(domain, rank, freeSpectrum(coordinates, opposite, domain.residue));
-          }
+    for (const { oppositeSize, coordinates: list, order } of orbitProfiles(rank)) {
+      for (const coordinates of markOrbits(list, minus)) {
+        for (const opposite of integerPartitions(oppositeSize)) {
+          const spectrum = freeSpectrum(coordinates, opposite, order, domain.residue);
+          yield* projections(domain, rank, spectrum);
         }
       }
     }

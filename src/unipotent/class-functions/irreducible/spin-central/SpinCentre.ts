@@ -1,6 +1,9 @@
-import type { SpinVolumeActions } from './ReturnAction.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { SpinVolumeActions } from './ReturnAction.js';
+
+/** Central translations of Spin. V₁=zV₀ and V₀²=z^n in dimension 2n. */
+export type SpinCentralElement = '1' | 'z' | 'V0' | 'V1';
 
 /** A singleton extends twice. A two-member diagonal orbit induces once.
  * Indices are zero-based in the ordered Spin packet. */
@@ -18,6 +21,14 @@ export interface HalfSpinKernel {
 export interface EligibleHalfSpinKernel extends HalfSpinKernel {
   /** Present when the signed packet fixes the permutation of individual members. */
   readonly orbits?: readonly HalfSpinOrbit[];
+}
+
+/** Look up the lattice index η even if only one of the two kernels is eligible. */
+export function halfSpinKernel<K extends HalfSpinKernel>(
+  data: { readonly halfSpin: readonly K[] },
+  quotient: 0 | 1,
+): K | undefined {
+  return data.halfSpin.find((k) => k.quotient === quotient);
 }
 
 /** Central character of each Spin constituent of the given spectrum.
@@ -64,6 +75,47 @@ export function volumeKernels(dimension: number): readonly HalfSpinKernel[] {
     quotient,
     volumeIndex: dualVolumeIndex(dimension, quotient),
   }));
+}
+
+/** A result for each finite image, with the two half-spin entries in lattice order. */
+export interface SpinImages<T> {
+  readonly spin: T;
+  readonly omega: T;
+  readonly projectiveOmega: T;
+  readonly halfSpin: readonly (HalfSpinKernel & T)[];
+}
+
+interface Kernel {
+  readonly kernel: readonly SpinCentralElement[];
+}
+
+/** The same subgroups control image orders, central fusion and character descent. */
+export interface SpinKernels extends SpinImages<Kernel> {
+  readonly volumes: boolean;
+}
+
+/** List the rational kernels in lattice order, including the cyclic order-four centre. */
+export function spinKernels(
+  { dimension, form }: { readonly dimension: number; readonly form: 'split' | 'nonsplit' },
+  residue: number,
+): SpinKernels {
+  const volumes = rationalVolumes(dimension, form, residue);
+  const centre: SpinCentralElement[] = ['1', 'z'];
+  const halfSpin: (HalfSpinKernel & Kernel)[] = [];
+  if (volumes) {
+    const names = ['V0', 'V1'] as const;
+    centre.push(...names);
+    for (const label of volumeKernels(dimension)) {
+      halfSpin.push({ ...label, kernel: ['1', names[label.volumeIndex]] });
+    }
+  }
+  return {
+    volumes,
+    spin: { kernel: ['1'] },
+    omega: { kernel: ['1', 'z'] },
+    projectiveOmega: { kernel: centre },
+    halfSpin,
+  };
 }
 
 /** Test the centre on the actual lift V₀. The second lift is zV₀ and

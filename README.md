@@ -95,15 +95,19 @@ sum used in the [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-ove
 The third outcome, `projection`, gives its uniform part. See the
 [uniformity criterion](docs/faithful-spin.md).
 
-To enumerate [Spin rows and central images](docs/spin-character-catalog.md),
-start with `spinCharacterCatalog(8, 3).families('projectiveOmega')` for
-dimension eight and $q \equiv 3 \pmod 8$. Each family gives the degree
-and the congruences on its character parameters. Use `.rows(3, 'projectiveOmega')`
-on this catalog for the 114 individual rows at $q=3$.
-The matching [class catalog](docs/spin-class-catalog.md),
-`spinClassCatalog(8, 3)`, gives symbolic centralizer orders, family
-multiplicities and marked representatives. Its `halfSpinCounts` method
-separates the two cosets of each full rational half-spin quotient.
+The [Spin character](docs/spin-character-catalog.md) and
+[class](docs/spin-class-catalog.md) catalogs take the vector dimension,
+$q$ modulo eight and the Witt form. For example, `spinCharacterCatalog(8, 3)`
+and `spinClassCatalog(8, 3)` describe split dimension eight on the branch
+$q \equiv 3 \pmod 8$. Use `.families('projectiveOmega')` on both for
+symbolic degrees, multiplicities, centralizers and parameter conditions.
+At $q=3$, `.rows(3, 'projectiveOmega')` and `.classes(3, 'projectiveOmega')`
+each give 114 entries.
+
+Half-spin targets enumerate the finite image of rational Spin.
+[`halfSpinCounts`](docs/spin-class-catalog.md#full-rational-half-spin-counts)
+counts full-group classes in each coset. For individual full-group values,
+supply a [marked half-spin representative](docs/half-spin.md#a-marked-nonlifting-class).
 
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)

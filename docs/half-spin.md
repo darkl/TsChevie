@@ -7,6 +7,12 @@ central volume $v$ killed by the quotient. Such a class lies outside
 the image of the rational Spin group. Two extensions that agree on
 that image take opposite values on this coset.
 
+Use the [Spin class catalog](spin-class-catalog.md) for representatives
+in the finite image. For the full group, [`halfSpinCounts`](spin-class-catalog.md#full-rational-half-spin-counts)
+counts the image classes after diagonal fusion and the nonlifting classes
+separately. The evaluators below take a supplied representative, including
+the twisted lift on the nonlifting coset.
+
 For a [quadratic orthogonal return](orthogonal-spin-return.md#equal-rows-and-half-spin-descent)
 use `orthogonalSpinReturn(q, label).halfSpin` after inspecting the packet kind.
 For two separate orthogonal factors with equal rows use

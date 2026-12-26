@@ -1,49 +1,49 @@
-import { Rational } from '../../../../algebra/Rational.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import { valueQuotient } from '../../../green/factorization/GreenPolynomials.js';
-import { addClassCounts } from '../../catalogs/projective/ProjectiveTraceCounts.js';
-import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
-import { orthogonalFactorOrder } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { fourSetPhase } from '../paired/PairedSpectrum.js';
-import type { SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
-import { rationalVolumes } from '../spin-central/SpinCentre.js';
+import { Rational } from '../../../../../algebra/Rational.js';
+import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import { valueQuotient } from '../../../../green/factorization/GreenPolynomials.js';
+import { addClassCounts } from '../../../catalogs/projective/ProjectiveTraceCounts.js';
+import { eigenvaluePhase } from '../../../symbolic/EigenvalueSpecialization.js';
+import { orthogonalFactorOrder } from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import type { SignedSpinPrimary } from '../../signed/SignedSpinTypes.js';
+import { spinKernels } from '../../spin-central/SpinCentre.js';
 import {
   spinClassFusion,
   type SpinClassFusion,
   type SpinClassFusionBranch,
   type SpinFusionMarks,
   type SpinQuotientFusion,
-} from '../spin-central/SpinClassFusion.js';
-import type { SpinFusionProjection } from '../spin-central/SpinClassTransport.js';
-import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
+} from '../../spin-central/SpinClassFusion.js';
+import type { SpinFusionProjection } from '../../spin-central/SpinClassTransport.js';
+import type { SpinFieldResidue } from '../../spin-packets/PacketShape.js';
 import {
   checkField,
-  checkImage,
+  imageData,
   spinDomain,
   type SpinDomain,
   type SpinForm,
   type SpinImage,
-} from './CatalogDomain.js';
-import { classLabels, type ClassLabel, type SpinClassCoordinate } from './ClassLabels.js';
-import { orbitCounts, orbitStarts, verifyStarts, type SpinOrbitCapacity } from './DualOrbits.js';
+} from '../CatalogDomain.js';
+import { orbitCounts, type SpinClassCoordinate, type SpinOrbitCapacity } from '../DualOrbits.js';
+import { checkedTuple, orbitTuples, type OrbitTuple } from '../OrbitStarts.js';
+import { classLabels, type ClassLabel } from './ClassLabels.js';
 import { countHalfSpinCosets, type HalfSpinClassCounts } from './HalfSpinCounts.js';
-
-const zero = new Rational(0);
 
 /** One orbit of marked lifts in a finite central image, with a common
  * set of free eigenvalue coordinates. Each admissible tuple gives one class. */
 export interface SpinClassFamily extends SpinDomain {
+  /** Finite image in which the class size and centralizer are measured. */
   readonly target: SpinImage;
   /** Four-set coordinates in increasing return type and sign-pool order. */
   readonly coordinates: readonly SpinClassCoordinate[];
-  /** The trace-zero primary i has logarithm 1/4 and is not a free coordinate. */
+  /** True when the trace-zero primary i occurs at the fixed logarithm 1/4. */
   readonly orderFour: boolean;
+  /** For each pool require available(q) ≥ required. */
   readonly capacities: readonly SpinOrbitCapacity[];
   /** Number of coordinate tuples, including the small-field exclusions. */
   readonly multiplicity: RationalLaurentPolynomial;
   readonly centralizerOrder: RationalLaurentPolynomial;
   readonly classSize: RationalLaurentPolynomial;
-  /** Both reference frames and the field-independent transport of their marks. */
+  /** The reference projection, its available central translates and the transport of marks. */
   readonly fusion: SpinClassFusion;
   /** The precise branch forced by the four-set decoration. */
   readonly branch: SpinClassFusionBranch;
@@ -54,6 +54,7 @@ export interface SpinClassFamily extends SpinDomain {
   /** Marked representative in its own SO frame. On side 1 the lift is
    * relative to V₀ times the side 0 reference. */
   readonly projection: SpinFusionProjection;
+  /** Side, transporter spinor sign and lift in the selected reference frame. */
   readonly marks: SpinFusionMarks;
   /** Resolve one canonical tuple and convert its covering mark to the
    * ordinary reduced half-determinant convention.
@@ -66,11 +67,13 @@ export interface SpinClassFamily extends SpinDomain {
 export interface SpinCatalogClass {
   readonly family: SpinClassFamily;
   readonly fieldSize: bigint;
+  /** Canonical cyclic residues, one per family coordinate in order. */
   readonly residues: readonly bigint[];
   /** Eigenvalues in turns on the reference projection, including i when occupied. */
   readonly eigenvalues: Readonly<Record<string, Rational>>;
   readonly classSize: bigint;
   readonly centralizerOrder: bigint;
+  /** Marked input for spinPacket, with the lift converted to the evaluator's frame. */
   readonly point: {
     readonly primary: readonly SignedSpinPrimary[];
     readonly orientation: SpinClassFusion['fibre']['orientation'];
@@ -83,7 +86,9 @@ export interface SpinCatalogClass {
 export interface SpinClassCatalog extends SpinDomain {
   /** Iterate symbolic class families. The default target is Spin. */
   families(target?: SpinImage): Generator<SpinClassFamily, void, undefined>;
-  /** Iterate individual classes using one origin for each primitive four-set. */
+  /** Enumerate the classes of this finite image at an odd prime power.
+   * Each point uses the marked SO frame. The full half-spin cosets are counted separately.
+   * @throws RangeError for a field outside this residue or an incompatible image. */
   classes(
     fieldSize: number | bigint,
     target?: SpinImage,
@@ -92,16 +97,11 @@ export interface SpinClassCatalog extends SpinDomain {
   order(target?: SpinImage): RationalLaurentPolynomial;
   /** Exact class-number polynomial on this branch. */
   classNumber(target?: SpinImage): RationalLaurentPolynomial;
-  /** Count classes on each rational half-spin coset after diagonal fusion.
-   * Only the finite image has individual representatives in this catalog. */
+  /** Count classes on each rational half-spin coset. The `image` field counts
+   * before fusion. The `fusedImage` and `nonlifting` fields count full-group classes.
+   * @param quotient Weight-lattice index η, independent of the coset bit.
+   * @throws RangeError outside split dimension divisible by four and at least eight. */
   halfSpinCounts(quotient: 0 | 1): HalfSpinClassCounts;
-}
-
-function imageFusion(branch: SpinClassFusionBranch, target: SpinImage): SpinQuotientFusion {
-  if (typeof target === 'string') {
-    return branch[target];
-  }
-  return branch.halfSpin[target.quotient];
 }
 
 function selectBranch(
@@ -125,18 +125,17 @@ function selectBranch(
 
 function resolve(
   family: SpinClassFamily,
-  fieldSize: bigint,
-  residues: readonly bigint[],
+  { fieldSize, residues, phases: starts }: OrbitTuple,
 ): SpinCatalogClass {
   const { marks, projection, coordinates, fusion } = family;
   const phases = new Map<string, Rational>();
   for (const [i, c] of coordinates.entries()) {
-    const modulus = c.modulus.evaluate(fieldSize).toBigInt();
-    phases.set(c.name, fourSetPhase(residues[i], modulus, zero, c.sign, c.exchanged));
+    phases.set(c.name, starts[i]);
   }
   if (family.orderFour) {
     phases.set('i', new Rational(1, 4));
   }
+
   const eigenvalues = Object.fromEntries(phases);
   const primary = projection.primary.map((block): SignedSpinPrimary => {
     if ('eigenvalue' in block) {
@@ -150,10 +149,12 @@ function resolve(
       phase: eigenvaluePhase(element.expression, fieldSize, phases),
     };
   });
+
   let { lift } = marks;
   if (marks.side === 1 && fusion.oppositeLift!.specialize({ fieldSize, eigenvalues }) === -1) {
     lift = -lift as typeof lift;
   }
+
   const point = { primary, spinor: marks.spinor, lift, orientation: fusion.fibre.orientation };
   return {
     family,
@@ -175,16 +176,18 @@ function* familiesOver(
   const { coordinates, projection, reversalResidue } = label;
   const fusion = spinClassFusion(projection, domain.residue);
   const branch = selectBranch(fusion, reversalResidue);
-  const quotient = imageFusion(branch, target);
+  const quotient = imageData(branch, target);
   const { centralizerOrder } = quotient;
   const classSize = valueQuotient([order], centralizerOrder);
   const counts = orbitCounts(coordinates, 1, domain.residue);
+
   for (const orbit of quotient.orbits) {
     const marks = branch.spinClasses[orbit[0]];
     let chosen = fusion.projection;
     if (marks.side === 1) {
       chosen = fusion.opposite!;
     }
+
     const family: SpinClassFamily = {
       ...domain,
       ...counts,
@@ -203,9 +206,7 @@ function* familiesOver(
         size: number | bigint,
         values: readonly (number | bigint)[] = [],
       ): SpinCatalogClass {
-        const field = checkField(size, domain.residue);
-        const ks = verifyStarts(coordinates, field, zero, values);
-        return resolve(family, field, ks);
+        return resolve(family, checkedTuple(family, 1, size, values));
       },
     };
     yield family;
@@ -235,16 +236,11 @@ export function spinClassCatalog(
     vectorForm = form;
   }
   const full = orthogonalFactorOrder(rank, vectorForm);
+  const kernels = spinKernels(domain, residue);
 
   function order(target: SpinImage = 'spin'): RationalLaurentPolynomial {
-    checkImage(domain, target);
-    let index = 2;
-    if (target === 'spin') {
-      index = 1;
-    } else if (target === 'projectiveOmega' && rationalVolumes(dimension, form, residue)) {
-      index = 4;
-    }
-    return new RationalLaurentPolynomial(full, index);
+    const { kernel } = imageData(kernels, target);
+    return new RationalLaurentPolynomial(full, kernel.length);
   }
 
   function* families(target: SpinImage = 'spin'): Generator<SpinClassFamily, void, undefined> {
@@ -260,11 +256,8 @@ export function spinClassCatalog(
   ): Generator<SpinCatalogClass, void, undefined> {
     const field = checkField(size, residue);
     for (const family of families(target)) {
-      if (family.multiplicity.evaluate(field).toBigInt() === 0n) {
-        continue;
-      }
-      for (const ks of orbitStarts(family.coordinates, field, zero)) {
-        yield resolve(family, field, ks);
+      for (const tuple of orbitTuples(family, 1, field)) {
+        yield resolve(family, tuple);
       }
     }
   }
@@ -276,8 +269,10 @@ export function spinClassCatalog(
     }
     return sum;
   }
+
   function halfSpinCounts(quotient: 0 | 1): HalfSpinClassCounts {
     return countHalfSpinCosets(domain, quotient, classNumber({ quotient }));
   }
+
   return { ...domain, order, families, classes, classNumber, halfSpinCounts };
 }

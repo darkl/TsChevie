@@ -7,22 +7,23 @@ and ordered Spin pairs on a residue class of fields. For fixed field phases,
 in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
 specialize the polynomial.
 
-| Target                                             | Entry point                                                                              | Output                                                  |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Spin or GSpin with positive covering sign          | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field)          | Formal SO restriction or GSpin norm twist               |
-| Faithful GSpin with only GL and U returns          | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)           | Formal phases and polynomial coefficients               |
-| Faithful GSpin with a quadratic return             | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)            | One formal row with its source signs                    |
-| Ordered Spin pairs for either covering sign        | [`signedSpinPacketExpression`](#signed-spin-packets-on-a-residue-class)                  | Formal signed differences and individual rows           |
-| Ordered faithful Spin rows with a quadratic return | [`faithfulSpinPacketExpression`](#ordered-faithful-spin-packets-before-choosing-a-field) | Two or four formal rows on an odd residue class         |
-| Ordered Spin rows with exchanged GL and U factors  | [`exchangedSpinPacketExpression`](#exchanged-linear-and-unitary-four-sets)               | Formal phases and individual constituents               |
-| Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test         |
-| Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values                      |
-| Spin classes over a class in Ω                     | [`spinClassFibre`](#lifts-over-one-proper-vector-class)                                  | Marked representatives and stabilizer                   |
-| Spin, Ω, PΩ and half-spin row families             | [`spinCharacterCatalog`](spin-character-catalog.md)                                      | Degrees, kernel conditions and diagonal orbits          |
-| Spin and quotient class families                   | [`spinClassCatalog`](spin-class-catalog.md)                                              | Class sizes, marked representatives and counts by coset |
-| Finite PΩ and half-spin images                     | [`spinClassFusion`](spin-class-fusion.md)                                                | Central class orbits and centralizer orders             |
-| Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character         |
-| Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                        |
+| Target                                             | Entry point                                                                              | Output                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Spin or GSpin with positive covering sign          | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field)          | Formal SO restriction or GSpin norm twist                |
+| Faithful GSpin with only GL and U returns          | [`faithfulGSpinCharacterExpression`](#faithful-gspin-rows-with-type-a-returns)           | Formal phases and polynomial coefficients                |
+| Faithful GSpin with a quadratic return             | [`faithfulGSpinCharacterExpression`](#the-quadratic-return-in-faithful-gspin)            | One formal row with its source signs                     |
+| Ordered Spin pairs for either covering sign        | [`signedSpinPacketExpression`](#signed-spin-packets-on-a-residue-class)                  | Formal signed differences and individual rows            |
+| Ordered faithful Spin rows with a quadratic return | [`faithfulSpinPacketExpression`](#ordered-faithful-spin-packets-before-choosing-a-field) | Two or four formal rows on an odd residue class          |
+| Ordered Spin rows with exchanged GL and U factors  | [`exchangedSpinPacketExpression`](#exchanged-linear-and-unitary-four-sets)               | Formal phases and individual constituents                |
+| Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test          |
+| Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values                       |
+| Spin classes over a class in Ω                     | [`spinClassFibre`](#lifts-over-one-proper-vector-class)                                  | Marked representatives and stabilizer                    |
+| Spin, Ω, PΩ and half-spin row families             | [`spinCharacterCatalog`](spin-character-catalog.md)                                      | Degrees, kernel conditions and diagonal orbits           |
+| Spin and finite image classes                      | [`spinClassCatalog`](spin-class-catalog.md)                                              | Class sizes, multiplicities and marked representatives   |
+| Full rational half-spin classes                    | [`halfSpinCounts`](spin-class-catalog.md#full-rational-half-spin-counts)                 | Counts after diagonal fusion and on the nonlifting coset |
+| Finite PΩ and half-spin images                     | [`spinClassFusion`](spin-class-fusion.md)                                                | Central class orbits and centralizer orders              |
+| Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character          |
+| Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                         |
 
 The spectrum determines which sum or pair to evaluate. The class marks
 fix the signs at the chosen lift. In particular, `lift` selects a point
@@ -712,6 +713,9 @@ and the square-multiplier sign in (30.1).
 In split type D of even rank, fix the volume $v$ killed by the quotient.
 Use members trivial on $v$. Record the coset by $F(g)=v^e g$, with
 `volume: 0` on the rational Spin image and `volume: 1` outside it.
+The [class catalog](spin-class-catalog.md#full-rational-half-spin-counts)
+counts both cosets. Its individual representatives use conjugacy in
+the image. For the second coset supply a [marked geometric lift](half-spin.md#a-marked-nonlifting-class).
 
 1. For an exchanged orbit use
    `halfSpinOrbitValue(packet, { quotient, member }, argument)`.
