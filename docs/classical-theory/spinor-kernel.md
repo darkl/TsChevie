@@ -453,7 +453,175 @@ a rational point of the corresponding quotient by the same
 cocycle construction. A single transferred odd-chain reflection
 then fails the test, forcing equal values.
 
+## Unipotent columns and the generalized Springer data
+
+There is a useful change in the role of the covering sign here.
+An ordinary character of $\Omega$ inflates to $S$ with trivial
+central character on $z$. Nevertheless the **difference** of two
+such inflated characters uses the unipotent local systems on which
+$z$ acts by minus. This is a statement about the stabilizer of a
+unipotent point under conjugation.
+
+**Proposition 4.** On the unipotent set of $S$ the space of class
+functions transforming by $\eta$ under $H$ has a basis of rational
+local-system traces with component character $z\mapsto-1$. This
+applies to the restrictions of both kinds of differences in
+Theorem 2. In the half-spin setting of Proposition 3 retain exactly
+the traces with $v\mapsto1$ as well.
+
+Let $b(N)$ count partitions of $N$ with even parts of even
+multiplicity and odd parts of multiplicity at most one. The
+dimension of this space is
+
+| Group carrying the unipotent classes | Dimension |
+| --- | ---: |
+| Spin, odd $N$ | $b(N)$ |
+| Spin, even $N=2n$, $\kappa_q(\det Q)=1$ | $2b(N)$ |
+| Spin, even $N=2n$, $\kappa_q(\det Q)=-1$ | $0$ |
+| Either split half-spin quotient | $b(N)$ |
+
+Here $\det Q$ is the determinant of $B/2$. In the even case its
+sign is the Witt sign times $\kappa_q(-1)^n$. Thus whenever this
+sign is negative, (5) gives both individual values on **all**
+unipotent classes, including for restrictions from $H$. On central
+translates of these classes multiply by the appropriate central
+character when the two constituents have the same scalar there.
+
+**Proof.** Fix a rational unipotent origin $u$ in a stable geometric
+class of Spin and put $A=C_{\mathbf{Spin}}(u)/C_{\mathbf{Spin}}(u)^\circ$.
+The rational classes have labels $aF$ up to $A$-conjugacy, where
+$a$ is the component of $l^{-1}F(l)$ for the point $l u l^{-1}$.
+This follows from Lang in the group and in the connected centralizer.
+Conjugating the point by a lift $Y$ of $h\in H$ multiplies the label
+by $Y^{-1}F(Y)$, which is $z$ exactly for a nonsquare spinor norm.
+This translates the **component label**. Multiplying a unipotent
+group element itself by $z$ does not even stay in the unipotent set.
+
+The functions $aF\mapsto\operatorname{tr}(\xi(a)T_\xi)$, one for each
+$F$-stable irreducible $\xi$ of $A$ and an extension operator
+$T_\xi$ implementing $F$, are a basis of the twisted class
+functions. Indeed the matrix algebra decomposition of the group
+algebra reduces twisted conjugation invariants to intertwiner
+spaces, one-dimensional on each stable block and zero otherwise.
+Translation by $z$ acts by the scalar $\xi(z)/\xi(1)$. These traces
+are the rational traces of the equivariant local systems, with
+the same choice of extension. A central isogeny with kernel
+$\langle v\rangle$ identifies the unipotent loci, since the
+unipotent lift is unique. It divides the component group by the
+image of $v$, because the inverse image of the unipotent
+centralizer is the centralizer of the unique lift. Equivalently
+in the half-spin action the adjoint cocycle $v^a z^b$ acts on
+the label by that factor, with required character $(-1)^b$.
+This proves the basis assertion.
+
+We give the count and the trace normalization explicitly. The
+support condition agrees with [Lu, §14.1]. Write $k$ for the
+number of distinct odd sizes. A repeated odd size excludes the
+class by Theorem 1. Conversely assume each is single. The vector
+component group is the group $E$ of even subsets of those $k$
+sizes, by the chain calculation in Theorem 1. The identity
+component has unipotent radical and symplectic reductive factors.
+It lifts isomorphically to the identity component of the spin
+centralizer, since the unipotent radical lifts uniquely and the
+symplectic factors are simply connected. Thus $A$ is an extension
+of $E$ by $\langle z\rangle$. Multiplying orthogonal chain volumes
+gives lifts of its subsets with commutator $z^{|I\cap J|}$,
+by moving the odd volumes past each other. For odd $k$ the radical
+of this alternating form is zero. For positive even $k$ it consists
+of the empty and full subsets. A lift $w$ of the full subset can
+be taken to be the image of the ambient central volume, since
+minus identity on the even chains is in the connected factors.
+It satisfies
+$$
+          w^2=z^n,\qquad F(w)=z^j w,\qquad
+                           (-1)^j=\kappa_q(\det Q).
+$$
+Indeed normalize a product of a rational orthogonal basis by a
+square root of its product of norms. Orthogonal reversal gives
+the square and Frobenius on the square root gives the sign.
+
+In each character of the center with $z\mapsto-1$ there is
+exactly one irreducible representation of $A$. To prove this,
+a noncentral element is conjugate to its translate by $z$ and
+therefore has trace zero. Orthogonality forces the degree to be
+$D=\sqrt{|A|/|Z(A)|}$ and the central idempotent for this
+central character has algebra dimension $D^2$. Thus there is
+one such representation for odd $k$ and two for positive even
+$k$. Frobenius acts trivially on $E$, so exchanges the latter
+two exactly when $j=1$. If it fixes the center, its sign on the
+lifts of $E$ is trivial on the radical and is given by pairing
+with a member of $E$. Consequently $F$ acts by conjugation by
+some $a_0\in A$. With extension operator $\xi(a_0)$, the trace
+at $aF$ is zero off $a a_0\in Z(A)$ and otherwise equals
+$$
+                     D\,\omega_\xi(a a_0),
+                     \tag{8}
+$$
+where $\omega_\xi$ is the scalar central character. An extension
+with a prescribed finite order or a prescribed geometric
+normalization can differ by a scalar, to be retained in (8).
+For even $k>0$ the two possibilities at $w$ are $\pm i^n$.
+This also proves that in a split half-spin quotient exactly one
+of the two traces survives at each such partition.
+
+For $k=0$ the chains all have even length. The tensor model is
+split, and the geometric orthogonal class has two special
+orthogonal orientations since its centralizer has determinant
+one. Both are rational in the split form, interchanged by the graph
+action otherwise. Here $A=\langle z\rangle$ on each orientation.
+In a split half-spin quotient one orientation retains that group
+and the other loses it, because an improper conjugator interchanges
+the two central volume lifts, whose images in $A$ differ by $z$.
+For $k>0$ there is just one geometric special orthogonal class per
+partition because an odd chain supplies a determinant-minus
+centralizer. It is stable in either form. These observations give
+the table. $\square$
+
+### How to use the existing local matrices
+
+The intersection cohomology trace of a stable local system has
+its own local trace on the open orbit, up to the prescribed nonzero
+normalization, and only smaller supports on the boundary. The
+central action is preserved by middle extension, since morphisms of
+these extensions are determined on the open stratum. Thus the
+triangular transition to intersection cohomology traces is invertible
+within this sign space. The subsequent relative Weyl character
+transform on each full stable generalized Springer block is
+invertible by the same twisted orthogonality argument
+[CSV, Shoji]. This explains exactly which generalized Green rows
+can be used as a basis. Their Frobenius scalars and any changes of
+Weyl action have to be transported too.
+
+For example the coefficient of a unitary-normalized local trace
+in a class function $f$ on the above support is
+$$
+      |A|^{-1}\sum_{a\in A} f(aF)
+                 \overline{\operatorname{tr}(\xi(a)T_\xi)} .
+$$
+Here $T_\xi$ is unitary and the normalization follows from matrix
+coefficient orthogonality. In (8) only central translates of
+$a_0^{-1}$ are needed. This is an invertible conversion of local
+data. It does not assign an ordinary row to these coefficients.
+
+As a count check, for $N=5,\ldots,16$ the numbers $b(N)$ are
+$2,1,2,5,5,3,5,10,10,7,11,20$. They are the coefficients of
+$$
+      \prod_{j\ {\rm odd}}(1+t^j)
+               \prod_{j\ {\rm even}}(1-t^{2j})^{-1}.
+$$
+Counting the rows with covering sign minus separately among the
+local systems and among the generalized Green functions gives
+the predicted dimensions in all eight stored <code>spin-b-values</code>
+cases, thirteen <code>spin-values</code> cases and eight split
+<code>half-spin-values</code> cases. In dimension ten the split
+Spin count changes from zero to six between $q=3$ and $q=9$,
+and the nonsplit count changes from six to zero. These checks
+concern dimensions, not preferred extension scalars.
+
 ## Sources
 
 * [DF] G. De Franceschi, M. W. Liebeck and E. A. O'Brien, [Conjugacy in finite classical groups](https://arxiv.org/abs/2401.07557), especially Proposition 7.1.3.
 * [FKS] J. Fintzen, T. Kaletha and L. Spice, [A twisted Yu construction, Harish-Chandra characters and endoscopy](https://arxiv.org/abs/2106.09120), Lemma 5.2.4 and Remark 5.2.5.
+* [Lu] G. Lusztig, [Character sheaves on disconnected groups, II](https://arxiv.org/abs/math/0307268), §14.
+* [CSV] G. Lusztig, [Character sheaves, V](https://doi.org/10.1016/0001-8708(86)90071-X), Adv. Math. 61 (1986), 103–155.
+* [Shoji] T. Shoji, [Generalized Green functions and unipotent classes for finite reductive groups, I](https://arxiv.org/abs/math/0507057), §1.
