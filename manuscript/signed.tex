@@ -96,3 +96,368 @@ and Theorem~\ref{thm:A} on $g'\oplus h_b$ give
 $D_\sigma(h_b)=B_\sigma(h_b)$. Cancelling this nonzero value
 in the product with $\tau$ proves the lemma.
 \end{proof}
+
+\subsection{The ordered parabolic step}
+
+Let $V$ be a nondegenerate quadratic space over $\F_q$. Use one of
+the following two groups $J(V)$ with quadratic character $\epsilon$:
+\[
+\begin{array}{c|c|c}
+ J(V)&\epsilon&M(V)\\ \hline
+ \SO(V)&\kappa\circ\mathrm{sn}&\Omega(V)\\
+ \mathrm{GSpin}(V)&\kappa\circ\nu&\mathrm{Spin}(V).
+\end{array}
+\]
+All groups here mean rational points. We take the standard general
+spin group with Clifford norm $\nu$, squaring on the scalars.
+Its vector projection is onto $\SO(V)$ by Lang for scalars.
+The pullback of $\kappa\circ\mathrm{sn}$ is $\kappa\circ\nu$,
+as follows by lifting a product of reflections to the corresponding
+product of Clifford vectors. In both rows $\ker\epsilon$ is generated
+by $M(V)$ and the rational scalars in the second row, or just by
+$M(V)$ in the first.
+
+For an irreducible self-twisted row $\chi$ of $J(V)$, fix an
+intertwiner
+\[
+ A\rho(j)=\epsilon(j)\rho(j)A,\qquad A^2=1,\qquad
+ D_\chi(x)=\tr(A\rho(x)).
+\]
+There are exactly two choices. In fact the restriction to $M(V)$ has
+squared norm two by reciprocity. The quotient is cyclic, and
+self-twists are trivial on scalars, leaving precisely $1,\epsilon$.
+The two eigenspaces of $A$ give the two irreducibles, in the order
+\begin{equation}\label{eq:signed-pair}
+                \chi_\pm(x)=(\chi(x)\pm D_\chi(x))/2.
+\end{equation}
+For $x,y\in M(V)$ the corresponding signed convolution is
+\begin{equation}\label{eq:signed-kernel}
+ \frac{\chi(1)}{|J(V)|}\sum_{j\in J(V)}
+       \epsilon(j)\chi(xjy^{-1}j^{-1})
+             =D_\chi(x)\overline{D_\chi(y)}.
+\end{equation}
+Indeed the signed conjugation average of $\rho(y^{-1})$ is a
+multiple of $A$ by Schur's lemma. Multiplication by $A$ and taking
+the trace give the multiple $\overline{D_\chi(y)}/\chi(1)$,
+since for unitary $\rho$ the involution is self-adjoint by uniqueness
+up to scalar. In particular a recursion for $D_\chi$ computes the
+whole column without choosing a separate sign at each entry.
+
+Fix an isotropic $2m$-space $U$ with $m\ge1$, write
+$W=U^\perp/U$ and suppose $\dim W\ge3$. Its stabilizer has Levi
+$\GL(U)\times J(W)$. In the general spin case use the lift of
+$\GL(U)$ acting on $\bigwedge U$ by exterior powers in the
+Clifford algebra of $U\oplus U^\vee$. Indeed exterior and
+contraction operators give the Clifford representation for the
+hyperbolic form $Q(u+f)=f(u)$. Exterior powers conjugate them by
+$A$ and $A^{-t}$, are even and commute with the perpendicular
+Clifford algebra. On a single coordinate the lift is
+$1+(a-1)u f$ for $f(u)=1$, of norm $a$ since $uf+fu=1$.
+Thus its norm is determinant, by diagonalization on the torus
+and generation by its conjugates. The lift and the perpendicular
+general spin group project onto the vector Levi, with all scalars
+in the latter and trivial intersection. This proves the claimed
+product. In either case $\epsilon$ on the Levi is
+$(\kappa\circ\det)\boxtimes\epsilon$ and is trivial on the
+unipotent radical.
+
+\begin{thm}\label{thm:signed}
+Assume $\tau$ is as in Lemma~\ref{lem:all-det}, and $\rho_0$ is
+an irreducible self-twisted representation of $J(W)$ with specified
+involution $A_0$ and trace $D_0$. Suppose the Harish--Chandra product
+$\chi=R_{\GL(U)\times J(W)}^{J(V)}(\tau\boxtimes\chi_0)$ for
+this rational parabolic is irreducible. Both Witt forms are allowed,
+as is either central sign on the spin covering kernel.
+For a rational $x\in M(V)$ denote its vector image by $g=su$,
+with $s$ semisimple and $u$ unipotent. The two ordered values
+are given by \eqref{eq:signed-pair} with
+\begin{equation}\label{eq:flag-signed}
+ D_\chi(x)=\sum_{P}\epsilon(j_P)D_\tau(g_P)D_0(x_P).
+\end{equation}
+Here $P$ runs over $g$-stable totally isotropic $2m$-spaces,
+$j_P U=P$, and $(g_P,x_P)$ is the Levi projection of
+$j_P^{-1}xj_P$. The rules below evaluate \eqref{eq:flag-signed}
+by sums indexed only by the marked primary data, integer dimensions
+and square classes. They use the ordinary compressed linear row and
+the supplied smaller $D_0$, with no flag enumeration or further
+Green function scalar. They apply to arbitrary mixed rational
+classes. In the spin case $D_0$ on a scalar times a spin element
+uses its supplied scalar character.
+\end{thm}
+
+\begin{proof}[Proof of the flag identity]
+On the summand at $U$ use $A_\tau\otimes A_0$ and on its translate
+by $j$ use the translated operator times $\epsilon(j)$. The
+intertwining relation makes this independent of $j$. It squares
+to one, and taking the trace leaves just the fixed summands,
+giving \eqref{eq:flag-signed}. Only even chain lengths on $P$
+contribute by Lemma~\ref{lem:all-det}, so $\det g_P$ is square.
+In the general spin case $\nu(x_P)=\nu(x)/\det g_P$ is square.
+One can therefore remove a scalar to get a rational spin point.
+Changing the square root changes both factors by the same central
+sign, which cancels. Taking the vector projection of $x_P$ alone
+would lose this information. The reduction of the sum occupies
+the next subsections.
+\end{proof}
+
+\subsection{A vanishing test and a choice of chains}
+
+Apply the following necessary conditions before any parabolic
+step, to the large or small twisted trace, also on scalar translates.
+Each free primary, meaning a pair of reciprocal eigenvalue orbits
+or a self-reciprocal orbit away from $\pm1$, must have only even
+lengths on one eigenvalue. On each of the two fixed spaces for
+$1,-1$, every odd length must have multiplicity at most one.
+To explain the signs let
+\[
+               L=(u-1)(u+1)^{-1}.
+\]
+It is skew for the polar form $B$. At an odd length $j$ write
+$a_{\sigma j}$ for the square-class sign of $B(v,L^{j-1}v)/2$
+on the primitive line on the $\sigma$-space. If $\omega$ is the
+central sign on the spin kernel, taken as $1$ in the vector
+problem, all entries in the combined list
+\begin{equation}\label{eq:joint-sign}
+             (a_{+j})_j,\quad(\omega a_{-j})_j
+\end{equation}
+must agree. For the vector case this is the class splitting
+criterion of \cite[Proposition 7.1.3]{DF}.
+
+Here are proofs and conventions for use in the recursion. On
+$\ker L^j$ the primitive form has denominator
+$\ker L^{j-1}+L\ker L^{j+1}$ by skewness and
+$(\ker L^j)^\perp=\mathrm{im}\,L^j$. Use chain bases, writing
+$e_1,\ldots,e_j$ from bottom to top, $Le_i=e_{i-1}$,
+$Le_1=0$. The multiplicity space $M_j$ has the primitive pairing
+of top with bottom. The chain pairing is antidiagonal with signs
+alternating from the top, tensored with this pairing.
+For existence lift a primitive basis of maximal length. Its chains
+are nondegenerate by the invertible antidiagonal. To remove lower
+pairings write the pairing at power $k<j-1$ on generators as
+$B_{\rm top}(v,Cw)$ for the top pairing $B_{\rm top}$ at $j-1$.
+The adjoint of $C$ is $(-1)^{j-1-k}C$. Replacing $v$ by
+$v-L^{j-1-k}Cv/2$ removes that pairing preserving all higher ones.
+Proceed downwards and then on the perpendicular complement.
+The same proof works for the Hermitian return, absorbing a
+trace-zero factor for a skew-Hermitian primitive form.
+
+On the fixed spaces the multiplicity forms are symmetric for odd
+lengths and alternating for even ones. A reflection of primitive
+value $a$ at odd length $j$ acts by minus on a $j$-chain.
+Its spinor sign is $\kappa(a)$ since the reversal and alternating
+signs in the Gram determinant cancel. On a free primary the
+spinor sign is the quadratic character of the linear or norm-one
+determinant over the return field
+\cite[Lemma 5.2.4 and Remark 5.2.5]{FKS}. The determinant of a
+multiplicity operator there enters to the power $j$.
+
+Finally a vector centralizer element $h\in\SO(V)$ sends a spin
+lift to itself times the sign $\det(h|V_-)$, with $V_-$ the
+negative space of $s$. Indeed this commutator is trivial on
+the connected semisimple centralizer. The only possible other
+component is represented by one reflection on each fixed space.
+It reverses the negative volume in a lift of $s$ and commutes
+with the even Clifford product on the free part. The unipotent
+lift is unique. Consequently a centralizing $h$ must have
+spinor sign equal to $\omega^{[\,\det(h|V_-)=-1\,]}$ for a
+nonzero trace. An odd free length violates this by an appropriate
+multiplicity determinant. Two reflections of opposite norm on an
+odd multiplicity space of dimension at least two also violate it.
+Such norms exist on every nondegenerate plane. Products of the
+remaining line reflections now give \eqref{eq:joint-sign}.
+
+\subsection{Replacing the linear factor by columns}
+
+Fix a primary assignment on $P$, namely eigenvalue orbits of $s$
+with even total dimensions over their individual eigenvalue fields.
+We use each ordinary $q$-orbit separately, even when its inverse
+is also present. For an orbit of $\alpha$ let
+$K=\F_q(\alpha)$, $k=|K|$, and write $\kappa_K$ for its quadratic
+character. Choose a ground-field basis of $K$, and fix the order
+of the orbits. On this primary of $P$ use a $K$-basis with $s$
+acting by $\alpha$. On expanding all bases to $\F_q$ we obtain a
+frame of $P$. The value of $D_\tau$ on the resulting matrices
+transforms under a change of $K$-basis of determinant $a$ by
+$\kappa_K(a)$, since $\kappa(N_{K/\F_q}a)=\kappa_K(a)$.
+
+We describe a basis of functions on nilpotent endomorphisms of a
+$2b$-space over $K$ with this covariance under linear conjugation.
+For a partition $\lambda$ of $b$, let $d_1,\ldots,d_s$ be its
+column lengths in order. Take all invariant flags on which the
+successive quotients have types $(2^{d_i})$. On each quotient
+take a basis
+\[
+                   Lw_1,w_1,\ldots,Lw_{d_i},w_{d_i}.
+\]
+Concatenate the lifted frames in flag order and sum the quadratic
+characters of their determinants. Call the resulting function
+$H_\lambda$. The ordering in \emph{pairs} is part of the definition.
+Basis choices on the bottoms occur twice and the remaining changes
+are triangular. Thus every weight is well defined.
+
+\begin{lem}\label{lem:signed-columns}
+These functions have unit triangular matrix on the upper chain
+models $2\mu$, meaning double every part, in dominance order.
+There is a recursion for that matrix using dimensions alone.
+\end{lem}
+\begin{proof}
+On a class with an odd length the centralizer contains a nonsquare
+determinant, so the functions vanish. The first $i$ steps of any
+contributing flag lie in $\ker L^{2i}$. Thus
+$\sum_{j\le i}\mu'_j\ge\sum_{j\le i}d_j$ for every $i$,
+where $\mu'$ is the conjugate partition. In equality throughout,
+the flag is unique, and moving its pairs to ordinary chain order
+is an even permutation. This proves the first assertion. The
+linear case of the two-subspace calculation below gives explicitly
+the matrix recursion. It uses only the proof of triangularity.
+\end{proof}
+
+To form the coefficients in \eqref{eq:flag-signed}, evaluate
+$D_\tau$ by Lemma~\ref{lem:all-det} on the chosen expanded models,
+using $u=(1+L)(1-L)^{-1}$. Use the actual matrix of $u$ in
+the determinant sign of \eqref{eq:splitA}. In particular replacing
+the upper entries of $u-1$ by those of $L$ without changing
+that sign can lose a factor of $\kappa(2)$. Invert the tensor
+product of the matrices of Lemma~\ref{lem:signed-columns}.
+The resulting coefficients expand $D_\tau$ as products of the
+$H_\lambda$ on the different primaries, by covariance. Every
+fixed term of this expansion prescribes a succession of steps,
+each taking an isotropic $K$-space of dimension $2d$ on which
+$L$ has type $(2^d)$. After such a step pass to its orthogonal
+quotient. Indeed the flag and the final isotropic space determine
+each other together with the successive subspaces in the quotients
+by taking inverse images. The primary components on the final
+space are canonical. Thus taking distinct orbits in the specified
+order contributes no factorial.
+
+The following convention evaluates a surviving term. Keep the
+ordered frames of all the steps and at the end take $j_P$ carrying
+the reference basis of $U$ to the concatenated expanded frame.
+Multiply the coefficient by $\epsilon(j_P)D_0(x_P)$.
+The determinant weights from the flags have been absorbed into
+$\epsilon(j_P)$ by this choice of frame. A different completion
+of a frame changes the residual trace by exactly the compensating
+character. Isometries extending the frames exist by Witt's lemma,
+with determinant corrected in the perpendicular space. A vector
+isometry can be lifted to general spin, with no dependence on
+the scalar chosen. In particular a supplied spin class can be
+transported throughout by the actual parabolic projections. One
+can compute the spinor norm of a completion by a reflection
+decomposition. These instructions require only a representative
+for each term retained below.
+
+\subsection{Two subspaces and cancellation on the second one}
+\label{sec:two-spaces}
+
+Here and below apply the vanishing test at the start of a step.
+This also works for an intermediate sum with further prescribed
+columns. Indeed the sum transforms by the spinor character on
+the remaining space by translating all its frames. The covering
+sign is that of the last factor. This argument applies even if the
+intermediate expression is a virtual function. For the linear
+matrix recursion use just the even-length test.
+
+There are three local models for a step.
+\begin{enumerate}
+\item If the inverse orbit is distinct, the space over $K$ is
+linear. An isotropic subspace in the chosen orbit is arbitrary,
+and on the paired orbit one takes its annihilator. The surviving
+linear space on the chosen side is the ordinary quotient.
+This is also the model for Lemma~\ref{lem:signed-columns}.
+\item If the orbit is self-reciprocal with $\alpha\ne\pm1$,
+$K$ is quadratic over its fixed field of size $Q$, so $k=Q^2$.
+Use the Hermitian space over $K$.
+\item For $\alpha=\pm1$ use the quadratic space over $K=\F_q$.
+\end{enumerate}
+The models follow by pairing reciprocal eigenspaces. In the second
+case the vector pairing is the trace of a Hermitian pairing
+obtained by trace duality, since the adjoint on $K$ sends $\alpha$
+to $\alpha^{-1}$. On $K$-subspaces total isotropy for the trace
+pairing is equivalent to Hermitian total isotropy.
+
+For the step of size $2d$, let $A$ be the bottom $d$-space, the
+image of $L$ on the desired subspace. Thus
+$A\subset\ker L\cap\mathrm{im}\,L$. Write $V'$ for
+$A^\perp/A$ or the linear quotient, and $L'$ for the induced
+operator. On $\ker L'$ there is a boundary map
+\[
+                       b:\bar w\longmapsto Lw\in A .
+\]
+Choose a totally isotropic $d$-space $B_1\subset\ker L'$ with
+$b|_{B_1}$ invertible, omitting isotropy in the linear case.
+Its inverse image is precisely a possible step and gives each
+step once. Use ordered bases $a_i$ of $A$, $\bar w_i$ of $B_1$
+and the frame $a_1,w_1,\ldots,a_d,w_d$. Multiply its contribution
+by $\kappa_K(\det(b|_{B_1}))$ in these bases. This changes the
+chosen frame to the required one with bottoms $Lw_i$.
+
+Temporarily omit that last determinant and call the remaining
+framed contribution $\Phi$. It includes all later steps.
+It is defined even if the displayed restriction is singular,
+since the plane remains stable. Changing the $B_1$ basis by $C$
+multiplies $\Phi$ by $\kappa_K(\det C)$. Moving it by a unipotent
+element of the local centralizer on $V'$ leaves $\Phi$ unchanged.
+More generally an isometry of a multiplicity space on $V'$ acting
+in the connected vector centralizer of the semisimple part
+multiplies $\Phi$ by its spinor sign. In the linear case this
+means the quadratic determinant on the whole local space.
+
+For clarity, one first projects along $A$. A lift of the mover
+on $V'$ to this parabolic fixes the frame of $A$ and conjugates
+the projected point to itself. In general spin the latter assertion
+uses the commutator test preceding \eqref{eq:joint-sign} for the
+semisimple lift and uniqueness for the unipotent lift. A difference
+in the unipotent radical has no effect after the next projection.
+Translation of all later flags therefore gives exactly the stated
+factor. On length $t$ the factor for a linear or unitary
+multiplicity operator is the quadratic determinant or norm-one
+determinant character to power $t$. On an odd orthogonal length
+and a determinant-one operator it is the spinor sign of the
+primitive form, by multiplying the reflection calculation above.
+
+We specify the counts for reducing both $A$ and $B_1$ to graded
+subspaces. Identify the kernel with a sum of bottom multiplicity
+spaces $M_j$ of dimensions $m_j$, filtered by lengths $\ge j$.
+All shears from a shorter to a longer bottom are induced by
+unipotent centralizer elements. In fact take a commuting map
+$T$ between chains giving the prescribed map of bottoms, by
+aligning their lower ends. Its adjoint kills the longer bottom.
+The Cayley isometry of $(T-T^*)/2$ in the convention
+$(1+X)(1-X)^{-1}$ induces exactly this shear. The operator is
+nilpotent since its action on the kernel is nilpotent and it
+commutes with $L$, as one sees on successive kernels of powers.
+Use $1+T$ in the linear case. This also proves transitivity on
+all graphs with specified graded spaces. Their number for
+dimensions $a_j$ is
+\begin{equation}\label{eq:graph}
+        k^{\,\sum_j a_j\sum_{i>j}(m_i-a_i)} .
+\end{equation}
+Indeed each leading vector lifts freely into complements of all
+higher graded spaces. Isotropy on the kernel concerns only the
+length-one summand. For $A$ there is no such summand.
+
+Take $A$ graded, using \eqref{eq:graph}, and order its basis by
+the target lengths of $b$ described below. In the chain models
+$b$ on the graded kernel of $V'$ is a direct sum of surjections
+$b_t:M'_t\to A(t)$ with $A=\bigoplus_t A(t)$. If it is not
+onto, discard the term. The reduction of $B_1$ is more delicate,
+since a shear on $V'$ can change the boundary.
+
+\begin{lem}\label{lem:signed-cancel}
+Only graded spaces $B_t\subset M'_t$ mapping isomorphically
+to $A(t)$ need be used. Multiply their contributions by
+\eqref{eq:graph} with $m_i=\dim M'_i$, $a_i=\dim A(i)$.
+\end{lem}
+\begin{proof}
+Fix graded spaces of $B_1$ and leading bases. The graph
+choices leave $\Phi$ unchanged by the shear argument.
+If some $B_t$ meets $\ker b_t$ nontrivially, start its
+basis with such a vector. The corresponding column in the
+boundary determinant comes entirely from its graph parameters
+in higher lengths. Multiplying just those parameters by a
+nonsquare permutes the graphs and negates the weight, including
+zero for singular restrictions. Thus their sum is zero. Otherwise
+every map is injective and equality of total dimensions makes
+every map bijective. The boundary matrix is block triangular
+with the same determinant on every graph. This proves the count.
+\end{proof}
