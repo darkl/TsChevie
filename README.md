@@ -66,7 +66,9 @@ Orthogonal values include [scalar and isogeny variants](docs/orthogonal-characte
 and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-map).
 The [GO row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
 explains native unipotent row indices, canonical extension signs, weighted
-quotient fibres and projective scalar conditions.
+quotient fibres and projective scalar conditions. The
+[ordinary transport proof](docs/orthogonal-outer-ordinary.md) gives the
+extension order and formulas beyond the current GO selectors.
 
 ## From a class to a symbolic formula
 

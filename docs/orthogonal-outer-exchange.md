@@ -800,7 +800,8 @@ B6 tori on marked thirteen-dimensional returns with the stored
 primaries and repeated primary orbits in ambient vector rank thirteen.
 The six height-one selectors agree on semisimple and mixed classes.
 
-The comparison uses the single unipotent symbol. General ordinary
-series still require equivariant transport for a second fixed
-symbol and free dual primaries. Faithful Spin and half-spin values
+The [ordinary transport proof](orthogonal-outer-ordinary.md) uses this
+single-symbol calculation as its residual trace. It separates the two
+connected lifts of a degenerate second symbol and handles the free dual
+primaries by equivariant induction. Faithful Spin and half-spin values
 require separate character and class data.

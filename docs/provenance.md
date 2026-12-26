@@ -1326,3 +1326,22 @@ check the height-three coefficients and positive relative ranks through
 B6, while the fixed canonical selectors independently check the
 Steinberg and polar extension order. The PGO adapter reuses the GO
 expression and its scalar condition.
+
+## Ordinary outer orthogonal similitudes
+
+The [ordinary transport proof](orthogonal-outer-ordinary.md) uses the
+connected GSO and ordered O expansions, the odd-height exchange theorem,
+Bonnafé–Rouquier concentration and Digne–Michel component induction.
+The graph stabilizer classification, transfer of the connected fork
+difference through genuine parabolic induction and conversion of the
+spinor lift to common determinant coordinates are deductions given there.
+
+The [symbolic controls](orthogonal-outer-ordinary.md#exact-regression-values)
+use the existing Julia SO₄ torus induction, split D symbol and odd SO
+Green fixtures. The fork convention can also be checked at ranks
+2, 4 and 6 by grouping native uniform projections over each equal
+pair of rows and comparing with the balanced signed Weyl transform.
+The 28 individual fork differences on doubled positive partitions
+agree with the halved symmetric-group formula. These checks concern
+the ingredients of the proof. The displayed GO values are deductions
+from it, without an independent ordinary GO table identification.

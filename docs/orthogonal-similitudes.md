@@ -41,7 +41,9 @@ the class and central character.
 The general selector [unipotent](#general-unipotent-rows) evaluates all
 graph-invariant unipotent GSO rows with multiplier twists on the nonsquare
 outer component. It uses the [odd-height exchange theorem](orthogonal-outer-exchange.md).
-The table below lists the available selectors.
+The [ordinary transport theorem](orthogonal-outer-ordinary.md) gives
+the mathematical formula for all remaining odd-q GSO labels. The
+table below lists the available selectors.
 
 ## Choosing a nonsquare outer GO row
 
@@ -1787,11 +1789,13 @@ See the [route map](#route-map) for the supplied-label coverage of these quotien
 
 The adjoint quotient introduces no new local character trace.
 For graph-invariant unipotent rows, the [exchange theorem](orthogonal-outer-exchange.md)
-fixes the extension by its ordered restriction to O. Extending this
-comparison to general ordinary dual parameters still requires the
-transport of the second fixed symbol and free dual primaries.
+fixes the extension by its ordered restriction to O. The
+[ordinary calculation](orthogonal-outer-ordinary.md#the-ordinary-formula)
+adds the second fixed symbol, arbitrary free primaries and the spinor
+phase, with the [same scalar descent](orthogonal-outer-ordinary.md#scalar-descent).
+The general ordinary formula awaits implementation.
 Odd-characteristic Spin and half-spin characters with nontrivial
-covering-center action also require additional character data.
+covering-center action require additional character data.
 Even their center-trivial pullbacks can restrict to reducible
 characters on the rational image of a covering group, so an
 individual constituent needs its Clifford label and trace.
@@ -1808,8 +1812,10 @@ restriction to SO is graph-noninvariant. The certified family has
 two degenerate fixed dual symbols, counting an absent symbol as empty.
 It includes arbitrary free GL/unitary primaries and degenerate fixed
 unipotent rows in every rank where these labels exist. This is a
-supplied-label evaluator on both Witt forms. It does not enumerate
-characters or assert that every other GSO graph stabilizer is classified.
+supplied-label evaluator on both Witt forms. The
+[graph stabilizer table](orthogonal-outer-ordinary.md#which-rows-extend)
+also identifies an induced family with invariant SO restriction.
+That family is outside the current induced selector.
 
 Supply the existing `GSOCharacter` and one `GOInducedClass`. A connected
 class contains its ordinary square or nonsquare GSO lift. The two outer
