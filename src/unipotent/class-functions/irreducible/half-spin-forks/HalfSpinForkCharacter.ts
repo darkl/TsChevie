@@ -1,11 +1,10 @@
-import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { finiteField } from '../../../FiniteField.js';
 import { graphSpinCharacter } from '../graph/GraphSpinCharacter.js';
-import { halfSpinValues } from '../half-spin/HalfSpinCharacter.js';
-import type { HalfSpinColumn, HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
+import { halfSpinPair } from '../half-spin/HalfSpinSeries.js';
+import type { HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
 import { mixedSpinCharacter } from '../mixed/MixedSpinCharacter.js';
 import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { checkedSign, quadraticSigns, spinPartition } from '../signed/SignedSpinDomain.js';
@@ -44,6 +43,7 @@ export function halfSpinForkCharacter(
   if (characteristic === 2) {
     throw new RangeError('Matching half-spin forks require an odd field');
   }
+
   const { partition, size } = spinPartition(parameter.partition);
   const r = 2 * size;
   let lambda: readonly number[] = [],
@@ -56,6 +56,7 @@ export function halfSpinForkCharacter(
       throw new RangeError('The order-four slot requires even size for matching forks');
     }
   }
+
   const quotient = parameter.quotient ?? 0;
   const dualLift = checkedSign(parameter.dualLift, 'Half-spin dual lift');
   const fork = checkedSign(parameter.fork ?? 1, 'Simultaneous fork');
@@ -67,6 +68,7 @@ export function halfSpinForkCharacter(
   if (a === 0 && extension !== dualLift) {
     throw new RangeError('Without a residual group the scalar extension is fixed by the dual lift');
   }
+
   const { minus } = quadraticSigns(q);
   const limit = enumerationBudget(parameter.maximumTerms ?? 100000, 'maximumTerms');
   const data: ForkDatum = {
@@ -82,9 +84,13 @@ export function halfSpinForkCharacter(
     limit,
   };
   const { frame, logarithm } = forkFrame(data);
+
   let sum: FaithfulSpinCharacter | undefined;
   let lower: HalfSpinBranching | undefined;
   let cache: readonly HalfSpinForkWeight[] | undefined;
+  function ordinary(): FaithfulSpinCharacter {
+    return (sum ??= forkSum(data, frame));
+  }
   function branching(): HalfSpinBranching {
     return (lower ??= forkBranching(size, minus, limit));
   }
@@ -94,6 +100,7 @@ export function halfSpinForkCharacter(
   function nonlifting(point: HalfSpinPoint): HalfSpinForkTrace {
     return forkDifference(data, point, extension, weights);
   }
+
   const common = {
     rank: frame.rank,
     fieldSize: q,
@@ -102,7 +109,7 @@ export function halfSpinForkCharacter(
     logarithm,
     fork,
     get ordinary(): FaithfulSpinCharacter {
-      return (sum ??= forkSum(data, frame));
+      return ordinary();
     },
     get branching(): HalfSpinBranching {
       return branching();
@@ -110,11 +117,9 @@ export function halfSpinForkCharacter(
     get weights(): readonly HalfSpinForkWeight[] {
       return weights();
     },
-    nonlifting,
-    values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-      return halfSpinValues(common.ordinary, nonlifting(point), column);
-    },
+    ...halfSpinPair(ordinary, nonlifting),
   };
+
   const symbol = ClassicalSymbol.fromBipartition([partition, partition], 0).rows;
   let matching: Sign = 1;
   if (quotient === 1) {

@@ -96,15 +96,25 @@ export function halfSpinStaircaseSource(
 
   // The inversion phases agree. The absolute residual ratio is
   // 2^(t/2) / 2^(t−1), independent of q and of the returning cycles.
-  const { sign, chains } = calibration();
-  const factor = new Rational(sign, 2n ** BigInt(chains / 2 - 1));
+  // An empty refinement needs no multiplicity test on the residual group.
+  let factor: Rational | undefined;
+  function normalized(cycles: Bipartition, prefix?: PositiveRefinement): Polynomial {
+    const local = ratio(cycles, prefix);
+    if (local.isZero) {
+      return local;
+    }
+    if (factor === undefined) {
+      const { sign, chains } = calibration();
+      factor = new Rational(sign, 2n ** BigInt(chains / 2 - 1));
+    }
+    return local.scale(factor);
+  }
+
   const mark = spinWeight(vector.weight, lifting.reference.lift, omega);
   return (prefix) =>
     spinTrace(
       q,
       omega,
-      cycleTerms(lifting.weights, coefficient.scale(factor), mark, (cycles) =>
-        ratio(cycles, prefix),
-      ),
+      cycleTerms(lifting.weights, coefficient, mark, (cycles) => normalized(cycles, prefix)),
     );
 }

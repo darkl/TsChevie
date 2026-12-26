@@ -3,7 +3,7 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { twoRunnerData, type UnitaryPartitionData } from '../../../type-a/UnitaryPartitions.js';
 import { seed, type Seed } from '../elliptic/TriangularTargets.js';
-import { rootTwo } from '../graph/GraphSpinWeights.js';
+import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
 import { pairedDomain, type PairedDomain } from '../paired/PairedDomain.js';
 import {

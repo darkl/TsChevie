@@ -218,4 +218,5 @@ export type { OrthogonalBlockOrbit } from './class-functions/symbolic/orthogonal
 // Each list names only the public values and types of its family.
 export * from './class-functions/CatalogExports.js';
 export * from './class-functions/CharacterExports.js';
+export * from './class-functions/SpinExports.js';
 export * from './class-functions/TrialityExports.js';

@@ -1,6 +1,7 @@
-import type {
+import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import {
   CyclotomicHalfPolynomial as Polynomial,
-  CyclotomicHalfInput,
+  type CyclotomicHalfInput,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { bipartitions, type Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
@@ -9,6 +10,37 @@ import {
   signedCycleCentralizer,
 } from '../../../classical/characters/SignedCharacters.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+import { triangularCorrection } from './SpinGreenSeries.js';
+
+const eighth = CyclotomicNumber.rootOfUnity(8);
+/** Positive square root of two for the orthogonal transition coefficients. */
+export const rootTwo: CyclotomicNumber = eighth.add(eighth.conjugate());
+
+/** Regular tensor correction sgn(π)∏g_{q^j}/g_q^j, including nonprime fields. */
+export function regularComparison(minus: Sign, cycles: Bipartition, size: number): Sign {
+  let sign = triangularCorrection(0, size, cycles);
+  if (minus === -1) {
+    for (const j of cycles.flat()) {
+      if (Math.floor(j / 2) % 2 !== 0) {
+        sign = -sign as Sign;
+      }
+    }
+  }
+  return sign;
+}
+
+/** Product of the regular values g_{q^j} with the phase pinned on each return field. */
+export function regularProduct(minus: Sign, cycles: Bipartition): Polynomial {
+  let size = 0,
+    phase = 0;
+  for (const j of cycles.flat()) {
+    size += j;
+    if (minus === -1 && j % 2 !== 0) {
+      phase++;
+    }
+  }
+  return new Polynomial([CyclotomicNumber.rootOfUnity(4, phase % 4)], size / 2);
+}
 
 /** A nonzero Fourier coefficient in the signed cycle basis. */
 export interface QuadraticSpinWeight {

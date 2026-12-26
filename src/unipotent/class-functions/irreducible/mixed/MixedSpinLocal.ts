@@ -1,9 +1,8 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import { regularProduct, rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { positiveSpinColumn, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
 import { seed, triangularTargets } from '../elliptic/TriangularTargets.js';
-import { regularProduct } from '../graph/GraphSpinLocal.js';
-import { rootTwo } from '../graph/GraphSpinWeights.js';
 import { pairedLifts } from '../paired/PairedIntersection.js';
 import { spinTarget, targetProduct, transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinFlag, PairedSpinTransport } from '../paired/PairedSpinTypes.js';

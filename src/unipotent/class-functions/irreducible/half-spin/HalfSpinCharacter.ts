@@ -1,6 +1,3 @@
-import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { RootDatum } from '../../../../rootdata/RootDatum.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { dominoRows } from '../domino/DominoSpinCharacter.js';
 import { fixedWeylDomain } from '../domino/DominoWeyl.js';
@@ -8,54 +5,22 @@ import type { DominoSpinTrace } from '../domino/DominoSpinTypes.js';
 import { pairedSpectrum } from '../paired/PairedSpectrum.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
-import { spinFrame } from '../spin/SpinFrame.js';
 import { halfSpinPairTest } from '../spin/SpinPairCentralizer.js';
-import type { SpinTrace } from '../spin/SpinTrace.js';
 import {
   staircaseSpinCharacter,
   type StaircaseSpinTrace,
 } from '../staircase/StaircaseSpinCharacter.js';
 import { calibrate, type HalfSpinCalibration } from './HalfSpinCalibration.js';
 import { nonliftingDomino } from './HalfSpinDomino.js';
+import { halfSpinFrame, halfSpinPair } from './HalfSpinSeries.js';
 import { nonliftingStaircase } from './HalfSpinStaircase.js';
-import type {
-  HalfSpinCharacter,
-  HalfSpinColumn,
-  HalfSpinParameter,
-  HalfSpinPoint,
-} from './HalfSpinTypes.js';
-
-/** Realize the chosen quotient lattice by its actual pinned root datum. */
-export function quotientDatum(dimension: number, eta: 0 | 1): RootDatum {
-  const group = rootdatum('halfspin', dimension);
-  if (eta === 0) {
-    return group;
-  }
-  if (eta !== 1) {
-    throw new RangeError('Choose weight lattice index zero or one');
-  }
-  const fork = (a: readonly (readonly number[])[]) => [a[1], a[0], ...a.slice(2)];
-  return new RootDatum(fork(group.simpleroots), fork(group.simplecoroots));
-}
-
-/** Reconstruct an ordered pair from the ordinary column on the same quotient class. */
-export function halfSpinValues<T>(
-  sum: FaithfulSpinCharacter,
-  trace: SpinTrace<T>,
-  column: HalfSpinColumn,
-): readonly [Polynomial, Polynomial] {
-  if ('semisimple' in column) {
-    return trace.constituents(
-      sum.connectedValue(column.semisimple, column.selected, column.unipotent, column.options),
-    );
-  }
-  return trace.constituents(sum.mixedValue(column.mixed, column.selected, column.options));
-}
+import type { HalfSpinCharacter, HalfSpinParameter, HalfSpinPoint } from './HalfSpinTypes.js';
 
 /**
  * Evaluate the half-spin series of Sections 21 and 29 on both rational cosets.
  * Choose the actual dual lift in X_η. For a pair use lifting on the Spin image
  * and nonlifting for F(ŝ)=v ŝ. The latter uses one return over q² at ±1.
+ * For matching orthogonal forks, use `halfSpinForkCharacter` with the common partition.
  * @throws RangeError for a nonrational lift, incompatible spectrum or unsupported mixture.
  * @example
  * const row = halfSpinCharacter(3, {
@@ -71,19 +36,22 @@ export function halfSpinCharacter(
   if (parameter.dimension < 8 || parameter.dimension % 4 !== 0) {
     throw new RangeError('Half-spin requires even rank at least four');
   }
+
   const quotient = parameter.quotient ?? 0;
   const dualLift = checkedSign(parameter.dualLift, 'Half-spin dual lift');
   const input = { ...parameter, form: 'split' as const };
   const { exceptional, blocks } = input;
   const spectrum = pairedSpectrum(fieldSize, input, exceptional);
   const { dimension, field, coveringSign, maximumTerms, partitions } = spectrum;
-  const logarithm = [...spectrum.logarithm];
-  if (dualLift === -1) {
-    logarithm[0] = logarithm[0].add(1);
-  }
-  Object.freeze(logarithm);
-  const frame = spinFrame(quotientDatum(dimension, quotient), field.q, logarithm, coveringSign);
+  const { frame, logarithm } = halfSpinFrame(
+    field.q,
+    spectrum.logarithm,
+    quotient,
+    dualLift,
+    coveringSign,
+  );
   const paired = halfSpinPairTest(frame, partitions);
+
   let ordinary: FaithfulSpinCharacter | undefined;
   function sum(): FaithfulSpinCharacter {
     return (ordinary ??= spinFibre(frame, { logarithm, partitions }));
@@ -111,16 +79,14 @@ export function halfSpinCharacter(
     function nonlifting(point: HalfSpinPoint): DominoSpinTrace {
       return nonliftingDomino(domain, lifting.twists, dualLift, point);
     }
+
     return Object.freeze({
       ...common,
       kind: 'domino' as const,
       lifting,
-      nonlifting,
+      ...halfSpinPair(sum, nonlifting),
       get ordinary(): FaithfulSpinCharacter {
         return sum();
-      },
-      values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-        return halfSpinValues(sum(), nonlifting(point), column);
       },
     });
   }
@@ -143,19 +109,17 @@ export function halfSpinCharacter(
   function nonlifting(point: HalfSpinPoint): StaircaseSpinTrace {
     return nonliftingStaircase(lifting, point, calibration, maximumTerms);
   }
+
   return Object.freeze({
     ...common,
     kind: 'staircase' as const,
     lifting,
-    nonlifting,
+    ...halfSpinPair(sum, nonlifting),
     get ordinary(): FaithfulSpinCharacter {
       return sum();
     },
     get calibration(): HalfSpinCalibration {
       return calibration();
-    },
-    values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial] {
-      return halfSpinValues(sum(), nonlifting(point), column);
     },
   });
 }

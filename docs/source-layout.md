@@ -133,9 +133,10 @@ The exact named-variable coefficient ring lives in
 
 ## Unipotent computation
 
-`src/unipotent/index.ts` defines the public entry point. It includes three
-explicit lists from `class-functions/` for catalogs, character values and
-triality (`CatalogExports.ts`, `CharacterExports.ts`, `TrialityExports.ts`).
+`src/unipotent/index.ts` defines the public entry point. Its four named lists in
+`class-functions/` cover catalogs (`CatalogExports.ts`), character formulas
+(`CharacterExports.ts`), Spin and its variants (`SpinExports.ts`) and
+triality (`TrialityExports.ts`).
 Only named exports in those lists reach the package. The family contracts
 and finite-field validation sit beside the entry point.
 
@@ -441,8 +442,10 @@ For [larger cores](domino-spin.md#staircase-cores),
 `irreducible/staircase/StaircaseOrder.ts` fixes the mixed reference and
 the diagonal character. `StaircaseIntersections.ts` combines the
 exchanged factors with the signed cycles on each target primary.
-It shares `elliptic/TriangularTargets.ts` and `elliptic/SpinCycleExpansion.ts`
-with the higher-defect symplectic series.
+It shares `elliptic/TriangularTargets.ts` with the higher-defect
+symplectic series. `elliptic/SpinCycleExpansion.ts` provides the
+signed cycle coefficients, regular tensor comparison and Gauss
+factors for the graph, mixed and half-spin series.
 
 The [orthogonal graph series](graph-spin.md) in `irreducible/graph/`
 uses signed exterior moves in `GraphSpinWeights.ts` and the ordinary
@@ -459,6 +462,8 @@ scalars and return cycles together for the staircase and mixed series.
 
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
+`HalfSpinSeries.ts` applies the dual lift in the oriented frame and
+reconstructs both values from the ordinary sum and marked difference.
 `HalfSpinPositions.ts` enumerates the covering points under negative
 Frobenius. Both `HalfSpinDomino.ts` and `HalfSpinStaircase.ts` use
 one Green return on the exchanged sign spaces. `HalfSpinCalibration.ts`
@@ -466,7 +471,8 @@ and `RotationGreen.ts` compute the multiplicity that orders the
 staircase extensions. The [matching forks](half-spin.md#matching-orthogonal-forks)
 in `irreducible/half-spin-forks/` use the same covering positions.
 `HalfSpinForkTori.ts` embeds both split Weyl classes.
-`HalfSpinBranching.ts` computes the signed triangular inverse and
+`HalfSpinBranching.ts` shares a signed triangular inverse across rows of
+the same level and field sign.
 `HalfSpinRefinement.ts` pairs the quotient scalar character with
 the common induction.
 

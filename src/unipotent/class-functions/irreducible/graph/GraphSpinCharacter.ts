@@ -20,7 +20,8 @@ import type {
   GraphSpinTrace,
   GraphSpinValues,
 } from './GraphSpinTypes.js';
-import { graphTransform, rootTwo, type GraphSpinWeight } from './GraphSpinWeights.js';
+import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
+import { graphTransform, type GraphSpinWeight } from './GraphSpinWeights.js';
 
 type Sums = readonly [Polynomial, Polynomial];
 

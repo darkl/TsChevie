@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { halfSpinVector } from '../src/unipotent/class-functions/irreducible/half-spin/HalfSpinPositions.js';
+import { halfSpinStaircaseSource } from '../src/unipotent/class-functions/irreducible/half-spin/HalfSpinStaircase.js';
 import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { polynomial } from './fixtures/verify-spin-values.ts';
 
@@ -252,4 +254,36 @@ it('uses one return over q² and the Section 25 denominator at positive relative
     }
     expect(result.difference.toCanonical(4)).toEqual(coefficient.shift(6).scale(-1).toCanonical(4));
   }
+});
+
+it('skips the multiplicity test when no scalar tuple can realize the refinement', () => {
+  const row = api.halfSpinCharacter(9, parameter(9, 1));
+  if (row.kind !== 'staircase') {
+    throw new Error('Expected a staircase');
+  }
+  // Neither free orbit has room for both blocks of the positive two-cycle.
+  const point: api.HalfSpinPoint = {
+    ...marked(-1),
+    free: [1, 3].map((n) => ({
+      degree: 1,
+      sign: 1 as const,
+      phase: new Rational(n, 16),
+      partition: [2],
+    })),
+  };
+  const vector = halfSpinVector(9n, 10, 1, point);
+  expect(vector.supported).toBe(true);
+  const unexpected = (): never => {
+    throw new Error('The refinement is empty');
+  };
+  const evaluate = halfSpinStaircaseSource(row.lifting, point, unexpected, vector, () => {});
+  const trace = evaluate({ cycles: [2], at: unexpected });
+  expect(trace.difference.isZero).toBe(true);
+  expect(trace.terms).toHaveLength(1);
+  const mixed = api.halfSpinForkCharacter(9, {
+    partition: [1],
+    dualLift: 1,
+    exceptional: [3, 2, 1],
+  });
+  expect(mixed.nonlifting(point).difference).toEqual(trace.difference);
 });

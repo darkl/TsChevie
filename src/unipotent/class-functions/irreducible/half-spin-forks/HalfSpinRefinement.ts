@@ -3,10 +3,8 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
-import { expansion } from '../elliptic/SpinCycleExpansion.js';
+import { expansion, regularComparison, regularProduct } from '../elliptic/SpinCycleExpansion.js';
 import { spinLocalSum } from '../elliptic/SpinLocalGreen.js';
-import { regularProduct } from '../graph/GraphSpinLocal.js';
-import { regularComparison } from '../graph/GraphSpinWeights.js';
 import { halfSpinCharacter } from '../half-spin/HalfSpinCharacter.js';
 import { halfSpinVacuum } from '../half-spin/HalfSpinDomino.js';
 import {

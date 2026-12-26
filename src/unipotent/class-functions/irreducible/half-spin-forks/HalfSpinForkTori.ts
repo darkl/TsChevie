@@ -10,14 +10,14 @@ import {
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { evenSignedCharacterValue } from '../../../type-d/EvenSignedCharacters.js';
 import { evenSignedClassWord, evenSignedWordImage } from '../../../type-d/EvenSignedWords.js';
-import { quotientDatum } from '../half-spin/HalfSpinCharacter.js';
+import { halfSpinFrame } from '../half-spin/HalfSpinSeries.js';
 import {
   orthogonalImageWord,
   orthogonalInductionSign,
 } from '../orthogonal/OrthogonalCharacterTori.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinExpansion, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
-import { spinFrame, type SpinFrame } from '../spin/SpinFrame.js';
+import type { SpinFrame } from '../spin/SpinFrame.js';
 import { preservesLift, returnImage, spinReturnMultiplicity } from '../spin/SpinPairCentralizer.js';
 import type { SpinTorusData } from '../spin/SpinUniformity.js';
 
@@ -54,29 +54,25 @@ function oriented(image: number[], eta: 0 | 1): number[] {
 /** Check the matching exchange, including x inversion, on the actual quotient lattice. */
 export function forkFrame(data: ForkDatum): { frame: SpinFrame; logarithm: readonly Rational[] } {
   const { field, r, a, dualLift, quotient } = data;
-  const n = 2 * r + a;
-  const logarithm: Rational[] = [];
+  const orientedLog: Rational[] = [];
   const exchange: number[] = [];
   for (let i = 0; i < r; i++) {
-    logarithm.push(new Rational(0));
+    orientedLog.push(new Rational(0));
     exchange.push(i + r + 1);
   }
   for (let i = 0; i < r; i++) {
-    logarithm.push(new Rational(1, 2));
+    orientedLog.push(new Rational(1, 2));
     exchange.push(i + 1);
   }
   for (let i = 0; i < a; i++) {
-    logarithm.push(new Rational(1, 4));
+    orientedLog.push(new Rational(1, 4));
     exchange.push(-(2 * r + i + 1));
   }
-  if (dualLift === -1) {
-    logarithm[0] = logarithm[0].add(1);
-  }
-  const frame = spinFrame(quotientDatum(2 * n, quotient), field, logarithm, 1);
-  if (!preservesLift(frame, oriented(exchange, quotient), 1n)) {
+  const result = halfSpinFrame(field, orientedLog, quotient, dualLift, 1);
+  if (!preservesLift(result.frame, oriented(exchange, quotient), 1n)) {
     throw new Error('The matching exchange must preserve the quotient lift');
   }
-  return { frame, logarithm: Object.freeze(logarithm) };
+  return result;
 }
 
 interface TorusFactor {

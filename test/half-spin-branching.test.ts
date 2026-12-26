@@ -69,3 +69,12 @@ it('orthogonalizes the positive refinements in the nonlifting half norm for eith
     }
   }
 });
+
+it('shares the signed inverse across rows without bypassing the per-call budget', () => {
+  const first = api.halfSpinForkCharacter(9, { partition: [2, 1], dualLift: 1 });
+  const second = api.halfSpinForkCharacter(5, { partition: [3], quotient: 1, dualLift: -1 });
+  expect(first.branching).toBe(second.branching);
+  expect(
+    () => api.halfSpinForkCharacter(9, { partition: [3], dualLift: 1, maximumTerms: 8 }).branching,
+  ).toThrow(/branching matrix/);
+});

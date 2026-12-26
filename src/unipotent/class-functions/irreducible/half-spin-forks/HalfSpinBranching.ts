@@ -6,7 +6,8 @@ import {
   symmetricCharacter,
 } from '../../../classical/characters/SymmetricCharacters.js';
 import { littlewoodRichardson } from '../../../levi/shared/LittlewoodRichardson.js';
-import { graphTransform, regularComparison } from '../graph/GraphSpinWeights.js';
+import { regularComparison } from '../elliptic/SpinCycleExpansion.js';
+import { graphTransform } from '../graph/GraphSpinWeights.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 type Partition = readonly number[];
@@ -62,12 +63,22 @@ function diagonal(mu: Partition, minus: Sign, limit: number): bigint {
   return sign;
 }
 
+// All rows of a fixed level and field sign use the same frozen inverse.
+const branchingByLevel = new Map<string, HalfSpinBranching>();
+
 /** Construct L and solve in dominance order using integral row operations. */
 export function forkBranching(level: number, minus: Sign, limit: number): HalfSpinBranching {
-  const labels = Object.freeze([...integerPartitions(level)].reverse());
-  if (labels.length ** 2 > limit) {
+  const partitions = integerPartitions(level);
+  if (partitions.length ** 2 > limit) {
     throw new RangeError('Half-spin branching matrix exceeds maximumTerms');
   }
+  const key = `${level}:${minus}`;
+  const cached = branchingByLevel.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const labels = Object.freeze([...partitions].reverse());
   const signs = labels.map((mu) => diagonal(mu, minus, limit));
   const matrix: (readonly bigint[])[] = [],
     inverse: (readonly bigint[])[] = [];
@@ -92,7 +103,13 @@ export function forkBranching(level: number, minus: Sign, limit: number): HalfSp
     matrix.push(Object.freeze(row));
     inverse.push(Object.freeze(result));
   }
-  return Object.freeze({ labels, matrix: Object.freeze(matrix), inverse: Object.freeze(inverse) });
+  const data = Object.freeze({
+    labels,
+    matrix: Object.freeze(matrix),
+    inverse: Object.freeze(inverse),
+  });
+  branchingByLevel.set(key, data);
+  return data;
 }
 
 /** Apply the selected row of L⁻¹ to the symmetric characters on doubled cycle types. */

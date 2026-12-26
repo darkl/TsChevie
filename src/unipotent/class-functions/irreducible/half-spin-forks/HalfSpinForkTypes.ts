@@ -1,6 +1,6 @@
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { GraphSpinForks } from '../graph/GraphSpinTypes.js';
-import type { HalfSpinColumn, HalfSpinPoint, HalfSpinSeries } from '../half-spin/HalfSpinTypes.js';
+import type { HalfSpinPair } from '../half-spin/HalfSpinTypes.js';
 import type { MixedSpinForks, MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { SpinTrace } from '../spin/SpinTrace.js';
@@ -34,7 +34,7 @@ export interface HalfSpinForkTerm extends HalfSpinForkWeight {
 /** Ordered extension difference on the nonlifting coset. */
 export type HalfSpinForkTrace = SpinTrace<HalfSpinForkTerm>;
 
-interface Common extends HalfSpinSeries {
+interface Common extends HalfSpinPair<HalfSpinForkTrace> {
   readonly coveringSign: 1;
   /** Chosen simultaneous fork in the actual matching frames. */
   readonly fork: Sign;
@@ -42,10 +42,6 @@ interface Common extends HalfSpinSeries {
   readonly branching: HalfSpinBranching;
   /** Surviving nonlifting refinements for this ν. */
   readonly weights: readonly HalfSpinForkWeight[];
-  /** Calculate the ordered difference on a marked class with obstruction v. */
-  nonlifting(point: HalfSpinPoint): HalfSpinForkTrace;
-  /** Recover both extensions using the ordinary column of the same quotient class. */
-  values(point: HalfSpinPoint, column: HalfSpinColumn): readonly [Polynomial, Polynomial];
 }
 
 /** The first lifting pair is stable. The other pair induces a single character vanishing off the image. */

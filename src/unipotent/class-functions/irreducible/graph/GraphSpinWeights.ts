@@ -7,14 +7,10 @@ import {
   type SymbolRows,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { signedCycleCentralizer } from '../../../classical/characters/SignedCharacters.js';
-import { orbits } from '../elliptic/SpinCycleExpansion.js';
-import { triangularCorrection } from '../elliptic/SpinGreenSeries.js';
+import { orbits, regularComparison, rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
 import { spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-
-const eighth = CyclotomicNumber.rootOfUnity(8);
-export const rootTwo = eighth.add(eighth.conjugate());
 
 /** A nonzero entry of the signed change of basis in (28.7). */
 export interface GraphSpinWeight {
@@ -109,19 +105,6 @@ function paths(rows: SymbolRows, cycles: Bipartition, d: number): bigint {
     return sum;
   }
   return remove(initial, 0);
-}
-
-/** Regular tensor correction sgn(π)∏g_{q^j}/g_q^j, including nonprime fields. */
-export function regularComparison(minus: Sign, cycles: Bipartition, size: number): Sign {
-  let sign = triangularCorrection(0, size, cycles);
-  if (minus === -1) {
-    for (const j of cycles.flat()) {
-      if (Math.floor(j / 2) % 2 !== 0) {
-        sign = -sign as Sign;
-      }
-    }
-  }
-  return sign;
 }
 
 /**

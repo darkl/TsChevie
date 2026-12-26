@@ -1,7 +1,6 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { orbits } from '../elliptic/SpinCycleExpansion.js';
+import { orbits, regularProduct, rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { positiveSpinColumn } from '../elliptic/SpinGreenSeries.js';
 import { charge, seed, triangularTargets } from '../elliptic/TriangularTargets.js';
 import {
@@ -23,24 +22,11 @@ import type {
   GraphSpinPosition,
   GraphSpinTerm,
 } from './GraphSpinTypes.js';
-import { rootTwo, type GraphSpinExpansion, type GraphSpinWeight } from './GraphSpinWeights.js';
+import type { GraphSpinExpansion, GraphSpinWeight } from './GraphSpinWeights.js';
 
 const zero = new Polynomial([]);
 type Calibration = (index: number, delta: Sign) => Sign;
 type Induce = (weight: GraphSpinWeight) => Polynomial;
-
-/** Product of the regular values g_{q^j} with the phase pinned on each return field. */
-export function regularProduct(minus: Sign, cycles: Bipartition): Polynomial {
-  let size = 0,
-    phase = 0;
-  for (const j of cycles.flat()) {
-    size += j;
-    if (minus === -1 && j % 2 !== 0) {
-      phase++;
-    }
-  }
-  return new Polynomial([CyclotomicNumber.rootOfUnity(4, phase % 4)], size / 2);
-}
 
 function transport(point: GraphSpinPoint, tuple: GraphSpinPosition): PairedSpinTransport {
   if (point.transportTuple !== undefined) {

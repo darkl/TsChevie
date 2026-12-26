@@ -122,7 +122,8 @@ export type HalfSpinColumn =
       readonly options?: Connected[3];
     };
 
-interface Pair<T> extends HalfSpinSeries {
+/** A rational pair with a marked nonlifting difference and a common ordinary column. */
+export interface HalfSpinPair<T> extends HalfSpinSeries {
   /** Evaluate the ordered difference on the other coset of the rational Spin image. */
   nonlifting(point: HalfSpinPoint): T;
   /** Evaluate the individual values on the same nonlifting class and mixed quotient column. */
@@ -130,7 +131,7 @@ interface Pair<T> extends HalfSpinSeries {
 }
 
 /** Pure self-opposite staircase pair, ordered by pullback in Section 25. */
-export interface HalfSpinStaircase extends Pair<StaircaseSpinTrace> {
+export interface HalfSpinStaircase extends HalfSpinPair<StaircaseSpinTrace> {
   readonly kind: 'staircase';
   /** Evaluate a class on the rational image at either of its Spin lifts. */
   readonly lifting: StaircaseSpinCharacter;
@@ -139,7 +140,7 @@ export interface HalfSpinStaircase extends Pair<StaircaseSpinTrace> {
 }
 
 /** Two-block pair from Section 21, including free exchanged factors. */
-export interface HalfSpinDomino extends Pair<SpinTrace<DominoSpinTerm>> {
+export interface HalfSpinDomino extends HalfSpinPair<SpinTrace<DominoSpinTerm>> {
   readonly kind: 'domino';
   /** Ordered pair on either rational Spin lift of a lifting class. */
   readonly lifting: DominoSpinCharacter;
