@@ -1,3 +1,4 @@
+import { checkDiagonalCocycle } from '../spin-central/ReturnAction.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { quadraticColumn } from '../quadratic/QuadraticPoint.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
@@ -16,7 +17,12 @@ import {
 } from '../orthogonal-return/OrthogonalReturnOrder.js';
 import type { OrthogonalReturnParameter } from '../orthogonal-return/OrthogonalReturnTypes.js';
 import type { PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { checkedSign, markedProjection, quadraticSigns } from '../signed/SignedSpinDomain.js';
+import {
+  checkedResidue,
+  checkedSign,
+  markedProjection,
+  quadraticSigns,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed, SignedSpinFree } from '../signed/SignedSpinTypes.js';
 import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import type { FaithfulGSpinPoint } from '../spin-expressions/FaithfulGSpinCharacter.js';
@@ -105,9 +111,7 @@ export function packetShape(
   residue: SpinFieldResidue,
   extension?: PacketExtension,
 ): PacketShape | VectorOrder {
-  if (![1, 3, 5, 7].includes(residue)) {
-    throw new RangeError('Use an odd residue modulo 8');
-  }
+  const branch = checkedResidue(residue);
   if ('blocks' in label || 'multiplier' in label) {
     throw new RangeError(
       'Use the marked four-set coordinates and a covering sign in a formal packet',
@@ -117,6 +121,9 @@ export function packetShape(
   const { symbol, lambda, a, domain } = frame;
   const { coveringSign } = domain;
   const matching = extension?.matching;
+  if (coveringSign === 1 || symbol.defect % 2 !== 0) {
+    checkDiagonalCocycle(label.diagonalCocycle, false);
+  }
   if (coveringSign === 1 && label.volume !== undefined) {
     throw new RangeError('The positive covering sector has no volume lift coordinate');
   }
@@ -130,7 +137,7 @@ export function packetShape(
       volume = ((-1) ** (a / 2)) as Sign;
     }
     const shape = mixedShape(symbol, lambda, coveringSign, matching, volume);
-    const signs = quadraticSigns(BigInt(residue));
+    const signs = quadraticSigns(branch);
     let form: 'split' | 'nonsplit' = 'split';
     if (!shape.odd && shape.oddSlot && signs.minus === -1) {
       form = 'nonsplit';
@@ -142,14 +149,14 @@ export function packetShape(
     throw new RangeError('Matching requires positive-covering relative forks');
   }
   if (symbol.defect % 2 === 0) {
-    return returnShape(BigInt(residue), label, true, frame);
+    return returnShape(branch, label, true, frame);
   }
   if (label.orientation !== undefined || label.volume !== undefined) {
     throw new RangeError('Specify a volume or dual frame only in D');
   }
   return {
     ...twoRunnerData(lambda),
-    ...quadraticSigns(BigInt(residue)),
+    ...quadraticSigns(branch),
     symbol,
     domain,
     firstIndex: symbol.defect,

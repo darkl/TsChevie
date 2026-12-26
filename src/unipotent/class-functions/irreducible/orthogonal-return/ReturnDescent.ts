@@ -46,19 +46,36 @@ export interface HalfSpinInducedReturn {
 
 export type EvaluateReturn = (point: OrthogonalReturnPoint, vector: SpinLift) => MixedSpinTrace;
 
+type Comparison = Pick<ReturnPullback, 'spinor' | 'lift'>;
+
+/** The h reference in HΔ can have different comparisons from the
+ * original point. The actual V_ρ pullback always supplies its own marks. */
+export function referenceMarks(
+  point: Comparison & Pick<OrthogonalReturnPoint, 'conjugateLift' | 'conjugateSpinor'>,
+): Comparison {
+  return {
+    lift: point.conjugateLift ?? point.lift,
+    spinor: point.conjugateSpinor ?? point.spinor,
+  };
+}
+
 /** On signed support odd lengths are distinct. A nonsquare similitude
  * reverses each primitive sign, keeping even chains and free orbits. */
-export function diagonalPrimaries<Free extends Omit<SignedSpinFree, 'phase'>>(
+export function diagonalFrame<Free extends Omit<SignedSpinFree, 'phase'>>(
   primary: readonly (SignedSpinFixed | Free)[],
-): readonly (SignedSpinFixed | Free)[] {
-  return Object.freeze(
-    primary.map((b) => {
-      if (!('eigenvalue' in b)) {
-        return b;
-      }
-      return Object.freeze({ ...b, signs: Object.freeze(b.signs.map((s) => -s as Sign)) });
-    }),
-  );
+  marks: Comparison,
+): Comparison & { readonly primary: readonly (SignedSpinFixed | Free)[] } {
+  const translated = primary.map((b) => {
+    if (!('eigenvalue' in b)) {
+      return b;
+    }
+    return Object.freeze({ ...b, signs: Object.freeze(b.signs.map((s) => -s as Sign)) });
+  });
+  return {
+    primary: Object.freeze(translated),
+    lift: checkedSign(marks.lift, 'Diagonal kernel lift'),
+    spinor: checkedSign(marks.spinor, 'Diagonal spinor'),
+  };
 }
 
 /** Pull back the primary forms and compare in the supplied proper and covering frames. */
@@ -67,11 +84,9 @@ export function diagonalPullback(
   evaluate: EvaluateReturn,
   marks: ReturnPullback,
 ): MixedSpinTrace {
-  const primary = diagonalPrimaries(vector.primary);
-  const lift = checkedSign(marks.lift, 'Diagonal kernel lift');
-  checkedSign(marks.spinor, 'Diagonal spinor');
-  const point = { ...marks, primary, orientation: vector.orientation };
-  return evaluate(point, { ...vector, primary, lift });
+  const frame = diagonalFrame(vector.primary, marks);
+  const point = { ...marks, ...frame, orientation: vector.orientation };
+  return evaluate(point, { ...vector, ...frame });
 }
 
 // The cocharacter h+ρe₁ annihilates D_n + Z(h+ηe₁) exactly

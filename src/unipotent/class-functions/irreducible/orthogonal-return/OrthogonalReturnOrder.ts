@@ -1,3 +1,4 @@
+import { checkDiagonalCocycle } from '../spin-central/ReturnAction.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -25,6 +26,7 @@ export interface ReturnShape extends MixedSeries {
   readonly orientation: Sign;
   readonly form: 'split' | 'nonsplit';
   readonly diagonal: Sign;
+  readonly diagonalCocycle: 0 | 1 | undefined;
   readonly equal: boolean;
 }
 
@@ -117,6 +119,7 @@ export function returnShape(
   }
   const ordered: Bipartition = Object.freeze([Object.freeze(pair[0]), Object.freeze(pair[1])]);
   const equal = ordered[0].join() === ordered[1].join() && defect === 0;
+  checkDiagonalCocycle(label.diagonalCocycle, !equal && (-1) ** a === delta);
   const l = rank - initialRank(defect);
   const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
   return {
@@ -131,6 +134,7 @@ export function returnShape(
     a,
     volume,
     diagonal,
+    diagonalCocycle: label.diagonalCocycle,
     equal,
     firstIndex: defect,
     odd: false,

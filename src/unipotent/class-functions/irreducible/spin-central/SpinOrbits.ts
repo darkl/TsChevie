@@ -1,3 +1,5 @@
+import type { ReturnShape } from '../orthogonal-return/OrthogonalReturnOrder.js';
+import { volumeActions } from './ReturnAction.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { central } from '../mixed/MixedSpinOrder.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
@@ -49,20 +51,28 @@ export function graphCentre(dimension: number, value: Sign, matching?: Sign): Sp
   });
 }
 
-/** The input β refers to the marked V_ρ. Undo the mark once, including
- * for an order-four volume. With unequal rows, H in (32.2) uses a
- * chosen similitude. Its pullback at the killed volume is a separate mark. */
-export function returnCentre(
-  dimension: number,
-  beta: CyclotomicNumber,
-  volume: 0 | 1,
-  pairing?: Sign,
-): SpinCentralCharacter {
+/** Undo the displayed volume mark once. In the four-member case
+ * take the partners of indices 0 and 1 from the actual pullback.
+ * Odd rank has two permutations but no half-spin quotient. */
+export function returnCentre(order: ReturnShape, beta: CyclotomicNumber): SpinCentralCharacter {
+  const {
+    domain: { dimension },
+    diagonalCocycle,
+    volume,
+  } = order;
   const first = beta.mul((-1) ** volume);
-  if (pairing === undefined) {
+  if (order.equal) {
+    return singlePairCentre(dimension, -1, first, negatorSign(order.orientation, order.a));
+  }
+  if (diagonalCocycle === undefined) {
     return spinCentre(dimension, -1, first);
   }
-  return singlePairCentre(dimension, -1, first, pairing);
+  const actions = volumeActions(order, diagonalCocycle);
+  const centre = spinCentre(dimension, -1, first, (rho) => {
+    const [i, j] = actions[rho];
+    return orbits([0, i], [1, j]);
+  });
+  return Object.freeze({ ...centre, volumeActions: actions });
 }
 
 /** Read the centre once from the normalized signed spectrum, before
@@ -91,16 +101,13 @@ export function packetCentre(
       negatorSign(order.orientation, order.a),
     );
   }
-  let pairing: Sign | undefined;
-  if (order.equal) {
-    pairing = negatorSign(order.orientation, order.a);
-  }
-  return returnCentre(dimension, order.sector.beta.mul(freeVolume), order.volume, pairing);
+  return returnCentre(order, order.sector.beta.mul(freeVolume));
 }
 
 /** Select the finite PΩ and half-spin images of an ordered Spin packet.
  * This calculation is conditional on the full, disjoint dual four-sets.
- * It needs no column, flag comparisons or actual field size.
+ * A diagonalCocycle mark also determines both permutations for an
+ * unequal nonsquare return. No column or field size is needed here.
  * @param label Splitting spectrum with the same orientations as signedSpinPacketExpression.
  * @param residue Odd value of q modulo eight.
  * @returns Common central character and the eligible kernels in weight lattice order.

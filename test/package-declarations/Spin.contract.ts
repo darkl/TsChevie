@@ -14,6 +14,8 @@ import {
   exchangedSpinPacketExpression,
   signedSpinPacketExpression,
   signedSpinCentre,
+  signedSpinDiagonalCocycle,
+  spinClassFibre,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -52,6 +54,41 @@ const pinnedRow: import('tschevie').SignedSpinPacketExpression = signedSpinPacke
   pinnedPoint,
   3,
 );
+const diagonalLabel = { symbol: [[3], [0]] } as const;
+const anchor: import('tschevie').SpinClassProjection = {
+  primary: [{ degree: 1, sign: 1, partition: [6], quadratic: -1 }],
+  orientation: 'even',
+};
+const fibre: import('tschevie/unipotent').SpinClassFibre = spinClassFibre(anchor, 5);
+const comparison: import('tschevie').SignedSpinPullback = { lift: 1, spinor: 1, transport: 1 };
+const cocycle = signedSpinDiagonalCocycle(
+  diagonalLabel,
+  {
+    ...comparison,
+    orientation: 'even',
+    primary: [
+      {
+        degree: 1,
+        sign: 1,
+        partition: [6],
+        quadratic: -1,
+        element: symbolicElement('z', { fieldDegree: 1 }),
+      },
+    ],
+  },
+  comparison,
+  5,
+);
+const actions: import('tschevie/unipotent').SpinVolumeActions | undefined = signedSpinCentre(
+  { ...diagonalLabel, diagonalCocycle: cocycle },
+  5,
+).volumeActions;
+const representative: import('tschevie').SpinClassMarks =
+  fibre.representatives[fibre.classIndex(comparison)];
+// @ts-expect-error The cocycle is an index, independent of the sign on a covering lift.
+signedSpinCentre({ ...diagonalLabel, diagonalCocycle: representative.lift }, 5);
+// @ts-expect-error A chosen pullback requires the marks of both lifts.
+signedSpinDiagonalCocycle(diagonalLabel, pinnedPoint, { spinor: 1 }, 3);
 const selection: import('tschevie').SpinCentralCharacter = signedSpinCentre(signedLabel, 3);
 const kernel: import('tschevie/unipotent').EligibleHalfSpinKernel = selection.halfSpin[0];
 const orbit: import('tschevie').HalfSpinOrbit | undefined = kernel.orbits?.[0];

@@ -1,3 +1,4 @@
+import type { SpinVolumeActions } from './ReturnAction.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
@@ -29,6 +30,9 @@ export interface SpinCentralCharacter {
   readonly projectiveOmega: boolean;
   /** Values at V₀,V₁ in that order, present precisely when −I lies in Ω. */
   readonly volumes?: readonly [CyclotomicNumber, CyclotomicNumber];
+  /** On a marked unequal nonsquare return, the two diagonal permutations
+   * indexed by the cocycle V₀ or V₁, including in odd rank. */
+  readonly volumeActions?: SpinVolumeActions;
   /** All eligible half-spin kernels in increasing weight lattice order. */
   readonly halfSpin: readonly EligibleHalfSpinKernel[];
 }

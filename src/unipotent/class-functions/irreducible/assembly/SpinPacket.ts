@@ -1,11 +1,7 @@
+import { checkDiagonalCocycle } from '../spin-central/ReturnAction.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { spinCentre, type SpinCentralCharacter } from '../spin-central/SpinCentre.js';
-import {
-  graphCentre,
-  negatorSign,
-  returnCentre,
-  singlePairCentre,
-} from '../spin-central/SpinOrbits.js';
+import { graphCentre, negatorSign, singlePairCentre } from '../spin-central/SpinOrbits.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { finiteField } from '../../../FiniteField.js';
@@ -18,7 +14,10 @@ import type { HalfSpinPoint } from '../half-spin/HalfSpinTypes.js';
 import { mixedSpinCharacter } from '../mixed/MixedSpinCharacter.js';
 import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { orthogonalSpinReturn } from '../orthogonal-return/OrthogonalReturn.js';
-import type { OrthogonalReturnPoint } from '../orthogonal-return/OrthogonalReturnTypes.js';
+import type {
+  OrthogonalReturnPoint,
+  OrthogonalReturnParameter,
+} from '../orthogonal-return/OrthogonalReturnTypes.js';
 import { oppositeSlot, pairedDimension } from '../paired/PairedSpectrum.js';
 import { pairedDomain, freeVolumeAt } from '../paired/PairedDomain.js';
 import { pairedRows, pairedTrace } from '../paired/PairedSpinCharacter.js';
@@ -37,7 +36,9 @@ import {
 } from './GeneralSpinCharacter.js';
 
 /** A negation-stable spectrum with a chosen tensor involution. */
-export interface SpinPairedLabel extends Omit<MixedSpinParameter, 'exceptional'> {
+export interface SpinPairedLabel
+  extends Omit<MixedSpinParameter, 'exceptional'>,
+    Pick<OrthogonalReturnParameter, 'diagonalCocycle'> {
   readonly kind: 'paired';
   /** Partition on x²=−μ. The marked side has phase μ/2+1/4 in turns. */
   readonly exceptional?: readonly number[];
@@ -196,19 +197,18 @@ export function spinPacket(fieldSize: number | bigint, label: SpinPacketParamete
     throw new RangeError('Only type D uses an end orientation');
   }
   if (symbol.rank === 0) {
+    checkDiagonalCocycle(label.diagonalCocycle, false);
     return typeA(q, label, odd);
   }
   const exponent = multiplier.mul(q - 1n).toBigInt();
   if (!odd && exponent % 2n !== 0n) {
     const row = orthogonalSpinReturn(q, label);
     if (row.kind === 'fork') {
-      const pairing = negatorSign(label.orientation ?? 1, spinPartitionSize(partition));
-      const centre = returnCentre(row.dimension, row.beta, row.volume, pairing);
-      return packet(row, row.form, 2, centre, (point) => row.values(point));
+      return packet(row, row.form, 2, row.centre, (point) => row.values(point));
     }
-    const centre = returnCentre(row.dimension, row.beta, row.volume);
-    return packet(row, row.form, 4, centre, (point) => Object.freeze(row.values(point).flat()));
+    return packet(row, row.form, 4, row.centre, (point) => Object.freeze(row.values(point).flat()));
   }
+  checkDiagonalCocycle(label.diagonalCocycle, false);
   const exceptional = oppositeSlot(multiplier, partition);
   const row = mixedSpinCharacter(q, { ...label, exceptional });
   if (row.kind === 'spinor') {

@@ -74,6 +74,14 @@ export function signedOrientation(
   return orientation;
 }
 
+/** Check the symbolic field branch before computing its quadratic signs. */
+export function checkedResidue(residue: number): bigint {
+  if (![1, 3, 5, 7].includes(residue)) {
+    throw new RangeError('Use an odd residue modulo 8');
+  }
+  return BigInt(residue);
+}
+
 /** Square class signs for the two odd-field constants used in the column formula. */
 export function quadraticSigns(q: bigint): QuadraticSigns {
   let minus: Sign = 1,
@@ -180,7 +188,8 @@ export function primaryQuadratic(
 interface ProjectionFrame {
   readonly minus: Sign;
   readonly dimension: number | undefined;
-  readonly determinant: Sign;
+  /** Omit the prescribed sign when determining the Witt form of the projection. */
+  readonly determinant: Sign | undefined;
   readonly spinor: Sign;
 }
 
@@ -250,12 +259,13 @@ export function markedProjection<F extends DecoratedTraceOrbit>(
   if (frame.dimension !== undefined && frame.dimension !== dimension) {
     throw new RangeError('The class must have the specified dimension');
   }
-  if (dimension % 2 === 0 && determinant !== frame.determinant) {
+  if (dimension % 2 === 0 && frame.determinant !== undefined && determinant !== frame.determinant) {
     throw new RangeError('The primary forms disagree with the required even Witt form');
   }
   const orientation = signedOrientation(blocks, mark);
   return {
     dimension,
+    determinant,
     orientation,
     primary: Object.freeze(blocks),
     fixed,

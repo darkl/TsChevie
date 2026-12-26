@@ -3,10 +3,10 @@ import { packetPlacements } from './PacketAssignments.js';
 import { mixedTerms, type MixedComponent } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTerm, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
-import { diagonalPrimaries } from '../orthogonal-return/ReturnDescent.js';
+import { diagonalFrame, referenceMarks } from '../orthogonal-return/ReturnDescent.js';
 import { diagonalTerms } from '../orthogonal-return/OrthogonalReturn.js';
 import { wordCycles, type PairedWord } from '../paired/PairedWords.js';
-import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
+import { supported } from '../signed/SignedSpinDomain.js';
 import type {
   FaithfulSpinPacketPoint,
   PacketShape,
@@ -65,6 +65,7 @@ export function orderedPacketTerms<P>(
     word: MixedSpinWord,
     count: () => void,
   ) => Iterable<PairedWord<P>, void, undefined>,
+  firstOnly: boolean = false,
 ): readonly (readonly MixedComponent[])[] {
   const words = mixedExpansion(order);
   function terms(v: PacketVector, marks: FaithfulSpinPacketPoint<P>): readonly MixedComponent[] {
@@ -79,17 +80,15 @@ export function orderedPacketTerms<P>(
     );
   }
   const first = terms(vector, point);
-  if (order.odd || order.equal) {
+  if (firstOnly || order.odd || order.equal) {
     return [first];
   }
   let second = first;
   if (order.firstIndex === 0) {
     second = diagonalTerms(first, order);
   } else if (supported(vector.primary, -1)) {
-    const lift = checkedSign(point.conjugateLift ?? point.lift, 'Diagonal kernel lift');
-    const spinor = checkedSign(point.conjugateSpinor ?? point.spinor, 'Diagonal spinor');
-    const primary = diagonalPrimaries(vector.primary);
-    const translated = terms({ ...vector, primary, lift }, { ...point, primary, spinor, lift });
+    const frame = diagonalFrame(vector.primary, referenceMarks(point));
+    const translated = terms({ ...vector, ...frame }, { ...point, ...frame });
     second = diagonalTerms(translated, order);
   }
   return [first, second];

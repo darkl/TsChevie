@@ -194,7 +194,16 @@ if (row.kind === 'fork') {
 1 -2
 ```
 
-At unequal rows `row.halfSpin()` gives two induced characters.
+At unequal rows `row.diagonalCocycle(point, pullback)` recovers the
+cocycle of $h$ in (32.2) from the marked action for $V$. Use a
+class where $H\Delta$ is nonzero and supply the spinor, lift
+and local comparisons after pullback. The proper end and free
+primaries stay fixed. The evaluator reverses the odd primitive
+signs on signed support. Pass the resulting index as
+[`diagonalCocycle`](spin-assembly.md#matching-unequal-nonsquare-returns)
+to read the row permutations at both volumes.
+
+For a direct calculation `row.halfSpin()` gives two induced characters.
 Both vanish on the nonlifting coset. On the image call
 `lifting(point, pullback)` with the marked comparisons for the
 actual diagonal class of cocycle $V$. The method computes the total

@@ -17,6 +17,7 @@ specialize the polynomial.
 | Ordered Spin rows with exchanged GL and U factors  | [`exchangedSpinPacketExpression`](#exchanged-linear-and-unitary-four-sets)               | Formal phases and individual constituents       |
 | Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values              |
+| Spin classes over a class in Ω                     | [`spinClassFibre`](#lifts-over-one-proper-vector-class)                                  | Marked representatives and stabilizer           |
 | Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character |
 | Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                |
 
@@ -569,6 +570,53 @@ The order uses the marked reference, independently of external table numbering.
   and covering column must describe the same element. Use the specialized
   selectors for local terms, source coefficients and calibration data.
 
+## Lifts over one proper vector class
+
+Use `spinClassFibre(point, residue)` for an SO class in Ω, with vector
+dimension at least three. Supply the Cayley primaries and the SO end.
+For each free primary give its degree, return sign, partition and
+quadratic character. The answer holds whenever the indicated distinct
+reciprocal orbits exist. The residue of $q$ modulo eight determines the
+Witt convention.
+
+For example, the opposite primitive signs below make a simultaneous
+change of both marks invisible. Changing just the covering lift gives
+another Spin class.
+
+```ts
+import { spinClassFibre } from 'tschevie';
+
+const fibre = spinClassFibre(
+  {
+    primary: [
+      { eigenvalue: 1, partition: [3, 1], signs: [1, 1] },
+      { eigenvalue: -1, partition: [3, 1], signs: [-1, -1] },
+    ],
+  },
+  3,
+);
+
+fibre.classIndex({ spinor: -1, lift: -1 }); // 0
+fibre.classIndex({ spinor: 1, lift: -1 }); // 1
+```
+
+Choose a lift $x$ of a representative $g$ of the vector class.
+The marks of $z^i{}^h x$ are $(\eta(h),(-1)^i)$, where $\eta$ is
+the spinor character on $H=\mathrm{SO}(V)$. By the
+[spinor kernel theorem](classical-theory/spinor-kernel.md#the-class-record),
+the stabilizer of these marks up to Spin conjugacy is the image of
+$C_H(g)$ under $(\eta,\det_{V_-})$. To recover this subgroup of
+$\{\pm1\}^2$, intersect the kernels of the characters trivial on it.
+The two signed support tests detect $\eta$ and $\eta\det_{V_-}$.
+The determinant alone can be negative exactly when one can reflect
+an odd chain on each fixed space.
+
+If the stabilizer has size $s$, its cosets give the $4/s$ entries of
+`representatives`. The kernel of the map on $C_H(g)$ lifts twice to
+the Spin centralizer, giving `centralizerRatio` $=2/s$. The indices
+are local to this SO class and its reference. Translation by a volume
+also changes the vector element from $g$ to $-g$.
+
 ## Central quotients of marked packets
 
 All members of a restriction have the same central character. For
@@ -688,11 +736,55 @@ Each exchanged four-set contributes zero to the sum of coordinate
 differences. Its central character can still change the eligible lattice.
 These are the lattice tests of §§21, 31, 32 and 34 of the manuscript.
 
-An absent `orbits` field leaves the diagonal comparison to the caller.
-In particular the two differences at an unequal nonsquare orthogonal
-return use the normalized operator $H$ of (32.2). To pair them for a
-specified kernel use the [actual pullback by its cocycle](orthogonal-spin-return.md#equal-rows-and-half-spin-descent).
-The central character alone does not specify that comparison.
+### Matching unequal nonsquare returns
+
+Use the [ordered return](orthogonal-spin-return.md) in the frame of
+(32.2). Write $H=s h$, with $s=(-\kappa(-1))^l(-1)^m$.
+Here $l=r-d^2/4$ and $m$ is the number of dominoes outside the core.
+The mark `diagonalCocycle: j` specifies the cocycle $V_j$ of the actual
+similitude $h$ before multiplication by $s$. Use the representative for
+the chosen initial orientation, including the reflected vacuum convention.
+With free returns use the ambient cocycle in the selected Levi frame.
+
+The two ordinary sums interchange. Since $V_1=zV_0$, the two diagonal
+actions differ by the spinor interchange within each pair. Hence the
+pullback for $V_\rho$ takes the ordered differences to
+
+$$
+   s(-1)^{j+\rho}\big(H\Delta,\,(-1)^a\Delta\big).
+$$
+
+The second sign follows from $H^2=(-1)^a$. Read the two permutations
+in `centre.volumeActions`, indexed by $\rho$. In even rank the eligible
+kernel's `orbits` now give the partners for `halfSpinOrbitValue`. In odd
+rank both permutations are four-cycles and there is no half-spin quotient.
+
+To recover $j$ from a marked comparison, use a class with nonzero
+$H\Delta$ and supply the [actual pullback](orthogonal-spin-return.md#equal-rows-and-half-spin-descent)
+for the label's `volume` (default 0). Here the similitude scaling the
+selected isotropic space centralizes the linear class and preserves its lift.
+
+```ts
+import { signedSpinCentre, signedSpinDiagonalCocycle, symbolicElement } from 'tschevie';
+
+const label = { symbol: [[3], [0]] } as const;
+const element = symbolicElement('x', { fieldDegree: 1 });
+const block = { degree: 1, sign: 1, partition: [6], quadratic: -1, element } as const;
+const marks = { lift: 1, spinor: 1, transport: 1 } as const;
+const point = { ...marks, primary: [block], orientation: 'even' } as const;
+const diagonalCocycle = signedSpinDiagonalCocycle(label, point, marks, 5); // 1
+const centre = signedSpinCentre({ ...label, diagonalCocycle }, 5);
+centre.halfSpin[0]; // { quotient: 1, volumeIndex: 0, orbits: [[0, 2], [1, 3]] }
+```
+
+The comparison requires one sign across all coefficients and
+determinant phases. At fixed field phases use
+`row.diagonalCocycle(point, pullback)` on the ordered return.
+Reuse the mark in the same frame and field branch, including on
+classes where both differences vanish. Without a mark the kernel
+test still applies and the permutation remains unspecified.
+
+### Lifting and Levi obstructions
 
 At a separated Levi position the simultaneous kernel bit $i$ is independent
 of $e$. Compute it with `halfSpinObstruction` from the actual selected

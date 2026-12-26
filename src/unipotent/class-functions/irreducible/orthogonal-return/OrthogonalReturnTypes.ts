@@ -1,3 +1,4 @@
+import type { SpinCentralCharacter } from '../spin-central/SpinCentre.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { PairedSpinBlock } from '../paired/PairedSpinTypes.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
@@ -25,6 +26,10 @@ export interface OrthogonalReturnParameter {
   readonly orientation?: Sign;
   /** Volume V=h+ηe₁ in natural cocharacters, h=(1/2,…,1/2). Defaults to η=0. */
   readonly volume?: 0 | 1;
+  /** Cocycle index j of the similitude h in (32.2), before the scalar in H.
+   * Use signedSpinDiagonalCocycle or the ordered return's diagonalCocycle
+   * with an actual marked pullback if the construction does not give j. */
+  readonly diagonalCocycle?: 0 | 1;
   /** Limit on signed words, torus terms and local intersections. Defaults to 100000. */
   readonly maximumTerms?: number;
 }
@@ -65,6 +70,8 @@ export interface ReturnSeries {
   readonly coveringSign: -1;
   /** η for the volume h+ηe₁. */
   readonly volume: 0 | 1;
+  /** Central eligibility and the permutations fixed by the supplied marking. */
+  readonly centre: SpinCentralCharacter;
   /** Actual value on V, with square (−1)^a. */
   readonly beta: CyclotomicNumber;
   readonly symbol: ClassicalSymbol;

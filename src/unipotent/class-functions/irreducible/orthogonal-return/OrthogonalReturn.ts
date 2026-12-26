@@ -1,3 +1,5 @@
+import { identifyCocycle } from '../spin-central/ReturnAction.js';
+import { returnCentre } from '../spin-central/SpinOrbits.js';
 import {
   ordinaryReturn,
   type OrthogonalReturnSum,
@@ -8,7 +10,7 @@ import type { GraphSpinValues } from '../graph/GraphSpinTypes.js';
 import { mixedDifference, type MixedComponent } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinTrace, MixedSpinWord } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
-import { checkedSign, supported } from '../signed/SignedSpinDomain.js';
+import { supported } from '../signed/SignedSpinDomain.js';
 import { markedSpinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { HalfSpinColumn } from '../half-spin/HalfSpinTypes.js';
@@ -18,11 +20,13 @@ import {
   connectedReturnFork,
   diagonalPullback,
   inducedReturn,
+  referenceMarks,
   returnExtensions,
   type EvaluateReturn,
   type HalfSpinInducedReturn,
   type HalfSpinReturnFork,
   type ReturnForkParameter,
+  type ReturnPullback,
 } from './ReturnDescent.js';
 import { returnOrder, type ReturnOrder, type ReturnShape } from './OrthogonalReturnOrder.js';
 import type {
@@ -44,6 +48,11 @@ export interface OrthogonalReturnOrdered extends ReturnSeries {
   pairSums(point: OrdinaryReturnPoint): Pair;
   /** The four individual values, ordered first by difference and then by spinor sign. */
   values(point: OrthogonalReturnPoint): GraphSpinValues;
+  /** Recover the cocycle index of h in (32.2) from Δ pulled back by the
+   * actual similitude for the marked volume. Reuse it as diagonalCocycle
+   * on this spectrum, including at classes where both differences vanish.
+   * @throws RangeError if the column does not separate the signs or the marks disagree. */
+  diagonalCocycle(point: OrthogonalReturnPoint, pullback: ReturnPullback): 0 | 1;
   /** Induce the two orbits when the marked volume acts trivially. */
   halfSpin(): HalfSpinInducedReturn;
   /** Evaluate both differences with the primitive support and orientation marks retained. */
@@ -105,9 +114,7 @@ function orderedTrace(
     // Interchanging the alphabets tensors with the product of the cycle signs.
     second = diagonalTrace(first, order);
   } else if (supported(v.primary, -1)) {
-    const spinor = checkedSign(point.conjugateSpinor ?? point.spinor, 'Diagonal spinor');
-    const lift = checkedSign(point.conjugateLift ?? point.lift, 'Diagonal kernel lift');
-    const translated = diagonalPullback(v, evaluate, { ...point, spinor, lift });
+    const translated = diagonalPullback(v, evaluate, { ...point, ...referenceMarks(point) });
     second = diagonalTrace(translated, order);
   }
   const differences: Pair = Object.freeze([first.difference, second.difference]);
@@ -169,6 +176,7 @@ export function orthogonalSpinReturn(
     coveringSign: -1 as const,
     ordered,
     beta,
+    centre: returnCentre(order, beta),
     volume: order.volume,
     core: order.core,
     quotient: order.quotient,
@@ -220,6 +228,16 @@ export function orthogonalSpinReturn(
       return words(symbol.defect);
     },
     cyclic: order.oddSlot,
+    diagonalCocycle(point: OrthogonalReturnPoint, pullback: ReturnPullback): 0 | 1 {
+      const v = vector(point);
+      const { second } = orderedTrace(order, point, v, evaluate);
+      const value = second.difference.evaluate(q);
+      if (value.a.isZero && value.b.isZero) {
+        throw new RangeError('Use a separating class with nonzero HΔ for the diagonal pullback');
+      }
+      const actual = diagonalPullback(v, evaluate, pullback).difference;
+      return identifyCocycle(order, (sign) => actual.add(second.difference.scale(-sign)).isZero);
+    },
     halfSpin(): HalfSpinInducedReturn {
       return inducedReturn(order, evaluate, (v) => sums.valueAt(v).total);
     },

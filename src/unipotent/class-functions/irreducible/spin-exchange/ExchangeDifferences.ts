@@ -67,6 +67,7 @@ export function exchangeDifferences(
   spectrum: ExchangeSpectrum,
   point: SignedSpinPacketPoint,
   vector: PacketVector,
+  firstOnly: boolean = false,
 ): readonly (readonly FaithfulSpinPacketTerm[])[] {
   const { order } = spectrum;
   const isolated = order.symbol.rank === 0 && order.lambda.length > 0;
@@ -93,6 +94,7 @@ export function exchangeDifferences(
       spectrum.rows.length === 0,
       (v, positive, negative, word, count) =>
         sources(spectrum, point, phases, v, positive, negative, word, count),
+      firstOnly,
     );
   }
   // At a central translate of u, the doubled determinant already
