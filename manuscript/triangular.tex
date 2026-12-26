@@ -3,7 +3,7 @@
 
 The ordinary source $N_h$ is a sum over an entire family.
 There is a different starting value on the signed side.
-The symbol with all its entries in a single row is itself
+The symbol with consecutive entries in a single row is itself
 cuspidal for rational parabolic induction. We show that its
 \emph{difference on spin} is cuspidal even for induction from
 Levis without a rational parabolic. The support of this
@@ -47,9 +47,11 @@ over this vector class put
                y\in\SO_{d^2}(q),
 \]
 where $\eta$ is the spinor character, and put $m=0$ elsewhere.
-The sign $z$ is the vector kernel. This is the signed mark
-of Lemma~\ref{lem:signed-columns}. In particular it is
-well defined. Inversion preserves this vector class, as is
+The sign $z$ is the vector kernel. This is well defined by the centralizer
+calculation for \eqref{eq:joint-sign}: negating an even
+number of chains has spinor sign the determinant on the
+negative space, and the remaining unipotent radical has
+odd order. Inversion preserves this vector class, as is
 seen by negating alternate levels of each chain. Define
 $\xi=1$ if $m(x_0^{-1})=1$ and $\xi=i=\sqrt{-1}$ otherwise.
 
@@ -65,7 +67,9 @@ class by taking half the sum and difference with
 $J_r(U_{\rm c})$ from Theorem~\ref{thm:ordsource}.
 \end{thm}
 
-To compute $\xi$ directly, use the skew shift on each chain.
+In fact $\xi=1$ for $4\mid b$ and $\xi=i$ for
+$b\equiv2\bmod4$. To check this, use the skew shift on each
+chain.
 Negating alternate levels changes the shift to its negative
 and hence takes the unipotent to its inverse. Correct to
 determinant one by the ambient minus identity if needed,
@@ -75,8 +79,20 @@ calling the resulting isometry $y$. Then
 \]
 Indeed the semisimple lift is a volume of the negative space,
 with square $z^{b/2}$, and $y$ acts on this volume by its
-determinant there. This rule uses the same mark as on the
-original class.
+determinant there. We can scale the quadratic form to
+square determinant, which preserves spinor signs of proper
+isometries. On the chain of length $2j+1$ the primitive
+sign in \eqref{eq:joint-sign} is now $(-1)^{h+j}$.
+Indeed the negative space takes exactly the indices of
+parity opposite to $h$. Negate the odd levels, counting
+from zero. Their determinant contribution on the negative
+space is one, since its odd indices are either absent or
+even in number. Their quadratic space on a chain has
+$\lfloor j/2\rfloor$ hyperbolic planes and for odd $j$
+a middle line of sign $\kappa(-1)(-1)^{h+j}$. Thus the
+total spinor sign is
+$\kappa(-1)^{h^2+h}(-1)^{h(h+1)}=1$. Correction by minus
+identity changes neither sign. This proves the assertion.
 
 \subsection{An induction calculation without a choice of signs}
 
@@ -353,3 +369,270 @@ for the last induction. Its coefficient is zero by
 Proposition~\ref{prop:triangular-K}: there is no positive
 hook to remove from the consecutive one-row symbol.
 \end{proof}
+
+\subsection{Detecting a local cuspidal trace}
+
+We now work on the element side. Put
+$f_s(u)=\Delta_{\rm c}(su)$ on the unipotents of the
+connected centralizer $\bH=C_{\bG}(s)$ of a rational
+semisimple element, extending by zero. We first list the
+geometric possibilities for $f_s\ne0$.
+
+By Corollary~\ref{cor:triangular-abs} and
+Lemma~\ref{lem:ordsource-local}, $\bH$ is semisimple.
+A free eigenvalue pair, or a two-dimensional sign space,
+would give a central torus. Thus the vector image of $s$
+has only sign spaces, of dimensions $a$ odd and $b'$ even.
+The centralizer is the central product of their spin
+groups, omitting a space of dimension zero or one. Indeed
+the two factors commute in the Clifford algebra and map
+onto the product of special orthogonal groups, with the
+common kernel sign $z$. This gives the connected centralizer
+by dimension. For a single factor it contains $z$ as well.
+
+The same local lemma and the generalized Green spanning
+argument in Proposition~\ref{prop:ordsource-sup} imply
+that $f_s$ belongs to the span of the cuspidal unipotent
+traces of $\bH$. For each contributing pair $z$ acts
+on the local system by $-1$. In fact take $g\in\bH$
+with $g^{-1}F(g)=z$ by Lang. Its vector image has
+nonsquare spinor norm, by the connecting map, whence
+$f_s({}^g u)=-f_s(u)$. On a local trace the same operation
+inserts $z$ in the Frobenius trace. Thus only this central
+sign can occur.
+
+Pull the pairs back to the two covering groups. The
+geometric component group downstairs is the quotient of
+the product by the image of the central kernel. In
+particular a simple system pulls back to an exterior
+product, with the covering sign negative on each factor.
+Cuspidality pulls back too: inverse image gives the
+corresponding parabolics and Levis and identifies the
+unipotent sets and the fibres in the parabolic restriction
+test by uniqueness of unipotent lifts. Apply that test
+on each factor separately. This argument is geometric
+and does not use surjectivity of a spin covering on
+rational points.
+
+By the spin correspondence \cite[II, \S\S14.1--14.5]{Dis}
+the allowed dimensions are $T_i$, with partition
+$\lambda_i$. To see the specialization, let $t$ be the
+number of odd parts congruent to one modulo four less
+the number congruent to three. The relative rank in
+dimension $m$ is $(m-2t^2+t)/4$ and the odd parts are
+distinct. At rank zero the size is minimal for the
+prescribed $t$. For $t>0$ one must take exactly
+$1,5,\ldots,4t-3$, for $t<0$ exactly
+$3,7,\ldots,4|t|-1$. The dimensions are $T_{2t-1}$ and
+$T_{2|t|}$ respectively. The one-space and the absent
+space fit the same notation. Thus, up to ordering,
+\begin{equation}\label{eq:triangular-choice}
+       T_i+T_j=d^2,\qquad i\ge j\ge0,\qquad
+       \lambda=\lambda_i\cup\lambda_j
+\end{equation}
+where $\lambda$ denotes the ambient unipotent partition.
+The cuspidal traces have no smaller supports by cleanness.
+
+There can be several decompositions in
+\eqref{eq:triangular-choice}. For example
+$81=45+36=66+15=78+3$. We exclude the excess possibilities
+by a multiplicity bound. We need the bound on the
+\emph{unipotent part of a mixed element}. We give the
+passage from a centralizer to the whole group explicitly.
+
+\begin{lem}\label{lem:triangular-detect}
+If $f_s\ne0$, a generalized Gelfand--Graev representation
+of $G$ for the geometric orbit of partition $\lambda$
+contains at least one of the two constituents over
+$U_{\rm c}$.
+\end{lem}
+\begin{proof}
+First there is a generalized Gelfand--Graev character of
+$H=\bH^F$ for the two prescribed partitions with nonzero
+scalar product against $f_s$. Indeed for each stable
+cuspidal pair the block in
+\cite[Theorem 11.13 and Lemma 11.16]{TGG} is a singleton.
+The formula expresses a nonzero multiple of its trace
+as a combination of the generalized Gelfand--Graev
+characters on the same geometric class. The transition
+matrix is one and the relative group is trivial, so the
+scalar cannot vanish. If every such scalar product were
+zero, $f_s$ would be orthogonal to itself. The hypotheses
+on the prime in that formula hold here: the simple
+covering factors are orthogonal types in odd characteristic,
+the low-rank type A factors have special linear degrees
+two or four, and the central quotient is of order prime
+to $p$. In particular $p$ is very good and acceptable
+\cite[Lemma 6.3]{TGG}.
+
+For clarity, all the weights on each natural space for
+this construction are even, since all the chains are odd.
+Use the convention of Section~\ref{sec:stairs}, with the
+trace form on the orthogonal Lie algebra and the Cayley
+map on the vector image. The spin coverings induce
+isomorphisms of Lie algebras and unipotent varieties here.
+A rational graded representative $e$ in $\operatorname{Lie}(\bH)$
+uses the usual weights $m-1,m-3,\ldots,1-m$ on an
+$m$-chain. The same grading on the orthogonal sum is
+associated to $e$ in the ambient Lie algebra: the chains
+give the defining weight strings also when a size occurs
+on both spaces. The cocharacter lifts to spin since its
+coordinates are even. These are the orthogonal associated
+gradings of the generalized Gelfand--Graev construction
+\cite[\S6]{BDT}, \cite[\S\S3--5]{TGG}. The trace pairing
+is nondegenerate on skew endomorphisms and restricts to
+the direct sum of the two trace pairings. Thus on the
+weight-lowering unipotent group $U$ of $G$ we have a
+linear inducing character $\psi_e$ invariant by $s$,
+whose restriction to $U_H=C_U(s)$ is the inducing
+character used for $H$. There is no degree-one factor.
+Equivalently all the characters needed for $H$ are
+obtained this way by varying the rational representative
+in the open orbit of grade two. Changing from an opposite
+grading or scaling the invariant pairing on a factor only
+permutes these choices. In particular we can make the
+choice with nonzero scalar product just obtained.
+
+For any character $\chi$ of $G$ the trace of $s$ on its
+$\psi_e$-space is
+\begin{equation}\label{eq:triangular-twist}
+  \frac1{|U|}\sum_{v\in U}\overline{\psi_e(v)}\,\chi(sv)
+    =\frac1{|U_H|}\sum_{v\in U_H}
+                     \overline{\psi_e(v)}\,\chi(sv).
+\end{equation}
+Indeed the prime-to-$p$ part of $sv$ is conjugate to $s$
+by $U$, by complement conjugacy in
+$U\rtimes\langle s\rangle$. Its remaining part then lies
+in $U_H$. Two points of $sU_H$ conjugate by $U$ are
+conjugate by $U_H$ by uniqueness of Jordan decomposition,
+and their stabilizers in $U$ are in $U_H$. The weight
+$\psi_e(v)$ is constant under this conjugation because
+$s$ preserves it. This proves the equality by orbit sizes.
+Taking the difference of the two characters in
+\eqref{eq:triangular-twist}, the right side is nonzero
+by reciprocity. One of the two character spaces upstairs
+is therefore nonzero. This proves the lemma.
+\end{proof}
+
+\subsection{The dimension bound and the value}
+
+Both constituents are cuspidal for rational parabolic
+induction. Indeed the ordinary general spin row is so.
+For a proper Levi of a rational parabolic contributing
+to its restriction, the dual intersection is a proper
+Levi of the symplectic return by the argument of
+Lemma~\ref{lem:ordsource-abs}. It is the Levi of a
+rational parabolic there: intersect with the dual
+parabolic, equivalently take the parabolic defined by
+the same rational cocharacter of the dual Levi centre.
+At least one linear block therefore has a split return
+over $q^2$. Its unipotent torus expansion involves
+positive cycles only. No positive hook can be removed
+from $U_{\rm c}$, so the required ordinary restriction
+is zero by Jordan compatibility. The spin group has the
+same unipotent radicals, which gives the assertion for
+both constituents.
+
+Write $n=(d^2-1)/2$ for the ambient rank. The dimension of
+a centralizer in the wave-front class of either constituent
+is
+\begin{equation}\label{eq:triangular-bound}
+       n+4\,\frac{h(h+1)(4h-1)}6 = E_d=(d^3-d)/3.
+\end{equation}
+Indeed Alvis--Curtis duality fixes each cuspidal character
+up to sign. Thus its wave-front class equals its unipotent
+support by \cite[Lemma 14.15]{TGG}. The Springer fibre
+dimension there is the lowest degree exponent $a_\chi$
+by \cite[\S2.12]{TT}. By Jordan degrees the prime-to-$p$
+index and division by two do not affect that exponent.
+For the single row $0,\ldots,2h$ the exponent in the
+return variable is
+\[
+      \sum_{0\le i<j\le 2h}i
+          -\sum_{j=1}^h\binom{2j-1}{2}
+      =\frac{h(h+1)(4h-1)}6
+\]
+by the symbol degree formula \cite{Lu84,GM}. The first
+term counts the lower powers in the Vandermonde factors.
+The return variable is $q^2$, so $n+2a_\chi$ gives
+\eqref{eq:triangular-bound}. By
+Lemma~\ref{lem:triangular-detect} and the defining dimension
+bound for the wave-front class, the ambient centralizer
+dimension at $\lambda$ in \eqref{eq:triangular-choice}
+is at least $E_d$.
+
+We check the force of this inequality. Put
+$\Lambda=(2d-1,2d-3,\ldots,1)$ and write the parts of
+$\lambda$ in decreasing order, with $k$ parts. Then
+$k\le d$, since two lists with successive gaps four and
+positive odd entries have sum at least $k^2-k$. In fact
+lists of lengths $v,w$ give at least
+$2v^2-v+2w^2-w$. Further $i\ge d$, since $2T_{d-1}<d^2$,
+and equality $i=d$ gives $j=d-1$ and $\lambda=\Lambda$.
+
+For $0\le t\le k$ let $D_t$ be the sum of the first $t$
+parts of $\lambda$ less the corresponding sum for $\Lambda$.
+Then $D_0=0$, $D_1\ge0$, $D_k=(d-k)^2$ and
+$D_{k-1}=(d-k+1)^2-\lambda_k\ge0$. For the last inequality
+the smallest part is at most three. When $k=d$ it must be
+one, since if both lists start at three in increasing order
+their total is at least $k^2+k$; the same estimate holds
+with one empty list. The two-step increments
+$D_{t+2}-D_t$ are nonincreasing, because
+$\lambda_t-\lambda_{t+2}\ge4$ in the union of the two
+lists. Thus each parity subsequence is concave and
+nonnegative. This proves that $\lambda$ dominates $\Lambda$.
+The centralizer dimension of $\Lambda$ is $E_d$, and
+strict dominance would decrease that dimension by the
+orthogonal closure order. Equivalently for an all-odd
+partition the dimension is
+\[
+       (d^2-k)/2+\sum_{t=1}^k (t-1)\lambda_t .
+\]
+The decrease in the sum from $\Lambda$ is the sum of
+all prefix differences, extending the partitions by zeros.
+It exceeds $(d-k)/2$ in strict dominance, since for
+$k<d$ already $D_k=(d-k)^2$ suffices. Hence only
+$\lambda=\Lambda$ is possible, forcing $i=d,j=d-1$.
+
+We can now finish the proof of
+Theorem~\ref{thm:triangular}. The sign test
+\eqref{eq:joint-sign} and the covering character $-1$
+leave just the vector class specified in that theorem.
+On its inverse image the difference is proportional to
+$m$, by its central and diagonal actions. The vector
+centralizer in special orthogonal has order
+\[
+               2^{d-1}q^{E_d/2}.
+\]
+Indeed there are $d$ odd chains with total component
+determinant one, and the connected part is unipotent.
+For the dimension, if a column of $\Lambda$ has height
+$c$, the two triangular lists split that height as
+evenly as possible because their parts alternate.
+The sum of the two squared heights is
+$(c^2+[c\text{ odd}])/2$. There are $d$ odd-height
+columns. The orthogonal dimension formula therefore gives
+$(\sum c^2-d)/4=E_d/2$ on the product.
+
+The vector special orthogonal and spin groups have equal
+orders, and every element of this vector class has two
+lifts. The squared norm two of the difference forces the
+absolute value in \eqref{eq:triangular}. Inversion gives
+complex conjugation, determining the phase up to sign.
+Ordering by the value at $x_0$ removes that sign.
+\hfill$\square$
+
+For $h=1$ the sign spaces have dimensions three and six,
+with chains $(3)$ and $(5,1)$. The difference is $2iq^2$
+at the chosen lift. In the faithful part of
+\texttt{2.O9(3)} in \cite{CT} the two degree-$838656$
+rows are conjugate. They differ only above projective
+column $162$, with first lift $234$, centralizer order
+$324$ and values $-9i,9i$. Thus the phase and magnitude
+are both tested independently of the order. For $h=2$
+the sign spaces have dimensions fifteen and ten. The
+prediction is $4iq^{10}$ at the reference lift.
+For $h=4$ the three decompositions displayed above
+give ambient unipotent centralizer dimensions
+$240,212,180$, so the dimension bound is essential.
