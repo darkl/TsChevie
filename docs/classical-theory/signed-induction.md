@@ -1,8 +1,10 @@
 # Computing the signed column for a rational parabolic product
 
-The [proof and formulas](../../manuscript/signed.tex) form Section 16
-of the [article](../../manuscript/values.pdf). They evaluate a
-substantial class of the signed convolutions in
+Theorem 16.2 and Proposition 16.5 of _Rational classes and ordered
+character values in finite classical groups_ give the formulas for
+[signed spinor induction](../signed-spin-induction.md). The proof is in
+`manuscript/signed.tex` and the full article in `manuscript/values.pdf`
+in the source tree. The formulas evaluate a family of signed convolutions in
 [Proposition 5](spinor-kernel.md#ordering-the-two-traces-and-isolating-the-missing-calculation).
 Compute the trace once at the anchor of the column, then once
 per requested element by a smaller-rank recursion. No summation
@@ -13,10 +15,10 @@ over the finite group is needed.
 Use odd $q$, either Witt form, and one of the following pairs of
 finite groups.
 
-| Upstairs row $\chi$ | Subgroup receiving the two ordered rows | Twist |
-| --- | --- | --- |
-| $\mathrm{SO}(V)$ | $\Omega(V)$ | Quadratic spinor character |
-| Standard $\mathrm{GSpin}(V)$ | $\mathrm{Spin}(V)$ | Quadratic character of the Clifford norm |
+| Upstairs row $\chi$          | Subgroup receiving the two ordered rows | Twist                                    |
+| ---------------------------- | --------------------------------------- | ---------------------------------------- |
+| $\mathrm{SO}(V)$             | $\Omega(V)$                             | Quadratic spinor character               |
+| Standard $\mathrm{GSpin}(V)$ | $\mathrm{Spin}(V)$                      | Quadratic character of the Clifford norm |
 
 In even dimension a nonsquare determinant of the quadratic form
 precludes any self-twist. In fact $-I$ or a central rational lift
@@ -33,7 +35,7 @@ isotropic $2m$-space. Supply
 
 In residual dimension zero or one take $D_0=1$ in the vector
 problem and the specified scalar character in general spin.
-The section on [starting pairs](../../manuscript/signed.tex)
+Corollary 16.8 on starting pairs
 gives explicit initial data in dimensions three to six. Other
 recursive calls can themselves use this induction.
 
@@ -71,7 +73,7 @@ recursion. The trace $D$ denotes a **difference** with the
 tensor involution order of Theorem 16.2.
 
 1. Assign dimensions $2m_f$ over the individual eigenvalue fields
-   $K_f$ of $s$ with $\sum_f [K_f:\mathbb F_q]m_f=2m$.
+   $K_f$ of $s$ with $\sum_f [K_f:\mathbb F_q]m_f=m$.
    Include zero dimensions. Distinct reciprocal orbits are separate
    here. Self-reciprocal orbits away from the two fixed eigenvalues
    use a Hermitian space over their return field.
@@ -117,10 +119,12 @@ tensor involution order of Theorem 16.2.
    present, so there is no second determinant weight.
 
 Sum these expressions to get $D_\chi(x)$. Then
+
 $$
        P_\chi(x,a)=D_\chi(x)\overline{D_\chi(a)},\qquad
        \chi_\pm(x)=\bigl(\chi(x)\pm D_\chi(x)\bigr)/2 .
 $$
+
 The signed column is independent of a simultaneous reversal of the
 two rows. To label them in a pre-existing order, compare the
 trace at a single marked column with nonzero difference.
@@ -134,14 +138,17 @@ This is a triangular matrix, with **rows** indexed by the chosen
 column data. For the first column $d=\lambda'_1$ sum over $a_j$
 with $0\le a_j\le m_j(\mu)$ and $\sum a_j=d$, shortening $a_j$
 chains of length $j$ by one. Multiply the smaller flag count by
+
 $$
        k^{\sum_j a_j\sum_{i>j}(m_i(\mu)-a_i)}
                     \prod_j \binom{m_j(\mu)}{a_j}_k.
 $$
+
 The subscript $k$ denotes a Gaussian binomial and the empty entry
 is one. This is the first-subspace count
 for the kernel filtration in the proof. For example, in orders
 $(2),(1,1)$ and $(3),(2,1),(1,1,1)$ one obtains
+
 $$
  F^{(2)}=\begin{pmatrix}1&k+1\\0&1\end{pmatrix},
  \qquad
@@ -151,6 +158,7 @@ $$
  0&0&1
  \end{pmatrix}.
 $$
+
 The signed matrix multiplies entry $(\lambda,\mu)$ by
 $k^{n(\mu)-n(\lambda)}$, where $n(\mu)=\sum_j\binom{\mu'_j}2$.
 For example the first off-diagonal entry in size two becomes
@@ -179,11 +187,11 @@ linked by power maps. Thus the ratios are insensitive to a common
 sign of the intertwiner. The article gives the marked class
 constructions and the proof of each comparison.
 
-| Group table | Constituent degree | Power map | Differences in a consistent order | Ratio |
-| --- | ---: | --- | --- | --- |
-| <code>O7(5)</code> | 1218672 | $45\mapsto15$ by squaring | $-30,750$ | $-1/25$ |
-| <code>S4(9)</code> | 3280 | $16\mapsto4$ by squaring | $-30,270$ | $-1/9$ |
-| <code>2.O8+(3)</code> | 232960 | $112\mapsto22$ by cubing | $-3,216$ up to common sign | $-1/72$ |
+| Group table           | Constituent degree | Power map                 | Differences in a consistent order | Ratio   |
+| --------------------- | -----------------: | ------------------------- | --------------------------------- | ------- |
+| <code>O7(5)</code>    |            1218672 | $45\mapsto15$ by squaring | $-30,750$                         | $-1/25$ |
+| <code>S4(9)</code>    |               3280 | $16\mapsto4$ by squaring  | $-30,270$                         | $-1/9$  |
+| <code>2.O8+(3)</code> |             232960 | $112\mapsto22$ by cubing  | $-3,216$ up to common sign        | $-1/72$ |
 
 In the first comparison the columns of centralizer order $3000$
 are 45, 46 and 67. The fifth power of 67 is not an involution.

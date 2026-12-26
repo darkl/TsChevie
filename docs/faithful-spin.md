@@ -19,9 +19,10 @@ the torus orders alone. Read `kind` before interpreting any other value.
 The [torus formula and proof](classical-theory/faithful-uniform.md) give
 the norm test, signs and lattice conventions. The
 [spinor-kernel calculation](classical-theory/spinor-kernel.md) explains
-where a pair of constituents can differ. An ordered difference in higher
-rank requires further information. In particular, dividing a sum by two
-only gives the common value on classes where equality has been established.
+where a pair of constituents can differ. For irreducible rational
+parabolic products with factorwise quadratic self-twist, use
+[signed induction](signed-spin-induction.md) with the chosen embedding
+and residual trace to recover the ordered pair.
 
 ## From a dual logarithm to a row
 

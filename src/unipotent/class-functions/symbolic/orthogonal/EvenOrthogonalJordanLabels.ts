@@ -46,16 +46,20 @@ export function fullOrbit(block: OrthogonalBlockChoice): EvenOrthogonalBlockOrbi
   return Object.freeze({ ...block.orbit, form: block.form });
 }
 
-// Fulman–Guralnick, Lemma 3.15. A determinant −1 isometry centralizing
-// the element exists precisely when either fixed space has an odd part.
-// An absent space contributes the empty partition.
-export function orientations(plus: EvenBlock, minus: EvenBlock): readonly Orientation[] {
-  for (const block of [plus, minus]) {
-    if (block?.orbit.partition.some((part) => part % 2 !== 0)) {
-      return ['unique'];
-    }
+/** Fulman–Guralnick, Lemma 3.15. A determinant −1 isometry centralizing
+ * the element exists precisely when either fixed space has an odd part. */
+export function orthogonalOrientations(
+  fixed: readonly (readonly number[])[],
+): readonly Orientation[] {
+  if (fixed.some((parts) => parts.some((part) => part % 2 !== 0))) {
+    return ['unique'];
   }
   return ['even', 'odd'];
+}
+
+/** Read both fixed partitions from the connected SO class labels. */
+export function orientations(plus: EvenBlock, minus: EvenBlock): readonly Orientation[] {
+  return orthogonalOrientations([plus?.orbit.partition ?? [], minus?.orbit.partition ?? []]);
 }
 
 function blockParameter(block: EvenOrthogonalBlockOrbit, label: string): EvenOrthogonalJordanBlock {

@@ -16,7 +16,7 @@ import { compressLinearCharacter, compressedLinearResidues } from '../type-a/Lin
 import { quadraticGaussPower } from '../type-a/LinearTraceGauss.js';
 import { OrdinaryFlags, columnLengths } from './OrdinaryFlags.js';
 import type { SignedDomain, SignedOrbit } from './SignedSpinDomain.js';
-import type { SignedSpinPrimary, SignedSpinProduct } from './SignedSpinTypes.js';
+import type { SignedSpinProduct } from './SignedSpinTypes.js';
 
 interface Compressed {
   readonly character: GeneralLinearJordanCharacter;
@@ -95,13 +95,10 @@ interface Assigned extends SignedOrbit {
   readonly size: number;
 }
 
-function* assignments(
-  domain: SignedDomain,
-  primary: readonly SignedSpinPrimary[],
-): Generator<readonly Assigned[], void, undefined> {
-  // Each paired side consumes 2b chains' worth of dimension on BOTH sides.
+function* assignments(domain: SignedDomain): Generator<readonly Assigned[], void, undefined> {
+  // An assignment of size b on either side consumes dimension 2b on each side.
   // Fixed and unitary primaries lose 4b in their single eigenvalue space.
-  const remaining = primary.map((block) => {
+  const remaining = domain.primary.map((block) => {
     const size = primaryBlockSize(block);
     if ('sign' in block && block.sign === 1) {
       return Math.floor(size / 2);
@@ -219,11 +216,10 @@ function expansion(
 export function* linearFlags(
   domain: SignedDomain,
   linear: Compressed,
-  primary: readonly SignedSpinPrimary[],
 ): Generator<LinearFlagTerm, void, undefined> {
   const q = domain.field.q;
   const flags = new OrdinaryFlags();
-  for (const assigned of assignments(domain, primary)) {
+  for (const assigned of assignments(domain)) {
     let sign = 1,
       scalar = new Rational(0);
     for (const { phase, degree: e, size } of assigned) {

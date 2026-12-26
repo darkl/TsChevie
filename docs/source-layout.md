@@ -400,6 +400,14 @@ assembles the chosen member's torus weights. `FaithfulSpinCharacter.ts` uses
 the same lattice phases and ordinary Green transports as mixed
 Deligne–Lusztig values.
 
+For [signed spinor restrictions](signed-spin-induction.md),
+`irreducible/signed/SignedSpinDomain.ts` checks rational orbits, primitive
+signs and the spinor kernel. `SignedLinearFactor.ts` compresses a quadratic
+self-twist using the type A character expansion and the triangular
+matrix in `OrdinaryFlags.ts`. `SignedQuotients.ts` counts paired frames
+on the three primitive forms. `SignedSpinInduction.ts` transports the
+residual difference and assembles the ordered pair and signed column.
+
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`
 subdirectory contains the GO Clifford-induced and canonical outer routes.

@@ -3,10 +3,12 @@ import type {
   CyclotomicHalfPolynomial,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
+import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
 
 export type Sign = 1 | -1;
+type Orientation = EvenOrthogonalLabel['orientation'];
 
 /** Cayley chains on a fixed eigenspace, with the primitive quadratic determinants. */
 export interface SignedSpinFixed {
@@ -39,7 +41,10 @@ interface SignedFactors {
   readonly maximalFamily?: Sign;
   /** Ordered difference of a self-twisted residual row at the reference points of W.
    * Required in dimension at least three. Dimensions zero and one use the scalar rule. */
-  readonly residual?: (primary: readonly SignedSpinPrimary[]) => CyclotomicHalfInput;
+  readonly residual?: (
+    primary: readonly SignedSpinPrimary[],
+    orientation: Orientation,
+  ) => CyclotomicHalfInput;
   /** By default check the cuspidal Mackey criterion. Use 'certified' only with an
    * independent proof that the full rational product is irreducible. */
   readonly irreducibility?: 'cuspidal' | 'certified';
@@ -97,6 +102,8 @@ export interface SignedSpinColumn {
 
 /** A representative flag for a marked input, before completion to a proper isometry. */
 export interface SignedSpinFrame {
+  /** SO orientation of the input reference point. */
+  readonly orientation: Orientation;
   readonly columns: readonly SignedSpinColumn[];
   /** Perpendicular quotient, in the original primary order with empty blocks dropped. */
   readonly residual: readonly SignedSpinPrimary[];
@@ -111,6 +118,8 @@ export interface SignedSpinCompletion {
   readonly spinor: Sign;
   /** Family of the completed space, required exactly when the residual dimension is zero. */
   readonly family?: Sign;
+  /** SO orientation of the residual projection, required for a split isometry orbit. */
+  readonly residualOrientation?: Orientation;
   /** Spinor mark of the transported residual point for dim W ≥ 3. */
   readonly residualSpinor?: Sign;
   /** In GSpin, sign of the spin lift left after dividing by the frame scalar, even for dim W ≤ 1. */
@@ -120,6 +129,9 @@ export interface SignedSpinCompletion {
 /** The reference class and actual signed point z^i h x₀ h^−1 of the subgroup. */
 export interface SignedSpinClass {
   readonly primary: readonly SignedSpinPrimary[];
+  /** SO orientation relative to the reference pairs and primitive forms.
+   * Choose even or odd when neither fixed partition contains an odd part. */
+  readonly orientation?: Orientation;
   /** Quadratic spinor norm of h. */
   readonly spinor: Sign;
   /** Sign (−1)^i of the actual covering lift, required in GSpin. */

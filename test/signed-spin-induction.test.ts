@@ -229,3 +229,85 @@ it('has residual Gram matrix I − J/2 on Ω5(9) and in the faithful Spin5(9) se
     ]);
   }
 });
+
+it('validates self-twists, the scalar opposite and rational data before a support zero', () => {
+  const point: api.SignedSpinClass = {
+    primary: [{ eigenvalue: 1, partition: [3, 1, 1], signs: [1, 1] }],
+    spinor: 1,
+    complete: () => {
+      throw new Error('A repeated odd length has no signed frame');
+    },
+  };
+  const product: api.SignedSpinProduct = { group: 'SO', ...cusp(2, 5), residualDimension: 1 };
+  expect(api.signedSpinInduction(9, product, point).difference.isZero).toBe(true);
+  expect(() => api.signedSpinInduction(4, product, point)).toThrow(/odd/);
+  expect(() => api.signedSpinInduction(9, { ...product, character: [1] }, point)).toThrow(
+    /quadratic determinant/,
+  );
+  expect(() =>
+    api.signedSpinInduction(
+      9,
+      { ...product, group: 'GSpin', scalarExponent: 1 },
+      { ...point, lift: 1 },
+    ),
+  ).toThrow(/opposite/);
+  expect(() =>
+    api.signedSpinInduction(9, { ...product, group: 'GSpin', scalarExponent: 3 }, point),
+  ).toThrow(/spin lift/);
+  expect(() =>
+    api.signedSpinInduction(9, product, {
+      ...point,
+      primary: [positive([1], 1), { eigenvalue: -1, partition: [3, 1], signs: [-1, 1] }],
+    }),
+  ).toThrow(/spinor kernel/);
+  expect(() =>
+    api.signedSpinInduction(9, product, {
+      ...point,
+      primary: [
+        positive([1], 1),
+        { degree: 1, sign: -1, phase: new api.Rational(1, 8), partition: [2] },
+      ],
+    }),
+  ).toThrow(/return sign/);
+  expect(() =>
+    api.signedSpinInduction(9, product, {
+      ...point,
+      primary: [
+        positive([1], 1),
+        ...[1, 7].map((a) => ({
+          degree: 1,
+          sign: 1 as const,
+          phase: new api.Rational(a, 8),
+          partition: [1],
+        })),
+      ],
+    }),
+  ).toThrow(/disjoint/);
+});
+
+it('retains immutable quotient data and checks the lift removed with the residual scalar', () => {
+  const partition = [1];
+  const primary = [positive(partition, 1), negative];
+  const product: api.SignedSpinProduct = {
+    group: 'GSpin',
+    scalarExponent: 3,
+    ...cusp(2, 5),
+    residualDimension: 1,
+  };
+  const point: api.SignedSpinClass = {
+    primary,
+    lift: 1,
+    spinor: 1,
+    complete: () => ({ spinor: 1, residualLift: 1 }),
+  };
+  const trace = api.signedSpinInduction(9, product, point);
+  const [term] = trace.terms;
+  expect(term.frame.scalar).toEqual(new api.Rational(1, 2));
+  expect(term.transported.toCanonical(1)).toEqual([[0, ['-1']]]);
+  expect(() =>
+    api.signedSpinInduction(9, product, { ...point, complete: () => ({ spinor: 1 }) }),
+  ).toThrow(/Residual spin lift/);
+  partition.push(1);
+  expect(term.frame.residual).toEqual([positive([1], 1)]);
+  expect(Object.isFrozen(term.frame.residual[0].partition)).toBe(true);
+});

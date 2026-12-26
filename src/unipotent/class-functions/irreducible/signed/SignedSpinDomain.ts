@@ -5,6 +5,8 @@ import {
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { primaryBlockSize, primaryRank } from '../../catalogs/PrimaryProfiles.js';
+import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
+import { orthogonalOrientations } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { orthogonalWittSign } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { chainCounts } from './OrdinaryFlags.js';
 import type {
@@ -29,6 +31,8 @@ export interface SignedDomain {
   readonly field: FiniteField;
   readonly halfDimension: number;
   readonly orbits: readonly SignedOrbit[];
+  readonly primary: readonly SignedSpinPrimary[];
+  readonly orientation: EvenOrthogonalLabel['orientation'];
   readonly minus: Sign;
   readonly two: Sign;
   readonly coveringSign: Sign;
@@ -42,6 +46,25 @@ export function checkedSign(value: Sign | undefined, name: string): Sign {
     throw new RangeError(name + ' must be +1 or -1');
   }
   return value;
+}
+
+/** Keep both proper orbits apart whenever all centralizing isometries have determinant one. */
+export function signedOrientation(
+  primary: readonly SignedSpinPrimary[],
+  mark: SignedSpinClass['orientation'],
+): EvenOrthogonalLabel['orientation'] {
+  const fixed = primary.flatMap((b) => ('eigenvalue' in b ? [b.partition] : []));
+  const orientation = mark ?? 'unique';
+  if (primary.length === 0) {
+    if (orientation !== 'unique') {
+      throw new RangeError('An empty quotient has no orientation choice');
+    }
+  } else if (!orthogonalOrientations(fixed).includes(orientation)) {
+    throw new RangeError(
+      'Choose the SO orientation even or odd precisely when neither fixed partition has an odd part',
+    );
+  }
+  return orientation;
 }
 
 /** Square class signs for the two odd-field constants used in the column formula. */
@@ -143,6 +166,7 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
   const seen = new Set<string>();
   const fixed = new Set<number>();
   const free: SignedSpinFree[] = [];
+  const blocks: SignedSpinPrimary[] = [];
   const orbits: SignedOrbit[] = [];
   let dimension = 0,
     determinant = 1,
@@ -157,6 +181,7 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
     ) {
       throw new RangeError('Use a nonempty nonincreasing partition of positive lengths');
     }
+    const partition = Object.freeze([...block.partition]);
     const size = primaryBlockSize(block);
     if ('eigenvalue' in block) {
       if (fixed.has(block.eigenvalue)) {
@@ -164,6 +189,13 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
       }
       fixed.add(block.eigenvalue);
       const det = fixedDeterminant(block);
+      blocks.push(
+        Object.freeze({
+          eigenvalue: block.eigenvalue,
+          partition,
+          signs: Object.freeze([...block.signs]),
+        }),
+      );
       determinant *= det;
       dimension += size;
       let phase = new Rational(0);
@@ -180,6 +212,9 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
     free.push(block);
     const orbit = freeOrbits(q, block, primary, seen);
     orbits.push(...orbit);
+    blocks.push(
+      Object.freeze({ degree: block.degree, sign: block.sign, phase: orbit[0].phase, partition }),
+    );
     freeRank += primaryRank(block);
     // On the linear and norm-one tori the spinor character detects squares.
     const power = orbit[0].phase.mul(q ** BigInt(block.degree) - BigInt(block.sign)).toBigInt();
@@ -192,7 +227,7 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
   }
   determinant *= orthogonalWittSign(free) * minus ** freeRank;
   dimension += 2 * freeRank;
-  return { dimension, determinant, orbits };
+  return { dimension, determinant, orbits, primary: Object.freeze(blocks) };
 }
 
 /** Check all class, Witt and scalar data before applying a vanishing test. */
@@ -206,7 +241,7 @@ export function signedDomain(
     throw new RangeError('Signed induction requires odd characteristic');
   }
   const { minus, two } = constants(field.q);
-  const { dimension, determinant, orbits } = classDomain(point, field.q, minus);
+  const { dimension, determinant, orbits, primary } = classDomain(point, field.q, minus);
   const w = product.residualDimension,
     halfDimension = (dimension - w) / 4;
   if (
@@ -244,7 +279,8 @@ export function signedDomain(
   } else if (product.maximalFamily !== undefined) {
     throw new RangeError('Only maximal isotropic spaces in even dimension have two families');
   }
-  if (w >= 3 !== (typeof product.residual === 'function')) {
+  const needsResidual = w >= 3;
+  if (needsResidual !== (typeof product.residual === 'function')) {
     throw new RangeError('Supply the ordered residual trace exactly in dimension three or higher');
   }
   let scalarExponent = 0n,
@@ -264,5 +300,16 @@ export function signedDomain(
   checkedSign(point.spinor, 'Input spinor mark');
   checkedSign(product.additiveCharacterSquareClass ?? 1, 'Additive scale');
   const maximumTerms = enumerationBudget(product.maximumTerms ?? 100_000, 'maximumTerms');
-  return { field, halfDimension, orbits, minus, two, coveringSign, scalarExponent, maximumTerms };
+  return {
+    field,
+    halfDimension,
+    orbits,
+    primary,
+    orientation: signedOrientation(primary, point.orientation),
+    minus,
+    two,
+    coveringSign,
+    scalarExponent,
+    maximumTerms,
+  };
 }

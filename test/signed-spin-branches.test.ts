@@ -261,10 +261,15 @@ it('compresses a stabilizer of order four by its quadratic subgroup and keeps bo
   };
   const point: api.SignedSpinClass = {
     primary: [regular(2, 2), { eigenvalue: -1, partition: [2, 2], signs: [] }],
+    orientation: 'even',
     spinor: 1,
     complete: () => ({ spinor: 1, family: 1 }),
   };
+  expect(() => api.signedSpinInduction(17, product, { ...point, orientation: 'unique' })).toThrow(
+    /orientation/,
+  );
   const trace = api.signedSpinInduction(17, product, point);
+  expect(trace.terms[0].frame.orientation).toBe('even');
   expect(trace.terms).toHaveLength(1);
   const [term] = trace.terms;
   expect(term.frame.columns.map((c) => [c.primary, c.width])).toEqual([
@@ -315,4 +320,53 @@ it('uses a smaller signed product as the residual input with exactly one transpo
   expect(trace.terms[0].frame.residual).toEqual([regular(5)]);
   expect(trace.terms[0].transported.toCanonical(1)).toEqual([[1, ['-1']]]);
   expect(trace.difference.toCanonical(1)).toEqual([[4, ['-1']]]);
+});
+
+it('retains the SO4 orientation of a very-even quotient after the two distinct directions', () => {
+  // The dimension-four starting pair of Corollary 16.8 is nontrivial
+  // on the first SL2 and trivial on the second. At type (2,2) one
+  // orientation is regular on the first SL2, the other on the second.
+  const product: api.SignedSpinProduct = {
+    group: 'SO',
+    form: 'split',
+    ...cuspidal(5, 2),
+    residualDimension: 4,
+    residual: (primary, orientation) => {
+      if (orientation === 'odd') {
+        return new api.CyclotomicHalfPolynomial([]);
+      }
+      if (orientation === 'even') {
+        expect(primary).toEqual([regular(2, 2)]);
+      }
+      return new api.CyclotomicHalfPolynomial([1], 0.5);
+    },
+  };
+  const point: api.SignedSpinClass = {
+    primary: [regular(7, 2, 2, 1)],
+    spinor: 1,
+    complete: ({ columns, residual }) => {
+      const marks = { spinor: 1, residualSpinor: 1 } as const;
+      if (residual[0].partition[0] !== 2) {
+        return marks;
+      }
+      // Reflection on the fixed line swaps directions. The determinant
+      // correction in the quotient interchanges its two SO orientations.
+      const positive = columns[1].second.some((s) => s.direction === 1);
+      if (positive) {
+        return { ...marks, residualOrientation: 'even' };
+      }
+      return { ...marks, residualOrientation: 'odd' };
+    },
+  };
+  const pair = api
+    .signedSpinInduction(5, product, point)
+    .terms.filter((t) => t.frame.residual[0].partition[0] === 2);
+  expect(pair.map((t) => t.completion.residualOrientation)).toEqual(['even', 'odd']);
+  expect(pair.map((t) => t.contribution.toCanonical(1))).toEqual([[[7, ['-1']]], []]);
+  expect(() =>
+    api.signedSpinInduction(5, product, {
+      ...point,
+      complete: () => ({ spinor: 1, residualSpinor: 1 }),
+    }),
+  ).toThrow(/orientation/);
 });

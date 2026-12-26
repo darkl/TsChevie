@@ -41,6 +41,8 @@
     "docs/orthogonal-outer-exchange.md",
     "docs/orthogonal-outer-ordinary.md",
     "docs/faithful-spin.md",
+    "docs/signed-spin-induction.md",
+    "docs/classical-theory/signed-induction.md",
     "docs/classical-theory/faithful-uniform.md",
     "docs/classical-theory/spinor-kernel.md",
     "docs/triality-character-values.md",

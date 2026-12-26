@@ -5,7 +5,13 @@ import {
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { checkedSign, signedDomain, supported, type SignedDomain } from './SignedSpinDomain.js';
+import {
+  checkedSign,
+  signedDomain,
+  signedOrientation,
+  supported,
+  type SignedDomain,
+} from './SignedSpinDomain.js';
 import { compressedFactor, linearFlags, type LinearFlagTerm } from './SignedLinearFactor.js';
 import { signedQuotients } from './SignedQuotients.js';
 import type {
@@ -35,7 +41,12 @@ function* flags(
 ): Generator<FramedFlag, void, undefined> {
   if (columns.length === term.steps.length) {
     const residual = Object.freeze(blocks.filter((b): b is SignedSpinPrimary => b !== undefined));
-    const frame = Object.freeze({ columns: Object.freeze(columns), residual, scalar: term.scalar });
+    const frame = Object.freeze({
+      orientation: domain.orientation,
+      columns: Object.freeze(columns),
+      residual,
+      scalar: term.scalar,
+    });
     yield { frame, multiplicity };
     return;
   }
@@ -88,9 +99,10 @@ function transport(
   } else if (completion.residualLift !== undefined) {
     throw new RangeError('A vector-group product has no residual covering lift');
   }
+  const orientation = signedOrientation(frame.residual, completion.residualOrientation);
   let value = one;
   if (product.residual !== undefined) {
-    value = CyclotomicHalfPolynomial.of(product.residual(frame.residual));
+    value = CyclotomicHalfPolynomial.of(product.residual(frame.residual, orientation));
   }
   return value.scale(scalar.mul(sign));
 }
@@ -150,9 +162,9 @@ export function signedSpinInduction(
   const domain = signedDomain(q, product, point);
   const factor = compressedFactor(domain, product);
   const terms: SignedSpinTerm[] = [];
-  if (supported(point.primary, domain.coveringSign)) {
-    for (const term of linearFlags(domain, factor, point.primary)) {
-      for (const { frame, multiplicity } of flags(domain, term, point.primary)) {
+  if (supported(domain.primary, domain.coveringSign)) {
+    for (const term of linearFlags(domain, factor)) {
+      for (const { frame, multiplicity } of flags(domain, term, domain.primary)) {
         const completion = Object.freeze({ ...point.complete(frame) });
         const transported = transport(domain, product, point, frame, completion);
         if (transported === undefined) {

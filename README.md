@@ -78,7 +78,10 @@ For [faithful Spin, half-spin and GSpin values](docs/faithful-spin.md),
 a rational dual point and the covering lattice determine the torus phases.
 The result distinguishes an individual irreducible, a sum of constituents
 and a uniform projection. [Mixed-class examples](docs/faithful-spin.md#evaluating-a-supplied-class)
-include rational half-spin points without rational Spin lifts.
+include rational half-spin points without rational Spin lifts. For
+irreducible rational parabolic products with a quadratic self-twist on
+each factor, [signed induction](docs/signed-spin-induction.md) orders the
+two constituents on Ω or Spin using a marked class and a smaller trace.
 
 ## From a class to a symbolic formula
 
