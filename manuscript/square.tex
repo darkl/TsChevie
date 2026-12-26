@@ -246,3 +246,136 @@ gives cohooks, and the square argument above does not apply.
 The even orthogonal factors have in addition simultaneous
 graph components. No identification of their signed
 coefficients is implied by this proof.
+
+\subsection{Two checks in rank four}\label{sec:checks4}
+
+Here is a useful finite-group check on any comparison made
+after a central quotient. For a finite group $J$ and a central
+subgroup $Z$ put $P=J/Z$. Over a class of $p\in P$ choose
+one lift $g$ and set $K_p=\{z\in Z:zg\sim_J g\}$. In the
+sector of central character $\omega$ discard $p$ unless
+$K_p\subseteq\ker\omega$. For two functions $f_1,f_2$ in
+this sector one then has
+\begin{equation}\label{eq:central-gram}
+ \pair{f_1}{f_2}_J=
+   \sum_{[p]\ {\rm retained}}
+      \frac{f_1(g)\overline{f_2(g)}}{|C_P(p)|}.
+\end{equation}
+Indeed a discarded point forces vanishing by translation.
+The numerator is independent of the lift and the preimage
+of the class has size $|Z|\,|P|/|C_P(p)|$. In particular
+the number of retained classes equals the number of irreducibles
+in the sector: an arbitrary value at each retained lift
+extends uniquely to a class function in the sector. For $t$
+distinct irreducibles there the Gram matrix after subtracting
+their common average has entries $\delta_{ij}-1/t$, by
+orthogonality. For a pair this gives norm squared two for
+the difference.
+
+For the split eight-space over $\F_3$ take $\mu=-1$,
+$x=1$ with multiplicity four and no other slots. The
+connected dual return is linear of size four. The individual
+degrees are $560$ times the unipotent degrees of $\GL_4(3)$,
+by the Jordan degree formula. Use the orientation and the
+regular element and cube in Section~\ref{sec:paired}. Here
+the five terms of the relative $W_2$ calculation are available
+separately by \eqref{eq:dom}. The relative signed permutation
+on the two-block Levi is $b(w)$: an internal swap takes the
+selected space to its opposite and Frobenius is linear. The
+regular correction cancels in \eqref{eq:ell-scale}. Thus
+orthogonality in \eqref{eq:dom} picks the entry of the second
+column $(0,1,1/3,0,1/9)^t$ computed above, multiplied in
+absolute value by $3\cdot 3^4$. In partition order the
+predictions and the table entries are
+\[
+\begin{array}{c|r|r|c}
+ \lambda&\text{degree}&|\Delta(u^3)|&
+       \text{two entries at the cube}\\\hline
+ (4)&560&27&-7,\ 20\\
+ (3,1)&21840&0&24,\ 24\\
+ (2,2)&50400&81&18,\ 99\\
+ (2,1,1)&196560&243&-108,\ 135\\
+ (1^4)&408240&0&0,\ 0
+\end{array}
+\]
+For instance $(3,1)$ gives the product of coordinate signs,
+whereas $(2,1,1)$ gives the permutation sign. The last
+column uses \texttt{2.O8+(3)} of \cite{CT} with any of
+columns $112,114,116,118$ cubed. As in Section~\ref{sec:paired}
+we use triality to compare central quotients. No absolute
+identification of its three outer nodes is required here.
+
+One can check the sector normalizations independently.
+The full, double and projective tables in \cite{CT} have
+$354,194,114$ columns. Under the fusion from the double
+to the projective table, $80$ classes have two preimages.
+These give the retained columns for its nontrivial character.
+With the first lift convention for projective rows, the
+$80$ rows on these columns have Gram matrix the identity
+in \eqref{eq:central-gram}. For reproducibility, expand the
+five Galois rows by the powers given in the table, multiply
+each column product by the projective class size and divide
+the sum by $4952179814400$. The nonintegral columns can be
+calculated separately modulo the cyclotomic polynomials of
+orders $13,28,40$, with inversion for complex conjugation.
+By triality there are $80$ rows in each of the three nontrivial
+sectors upstairs, in agreement with $114+3\cdot80=354$.
+
+For a test involving nonuniform labels take the nine-space
+over $\F_3$, with the two symplectic spaces of rank two and
+nonsquare multiplier in Theorem~\ref{thm:sq}. Take the
+unipotent type $(2^4,1)$. Its two spin classes are interchanged
+by nonsquare spinor conjugation. Indeed the vector centralizer
+has connected reductive quotient $\Sp_4$ and unipotent radical
+of dimension ten, by the chain form or the orthogonal
+centralizer dimension formula \cite{DF}. Its spinor character
+is trivial and the spin centralizer has order
+$2\cdot 3^{10}|\Sp_4(3)|$. These are the two unipotent columns
+$13,15$ in \texttt{2.O9(3)} of \cite{CT}.
+
+For the untwisted two-block flag function the absolute value
+at this partition over $\F_q$ is
+$q^4(q+1)^2(q^2+1)$. Indeed the first bottom line has
+$(q^4-1)/(q-1)$ choices. For a fixed generator, a top vector
+mapping to it has five free coordinates, with one determined
+by isotropy and one discarded modulo the bottom line. This
+gives $q^3$ choices. Each resulting two-chain has an isotropic
+dual two-chain: choose a top vector pairing nontrivially with
+the bottom generator, and add bottom vectors of the two
+chains to make the tops perpendicular and the new top isotropic.
+The quotient has type $(2,2,1)$, giving $q(q+1)$ choices as
+in Section~\ref{sec:ell}. These decompositions show transitivity
+on the flags by matching the chains and duals, correcting the
+determinant on the residual line. Hence all weights on a given
+class agree.
+
+This is the smallest support in the series. At $t=q^{-1}$
+the first column in \eqref{eq:ell-matrix}, in the same order
+of Weyl characters as in the eight-space calculation, is
+\[
+                   (1,t^2,t+t^3,t^2,t^4)^t.
+\]
+Indeed the smallest orbit carries the determinant, and the
+ratios of the entries to the first diagonal entry give this
+column by summing over the eight signed permutations. Here
+$p_1(1)=(1+t)^2(1+t^2)$ and $|c_a|=q$. Frobenius exchanges
+the two lines inside each selected space, so again the relative
+signed permutation on the blocks is $b(w)$. The absolute
+differences are therefore $q^9$ times the displayed column.
+For $q=3$ the Jordan degree multiplier is
+$(3^2-1)(3^6-1)/2=2912$. The table gives the following
+absolute differences at either column.
+\[
+\begin{array}{c|r|r}
+ \text{Weyl character}&\text{individual degree}&|\Delta|\\\hline
+ 1&2912&243\\
+ \text{reflection representation}&1310400&7290\\
+ \text{two remaining linear characters}&1074528&2187\\
+ \text{determinant}&19105632&19683
+\end{array}
+\]
+At the repeated degree each of the two pairs has this
+difference. The middle two lines test precisely the three
+defect-one members of the four-element family above. The
+table comparison does not distinguish the two equally sized
+linear labels at this support.
