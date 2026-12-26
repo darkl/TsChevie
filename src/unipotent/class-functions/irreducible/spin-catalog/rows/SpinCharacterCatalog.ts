@@ -130,7 +130,10 @@ export interface SpinCharacterCatalog extends SpinDomain {
    * @example
    * const [family] = spinCharacterCatalog(8,3).halfSpinFamilies(0);
    * family.degree.evaluate(3); */
-  halfSpinFamilies(quotient: 0 | 1,coveringSign?:Sign): Generator<HalfSpinRowFamily,void,undefined>;
+  halfSpinFamilies(
+    quotient: 0 | 1,
+    coveringSign?: Sign,
+  ): Generator<HalfSpinRowFamily, void, undefined>;
   /** Enumerate irreducibles on both cosets. Supply a pullback cocycle to name
    * both partners in unequal nonsquare packets. Otherwise the first member
    * identifies the induced row and the partner stays unmarked.
@@ -138,9 +141,10 @@ export interface SpinCharacterCatalog extends SpinDomain {
    * Array.from(spinCharacterCatalog(8,3).halfSpinRows(3,0)).length; // 250
    * @throws RangeError for an incompatible field, kernel or diagonal mark. */
   halfSpinRows(
-    fieldSize: number | bigint, quotient: 0 | 1,
+    fieldSize: number | bigint,
+    quotient: 0 | 1,
     cocycle?: (packet: SpinCharacterSelection) => 0 | 1,
-  ): Generator<HalfSpinCharacterRow,void,undefined>;
+  ): Generator<HalfSpinCharacterRow, void, undefined>;
 }
 
 /** Enumerate ordinary Spin rows modulo norm twists and select finite central images.
@@ -226,15 +230,20 @@ export function spinCharacterCatalog(
     }
   }
 
-  function* halfSpinFamilies(quotient: 0|1,coveringSign?:Sign): Generator<HalfSpinRowFamily,void,undefined> {
-    yield* fullFamilies(domain,quotientData(kernels,quotient),coveringSign);
+  function* halfSpinFamilies(
+    quotient: 0 | 1,
+    coveringSign?: Sign,
+  ): Generator<HalfSpinRowFamily, void, undefined> {
+    yield* fullFamilies(domain, quotientData(kernels, quotient), coveringSign);
   }
 
   function* halfSpinRows(
-    size: number|bigint, quotient: 0|1, cocycle?: (packet:SpinCharacterSelection)=>0|1,
-  ): Generator<HalfSpinCharacterRow,void,undefined> {
-    const field = checkField(size,residue);
-    yield* fullRows(domain,quotientData(kernels,quotient),field,cocycle);
+    size: number | bigint,
+    quotient: 0 | 1,
+    cocycle?: (packet: SpinCharacterSelection) => 0 | 1,
+  ): Generator<HalfSpinCharacterRow, void, undefined> {
+    const field = checkField(size, residue);
+    yield* fullRows(domain, quotientData(kernels, quotient), field, cocycle);
   }
 
   return { ...domain, families, packets, rows, halfSpinOrbits, halfSpinFamilies, halfSpinRows };

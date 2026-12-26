@@ -1,6 +1,15 @@
 import type { Sign } from '../../signed/SignedSpinTypes.js';
-import {halfSpinKernel, type SpinCentralCharacter, type HalfSpinOrbit} from '../../spin-central/SpinCentre.js';
-import {branchCentre, volumeExponent, type SpinCentralCondition, type SpinVolumeCongruence} from '../../spin-central/SpinConditions.js';
+import {
+  halfSpinKernel,
+  type SpinCentralCharacter,
+  type HalfSpinOrbit,
+} from '../../spin-central/SpinCentre.js';
+import {
+  branchCentre,
+  volumeExponent,
+  type SpinCentralCondition,
+  type SpinVolumeCongruence,
+} from '../../spin-central/SpinConditions.js';
 import { signedSpinCentre } from '../../spin-central/SpinOrbits.js';
 import type { SpinDomain } from '../CatalogDomain.js';
 import { orbitCounts, markOrbits, type SpinClassCoordinate } from '../DualOrbits.js';
@@ -8,7 +17,11 @@ import { checkedTuple, type OrbitTuple } from '../OrbitStarts.js';
 import { checkedSign, quadraticSigns } from '../../signed/SignedSpinDomain.js';
 import { packetMembers, spinSelector } from './Selector.js';
 import { spinSpectra, type SpinSpectrum } from './Spectra.js';
-import type { SpinCharacterFamily, SpinCharacterTarget, SpinCharacterSelection } from './SpinCharacterCatalog.js';
+import type {
+  SpinCharacterFamily,
+  SpinCharacterTarget,
+  SpinCharacterSelection,
+} from './SpinCharacterCatalog.js';
 
 // A nonsquare proper similitude interchanges the two disconnected
 // choices outside the spinor self-twist locus (§34.3).
@@ -125,15 +138,15 @@ export function familyOf(
  * scalar congruence is constant. Negation and ordering use the marked starts. */
 export function* eligibleVectorStarts(
   family: SpinCharacterFamily,
-): Generator<readonly SpinClassCoordinate[],void,undefined> {
-  const {minus} = quadraticSigns(BigInt(family.residue));
+): Generator<readonly SpinClassCoordinate[], void, undefined> {
+  const { minus } = quadraticSigns(BigInt(family.residue));
   const test = family.centre.projectiveOmega;
   if (test === false) {
     return;
   }
-  for (const marked of markOrbits(family.coordinates,minus)) {
-    const parity = marked.map(c => BigInt(Number(!c.exchanged && c.quadratic === -1)));
-    if (satisfies(test,parity)) {
+  for (const marked of markOrbits(family.coordinates, minus)) {
+    const parity = marked.map((c) => BigInt(Number(!c.exchanged && c.quadratic === -1)));
+    if (satisfies(test, parity)) {
       yield marked;
     }
   }
@@ -142,31 +155,33 @@ export function* eligibleVectorStarts(
 /** Exact tuple counts after volume descent. At negative covering sign a
  * variable central phase picks one of the two orientations at each tuple. */
 export function* quotientSources(
-  domain: SpinDomain, quotient: 0 | 1,coveringSign?:Sign,
-): Generator<readonly SpinCharacterFamily[],void,undefined> {
-  const target = {quotient};
-  let signs:readonly Sign[]=[1,-1];
-  if(coveringSign!==undefined){
-    signs=[checkedSign(coveringSign,"Covering sign")];
+  domain: SpinDomain,
+  quotient: 0 | 1,
+  coveringSign?: Sign,
+): Generator<readonly SpinCharacterFamily[], void, undefined> {
+  const target = { quotient };
+  let signs: readonly Sign[] = [1, -1];
+  if (coveringSign !== undefined) {
+    signs = [checkedSign(coveringSign, 'Covering sign')];
   }
-  for (const spectrum of spinSpectra(domain,signs)) {
-    const family = familyOf(domain,spectrum,target);
+  for (const spectrum of spinSpectra(domain, signs)) {
+    const family = familyOf(domain, spectrum, target);
     if (!family) {
       continue;
     }
     if (family.source.kind === 'vector') {
       for (const coordinates of eligibleVectorStarts(family)) {
-        const marked = familyOf(domain,{...spectrum,coordinates},target)!;
+        const marked = familyOf(domain, { ...spectrum, coordinates }, target)!;
         yield [marked];
       }
     } else if (family.eligibility === true) {
       yield [family];
     } else if (spectrum.orientation === 1) {
-      const opposite = familyOf(domain,{...spectrum, orientation:-1},target);
+      const opposite = familyOf(domain, { ...spectrum, orientation: -1 }, target);
       if (!opposite) {
         throw new Error('Opposite volume congruences must be complementary');
       }
-      yield [family,opposite];
+      yield [family, opposite];
     }
   }
 }

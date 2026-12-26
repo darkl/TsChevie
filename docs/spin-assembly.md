@@ -716,6 +716,9 @@ Use members trivial on $v$. Record the coset by $F(g)=v^e g$, with
 The [full rational class catalog](half-spin-classes.md) gives one
 representative per class in each coset. Use its `obstruction` method on
 the actual selected determinants at each Levi position.
+The [full rational row catalog](spin-character-catalog.md#full-rational-half-spin-rows)
+combines the three rules below. Pass a catalog class to `row.value`
+to keep the quotient torus and signed comparison in the same frame.
 
 1. For an exchanged orbit use
    `halfSpinOrbitValue(packet, { quotient, member }, argument)`.

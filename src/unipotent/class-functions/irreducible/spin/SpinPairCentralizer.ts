@@ -111,9 +111,8 @@ export function preservesLift(frame: SpinFrame, image: readonly number[], scale:
   return rationalMultiply([difference], lattice)[0].every((x) => x.denominator === 1n);
 }
 
-// The extra component, when present, takes y to -y. The signed
-// matching is unique modulo W_0. Test its difference in the actual X,
-// using the same basis change as in the character pairing.
+/** The extra component takes y to −y. Complete the prescribed exchange
+ * of fixed spaces and test the unique free matching modulo W₀ in X. */
 export function negatingComponent(
   frame: SpinFrame,
   factors: readonly ReturnFactor[],

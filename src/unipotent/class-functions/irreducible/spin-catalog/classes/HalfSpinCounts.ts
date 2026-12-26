@@ -39,7 +39,7 @@ function vectorPairs(f: SpinCharacterFamily): Polynomial {
   }
   let sum = zero;
   for (const marked of eligibleVectorStarts(f)) {
-    sum = addClassCounts(sum, orbitCounts(marked,1,f.residue).multiplicity);
+    sum = addClassCounts(sum, orbitCounts(marked, 1, f.residue).multiplicity);
   }
   return sum;
 }

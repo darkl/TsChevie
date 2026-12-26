@@ -183,7 +183,7 @@ function fixedColumn(block: SignedSpinFixed, name: string | undefined, minus: Si
 
 /** The SO projection depends only on the frame and Witt signs. */
 type ProjectionFrame = Pick<MixedSeries, 'odd' | 'minus' | 'two'> & {
-  readonly domain: {readonly dimension:number};
+  readonly domain: { readonly dimension: number };
   readonly volume?: 0 | 1;
 };
 

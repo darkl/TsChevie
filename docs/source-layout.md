@@ -516,8 +516,12 @@ canonical starts with their phases.
 - [Row families](spin-character-catalog.md) live in `rows/`.
   `Spectra.ts` divides the decorated labels by the residual twist.
   `Selector.ts` translates each representative to ordinary or signed
-  coordinates. `SpinCharacterCatalog.ts` applies the central conditions
-  to families, individual rows and diagonal orbits.
+  coordinates. `Selection.ts` handles the central tests and normalized
+  tuples. `SpinCharacterCatalog.ts` exposes the row and orbit iterators.
+  `HalfSpinRows.ts` labels the full rational extensions and inductions.
+  `ImageValues.ts` and `NonliftingValues.ts` evaluate their restrictions
+  to the two cosets. `QuotientValues.ts` selects the dual lift and
+  `QuotientGreen.ts` pairs the actual torus with the marked class.
 - [Class families](spin-class-catalog.md) live in `classes/`.
   `ClassLabels.ts` imposes the Cayley determinant conditions.
   `SpinClassCatalog.ts` selects a central fusion branch for each

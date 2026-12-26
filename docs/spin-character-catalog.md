@@ -1,4 +1,4 @@
-# Ordinary Spin rows and finite central images
+# Ordinary Spin rows and central quotients
 
 Use `spinCharacterCatalog(dimension, residue, form)` for odd prime powers
 $q$ in the selected residue class modulo eight. Give the dimension of the
@@ -32,7 +32,7 @@ and [central class fusion](spin-class-fusion.md).
 The full rational half-spin group joins diagonally conjugate image classes
 and has an additional coset. Use the [full-group representatives](half-spin-classes.md)
 and [counts by coset](spin-class-catalog.md#full-rational-half-spin-counts)
-to compare the image rows with the full group.
+to compare the image rows with the [full rational rows](#full-rational-half-spin-rows).
 
 ## Working before choosing a field
 
@@ -99,6 +99,107 @@ The callback receives the packet whose matching needs the comparison.
 In the unmarked case both matchings contribute two induced rows to
 the full group, so the class counts are independent of this choice.
 The kernel index, class lifting bit and Levi obstruction are independent.
+
+## Full rational half-spin rows
+
+In split dimension divisible by four and at least eight, choose the
+weight lattice $X_\eta$ by `quotient` equal to 0 or 1. Write $I$ for
+the finite image and $M$ for the full group of rational points. The
+[classes on both cosets](half-spin-classes.md) retain the appropriate
+lift and spinor marks.
+
+```ts
+import { spinCharacterCatalog, spinClassCatalog } from 'tschevie';
+
+const characters = spinCharacterCatalog(8, 3);
+const classes = spinClassCatalog(8, 3);
+const rows = Array.from(characters.halfSpinRows(3, 0));
+const columns = Array.from(classes.halfSpinClasses(3, 0));
+rows.length; // 250
+columns.length; // 250
+const [positive, negative] = rows.filter((r) => r.family.degree.equals(1));
+const outside = columns.find((c) => c.volume === 1)!;
+positive.value(outside).evaluate(3).toBigInt(); // 1n
+negative.value(outside).evaluate(3).toBigInt(); // -1n
+```
+
+Each `characters.halfSpinFamilies(quotient)` entry describes **one**
+irreducible for each admissible tuple of starts. An optional second
+argument $+1$ or $-1$ filters by the remaining central involution.
+The degree and multiplicity are polynomials in $q$. Require each pool's
+`available(q) >= required`. The multiplicity already incorporates the
+volume test. In the vector sector the test is constant after sorting
+the starts into quadratic pools. For an ordinary faithful spectrum with
+a variable volume exponent the two ends differ by two modulo four.
+Exactly one end occurs at each tuple. The two `sources` in that case
+list the alternatives, each with its own congruence.
+
+Clifford theory for $M/I$ gives the row types.
+
+| `label.kind` | Restriction to $I$                | Other coset                        | Degree |
+| ------------ | --------------------------------- | ---------------------------------- | ------ |
+| `extension`  | One stable irreducible            | Opposite values for `sign` $+1,-1$ | $d$    |
+| `induced`    | Sum of two exchanged irreducibles | Zero                               | $2d$   |
+
+Here $d$ is the image degree. A stable row contributes $2d^2$ to
+the sum of squared degrees, and an exchanged pair contributes $4d^2$.
+The total is $2|I|=|M|$. At $q=3$ in dimension eight each lattice
+has 102 stable members giving 204 extensions and 46 induced rows.
+The two central sectors have respectively 116 and 88 extensions,
+28 and 18 inductions. Each has degree-square sum $|M|/2$.
+
+### Choosing a value
+
+Use `row.value(column, marks)` to get an exact cyclotomic polynomial
+in $\sqrt q$ with phases resolved. For a single tuple use
+`family.specialize(q, starts)` on each side. The starts on a row and
+on a class are independent. The optional `marks.image` and
+`marks.nonlifting` specify the [local comparisons](half-spin.md#choosing-the-marks)
+for signed terms, including the cuts of the selected Levi positions.
+The class lifting bit and the Levi obstruction are independent.
+
+Before choosing $q$, `family.imageExpressions(columnFamily, marks)`
+returns the formula on each eligible source. An entire signed pair
+contributes just its ordinary sum. On a spinor-fixed class the two
+members have equal values by conjugation. Otherwise the induced row
+through member 0 or 1 of an unequal four-member packet needs its
+[marked diagonal comparison](spin-assembly.md#matching-unequal-nonsquare-returns).
+Pass `diagonalCocycle` with the marks or provide the callback to
+`halfSpinRows`. Both inductions have well-defined degrees and vanish
+off the image even without this comparison.
+
+`family.nonliftingFormula(columnFamily)` gives zero, a vector formula
+or a quotient-torus calculation. In the vector case put $c^2=\mu$
+with $c^q=-c$. Multiplying the projection by $c$ gives a rational
+proper similitude. Use its marked GSO extension with scalar exponent
+$A$ and multiplier exponent zero. Triviality on $-I$ makes $A$ even,
+so multiplier exponent $-A/2$ cancels the scalar action. The remaining
+sign is the character of $M/I$. This is the scalar normalization of
+(34.1) in the [extension rule](spin-assembly.md#diagonal-orbits-and-extensions).
+
+For a quotient torus, the two signs use the oriented dual logarithm
+and its translate by $e_1$. The actual pairing uses the weight lattice
+and the dual cocharacter lattice. Use `formula.polynomialValue(q,
+rowStarts, classStarts, marks)` to resolve the torus intersections
+and signed comparisons. This step uses the field size. The Green
+coefficients remain formal. Extension signs refer to these frames.
+An external generator requires an independent identification.
+
+The ordinary Green factor at a nonlifting class can be read on the
+signed image of each transported torus. A central isogeny preserves
+the flag variety and the relative positions of Borels, hence preserves
+the ordinary Green trace at the corresponding unipotent element.
+For factors cycled by Frobenius, composing the arrows gives the
+return on one factor. The trace of a cyclic permutation on a tensor
+product is the trace of that composition, with the usual signs on
+cohomology. Thus on a free primary of degree $d$ one reads the cycle
+lengths of the $d$-th power on the first copy and takes the GL or
+unitary Green value at $q^d$. On the transferred orthogonal space one
+reads the square on the first copy, retaining the split Weyl class
+and the Cayley marks at $q^2$. This argument factors only the ordinary
+Green trace. The character pairing and each component transporter
+stay in the original quotient. See [the class frame](half-spin-classes.md#the-projection-and-the-proper-frame)
+and [the ordered difference](half-spin.md).
 
 ## Counting and choosing the free starts
 

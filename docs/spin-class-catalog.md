@@ -145,6 +145,8 @@ Omit the last argument of `halfSpinClasses` to visit both cosets.
 orbits with symbolic multiplicities, centralizers and mark conditions.
 For the corresponding diagonal action on
 characters, use [`halfSpinOrbits`](spin-character-catalog.md#the-two-actions).
+For the individual extensions and inductions, use
+[`halfSpinRows`](spin-character-catalog.md#full-rational-half-spin-rows).
 
 Let $R$ be the class number of the image and $E$ the number of
 exchanged pairs of its irreducibles for the quotient's diagonal action.

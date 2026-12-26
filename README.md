@@ -106,9 +106,12 @@ each give 114 entries.
 
 For split half-spin, `.classes(3, { quotient: 0 })` gives 194 classes
 in the finite Spin image. The [full rational group](docs/half-spin-classes.md)
-has 250 classes. Use `.halfSpinFamilies(0)` for symbolic sizes and
-`.halfSpinClasses(3, 0)` for the 148 classes after diagonal fusion
-and the 102 nonlifting representatives. The second lattice uses index 1.
+has 250 classes. On the class catalog, `.halfSpinClasses(3, 0)` gives
+148 classes after diagonal fusion and 102 nonlifting representatives.
+On the [character catalog](docs/spin-character-catalog.md#full-rational-half-spin-rows),
+`.halfSpinRows(3, 0)` gives 204 extensions and 46 induced characters.
+Use `row.value(column, marks)` on either coset. Both catalogs expose
+`.halfSpinFamilies(0)` before choosing the field. The second lattice uses index 1.
 
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)

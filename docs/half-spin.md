@@ -7,8 +7,10 @@ central volume $v$ killed by the quotient. Such a class lies outside
 the image of the rational Spin group. Two extensions that agree on
 that image take opposite values on this coset.
 
-Use the [full rational class catalog](half-spin-classes.md) for both
-cosets. The `point` of a nonlifting class supplies the transferred
+Use the [full rational rows](spin-character-catalog.md#full-rational-half-spin-rows)
+and [classes](half-spin-classes.md) to evaluate `row.value(column, marks)`
+on both cosets. For a single signed difference, the `point` of a
+nonlifting class supplies the transferred
 partition, free phases and lift marks for `nonlifting(point)`.
 Keep the row's flag transports and ordinary column in that same frame.
 

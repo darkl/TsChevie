@@ -1,6 +1,7 @@
 import { Rational } from '../../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { DecoratedTraceOrbit } from '../../../catalogs/TraceOrbits.js';
+import { returnBlock } from '../../ordinary-return/ReturnPoint.js';
 import { quadraticSigns, spinPartitionSize } from '../../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFree } from '../../signed/SignedSpinTypes.js';
 import type { SpinFieldResidue } from '../../spin-packets/PacketShape.js';
@@ -126,6 +127,35 @@ function resolvedFree(
   });
 }
 
+/** The q² Green column on the transferred space in Cayley coordinates. */
+export function transferBlock(
+  fixed: NonNullable<HalfSpinNonliftingFamily['fixed']>,
+): ReturnType<typeof returnBlock> {
+  return returnBlock({ eigenvalue: 1, ...fixed }, { minus: 1, two: 1 });
+}
+
+/** A normalized nonsquare spectrum and a nonlifting class both have
+ * the return y ↦ qy+1/2 on reciprocal pairs. Keep the ordered sides. */
+export function negativeLogarithm(
+  fieldSize: bigint,
+  planes: number,
+  free: readonly SignedSpinFree[],
+): Rational[] {
+  const logarithm = [
+    ...Array<Rational>(planes).fill(new Rational(0)),
+    ...Array<Rational>(planes).fill(half),
+  ];
+  for (const block of free) {
+    const size = spinPartitionSize(block.partition);
+    let y = moduloOne(block.phase);
+    for (let j = 0; j < block.degree; j++) {
+      logarithm.push(...Array<Rational>(size).fill(y));
+      y = moduloOne(y.mul(fieldSize).add(half));
+    }
+  }
+  return logarithm;
+}
+
 /** Mark the unique proper end for the specified volume, then apply the covering translate. */
 export function nonliftingClass(
   family: HalfSpinNonliftingFamily,
@@ -137,23 +167,8 @@ export function nonliftingClass(
     orientation: { offset, weights },
   } = family;
   const free = resolvedFree(family, phases);
-  const logarithm: Rational[] = [];
-  if (fixed) {
-    const planes = spinPartitionSize(fixed.partition) / 2;
-    logarithm.push(
-      ...Array<Rational>(planes).fill(new Rational(0)),
-      ...Array<Rational>(planes).fill(half),
-    );
-  }
-  for (const block of free) {
-    const size = spinPartitionSize(block.partition);
-    let y = block.phase;
-    for (let j = 0; j < block.degree; j++) {
-      logarithm.push(...Array<Rational>(size).fill(y));
-      y = moduloOne(y.mul(fieldSize).add(half));
-    }
-  }
-
+  const planes = spinPartitionSize(fixed?.partition ?? []) / 2;
+  const logarithm = negativeLogarithm(fieldSize, planes, free);
   const end = weights.reduce((sum, w, i) => sum + w * Number(residues[i] % 2n), offset);
   let orientation: 'even' | 'odd' = 'even';
   if (end % 2 !== 0) {
