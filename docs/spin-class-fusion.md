@@ -31,7 +31,7 @@ The indices in `orbits` refer to `spinClasses` within this branch.
 The indices `quotient` and `volumeIndex` have the same meanings as in
 [the character kernel tests](spin-assembly.md#central-quotients-of-marked-packets).
 These are class orbits under central multiplication. The diagonal
-orbits of **rows** used for Clifford theory are a separate action.
+[orbits of **rows**](spin-character-catalog.md#the-two-actions) used for Clifford theory are a separate action.
 
 ## Two reference lifts
 

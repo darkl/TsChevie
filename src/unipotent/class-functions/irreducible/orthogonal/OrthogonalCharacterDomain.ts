@@ -253,10 +253,12 @@ export function orthogonalCharacterCoordinates(character: OrthogonalJordanCharac
   return { coordinates: Object.freeze(coordinates), conditions: Object.freeze(conditions) };
 }
 
-/** Jordan degree, divided by the order of the stabilizer of the connected labels. */
+/** Jordan degree, divided by the stabilizer of the connected labels.
+ * A quadratic return evaluates each fixed-space order and degree at q². */
 export function orthogonalCharacterDegree(
   character: OrthogonalJordanCharacter,
-  domain: OrthogonalCharacterDomain,
+  domain: Pick<OrthogonalCharacterDomain, 'rank' | 'form' | 'even'>,
+  fixedDegree: 1 | 2 = 1,
 ): ValuePolynomial {
   const n = domain.rank;
   let numerator = ONE,
@@ -273,10 +275,12 @@ export function orthogonalCharacterDegree(
       continue;
     }
     for (let i = 1; i <= core.rank - Number(domain.even); i++) {
-      denominator = denominator.mul(q.pow(2 * i).sub(1));
+      denominator = denominator.mul(q.pow(2 * i * fixedDegree).sub(1));
     }
     if (domain.even) {
-      denominator = denominator.mul(q.pow(core.rank).sub(1 - 2 * Number(core.form === 'nonsplit')));
+      denominator = denominator.mul(
+        q.pow(core.rank * fixedDegree).sub(1 - 2 * Number(core.form === 'nonsplit')),
+      );
     }
     const row = unipotentCharacters(orthogonalCoreGroup(domain.even, core)).characters[
       core.characterIndex
@@ -284,7 +288,7 @@ export function orthogonalCharacterDegree(
     if (!row) {
       throw new RangeError('Invalid residual orthogonal unipotent character index');
     }
-    degrees.push(row.degree);
+    degrees.push(rationalLeviPolynomialPower(row.degree, fixedDegree));
   }
   for (const factor of orthogonalLeviFactors(character)) {
     const m = factor.partition.reduce((sum, p) => sum + p, 0);

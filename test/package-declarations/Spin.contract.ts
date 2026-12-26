@@ -17,6 +17,7 @@ import {
   signedSpinDiagonalCocycle,
   spinClassFibre,
   spinClassFusion,
+  spinCharacterCatalog,
   vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
@@ -29,6 +30,33 @@ import {
   spinGreenTerm,
   spinLocalGreen,
 } from 'tschevie/unipotent';
+
+const catalog: import('tschevie').SpinCharacterCatalog = spinCharacterCatalog(8, 3);
+const target: import('tschevie/unipotent').SpinCharacterTarget = { quotient: 1 };
+for (const family of catalog.families(target)) {
+  const source: import('tschevie').SpinCharacterSource = family.source;
+  const eligible: true | import('tschevie').SpinVolumeCongruence = family.eligibility;
+  if (source.kind === 'paired') {
+    signedSpinCentre(source.label, family.residue);
+  }
+}
+for (const row of catalog.rows(3, 'projectiveOmega')) {
+  const image: import('tschevie').SpinCharacterRow = row;
+  spinPacket(image.fieldSize, image.parameter);
+}
+for (const orbit of catalog.halfSpinOrbits(3, 1)) {
+  const marked: import('tschevie').HalfSpinRowOrbit = orbit;
+  if (marked.kind === 'exchanged') {
+    const pair: readonly [
+      import('tschevie').SpinCharacterRow,
+      import('tschevie').SpinCharacterRow,
+    ] = marked.rows;
+  }
+}
+// @ts-expect-error The two half-spin lattices have indices zero and one.
+catalog.rows(3, { quotient: 2 });
+// @ts-expect-error The branch belongs to an odd field.
+spinCharacterCatalog(8, 2);
 
 const signedLabel: import('tschevie').SignedSpinPacketLabel = {
   symbol: [[0], []],

@@ -508,6 +508,13 @@ on rational primaries, using the same orbit enumeration for fixed and free
 factors. `paired/PairedWords.ts` orders the cycles for both formal and
 specialized traces.
 
+For [Spin row families](spin-character-catalog.md),
+`irreducible/spin-catalog/DualOrbits.ts` counts and orders free four-sets.
+`Spectra.ts` divides the decorated labels by the residual twist.
+`Selector.ts` translates each representative to the ordinary or signed
+character coordinates and `SpinCharacterCatalog.ts` applies the central
+conditions to families, individual rows and diagonal orbits.
+
 For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
 `spin-central/SpinConditions.ts` derives the volume congruences from the
 SO scalar character and the faithful torus coordinates. `SpinCentre.ts`

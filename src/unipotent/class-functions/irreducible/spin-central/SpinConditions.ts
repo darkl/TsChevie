@@ -9,6 +9,7 @@ import {
   spinCentre,
   volumeKernels,
   type HalfSpinKernel,
+  type HalfSpinOrbit,
   type SpinCentralCharacter,
 } from './SpinCentre.js';
 
@@ -58,6 +59,34 @@ function condition(
   return Object.freeze({ ...volume, offset });
 }
 
+/** Normalize a quarter-turn in a chosen spectral chart, and test all
+ * rational central kernels using the same indexing as the Spin evaluator. */
+export function centralCondition(
+  dimension: number,
+  sign: Sign,
+  residue: SpinFieldResidue,
+  phase?: Omit<SpinVolumeCongruence, 'modulus'>,
+): SpinCentralCondition {
+  if (phase === undefined) {
+    return Object.freeze({ residue, projectiveOmega: sign === 1, halfSpin: Object.freeze([]) });
+  }
+  const { offset, weights } = phase;
+  const volume = Object.freeze({
+    modulus: 4 as const,
+    offset: quarters(offset),
+    weights: Object.freeze(weights.map(quarters)),
+  });
+  const halfSpin = volumeKernels(dimension).map((kernel) =>
+    Object.freeze({ ...kernel, eligible: condition(volume, (1 - sign) * kernel.volumeIndex) }),
+  );
+  return Object.freeze({
+    residue,
+    volume,
+    projectiveOmega: sign === 1 && condition(volume, 0),
+    halfSpin: Object.freeze(halfSpin),
+  });
+}
+
 function branches(
   dimension: number,
   form: Form,
@@ -67,23 +96,9 @@ function branches(
   return Object.freeze(
     residues.map((residue): SpinCentralCondition => {
       if (!rationalVolumes(dimension, form, residue)) {
-        return Object.freeze({ residue, projectiveOmega: sign === 1, halfSpin: Object.freeze([]) });
+        return centralCondition(dimension, sign, residue);
       }
-      const { offset, weights } = phase(residue);
-      const volume = Object.freeze({
-        modulus: 4 as const,
-        offset: quarters(offset),
-        weights: Object.freeze(weights.map(quarters)),
-      });
-      const halfSpin = volumeKernels(dimension).map((kernel) =>
-        Object.freeze({ ...kernel, eligible: condition(volume, (1 - sign) * kernel.volumeIndex) }),
-      );
-      return Object.freeze({
-        residue,
-        volume,
-        projectiveOmega: sign === 1 && condition(volume, 0),
-        halfSpin: Object.freeze(halfSpin),
-      });
+      return centralCondition(dimension, sign, residue, phase(residue));
     }),
   );
 }
@@ -147,6 +162,15 @@ export function faithfulCentralConditions(
   });
 }
 
+/** Evaluate a central test on integer determinant residues, in quarters. */
+export function volumeExponent(volume: SpinVolumeCongruence, exponents: readonly bigint[]): number {
+  let power = BigInt(volume.offset);
+  for (const [index, weight] of volume.weights.entries()) {
+    power += BigInt(weight) * exponents[index];
+  }
+  return quarters(Number(power % 4n));
+}
+
 /** Resolve the central character after normalization of the dual residues. */
 export function resolveCentre(
   dimension: number,
@@ -154,6 +178,7 @@ export function resolveCentre(
   conditions: readonly SpinCentralCondition[],
   q: bigint,
   exponents: readonly bigint[],
+  action?: (index: 0 | 1) => readonly HalfSpinOrbit[],
 ): SpinCentralCharacter {
   const branch = conditions.find((c) => BigInt(c.residue) === q % 8n);
   if (branch === undefined) {
@@ -163,9 +188,6 @@ export function resolveCentre(
   if (volume === undefined) {
     return spinCentre(dimension, sign);
   }
-  let power = BigInt(volume.offset);
-  for (const [index, weight] of volume.weights.entries()) {
-    power += BigInt(weight) * exponents[index];
-  }
-  return spinCentre(dimension, sign, CyclotomicNumber.rootOfUnity(4, quarters(Number(power % 4n))));
+  const power = volumeExponent(volume, exponents);
+  return spinCentre(dimension, sign, CyclotomicNumber.rootOfUnity(4, power), action);
 }

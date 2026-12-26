@@ -63,9 +63,32 @@ export function pairedDimension(
   return 4 * rank + 2 * exceptionalSize + Number(odd);
 }
 
-function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
+/** One four-set, with both negation and the multiplier reciprocal in turns. */
+export function dualFourSet(x: Rational, multiplier: Rational): readonly Rational[] {
   const opposite = moduloOne(multiplier.sub(x));
-  const quartet = [x, moduloOne(x.add(half)), opposite, moduloOne(opposite.add(half))];
+  return [x, moduloOne(x.add(half)), opposite, moduloOne(opposite.add(half))];
+}
+
+/** Resolve one marked start on a four-set, including a possible negative return. */
+export function fourSetPhase(
+  k: bigint,
+  modulus: bigint,
+  multiplier: Rational,
+  sign: Sign,
+  exchanged: boolean,
+): Rational {
+  let numerator = new Rational(k);
+  if (exchanged) {
+    numerator = numerator.add(half);
+  }
+  if (sign === -1) {
+    numerator = numerator.add(multiplier);
+  }
+  return numerator.div(modulus);
+}
+
+function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
+  const quartet = dualFourSet(x, multiplier);
   if (new Set(quartet.map(String)).size !== 4) {
     throw new RangeError('The free paired spectrum excludes x² = ±μ');
   }

@@ -95,6 +95,12 @@ sum used in the [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-ove
 The third outcome, `projection`, gives its uniform part. See the
 [uniformity criterion](docs/faithful-spin.md).
 
+To enumerate [Spin rows and central images](docs/spin-character-catalog.md),
+start with `spinCharacterCatalog(8, 3).families('projectiveOmega')` for
+dimension eight and $q \equiv 3 \pmod 8$. Each family gives the degree
+and the congruences on its character parameters. Use `.rows(3, 'projectiveOmega')`
+on this catalog for the 114 individual rows at $q=3$.
+
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)
 a splitting spectrum, a marked class and the residue of `q` modulo eight.

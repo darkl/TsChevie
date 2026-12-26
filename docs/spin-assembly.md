@@ -18,6 +18,7 @@ specialize the polynomial.
 | Standard general spin $J$                          | `generalSpinCharacter`                                                                   | One or two ordinary rows and the splitting test |
 | Spin, including the vector image $\Omega$          | `spinPacket`                                                                             | One, two or four individual values              |
 | Spin classes over a class in Ω                     | [`spinClassFibre`](#lifts-over-one-proper-vector-class)                                  | Marked representatives and stabilizer           |
+| Spin, Ω, PΩ and half-spin row families             | [`spinCharacterCatalog`](spin-character-catalog.md)                                      | Degrees, kernel conditions and diagonal orbits  |
 | Finite PΩ and half-spin images                     | [`spinClassFusion`](spin-class-fusion.md)                                                | Central class orbits and centralizer orders     |
 | Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character |
 | Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                |

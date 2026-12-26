@@ -211,6 +211,25 @@ export type {
 export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';
 
 export {
+  spinCharacterCatalog,
+  type SpinCharacterCatalog,
+  type SpinCharacterFamily,
+  type SpinCharacterRow,
+  type SpinCharacterSelection,
+  type SpinCharacterTarget,
+  type HalfSpinRowOrbit,
+} from './irreducible/spin-catalog/SpinCharacterCatalog.js';
+export type {
+  SpinDualCoordinate,
+  SpinOrbitCapacity,
+  SpinOrbitType,
+} from './irreducible/spin-catalog/DualOrbits.js';
+export type {
+  SpinCharacterSource,
+  SpinCharacterWeight,
+} from './irreducible/spin-catalog/Selector.js';
+
+export {
   spinClassFusion,
   type SpinCentralElement,
   type SpinClassFusion,

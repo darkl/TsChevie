@@ -12,7 +12,7 @@ import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterFactor,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
-import { oppositeSlot, pairedSpectrum } from '../paired/PairedSpectrum.js';
+import { fourSetPhase, oppositeSlot, pairedSpectrum } from '../paired/PairedSpectrum.js';
 import type { ExchangedSpinStart } from '../spin-packets/PacketAssignments.js';
 import { pairedCharacters } from '../paired/PairedDomain.js';
 import type {
@@ -124,7 +124,7 @@ export interface ExchangeRow
   readonly twiceOffset: LaurentPolynomial;
 }
 
-interface Weight {
+export interface FourSetWeight {
   readonly coordinate: number;
   readonly slope: LaurentPolynomial;
   readonly twiceConstant: LaurentPolynomial;
@@ -133,9 +133,17 @@ interface Weight {
 // Each ordinary factor carries an affine weight on one four-set.
 // Separate returns give k,k+(Q−ε)/2. An exchanged 2e-cycle gives
 // (Q+ε)(k+1/2)+δmR, with R=(Q−1)/(q−1).
-function ordinaryChart(order: PacketShape | VectorOrder, rows: readonly ExchangeRow[]) {
+export function ordinaryFourSetChart(
+  rows: readonly (Pick<
+    ExchangeRow,
+    'degree' | 'sign' | 'partition' | 'exchanged' | 'fieldOrder' | 'multiplierNorm' | 'modulus'
+  > & { readonly second?: readonly number[] })[],
+): {
+  readonly free: readonly OrthogonalCharacterFactor[];
+  readonly weights: readonly FourSetWeight[];
+} {
   const free: OrthogonalCharacterFactor[] = [];
-  const weights: Weight[] = [];
+  const weights: FourSetWeight[] = [];
   for (const [coordinate, row] of rows.entries()) {
     const { degree, sign, partition, exchanged, fieldOrder, multiplierNorm } = row;
     function add(
@@ -143,8 +151,12 @@ function ordinaryChart(order: PacketShape | VectorOrder, rows: readonly Exchange
       epsilon: Sign,
       slope: LaurentPolynomial,
       twiceConstant: LaurentPolynomial,
+      side: readonly number[] = partition,
     ): void {
-      free.push({ degree: e, sign: epsilon, partition, character: 'f' + free.length });
+      if (side.length === 0) {
+        return;
+      }
+      free.push({ degree: e, sign: epsilon, partition: side, character: 'f' + free.length });
       weights.push({ coordinate, slope, twiceConstant });
     }
     if (exchanged) {
@@ -152,15 +164,15 @@ function ordinaryChart(order: PacketShape | VectorOrder, rows: readonly Exchange
       add(2 * degree, 1, slope, slope.add(multiplierNorm.mul(1 - sign)));
     } else {
       add(degree, sign, ONE, ZERO);
-      add(degree, sign, ONE, row.modulus);
+      add(degree, sign, ONE, row.modulus, row.second);
     }
   }
-  return { factors: packetFactors(order, free), weights };
+  return { free, weights };
 }
 
 export interface ExchangeSpectrum {
   readonly factors: readonly OrthogonalCharacterFactor[];
-  readonly weights: readonly Weight[];
+  readonly weights: readonly FourSetWeight[];
   readonly referenceLift: Sign;
   readonly additiveScaleProduct: Sign;
   readonly order: PacketShape | VectorOrder;
@@ -275,9 +287,11 @@ export function exchangeSpectrum(
     multiplierExponent,
     coordinates: Object.freeze(coordinates),
   });
+  const { free, weights } = ordinaryFourSetChart(rows);
   return {
     order,
-    ...ordinaryChart(order, rows),
+    factors: packetFactors(order, free),
+    weights,
     referenceLift: checkedSign(referenceLift ?? 1, 'Reference lift'),
     additiveScaleProduct: checkedSign(additiveScaleProduct ?? 1, 'Additive scale product'),
     rows,
@@ -307,14 +321,12 @@ export function exchangeResidues(
     const modulus = polynomial.evaluate(field).toBigInt();
     const k = ((integer(input?.[i] ?? 0) % modulus) + modulus) % modulus;
     residues.push(k);
-    let numerator = new Rational(k);
-    if (exchanged) {
-      numerator = numerator.add(new Rational(1, 2));
-    }
-    if (sign === -1) {
-      numerator = numerator.add(multiplier);
-    }
-    return { degree, sign, partition, phase: numerator.div(modulus) };
+    return {
+      degree,
+      sign,
+      partition,
+      phase: fourSetPhase(k, modulus, multiplier, sign, exchanged),
+    };
   });
   pairedSpectrum(
     field,
