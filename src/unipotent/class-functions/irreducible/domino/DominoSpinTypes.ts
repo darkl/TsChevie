@@ -105,8 +105,11 @@ export type DominoSpinColumn =
 
 /** Pinned Fourier difference on the minimal Levi, common to Theorems 19.1 and 20.1. */
 export interface SpinWeylDifference {
+  /** Dimension of the ambient orthogonal space. */
   readonly dimension: number;
+  /** Odd prime power fixing the rational forms and scalar characters. */
   readonly fieldSize: bigint;
+  /** Character of the kernel of Spin → Ω on either constituent. */
   readonly coveringSign: Sign;
   /** The product ε_G ε_C. */
   readonly rankSign: Sign;
@@ -114,7 +117,11 @@ export interface SpinWeylDifference {
   readonly gaussProduct: CyclotomicHalfPolynomial;
   /** Nonzero Fourier coefficients, evaluated independently of the target class. */
   readonly twists: readonly DominoSpinTwist[];
-  /** Compute the first row minus the second on a supplied marked point. */
+  /**
+   * Compute the first row minus the second. The trace keeps the individual
+   * signed permutation terms. Call `constituents(sum)` on it when the full
+   * ordinary sum on this same covering lift is already available.
+   */
   trace(point: DominoSpinClass): DominoSpinTrace;
 }
 

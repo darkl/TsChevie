@@ -81,7 +81,7 @@ export function compressedFactor(domain: SignedDomain, product: SignedSpinProduc
     2,
   );
   const degrees = result.character.factors.map((f) => f.degree);
-  const gauss = quadraticGaussPower(field, m, product.additiveCharacterSquareClass ?? 1);
+  const gauss = quadraticGaussPower(field, m, domain.additiveScale);
   return {
     character: result.character,
     residues: compressedLinearResidues(character, result.coordinates, degrees, field.q, residues),

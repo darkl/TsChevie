@@ -3,17 +3,20 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
-import { markedSpinGreen, spinGreenTerm, spinLocalGreen } from '../elliptic/SpinLocalGreen.js';
-import type { SpinGreenFlag, SpinGreenPoint, SpinLocalGreen } from '../elliptic/SpinGreenTypes.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { twoChainTwist } from '../elliptic/SpinGreenFlags.js';
+import { triangularTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
+import { markedSpinGreen, spinGreenTerm } from '../elliptic/SpinLocalGreen.js';
+import type { SpinGreenFlag, SpinGreenPoint } from '../elliptic/SpinGreenTypes.js';
 import {
   pairedLifts,
   semisimpleAssignments,
   transportedCycles,
   twoBlockAssignment,
 } from '../paired/PairedIntersection.js';
-import { pairedTargets } from '../paired/PairedSpinGreen.js';
+import { pairedTargets, transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinPrimary, PairedSpinTransport } from '../paired/PairedSpinTypes.js';
-import { checkedSign, signedVectorClass } from '../signed/SignedSpinDomain.js';
+import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
 import type { SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { DominoDomain } from './DominoWeyl.js';
@@ -49,51 +52,44 @@ export function dominoTrace(
   domain: DominoDomain,
   twists: readonly DominoSpinTwist[],
   point: DominoSpinClass,
+  vector: SpinLift,
 ): DominoSpinTrace {
   const { field, dimension, coveringSign, maximumTerms, residualDimension } = domain;
-  const vector = signedVectorClass(point.primary, field.q, point.orientation, dimension);
   const terms: DominoSpinTerm[] = [];
-  const lifts = pairedLifts(vector, point, coveringSign, domain.maximalFamily);
+  const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.maximalFamily);
   if (lifts.length === 0) {
     return spinTrace(field.q, coveringSign, terms);
   }
 
-  let remaining = maximumTerms;
-  function count(): void {
-    if (--remaining < 0) {
-      throw new RangeError('Signed Weyl induction exceeds maximumTerms');
-    }
+  const count = spinTermCounter(maximumTerms, 'Signed Weyl induction exceeds maximumTerms');
+
+  // The positive space retains a regular three-space at triangular index 2.
+  // The external spinor character has already been applied to the lift.
+  function threeSpace(block: SignedSpinFixed, primary: number): LocalTwist {
+    const rank = (primaryBlockSize(block) - 3) / 4;
+    const local = twoChainTwist(
+      vector,
+      primary,
+      block,
+      {
+        ...block,
+        residualDimension: 3,
+        spinor: 1,
+        complete({ columns, residual }: SpinGreenFlag): 1 | -1 {
+          return point.complete({ primary, columns, residual }).spinor;
+        },
+      },
+      rank,
+      count,
+    );
+    return triangularTwist(2, rank, local);
   }
 
-  function threeSpace(
-    block: SignedSpinFixed,
-    primary: number,
-  ): (cycles: Bipartition) => Polynomial {
-    let local: SpinLocalGreen | undefined;
-    return (cycles) => {
-      // All factors use their reference representatives. Apply the one
-      // spinor mark of the input to the product, outside this calculation.
-      local ??= spinLocalGreen(field.q, {
-        residualDimension: 3,
-        partition: block.partition,
-        signs: block.signs,
-        spinor: 1,
-        maximumTerms,
-        complete({ columns, residual }: SpinGreenFlag): 1 | -1 {
-          count();
-          const frames = columns.map((c) => Object.freeze({ ...c, primary }));
-          return point.complete({ primary, columns: Object.freeze(frames), residual }).spinor;
-        },
-      });
-      return local.twist(cycles).value;
-    };
-  }
-  let targets: ReturnType<typeof pairedTargets>;
+  let residualTarget: typeof threeSpace | undefined;
   if (residualDimension === 3) {
-    targets = pairedTargets(vector, point, count, threeSpace);
-  } else {
-    targets = pairedTargets(vector, point, count);
+    residualTarget = threeSpace;
   }
+  const targets = pairedTargets(vector, point, count, residualTarget);
 
   function intersections(twist: DominoSpinTwist): SpinGreenPoint[] {
     const points: SpinGreenPoint[] = [];
@@ -102,10 +98,7 @@ export function dominoTrace(
     // distinct central points, even on cycles of the same signed length.
     const assignment = twoBlockAssignment(field, dimension, twist.cycles, residualDimension);
     for (const primaries of semisimpleAssignments(assignment, vector.primary, count)) {
-      const scalars = primaries.map(() => [1]);
-      const cycles = vector.primary.map((f, j) =>
-        transportedCycles(assignment, f, j, primaries, scalars),
-      );
+      const cycles = transportedCycles(assignment, vector.primary, primaries);
       const character = theta(twist, primaries);
       for (const { opposite, sign } of lifts) {
         count();
@@ -122,7 +115,7 @@ export function dominoTrace(
           }
           mark = point.transport({ twist, primaries, opposite });
         }
-        const transport = checkedSign(mark.sign, 'Transported regular mark');
+        const transport = transportSign(mark);
         const factors = targets.map((f, j) => f(cycles[j], mark));
         points.push({ theta: character.mul(sign), transport, factors });
       }

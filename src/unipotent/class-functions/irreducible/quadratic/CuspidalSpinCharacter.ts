@@ -2,12 +2,14 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { safeNumber } from '../../../../algebra/Rational.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
-import { checkedSign, signedVectorClass, supported } from '../signed/SignedSpinDomain.js';
+import { checkedSign, spinWeight, supported } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
+import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { spinTrace, type SpinTrace } from '../spin/SpinTrace.js';
 import type { QuadraticSpinColumn, QuadraticSpinPoint } from './QuadraticPoint.js';
 import {
-  quadraticSpinSum,
+  pureQuadraticReturn,
+  type QuadraticReturn,
   type QuadraticSpinSum,
   type QuadraticSpinSumParameter,
 } from './QuadraticSpinSum.js';
@@ -45,10 +47,15 @@ export type CuspidalSpinTrace = SpinTrace<CuspidalSpinTerm>;
 
 /** Faithful pair in Spin of dimension (2h+1)² with its ordinary sum and relative order. */
 export interface CuspidalSpinCharacter {
+  /** Dimension (2h+1)² of the orthogonal space. */
   readonly dimension: number;
+  /** Odd ground field size q for the return over q². */
   readonly fieldSize: bigint;
+  /** The central kernel element negates both rows. */
   readonly coveringSign: -1;
+  /** Height h of the rank h(h+1) symplectic return. */
   readonly height: number;
+  /** Consecutive one-row symbol of defect 2h+1. */
   readonly symbol: ClassicalSymbol;
   /** The ordinary sum of this one-row label, including all its lower sources. */
   readonly ordinary: QuadraticSpinSum;
@@ -148,29 +155,31 @@ export function orderedQuadraticPair<
   Point extends CuspidalSpinPoint,
   Term extends { readonly contribution: Polynomial },
 >(
-  ordinary: QuadraticSpinSum,
+  sum: QuadraticReturn,
   reference: QuadraticSpinReference,
-  contributions: (
-    point: Point,
-    primary: readonly SignedSpinPrimary[],
-    mark: Sign,
-  ) => readonly Term[],
-): {
+  contributions: (point: Point, vector: SpinLift, mark: Sign) => readonly Term[],
+): Pick<
+  CuspidalSpinCharacter,
+  'dimension' | 'fieldSize' | 'coveringSign' | 'symbol' | 'ordinary'
+> & {
   trace(point: Point): SpinTrace<Term>;
   values(point: Point, column?: QuadraticSpinColumn): readonly [Polynomial, Polynomial];
 } {
-  const { dimension, fieldSize: q } = ordinary;
+  const { ordinary } = sum;
+  const { dimension, fieldSize, coveringSign, symbol } = ordinary;
+
   function evaluate(point: Point): {
+    readonly vector: SpinLift;
     readonly trace: SpinTrace<Term>;
     readonly reflected: boolean;
   } {
-    const { primary } = signedVectorClass(point.primary, q, undefined, dimension);
-    const lift = checkedSign(point.lift, 'Spin lift');
-    const spinor = checkedSign(point.spinor, 'Transporter spinor sign');
-    const mark = (reference.lift * lift * spinor) as Sign;
+    const vector = spinLift(point, fieldSize, dimension);
+    const weight = spinWeight(point.spinor, vector.lift, coveringSign);
+    const mark = (reference.lift * weight) as Sign;
+    const { primary } = vector;
     let terms: readonly Term[] = [];
-    if (supported(primary, -1)) {
-      terms = contributions(point, primary, mark);
+    if (supported(primary, coveringSign)) {
+      terms = contributions(point, vector, mark);
     }
 
     // The positive space is odd. A reflection on each side centralizes
@@ -178,22 +187,27 @@ export function orderedQuadraticPair<
     const reflected = primary.some(
       (block) => 'eigenvalue' in block && block.eigenvalue === -1 && block.signs.length > 0,
     );
-    return { trace: spinTrace(q, -1, terms), reflected };
+    return { vector, trace: spinTrace(fieldSize, coveringSign, terms), reflected };
   }
 
   return Object.freeze({
+    dimension,
+    fieldSize,
+    coveringSign,
+    symbol,
+    ordinary,
     trace(point: Point): SpinTrace<Term> {
       return evaluate(point).trace;
     },
     values(point: Point, column?: QuadraticSpinColumn): readonly [Polynomial, Polynomial] {
-      const { trace, reflected } = evaluate(point);
+      const { trace, reflected, vector } = evaluate(point);
       if (reflected) {
         return trace.constituents(new Polynomial([]));
       }
       if (column === undefined) {
         throw new RangeError('Supply the connected SO column for the ordinary sum');
       }
-      return trace.constituents(ordinary.value(point, column));
+      return trace.constituents(sum.valueAt(vector, column));
     },
   });
 }
@@ -216,19 +230,15 @@ export function cuspidalSpinCharacter(
   if (!Number.isSafeInteger(height) || height < 1) {
     throw new RangeError('The cuspidal height must be a positive integer');
   }
-  const dimension = safeNumber((2n * BigInt(height) + 1n) ** 2n);
-  const label = ClassicalSymbol.fromBipartition([[], []], 2 * height + 1);
-  const ordinary = quadraticSpinSum(fieldSize, {
-    ...parameter,
-    dimension,
-    symbol: label.rows,
-    blocks: [],
-  });
-  const { reference, coefficient } = quadraticSpinOrder(ordinary, parameter.referenceLift ?? 1);
+  // Reject unsafe dimensions before materializing the consecutive beta set.
+  safeNumber((2n * BigInt(height) + 1n) ** 2n);
+  const symbol = ClassicalSymbol.fromBipartition([[], []], 2 * height + 1);
+  const sum = pureQuadraticReturn(fieldSize, parameter, symbol);
+  const { reference, coefficient } = quadraticSpinOrder(sum.ordinary, parameter.referenceLift ?? 1);
   const pair = orderedQuadraticPair<CuspidalSpinPoint, CuspidalSpinTerm>(
-    ordinary,
+    sum,
     reference,
-    (_point, primary, mark) => {
+    (_point, { primary }, mark) => {
       if (!matchesReference(primary, reference)) {
         return [];
       }
@@ -237,12 +247,7 @@ export function cuspidalSpinCharacter(
   );
   return Object.freeze({
     ...pair,
-    dimension,
-    fieldSize: ordinary.fieldSize,
-    coveringSign: ordinary.coveringSign,
     height,
-    symbol: ordinary.symbol,
-    ordinary,
     reference,
     coefficient,
   });

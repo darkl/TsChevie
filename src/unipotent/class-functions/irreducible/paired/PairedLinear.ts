@@ -5,6 +5,8 @@ import {
   partitionStatistic,
   partitionCentralizer,
 } from '../../../classical/characters/SymmetricCharacters.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { cachedTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
 import { typeAFactorization } from '../../../type-a/TypeAFactorization.js';
 import { typeAEnnola } from '../../../type-a/TypeADegrees.js';
@@ -16,7 +18,7 @@ import {
   compressedLinearValue,
 } from '../type-a/OrderedTracePolynomial.js';
 import { unitaryTraceWeight } from '../type-a/UnitaryTraceComponents.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
+import type { Sign, SignedSpinFree } from '../signed/SignedSpinTypes.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { PairedReturn } from './PairedDomain.js';
 import type { PairedSpinClass, PairedSpinPrimary } from './PairedSpinTypes.js';
@@ -50,18 +52,21 @@ function hermitian(axis: Axis, partition: Partition): number {
 }
 
 /** Equation (17.7) on a free target primary, normalized at determinant mark one. */
-export function linearTarget(axis: Axis, partition: Partition, cycles: Partition): Polynomial {
+export function linearTarget(block: SignedSpinFree): LocalTwist {
+  const { partition, degree, sign } = block;
   if (partition.some((k) => k % 2 !== 0)) {
-    return new Polynomial([]);
+    return () => new Polynomial([]);
   }
+  const axis = { size: primaryBlockSize(block) / 2, degree, sign };
   const parts = partition.map((k) => k / 2);
-  const value = typeAGreenValue(
-    { degree: axis.degree, partition: parts, frobenius: axis.sign },
-    cycles,
-  );
-  return Polynomial.of(value)
-    .shift(axis.degree * partitionStatistic(parts))
-    .scale(hermitian(axis, parts) * reversal(axis, cycles));
+  const shift = degree * partitionStatistic(parts);
+  const normalization = hermitian(axis, parts);
+  return cachedTwist(([cycles]) => {
+    const value = typeAGreenValue({ degree, partition: parts, frobenius: sign }, cycles);
+    return Polynomial.of(value)
+      .shift(shift)
+      .scale(normalization * reversal(axis, cycles));
+  });
 }
 
 // Change variables only after computing the full return-field trace.

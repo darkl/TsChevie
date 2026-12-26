@@ -2,10 +2,12 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
-import { checkedSign, supported, type SignedVectorClass } from '../signed/SignedSpinDomain.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
+import { spinWeight, supported } from '../signed/SignedSpinDomain.js';
+import type { SpinLift } from '../spin/SpinEvaluation.js';
 import type { Sign, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import type { PairedDomain } from './PairedDomain.js';
-import type { PairedSpinClass, PairedSpinPrimary } from './PairedSpinTypes.js';
+import type { PairedSpinPrimary } from './PairedSpinTypes.js';
 
 interface LiftWeight {
   readonly opposite: boolean;
@@ -18,13 +20,12 @@ interface LiftWeight {
  * Retain them separately, with a reversal on each of those spaces.
  */
 export function pairedLifts(
-  vector: SignedVectorClass,
-  point: Pick<PairedSpinClass, 'spinor' | 'lift'>,
+  vector: SpinLift,
+  spinor: Sign,
   coveringSign: Sign,
   family: Sign,
 ): readonly LiftWeight[] {
-  const spinor = checkedSign(point.spinor, 'Spinor mark');
-  const lift = checkedSign(point.lift, 'Spin lift');
+  const sign = spinWeight(spinor, vector.lift, coveringSign);
   const fixed = vector.primary.filter((f) => 'eigenvalue' in f).length;
   if (
     !supported(vector.primary, coveringSign) ||
@@ -32,11 +33,7 @@ export function pairedLifts(
   ) {
     return [];
   }
-  let sign: number = spinor;
-  if (coveringSign === -1) {
-    sign *= lift;
-  }
-  const weights = [{ opposite: false, sign }];
+  const weights: LiftWeight[] = [{ opposite: false, sign }];
   if (fixed === 2) {
     weights.push({ opposite: true, sign: sign * coveringSign });
   }
@@ -204,22 +201,28 @@ export function extensionValue(
   return CyclotomicNumber.rootOfUnity(safeNumber(phase.denominator), safeNumber(phase.numerator));
 }
 
-/** Rewrite a cycle on an individual primary as a return on the target centralizer. */
+/**
+ * Group the returns on every target centralizer in a single pass.
+ * A labelled two-space cycle carries a single scalar, hence partition (1).
+ * Paired Levi sources supply the full partition on each rational primary.
+ */
 export function transportedCycles(
   domain: AssignmentDomain,
-  target: SignedSpinPrimary,
-  index: number,
+  targets: readonly SignedSpinPrimary[],
   primaries: readonly PairedSpinPrimary[],
-  cycles: readonly (readonly number[])[],
-): readonly [readonly number[], readonly number[]] {
-  const positive: number[] = [],
-    negative: number[] = [];
+  cycles?: readonly (readonly number[])[],
+): readonly Bipartition[] {
+  const result = targets.map((): [number[], number[]] => [[], []]);
+  const singleton = [1];
   for (const [j, f] of primaries.entries()) {
-    if (f.primary !== index) {
-      continue;
-    }
+    const target = targets[f.primary];
+    const [positive, negative] = result[f.primary];
     const row = domain.blocks[f.block];
-    for (const k of cycles[j]) {
+    let parts: readonly number[] = singleton;
+    if (cycles !== undefined) {
+      parts = cycles[j];
+    }
+    for (const k of parts) {
       const length = f.degree * k;
       const sign = row.sign ** length;
       const total = row.degree * length;
@@ -236,5 +239,9 @@ export function transportedCycles(
       }
     }
   }
-  return [positive.sort((a, b) => b - a), negative.sort((a, b) => b - a)];
+  for (const [positive, negative] of result) {
+    positive.sort((a, b) => b - a);
+    negative.sort((a, b) => b - a);
+  }
+  return result;
 }

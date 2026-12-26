@@ -18,6 +18,7 @@ import {
   type QuadraticSpinSumParameter,
 } from './QuadraticSpinSum.js';
 import type { QuadraticSpinColumn } from './QuadraticPoint.js';
+import { spinLift } from '../spin/SpinEvaluation.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 
 /** Nonsquare multiplier, a defect-one symplectic label over q² and any further matched four-sets. */
@@ -34,7 +35,11 @@ export interface QuadraticSpinCharacter extends SpinWeylDifference {
   readonly bipartition: Bipartition;
   /** Complete ordinary sum on the same covering lift. */
   readonly ordinary: QuadraticSpinSum;
-  /** Compute (S+Δ)/2 and (S−Δ)/2, using native SO columns on the fixed spaces. */
+  /**
+   * Compute (S+Δ)/2 and (S−Δ)/2 on one marked covering lift.
+   * Supply a single SO column for a unipotent projection, or the connected
+   * columns at +1 and −1 for a mixed projection. The first row uses the pinning.
+   */
   values(point: DominoSpinClass, column: QuadraticSpinColumn): readonly [Polynomial, Polynomial];
 }
 
@@ -47,7 +52,11 @@ export interface QuadraticSpinCharacter extends SpinWeylDifference {
  * const row = quadraticSpinCharacter(3, {
  *   dimension: 9, multiplier: new Rational(1, 2), symbol: [[0, 2], [1]], blocks: [],
  * });
- * row.bipartition; // [[1], [1]]
+ * const trace = row.trace({
+ *   primary: [{ eigenvalue: 1, partition: [2, 2, 2, 2, 1], signs: [1] }],
+ *   spinor: 1, lift: 1, complete: () => ({ spinor: 1 }),
+ * });
+ * trace.difference.toRationalPolynomial().toString(); // '-q^8 - q^6'
  */
 export function quadraticSpinCharacter(
   fieldSize: number | bigint,
@@ -68,13 +77,14 @@ export function quadraticSpinCharacter(
     parameter.additiveScaleProduct,
   );
   const difference = fixedWeylDifference(domain);
-  const ordinary = ordinaryQuadraticReturn(spectrum, symbol);
+  const { ordinary, valueAt } = ordinaryQuadraticReturn(spectrum, symbol);
   return Object.freeze({
     ...difference.common,
     ordinary,
     values(point: DominoSpinClass, column: QuadraticSpinColumn): readonly [Polynomial, Polynomial] {
-      const sum = ordinary.value(point, column);
-      return difference.common.trace(point).constituents(sum);
+      const vector = spinLift(point, ordinary.fieldSize, ordinary.dimension);
+      const sum = valueAt(vector, column);
+      return difference.traceAt(point, vector).constituents(sum);
     },
     symbol,
     bipartition,

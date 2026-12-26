@@ -1,9 +1,5 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import {
-  checkedSign,
-  signedVectorClass,
-  type SignedVectorClass,
-} from '../signed/SignedSpinDomain.js';
+import { spinLift, spinTermCounter } from '../spin/SpinEvaluation.js';
 import { spinTrace } from '../spin/SpinTrace.js';
 import type { SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
@@ -20,13 +16,12 @@ import {
   transportedCycles,
 } from './PairedIntersection.js';
 import { sourceCoefficients, type SourceCoefficient } from './PairedLinear.js';
-import { pairedTargets } from './PairedSpinGreen.js';
+import { pairedTargets, targetProduct, transportSign } from './PairedSpinGreen.js';
 import type {
   PairedSpinCharacter,
   PairedSpinClass,
   PairedSpinParameter,
   PairedSpinPrimary,
-  PairedSpinSource,
   PairedSpinTerm,
   PairedSpinTrace,
 } from './PairedSpinTypes.js';
@@ -70,37 +65,10 @@ function* sources(
   yield* visit(0, initial, 0);
 }
 
-function targetFunction(
-  domain: PairedDomain,
-  point: PairedSpinClass,
-  vector: SignedVectorClass,
-  count: () => void,
-): (source: PairedSpinSource) => Polynomial {
-  const targets = pairedTargets(vector, point, count);
-  return (source: PairedSpinSource): Polynomial => {
-    const mark = point.transport(source);
-    let result = new Polynomial([checkedSign(mark.sign, 'Transported regular mark')]);
-    for (const [index, target] of targets.entries()) {
-      const cycles = transportedCycles(
-        domain,
-        vector.primary[index],
-        index,
-        source.primaries,
-        source.cycles,
-      );
-      result = result.mul(target(cycles, mark));
-      if (result.isZero) {
-        break;
-      }
-    }
-    return result;
-  };
-}
-
 function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTrace {
   const { field, coveringSign, dimension } = domain;
-  const vector = signedVectorClass(point.primary, field.q, point.orientation, dimension);
-  const lifts = pairedLifts(vector, point, coveringSign, domain.end);
+  const vector = spinLift(point, field.q, dimension);
+  const lifts = pairedLifts(vector, point.spinor, coveringSign, domain.end);
   if (
     typeof point.cut !== 'function' ||
     typeof point.transport !== 'function' ||
@@ -112,20 +80,19 @@ function pairedTrace(domain: PairedDomain, point: PairedSpinClass): PairedSpinTr
   if (lifts.length === 0) {
     return spinTrace(field.q, coveringSign, terms);
   }
-  let remaining = domain.maximumTerms;
-  function count(): void {
-    if (--remaining < 0) {
-      throw new RangeError('Paired induction exceeds maximumTerms');
-    }
-  }
-  const target = targetFunction(domain, point, vector, count);
+
+  const count = spinTermCounter(domain.maximumTerms, 'Paired induction exceeds maximumTerms');
+  const targets = pairedTargets(vector, point, count);
   for (const primaries of semisimpleAssignments(domain, vector.primary, count)) {
     for (const { cycles, coefficient } of sources(domain, point, primaries)) {
+      const returns = transportedCycles(domain, vector.primary, primaries, cycles);
       for (const { opposite, sign } of lifts) {
         count();
         const source = Object.freeze({ primaries, cycles, opposite });
         const weight = coefficient.scale(sign);
-        const local = target(source);
+        const frame = point.transport(source);
+        const transport = transportSign(frame);
+        const local = targetProduct(targets, returns, frame).scale(transport);
         terms.push(
           Object.freeze({ ...source, coefficient: weight, local, contribution: weight.mul(local) }),
         );

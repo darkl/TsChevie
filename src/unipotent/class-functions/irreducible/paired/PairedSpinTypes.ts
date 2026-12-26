@@ -98,8 +98,11 @@ export interface PairedSpinClass
 
 /** One nonzero source coefficient and its transported local value, before summing. */
 export interface PairedSpinTerm extends PairedSpinSource {
+  /** Source coefficient with the scalar character, rank and covering signs. */
   readonly coefficient: CyclotomicHalfPolynomial;
+  /** Product of the transported local Green values in this frame. */
   readonly local: CyclotomicHalfPolynomial;
+  /** Product of the source coefficient and the local value. */
   readonly contribution: CyclotomicHalfPolynomial;
 }
 
@@ -108,8 +111,11 @@ export interface PairedSpinTrace extends SpinTrace<PairedSpinTerm> {}
 
 /** The free paired spectrum with its actual scalar extension and involution order. */
 export interface PairedSpinCharacter {
+  /** Odd prime power determining Frobenius on the paired spectrum. */
   readonly fieldSize: bigint;
+  /** Dimension of the ambient orthogonal space. */
   readonly dimension: number;
+  /** Character of the kernel of Spin → Ω on either constituent. */
   readonly coveringSign: Sign;
   /** Ordinary sum, evaluated lazily on the Spin character lattice, also for central sign +1. */
   readonly ordinary: FaithfulSpinCharacter;

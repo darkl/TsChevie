@@ -4,10 +4,11 @@ import {
   enumerationBudget,
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { primaryBlockSize, primaryRank } from '../../catalogs/PrimaryProfiles.js';
+import { primaryRank } from '../../catalogs/PrimaryProfiles.js';
 import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
 import { orthogonalOrientations } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { orthogonalWittSign } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import type { SignedSpinStartingPair } from './StartingPairTypes.js';
 import { chainCounts } from './OrdinaryFlags.js';
 import type {
   Sign,
@@ -46,6 +47,10 @@ export interface SignedDomain extends SignedVectorClass {
   readonly halfDimension: number;
   readonly coveringSign: Sign;
   readonly scalarExponent: bigint;
+  /** Joint central and spinor weight before the individual flag completions. */
+  readonly inputWeight: Sign;
+  readonly additiveScale: Sign;
+  readonly residual: Exclude<SignedSpinProduct['residual'], SignedSpinStartingPair>;
   readonly maximumTerms: number;
 }
 
@@ -55,6 +60,15 @@ export function checkedSign(value: Sign | undefined, name: string): Sign {
     throw new RangeError(name + ' must be +1 or -1');
   }
   return value;
+}
+
+/** Combine the spinor character with the action of a validated covering lift. */
+export function spinWeight(spinor: Sign, lift: Sign, coveringSign: Sign): Sign {
+  const mark = checkedSign(spinor, 'Transporter spinor sign');
+  if (coveringSign === -1 && lift === -1) {
+    return -mark as Sign;
+  }
+  return mark;
 }
 
 /** Keep both proper orbits apart whenever all centralizing isometries have determinant one. */
@@ -87,6 +101,33 @@ export function quadraticSigns(q: bigint): QuadraticSigns {
     two = -1;
   }
   return { minus, two };
+}
+
+/** Validate a Jordan or signed cycle partition, allowing the empty Weyl partition. */
+export function spinPartitionSize(parts: readonly number[]): number {
+  let total = 0;
+  for (const [i, part] of parts.entries()) {
+    if (!Number.isSafeInteger(part) || part < 1 || (i > 0 && parts[i - 1] < part)) {
+      throw new RangeError('Use descending partitions of positive integer lengths');
+    }
+    total += part;
+  }
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError('Partition size exceeds safe indexing');
+  }
+  return total;
+}
+
+/** Snapshot one nonempty primary or dual slot with its validated size. */
+export function spinPartition(parts: readonly number[]): {
+  readonly partition: readonly number[];
+  readonly size: number;
+} {
+  if (parts.length === 0) {
+    throw new RangeError('Use a nonempty partition for each primary or slot');
+  }
+  const partition = Object.freeze([...parts]);
+  return { partition, size: spinPartitionSize(partition) };
 }
 
 /** Test the support of the joint spinor and covering character, including intermediate quotients. */
@@ -193,16 +234,7 @@ export function signedVectorClass(
     spinor = 1,
     freeRank = 0;
   for (const [primary, block] of input.entries()) {
-    if (
-      block.partition.length === 0 ||
-      block.partition.some(
-        (x, i) => !Number.isSafeInteger(x) || x < 1 || (i > 0 && x > block.partition[i - 1]),
-      )
-    ) {
-      throw new RangeError('Use a nonempty nonincreasing partition of positive lengths');
-    }
-    const partition = Object.freeze([...block.partition]);
-    const size = primaryBlockSize(block);
+    const { partition, size } = spinPartition(block.partition);
     if ('eigenvalue' in block) {
       if (fixed.has(block.eigenvalue)) {
         throw new RangeError('Combine all chains at the same fixed eigenvalue');
@@ -304,22 +336,25 @@ export function signedDomain(
   } else if (product.maximalFamily !== undefined) {
     throw new RangeError('Only maximal isotropic spaces in even dimension have two families');
   }
+  let residual = product.residual;
   const needsResidual = w >= 3;
-  if (needsResidual !== (product.residual !== undefined)) {
+  if (needsResidual !== (residual !== undefined)) {
     throw new RangeError('Supply the ordered residual trace exactly in dimension three or higher');
   }
-  let scalarExponent = 0n,
-    coveringSign: Sign = 1;
+
+  let scalarExponent = 0n;
+  let coveringSign: Sign = 1;
+  let lift: Sign = 1;
   if (product.group === 'GSpin') {
     scalarExponent = integer(product.scalarExponent);
     if (scalarExponent % 2n !== 0n) {
       coveringSign = -1;
     }
-    checkedSign(point.lift, 'Input spin lift');
+    lift = checkedSign(point.lift, 'Input spin lift');
   } else if (product.group !== 'SO' || point.lift !== undefined) {
     throw new RangeError('Use SO without a lift or standard GSpin with its actual lift');
   }
-  const residual = product.residual;
+
   if (residual !== undefined && typeof residual !== 'function') {
     if (
       residual === null ||
@@ -332,18 +367,22 @@ export function signedDomain(
         'A starting pair must have the residual dimension, field and covering sign',
       );
     }
+    residual = residual.residual;
   }
   if (typeof point.complete !== 'function') {
     throw new RangeError('Supply the geometric frame completion marks');
   }
-  checkedSign(point.spinor, 'Input spinor mark');
-  checkedSign(product.additiveCharacterSquareClass ?? 1, 'Additive scale');
+  const inputWeight = spinWeight(point.spinor, lift, coveringSign);
+  const additiveScale = checkedSign(product.additiveCharacterSquareClass ?? 1, 'Additive scale');
   const maximumTerms = enumerationBudget(product.maximumTerms ?? 100_000, 'maximumTerms');
   return {
     ...vector,
     field,
     halfDimension,
     coveringSign,
+    inputWeight,
+    additiveScale,
+    residual,
     scalarExponent,
     maximumTerms,
   };

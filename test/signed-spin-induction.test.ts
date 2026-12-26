@@ -295,13 +295,22 @@ it('retains immutable quotient data and checks the lift removed with the residua
     ...cusp(2, 5),
     residualDimension: 1,
   };
+  let lifts = 0;
+  let spinors = 0;
   const point: api.SignedSpinClass = {
     primary,
-    lift: 1,
-    spinor: 1,
+    get lift(): Sign {
+      lifts++;
+      return 1;
+    },
+    get spinor(): Sign {
+      spinors++;
+      return 1;
+    },
     complete: () => ({ spinor: 1, residualLift: 1 }),
   };
   const trace = api.signedSpinInduction(9, product, point);
+  expect([lifts, spinors]).toEqual([1, 1]);
   const [term] = trace.terms;
   expect(term.frame.scalar).toEqual(new api.Rational(1, 2));
   expect(term.transported.toCanonical(1)).toEqual([[0, ['-1']]]);

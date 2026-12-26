@@ -7,6 +7,14 @@ The output keeps powers of $Q$ symbolic, written as `q`. The
 [local Green formula](classical-theory/elliptic-induction.md#local-green-functions)
 uses these inductions on the return groups of a semisimple centralizer.
 
+Use `block.twist(cycles).normalized` for comparison with the regular
+reference and `block.twist(cycles).value` for the factor in
+[`spinGreenTerm`](#regular-correction-and-the-two-coefficients). One
+`block` reuses its flag calculation across all twists in that frame.
+For a [self-opposite slot](domino-spin.md) or a
+[quadratic symplectic return](quadratic-spin.md), the character selector
+assembles the local factors from the supplied class marks.
+
 ## A reversal on a six-space
 
 Consider a split six-space over the field of three elements, with one

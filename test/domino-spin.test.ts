@@ -113,6 +113,37 @@ it('keeps both lifts in the mixed square, with the other A₁ family on the oppo
   }
 });
 
+it('keeps the primary indices on the regular three-space frame across opposite lifts', () => {
+  const row = pure(5, [5]);
+  const plus: SignedSpinPrimary = { eigenvalue: 1, partition: [7], signs: [1] };
+  const minus: SignedSpinPrimary = { eigenvalue: -1, partition: [2, 2], signs: [] };
+
+  function at(primary: readonly SignedSpinPrimary[]): Polynomial {
+    const frames: number[] = [];
+    const trace = row.trace({
+      ...reference(primary),
+      transport: ({ opposite }) => {
+        if (opposite) {
+          return { sign: 1, negativeFamily: -1 };
+        }
+        return { sign: 1, negativeFamily: 1 };
+      },
+      complete: (flag) => {
+        if (flag.residual !== undefined) {
+          expect(flag.residual.partition).toEqual([3]);
+          expect(flag.columns.map((column) => column.primary)).toEqual([flag.primary]);
+          frames.push(flag.primary);
+        }
+        return { spinor: 1, family: 1 };
+      },
+    });
+    expect(frames).toEqual([primary.indexOf(plus)]);
+    return trace.difference;
+  }
+
+  expect(exact(at([minus, plus]))).toEqual(exact(at([plus, minus])));
+});
+
 it('evaluates linear and unitary scalar weights on a mixed class with the exceptional residual', () => {
   // The exponent of the doubled scalar is 4 in GL₂(11) and −3
   // in GU₂(7). Each meets the orbit in the two inverse points.

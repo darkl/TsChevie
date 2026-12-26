@@ -25,6 +25,20 @@ export type SpinResidual = 0 | 1 | 3 | 4 | 6;
 /** The twist ratio of (17.9), before the geometric regular correction. */
 export type LocalTwist = (cycles: Bipartition) => Polynomial;
 
+/** Memoize corrected values in one fixed rational frame, keyed by signed cycle type. */
+export function cachedTwist(evaluate: LocalTwist): LocalTwist {
+  const cache = new Map<string, Polynomial>();
+  return (cycles) => {
+    const key = JSON.stringify(cycles);
+    let value = cache.get(key);
+    if (value === undefined) {
+      value = evaluate(cycles);
+      cache.set(key, value);
+    }
+    return value;
+  };
+}
+
 interface SpinBlock {
   readonly origin: number;
   readonly rows: ReadonlyMap<string, number>;
@@ -41,6 +55,13 @@ export function triangularCorrection(index: number, rank: number, cycles: Bipart
     return 1;
   }
   return -1;
+}
+
+/** Attach the pinned regular sign once for each twist of a triangular series. */
+export function triangularTwist(index: number, rank: number, normalized: LocalTwist): LocalTwist {
+  return cachedTwist((cycles) =>
+    normalized(cycles).scale(triangularCorrection(index, rank, cycles)),
+  );
 }
 
 /** Geometric correction in Section 17.5 for the connected-centralizer lift. */
@@ -227,7 +248,7 @@ export function twistColumn(
 export function twoBlockTwist(
   partition: readonly number[],
   residual: number,
-  base: () => Polynomial,
+  flags: () => Polynomial,
 ): LocalTwist {
   const dimension = partition.reduce((sum, part) => sum + part, 0);
   const rank = (dimension - residual) / 4;
@@ -235,8 +256,10 @@ export function twoBlockTwist(
   if (parameter.flat().reduce((sum, k) => sum + k, 0) !== rank) {
     return () => zero;
   }
+  // Every twist uses the same split flag sum in this rational frame.
+  let base: Polynomial | undefined;
   return (cycles) => {
-    const value = base();
+    const value = (base ??= flags());
     if (value.isZero || cycles[0].length === rank || parameter[0][0] === rank) {
       return value;
     }

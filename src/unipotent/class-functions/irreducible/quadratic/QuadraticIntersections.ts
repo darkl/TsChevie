@@ -7,6 +7,7 @@ import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { twoBlockFlags } from '../elliptic/SpinGreenFlags.js';
 import {
   triangularCorrection,
+  triangularTwist,
   twoBlockTwist,
   type LocalTwist,
 } from '../elliptic/SpinGreenSeries.js';
@@ -15,9 +16,11 @@ import {
   transportedCycles,
   twoBlockAssignment,
 } from '../paired/PairedIntersection.js';
+import { targetProduct } from '../paired/PairedSpinGreen.js';
+import { spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
 import { linearTarget } from '../paired/PairedLinear.js';
 import type { PairedSpinPrimary } from '../paired/PairedSpinTypes.js';
-import { checkedSign, quadraticSigns, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
+import { checkedSign, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed, SignedSpinPrimary } from '../signed/SignedSpinTypes.js';
 import {
   matchesReference,
@@ -70,7 +73,7 @@ function triangularTarget(
   }
   if (point.complete === undefined && sameChains(block, triangularSpace(seed.index, 4 * rank))) {
     // The lengthened chain has one split flag and the trivial Weyl label.
-    return (cycles) => one.scale(triangularCorrection(seed.index, rank, cycles));
+    return triangularTwist(seed.index, rank, () => one);
   }
 
   function flags(): Polynomial {
@@ -103,22 +106,8 @@ function triangularTarget(
   // In an even space the two faithful systems have the same partition
   // map, fibre dimensions and correction. The common twist ratio factors
   // out of their sum in (17.9), leaving the marked split flag value.
-  let base: Polynomial | undefined;
-  const twist = twoBlockTwist(block.partition, seed.size, () => (base ??= flags()));
-  return (cycles) => twist(cycles).scale(triangularCorrection(seed.index, rank, cycles));
-}
-
-function memoize(evaluate: LocalTwist): LocalTwist {
-  const cache = new Map<string, Polynomial>();
-  return (cycles) => {
-    const key = JSON.stringify(cycles);
-    let value = cache.get(key);
-    if (value === undefined) {
-      value = evaluate(cycles);
-      cache.set(key, value);
-    }
-    return value;
-  };
+  const twist = twoBlockTwist(block.partition, seed.size, flags);
+  return triangularTwist(seed.index, rank, twist);
 }
 
 interface Cycle {
@@ -156,6 +145,7 @@ function scalarRatio(
 
 function transportedSign(
   point: QuadraticSpinSeriesPoint,
+  primary: readonly SignedSpinPrimary[],
   cycles: Bipartition,
   primaries: readonly PairedSpinPrimary[],
   rank: number,
@@ -177,11 +167,7 @@ function transportedSign(
   const mark = checkedSign(point.transport, 'Local transport');
   // In §24.7 the common rank-one mark on a free dual pair already
   // includes the comparison with the twisted reference column.
-  if (
-    rank === 1 &&
-    cycles[1].length === 1 &&
-    !('eigenvalue' in point.primary[primaries[0].primary])
-  ) {
+  if (rank === 1 && cycles[1].length === 1 && !('eigenvalue' in primary[primaries[0].primary])) {
     return -mark as Sign;
   }
   return mark;
@@ -192,10 +178,11 @@ export function localRatios(
   ordinary: QuadraticSpinSum,
   reference: QuadraticSpinReference,
   rank: number,
-  primary: readonly SignedSpinPrimary[],
+  vector: SpinLift,
   point: QuadraticSpinSeriesPoint,
   limit: number,
 ): Ratio | undefined {
+  const { primary } = vector;
   if (matchesReference(primary, reference)) {
     return () => one;
   }
@@ -209,13 +196,10 @@ export function localRatios(
     negative = large;
   }
   const field = { q: ordinary.fieldSize };
-  const signs = quadraticSigns(field.q);
-  let remaining = limit;
-  function count(): void {
-    if (--remaining < 0) {
-      throw new RangeError('Triangular Spin flags and scalar assignments exceed maximumTerms');
-    }
-  }
+  const count = spinTermCounter(
+    limit,
+    'Triangular Spin flags and scalar assignments exceed maximumTerms',
+  );
 
   const targets: LocalTwist[] = [];
   let fixed = 0;
@@ -223,8 +207,7 @@ export function localRatios(
   for (const [index, block] of primary.entries()) {
     if (!('eigenvalue' in block)) {
       referenceOnly = false;
-      const axis = { size: primaryBlockSize(block) / 2, degree: block.degree, sign: block.sign };
-      targets.push(memoize(([cycles]) => linearTarget(axis, block.partition, cycles)));
+      targets.push(linearTarget(block));
       continue;
     }
     fixed++;
@@ -239,7 +222,7 @@ export function localRatios(
     if (start === small && excess > 0) {
       referenceOnly = false;
     }
-    targets.push(memoize(triangularTarget(signs, block, index, start, point, count)));
+    targets.push(triangularTarget(vector, block, index, start, point, count));
   }
   if (fixed !== 2) {
     return;
@@ -263,17 +246,10 @@ export function localRatios(
     const correction = triangularCorrection(d, rank, cycles);
     let value = zero;
     for (const primaries of semisimpleAssignments(assignment, primary, count)) {
-      const singletons = primaries.map(() => [1]);
-      let product = one;
-      for (const [index, block] of primary.entries()) {
-        const local = transportedCycles(assignment, block, index, primaries, singletons);
-        product = product.mul(targets[index](local));
-        if (product.isZero) {
-          break;
-        }
-      }
+      const returns = transportedCycles(assignment, primary, primaries);
+      const product = targetProduct(targets, returns, undefined);
       if (!product.isZero) {
-        const sign = transportedSign(point, cycles, primaries, rank, referenceOnly);
+        const sign = transportedSign(point, primary, cycles, primaries, rank, referenceOnly);
         const theta = scalarRatio(orders, primaries, large.space.eigenvalue);
         value = value.add(product.scale(sign * theta * correction));
       }

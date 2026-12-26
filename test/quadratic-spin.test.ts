@@ -115,6 +115,29 @@ it('uses the quadratic scalar of the exchanged spaces on both signed cycles', ()
   }
 });
 
+it('reads the same rational class and covering lift once for the ordinary and signed terms', () => {
+  const row = pure(9, trivial);
+  const model = positive([5]);
+  let projections = 0;
+  let lifts = 0;
+  const point: DominoSpinClass = {
+    ...model,
+    get primary(): DominoSpinClass['primary'] {
+      projections++;
+      return model.primary;
+    },
+    get lift(): DominoSpinClass['lift'] {
+      lifts++;
+      return -1;
+    },
+  };
+
+  const [a, b] = row.values(point, '5');
+  expect(a.add(b)).toEqual(row.ordinary.unipotent('5', -1));
+  expect(a.add(b.scale(-1))).toEqual(row.trace(model).difference.scale(-1));
+  expect([projections, lifts]).toEqual([1, 1]);
+});
+
 it('assigns a mixed linear primary to either the symplectic or the free slot', () => {
   const parameter = {
     ...label(7, trivial),

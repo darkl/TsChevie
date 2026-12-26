@@ -1,4 +1,5 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { safeNumber } from '../../../../algebra/Rational.js';
 import {
   ClassicalSymbol,
   type SymbolRows,
@@ -6,6 +7,7 @@ import {
 import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { DominoSpinParameter } from '../domino/DominoSpinTypes.js';
 import { pairedSpectrum, type PairedSpectrum } from '../paired/PairedSpectrum.js';
+import { spinLift, spinTermCounter, type SpinLift } from '../spin/SpinEvaluation.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { sourceSigns } from './QuadraticGreen.js';
@@ -30,24 +32,55 @@ export interface QuadraticSpinSumParameter
 
 /** Both constituents added together, including the nonuniform terms of Theorem 22.6. */
 export interface QuadraticSpinSum {
+  /** Dimension of the ambient orthogonal space, including the free paired factors. */
   readonly dimension: number;
+  /** Ground field size q. The symplectic return has field size q². */
   readonly fieldSize: bigint;
+  /** Normalized odd-defect symbol of the symplectic return. */
   readonly symbol: ClassicalSymbol;
+  /** The nontrivial element above the identity acts as −1 on both rows. */
   readonly coveringSign: -1;
+  /** Product of the rational rank signs of the group and dual centralizer. */
   readonly rankSign: Sign;
   /** The nonzero source expansion before appending the extra type A tori. */
   readonly sources: readonly QuadraticSpinSource[];
   /** Evaluate on a native SO unipotent column or its kernel translate. */
   unipotent(column: string, lift?: Sign): Polynomial;
-  /** Evaluate on a marked Spin lift with the connected SO columns on its fixed spaces. */
+  /**
+   * Evaluate the full sum on the given covering lift. For a mixed class use
+   * `{ plusOne, minusOne }`, omitting `minusOne` when that space is absent.
+   * Use the SO columns with the same primitive signs and orientation as the point.
+   */
   value(point: QuadraticSpinPoint, column: QuadraticSpinColumn): Polynomial;
+}
+
+/** Internal access to the same sum when the signed trace has already prepared the lift. */
+export interface QuadraticReturn {
+  readonly ordinary: QuadraticSpinSum;
+  readonly maximumTerms: number;
+  valueAt(vector: SpinLift, column: QuadraticSpinColumn): Polynomial;
+}
+
+/** A single symplectic return with no auxiliary free slots, including relative rank zero. */
+export function pureQuadraticReturn(
+  fieldSize: number | bigint,
+  parameter: Pick<QuadraticSpinSumParameter, 'multiplier' | 'maximumTerms'>,
+  symbol: ClassicalSymbol,
+): QuadraticReturn {
+  const dimension = safeNumber(4n * BigInt(symbol.rank) + 1n);
+  const spectrum = pairedSpectrum(
+    fieldSize,
+    { ...parameter, dimension, blocks: [] },
+    { symplecticRank: symbol.rank },
+  );
+  return ordinaryQuadraticReturn(spectrum, symbol);
 }
 
 /** Construct the complete ordinary sum from a validated rational spectrum. */
 export function ordinaryQuadraticReturn(
   spectrum: PairedSpectrum,
   symbol: ClassicalSymbol,
-): QuadraticSpinSum {
+): QuadraticReturn {
   const { dimension, field, maximumTerms, inductionSign: rankSign } = spectrum;
   const sign = sourceSigns(field.q, maximumTerms);
   let sources: readonly QuadraticSpinSource[] | undefined;
@@ -55,13 +88,9 @@ export function ordinaryQuadraticReturn(
   function expansion(): readonly QuadraticSpinSource[] {
     return (sources ??= quadraticSources(symbol, maximumTerms));
   }
+
   function evaluate(target: ReturnType<typeof quadraticTarget>): Polynomial {
-    let remaining = maximumTerms;
-    function count(): void {
-      if (--remaining < 0) {
-        throw new RangeError('Ordinary Spin intersections exceed maximumTerms');
-      }
-    }
+    const count = spinTermCounter(maximumTerms, 'Ordinary Spin intersections exceed maximumTerms');
     let sum = new Polynomial([]);
     monomials ??= ordinaryMonomials(spectrum, expansion());
     for (const term of monomials) {
@@ -74,7 +103,12 @@ export function ordinaryQuadraticReturn(
     }
     return sum;
   }
-  return Object.freeze({
+
+  function valueAt(vector: SpinLift, column: QuadraticSpinColumn): Polynomial {
+    return evaluate(quadraticTarget(field.q, vector, column));
+  }
+
+  const ordinary: QuadraticSpinSum = Object.freeze({
     dimension,
     fieldSize: field.q,
     coveringSign: -1 as const,
@@ -88,9 +122,10 @@ export function ordinaryQuadraticReturn(
       return evaluate({ positive, others: [], lift: checkedSign(lift, 'Spin lift') });
     },
     value(point: QuadraticSpinPoint, column: QuadraticSpinColumn): Polynomial {
-      return evaluate(quadraticTarget(spectrum, point, column));
+      return valueAt(spinLift(point, field.q, dimension), column);
     },
   });
+  return { ordinary, valueAt, maximumTerms };
 }
 
 /**
@@ -113,5 +148,5 @@ export function quadraticSpinSum(
     throw new RangeError('Choose an odd-defect symbol of positive rank');
   }
   const spectrum = pairedSpectrum(fieldSize, parameter, { symplecticRank: symbol.rank });
-  return ordinaryQuadraticReturn(spectrum, symbol);
+  return ordinaryQuadraticReturn(spectrum, symbol).ordinary;
 }

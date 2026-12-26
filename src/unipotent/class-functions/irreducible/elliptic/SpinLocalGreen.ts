@@ -7,17 +7,13 @@ import {
   checkedSign,
   fixedDeterminant,
   quadraticSigns,
-  supported,
-  type QuadraticSigns,
+  spinPartition,
+  spinPartitionSize,
 } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
-import { twoBlockFlags } from './SpinGreenFlags.js';
-import {
-  regularCorrection,
-  twoBlockTwist,
-  type LocalTwist,
-  type SpinResidual,
-} from './SpinGreenSeries.js';
+import { spinTermCounter } from '../spin/SpinEvaluation.js';
+import { twoChainTwist } from './SpinGreenFlags.js';
+import { regularCorrection, type LocalTwist, type SpinResidual } from './SpinGreenSeries.js';
 import { lineTwist } from './SpinLineFlags.js';
 import type {
   SpinGreenParameter,
@@ -29,76 +25,12 @@ import type {
 
 const zero = new Polynomial([]);
 const one = new Polynomial([1]);
-type TwoBlock = Exclude<SpinGreenParameter, { residualDimension: 4 }>;
 
 function rankSign(rank: number): Sign {
   if (rank % 2 === 0) {
     return 1;
   }
   return -1;
-}
-
-function size(parts: readonly number[]): number {
-  let total = 0;
-  for (const [i, part] of parts.entries()) {
-    if (!Number.isSafeInteger(part) || part < 1 || (i > 0 && parts[i - 1] < part)) {
-      throw new RangeError('Use descending partitions of positive integer lengths');
-    }
-    total += part;
-  }
-  if (!Number.isSafeInteger(total)) {
-    throw new RangeError('Partition size exceeds safe indexing');
-  }
-  return total;
-}
-
-function twoChainFunction(
-  field: QuadraticSigns,
-  block: SignedSpinFixed,
-  input: TwoBlock,
-  rank: number,
-  count: () => void,
-): LocalTwist {
-  const spinor = checkedSign(input.spinor, 'Input spinor');
-  if (typeof input.complete !== 'function') {
-    throw new RangeError('Supply the spinor signs of the two-chain frame completions');
-  }
-  if (input.residualDimension === 6) {
-    checkedSign(input.cutZeroSign, 'Primitive sign at cut zero');
-    checkedSign(input.primitive, 'Primitive quartic character');
-  }
-  if (!supported([block], -1)) {
-    return () => zero;
-  }
-
-  function flags(): Polynomial {
-    return twoBlockFlags(field, 0, block, rank, (columns, residual) => {
-      if (residual === undefined) {
-        return zero;
-      }
-      // The residual regular projection has shape (3) or (5,1).
-      const expected = input.residualDimension;
-      if (
-        (expected === 3 && residual.partition[0] !== 3) ||
-        (expected === 6 && residual.partition[0] !== 5)
-      ) {
-        return zero;
-      }
-      count();
-      const mark = input.complete({ columns, residual });
-      const scalar = spinor * checkedSign(mark, 'Proper frame completion');
-
-      // The two vector classes in dimension six are the parity of the
-      // determinant cut. The spinor sign accounts for the other two cuts.
-      if (input.residualDimension === 6 && residual.signs[0] !== input.cutZeroSign) {
-        return one.scale(CyclotomicNumber.rootOfUnity(4, input.primitive).mul(scalar));
-      }
-      return one.scale(scalar);
-    });
-  }
-
-  let base: Polynomial | undefined;
-  return twoBlockTwist(block.partition, input.residualDimension, () => (base ??= flags()));
 }
 
 /** Reconstruct B_h from its regular normalization, including the geometric correction. */
@@ -148,12 +80,12 @@ export function spinLocalGreen(
   if (residual !== 3 && residual !== 4 && residual !== 6) {
     throw new RangeError('Select a residual dimension of three, four or six');
   }
+  const { partition, size: dimension } = spinPartition(input.partition);
   const block: SignedSpinFixed = {
     eigenvalue: 1,
-    partition: Object.freeze([...input.partition]),
+    partition,
     signs: Object.freeze([...input.signs]),
   };
-  const dimension = size(block.partition);
   let width = 4;
   if (residual === 4) {
     width = 2;
@@ -184,12 +116,10 @@ export function spinLocalGreen(
     }
   }
 
-  let remaining = enumerationBudget(input.maximumTerms ?? 100_000, 'maximumTerms');
-  function count(): void {
-    if (--remaining < 0) {
-      throw new RangeError('Local Spin flags exceed maximumTerms');
-    }
-  }
+  const count = spinTermCounter(
+    enumerationBudget(input.maximumTerms ?? 100_000, 'maximumTerms'),
+    'Local Spin flags exceed maximumTerms',
+  );
   let evaluate: LocalTwist;
   let order = 2;
   let primitive: Sign = 1;
@@ -201,12 +131,12 @@ export function spinLocalGreen(
       order = 4;
       primitive = input.primitive;
     }
-    evaluate = twoChainFunction(constants, block, input, rank, count);
+    evaluate = twoChainTwist(constants, 0, block, input, rank, count);
   }
   const untwisted = evaluate([Array<number>(rank).fill(1), []]);
 
   function twist(cycles: Bipartition, transportPower: number = 0): SpinGreenValue {
-    if (size(cycles[0]) + size(cycles[1]) !== rank) {
+    if (spinPartitionSize(cycles[0]) + spinPartitionSize(cycles[1]) !== rank) {
       throw new RangeError('The signed cycle sizes must sum to the relative rank');
     }
     if (!Number.isSafeInteger(transportPower) || transportPower < 0 || transportPower >= order) {

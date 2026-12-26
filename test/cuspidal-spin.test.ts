@@ -133,15 +133,30 @@ it('checks both covering columns and their common square against the faithful Sp
   expect(a).toEqual(b);
   expect(a.evaluate(3).toBigInt()).toBe(-27n);
   expect(a.add(b)).toEqual(row.ordinary.unipotent('531(11,2)', -1));
+});
+
+it('evaluates the two cuspidal degrees from a single covering mark', () => {
+  const row = cuspidal(1, 3);
   const identity: api.CuspidalSpinPoint = {
     primary: [{ eigenvalue: 1, partition: Array.from({ length: 9 }, () => 1), signs: [1] }],
     spinor: 1,
     lift: 1,
   };
-  expect(row.values(identity, '111111111').map((v) => v.evaluate(3).toBigInt())).toEqual([
-    838656n,
-    838656n,
-  ]);
+  let reads = 0;
+  const [a, b] = row.values(
+    {
+      ...identity,
+      get lift(): Sign {
+        reads++;
+        return identity.lift;
+      },
+    },
+    '111111111',
+  );
+  expect(reads).toBe(1);
+  expect(a).toEqual(b);
+  expect(a.scale(2)).toEqual(row.ordinary.unipotent('111111111'));
+  expect(a.evaluate(3).toBigInt()).toBe(838656n);
 });
 
 // For distinct odd chains the reductive factors are copies of O₁ with

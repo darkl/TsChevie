@@ -65,7 +65,6 @@ function* flags(
 function transport(
   domain: SignedDomain,
   product: SignedSpinProduct,
-  point: SignedSpinClass,
   frame: SignedSpinFrame,
   completion: SignedSpinCompletion,
 ): CyclotomicHalfPolynomial | undefined {
@@ -76,18 +75,20 @@ function transport(
   } else if (completion.family !== undefined) {
     throw new RangeError('Only a maximal space with W = 0 has a family mark');
   }
+
   // The flags use adjacent (Lw,w) pairs, so the frame sign occurs just here.
-  let sign = point.spinor * checkedSign(completion.spinor, 'Frame spinor mark');
+  let sign = domain.inputWeight * checkedSign(completion.spinor, 'Frame spinor mark');
   if (product.residualDimension >= 3) {
     sign *= checkedSign(completion.residualSpinor, 'Residual spinor mark');
   } else if (completion.residualSpinor !== undefined) {
     throw new RangeError('There is no residual spinor mark in dimensions zero and one');
   }
+
   let scalar = CyclotomicNumber.of(1);
   if (product.group === 'GSpin') {
     const lift = checkedSign(completion.residualLift, 'Residual spin lift');
     if (domain.coveringSign === -1) {
-      sign *= lift * checkedSign(point.lift, 'Input spin lift');
+      sign *= lift;
     }
     const phase = moduloOne(frame.scalar.mul(domain.scalarExponent));
     scalar = CyclotomicNumber.rootOfUnity(
@@ -97,13 +98,11 @@ function transport(
   } else if (completion.residualLift !== undefined) {
     throw new RangeError('A vector-group product has no residual covering lift');
   }
+
   const orientation = signedOrientation(frame.residual, completion.residualOrientation);
   let value = one;
-  if (product.residual !== undefined) {
-    let evaluate = product.residual;
-    if (typeof evaluate !== 'function') {
-      evaluate = evaluate.residual;
-    }
+  const evaluate = domain.residual;
+  if (evaluate !== undefined) {
     value = CyclotomicHalfPolynomial.of(evaluate(frame.residual, orientation));
   }
   return value.scale(scalar.mul(sign));
@@ -139,7 +138,7 @@ export function signedSpinInduction(
     for (const term of linearFlags(domain, factor)) {
       for (const { frame, multiplicity } of flags(domain, term, domain.primary)) {
         const completion = Object.freeze({ ...point.complete(frame) });
-        const transported = transport(domain, product, point, frame, completion);
+        const transported = transport(domain, product, frame, completion);
         if (transported === undefined) {
           continue;
         }

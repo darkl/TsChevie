@@ -16,9 +16,9 @@ Building from source requires Node.js 22.18 or newer. The dependency-free ESM
 package runs in Node.js and modern browsers with BigInt support.
 
 Start with GL₃. Its Weyl group is S₃, and the partitions of three label its
-unipotent characters. Save this as `example.mjs` and run `node example.mjs`.
+unipotent characters. Save the example as `example.mts` and run `node example.mts`.
 
-```js
+```ts
 import { Coxeter, rootdatum, unipotentCharacters } from 'tschevie';
 
 const W = new Coxeter('A', 2);
@@ -54,22 +54,22 @@ Start with the group, the character label and the rational class. The
 supported isogenies, twists and characteristics. When a restriction splits,
 keep the constituent order and the class marks together.
 
-| Family                          | Choose a row and a class                                                                                                                                                                                                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GL, GU, SL, SU and quotients    | [Supply a type-A label](docs/type-a-character-values.md#what-to-supply) and [order the constituents of an SU or PSU restriction](docs/type-a-character-values.md#an-ordered-supsu-value).                                                                                                                     |
-| Symplectic                      | Evaluate on [mixed classes](docs/unipotent-mixed-values.md) or [select a cuspidal row](docs/symplectic-gggr-staircase.md#using-the-selector) by its generalized Gelfand–Graev character.                                                                                                                      |
-| SO and O                        | Match [marked Jordan classes](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), [central quotients](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction) and [outer traces](docs/outer-orthogonal-traces.md).                                      |
-| GSO, GO and PGO                 | [Construct labels over an SO row](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row), [browse class families](docs/orthogonal-similitudes.md#go-and-pgo-class-families) and [evaluate on every component at odd q](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components).       |
-| Spin, half-spin and GSpin       | Use the [uniformity test](docs/faithful-spin.md) and [evaluate a mixed class](docs/faithful-spin.md#evaluating-a-supplied-class) on the chosen covering lattice.                                                                                                                                              |
-| Ordered Ω and Spin restrictions | Use [signed induction](docs/signed-spin-induction.md) with a [starting pair](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six) or evaluate [paired spectra](docs/paired-spin.md) with [minimal 2-cores](docs/domino-spin.md) or [exchanged symplectic spaces](docs/quadratic-spin.md). |
-| Triality                        | Match a [Jordan series to its class inputs](docs/triality-character-values.md#supported-rows-and-supplied-classes) and choose the marked pairing.                                                                                                                                                             |
+| Family                          | Choose a row and a class                                                                                                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GL, GU, SL, SU and quotients    | [Supply a type-A label](docs/type-a-character-values.md#what-to-supply) and [order the constituents of an SU or PSU restriction](docs/type-a-character-values.md#an-ordered-supsu-value).                                                                                                               |
+| Symplectic                      | Evaluate on [mixed classes](docs/unipotent-mixed-values.md) or [select a cuspidal row](docs/symplectic-gggr-staircase.md#using-the-selector) by its generalized Gelfand–Graev character.                                                                                                                |
+| SO and O                        | Match [marked Jordan classes](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes), [central quotients](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction) and [outer traces](docs/outer-orthogonal-traces.md).                                |
+| GSO, GO and PGO                 | [Construct labels over an SO row](docs/orthogonal-similitudes.md#constructing-the-labels-over-an-so-row), [browse class families](docs/orthogonal-similitudes.md#go-and-pgo-class-families) and [evaluate on every component at odd q](docs/orthogonal-similitudes.md#ordinary-rows-on-all-components). |
+| Spin, half-spin and GSpin       | Use the [uniformity test](docs/faithful-spin.md) and [evaluate a mixed class](docs/faithful-spin.md#evaluating-a-supplied-class) on the chosen covering lattice.                                                                                                                                        |
+| Ordered Ω and Spin restrictions | Use [signed induction](docs/signed-spin-induction.md) with a [starting pair](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six) or [choose a Spin formula by the dual spectrum](docs/paired-spin.md#choose-a-formula-by-the-dual-spectrum).                                       |
+| Triality                        | Match a [Jordan series to its class inputs](docs/triality-character-values.md#supported-rows-and-supplied-classes) and choose the marked pairing.                                                                                                                                                       |
 
 For example, take the following dual point of Spin₅(3). The two rational
 classes above the same Jordan partition (3, 1, 1) give different values.
 The field determines the torus phases, and the Green coefficients remain
 polynomials in `q`.
 
-```js
+```ts
 import { faithfulSpinCharacter, Rational, rootdatum } from 'tschevie';
 
 const row = faithfulSpinCharacter(rootdatum('spin', 5), 3, {
@@ -88,22 +88,25 @@ individual
 311(2) q - 1
 ```
 
-Here `individual` means that the torus calculation gives a single
-irreducible. The other possible results are a constituent sum and its
-uniform projection. For a split pair, the [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-over-the-field-of-three-elements)
-combines the full sum with an ordered difference to recover each value.
-For a marked unipotent class in a semisimple centralizer,
-[twist a local Spin Green function](docs/spin-local-green.md) and
-compute the regular and semisimple coefficients of an individual term.
+Here `individual` means the torus calculation gives one irreducible.
+For a split pair, check for `kind === 'sum'` and `constituentCount === 2`.
+The [worked Spin₅ example](docs/paired-spin.md#a-faithful-pair-over-the-field-of-three-elements)
+combines that sum with the ordered difference on the same lift.
+The third outcome, `projection`, gives the uniform part of the sum.
+
+For [exchanged symplectic spaces](docs/quadratic-spin.md), `values` returns
+both rows in order. The [Spin₉ example](docs/quadratic-spin.md#an-ordered-difference-in-spin₉)
+also shows how changing the spinor mark changes their difference.
+To inspect one centralizer factor, [twist its local Green function](docs/spin-local-green.md).
 
 ## From a class to a symbolic formula
 
 A Deligne–Lusztig formula can start from a class family and a torus even
-before you choose a field. In U₄ the Weyl word `[0]` gives a four-cycle torus. The period-two eigenvalue orbit
-has multiplicity two and meets this torus at two points. Both have Green
-coefficient 1−q².
+before you choose a field. In U₄ the Weyl word `[0]` gives a four-cycle torus.
+The period-two eigenvalue orbit has multiplicity two and meets this torus
+at two points. Both have Green coefficient 1−q².
 
-```js
+```ts
 import { rootdatum, unitaryClassTypes } from 'tschevie';
 
 const catalog = unitaryClassTypes(rootdatum('u', 4));

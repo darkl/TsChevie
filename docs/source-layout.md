@@ -416,14 +416,15 @@ residual difference in the chosen tensor order.
 `type-a/OrderedTracePolynomial.ts` to evaluate phases while keeping
 the Green and Gauss powers symbolic.
 
-For [exchanged pairs](paired-spin.md), `irreducible/paired/PairedDomain.ts`
-derives the determinant rows and scalar weights. `PairedIntersection.ts`
-enumerates rational Levi representatives. `PairedLinear.ts` inverts
-the local type A transform and `PairedSpinGreen.ts` selects the
-maximal family for the two-chain flags in residual dimensions zero and one.
-`PairedSpinCharacter.ts` combines these with the ordinary torus sum.
-On the determinant support, `SignedCharacters.ts` supplies the signed
-cycle polynomial directly.
+For [exchanged pairs](paired-spin.md), `irreducible/paired/PairedSpectrum.ts`
+normalizes the dual lift and `PairedDomain.ts` derives its determinant
+rows and scalar weights. `PairedIntersection.ts` enumerates rational
+Levi representatives and groups their cycles by target primary before
+the covering lifts are evaluated. `PairedLinear.ts` inverts the local
+type A transform and supplies the linear and unitary return functions.
+`PairedSpinGreen.ts` selects the maximal family on each fixed space
+and multiplies the transported local factors. `PairedSpinCharacter.ts`
+combines them with the ordinary torus sum.
 
 The [marked local Green functions](spin-local-green.md) in
 `irreducible/elliptic/` share `SpinGreenFlags.ts` and the signed Weyl
@@ -450,14 +451,12 @@ signed transform. `QuadraticIntersections.ts` assembles the scalar
 tuples, transported flag marks and local Green columns. The
 [relative normalization](quadratic-spin.md#why-the-local-calculation-works-in-relative-rank)
 in `green/SpringerGreen.ts` removes the common fibre power.
-The paired spectra use `paired/PairedSpectrum.ts` to normalize the dual
-lift, `PairedIntersection.ts` for rational assignments and covering
-signs, and `PairedSpinGreen.ts` for common centralizer factors.
-
-Both inductions use `signed/SignedSpinDomain.ts` for the rational vector
-class, `type-a/OrderedTracePolynomial.ts` for the compressed GL or GU
-value and `spin/SpinTrace.ts` for the ordered pair and signed column.
-The two trace types retain their own terms and geometric marks.
+The signed and paired evaluators share rational vector validation in
+`signed/SignedSpinDomain.ts`. The sum and difference use the same lift
+from `spin/SpinEvaluation.ts`. Each trace keeps its own geometric terms
+and uses `spin/SpinTrace.ts` for Clifford reconstruction and signed
+column products. `type-a/OrderedTracePolynomial.ts` supplies the
+compressed GL or GU value.
 
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`

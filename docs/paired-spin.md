@@ -15,11 +15,21 @@ type. In the even case a unitary return on the selected even-dimensional
 space also gives a split orthogonal summand. The construction works over
 all odd fields, with either sign on the vector kernel.
 
-When $x^2=-\mu$ on one slot, use the [minimal-core
-formula](domino-spin.md). It also accepts a free paired spectrum
-and orders the two rows by the pinned regular character.
-For $x^2=\mu$ and nonsquare $\mu$ see the
-[quadratic symplectic return](quadratic-spin.md).
+## Choose a formula by the dual spectrum
+
+Start with a negation-stable labelled spectrum over an odd field. Check the
+squares of its eigenvalues against the multiplier $\mu$.
+
+| Dual data                                                            | Ordered values                                                                                                                   |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Every orbit has four distinct entries                                | Use [`pairedSpinCharacter`](#a-faithful-pair-over-the-field-of-three-elements) and combine `trace(point)` with the ordinary sum. |
+| One slot has $x^2=-\mu$ and minimal 2-core                           | Use [`dominoSpinCharacter`](domino-spin.md) with the two runners of its partition.                                               |
+| Frobenius exchanges the two spaces at $x^2=\mu$ with nonsquare $\mu$ | [Choose the symplectic return by its defect](quadratic-spin.md).                                                                 |
+
+For an irreducible rational parabolic product with a quadratic self-twist
+on each factor, [signed induction](signed-spin-induction.md) uses the
+ordered difference on its residual factor. In all these calculations,
+fix the same covering lift and rational frame for the sum and difference.
 
 ## A faithful pair over the field of three elements
 

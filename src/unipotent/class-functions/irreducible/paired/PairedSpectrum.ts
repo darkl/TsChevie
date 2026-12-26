@@ -4,9 +4,8 @@ import {
   enumerationBudget,
   moduloOne,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
-import { checkedSign } from '../signed/SignedSpinDomain.js';
+import { checkedSign, spinPartition } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { PairedSpinBlock, PairedSpinParameter } from './PairedSpinTypes.js';
 
@@ -53,17 +52,6 @@ function freeOrbit(x: Rational, multiplier: Rational, seen: Set<string>): void {
     }
     seen.add(String(value));
   }
-}
-
-function checkedPartition(input: Slot): readonly number[] {
-  const parts = input.partition;
-  if (
-    parts.length === 0 ||
-    parts.some((k, i) => !Number.isSafeInteger(k) || k < 1 || (i > 0 && k > parts[i - 1]))
-  ) {
-    throw new RangeError('Use a nonempty descending partition for each slot');
-  }
-  return Object.freeze([...parts]);
 }
 
 /** Keep each pair orbit in first occurrence order on the actual Spin character lattice. */
@@ -136,8 +124,7 @@ export function pairedSpectrum(
     }
   } else if (exceptional !== undefined) {
     const phase = moduloOne(exceptional.phase);
-    const partition = checkedPartition(exceptional);
-    const multiplicity = primaryBlockSize(exceptional);
+    const { partition, size: multiplicity } = spinPartition(exceptional.partition);
     if (2 * multiplicity > dimension || !moduloOne(phase.mul(2).sub(multiplier)).equals(half)) {
       throw new RangeError('The self-opposite slot must fit the dimension and satisfy x² = −μ');
     }
@@ -154,8 +141,7 @@ export function pairedSpectrum(
   for (const block of label.blocks) {
     const { degree, sign } = block;
     checkedSign(sign, 'Return sign');
-    const partition = checkedPartition(block);
-    const d = primaryBlockSize(block);
+    const { partition, size: d } = spinPartition(block.partition);
     if (!Number.isSafeInteger(degree) || degree < 1 || 4 * degree * d > dimension) {
       throw new RangeError(
         'Use a positive orbit degree and a descending partition fitting the space',

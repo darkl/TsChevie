@@ -14,8 +14,8 @@ import {
   type SignedMatchingBlock,
   type RelativeSignedCycle,
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { PairedSpectrum } from '../paired/PairedSpectrum.js';
-import { checkedSign, fixedDeterminant, signedVectorClass } from '../signed/SignedSpinDomain.js';
+import type { SpinLift } from '../spin/SpinEvaluation.js';
+import { fixedDeterminant } from '../signed/SignedSpinDomain.js';
 import type {
   Sign,
   SignedSpinFixed,
@@ -27,7 +27,9 @@ import type { MarkedCycle } from './QuadraticSources.js';
 
 /** Reference vector primaries and the sign of the actual lift relative to the marked half-determinant. */
 export interface QuadraticSpinPoint {
+  /** Vector primaries in the rational frame of the connected SO columns. */
   readonly primary: readonly SignedSpinPrimary[];
+  /** Sign of the chosen preimage relative to the marked half-determinant. */
   readonly lift: Sign;
 }
 
@@ -115,14 +117,8 @@ function negativePrimary(block: SignedSpinFixed, minus: Sign, name: string): Blo
 }
 
 /** Fix all rational primary columns once, before separating the ordinary sources. */
-export function quadraticTarget(
-  spectrum: PairedSpectrum,
-  point: QuadraticSpinPoint,
-  column: QuadraticSpinColumn,
-): Target {
-  const q = spectrum.field.q;
-  const vector = signedVectorClass(point.primary, q, undefined, spectrum.dimension);
-  const lift = checkedSign(point.lift, 'Spin lift');
+export function quadraticTarget(q: bigint, vector: SpinLift, column: QuadraticSpinColumn): Target {
+  const { lift } = vector;
   let positive: OrthogonalBlockChoice | undefined;
   const others: Block[] = [];
   let negative = false;

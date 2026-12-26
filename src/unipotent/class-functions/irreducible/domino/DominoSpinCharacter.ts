@@ -3,6 +3,7 @@ import { unipotentClasses } from '../../../green/UnipotentClasses.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { pairedOrdinary } from '../paired/PairedDomain.js';
 import type { FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
+import { spinLift, type SpinLift } from '../spin/SpinEvaluation.js';
 import { dominoTrace } from './DominoIntersection.js';
 import { dominoDomain, dominoTwists, type DominoDomain } from './DominoWeyl.js';
 import type {
@@ -19,11 +20,17 @@ import type {
 export function fixedWeylDifference(domain: DominoDomain): {
   readonly common: Omit<SpinWeylDifference, 'twists'>;
   readonly twists: readonly DominoSpinTwist[];
+  traceAt(point: DominoSpinClass, vector: SpinLift): DominoSpinTrace;
 } {
   let twists: readonly DominoSpinTwist[] | undefined;
   function expansion(): readonly DominoSpinTwist[] {
     return (twists ??= dominoTwists(domain));
   }
+
+  function traceAt(point: DominoSpinClass, vector: SpinLift): DominoSpinTrace {
+    return dominoTrace(domain, expansion(), point, vector);
+  }
+
   const common = {
     dimension: domain.dimension,
     fieldSize: domain.field.q,
@@ -31,11 +38,12 @@ export function fixedWeylDifference(domain: DominoDomain): {
     rankSign: domain.rankSign,
     gaussProduct: domain.gaussProduct,
     trace(point: DominoSpinClass): DominoSpinTrace {
-      return dominoTrace(domain, expansion(), point);
+      return traceAt(point, spinLift(point, domain.field.q, domain.dimension));
     },
   };
   return {
     common,
+    traceAt,
     get twists(): readonly DominoSpinTwist[] {
       return expansion();
     },
@@ -65,7 +73,7 @@ export function dominoSpinCharacter(
   function sum(): FaithfulSpinCharacter {
     return (ordinary ??= pairedOrdinary(domain));
   }
-  function value(point: DominoSpinClass, column: DominoSpinColumn): Polynomial {
+  function value(point: SpinLift, column: DominoSpinColumn): Polynomial {
     if (typeof column === 'string') {
       const [block] = point.primary;
       if (point.primary.length !== 1 || !('eigenvalue' in block) || block.eigenvalue !== 1) {
@@ -104,7 +112,8 @@ export function dominoSpinCharacter(
       return sum();
     },
     values(point: DominoSpinClass, column: DominoSpinColumn): readonly [Polynomial, Polynomial] {
-      return difference.common.trace(point).constituents(value(point, column));
+      const vector = spinLift(point, domain.field.q, domain.dimension);
+      return difference.traceAt(point, vector).constituents(value(vector, column));
     },
   });
 }

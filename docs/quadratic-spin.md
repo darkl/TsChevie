@@ -3,22 +3,28 @@
 Let the multiplier $\mu$ of the marked dual similitude be nonsquare
 in an odd field. Frobenius exchanges the symplectic spaces at
 $c,-c$ with $c^2=\mu$. If each has dimension $2r>0$, the rational
-return is $\mathrm{Sp}_{2r}(q^2)$. Use `quadraticSpinCharacter`
-with the two increasing beta sets of a symbol of absolute defect
-one on this factor. The result gives the ordered difference
-$\Delta=\rho_1-\rho_2$ of [Theorem 20.1](classical-theory/exceptional-slots.md)
-and both individual values, including on nonuniform labels.
-For any positive rank and any odd defect, `quadraticSpinSum`
-computes the complete ordinary sum $S=\rho_1+\rho_2$ in the
-same paired spectrum. For the [pure cuspidal pair](#the-pure-cuspidal-pair),
-`cuspidalSpinCharacter` also gives both individual values. Use
-[normalized cycle insertion](#higher-defect-cycles) for the remaining
-pure higher-defect symbols and evaluate their [marked local Green ratios](#marked-local-green-ratios).
+return is $\mathrm{Sp}_{2r}(q^2)$. Its character label is a pair of
+increasing beta sets. Their lengths differ by the absolute defect $d$.
+
+| Desired value     | Label and spectrum                                         | Function                                                    |
+| ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| Both ordered rows | $d=1$, with any further [paired four-sets](paired-spin.md) | [`quadraticSpinCharacter`](#an-ordered-difference-in-spin₉) |
+| Both ordered rows | Pure return, $d=2h+1\ge3$ and $r=h(h+1)$                   | [`cuspidalSpinCharacter`](#the-pure-cuspidal-pair)          |
+| Both ordered rows | Pure return, $d=2h+1\ge3$ and $r>h(h+1)$                   | [`quadraticSpinSeries`](#higher-defect-cycles)              |
+| Ordinary sum      | Every odd defect, with any further paired four-sets        | [`quadraticSpinSum`](#the-ordinary-terms)                   |
+
+A pure return has no additional dual slots. For an ordered pair, read
+$\Delta=\rho_1-\rho_2$ from `trace(point).difference` or use `values`
+to combine it with the full sum $S=\rho_1+\rho_2$ on that lift.
+The [ordinary columns](#ordinary-columns-and-lifts) determine $S$.
+The [marked local Green ratios](#marked-local-green-ratios) determine
+the signed terms in positive relative rank above a higher-defect seed.
 
 ## An ordered difference in Spin₉
 
-Here the symbol has bipartition $((1),(1))$. This is the reflection
-character of the diagonal signed permutation group. On the marked
+Apply [Theorem 20.1](classical-theory/exceptional-slots.md) to the symbol
+with bipartition $((1),(1))$. This is the reflection character of the
+diagonal signed permutation group. On the marked
 class $(2^4,1)$ the difference is $-q^6-q^8$ for the absolute
 trace character over the field of three elements.
 
@@ -40,11 +46,13 @@ const point: DominoSpinClass = {
 const value = row.trace(point).difference;
 const other = row.trace({ ...point, spinor: -1 }).difference;
 const [first, second] = row.values(point, '22221');
+console.log(value.toRationalPolynomial().toString());
 console.log(value.evaluate(3).toBigInt(), other.evaluate(3).toBigInt());
 console.log(first.evaluate(3).toBigInt(), second.evaluate(3).toBigInt());
 ```
 
 ```text
+-q^8 - q^6
 -7290n 7290n
 -1800n 5490n
 ```

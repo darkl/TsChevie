@@ -18,6 +18,8 @@ export interface SpinTrace<Term> {
   /**
    * Recover the ordered pair (S + Δ)/2, (S − Δ)/2.
    * Supply the full ordinary sum S on the same marked class, including the covering lift.
+   * With faithfulSpinCharacter, check `kind === 'sum'` and `constituentCount === 2`
+   * for the selected pair before using its value here.
    */
   constituents(
     ordinary: CyclotomicHalfInput,

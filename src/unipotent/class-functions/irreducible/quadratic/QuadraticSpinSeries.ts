@@ -2,7 +2,7 @@ import type {
   CyclotomicHalfPolynomial as Polynomial,
   CyclotomicHalfInput,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational, safeNumber } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import {
   bipartitions,
   type Bipartition,
@@ -14,7 +14,6 @@ import {
 } from '../../../classical/characters/SignedCharacters.js';
 import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
 import type { PairedSpinPrimary } from '../paired/PairedSpinTypes.js';
-import { pairedSpectrum } from '../paired/PairedSpectrum.js';
 import type { Sign, SignedSpinColumn, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import type { SpinTrace } from '../spin/SpinTrace.js';
 import {
@@ -27,7 +26,7 @@ import { localRatios } from './QuadraticIntersections.js';
 import { higherSymbol } from './QuadraticHooks.js';
 import type { QuadraticSpinColumn } from './QuadraticPoint.js';
 import {
-  ordinaryQuadraticReturn,
+  pureQuadraticReturn,
   type QuadraticSpinSum,
   type QuadraticSpinSumParameter,
 } from './QuadraticSpinSum.js';
@@ -106,9 +105,13 @@ export type QuadraticSpinSeriesTrace = SpinTrace<QuadraticSpinSeriesTerm>;
 
 /** A pure noncuspidal higher-defect symbol and the order fixed by its lengthened chain. */
 export interface QuadraticSpinSeries {
+  /** Dimension 4r+1 of the orthogonal space for symplectic rank r. */
   readonly dimension: number;
+  /** Odd ground field size q for the return over q². */
   readonly fieldSize: bigint;
+  /** The central kernel element negates both rows. */
   readonly coveringSign: -1;
+  /** Normalized higher-defect symbol of the return. */
   readonly symbol: ClassicalSymbol;
   /** Partition on the longer beta set first. */
   readonly bipartition: Bipartition;
@@ -122,7 +125,11 @@ export interface QuadraticSpinSeries {
   readonly coefficient: Polynomial;
   /** Nonzero signed character weights, in bipartition order. */
   readonly weights: readonly QuadraticSpinWeight[];
-  /** Evaluate the signed expansion using only the local inputs needed at this point. */
+  /**
+   * Compute the ordered difference and its individual cycle contributions.
+   * Use `row.trace(row.reference)` for the pinned value. At other points
+   * give the frame completions and relative tuple signs in the same convention.
+   */
   trace(point: QuadraticSpinSeriesPoint): QuadraticSpinSeriesTrace;
   /** Recover the ordered pair. Supply the ordinary columns unless an odd chain occurs at −1. */
   values(
@@ -166,13 +173,8 @@ export function quadraticSpinSeries(
   if (relativeRank === 0) {
     throw new RangeError('Use cuspidalSpinCharacter for the pure cuspidal seed');
   }
-  const dimension = safeNumber(4n * BigInt(symbol.rank) + 1n);
-  const spectrum = pairedSpectrum(
-    fieldSize,
-    { ...parameter, dimension, blocks: [] },
-    { symplecticRank: symbol.rank },
-  );
-  const ordinary = ordinaryQuadraticReturn(spectrum, symbol);
+  const sum = pureQuadraticReturn(fieldSize, parameter, symbol);
+  const { ordinary, maximumTerms } = sum;
   const { reference, coefficient } = quadraticSpinOrder(ordinary, parameter.referenceLift ?? 1);
   const [positive, negative] = symbolBipartition(symbol);
   const bipartition: Bipartition = Object.freeze([
@@ -181,21 +183,14 @@ export function quadraticSpinSeries(
   ]);
   let cache: readonly QuadraticSpinWeight[] | undefined;
   function weights(): readonly QuadraticSpinWeight[] {
-    return (cache ??= expansion(bipartition, relativeRank, spectrum.maximumTerms));
+    return (cache ??= expansion(bipartition, relativeRank, maximumTerms));
   }
 
   const pair = orderedQuadraticPair<QuadraticSpinSeriesPoint, QuadraticSpinSeriesTerm>(
-    ordinary,
+    sum,
     reference,
-    (point, primary, mark) => {
-      const ratio = localRatios(
-        ordinary,
-        reference,
-        relativeRank,
-        primary,
-        point,
-        spectrum.maximumTerms,
-      );
+    (point, vector, mark) => {
+      const ratio = localRatios(ordinary, reference, relativeRank, vector, point, maximumTerms);
       if (ratio === undefined) {
         return [];
       }
@@ -211,13 +206,8 @@ export function quadraticSpinSeries(
   );
   return Object.freeze({
     ...pair,
-    dimension,
-    fieldSize: ordinary.fieldSize,
-    coveringSign: ordinary.coveringSign,
-    symbol,
     bipartition,
     relativeRank,
-    ordinary,
     reference,
     coefficient,
     get weights(): readonly QuadraticSpinWeight[] {

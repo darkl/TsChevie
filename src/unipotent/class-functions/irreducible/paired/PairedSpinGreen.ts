@@ -2,18 +2,44 @@ import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/Cycl
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { twoBlockFlags } from '../elliptic/SpinGreenFlags.js';
-import { regularCorrection, twoBlockTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
-import { checkedSign, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
+import { triangularTwist, twoBlockTwist, type LocalTwist } from '../elliptic/SpinGreenSeries.js';
+import {
+  checkedSign,
+  type QuadraticSigns,
+  type SignedVectorClass,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { linearTarget } from './PairedLinear.js';
-import type { SignedVectorClass } from '../signed/SignedSpinDomain.js';
 import type { PairedSpinClass, PairedSpinTransport } from './PairedSpinTypes.js';
 
 const zero = new Polynomial([]);
 const one = new Polynomial([1]);
 
+type Target<Frame> = (cycles: Bipartition, frame: Frame) => Polynomial;
+
+/** Multiply local Green values in primary order. A vanishing factor needs no further frames. */
+export function targetProduct<Frame>(
+  targets: readonly Target<Frame>[],
+  cycles: readonly Bipartition[],
+  frame: Frame,
+): Polynomial {
+  let value = one;
+  for (const [index, target] of targets.entries()) {
+    value = value.mul(target(cycles[index], frame));
+    if (value.isZero) {
+      break;
+    }
+  }
+  return value;
+}
+
+/** Compare the transported regular Levi representative with the pinned one. */
+export function transportSign(mark: PairedSpinTransport): Sign {
+  return checkedSign(mark.sign, 'Transported regular mark');
+}
+
 /** Compute one rational flag function per transported family and reuse it for all twists. */
-export function spinTarget(
+function spinTarget(
   block: SignedSpinFixed,
   primary: number,
   field: QuadraticSigns,
@@ -29,7 +55,6 @@ export function spinTarget(
   const twists = new Map<Sign, LocalTwist>();
 
   function forFamily(end: Sign): LocalTwist {
-    let base: Polynomial | undefined;
     const flags = (): Polynomial =>
       twoBlockFlags(field, primary, block, rank, (columns, remaining) => {
         if ((residual === 1) !== (remaining !== undefined)) {
@@ -43,7 +68,8 @@ export function spinTarget(
         return one.scale(checkedSign(mark.spinor, 'Flag spinor'));
       });
 
-    return twoBlockTwist(block.partition, residual, () => (base ??= flags()));
+    const twist = twoBlockTwist(block.partition, residual, flags);
+    return triangularTwist(residual, rank, twist);
   }
 
   return (cycles, family) => {
@@ -59,7 +85,7 @@ export function spinTarget(
       twist = forFamily(end);
       twists.set(end, twist);
     }
-    return twist(cycles).scale(regularCorrection(residual, rank, cycles));
+    return twist(cycles);
   };
 }
 
@@ -68,8 +94,8 @@ export function pairedTargets(
   vector: SignedVectorClass,
   point: Pick<PairedSpinClass, 'complete'>,
   count: () => void,
-  threeSpace?: (block: SignedSpinFixed, index: number) => (cycles: Bipartition) => Polynomial,
-): readonly ((cycles: Bipartition, marks: PairedSpinTransport) => Polynomial)[] {
+  threeSpace?: (block: SignedSpinFixed, index: number) => LocalTwist,
+): readonly Target<PairedSpinTransport>[] {
   return vector.primary.map((block, index) => {
     if ('eigenvalue' in block) {
       if (threeSpace !== undefined && block.eigenvalue === 1) {
@@ -84,7 +110,6 @@ export function pairedTargets(
         return evaluate(cycles, family);
       };
     }
-    const axis = { size: primaryBlockSize(block) / 2, degree: block.degree, sign: block.sign };
-    return ([cycles]: Bipartition): Polynomial => linearTarget(axis, block.partition, cycles);
+    return linearTarget(block);
   });
 }
