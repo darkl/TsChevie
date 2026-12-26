@@ -396,7 +396,10 @@ For irreducible rational parabolic products with factorwise quadratic
 self-twist, [signed induction](signed-spin-induction.md) evaluates
 the ordered difference on Ω or Spin in odd characteristic. It uses
 ordinary GL Green coefficients, marked flag completions and the
-ordered trace of the residual factor.
+ordered trace of the residual factor. The
+[starting pairs](signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
+in dimensions three through six supply that trace for both covering
+signs, with individual values on the marked SL, SU and Sp models.
 
 [Type-A ordinary character values](type-a-character-values.md) use full
 dual-primary GL/GU labels, exact symmetric-group torus transforms and shared
@@ -1602,5 +1605,8 @@ at a regular unipotent, while its Ω₃(3) constituents have values
 $\zeta_3,\zeta_3^2$ in the PSL₂ ordering. The
 [signed flag formula](classical-theory/signed-induction.md) reduces
 an irreducible rational product to its smaller ordered trace when
-both factors admit the quadratic self-twist. Signed cuspidal traces
-and twists that exchange inducing blocks require further input.
+both factors admit the quadratic self-twist. The
+[starting pairs](signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
+give explicit initial values in all four dimension residues. General
+signed cuspidal traces and twists that exchange inducing blocks
+require further input.

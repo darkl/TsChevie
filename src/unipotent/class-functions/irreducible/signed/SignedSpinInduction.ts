@@ -102,7 +102,11 @@ function transport(
   const orientation = signedOrientation(frame.residual, completion.residualOrientation);
   let value = one;
   if (product.residual !== undefined) {
-    value = CyclotomicHalfPolynomial.of(product.residual(frame.residual, orientation));
+    let evaluate = product.residual;
+    if (typeof evaluate !== 'function') {
+      evaluate = evaluate.residual;
+    }
+    value = CyclotomicHalfPolynomial.of(evaluate(frame.residual, orientation));
   }
   return value.scale(scalar.mul(sign));
 }

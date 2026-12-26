@@ -6,6 +6,7 @@ import type { Rational } from '../../../../algebra/Rational.js';
 import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
 import type { GeneralLinearJordanCharacter } from '../type-a/LinearCharacterTypes.js';
+import type { SignedSpinStartingPair } from './StartingPairTypes.js';
 
 export type Sign = 1 | -1;
 type Orientation = EvenOrthogonalLabel['orientation'];
@@ -40,11 +41,11 @@ interface SignedFactors {
   /** Chosen family of the reference maximal isotropic space when W is zero. */
   readonly maximalFamily?: Sign;
   /** Ordered difference of a self-twisted residual row at the reference points of W.
+   * Pass a starting pair for the built-in reference models, or a marked callback.
    * Required in dimension at least three. Dimensions zero and one use the scalar rule. */
-  readonly residual?: (
-    primary: readonly SignedSpinPrimary[],
-    orientation: Orientation,
-  ) => CyclotomicHalfInput;
+  readonly residual?:
+    | SignedSpinStartingPair
+    | ((primary: readonly SignedSpinPrimary[], orientation: Orientation) => CyclotomicHalfInput);
   /** By default check the cuspidal Mackey criterion. Use 'certified' only with an
    * independent proof that the full rational product is irreducible. */
   readonly irreducibility?: 'cuspidal' | 'certified';

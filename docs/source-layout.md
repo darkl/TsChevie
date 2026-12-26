@@ -407,6 +407,10 @@ self-twist using the type A character expansion and the triangular
 matrix in `OrdinaryFlags.ts`. `SignedQuotients.ts` counts paired frames
 on the three primitive forms. `SignedSpinInduction.ts` transports the
 residual difference and assembles the ordered pair and signed column.
+`SignedSpinStartingPair.ts` supplies marked residual traces through
+`TypeAStartingPair.ts` and `WeilStartingPair.ts`. The former uses
+`type-a/OrderedTracePolynomial.ts` to evaluate phases while keeping
+the Green and Gauss powers symbolic.
 
 The ordinary similitude implementation in `irreducible/gso` keeps connected
 GSO character data, rational classes and local phases together. Its `full/`

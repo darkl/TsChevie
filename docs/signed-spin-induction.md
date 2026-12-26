@@ -98,8 +98,9 @@ In dimensions zero and one the residual trace at a spin point is the
 scalar rule. In dimension two a torus row cannot have the required
 nontrivial self-twist. In dimension at least three supply `residual`,
 the ordered difference of a self-twisted residual row at the reference
-point of each returned class. This may be another invocation of
-`signedSpinInduction`. Keep the same field and covering character.
+point of each returned class. Supply a [starting pair](#starting-pairs-in-dimensions-three-to-six)
+or a callback, which can invoke `signedSpinInduction` on a smaller
+product. Keep the same field and covering character.
 
 ## Marking a class and completing the frame
 
@@ -160,6 +161,151 @@ The class partitions alone do not specify these marks. Compute them
 from a chosen frame completion and the actual Levi projection. In
 `terms`, the product of `linear`, `multiplicity` and `transported`
 is the contribution of one representative.
+
+## Starting pairs in dimensions three to six
+
+`signedSpinStartingPair(q, selection)` gives the pairs of Corollary 16.8
+for every odd field. Set `coveringSign` to $+1$ for a pair on $\Omega$
+and to $-1$ for a pair on Spin nontrivial on the kernel of the vector
+representation. These labels specify the order of the two characters.
+
+- `pair.at(point)` evaluates both `values`, their common `degree`, their
+  sum `ordinary` and their `difference` on an actual spin class. For
+  `kind: 'type-a'` supply the [determinant-one Jordan class](type-a-character-values.md),
+  its `originPower` and `eigenvalues`. For `kind: 'weil'` supply the
+  [Sp₄ cycle parameter](symplectic-character-formulas.md#the-oscillator-calculation)
+  and `eigenvalues`. This also computes the individual values where the
+  difference is zero.
+- `pair.residual(primary, orientation)` returns the difference on the
+  vector class at the reference lift below. Pass the **pair itself**
+  as `product.residual` so induction can check the field, dimension
+  and covering sign. The frame completion still specifies the actual
+  residual conjugator and lift, relative to this reference. The induction
+  applies both signs and the residual scalar character.
+
+For example, take $q=3$ and the nonsplit form of dimension 18. The
+cuspidal linear phase $1/52$ on $\mathrm{GL}_6$ has exponent 14.
+Choose the regular point and its unique contributing frame so that the
+quotient is the exterior square of the regular $\mathrm{SU}_4$ cut
+origin. Normalize its length-five primitive sign to $+1$.
+
+```ts
+import { signedSpinInduction, signedSpinStartingPair } from 'tschevie';
+
+const pair = signedSpinStartingPair(3, {
+  dimension: 6,
+  coveringSign: 1,
+  index: 0,
+  cutZeroSign: 1,
+});
+const trace = signedSpinInduction(
+  3,
+  {
+    group: 'SO',
+    form: 'nonsplit',
+    linear: { factors: [{ degree: 6, partition: [1], character: 'b' }] },
+    character: [14],
+    residualDimension: pair.dimension,
+    residual: pair,
+  },
+  {
+    primary: [{ eigenvalue: 1, partition: [17, 1], signs: [1, 1] }],
+    spinor: 1,
+    complete: () => ({ spinor: 1, residualSpinor: 1 }),
+  },
+);
+console.log(trace.difference.toRationalPolynomial().toString());
+```
+
+```text
+q^3
+```
+
+Here the linear trace is $i q^{3/2}$ and the ordered residual trace
+is $-i q^{3/2}$. The same paired-frame construction works with the
+cuspidal phase $1/(2(q^m-1))$ for all $m\ge3$ and each starting dimension.
+
+### Reference points and ordering
+
+The [support test](classical-theory/spinor-kernel.md#the-class-record)
+eliminates repeated odd lengths and odd lengths on free primaries.
+Throughout, $t_c$ is the upper transvection with entry $c$.
+Use the absolute-trace additive character in type A, with optional
+`additiveCharacterSquareClass` for a change of scale.
+
+**Dimension three.** Use rows 0 and 1 of $\mathrm{SL}_2$.
+For $\omega=\kappa(-1)$ take the principal series with phases
+$0,1/2$. For the other sign take the cuspidal orbit of phase
+$1/(2(q-1))$. On the only possible support, the regular three-block,
+the reference lift is $t_1$. Its negative multiplies both values by
+$\omega$.
+
+**Dimension four.** Use the [rooted determinant model](so4-class-signs.md)
+$X\mapsto AXC^t$ on $Q(X)=\nu\det X$. The choice `factor` 0 or 1 puts
+the preceding pair on $A$ or $C$ and the trivial character on the other.
+For `at` supply only the selected factor. On a fixed primary of sign
+$\sigma$ put the central scalar $\sigma$ on $A$. The vector kernel
+changes both central signs simultaneously.
+
+- On $(3,1)$ take $(\sigma t_1,t_c)$. The two primitive signs are
+  $\kappa(\nu c)$, so `determinantScale` $=\kappa(\nu)$ (default $+1$)
+  determines the mark of $c$.
+- On $(2,2)$ the even orientation is $(\sigma I,t_1)$ and the odd
+  orientation is $(\sigma t_1,I)$. On a free primary of partition
+  $(2)$ put the torus with eigenvalues $\alpha,\alpha^{-1}$ in place
+  of the scalar factor and use $t_1$ on the other factor. Indeed the
+  marked weights $(s/t,st)$ coincide when the second factor is
+  unipotent. Inverting one weight exchanges the rulings. This works
+  for split and norm-one tori.
+
+**Dimension five.** Take the two $\mathrm{Sp}_4$ oscillator phases
+$(p,-p)$ with `phase` $p=+1$ by default. Project to even parity for
+$\omega=+1$ and odd parity for $\omega=-1$. On the positive unipotent
+partitions $(5)$ and $(2,2,1)$ use the split labels `4(11)` and
+`211(11)`, respectively. In the exterior square of a regular four-block,
+$(\bigwedge^2 u-1)^4(e_3\wedge e_4)=2e_1\wedge e_2$ in an upper Jordan
+basis. The coefficient is $\binom42-\binom41$, nonzero even in
+characteristic three. A transvection gives two blocks of size two.
+Removing the invariant symplectic line gives the stated partitions.
+
+For the other possible classes write the symplectic space as a sum of
+planes $U\perp U'$. Its trace-free exterior square is a line plus
+$U\otimes U'$. In symplectic bases the form $-x\wedge x/(2\,\mathrm{vol})$
+is square on the line and the determinant on the tensor space.
+Allow a common scaling to match the positive primitive line. Put
+$t_1$ on $U$. On $U'$ take the specified torus for a free primary
+$(2)$, $-I$ for a negative $(2,2)$, and $-t_c$ for a negative $(3,1)$.
+By the determinant calculation $\kappa(c)$ is the ratio of the
+negative length-three sign to the positive line sign.
+
+**Dimension six.** Use $\mathrm{SL}_4$ for $q\equiv1\bmod4$ and
+$\mathrm{SU}_4$ for $q\equiv3\bmod4$, precisely the two branches of
+square quadratic determinant. Put $\epsilon=+1,-1$ respectively and
+$b=q-\epsilon$. Use the four phases $\beta+k/4$ with $0\le k<4$.
+For $\omega=+1$ take $\beta=0$. For $\omega=-1$ take
+$\beta=1/(4b)$, a single orbit with signed Frobenius increment
+$\epsilon/4$. Subtract row $j+2$ from row $j$ modulo four, where
+`index` is $j$ in the Whittaker or [unitary regular order](unitary-clifford-traces.md).
+
+Orders one and two cancel in this difference. The order-four term
+requires all Jordan lengths divisible by four, hence a scalar times a
+regular four-block. Its exterior square has type $(5,1)$ by the same
+calculation as in dimension five. Use scalar $1$ above $+I$ and the
+fourth root of phase $1/4$ above $-I$. Their opposite lifts differ
+by the covering sign.
+
+Give `cutZeroSign` as the length-five primitive sign at the determinant
+or Hermitian cut origin. Use determinant exponent zero for that sign,
+one for its opposite. To see the parity rule, let $Y$ be a rational
+linear or unitary conjugator with determinant exponent $t$ and choose
+$a^4=\det(Y)^{-1}$. For $X=aY$ the scalar $F(X)X^{-1}=a^{\epsilon q-1}$
+has square $(-1)^t$. Thus the exterior square becomes rational after
+multiplication by $c$ with $c^{q-1}=(-1)^t$. Its similitude multiplier
+$c^2$ has quadratic sign $(-1)^t$, changing both primitive signs
+exactly for odd $t$. The other exponent of the same parity differs by
+two, the nonsquare spinor conjugation of Corollary 16.8. It is recorded
+by `residualSpinor`. This calibration uses the chosen form and cut,
+independently of character table numbering.
 
 ## A faithful regular class
 

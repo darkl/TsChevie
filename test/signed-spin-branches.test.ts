@@ -4,7 +4,6 @@ import { OrdinaryFlags } from '../src/unipotent/class-functions/irreducible/sign
 import { signedQuotients } from '../src/unipotent/class-functions/irreducible/signed/SignedQuotients.js';
 import { signedDomain } from '../src/unipotent/class-functions/irreducible/signed/SignedSpinDomain.js';
 
-const i = api.CyclotomicNumber.rootOfUnity(4);
 const regular = (...partition: number[]): api.SignedSpinFixed => ({
   eigenvalue: 1,
   partition,
@@ -104,10 +103,12 @@ it('transports the SU4 order-four starting pair to the nonsplit D9 form at q = 3
     form: 'nonsplit',
     ...cuspidal(3, 3),
     residualDimension: 6,
-    residual: (primary) => {
-      expect(primary).toEqual([regular(5, 1)]);
-      return new api.CyclotomicHalfPolynomial([i.mul(-1)], 1.5);
-    },
+    residual: api.signedSpinStartingPair(3, {
+      dimension: 6,
+      coveringSign: 1,
+      index: 0,
+      cutZeroSign: 1,
+    }),
   };
   const point: api.SignedSpinClass = {
     primary: [regular(17, 1)],
@@ -324,22 +325,14 @@ it('uses a smaller signed product as the residual input with exactly one transpo
 
 it('retains the SO4 orientation of a very-even quotient after the two distinct directions', () => {
   // The dimension-four starting pair of Corollary 16.8 is nontrivial
-  // on the first SL2 and trivial on the second. At type (2,2) one
+  // on the second SL2 and trivial on the first. At type (2,2) one
   // orientation is regular on the first SL2, the other on the second.
   const product: api.SignedSpinProduct = {
     group: 'SO',
     form: 'split',
     ...cuspidal(5, 2),
     residualDimension: 4,
-    residual: (primary, orientation) => {
-      if (orientation === 'odd') {
-        return new api.CyclotomicHalfPolynomial([]);
-      }
-      if (orientation === 'even') {
-        expect(primary).toEqual([regular(2, 2)]);
-      }
-      return new api.CyclotomicHalfPolynomial([1], 0.5);
-    },
+    residual: api.signedSpinStartingPair(5, { dimension: 4, coveringSign: 1, factor: 1 }),
   };
   const point: api.SignedSpinClass = {
     primary: [regular(7, 2, 2, 1)],

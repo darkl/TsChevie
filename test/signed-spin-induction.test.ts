@@ -29,10 +29,11 @@ it('orders the two mixed O7(5) rows at columns 45 and 15 using both transported 
     group: 'SO',
     ...cusp(2, 3),
     residualDimension: 3,
-    residual: (primary) => {
-      expect(primary).toEqual([positive([3], 1)]);
-      return v(1, -1);
-    },
+    residual: api.signedSpinStartingPair(5, {
+      dimension: 3,
+      coveringSign: 1,
+      additiveCharacterSquareClass: -1,
+    }),
   };
   const at = (primary: readonly api.SignedSpinPrimary[], sign: Sign): api.SignedSpinTrace =>
     api.signedSpinInduction(5, product, {

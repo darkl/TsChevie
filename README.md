@@ -82,6 +82,8 @@ include rational half-spin points without rational Spin lifts. For
 irreducible rational parabolic products with a quadratic self-twist on
 each factor, [signed induction](docs/signed-spin-induction.md) orders the
 two constituents on Ω or Spin using a marked class and a smaller trace.
+[Starting pairs in dimensions three to six](docs/signed-spin-induction.md#starting-pairs-in-dimensions-three-to-six)
+give both central signs and can be used recursively in arbitrary rank.
 
 ## From a class to a symbolic formula
 

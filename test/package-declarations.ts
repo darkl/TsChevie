@@ -4,6 +4,7 @@ import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   faithfulSpinCharacter,
   signedSpinInduction,
+  signedSpinStartingPair,
   ProjectiveUnitaryClassCatalog,
   ProjectiveUnitaryJordanCatalog,
   type ProjectiveUnitaryJordanInfo,
@@ -283,6 +284,33 @@ const signedColumn: import('tschevie/unipotent').CyclotomicHalfPolynomial =
   signedTrace.column(signedTrace);
 const signedPair: readonly [typeof signedColumn, typeof signedColumn] =
   signedTrace.constituents(signedColumn);
+const spinSeed: import('tschevie').SignedSpinStart = {
+  dimension: 6,
+  index: 0,
+  cutZeroSign: 1,
+  coveringSign: 1,
+};
+const startingPair: import('tschevie/unipotent').SignedSpinStartingPair = signedSpinStartingPair(
+  9n,
+  spinSeed,
+);
+const startingProduct: import('tschevie').SignedSpinProduct = {
+  ...signedProduct,
+  form: 'split',
+  residualDimension: startingPair.dimension,
+  residual: startingPair,
+};
+const startingValue: (
+  point: import('tschevie').SignedSpinStartingPoint,
+) => import('tschevie/unipotent').SignedSpinStartingValue = startingPair.at;
+const startingDifference: typeof signedColumn = startingPair.residual(
+  [{ eigenvalue: 1, partition: [5, 1], signs: [1, 1] }],
+  'unique',
+);
+// @ts-expect-error A six-dimensional cut must be calibrated against a primitive sign.
+signedSpinStartingPair(5, { dimension: 6, index: 0, coveringSign: 1 });
+// @ts-expect-error The two rooted factors in dimension four have distinct labels.
+signedSpinStartingPair(5, { dimension: 4, coveringSign: -1 });
 // @ts-expect-error Standard general spin must specify the scalar character.
 const missingSpinScalar: import('tschevie').SignedSpinProduct = {
   ...signedProduct,

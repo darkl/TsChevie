@@ -941,3 +941,10 @@ export type {
   SignedSpinTerm,
   SignedSpinTrace,
 } from './class-functions/irreducible/signed/SignedSpinTypes.js';
+export { signedSpinStartingPair } from './class-functions/irreducible/signed/SignedSpinStartingPair.js';
+export type {
+  SignedSpinStart,
+  SignedSpinStartingPair,
+  SignedSpinStartingPoint,
+  SignedSpinStartingValue,
+} from './class-functions/irreducible/signed/StartingPairTypes.js';

@@ -162,7 +162,14 @@ function freeOrbits(
   ];
 }
 
-function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
+interface VectorClass extends Pick<SignedDomain, 'orbits' | 'primary' | 'minus' | 'two'> {
+  readonly dimension: number;
+  readonly determinant: number;
+}
+
+/** Check the vector projection in the common parabolic and starting-pair domain. */
+export function signedVectorClass(input: readonly SignedSpinPrimary[], q: bigint): VectorClass {
+  const { minus, two } = constants(q);
   const seen = new Set<string>();
   const fixed = new Set<number>();
   const free: SignedSpinFree[] = [];
@@ -172,7 +179,7 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
     determinant = 1,
     spinor = 1,
     freeRank = 0;
-  for (const [primary, block] of point.primary.entries()) {
+  for (const [primary, block] of input.entries()) {
     if (
       block.partition.length === 0 ||
       block.partition.some(
@@ -227,7 +234,7 @@ function classDomain(point: SignedSpinClass, q: bigint, minus: Sign) {
   }
   determinant *= orthogonalWittSign(free) * minus ** freeRank;
   dimension += 2 * freeRank;
-  return { dimension, determinant, orbits, primary: Object.freeze(blocks) };
+  return { dimension, determinant, orbits, primary: Object.freeze(blocks), minus, two };
 }
 
 /** Check all class, Witt and scalar data before applying a vanishing test. */
@@ -240,8 +247,10 @@ export function signedDomain(
   if (field.characteristic === 2) {
     throw new RangeError('Signed induction requires odd characteristic');
   }
-  const { minus, two } = constants(field.q);
-  const { dimension, determinant, orbits, primary } = classDomain(point, field.q, minus);
+  const { dimension, determinant, orbits, primary, minus, two } = signedVectorClass(
+    point.primary,
+    field.q,
+  );
   const w = product.residualDimension,
     halfDimension = (dimension - w) / 4;
   if (
@@ -280,7 +289,7 @@ export function signedDomain(
     throw new RangeError('Only maximal isotropic spaces in even dimension have two families');
   }
   const needsResidual = w >= 3;
-  if (needsResidual !== (typeof product.residual === 'function')) {
+  if (needsResidual !== (product.residual !== undefined)) {
     throw new RangeError('Supply the ordered residual trace exactly in dimension three or higher');
   }
   let scalarExponent = 0n,
@@ -293,6 +302,20 @@ export function signedDomain(
     checkedSign(point.lift, 'Input spin lift');
   } else if (product.group !== 'SO' || point.lift !== undefined) {
     throw new RangeError('Use SO without a lift or standard GSpin with its actual lift');
+  }
+  const residual = product.residual;
+  if (residual !== undefined && typeof residual !== 'function') {
+    if (
+      residual === null ||
+      residual.fieldSize !== field.q ||
+      residual.dimension !== w ||
+      residual.coveringSign !== coveringSign ||
+      typeof residual.residual !== 'function'
+    ) {
+      throw new RangeError(
+        'A starting pair must have the residual dimension, field and covering sign',
+      );
+    }
   }
   if (typeof point.complete !== 'function') {
     throw new RangeError('Supply the geometric frame completion marks');
