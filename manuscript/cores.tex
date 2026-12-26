@@ -365,3 +365,197 @@ groups have the same order, and every vector element
 here has two lifts. Norm two and inversion therefore
 give $C_0 M$ up to sign. Choosing its value at $y_0$
 specifies the order.
+
+\subsection{From the core to the individual labels}
+
+We verify the remaining steps of Theorem~\ref{thm:cores},
+specifying the changes from Section~\ref{sec:rel}.
+
+Separate the $m$ two-blocks by a signed permutation $w$,
+using linear return for a positive cycle and dual return
+for a negative one. The dual realization is the one in
+Section~\ref{sec:dom}: in each pair of multiplicity
+coordinates select one and the opposite of the other.
+The based unitary reversal interchanges entries inside
+the resulting two-spaces. It does not reverse the sign
+of a cycle on the two-spaces. Use the projected residual
+orientation, so in particular the cocycle pairing for
+\eqref{eq:core-mark} is computed in that residual series.
+
+Induce the difference having residual partition
+$\delta_k$, and call the result $L_w$. The insertion
+calculation gives a signed unit at the row and no
+terms outside the prescribed core. By absolute
+cuspidality the Mackey scalar products use only
+identifications of the entire Levi. The residual factor
+is of type B of rank at least three or D of rank at
+least six. In either case its roots distinguish it
+from the two-block factors. The relative group is the
+full signed permutation group also in type D, since
+each reversal affects two coordinates. Thus the
+Parseval argument of Section~\ref{sec:rel} gives an
+orthogonal basis with half squared norms $z_w$.
+Duality acts on $L_w$ by
+$\epsilon_{G_m}(-1)^m\det(w)$, with the ambient sign
+common to the basis.
+
+For $m>0$ the semisimple part of $y_m$ requires all the
+two-blocks to lie on the lengthened sign space, including
+when the original two dimensions were equal. The
+semisimple lift $s_0$ and its negative are conjugate by
+a reflection on each space. Here, to obtain a rational
+spin conjugator, choose reflecting vectors with equal
+norm class, possible on the larger space, which has
+dimension at least six. Thus there is one semisimple
+position as in \eqref{eq:rel-local}. In even dimension
+the two primitive patterns are retained in the source at
+this position. They give a linear combination of cuspidal
+product traces, since on each sign factor the cocycle
+$z$ acts by minus. The one-space, when $k=2$ in type B,
+has no factor and needs no system. All other factors
+satisfy the prime and grading hypotheses of
+Lemma~\ref{lem:rel-detect}. The lengthened partition is
+open with the same unique flag, since the gaps on its
+own space are four. Thus \eqref{eq:rel-local} and the
+proof of Lemma~\ref{lem:rel-detect} apply. The additional
+common sign of duality has no bearing on nonvanishing.
+
+For the degree bound the type A exponent is
+$\sum_{l\ge1}(l-1)\lambda_l$. Every partition of this
+core contains the staircase, so this is minimal only
+when all added boxes are in the first row. The centralizer
+dimension there on the dual wave-front side is the
+previous bound plus $2m$, exactly the increase on
+lengthening the largest part of $\Lambda$ by $4m$.
+This remains true when its original largest part was
+repeated across the two spaces. Hence only the row can
+contribute at $y_m$. The unique parabolic flag for
+$w=1$ gives $\pm C_m$ as before, and this proves the
+same assertion for every $w$.
+
+For completeness we check the integral operation
+\eqref{eq:rel-h} for this change of ordinary labels.
+Insertion of a cycle normalized from row to row still
+satisfies \eqref{eq:rel-insert}, by the derived tensor
+rule and transitivity. For a rational split block of
+size $2b'$ the linear label is a pair of equal partitions
+$\rho\vdash b'$ if $x^q=x$, a single such partition
+otherwise. The general linear row has exactly two
+determinant self-twists by its two distinct eigenvalues
+and these labels. The product ordering therefore works
+as in Section~\ref{sec:rel}. On refining by a permutation
+of the two-blocks the trivial partition label has odd
+coefficient: each returning linear factor has the
+trivial character paired with one torus induction.
+The orthogonal basis and Parseval again express this
+label's difference map as the unsigned permutation
+average, normalized to coefficient one at that label.
+
+For subsequent induction with residual partition
+$\lambda'$, the two ordinary comparisons are now, up
+to the ordinary type A signs,
+\[
+           s_\rho^2 s_{\lambda'}\quad\hbox{or}\quad
+           s_\rho[p_2]s_{\lambda'} .
+\]
+These follow by the same torus expansion as in
+Section~\ref{sec:dom}: on return with exchange each
+cycle has twice the length. At the target row the
+coefficient is zero unless $\lambda'$ is the residual
+row, since $\delta_k\subseteq\lambda'$ and
+$\lambda'$ must be contained in the target. The
+remaining skew diagram is a horizontal row of length
+$2b'$. In both expressions its coefficient is one
+for $\rho=(b')$ and zero otherwise, by specialization
+to one variable. Positivity of rational parabolic
+induction thus fixes the same overall sign for the
+averaging argument. This proves integrality of
+\eqref{eq:rel-h}.
+
+For $b'=m$ the two comparisons are congruent modulo two
+at $\rho=(m)$. The coefficient in
+$h_m[p_2]s_{\delta_k}$ is, up to sign, one for the two
+quotient partitions each a row or empty, and zero
+otherwise. Indeed remove the even hooks down to
+$\delta_k$ by the two-runner rule of
+Section~\ref{sec:dom}. The end interleaving is fixed
+by the staircase, and averaging the induced symmetric
+group character on the runners gives precisely that
+coefficient. This supplies the size-two distinction.
+The integral identification of Section~\ref{sec:rel}
+now proves the asserted formula for the individual
+differences with the row normalized at $y_m$.
+
+It remains to check the local recipe. On the connected
+two-block scalar cocharacter the dual value is
+$x(-x)/\mu=1$. This proves the asserted triviality even
+on a dual return. Use the calculation of
+\eqref{eq:rel-local-sum}. For type D expand the seed
+mark as a sum of two products, one for each primitive
+pattern, taking the coefficient of each product by
+evaluating \eqref{eq:core-mark} on its own reference
+tuple. On either product the transporter rule is the
+same as before. On a space of seed dimension one use
+the regular calculation of Section~\ref{sec:ell}, with
+reversal sign minus, agreeing with \eqref{eq:rel-twist}
+at index one. This proves the ratio in
+\eqref{eq:core-main} including its common scale.
+
+Finally the product argument of
+Theorem~\ref{thm:rel-extra} applies unchanged to the
+additional exchanged factors. In type D use the
+standard general spin Levi calculation above. The
+scalar kernel is still connected and the two individual
+kernel signs both have character $\omega$. The full
+dual centralizer is in the Levi since negation preserves
+the exchanged selections and acts properly on the
+residual space. All connected labels are of type A,
+so the ordinary identification also follows from
+transitivity of their torus expansions. This finishes
+the proof of Theorem~\ref{thm:cores}.
+\hfill$\square$
+
+\subsection{Small checks for both kernel characters}
+
+At $k=2$ in type B the sign spaces have partitions
+$(1)$ and $(5,1)$. The centralizer order is $4q^3$.
+Negating the two odd levels of the five-chain gives
+spinor sign $\kappa(-1)$ and preserves both determinants,
+so the inversion sign is $\omega\kappa(-1)$. Thus
+$\Delta_{\delta_2}(y_0)=2\xi q^{3/2}$.
+The two degrees are each
+\[
+ \frac{(q^2-1)(q^4-1)(q^6-1)}
+      {2(q-\epsilon)(q^2-1)(q^3-\epsilon)}\,
+                   q(q+\epsilon),\qquad
+                    \epsilon=\kappa(-\mu)
+\]
+by the degree formula for the label $(2,1)$. The following
+are checks in \cite{CT}. The column numbers in the cover
+are upstairs. The last column gives the difference up to
+exchanging the two rows.
+\[
+\begin{array}{c|r|c|c|c}
+ \text{table}&\text{degree}&\text{columns}&|C|&
+                                      \text{difference up to sign}\\ \hline
+ \texttt{O7(3)}&1560&54,55&108&6\sqrt{-3}\\
+ \texttt{2.O7(3)}&6720&84,85&108&6\sqrt{3}\\
+ \texttt{O7(5)}&294840&47,48&500&10\sqrt{5}
+\end{array}
+\]
+In each case these are the only columns where the two
+rows of that degree in the indicated central sector
+differ. In the middle line both lie over column $56$
+in the quotient. The first and last lines instead have
+two quotient columns. Indeed for $\omega=1$ the vector
+centralizer lies in the spinor kernel, while for
+$\omega=-1$ the simultaneous chain reflection reverses
+the volume and has nonsquare spinor norm.
+
+For $k=3$ in type D both partitions are $(5,1)$.
+Each vector class has centralizer order $8q^6$. The two
+primitive patterns give the value $2\xi q^3$ on the first
+lift, with $\xi=1$ for $\omega=1$ and $\xi=\sqrt{-1}$
+for $\omega=-1$. The other reference is obtained by
+\eqref{eq:core-mark}. Dropping one of the patterns would
+halve the required squared norm.
