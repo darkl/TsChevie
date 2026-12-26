@@ -6,7 +6,6 @@ import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPo
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import type { SpecialUnitaryCharacterExpression } from './UnitaryCharacterDescent.js';
 import type {
   OrderedUnitaryConstituent,
   OrderedUnitaryComponent,
@@ -15,7 +14,7 @@ import type {
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 import { compressLinearCharacter } from './LinearTraceDomain.js';
 import type { GeneralLinearJordanCharacter, LinearJordanPrimary } from './LinearCharacterTypes.js';
-import { determinantFourierWeight, linearTraceStatistics } from './LinearTraceComponents.js';
+import { componentWeight, linearTraceStatistics } from './LinearTraceComponents.js';
 import { linearGaussProduct } from './LinearTraceGauss.js';
 import { linearWeylSign } from './LinearCharacterExpansion.js';
 
@@ -90,13 +89,14 @@ export function unitaryTraceWeight(
  * Polynomial factors include both Weyl signs, flag reversal, the class mark and Fourier weight.
  * alpha(-1) and the middle Gauss sum remain typed finite-field factors. */
 export function unitaryTraceComponents(
-  source: SpecialUnitaryCharacterExpression,
+  source: UnitaryCharacterExpression,
   selection: OrderedUnitaryConstituent,
   maximumTerms: number,
+  labelPower?: number,
 ): readonly OrderedUnitaryComponent[] {
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
   const h = selection.order,
-    n = source.parameter.dimension;
+    n = source.naturalWeights.length;
   if (n % h !== 0) {
     throw new RangeError('The constituent order must divide the natural dimension');
   }
@@ -104,7 +104,7 @@ export function unitaryTraceComponents(
     Object.freeze({
       order: 1,
       coefficient: new RationalLaurentPolynomial(1, h),
-      source: source.lift,
+      source,
       coordinates: Object.freeze(
         source.character.factors.map((_, sourceCoordinate) =>
           Object.freeze({
@@ -119,11 +119,11 @@ export function unitaryTraceComponents(
   ];
   let count = source.terms.length;
   for (let d = 2; d <= h; d++) {
-    if (h % d !== 0 || source.parameter.unipotentPartition.some((k) => k % d !== 0)) {
+    if (h % d !== 0 || source.parameter.some((p) => p.partition.some((k) => k % d !== 0))) {
       continue;
     }
     const compressed = compressLinearCharacter(source.character, selection, d);
-    const primary = source.parameter.parameter.primary.map((p) =>
+    const primary = source.parameter.map((p) =>
       Object.freeze({
         ...p,
         partition: Object.freeze(p.partition.map((k) => k / d)),
@@ -137,10 +137,7 @@ export function unitaryTraceComponents(
       source.character,
       compressed.character,
     );
-    const r = determinantFourierWeight(
-      d,
-      source.parameter.labelPower + selection.originPower - selection.index,
-    );
+    const r = componentWeight(d, selection, labelPower);
     const coefficient = new RationalLaurentPolynomial(q.pow(shift).mul(sign * r), h);
     const smaller = new UnitaryCharacterExpression(
       rootdatum('u', m),

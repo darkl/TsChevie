@@ -67,7 +67,12 @@ export class OrderedSpecialLinearCharacterExpression {
     this.determinantTwist = source.determinantTwist;
     this.degree = orderedTraceDegree(source.degree, selection.order);
     this.whittakerIntervals = linearWhittakerIntervals(source.character);
-    this.components = linearTraceComponents(source, this.selection, maximumTerms);
+    this.components = linearTraceComponents(
+      source.lift,
+      this.selection,
+      maximumTerms,
+      source.parameter.labelPower,
+    );
     this.terms = Object.freeze(
       this.components.flatMap((component) =>
         component.source.terms.map((term) =>

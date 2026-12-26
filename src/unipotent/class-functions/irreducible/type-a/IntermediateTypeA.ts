@@ -1,0 +1,324 @@
+import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
+import { q as variable, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
+import { gcd, integer, Rational, safeNumber } from '../../../../algebra/Rational.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import {
+  enumerationBudget,
+  moduloOne,
+} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { DeterminantCount } from '../../catalogs/DeterminantCounts.js';
+import { splittingIndex } from '../../catalogs/DeterminantJordanCounts.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { centralFrobenius, centralPairing } from '../../symbolic/CentralTorus.js';
+import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
+import { eigenvaluePhase, rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
+import type {
+  DeligneLusztigExpressionSpecialization,
+  EigenvalueExpression,
+} from '../../symbolic/ExpressionTypes.js';
+import {
+  specialLinearSpectrum,
+  specialUnitarySpectrum,
+} from '../../symbolic/signed-cycles/TypeACycles.js';
+import type { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
+import { linearCharacterResidues } from './LinearCharacterDomain.js';
+import { determinantFourierWeight, linearTraceComponents } from './LinearTraceComponents.js';
+import { orderedTraceDegree, orderedLinearDomain } from './LinearTraceDomain.js';
+import { tracePolynomials } from './OrderedTracePolynomial.js';
+import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
+import { unitaryTraceComponents } from './UnitaryTraceComponents.js';
+
+type Source = GeneralLinearCharacterExpression | UnitaryCharacterExpression;
+type Integers = readonly (bigint | number)[];
+
+/** Presentation (T × SL_n)/D in geometric coordinates, including the unitary form. */
+export interface TypeACentralQuotient {
+  /** Order m dividing n. Only its prime-to-characteristic part acts on points. */
+  readonly kernelOrder: number;
+  /** Coordinates b for the generator (b/m, 1/m) of D in turns. Omit for zero coordinates. */
+  readonly kernelCoordinates?: Integers;
+  /** Finite part of Frobenius on columns in T. Defaults to the identity. */
+  readonly frobenius?: Matrix;
+  /** Total budget of ordinary and compressed terms. */
+  readonly maximumTerms?: number;
+}
+
+/** A character on the central fibre product and the ordinary GL or GU exponents. */
+export interface TypeACentralCharacter
+  extends Pick<DeligneLusztigExpressionSpecialization, 'fieldSize' | 'character'> {
+  /** Weight of θ on the correcting scalar ξ. Defaults to the inverse scalar exponent plus the least compatible nonnegative multiple of q−ε. */
+  readonly scalarWeight?: number | bigint;
+  /** Integral weight of θ on T. Defaults to zero. */
+  readonly torusWeight?: Integers;
+}
+
+/** A lift (t,ξ⁻¹g) of a rational class. The source expression supplies g. */
+export interface IntermediateTypeAPoint
+  extends TypeACentralCharacter,
+    Pick<DeligneLusztigExpressionSpecialization, 'eigenvalues'> {
+  /** Phase of ξ in turns, with det(g)=ξ^n. */
+  readonly scalar: Rational;
+  /** Coordinates of t in turns. */
+  readonly torus?: readonly Rational[];
+  /** Whittaker Jordan-basis or Hermitian cut determinant of the class origin. */
+  readonly originPower: number;
+  /** Relative determinant class of g over the origin. Defaults to zero. */
+  readonly labelPower?: number;
+  /** Additive scale for the absolute trace normalization. */
+  readonly additiveCharacterSquareClass?: 1 | -1;
+}
+
+/** Symbolic congruences on the central character in Theorem 35.2. */
+export interface TypeACentralConditions {
+  /** Multiply by the full-group exponents and add scalarWeight modulo scalarModulus. */
+  readonly scalarCoefficients: readonly number[];
+  readonly scalarModulus: LaurentPolynomial;
+  /** Pair with torusWeight and subtract scalarWeight modulo the geometric kernel order. */
+  readonly kernelCoordinates: readonly bigint[];
+  readonly kernelOrder: number;
+}
+
+/** Indices of the two determinant stabilizers and the degree of an individual row. */
+export interface TypeARestriction {
+  /** Full stabilizer order h, before passage to the intermediate group. */
+  readonly fullOrder: number;
+  /** Number h₀ of individual characters on the quotient. */
+  readonly order: number;
+  /** Power of the full generating intertwiner used for the ordering. */
+  readonly stride: number;
+  /** Geometric order of D in this characteristic. */
+  readonly kernelOrder: number;
+  /** Scalar coordinate of θ, including the chosen extension. */
+  readonly scalarWeight: bigint;
+  readonly degree: RationalLaurentPolynomial;
+}
+
+/** Ordinary character packet on a central quotient with linear or unitary Frobenius. */
+export interface IntermediateTypeACharacter {
+  readonly source: Source;
+  readonly dimension: number;
+  readonly centralConditions: TypeACentralConditions;
+  /** Index of the available determinants K₀ in K. */
+  readonly determinantIndex: DeterminantCount;
+  /** Number of relative determinant marks before central fusion. */
+  readonly classIndex: DeterminantCount;
+  /** Formal determinant of the marked linear or Hermitian matrix. */
+  readonly determinant: EigenvalueExpression;
+  /** Validate both character congruences and compute the actual splitting order. */
+  restriction(character: TypeACentralCharacter): TypeARestriction;
+  /** Return the h₀ polynomials in eigenvalue order for A^(h/h₀), starting at one. */
+  values(point: IntermediateTypeAPoint): readonly Polynomial[];
+}
+
+function geometricOrder(order: number, field: FiniteField): number {
+  let m = order;
+  while (m % field.characteristic === 0) {
+    m /= field.characteristic;
+  }
+  return m;
+}
+
+function powerPermutation(generator: readonly number[], power: number): number[] {
+  return generator.map((_, i) => {
+    let j = i;
+    for (let k = 0; k < power; k++) {
+      j = generator[j];
+    }
+    return j;
+  });
+}
+
+/**
+ * Descend an ordinary GL or GU expression to (T × SL_n)/D.
+ * The central kernel is generated by (b/m,1/m) in turns. Supply the
+ * determinant of the correcting scalar even on nonlifting rational classes.
+ * @example
+ * const x = symbolicConstant(1);
+ * const lift=generalLinearCharacterExpression(rootdatum('gl',2),{factors:[{degree:1,partition:[2],character:'r'}]},[{degree:1,element:x,partition:[2]}]);
+ * intermediateTypeACharacter(lift,{kernelOrder:2}).determinantIndex.evaluate(5).toBigInt(); // 1n
+ */
+export function intermediateTypeACharacter(
+  source: Source,
+  group: TypeACentralQuotient,
+): IntermediateTypeACharacter {
+  const dimension = source.naturalWeights.length;
+  const { kernelOrder: m } = group;
+  if (!Number.isSafeInteger(m) || m < 1 || dimension % m !== 0) {
+    throw new RangeError('The central kernel order must divide the dimension');
+  }
+  const limit = enumerationBudget(group.maximumTerms ?? 100000, 'maximumTerms');
+  const rank = group.frobenius?.length ?? group.kernelCoordinates?.length ?? 0;
+  const frobenius = centralFrobenius(rank, group.frobenius);
+  const b = Object.freeze((group.kernelCoordinates ?? Array<bigint>(rank).fill(0n)).map(integer));
+  if (b.length !== rank) {
+    throw new RangeError('Supply the central kernel in the torus basis');
+  }
+  const coordinates = source.characterCoordinates;
+  let step: 1 | -1 = 1;
+  let determinant: EigenvalueExpression;
+  if (source instanceof UnitaryCharacterExpression) {
+    step = -1;
+    determinant = specialUnitarySpectrum(source.parameter).determinant;
+  } else {
+    determinant = specialLinearSpectrum(source.parameter).determinant;
+  }
+  const scalarCoefficients = Object.freeze(source.character.factors.map(primaryBlockSize));
+  const centralConditions = Object.freeze({
+    scalarCoefficients,
+    scalarModulus: variable.sub(step),
+    kernelOrder: m,
+    kernelCoordinates: b,
+  });
+  // The p-part removed from m is coprime to q−ε, so n/m gives the same index.
+  const quotient = [{ degree: 1, partition: [dimension / m] }];
+  const determinantIndex = splittingIndex(step, quotient);
+  const classIndex = splittingIndex(step, [...source.parameter, ...quotient]);
+
+  function restrict(input: TypeACentralCharacter) {
+    const field = finiteField(input.fieldSize, 0);
+    const { q } = field;
+    const kernelOrder = geometricOrder(m, field);
+    const modulus = BigInt(kernelOrder);
+    for (const [i, row] of frobenius.entries()) {
+      const image = row.reduce((s, x, j) => s + BigInt(x) * b[j], 0n);
+      if ((image - BigInt(step) * b[i]) % modulus !== 0n) {
+        throw new RangeError('The central kernel must be Frobenius stable');
+      }
+    }
+    const { residues, stabilizer } = linearCharacterResidues(
+      source.character,
+      coordinates,
+      source.characterConditions,
+      q,
+      input.character,
+      step,
+    );
+    const exponent = residues.reduce((s, x, i) => s + x * BigInt(scalarCoefficients[i]), 0n);
+    let scalarWeight = integer(input.scalarWeight ?? -exponent);
+    if ((scalarWeight + exponent) % (q - BigInt(step)) !== 0n) {
+      throw new RangeError('The scalar weight must cancel the full central character');
+    }
+    const torusWeight = (input.torusWeight ?? Array<bigint>(rank).fill(0n)).map(integer);
+    if (torusWeight.length !== rank) {
+      throw new RangeError('Supply one central weight per torus direction');
+    }
+    const target = b.reduce((s, x, i) => s + x * torusWeight[i], 0n);
+    if (input.scalarWeight === undefined) {
+      // All extensions have the same residue on rational scalars.
+      // At most m shifts exhaust their restrictions to the geometric kernel.
+      for (let k = 1; k < kernelOrder && (target - scalarWeight) % modulus !== 0n; k++) {
+        scalarWeight += q - BigInt(step);
+      }
+    }
+    if ((target - scalarWeight) % modulus !== 0n) {
+      throw new RangeError('The central character must kill the geometric kernel');
+    }
+    const fullOrder = stabilizer.rationalOrder;
+    const order = safeNumber(gcd(BigInt(fullOrder), determinantIndex.evaluate(q).toBigInt()));
+    const degree = orderedTraceDegree(source.degree, order);
+    const label = Object.freeze({
+      fullOrder,
+      order,
+      stride: fullOrder / order,
+      kernelOrder,
+      scalarWeight,
+      degree,
+    });
+    return { label, field, residues, stabilizer, torusWeight };
+  }
+
+  function values(point: IntermediateTypeAPoint): readonly Polynomial[] {
+    const { label, field, residues, stabilizer, torusWeight } = restrict(point);
+    const { order, kernelOrder, scalarWeight } = label;
+    const { q } = field;
+    const { values: phases } = validatedEigenvalues(
+      source.parameter.map((p) => p.element),
+      source.conditions,
+      point,
+    );
+    const xi = point.scalar;
+    const discrepancy = xi.mul(1n - BigInt(step) * q);
+    if (discrepancy.mul(kernelOrder).denominator !== 1n) {
+      throw new RangeError('The correcting scalar must have discrepancy in the central kernel');
+    }
+    const t = centralPairing(
+      q,
+      frobenius,
+      torusWeight,
+      point.torus ?? [],
+      b.map((x) => discrepancy.mul(x)),
+    );
+    if (
+      moduloOne(eigenvaluePhase(determinant, q, phases).sub(xi.mul(dimension))).numerator !== 0n
+    ) {
+      throw new RangeError(
+        'The full matrix determinant must equal the correcting scalar to the nth power',
+      );
+    }
+    const mark = point.labelPower ?? 0;
+    if (
+      !Number.isSafeInteger(mark) ||
+      mark < 0 ||
+      BigInt(mark) >= classIndex.evaluate(q).toBigInt()
+    ) {
+      throw new RangeError('Choose a relative determinant label in the intermediate class fibre');
+    }
+    const square = point.additiveCharacterSquareClass ?? 1;
+    if (square === -1 && field.characteristic === 2) {
+      throw new RangeError('Every additive scale in characteristic two is a square');
+    }
+    // Translation by 1/h₀ on the decorated slots is the h/h₀ power
+    // of the rational generator. The stored permutation is geometric.
+    const selection = orderedLinearDomain(source.character, {
+      order,
+      index: 0,
+      originPower: point.originPower,
+      additiveCharacterSquareClass: square,
+      determinantPermutation: powerPermutation(
+        stabilizer.generatorPermutation,
+        stabilizer.geometricOrder / order,
+      ),
+    });
+    let components;
+    if (source instanceof UnitaryCharacterExpression) {
+      components = unitaryTraceComponents(source, selection, limit);
+    } else {
+      components = linearTraceComponents(source, selection, limit);
+    }
+    const traces = tracePolynomials(
+      components,
+      source.character,
+      field,
+      phases,
+      residues,
+      step,
+      square,
+    );
+    const theta = rootOfUnity(moduloOne(t.add(xi.mul(scalarWeight))));
+    return Object.freeze(
+      Array.from({ length: order }, (_, index) => {
+        const power = mark + selection.originPower - index;
+        let value = new Polynomial([]);
+        for (const part of traces) {
+          value = value.add(part.value.scale(determinantFourierWeight(part.order, power)));
+        }
+        return value.scale(theta);
+      }),
+    );
+  }
+
+  return Object.freeze({
+    source,
+    dimension,
+    centralConditions,
+    determinantIndex,
+    classIndex,
+    determinant,
+    values,
+    restriction(input: TypeACentralCharacter): TypeARestriction {
+      return restrict(input).label;
+    },
+  });
+}

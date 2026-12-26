@@ -61,7 +61,12 @@ export class OrderedSpecialUnitaryCharacterExpression {
     this.conditions = source.conditions;
     this.determinantTwist = source.determinantTwist;
     this.degree = orderedTraceDegree(source.degree, selection.order);
-    this.components = unitaryTraceComponents(source, this.selection, maximumTerms);
+    this.components = unitaryTraceComponents(
+      source.lift,
+      this.selection,
+      maximumTerms,
+      source.parameter.labelPower,
+    );
     this.terms = Object.freeze(
       this.components.flatMap((component) =>
         component.source.terms.map((term) =>

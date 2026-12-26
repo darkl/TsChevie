@@ -1,0 +1,217 @@
+import { expect, it } from 'vitest';
+import { unitaryPlaneTraces } from './fixtures/finite-field/UnitaryPlaneTraces.ts';
+import * as api from '../src/index.js';
+
+const { Rational, CyclotomicHalfPolynomial, intermediateTypeACharacter } = api;
+const zero = new Rational(0);
+const one = new CyclotomicHalfPolynomial([1]);
+const q = new CyclotomicHalfPolynomial([1], 1);
+type Step = 1 | -1;
+type Source = api.GeneralLinearCharacterExpression | api.UnitaryCharacterExpression;
+
+function principal(step: Step, partitions: readonly (readonly number[])[]): Source {
+  const n = partitions.flat().reduce((a, b) => a + b, 0);
+  const character = {
+    factors: Array.from({ length: n }, (_, i) => ({
+      degree: 1,
+      partition: [1],
+      character: 'a' + i,
+    })),
+  };
+  const primary = partitions.map((partition, i) => {
+    let element = api.symbolicElement('b' + i, { fieldDegree: 1 });
+    if (step === -1) {
+      element = api.symbolicElement('b' + i, { fieldDegree: 2, norm: api.symbolicConstant(1) });
+    }
+    return { degree: 1, partition, element };
+  });
+  if (step === 1) {
+    return api.generalLinearCharacterExpression(api.rootdatum('gl', n), character, primary);
+  }
+  return api.unitaryCharacterExpression(api.rootdatum('u', n), character, primary);
+}
+
+// §35. A pair of 3-chains with scalar discrepancy −1. The degree-three
+// coefficient of (1+X³)(1+ζ₃X³) cancels θ. For GU the ordinary and
+// compressed split-spectrum rows each have Lusztig–Srinivasan sign −1.
+it('uses full determinant traces on both nonlifting classes of the linear and unitary six-space', () => {
+  for (const [step, fieldSize] of [
+    [1, 19],
+    [-1, 17],
+  ] as const) {
+    const row = intermediateTypeACharacter(principal(step, [[3], [3]]), { kernelOrder: 2 });
+    const point = {
+      fieldSize,
+      character: [0, 6, 12, 2, 8, 14],
+      scalarWeight: -6,
+      scalar: new Rational(1, 36),
+      eigenvalues: { b0: zero, b1: new Rational(1, 18) },
+      originPower: 0,
+    };
+    expect(row.determinantIndex.evaluate(fieldSize).toBigInt()).toBe(3n);
+    expect(row.restriction(point)).toMatchObject({ order: 3, fullOrder: 3, kernelOrder: 2 });
+    const a = one.add(q.mul(q).scale(2)).scale(new Rational(step, 3));
+    const b = one.add(q.mul(q).scale(-1)).scale(new Rational(step, 3));
+    const values = row.values(point);
+    expect(values).toEqual([a, b, b]);
+    expect(row.values({ ...point, labelPower: 1 })).toEqual([b, a, b]);
+    expect(row.values({ ...point, originPower: -1 })).toEqual([b, b, a]);
+    if (step === 1) {
+      expect(values.map((x) => x.evaluate(19).toBigInt())).toEqual([241n, -120n, -120n]);
+    }
+    expect(() => row.values({ ...point, scalar: zero })).toThrow(/determinant/);
+    expect(() => row.values({ ...point, scalarWeight: -5 })).toThrow(/scalar/);
+    expect(() => row.values({ ...point, labelPower: 3 })).toThrow(/label/);
+  }
+});
+
+it('uses the square of the order-four intertwiner when just two powers descend', () => {
+  for (const [step, fieldSize] of [
+    [1, 5],
+    [-1, 3],
+  ] as const) {
+    const row = intermediateTypeACharacter(principal(step, [[4]]), { kernelOrder: 2 });
+    const point = {
+      fieldSize,
+      character: [0, 1, 2, 3],
+      scalarWeight: -6,
+      scalar: zero,
+      eigenvalues: { b0: zero },
+      originPower: 0,
+    };
+    expect(row.restriction(point)).toMatchObject({ fullOrder: 4, order: 2 });
+    const pair = row.values(point);
+    expect(pair[0].add(pair[1])).toEqual(one);
+    // The compressed GU₂ row has degree-one factors on the anisotropic torus.
+    // Its regular unipotent value is −1, whereas the GL₂ value is +1.
+    expect(pair[0].add(pair[1].scale(-1))).toEqual(q.scale(step));
+    expect(row.values({ ...point, labelPower: 1 })).toEqual([...pair].reverse());
+    expect(row.values({ ...point, scalar: new Rational(1, 2) })).toEqual(pair);
+  }
+});
+
+it('tests the two independent central relations and the actual torus cocycle before any vanishing', () => {
+  const lift = principal(1, [[1], [1]]);
+  const point = {
+    fieldSize: 3,
+    character: [0, 1],
+    scalarWeight: -1,
+    scalar: new Rational(1, 4),
+    eigenvalues: { b0: zero, b1: new Rational(1, 2) },
+    originPower: 0,
+  };
+  const quotient = intermediateTypeACharacter(lift, { kernelOrder: 2 });
+  expect(() => quotient.restriction(point)).toThrow(/kernel/);
+  const extension = intermediateTypeACharacter(lift, {
+    kernelOrder: 2,
+    kernelCoordinates: [-1],
+    frobenius: [[1]],
+  });
+  const x = { ...point, torus: [new Rational(1, 4)], torusWeight: [1] };
+  expect(extension.restriction(x).order).toBe(1);
+  expect(() => extension.values({ ...x, torus: [zero] })).toThrow(/Frobenius/);
+  expect(() => extension.values({ ...x, torusWeight: [0] })).toThrow(/kernel/);
+  expect(() => extension.values({ ...x, scalarWeight: 0 })).toThrow(/scalar/);
+});
+
+it('retains nontrivial Frobenius on the central torus and ignores infinitesimal kernel factors', () => {
+  const lift = principal(-1, [[3]]);
+  const row = intermediateTypeACharacter(lift, {
+    kernelOrder: 3,
+    kernelCoordinates: [1, -1],
+    frobenius: [
+      [0, 1],
+      [1, 0],
+    ],
+  });
+  const point = {
+    fieldSize: 3,
+    character: [0, 1, 2],
+    scalarWeight: -3,
+    scalar: zero,
+    eigenvalues: { b0: zero },
+    torus: [new Rational(1, 8), new Rational(3, 8)],
+    torusWeight: [1, 0],
+    originPower: 0,
+  };
+  expect(row.restriction(point)).toMatchObject({ order: 1, kernelOrder: 1 });
+  expect(row.values(point)).toEqual([one.scale(api.CyclotomicNumber.rootOfUnity(8).neg())]);
+});
+
+it('descends the three independently counted GU4 plane traces, including a mixed argument', () => {
+  const expected = unitaryPlaneTraces();
+  const element = api.symbolicElement('x', { fieldDegree: 2, norm: api.symbolicConstant(1) });
+  const other = api.symbolicElement('y', { fieldDegree: 2, norm: api.symbolicConstant(1) });
+  const row = { factors: [{ degree: 2, partition: [2], character: 'r' }] };
+  for (const [i, primary] of [
+    [{ degree: 1, partition: [4], element }],
+    [{ degree: 1, partition: [2, 2], element }],
+    [
+      { degree: 1, partition: [2], element },
+      { degree: 1, partition: [2], element: other },
+    ],
+  ].entries()) {
+    const lift = api.unitaryCharacterExpression(api.rootdatum('u', 4), row, primary);
+    const packet = intermediateTypeACharacter(lift, { kernelOrder: 2 });
+    const data = {
+      fieldSize: 3,
+      character: [1],
+      eigenvalues: { x: zero, y: new Rational(1, 2) },
+      scalar: zero,
+      originPower: 0,
+    };
+    const [a, b] = packet.values(data);
+    const difference = a.add(b.scale(-1));
+    let power = 1;
+    if (i === 1) {
+      power = 2;
+    }
+    expect(difference).toEqual(new CyclotomicHalfPolynomial([-1], power));
+    expect(difference.evaluate(3).toBigInt()).toBe(BigInt(expected[i]));
+    expect(packet.values({ ...data, labelPower: 1 })).toEqual([b, a]);
+  }
+});
+
+it('uses the cubic projector on a regular twelve-chain in both families and small fields', () => {
+  for (const [step, fields] of [
+    [1, [4, 7, 25]],
+    [-1, [2, 5, 8]],
+  ] as const) {
+    const row = {
+      factors: ['a', 'b', 'c'].map((character) => ({ degree: 1, partition: [4], character })),
+    };
+    let lift: Source;
+    if (step === 1) {
+      lift = api.generalLinearCharacterExpression(api.rootdatum('gl', 12), row, [
+        { degree: 1, partition: [12], element: api.symbolicConstant(1) },
+      ]);
+    } else {
+      const element = api.symbolicElement('x', { fieldDegree: 2, norm: api.symbolicConstant(1) });
+      lift = api.unitaryCharacterExpression(api.rootdatum('u', 12), row, [
+        { degree: 1, partition: [12], element },
+      ]);
+    }
+    const packet = intermediateTypeACharacter(lift, { kernelOrder: 2 });
+    for (const fieldSize of fields) {
+      const t = (fieldSize - step) / 3;
+      const data = {
+        fieldSize,
+        character: [0, t, 2 * t],
+        scalar: zero,
+        eigenvalues: { x: zero },
+        originPower: 0,
+      };
+      const [a, b, c] = packet.values(data);
+      expect(a.add(b).add(c)).toEqual(one);
+      expect(b).toEqual(c);
+      expect(a.add(b.scale(-1))).toEqual(new CyclotomicHalfPolynomial([1], 4));
+    }
+  }
+});
+
+it('chooses a compatible scalar extension when the full inverse weight needs adjustment', () => {
+  const row = intermediateTypeACharacter(principal(1, [[3]]), { kernelOrder: 3 });
+  const input = { fieldSize: 5, character: [0, 1, 2] };
+  expect(row.restriction(input).scalarWeight).toBe(-3n);
+  expect(row.restriction({ ...input, character: [0, 1, 3] }).scalarWeight).toBe(0n);
+});

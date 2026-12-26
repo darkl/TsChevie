@@ -270,3 +270,13 @@ export type {
   OrderedUnitaryTerm,
   SpecializedOrderedUnitaryCharacter,
 } from './irreducible/type-a/OrderedUnitaryTypes.js';
+
+export {
+  intermediateTypeACharacter,
+  type IntermediateTypeACharacter,
+  type IntermediateTypeAPoint,
+  type TypeACentralCharacter,
+  type TypeACentralQuotient,
+  type TypeACentralConditions,
+  type TypeARestriction,
+} from './irreducible/type-a/IntermediateTypeA.js';

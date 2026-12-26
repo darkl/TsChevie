@@ -7,7 +7,6 @@ import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { OrderedLinearConstituent, OrderedLinearComponent } from './OrderedLinearTypes.js';
 import type { GeneralLinearJordanCharacter, LinearJordanPrimary } from './LinearCharacterTypes.js';
-import type { SpecialLinearCharacterExpression } from './LinearCharacterDescent.js';
 import { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
 import { compressLinearCharacter } from './LinearTraceDomain.js';
 
@@ -61,6 +60,19 @@ export function linearCoefficientProduct(
   return new RationalLaurentPolynomial(a.numerator.mul(b.numerator), a.denominator * b.denominator);
 }
 
+/** A relative class label selects the Ramanujan sum for a single constituent.
+ * Without it, keep each divisor trace divided by the index for the full packet. */
+export function componentWeight(
+  d: number,
+  selection: OrderedLinearConstituent,
+  labelPower?: number,
+): number {
+  if (labelPower === undefined) {
+    return 1;
+  }
+  return determinantFourierWeight(d, labelPower + selection.originPower - selection.index);
+}
+
 /** Symbolic interval lengths fixing the row-zero Whittaker line. */
 export function linearWhittakerIntervals(
   character: GeneralLinearJordanCharacter,
@@ -78,13 +90,14 @@ export function linearWhittakerIntervals(
 
 /** Construct the cyclic Fourier formula from ordinary GL expressions in dimensions n/d. */
 export function linearTraceComponents(
-  source: SpecialLinearCharacterExpression,
+  source: GeneralLinearCharacterExpression,
   selection: OrderedLinearConstituent,
   maximumTerms: number,
+  labelPower?: number,
 ): readonly OrderedLinearComponent[] {
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
   const h = selection.order,
-    n = source.parameter.dimension;
+    n = source.naturalWeights.length;
   if (n % h !== 0) {
     throw new RangeError('The constituent order must divide the natural dimension');
   }
@@ -92,7 +105,7 @@ export function linearTraceComponents(
     Object.freeze({
       order: 1,
       coefficient: new RationalLaurentPolynomial(1, h),
-      source: source.lift,
+      source,
       coordinates: Object.freeze(
         source.character.factors.map((_, sourceCoordinate) =>
           Object.freeze({
@@ -107,11 +120,11 @@ export function linearTraceComponents(
   ];
   let count = source.terms.length;
   for (let d = 2; d <= h; d++) {
-    if (h % d !== 0 || source.parameter.unipotentPartition.some((k) => k % d !== 0)) {
+    if (h % d !== 0 || source.parameter.some((p) => p.partition.some((k) => k % d !== 0))) {
       continue;
     }
     const compressed = compressLinearCharacter(source.character, selection, d);
-    const primary = source.parameter.parameter.primary.map((p) =>
+    const primary = source.parameter.map((p) =>
       Object.freeze({
         ...p,
         partition: Object.freeze(p.partition.map((k) => k / d)),
@@ -119,10 +132,7 @@ export function linearTraceComponents(
     );
     const m = n / d;
     const { k, b } = linearTraceStatistics(primary);
-    const r = determinantFourierWeight(
-      d,
-      source.parameter.labelPower + selection.originPower - selection.index,
-    );
+    const r = componentWeight(d, selection, labelPower);
     const coefficient = new RationalLaurentPolynomial(
       q.pow((d - 1) * k).mul((-1) ** ((d - 1) * b) * r),
       h,

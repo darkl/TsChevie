@@ -16,7 +16,8 @@ import type {
   LinearCharacterTerm,
   LinearJordanPrimary,
 } from './LinearCharacterTypes.js';
-import type { UnitaryRegularScalar } from './OrderedUnitaryTypes.js';
+import type { OrderedLinearComponent } from './OrderedLinearTypes.js';
+import type { OrderedUnitaryComponent, UnitaryRegularScalar } from './OrderedUnitaryTypes.js';
 import { compressedLinearResidues, orderedTraceSpecialization } from './LinearTraceDomain.js';
 import { linearGaussPolynomial, quadraticGaussPower } from './LinearTraceGauss.js';
 import type { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
@@ -112,13 +113,36 @@ export function orderedTracePolynomial(
     row.conditions,
     options,
   );
-  let result = new CyclotomicHalfPolynomial([]);
-  for (const part of row.components) {
+  const parts = tracePolynomials(
+    row.components,
+    row.character,
+    field,
+    values,
+    residues,
+    step,
+    square,
+  );
+  return parts.reduce((total, part) => total.add(part.value), new CyclotomicHalfPolynomial([]));
+}
+
+/** Evaluate the full-group intertwiners on one validated linear or Hermitian class.
+ * The support condition involves the Jordan lengths alone (Lemma 35.1). */
+export function tracePolynomials(
+  components: readonly (OrderedLinearComponent | OrderedUnitaryComponent)[],
+  character: GeneralLinearJordanCharacter,
+  field: FiniteField,
+  values: ReadonlyMap<string, Rational>,
+  residues: readonly bigint[],
+  step: 1 | -1,
+  square: 1 | -1,
+): readonly { readonly order: number; readonly value: CyclotomicHalfPolynomial }[] {
+  const result = [];
+  for (const part of components) {
     if (part.coefficient.isZero) {
       continue;
     }
     const smaller = compressedLinearResidues(
-      row.character,
+      character,
       part.coordinates,
       part.source.character.factors.map((f) => f.degree),
       field.q,
@@ -132,9 +156,8 @@ export function orderedTracePolynomial(
     if ('regularScalar' in part && part.regularScalar !== undefined) {
       weight = applyUnitaryRegularScalar(weight, part.regularScalar, field, square);
     }
-    result = result.add(
-      weight.mul(linearPhasePolynomial(part.source.terms, field.q, values, smaller)),
-    );
+    const value = weight.mul(linearPhasePolynomial(part.source.terms, field.q, values, smaller));
+    result.push({ order: part.order, value });
   }
   return result;
 }

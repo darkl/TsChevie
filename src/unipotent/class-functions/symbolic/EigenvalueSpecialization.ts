@@ -59,7 +59,8 @@ export function eigenvaluePhase(
   );
 }
 
-function rootOfUnity(value: Rational): CyclotomicNumber {
+/** Evaluate an exact reduced phase in turns. */
+export function rootOfUnity(value: Rational): CyclotomicNumber {
   return CyclotomicNumber.rootOfUnity(safeNumber(value.denominator), safeNumber(value.numerator));
 }
 
