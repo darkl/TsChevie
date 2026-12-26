@@ -446,3 +446,417 @@ the reference norm, and the lower bounds just proved
 exhaust it, including in the vacuum case. This proves
 all absolute values and excludes any further entries.
 \end{proof}
+\subsection{Calibrating every cycle}
+
+Put $J_w=\prod J_{j,\tau}^{m_{j,\tau}}$. On vacuum
+input write $L_w$ for the induction in the first
+orientation alone, with the product of
+\eqref{eq:gr-block} on its Levi. Thus for $r>0$
+\[
+          J_w 1=(L_w+L_w^R)/\sqrt2,\qquad
+                \delta=\nu(w)=\prod\tau^{m_{j,\tau}} .
+\]
+Fix a regular unipotent $u_r$ with chains $(4r-1,1)$
+and both primitive signs positive in the convention
+of \eqref{eq:joint-sign}. Use a square reflection on
+the line, so that $u_r$ is fixed. Define
+\[
+             b_w=L_w(u_r)/g_q^r .
+\]
+The notation $b_w$ here denotes a number, as opposed
+to the block function in \eqref{eq:gr-block}.
+
+\begin{lem}\label{lem:gr-cal}
+The numbers $b_w$ are signs, computable by the regular
+restriction rule in Theorem~\ref{thm:ell}. Order the
+even difference of the trivial connected label by
+$E_{T_r^\delta}(u_r)=g_q^r$. In these orders
+\begin{equation}\label{eq:gr-cal}
+ E_{T_r^\delta}
+       =\sum_{\substack{[w]\subset W_r\\\nu(w)=\delta}}
+                     \frac{\sqrt2\, b_w}{z_w} J_w 1 ,
+      \qquad W_r=C_2\wr S_r^{\rm perm},
+\end{equation}
+where $S_r^{\rm perm}$ is the symmetric group.
+In particular for $d'=(j,\tau)$ the required
+distinguished matrix entry of $J_{d'}$ is
+\[
+         a_{d'}(k,\delta)=
+         \begin{cases}
+           \sqrt2\, b_{(d')}&k=0,\ \delta=+,\\
+           b_{w\cup d'}/b_w&k>0,\quad |w|=k,\ \nu(w)=\delta .
+         \end{cases}
+\]
+Here $|w|$ denotes the number of letters.
+\end{lem}
+\begin{proof}
+By $(G')$ in the proof of Theorem~\ref{thm:ell},
+$L_w(u_r)$ is the product of the values at a regular
+tuple, using the corrected transport there. Its ratio
+to $g_q^r$ is a sign by \eqref{eq:gr-block}, since
+$g_{q^j}^2=g_q^{2j}$.
+
+Apply \eqref{eq:ell-sem} to the component exchanging
+the factors in matching frames. Its fixed Weyl group
+is the diagonal $W(D_r)$, with the trivial group for
+$r=1$. In either factor Frobenius has signed permutation
+part of sign $\delta$, the same in both frames.
+Thus as the fixed Weyl group varies the actual signed
+permutation runs once over that coset. The fixed
+torus identifies the two coordinates in each matched
+pair, giving exactly the Levi with two-blocks. Reversing
+one frame gives the other component and the other end
+orientation. This also follows by taking the two
+half weights in Lemma~\ref{lem:ell-list}. Use the
+component giving our first orientation.
+
+Its summands $P_{a,w'}$ are proportional to the corresponding
+$L_w$. Indeed on the connected scalar torus both use the
+quadratic block characters, and on $z$ both are positive.
+The regular tuple transforms by the same determinant
+signs by Lemma~\ref{lem:ell-list}. There are no other
+semisimple positions in the source, by the proof of
+\eqref{eq:ell-scale}. The value of $P_{a,w'}$ at $u_r$
+is independent of $w'$ by that equation and diagonal
+covariance, since $u_r$ is a fixed regular class. Hence
+the proportionality is a common scalar times $b_w$.
+Taking the component Fourier sum of the four semisimple
+members and then projecting to the even part gives
+one even difference up to sign by
+Proposition~\ref{prop:graph-project}. These are exactly
+the trivial connected labels by semisimple Jordan
+decomposition. Grouping the coset by signed permutation
+types gives weights $2/z_w$ because the coset has half
+the group order. This shows proportionality to the
+right side of \eqref{eq:gr-cal}, including when a type
+splits under the even signed group: our comparison was
+made at the regular class separately for each summand.
+
+By the commutators the $J_w 1$ are orthogonal of squared
+norm $z_w$. The displayed expression thus has norm one
+and takes value $g_q^r$ at $u_r$. It has real coefficients
+in the difference basis by Proposition~\ref{prop:gr-ind}.
+The proportionality is therefore a sign and establishes
+the order. Finally the coefficient of $J_w 1$ at
+$T_r^\delta$ is $\sqrt2\, b_w$. The uniqueness of the
+predecessor of a distinguished symbol now gives the
+entry formula, independent of the choice of $w$.
+\end{proof}
+
+On each input rank and sign multiply $H_{d'}$ by
+$a_{d'}(k,\delta)$ divided by the distinguished entry
+of $H_{d'}$. Write $A_{d'}$ for the resulting operator.
+By Theorem~\ref{thm:ab-rigid} and
+Proposition~\ref{prop:gr-ind} there are orders on all
+the $E_U$ such that the isometry $\Phi$ from the symbol
+basis to these vectors, taking the vacuum to itself,
+satisfies
+\begin{equation}\label{eq:gr-inter}
+                        \Phi A_{d'}=J_{d'}\Phi .
+\end{equation}
+The distinguished orders are unchanged. In particular
+the $A_{d'}$ commute. This construction uses no
+unknown matrix entries. The remaining choice of sign
+on an initial vector of the common downward kernel
+will be determined next.
+
+\subsection{The additional starting functions}
+
+Let $d=4l$, $l\ge1$, and $r_0=d^2/4$. For either sign
+$\delta$ take a real unit vector $p_{d,\delta}$ on
+the line of Lemma~\ref{lem:ab-primitive}. It can be
+formed by the two-colour change of basis there. Use
+the triangular dimensions $T_i$ and partitions
+$\lambda_i$ of Section~\ref{sec:triangular}.
+Choose $y=su$ in the vector group with the following
+data, fixing an actual representative.
+\[
+ \begin{array}{c|cc}
+                   &s=+1&s=-1\\ \hline
+ \text{dimension}  & T_d & T_{d-1}\\
+ \text{partition}  &\lambda_d&\lambda_{d-1}
+ \end{array}
+\]
+Use positive primitive signs on all chains. The
+dimensions are even and each space has square determinant
+in the quadratic convention, so the total space is
+split and $s\in N_{r_0}$. Define the function
+\begin{equation}\label{eq:gr-mark}
+    M_\delta\big((-I)^e\,{}^x y\big)=\delta^e\eta(x),
+                 \qquad e=0,1,\quad x\in S_{r_0},
+\end{equation}
+zero elsewhere. The two assignments are distinct.
+All chain reflections have square spinor norm and
+the remaining centralizer radical has odd order, so
+this is well defined. In particular the choice of $y$
+includes its rational mark within the vector class.
+
+\begin{prop}\label{prop:gr-prim}
+Write $E_d=(d^3-d)/3$. For a sign $\zeta_{d,\delta}$
+one has
+\begin{equation}\label{eq:gr-seed}
+     \Phi p_{d,\delta}
+         =\zeta_{d,\delta}\,2^{d/2-1}q^{E_d/4}M_\delta .
+\end{equation}
+\end{prop}
+\begin{proof}
+The common downward kernel is unchanged by the sign
+normalizations, which are constant on each rank and
+Witt sign. The image is absolutely cuspidal. Indeed
+in any proper Levi refine the balanced linear blocks
+as in Proposition~\ref{prop:gr-ind} and use transitivity,
+leaving one cycle for the last induction. The odd
+part is orthogonal by reflection, also when the two
+end orientations must be averaged. The even part is
+killed by the downward condition. If a residual space
+of dimension two is written as a torus, its individual
+coordinate is unbalanced and contributes nothing.
+
+Apply Lemma~\ref{lem:ordsource-local} to this cuspidal
+function on spin. The argument leading to
+\eqref{eq:triangular-choice} applies to a linear
+combination: the connected centralizer has no central
+torus, and the local functions are cuspidal traces.
+Their sign on the covering kernel of each orthogonal
+factor is negative by conjugation with cocycle $z$,
+even though the functions on the group descend to
+$N_{r_0}$. Thus the possible ambient partition is
+$\lambda_i\cup\lambda_j$ with $T_i+T_j=d^2$, $i\ge j$,
+by the spin correspondence \cite[II, \S14]{Dis}.
+Both dimensions are even here. The proof of
+Lemma~\ref{lem:triangular-detect}, using linearity in
+\eqref{eq:triangular-twist}, gives a generalized
+Gelfand--Graev occurrence in at least one constituent
+of the combination.
+
+Every constituent occurring has the same lowest
+degree exponent. In fact all the symbols have singles
+$0,\ldots,d-1$ with no doubles. The exponent on one
+factor is
+\[
+        a=\sum_{0\le i<j<d} i-
+                       \sum_{t=1}^{d/2}\binom{2t-2}{2}
+\]
+by the even symbol degree formula \cite{Lu84,GM}.
+The two factors give $2a$ since the prime-to-$p$ index
+and component factors do not affect the exponent.
+Alvis--Curtis duality acts by a scalar on the
+absolutely cuspidal function. It therefore permutes
+the constituents of its support up to signs. As in
+Section~\ref{sec:cores}, the wave-front bound
+\cite[Lemma 14.15]{TGG}, \cite[\S2.12]{TT} gives
+centralizer dimension at least
+\[
+                       2r_0+4a=E_d .
+\]
+The prefix-sum comparison following
+\eqref{eq:triangular-bound} used only $T_i+T_j=d^2$
+and the two lists with spacing four. It therefore gives
+$i=d$, $j=d-1$ here too.
+
+Evenness is now essential. Every single chain reflection
+centralizes the vector element, and the function transforms
+by $\eta$ under the full isometry group. Thus all primitive
+signs are positive, by \eqref{eq:joint-sign} and the
+reflection calculation there. There is one vector special
+orthogonal class for each assignment, since a chain
+reflection corrects determinant. The two are related
+by $-I$ with sign $\delta$ by \eqref{eq:gr-central},
+as $r_0$ is even. Covariance therefore gives a multiple
+of $M_\delta$.
+
+Each vector centralizer has order $2^{d-1}q^{E_d/2}$
+by the alternating-column count at the end of
+Section~\ref{sec:triangular}. There are two classes in
+the vector norm. Unit norm gives the indicated absolute
+value. For reality invert by negating alternate levels
+of each odd chain. On length $2j+1$ negate the odd
+levels from zero. They have spinor sign
+$\kappa(-1)^{\lceil j/2\rceil}$ by the hyperbolic planes
+and middle line calculation of
+Section~\ref{sec:triangular}, now with positive
+primitive sign. The product over $0\le j<d$ is
+$\kappa(-1)^{d^2/4}=1$. Correct determinant if necessary
+by a chain reflection. Inversion thus preserves the
+mark, and complex conjugation is inversion on this
+real linear combination of irreducibles. This proves
+\eqref{eq:gr-seed}.
+\end{proof}
+\subsection{The formula and the remaining sign test}
+
+Include $p_0=1$ with image the vacuum in the list of
+initial vectors, and write $F_p=\Phi p$, as specified
+by \eqref{eq:gr-seed} in positive rank. Write $A_w$
+for the corresponding monomial in the $A_{d'}$.
+We state the formula with the sign test as part of
+the prescription. All scalar products in the symbol
+space are real.
+
+\begin{thm}\label{thm:gr-values}
+For every nondegenerate equal label $U$ and every
+odd $q$ the following evaluates the two ordered
+differences in the four-member case of
+Proposition~\ref{prop:graph-pairs} with square
+multiplier:
+\begin{align}
+   E_U(x)&=\sum_{p,[w]}
+       \frac{\pair{U}{A_w p}}{z_w}\,(J_w F_p)(x),
+                    \label{eq:gr-eval}\\
+   P_U(x)&=E_U(x)+E_U^{h_0}(x).
+                    \label{eq:gr-fourier}
+\end{align}
+Here $U$ in the scalar product means its unit symbol
+vector. Sum over the initial vectors and signed cycle
+types of the required total rank and Witt sign.
+At each new rank $r_0=d^2/4$ and sign $\delta$ choose
+any distribution $U$ of $0,\ldots,d-1$ of this sign.
+Use the unique choice in \eqref{eq:gr-seed} for which,
+at the reference $y=su$ of \eqref{eq:gr-mark},
+\begin{equation}\label{eq:gr-mod}
+ \frac{\chi_{\kappa(2)}(y)+E_U(y)}2
+       -\frac{\chi_{\kappa(2)}(u)+E_U(u)}2
+                      \ \in\ 2\overline{\Z}.
+\end{equation}
+Here $\overline{\Z}$ denotes the algebraic integers
+and the ordinary row is that of $U,U$.
+
+The signed sum in \eqref{eq:gr-fourier} has the
+component of Proposition~\ref{prop:graph-project}.
+The actual four characters in these orders are
+\[
+ \frac{\chi_{\kappa(2)}\pm E_U}{2},
+       \qquad
+ \frac{\chi_{-\kappa(2)}\pm E_U^{h_0}}2
+                         \quad\text{on }N_r .
+\]
+The two signs in each pair mean the indicated sum
+first and difference second. The same values apply
+on spin after vector projection. The first formula
+also evaluates the even combination for a degenerate
+symbol in our basis convention.
+\end{thm}
+\begin{proof}
+By \eqref{eq:gr-inter} and
+Lemma~\ref{lem:ab-primitive} the $A_w p$ are an
+orthogonal basis of squared norms $z_w$, with one
+monomial per cycle type and starting vector. Indeed
+the sign changes on the shifts multiply each monomial
+on a homogeneous input by a single sign. Expansion in
+this basis proves \eqref{eq:gr-eval} for actual orders,
+before the signs in \eqref{eq:gr-seed} have been found.
+
+Proceed in increasing rank. At $r_0$ the only new
+term of the required Witt sign has $w$ empty. Every
+distribution in the test is nondegenerate and its
+coefficient there is $\pm 2^{1-d/2}$. The term vanishes
+at $u$ and contributes $\pm q^{E_d/4}$ at $y$.
+An actual character satisfies \eqref{eq:gr-mod}:
+$s$ is a commuting involution on its representation,
+and subtracting the value at $u$ gives minus twice
+the trace of $u$ on the negative eigenspace. Changing
+the proposed sign changes the left side by
+$\pm q^{E_d/4}$, an odd integer. Thus exactly one
+choice works, and one test serves the entire line.
+Equivalently the test can be made on the numerator
+modulo four. It requires exact cyclotomic arithmetic,
+with no choice based on numerical approximation.
+Finally Lemma~\ref{lem:gr-ext} and
+Proposition~\ref{prop:graph-project} identify the
+two rows, the Fourier sum and the four members.
+\end{proof}
+
+These orders are fixed by the stated rational frames,
+regular reference, choice of real symbol orbit vectors
+and the transport by $h_0$. Changing a symbol vector
+sign away from the distinguished labels can reverse
+the corresponding ordered pair. The test
+\eqref{eq:gr-mod} fixes the relative sign of an
+entire cuspidal contribution. It does not by itself
+identify a named basis in a character table with
+unspecified rational marks. For the trivial connected
+label one can compare directly with the pinned order
+of Theorem~\ref{thm:ell} by its value at $u_r$.
+
+\subsection{Using the formula on mixed classes}
+
+For clarity we describe the unipotent data needed in
+\eqref{eq:gr-eval}. All inductions in that equation
+can be taken from a single Levi for each monomial.
+For the vacuum use both orientations as in
+Lemma~\ref{lem:gr-cal}. For $L_w$ use
+\eqref{eq:ell-local}, with the product of the actual
+block values \eqref{eq:gr-block} on the regular tuple.
+Thus the constant is $\prod_{j,\tau}g_{q^j}^{m_{j,\tau}}$
+for $Y$ formed with our transported references.
+Both central lifts are to be tested. The value on
+$z$ is positive. This also provides a way to compute
+$b_w$ without constructing a regular restriction map.
+
+For a positive initial rank choose one spin lift of
+each of $s,-s$ in \eqref{eq:gr-mark}, denoted by $t_e$
+for $e=0,1$. In the separating Levi form all block
+scalars $\alpha$ and $\theta(\alpha)$ as for
+\eqref{eq:rel-local-sum}. Thus for a cycle $(j,\tau)$
+try $a^{q^j-\tau}=1$ among the eigenvalues of the
+argument, and use the determinant root $a$ in the
+scalar lift. The factor of $\theta$ is $\kappa_\tau(a)$.
+For an argument $\tilde s v$ in spin set
+$H=C_{G_r}(\tilde s)$. For each $t=\alpha t_e$
+conjugate to $\tilde s$ choose $a_t$ with
+$a_t t a_t^{-1}=\tilde s$, let $K_t$ be its centralizer
+in the separating Levi, and on unipotents there put
+\[
+          f_t(v')=Y(v'_{\rm blocks})\,
+                 M_\delta(t_e v'_{\rm res}),
+\]
+using vector projection in the mark, with $\delta$
+the \emph{initial} Witt sign. Extend by zero. Then
+\begin{align}
+ (J_w F_p)(\tilde s v)
+    ={}&\zeta_{d,\delta}2^{d/2-1}q^{E_d/4}
+                 \prod_{j,\tau}g_{q^j}^{m_{j,\tau}}
+                 \notag\\
+       &{}\cdot \sum_{e,\alpha}
+               \theta(\alpha)
+               \big(R_{{}^{a_t}K_t}^{H}
+                          ({}^{a_t}f_t)\big)(v) .
+                    \label{eq:gr-local}
+\end{align}
+Here only the retained positions are summed. Indeed
+the product calculation in Proposition~\ref{prop:gr-ind}
+forces these sources, and each residual semisimple
+assignment gives one rational spin class. A reflection
+in each sign space, of the same norm class, reverses
+the volume by conjugation and lifts in product to spin.
+Thus the two lifts in a single assignment are conjugate.
+The two assignments themselves have distinct dimensions.
+Now the local character formula and the transporter
+count of \eqref{eq:rel-local-sum} give
+\eqref{eq:gr-local} without another index.
+
+On the covering product of $H$ use precisely the
+procedure following \eqref{eq:rel-local-sum}. The
+two seeds are $\lambda_d,\lambda_{d-1}$ in the assigned
+order, both with positive primitive signs. On each
+use the sign of the proper conjugator. This product
+agrees with the transported mark up to the scalar
+obtained at the transported reference tuple, by
+\eqref{eq:gr-mark}. Both seed dimensions are even
+with square determinant, so one must keep both
+faithful local systems when projecting. Use
+\eqref{eq:rel-twist} on each enlarged seed and
+\eqref{eq:ell-a} on the free factors. This is justified
+by the same central isogeny, covariance and flag
+calculation as there. In particular the rational
+conjugator and the character of a block scalar have
+separate roles. Forgetting the former would replace
+a difference by a function constant on its two
+rational marks.
+
+The result treats two rational orthogonal factors
+with equal nondegenerate labels. It makes no
+identification of the two end orientations in the
+nonsquare-multiplier series, or of an individual
+difference from a relative fork with the even
+combination. Mixtures with additional exceptional
+slots also require a separate calculation.
