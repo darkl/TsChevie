@@ -18,11 +18,11 @@ distinct slots interchanged by negation. Every such pair in
 the rules below must have matching partitions, constant on
 the Frobenius orbit.
 
-| Centralizer data                                                                                       | Scope and output                                                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No $x^2=\mu$. Negation is present in the dual Weyl group.                                              | Theorem 19.1 gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. In Spin of type D require even rank.                                                                                                                                                                                                 |
-| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | Theorem 20.1 gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. With no other slots, [Theorem 23.1](signed-cuspidal.md) gives the difference for the cuspidal symbol. |
-| Split half-spin in dimension $2n$ with even $n\ge4$.                                                   | Theorem 21.1 applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test.                                                                                                                                                                         |
+| Centralizer data                                                                                       | Scope and output                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No $x^2=\mu$. Negation is present in the dual Weyl group.                                              | Theorem 19.1 gives both rows if the partition on the slot $x^2=-\mu$ has minimal 2-core. This includes an absent slot. [Theorem 25.1](staircase-cores.md) covers every larger core. In Spin of type D require even rank.                                                                                                    |
+| Type B, nonsquare $\mu$, two spaces of dimension $2r$ at $c,-c$, $c^2=\mu$. All other slots exchanged. | Theorem 20.1 gives the complete signed difference for every defect-one label on the $\mathrm{Sp}_{2r}(q^2)$ return, including nonuniform labels. The [ordinary formula](ordinary-sources.md) of Theorem 22.6 gives the full pair sum at every defect. [Section 24](relative-signs.md) gives every higher-defect difference. |
+| Split half-spin in dimension $2n$ with even $n\ge4$.                                                   | Theorem 21.1 applies on both cosets of the rational spin image, for every semisimple and regular row of §17 and for the entire stated domain of §19 with the quotient lattice test.                                                                                                                                         |
 
 In both first cases the geometric and rational component groups
 have order two. Write $a$ for the nonidentity component,
@@ -74,7 +74,7 @@ The proof that the Fourier vectors are individual differences
 uses integer induction, parity, the exact norms and the
 one-box branching graph. Larger 2-cores in the first case
 and larger defects in the second are orthogonal to the
-entire specified image. They need additional inducing data.
+entire specified image. Their additional inducing data are given by [Section 25](staircase-cores.md) and [Section 24](relative-signs.md), respectively.
 
 ## Ordinary input at exchanged symplectic spaces
 
@@ -112,11 +112,14 @@ by a congruence. On mixed classes the induction uses the shifted
 generalized Green row on the positive space, with the ordinary
 Green rows on the other factors. This gives the whole pair
 sum also for nonuniform labels. Section 23 computes the signed
-cuspidal difference in the pure series. The signed calculation
-leaves open other higher defects, the separately rational exceptional
-spaces, the analogous orthogonal factors with graph components
-and combinations of both exceptional slot types outside the
-labels of §17.
+cuspidal difference in the pure series. [Section 24](relative-signs.md)
+allows all higher defects and additional exchanged slots.
+Separately rational exceptional spaces and combinations of both
+exceptional slot types outside §17 require further input. In the
+pure orthogonal case [Section 26](orthogonal-graph-pairs.md)
+gives the rational pair test and projects a single signed Fourier
+sum onto the two differences when the multiplier is square and
+there are four members. Evaluating that sum in general is open.
 
 ## Half-spin on the other coset
 

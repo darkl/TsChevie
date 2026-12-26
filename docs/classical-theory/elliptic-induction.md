@@ -185,4 +185,7 @@ give the individual differences for the indicated minimal
 2-cores and for defect-one symplectic labels on the quadratic
 return. They separate the remaining ordinary and signed
 coefficient problems and give the lifted transport on both
-half-spin cosets for the stated labels.
+half-spin cosets for the stated labels. On spin the
+[relative signs](relative-signs.md) cover every higher defect
+for the quadratic return, and the [staircase calculation](staircase-cores.md)
+covers the larger cores in the separate self-opposite case.

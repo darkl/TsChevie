@@ -1,0 +1,214 @@
+\section{Two orthogonal factors and the graph action}
+\label{sec:graph-pairs}
+
+In even dimension the slot with $x^2=\mu$ introduces a
+new issue. Even if both orthogonal factors have the same
+unipotent label, a diagonal orbit can have \emph{four}
+members. To evaluate the spinor restrictions one needs
+two differences. We determine when this happens in the
+pure case and, for a square multiplier, reduce the two
+differences to one function and a sign test on an ordinary
+orthogonal extension. The reduction does not compute that
+function.
+
+Take $q$ odd, $r\ge2$ and
+$\widehat G=\mathrm{Spin}_{4r}^{\epsilon}(q)$ with either
+Witt sign. In the adjoint dual take a rational point with
+a rational proper similitude lift having just the two
+eigenvalues $c,-c$, each of multiplicity $2r$, where
+$c^2=\mu$ is the multiplier. We use the component pairing
+of Section~\ref{sec:ell}. An element of the diagonal
+group from a vector isometry of nonsquare spinor norm
+has cocycle $z$. Call two different characters exchanged
+by this element a spinor pair.
+
+\begin{prop}\label{prop:graph-pairs}
+For $\epsilon=-$ there is no spinor pair in this series.
+For $\epsilon=+$ the rational dual component group is
+$\{1,a,b,ab\}$, where $a$ is simultaneous improper
+isometry and $b$ exchanges the two eigenspaces in
+matching frames. The following rules give the subgroup
+$A_U$ stabilizing a connected unipotent label $U$.
+Write $\iota$ for graph action on a single orthogonal
+label, interchanging the two forks and fixing
+nondegenerate labels.
+\begin{enumerate}
+\item For square $\mu$ use two labels $U_+,U_-$ in
+the same Witt form. The elements $a,b,ab$ belong to
+$A_U$ respectively when both labels are graph fixed,
+when $U_-=U_+$, and when $U_-=\iota U_+$.
+\item For nonsquare $\mu$ use a single split orthogonal
+label over $q^2$. Then $b\in A_U$, and $a\in A_U$
+exactly when $\iota U=U$.
+\end{enumerate}
+The diagonal orbit over the component orbit of $U$
+has $|A_U|$ members. It consists of spinor pairs if
+and only if $b$ or $ab$ belongs to $A_U$.
+\end{prop}
+\begin{proof}
+On the similitude lift a projective centralizer element
+acts by $1$ or $-1$, by comparison of multipliers.
+Geometrically scale to isometries. Those preserving both
+spaces have determinants equal on the two spaces, giving
+the component $a$ beside the identity. A block exchange
+is proper since $2r$ is even. It gives the two further
+components $b,ab$ and the group is elementary abelian.
+The component $a$ pairs trivially with the cocycle $z$,
+the other two nonidentity components negatively, by the
+vector commutator calculation in Section~\ref{sec:ell}.
+
+Take orthonormal geometric frames on the two spaces.
+Frobenius on the coordinates consists of field power,
+possibly the block exchange, and two orthogonal matrices
+of determinants $\epsilon_1,\epsilon_2$. Their product
+is $\epsilon$, by the discriminant criterion in dimension
+$4r$. In the case of two rational spaces the two Witt
+signs have this same product. Conjugating the exchange
+by Frobenius therefore gives $b$ if $\epsilon=+$ and
+$ab$ otherwise. In the latter case only $1,a$ are fixed.
+In the former case with rational spaces match the two
+rational forms isometrically, using a common orientation
+for their labels. With exchanged spaces, Frobenius squared
+has determinant sign $\epsilon_1\epsilon_2=1$ on the first
+space. Thus its form over $q^2$ is split. Choose a split
+frame there and its Frobenius image on the second. In
+this frame the exchange acts on the return by field
+Frobenius, fixing the unipotent labels. This follows
+also from the one-symbol formula of
+Section~\ref{sec:orth}: field action preserves primitive
+square classes, the two oriented torus types and the
+split pinning. Simultaneous improper isometry acts by
+the ordinary graph action in each description. Central
+tori and isogenies do not change the unipotent labels.
+This gives the listed tests. Changing the matching by
+an improper frame change also interchanges the names
+$b,ab$.
+
+Finally, in a regular embedding a connected label
+determines one row above the given series. Its stabilizing
+quotient twists correspond to the components stabilizing
+that label, by the central commutator pairing
+\cite[\S\S8--11]{Bonnafe}. Restriction is multiplicity
+free \cite{Lu88}, with the constituents forming a torsor
+under $\widehat{A_U}$ by the same pairing. Equivalently
+the diagonal action on the constituents is obtained by
+restricting $\pi$ of Section~\ref{sec:ell} to $A_U$.
+The test at $z$ now proves the assertions.
+\end{proof}
+
+\subsection{Separating the two differences by a reflection}
+
+Suppose henceforth that $\epsilon=+$, the multiplier is
+square and $U_+=U_-$ is graph fixed. Normalize the dual
+lift by dividing by $c$. The four members descend to
+$N=\Omega_{4r}^+(q)$ since the covering character is
+positive. Put $S=\SO_{4r}^+(q)$, $O=\Or_{4r}^+(q)$
+and $\eta=\kappa\circ\mathrm{sn}$ on $O$, using the
+quadratic form convention of Section~\ref{sec:signed}.
+There are two rows $\chi,\chi'$ of $S$ over these data,
+the two nondegenerate choices of Section~\ref{sec:orth}.
+Their restrictions are the two spinor pair sums.
+Indeed induction from $N$ to $S$ identifies each orbit
+of size two with a unique irreducible, and the two
+choices have the prescribed series by restriction of
+rational series. Both rows are invariant under improper
+isometry and are exchanged by a proper nonsquare
+similitude, as in the two-symbol calculation for
+similitudes. Choose such a similitude $h$ by scaling
+one maximal isotropic space by a nonsquare, and write
+$\chi'=\chi^h$ with conjugation on functions by pullback.
+Fix a reflection $R$ in a line of square value.
+
+\begin{prop}\label{prop:graph-project}
+Let $\widetilde\chi$ be either extension of $\chi$ to
+$O$. For any $y\in O\setminus S$ with
+$\widetilde\chi(y)\ne0$ put $\sigma=\eta(y)$. Such
+points exist and the sign is independent of the point
+and the extension. Choose either order for the difference
+$D$ under $\chi$ and put $D'=D^h$ under $\chi'$.
+For $P=D+D'$ one has
+\begin{equation}\label{eq:graph-project}
+           D=\tfrac12(P+\sigma P^R),\qquad
+           D'=\tfrac12(P-\sigma P^R).
+\end{equation}
+The function $P$ is the unscaled component Fourier sum
+for the unique $t\in\{b,ab\}$ with
+$\lambda_t(\partial h)=1$, up to common sign. Here
+$\partial h$ is the cocycle obtained by geometric scaling
+as in \eqref{eq:core-mark}.
+\end{prop}
+\begin{proof}
+The self-twist $\chi\eta=\chi$ on $S$ means that
+$\widetilde\chi\eta$ is either $\widetilde\chi$ or
+$\widetilde\chi\det$. The outer part of the character
+has squared absolute sum $|S|$ by orthogonality, so it
+distinguishes the cases, giving $\sigma=+1$ or $-1$
+respectively. Changing the extension by determinant
+does not affect the test. On a representation extending
+$\chi$, let $T$ be a spinor self-twist intertwiner for
+$S$ with $T^2=1$. Its eigenspaces give the pair.
+Uniqueness up to scalar and the preceding alternative
+give
+\[
+      T\widetilde\rho(R)T^{-1}
+                         =\sigma\widetilde\rho(R),
+\]
+since $\eta(R)=1$. Hence $D^R=\sigma D$. Conjugation
+by $h$ scales every reflection norm by a nonsquare,
+so $\eta^h=\eta\det$ on $O$. The other extension pair
+therefore has the opposite test and
+$(D')^R=-\sigma D'$. This proves
+\eqref{eq:graph-project}.
+
+For the last assertion $h^2$ acts by an element of $N$:
+after removing the scalar its determinant on the chosen
+maximal isotropic space is an even power of the multiplier
+of $h$. Thus $P^h=P$. The diagonal class of $h$ is
+independent of the cocycle $z$ since it has nonsquare
+multiplier. Under $z$ the function $P$ has eigenvalue
+minus. These two eigenvalues specify one component $t$,
+as claimed. More explicitly, on indexing the four rows
+by $\xi\in\widehat{A_U}$ from either origin the sum is
+$\pm\sum_\xi\xi(t)\rho_\xi$. This follows from the two
+eigenvalues and the unit coefficients of $P$.
+\end{proof}
+
+Thus a single such Fourier sum suffices. The test for
+$\sigma$ uses the ordinary outer values and involves
+no sign comparison between two different extensions.
+One must still compute the signed sum $P$ on actual
+classes. In particular a principal torus projection
+of the two ordinary rows does not supply it. For a
+nonsquare multiplier an improper isometry need not
+preserve the rational dual class: on the exchanged
+spaces any rational isometry centralizing the lift
+has matching determinants and is proper. The reflection
+argument above is restricted to the square case.
+
+\subsection{A check of the permutation action}
+
+For $r=2,q=3$ take two split four-spaces in the dual
+and the trivial label on both, or the Steinberg label
+on both. The four degrees on $N$ are respectively
+\[
+ \frac{(3^4-1)^2(3^2-1)(3^6-1)}
+           {4(3^2-1)^4}=2275,\qquad
+                     3^4\cdot2275=184275
+\]
+by Jordan degrees. The rows descend through minus
+identity: in a split torus the two negative coordinates
+each contribute the same quadratic sign there.
+In \texttt{O8+(3)} of \cite{CT} list the four rows
+of either degree in table order. For both lists the
+three fusions to the versions of
+\texttt{O8+(3).2\_1} give permutations
+$(12)(34),(13)(24),(14)(23)$, and the two fusions
+to the versions of \texttt{O8+(3).2\_2} give
+$(34),(12)$. These can be read by testing constancy
+on fusion fibres, first on individual rows and then
+on sums of two rows. For the first pairing, subtracting
+the corresponding two averages and taking scalar products
+on all $114$ columns gives two diagonal blocks with
+entries $\delta_{ij}-1/2$ and zero between the blocks.
+This checks the permutation pattern without assigning
+absolute triality labels.

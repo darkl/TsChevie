@@ -90,7 +90,8 @@ that selects the adjacent triangular indices $d,d-1$.
 Knowing the absolute multiplicities does not yet fix the
 relative signs of all inductions on larger symbols.
 Theorem 23.1 fixes the initial difference independently of
-those signs.
+those signs. The [ordered induction formula](relative-signs.md)
+fixes the remaining signs for every symbol on this return.
 
 ## Checks
 

@@ -1,0 +1,1016 @@
+\section{Relative signs in all odd defects on a quadratic return}
+\label{sec:rel}
+
+Proposition~\ref{prop:triangular-K} gives the support and
+absolute values of a matrix. Even on adding one letter,
+the two possible signs of the cycle have the same ordinary
+comparison. We will distinguish them using an element of
+the group. The unipotent part of this element is obtained
+by lengthening just one of the chains of
+Theorem~\ref{thm:triangular}. This also gives a uniform way
+to use the formula without choosing compatible extensions
+of cuspidal local systems in different ranks.
+
+Keep the pure quadratic return with nonsquare multiplier
+of Section~\ref{sec:triangular}, now of rank
+\[
+       r=h(h+1)+m,\qquad h\ge1,\quad d=2h+1,\quad m\ge0 .
+\]
+Use $G_m=\mathrm{Spin}_{d^2+4m}(q)$, $q$ odd. Take all
+symbols of absolute defect $d$. With the longer row first,
+the two beta sets give the bipartitions $(\alpha,\beta)$ of
+$m$. Write $\mathcal D_m$ for the span of the individual
+differences, with half scalar product. Call $((m),\varnothing)$
+the row. It specializes to the cuspidal symbol at $m=0$.
+Write $W_m$ for the signed permutation group,
+$\varphi_{\alpha,\beta}$ for its characters in the conventions
+of Section~\ref{sec:dom}, and $z_w=|C_{W_m}(w)|$.
+
+Use the reference class and primitive signs of
+Theorem~\ref{thm:triangular}. Add $2m$ hyperbolic planes
+to the space of dimension $T_d$, keeping its sign as an
+eigenspace. Replace the chain of length $2d-1$ there by
+a chain of length $2d-1+4m$, keeping its primitive sign.
+The form is the required one since the extra levels make
+hyperbolic pairs. The negative space still has square
+determinant. Choose a lift $x_m$ of a representative and put
+\begin{equation}\label{eq:rel-constant}
+ C_m=\xi\,2^h q^{(d^3-d)/12}g_q^m,\qquad
+ g_q=\begin{cases}
+ \sqrt q&q\equiv1\pmod4,\\
+ i\sqrt q&q\equiv3\pmod4 .
+ \end{cases}
+\end{equation}
+Here $\xi$ is unchanged from $m=0$.
+
+For $w\in W_m$ separate $m$ two-blocks with signed permutation
+$w$ in the Levi $M_w$ of Section~\ref{sec:triangular}. A
+positive cycle has linear return and a negative one has
+dual return. Use the balanced series and the residual
+cuspidal label. Denote its single difference in either
+order by $E_w$, and set
+\[
+                  L_w=R_{M_w}^{G_m}E_w .
+\]
+At $m=0$ this means $\Delta_{\rm c}$. Make one choice
+for each conjugacy class of $w$.
+
+\begin{thm}\label{thm:rel}
+We have $L_w(x_m)=\pm C_m$. Put
+\begin{equation}\label{eq:rel-cycle}
+        P_w(x)=C_m\frac{L_w(x)}{L_w(x_m)} .
+\end{equation}
+Then in the orders specified by the formula the individual
+differences on all rational classes are
+\begin{equation}\label{eq:rel-diff}
+       \Delta_{\alpha,\beta}(x)
+           =\sum_{[w]}\frac{\varphi_{\alpha,\beta}(w)}{z_w}
+                                   P_w(x).
+\end{equation}
+In particular the row has value $C_m$ at $x_m$ and all
+other differences of this defect vanish there.
+Together with Theorem~\ref{thm:ordsource} this gives both
+characters by half sum and difference. Defect one is
+covered separately by Theorem~\ref{thm:sq}.
+\end{thm}
+
+\subsection{The cycle basis and duality}
+
+By transitivity and Proposition~\ref{prop:triangular-K},
+$L_w$ belongs to $\mathcal D_m$ and its coefficient on
+the row is a signed unit. Indeed for any prescribed order
+of the cycles there is a unique path to the row and every
+step has absolute coefficient one. The same proposition
+and Corollary~\ref{cor:triangular-abs} show that $E_w$ is
+absolutely cuspidal in $M_w$. Splitting a two-block
+kills it, and in the residual group one can refine all
+separated blocks to two-blocks and use the zero coefficient
+at the cuspidal symbol, as in that corollary.
+
+By Mackey \cite{BM}, only isomorphisms of the two Levis
+can contribute to scalar products of these inductions.
+The residual space has dimension at least nine. In a common
+torus frame the isomorphisms must match all the pairs up to
+simultaneous reversal of their two entries. The relative
+group is $W_m$ and the rational positions are the signed
+identifications intertwining the two permutations, by Lang
+on the Levi. Hence the vectors are orthogonal for different
+types and their half squared norms are at most $z_w$.
+Their number is the dimension of $\mathcal D_m$. Parseval
+at the row gives
+\[
+       1=\sum_{[w]}\frac1{\|L_w\|^2}
+            \ \ge\ \sum_{[w]}\frac1{z_w}=1
+\]
+in the half norm. Thus the bounds are equalities.
+
+Use Alvis--Curtis duality $\mathsf D$ as in
+Section~\ref{sec:ell}. By commutation with induction
+\cite[\S10]{Bonnafe} and cuspidality,
+\begin{equation}\label{eq:rel-dual}
+        \mathsf D L_w=(-1)^m\det(w)L_w .
+\end{equation}
+In fact the ambient split rank is even and the two rank
+signs from $M_w$ and its derived group leave the parity
+of the split rank of its centre. This is the number of
+positive cycles, giving the displayed formula.
+
+\subsection{Detection on the lengthened class}
+
+Write $s$ for the semisimple part of $x_m$ and $\bH$
+for its connected centralizer. Pass to the covering
+product of the spin groups in dimensions $T_d+4m$ and
+$T_{d-1}$. For a function $f$ write $f_s(v)=f(sv)$ on
+unipotents and pull it back to this product. We first
+describe the expansion of $(L_w)_s$ that will be needed.
+All statements about unipotent elements here use their
+unique lifts, without an assumption on surjectivity on
+rational points of the groups.
+
+In $M_w$ a nonzero value of $E_w$ requires a scalar
+semisimple part on each two-block. Indeed covariance by
+the diagonal automorphism on that factor forces the two-chain
+condition of Section~\ref{sec:two-spaces}: any odd chain
+allows a commuting element of nonsquare determinant on
+return. Equivalently this follows from the rank-one
+difference on the derived factor. The connected scalar
+tori of Section~\ref{sec:triangular} lift these scalars,
+so the remaining element is in the rational residual spin
+group. On this product the difference is, up to sign, the
+product of the scalar character and the derived differences
+proved there. Thus the residual element must lie over
+the reference vector class of Theorem~\ref{thm:triangular}.
+To reach $s$, all two-blocks must be on the lengthened
+space. The residual semisimple lift is unique up to rational
+conjugacy since a reflection on each sign space reverses
+the volume. One can choose the two reflecting vectors of
+the same norm class, so the product lifts rationally to spin.
+Consequently the local character formula
+has just one semisimple position in $M_w$, with local Levi
+given by the same $w$ on the lengthened factor. See
+\eqref{eq:ell-pull} for passage through the central covering.
+
+On the residual sign spaces the local functions are linear
+combinations of the faithful cuspidal traces on
+$\lambda_d,\lambda_{d-1}$. Indeed on each partition with
+distinct odd parts the mark transforms by minus under
+the cocycle $z$, and every such system here is cuspidal by
+the rank-zero calculation of Section~\ref{sec:triangular}.
+The other factors carry the regular rank-one systems.
+Thus the generalized Springer blocks in this calculation
+are fixed independently of $w$. On the lengthened factor
+their relative group is $W_m$ with trivial Frobenius
+action, also in the graph form. Permutations and reversals
+are represented in the connected symplectic group on the
+multiplicity space of the two-chains. On the unchanged
+factor the relative group is trivial. The volume in even
+dimension is rational since the determinant is square.
+The systems on the seed factors are therefore stable by
+Proposition~\ref{prop:spinclass}.
+
+Fix one such product block. In it the expansion has the form
+\begin{equation}\label{eq:rel-local}
+        (L_w)_s\big|_{\rm block}
+              =a_w\sum_\rho \varphi_\rho(w) X_\rho ,
+\end{equation}
+where $X_\rho$ are fixed nonzero multiples of the unipotent
+IC functions and $a_w$ can depend on the block. This is
+the generalized Springer expansion used in
+Proposition~\ref{prop:ell-calibrate}. Only the common
+scalar can depend on the transport of the inducing system.
+The comparison applies for every odd $q$ by
+Proposition~\ref{prop:green-field}. We use the action with
+trivial representation on the induced orbit
+\cite[\S\S5,6,8]{BW}. Changing the action by a linear
+character only multiplies $a_w$ by its value at $w$.
+
+In each block the induced orbit on the enlarged space is
+the stated lengthening. A flag exhibiting it takes two
+levels at each end of the longest chain at every step,
+with the isotropic plane at the bottom. Its centralizer
+dimension is the old one plus $2m$, by the orthogonal
+dimension formula. This equals the centralizer dimension
+in the Levi, since a regular two-block contributes two.
+Hence the orbit is open in induction. The flag is unique
+even geometrically. In fact for current largest length
+$l$ and skew shift $L$, the first plane $A$ satisfies
+$L^2A=0$. The largest length in $A^\perp/A$ is at most
+$l-4$, since each subsequent step back from the seed
+adds at most four to the largest length. Thus
+\[
+       L^{l-4}A^\perp\subset A,\qquad
+       \mathrm{im}\,L^2\subset A^\perp,\qquad
+       A=\mathrm{im}\,L^{l-2}.
+\]
+The last space has dimension two. Iterate on the quotient.
+There is just one system with a given faithful central
+character on the open orbit, by the commutator pairing of
+Proposition~\ref{prop:spinclass}. Indeed modulo the centre
+the pairing is nondegenerate, so the twisted group algebra
+for this central character has one-dimensional centre.
+Only $X_{\bf1}$ reaches this orbit in the block.
+
+\begin{lem}\label{lem:rel-detect}
+If $f\in\mathcal D_m$ and $f(x_m)\ne0$, some constituent
+of $\mathsf D f$ occurs in a generalized Gelfand--Graev
+representation for the ambient unipotent partition of $x_m$.
+Here a constituent of a class function means an irreducible
+with nonzero coefficient.
+\end{lem}
+\begin{proof}
+In at least one block the coefficient of $X_{\bf1}$ in
+$f_s$ is nonzero. By \eqref{eq:rel-dual} and
+\eqref{eq:rel-local}, the coefficient of $X_{\det}$ in
+$(\mathsf D f)_s$ in that block is $(-1)^m$ times that
+coefficient. This argument does not require the numbers
+$a_w$ to agree across the blocks.
+
+Apply the Fourier comparison and slice argument (K6)--(K7)
+of Section~\ref{sec:stairs} on the two factors. We give
+the details relevant to this use. The hypotheses on the
+prime, trace form, Cayley map and associated grading are
+as in Lemma~\ref{lem:triangular-detect}. All chains at
+the open orbit are odd, so there is no grade one.
+All relative Frobenius actions are trivial. Extend each
+$X_\rho$ by zero off the nilpotent cone on the Lie algebra,
+using the Cayley identification. The positive Fourier
+transform of $X_{\rho\otimes\det}$, at nilpotent arguments,
+is a nonzero multiple $k_\rho X_\rho$ by
+\cite[Corollary 9.7, Remark 10.7, (10.11), (11.2) and
+Proposition 11.5]{TGG}. The determinant is that of the
+relative reflection representation. Tensor the two
+formulas on the covering product. The Lie algebra, its
+rational elements and the sets of unipotent elements
+are unchanged on passage to $\bH$.
+
+Take $e$ of grade two on the open orbit of the two
+partitions and let $\mathfrak u_H$ consist of the negative
+grades. Write $\psi$ for a nontrivial additive character.
+Summing the transform at $X\in\mathfrak u_H^F$ gives
+\[
+ \frac{\sum_{X\in\mathfrak u_H^F}
+     \psi(-\tr(eX))X_\rho(X)}{|\mathfrak u_H^F|}
+    =k_\rho^{-1}
+       \sum_{Y\in e+(\mathfrak u_H^\perp)^F}
+                         X_{\rho\otimes\det}(Y).
+\]
+The contraction in (K7) puts $e$ in the closure of every
+nilpotent orbit meeting the slice. In the open orbit
+the intersection is one free orbit of the negative
+unipotent group $U_H$. Indeed the homogeneous commutant
+has no negative grades by the same chain calculation,
+and successive corrections use the skew-adjoint commutant
+and Cayley elimination exactly as there. Consequently
+only $\rho=\det$ contributes, with value
+$|U_H|X_{\bf1}(e)/k_{\det}$.
+
+The traces on the open orbit from different blocks are
+linearly independent as $e$ varies over rational forms.
+They are distinct simple systems and one can use all
+rational elements of the covering product, by the chain
+gradings and component orthogonality. Thus the displayed
+average for $(\mathsf D f)_s$ is nonzero for some $e$.
+By \eqref{eq:triangular-twist} it is the trace on the
+ambient inducing-character space, extended linearly to
+$\mathsf D f$. This proves the assertion.
+\end{proof}
+
+Apply the lemma to an individual difference. By
+\cite[Lemma 14.15]{TGG} the wave-front class of the dual
+of either member is its original unipotent support. Its
+centralizer dimension is
+\[
+       (d^2+4m-1)/2 +4a(U)
+\]
+by \cite[\S2.12]{TT} and the Jordan degree argument of
+\eqref{eq:triangular-bound}, with $a(U)$ in the return
+variable. For fixed row lengths $t+d,t$ the variable part
+of $a(U)$ is the sum of pairwise minima of the entries
+in the two rows taken together, counting repeated entries
+\cite{Lu84,GM}. Start with the empty bipartition at these
+lengths. The largest entry is unique and in the longer
+row. Adding boxes cannot decrease any minimum. If any
+entry other than that largest one is increased, its
+minimum with the original largest bead strictly increases.
+Thus the minimum occurs only for the row. In the ambient
+group it gives dimension $E_d+2m$, by
+\eqref{eq:triangular-bound}. This is precisely the
+dimension at the lengthened ambient partition, since
+only its first part has grown. The wave-front dimension
+bound in Lemma~\ref{lem:rel-detect} now excludes every
+other difference at $x_m$.
+
+It remains to find the value there. For $w=1$ use rational
+parabolic induction. The unique flag found above is rational
+and the quotient after each step retains the primitive
+sign, since two levels are removed at each end. The residual
+value is $\pm C_0$ and the scalar lifts of the block signs
+are involutions or identities. On $\SL_2(q)$ the difference
+at a regular unipotent is $\pm g_q$. Indeed the two regular
+classes are interchanged by nonsquare determinant, and
+inversion has determinant sign $\kappa(-1)$. These two
+classes and their central translates exhaust the possible
+support, each with centralizer $2q$. The ordinary squared
+norm two and complex conjugation give the assertion. Thus
+$L_1(x_m)=\pm C_m$. Since every $L_w$ has coefficient
+$\pm1$ on the row, this proves the first assertion of
+Theorem~\ref{thm:rel}. Order the row by its value $C_m$.
+Then every $P_w$ has coefficient one on it.
+
+\subsection{Compatibility of the orders}
+
+Write $\Phi_m$ for the isometry from class functions of
+$W_m$ to $\mathcal D_m$ taking $z_w{\bf1}_{[w]}$ to $P_w$.
+Use the characteristic map with alphabets $X,Y$ as in
+Section~\ref{sec:dom}. We have proved
+$\Phi_m(h_m(X))=\Delta_{(m),\varnothing}$ by taking the
+scalar product with the row and using equality of norms.
+We next need two integral operations on these isometries.
+The issue is that changing the order separately in the
+different terms of an induction would spoil integrality
+of an average.
+
+Separate one cycle $(j,\tau)$ with $\tau=\pm1$ and write
+$k=m-j$. For a difference in $\mathcal D_k$ take the
+individual difference in the separating Levi with this
+residual label. Fix its sign by requiring its restriction
+to the derived product to be
+\[
+                       D_2\boxtimes\Delta ,
+\]
+where $D_2$ is a fixed order of the rank-one difference
+on return and $\Delta$ is the given difference. The
+tensor rule of Section~\ref{sec:triangular} gives a unique
+linear map with this prescription. The label on the
+residual group is unchanged: restriction of the regular
+embedding to the factor transports its torus projections,
+which distinguish its unipotent labels
+\cite[Proposition 3.3]{P1}. In particular restriction to
+the derived product is injective on the indicated
+difference space.
+
+Follow this map by induction to $G_m$ and choose the
+overall sign giving coefficient one from row to row.
+This is possible by Proposition~\ref{prop:triangular-K},
+which also shows that no other input has a coefficient
+at the row. Denote the resulting operation by $I_{j,\tau}$.
+Then
+\begin{equation}\label{eq:rel-insert}
+             I_{j,\tau}P_v=P_{v\cup(j,\tau)} .
+\end{equation}
+Indeed refine the residual group according to $v$. On
+restriction to the derived product, induction from the
+refinement acts by the identity on the first factor and
+by the residual induction on the other. This follows
+by the torus quotient argument of
+Lemma~\ref{lem:all-det-unitary}. The smaller Levi contains
+the connected centre and maps onto the same quotient torus,
+with connected kernel the Levi in the derived group.
+The difference of the refinement restricts there to
+$\pm D_2\boxtimes E_v$ by the tensor rule. To see the
+rule on the \emph{whole} residual Levi, one can first
+restrict both factors further to their derived groups.
+Off the product of this derived group and the connected
+scalar tori the difference vanishes by the two-chain test,
+and on those tori the common scalar character is fixed
+by the balanced dual point. Hence transitivity and
+injectivity give \eqref{eq:rel-insert} up to sign.
+Comparing the two coefficients at the row gives the plus
+sign. In particular the right hand side is independent
+of the order in which the letters were separated.
+
+We give the second operation in detail. Group $j$ letters
+into a single rational split block of dimension $2j$,
+with Levi $M$. In the regular embedding its group is
+$\GL_{2j}(q)\times\mathrm{GSpin}_{d^2+4k}(q)$ with norm
+the product of determinant and residual norm, using the
+usual lift on the hyperbolic summand. Its kernel is $M$.
+The linear label is a partition $\lambda$ of $j$ in
+$\GL_j(q^2)$. Fix either order $D_\lambda$ of the
+difference on $\SL_{2j}(q)$ for this label. There are
+exactly two determinant self-twists of the general linear
+row, since a scalar preserving $\{c,-c\}$ is $1$ or $-1$
+and the two entries are on one orbit. Thus we obtain
+maps $T_\lambda$ to differences on $M$, specified by
+restriction $D_\lambda\boxtimes\Delta$ to its derived
+product. Indeed the product of the two quadratic
+intertwiners on the general linear and general spin
+factors has these signed traces. The common self-twists
+give squared norm two for the restricted sum, and the
+two eigenspaces are exchanged by nonsquare norm. The same
+argument works with the linear block refined into orbits
+of two-blocks, using the product of return determinants
+with field norms. In particular the signs in this
+description are independent of the residual label.
+
+Refine the linear part by $\pi\in S_j$ on its two-blocks,
+all positive, and induce inside $M$. For a fixed residual
+difference the resulting vectors $A_\pi$ for the different
+cycle types are an orthogonal basis with half squared
+norms $|C_{S_j}(\pi)|$, by the refinement calculation of
+Section~\ref{sec:triangular}. Their matrix in the
+$T_\lambda$ is independent of that difference when ordered
+by the product prescription. In fact on the derived
+product the induction is again the exterior induction
+tensored with the identity. The coefficient at
+$T_{(j)}$ is odd by \eqref{eq:dom-par}: the torus on the
+linear return has type $\pi^2$ and the trivial character
+has torus coefficient one. Parseval as above forces every
+such coefficient to have absolute value one. Choose the
+sign of each $A_\pi$ to give coefficient one. Then, as
+maps,
+\[
+                   T_{(j)}
+          =\sum_{[\pi]}\frac{A_\pi}{|C_{S_j}(\pi)|}.
+\]
+
+For induction from $M$ to $G_m$ the ordinary comparison
+at residual label $(\gamma,\delta)$ has coefficients of
+\begin{equation}\label{eq:rel-group}
+       s_\lambda(X\cup Y)s_\gamma(X)s_\delta(Y).
+\end{equation}
+Indeed the Levi is split with a rational parabolic.
+In the Jordan comparison of Section~\ref{sec:sq} expand
+the linear unipotent label in the tori of $\GL_j(q^2)$
+itself. Each positive cycle of length $a$ gives $H_a^+$,
+which acts by $p_a(X)+p_a(Y)$ for any fixed odd defect:
+the crossed beads are precisely the rim-hook height.
+Thus the ordinary multiplicity at the row is one for
+$\lambda=(j)$ and the residual row, zero otherwise.
+The same vanishing holds for differences since rational
+parabolic induction is positive on each constituent.
+In the multiplicity-one case the signed coefficient is
+a unit. Choose its sign to be positive by choosing
+$D_{(j)}$.
+
+For $A_\pi$ followed by this induction, transitivity gives
+$P_{v\cup\pi^+}$ on input $P_v$, up to sign. This is the
+same restriction-to-product argument as for
+\eqref{eq:rel-insert}, now with the refined linear factor
+kept fixed. Here $\pi^+$ has all cycles positive. The
+coefficient at the row again gives the plus sign by the
+two preceding paragraphs. Consequently the image under
+$\Phi_m$ of
+\begin{equation}\label{eq:rel-h}
+          h_j(X\cup Y) f(X,Y)
+\end{equation}
+is integral in individual differences whenever $\Phi_k(f)$
+is integral. This uses the characteristic map identity
+$h_j(X\cup Y)=\sum_{[\pi]}\prod_{a\in\pi}
+(p_a(X)+p_a(Y))/|C_{S_j}(\pi)|$, with cycle lengths
+counted with multiplicity. For $j=m$ its coefficients
+modulo two are precisely those of $h_m(X\cup Y)$ by
+\eqref{eq:dom-par} and \eqref{eq:rel-group}.
+
+\subsection{Identification of the characters}
+
+Induct on $m$ from Theorem~\ref{thm:triangular}.
+Under $\Phi$, insertion of $(j,\tau)$ is multiplication
+by $p_j(X)+\tau p_j(Y)$, by \eqref{eq:rel-insert}.
+Its support on a Schur product of smaller total size and
+the absolute values of its coefficients are the prescribed
+ones by Proposition~\ref{prop:triangular-K}. We may now
+apply the integral argument of Section~\ref{sec:dom}.
+We recall how each ambiguity is removed.
+
+Two different one-box parents share at most one child.
+Their plus scalar product makes their signs there agree,
+so one can order the target differences with all one-box
+plus entries positive. Pairing the minus vectors with
+these plus vectors forces the first- and second-partition
+signs at every child with two parents. The children left
+at any nonempty parent are rectangles in the same single
+partition, so its own plus and minus pairing forces those
+signs as well. For the empty parent use the known row.
+Thus one-box multiplication in each alphabet separately
+is identified. At a mixed child of a longer hook, remove
+one box in the unchanged partition. The corresponding
+one-box vector in that alphabet has just this child in
+common with the cycle vector, fixing its coefficient.
+Since cycle vectors span, all mixed coordinates agree.
+
+Subtract those coordinates from \eqref{eq:rel-h} for
+$f$ a Schur function of positive size in one alphabet.
+This gives integrality for multiplication by $h_j$ in
+that alphabet. At $j=m$ use the known row to obtain the
+other row by subtraction. Jacobi--Trudi and norm one
+now give signed individual differences in all coordinates.
+The one-box vectors recover each predecessor set and hence
+each partition, with the sole ambiguity between the row
+and column of size two. The known row in $X$ and the
+parity of \eqref{eq:rel-h} distinguish them in both
+alphabets. The plus entries give the chosen signs. This
+proves \eqref{eq:rel-diff} and Theorem~\ref{thm:rel}.
+\hfill$\square$
+
+\begin{cor}\label{cor:rel-hooks}
+With these orders the matrix of $I_{j,\tau}$ has entry
+$(-1)^a$ for a rim hook of height $a$ added to the first
+partition and $\tau(-1)^a$ for one added to the second,
+and zero otherwise.
+\end{cor}
+\begin{proof}
+Apply \eqref{eq:rel-insert} and the ordinary rim-hook
+rule to \eqref{eq:rel-diff}.
+\end{proof}
+
+\subsection{The twist for a triangular local system}
+\label{sec:rel-twist}
+
+To use \eqref{eq:rel-cycle} we need the correction for
+transporting a cuspidal system by a signed permutation.
+For the seed $\lambda_i$ there can be several odd chains,
+and the component representation need not be linear.
+We reduce this correction to the regular calculation of
+Bonnaf\'e. In the next proposition the index $i$ is any
+integer at least two and $t\ge0$.
+
+In $J=\mathrm{Spin}_{T_i+4t}$ take the Levi $L$ on $t$
+two-blocks with residual dimension $T_i$, inside the
+parabolic $P$ of the ordered isotropic flag. Here we
+use geometric groups. Take $v$ regular on each two-block
+and of partition $\lambda_i$ on the residual space.
+Take a cuspidal system of covering sign minus there
+and the nontrivial systems on the rank-one factors.
+The product descends to $L$: on the special two-dimensional
+centres its character agrees with that on the residual
+kernel $z$, as required by the connected scalar tori.
+Write $\zeta$ for the resulting character of $A_L(v)$.
+Use representatives of $W_t$ in $C_J^\circ(v)$ as in
+Section~\ref{sec:ell}, transporting the entire component
+mark.
+
+\begin{prop}\label{prop:rel-twist}
+For $w\in W_t$ let $\pi_w$ be its underlying permutation
+and $\nu(w)$ the product of its cycle signs. The correction
+in \eqref{eq:ell-twist} for this datum is
+\begin{equation}\label{eq:rel-twist}
+           \gamma_i(w)=\sgn(\pi_w)\nu(w)^i .
+\end{equation}
+In particular it is the same for both faithful systems
+when the residual dimension is even.
+\end{prop}
+\begin{proof}
+Recall the stabilizer description
+\cite[(3.5), Corollaries 3.13, 6.12 and Proposition 8.5]{BW}.
+Choose $u$ in the induced orbit projecting to $v$, using
+the lengthening of the largest chain by $4t$.
+Here $C_J(u)\subset P$ by flag uniqueness, and
+$A_L(v)=A_J(v)$: the natural map is injective by
+\cite[(3.10)]{BW} and both orders are the same by
+Proposition~\ref{prop:spinclass}. Indeed the two-chains
+add a connected symplectic multiplicity group in $J$,
+while in $L$ the connected scalar tori identify the
+kernel signs of the rank-one factors with $z$.
+The group $N_J(L,v)/C_L^\circ(v)$ is
+$W_t\times A_L(v)$, with the first factor represented in
+$C_J^\circ(v)$. On the marked induction variety the
+stabilizer of the point over $u$ with identity frame is
+the graph of a homomorphism $\phi:W_t\to A_L(v)$.
+The correction is $\zeta(\phi(w))/\zeta(1)$, with inverse
+if the opposite transport is used. We will see that all
+values equal their inverses.
+
+Put $\ell=2i-1$. Keep only the longest residual chain
+and all the two-blocks, giving the subgroup
+$J'=\mathrm{Spin}_{\ell+4t}$ and corresponding
+$P',L',v',u'$. Thus $u'$ is regular, and
+$A_{L'}(v')=A_{J'}(v')=\langle z\rangle$ by the same
+calculation. The graph description applies again.
+We claim that its homomorphism $\phi'$ maps to $\phi$
+under inclusion of this kernel sign.
+
+Here are details of the comparison, since merely comparing
+the two abstract relative Weyl groups would not specify
+the sign. With $V$ the radical of $P$, the marked space
+on the minimal-centralizer open set in \cite[\S3]{BW}
+is the corresponding open part of
+\[
+     J\times^P\big((L/C_L^\circ(v))\times Z(L)^\circ
+                                           \times V\big).
+\]
+The point in question has coordinates
+$[1,1,1,v^{-1}u]$. In the primed space include the group,
+frame and radical coordinates and identify the scalar
+tori. This is well defined since $v$ is the product
+of $v'$ with the fixed unipotent on the discarded chains,
+which commutes with $J'$. In particular the map
+$l z_0 v' l^{-1} x\mapsto l z_0 v l^{-1} x$ in the
+associated bundle respects the $P'$-action. We use the
+open subset mapping into the minimal-centralizer set.
+It contains the marked point by the dimension computation
+for lengthening, and the image there is the indicated
+point over $u$.
+
+The map intertwines the two normalizer actions wherever
+both sides are defined. In fact on the dense open subset
+where the connected centralizer of $z_0$ is the Levi,
+the coordinates are a frame modulo the connected
+centralizer of the seed in the Levi, and $z_0$.
+The action is right translation of the frame with the
+corresponding action on $z_0$. A general $z_0$ is
+regular relative to both Levis. The same representatives
+work on these coordinates: the signed permutations act
+in the symplectic multiplicity space of the two-chains,
+fixing every residual chain, and the other generator
+is $z$. Their lifts in the connected symplectic group
+give the connected-centralizer representatives in both
+groups. Equality on the common domain follows by density,
+since the marked bundle is irreducible and the target
+separated. For an element fixing the primed point this
+domain includes that point. Thus the primed stabilizer
+maps into the other stabilizer, proving the claim about
+the graphs.
+
+Finally $L'$ need not itself support a regular cuspidal
+system. Refine the residual $\ell$-space by its regular
+flag into $\lfloor\ell/4\rfloor$ further two-blocks and
+a space of dimension one or three. Project $u'$ along
+this flag. The resulting smaller Levi is cuspidal for
+the regular system of covering sign minus, as in
+Section~\ref{sec:ell}. Proposition 12.3 of \cite{BW}
+maps the stabilizer for $L'$ into that for this refinement.
+The map on component signs takes $z$ to $z$. On the
+first $t$ letters it is the ordinary inclusion of signed
+permutations with no extra component: in the graded
+representative description in the proof of that proposition
+use the symplectic multiplicity representatives above.
+They commute with the chain gradings on the two-blocks,
+are the identity on the newly refined part and still
+belong to the connected centralizer of the projected
+seed. The graph is therefore read by restricting
+\cite[Table 12.5]{BW} in type B. A block interchange
+has value $z$, and a reversal has value $z$ for
+$\ell\equiv1\bmod4$ and one for $\ell\equiv3\bmod4$.
+Reversals of different letters are conjugate. Since
+$\zeta(z)=-\zeta(1)$, this gives \eqref{eq:rel-twist}.
+The assertion for $t=0$ is empty.
+\end{proof}
+
+\subsection{Evaluation at a mixed element}
+
+Here is a local calculation of the ratio in
+\eqref{eq:rel-cycle}. It uses a single cuspidal mark even
+when the even-dimensional seed has two faithful systems.
+
+In $M_w$ put $t_0$ equal to the semisimple part of the
+chosen residual $x_0$. Choose one regular unipotent on
+each returning two-block, kept fixed throughout this
+calculation. On unipotents of the two-blocks let $Y$ be
+the product of the quadratic two-chain signs relative
+to these choices, zero for a nonregular block. Use the
+actual return field and its linear or unitary determinant.
+Let $\alpha$ run over the rational points of the connected
+block scalar torus. On a cycle $(j,\tau)$ a parameter $a$
+has $a^{q^j-\tau}=1$ and specifies the successive coordinates
+by Frobenius, using inversion on switching to the opposite.
+Lift a block scalar $a I_2$ by determinant root $a$.
+Write $\theta(\alpha)$ for the central character on this
+torus. It is the product of the quadratic characters of
+the cyclic parameter groups. Indeed in the dual torus
+the scalar cocharacter takes the two selected eigenvalues
+to their product divided by the multiplier, here
+$c(-c)/\mu=-1$. This is fixed also by inversion.
+
+For $x=su$ set $H=C_{G_m}(s)$. For each $\alpha$ keep
+$t=\alpha t_0$ if conjugate to $s$ and choose $a_t$
+with $a_t t a_t^{-1}=s$. In forming these tuples it suffices
+to try the eigenvalues of the vector image of $s$ for
+each parameter $a$. Take $K=C_{M_w}(t)$ and on its
+unipotents use
+\[
+        f_t(v)=Y(v_{\rm blocks})\,m(t_0 v_{\rm res}),
+\]
+extended by zero. Here $m(\cdot)$ is the mark of
+Section~\ref{sec:triangular}. Define
+\begin{equation}\label{eq:rel-local-sum}
+       B_w(x)=\sum_{\alpha}
+           \theta(\alpha)
+             \big(R_{{}^{a_t}K}^{H}({}^{a_t}f_t)\big)(u)
+\end{equation}
+over the retained points. Then
+\[
+              P_w(x)= C_m B_w(x)/B_w(x_m).
+\]
+Indeed the two-chain test and the tensor calculation in
+the proof of \eqref{eq:rel-local} exhaust the possible
+semisimple positions. For each tuple there is only one
+residual semisimple class, and different tuples cannot
+be conjugate inside $M_w$. On each position the original
+source equals $\theta(\alpha) f_t$ times the same nonzero
+product of the rank-one values and the cuspidal value,
+up to the single order of $E_w$. The algebraic
+centralizers in $G_m$ and $M_w$ are connected. Thus
+geometric conjugacy of rational points suffices, and
+the transporter and class counts of
+Section~\ref{sec:paired} give \eqref{eq:rel-local-sum}
+with no extra factor. The common multiplier cancels.
+In particular one must retain both the torus parameter
+and the conjugator in this formula. Conjugation to a
+central translate can change the value of the mark.
+
+For completeness the local inductions in
+\eqref{eq:rel-local-sum} may be evaluated as follows.
+\begin{enumerate}
+\item Use \eqref{eq:ell-pull} and the return convention
+of Section~\ref{sec:ell-factors}. On the free factors use
+\eqref{eq:ell-a}. The two sign spaces have the respective
+seed dimensions $T_d,T_{d-1}$ enlarged by multiples of
+four according to which cycles have scalar $+1$ or $-1$.
+The added spaces are split, also on a dual return, as
+in that section. In particular the even residual volume
+is rational.
+\item On each sign factor with seed $\lambda_i$ prescribe
+the primitive signs of the reference residual vector
+class. On the seed space use the function supported on
+this one special orthogonal class, taking the spinor
+sign of a proper conjugator from a reference unipotent
+there. It is well defined since the primitive signs are
+constant on this space. The centralizer consists of
+an odd-order radical and even products of chain
+reflections, all of square spinor norm. Use the product
+with the regular two-chain signs in the Levi. To match
+a twisted Levi, transport the reference tuple by a Lang
+element for a representative in the connected centralizer
+of the seed tuple, as in Section~\ref{sec:ell}. Use the
+same component marks in this transport.
+\item On the covering product these are the required
+source functions up to one scalar. Indeed the allowed
+residual vector classes are a single orbit on each
+factor since a chain reflection corrects the determinant.
+Conjugation on either space by a proper vector isometry
+fixes the semisimple lift and multiplies the mark by
+the spinor sign of that isometry. This proves the product
+rule by covariance, also after transport. Determine the
+scalar by evaluating $\,{}^{a_t}f_t$ on the image of the
+one chosen tuple on which the factor functions are one.
+Choose the residual references by transporting
+the prescribed primitive forms into the two factors.
+This step keeps the orientation of the actual volume.
+\item On a spin factor with $t'$ two-blocks use
+\eqref{eq:ell-matrix} and \eqref{eq:ell-twist} for
+the faithful series of \cite[II, \S14]{Dis} with seed
+$\lambda_i$, relative group $W_{t'}$ and correction
+\eqref{eq:rel-twist}. For $B_1$ there use the two-block
+rational flag rule of Section~\ref{sec:ell} with just
+one change. At the final quotient use the prescribed
+seed function above, zero on all other classes. The
+graph cancellations use only covariance, so the same
+counts apply. If there are two seed systems, project
+on both relevant series using the component traces
+there and add their answers.
+\end{enumerate}
+
+To justify the last step, the seed function has covering
+sign minus and on its geometric orbit is a combination
+of the faithful component traces. All are cuspidal, as
+already seen, and constant multiples are allowed by
+linearity. Relative Frobenius is trivial and the shift
+from IC normalization to the exponents $b_i$ is still
+common to the block. Hence the proof of
+Proposition~\ref{prop:ell-calibrate} applies with
+\cite[Proposition 8.5]{BW} and
+Proposition~\ref{prop:rel-twist} replacing evaluation on
+the regular orbit. Different blocks have disjoint sets of
+pairs, so projection of the untwisted flag value supplies
+the coefficient on each one separately. Marks and finite
+extension traces persist along the same prime progressions
+as there. This proves the formula even when a denominator
+of the rational interpolation needs cancellation. No
+field-size condition enters the calculation.
+
+\subsection{A check using the whole support in relative rank one}
+
+Take $m=1$ and write $P_+,P_-$ for the two cycle columns.
+One can verify the scalar products directly on classes,
+including the coincidence of the two normalized columns
+on both open partitions. We give the calculation since
+omitting the central scalar on a dual block would change
+the identification of the two rows.
+
+Put $A=2^{2h}q^{E_d/2}=|C_0|^2$. In a sign space of
+initial dimension $T_i$, $i=d,d-1$, call the lengthening
+by four the upper partition, and adjoining two parts of
+size two the lower partition. These are the only partitions
+in this rank-one faithful series. Indeed at fixed difference
+of the numbers of odd parts of the two residues modulo four
+the minimum partition is $\lambda_i$. Adding an extra
+pair of opposite residues costs more than four, since
+$i\ge2$. Increasing existing odd parts by a total of
+four can only lengthen the largest, and the only other
+possibility is the pair of even parts.
+
+The following entries are divided by $C_1$ and taken up
+to a simultaneous sign on each vector class. The last
+column gives the vector special orthogonal centralizer
+order divided by $A$.
+\[
+\begin{array}{l|rr|c}
+   & P_+/C_1&P_-/C_1& |C|/A\\ \hline
+ \text{upper in }T_i+4&1&1&q^2\\
+ \text{lower in }T_i+4&q^i(q+1)&q^i(1-q)&q^{2i+4}(1-q^{-2})\\
+ \text{free linear}&2&0&q(q-1)\\
+ \text{free unitary}&0&2&q(q+1)
+\end{array}
+\]
+There is one class per sign and partition, retaining the
+prescribed primitive signs, and respectively $(q-3)/2$
+and $(q-1)/2$ free classes.
+
+Here is a verification. At the lower partition take the
+first line in the rational flag calculation. If its first
+graded component is on an odd chain of length $r\ge5$,
+the second step after graph cancellation must use
+length $r-2$ by the boundary map. This leaves the
+two-chains in the quotient, which is impossible for the
+seed. For $r=3$ the new length-one line is anisotropic
+and there is no old length one. Thus use one of the
+$q+1$ lines on the paired two-chains. Each of the two
+steps allows arbitrary graphs to the $\lfloor i/2\rfloor$
+longer chains. At the second step, in the hyperbolic
+plane of new lines fix the boundary coordinate to one.
+If there is an old length-one line its coordinate is
+arbitrary, and in either case isotropy determines the
+remaining hyperbolic coordinate. The choices have equal
+weight by the unipotent shears fixing the opposite line.
+The remaining primitive forms are unchanged. This gives
+$q^i(q+1)$, while at the upper partition there is one flag.
+The rank-one matrix \eqref{eq:ell-matrix} has subdiagonal
+$q^{-1}$, so the twisted-to-untwisted ratios before
+correction are one at the upper and $(1-q)/(1+q)$ at
+the lower.
+
+For the transport take the reversal in the symplectic
+multiplicity group of the two-chains and solve Lang
+there. This fixes the reference tuple and the scalar
+lifts of $1,-1$ on the block. Hence the extra factor
+between the two columns is $(-1)^i$ by
+\eqref{eq:rel-twist}, times $1$ on the positive space
+and $-1$ on the negative space. The latter is the ratio
+$(-1)^{(q+1)/2}/(-1)^{(q-1)/2}$ at the negative scalar.
+The product is the same for the two adjacent indices,
+so cancels on normalizing at $x_1$. For a free pair of
+eigenvalues the two scalar positions are inverse to
+one another. They have equal quadratic character and
+are interchanged by a rational normalizer of the split
+or nonsplit torus of the same symplectic multiplicity
+group, preserving the regular tuple. Such a representative
+exists by Lang on the torus. The free factor must have
+a regular two-chain. This gives the last two lines and
+the counts, by deleting $1,-1$ and dividing by inversion.
+
+The orthogonal dimension formula gives the stated orders:
+the lower partition increases the first two column
+heights by two, and its reductive part acquires
+$\Sp_2$. The free centralizers are regular centralizers in
+$\GL_2$ or $\GU_2$. The determinant constraint on the
+unchanged odd chains contributes the same factor as in
+$A$. All vector elements counted have two lifts. As
+in Section~\ref{sec:triangular}, the two lifts and the
+half scalar product cancel. Thus the contribution of
+each displayed vector class is $q/(|C|/A)$ times the
+outer product of its two entries. Each sign space
+contributes $2/(q-1)$ and $2/(q+1)$ on the diagonal
+and zero off it. The free rows supply the rest, giving
+$2I_2$. Hence the two differences $(P_+\pm P_-)/2$
+are orthonormal in half norm. With ordinary scalar
+products the four individual rows after subtracting
+their respective pair averages have Gram matrix
+\[
+                  I_2\otimes
+             \frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+This calculation uses only one value over each vector
+class and remains valid when there are no free linear
+classes.
+
+\subsection{Adjoining the exchanged factors}
+
+We can allow all the additional slots of
+Theorem~\ref{thm:sq}. The subtlety in doing this by a
+product is that the rational points of a central product
+can be larger than the product of the rational images.
+
+\begin{thm}\label{thm:rel-extra}
+Take the hypotheses of Theorem~\ref{thm:sq}, replacing
+defect one by arbitrary odd defect. For higher defect use
+$G_m$ and $\Delta_{\alpha,\beta}$ as in
+Theorem~\ref{thm:rel} on the pure summand. Write $G$ for
+the full spin group, $M$ for the Levi separating the
+exchanged factors as in Section~\ref{sec:paired} and
+$M_{\rm e}$ for their Levi in the spin group of their
+orthogonal summand. Use $D_{\rm e}$ of
+Theorem~\ref{thm:paired} on $M_{\rm e}$ with the same
+multiplier. On $M$ put
+\begin{equation}\label{eq:rel-extra}
+   D(yx)=D_{\rm e}(y)\Delta_{\alpha,\beta}(x),
+       \qquad y\in M_{\rm e},\quad x\in G_m,
+\end{equation}
+and set $D$ to zero outside this product of rational
+images. The ordered difference is
+$\epsilon_G\epsilon_M R_M^G D$. Its sum is given by
+Section~\ref{sec:ordsource} with the additional type A
+factors. These rules compute both individual values on
+every rational class.
+\end{thm}
+\begin{proof}
+We may suppose the exchanged part nonempty. It is split
+of dimension divisible by four. In the Clifford algebra,
+multiplication from the two general spin Levis, taking
+the full residual general spin group on the second
+summand, has connected central kernel
+$\{(a,a^{-1})\}$ on scalars. Indeed the vector images
+are the two indicated factors and the two groups meet
+exactly in the scalars. The factors commute by even
+degree. Hence multiplication is onto also on rational
+points by Lang. The Clifford norms multiply.
+
+The row of this regular embedding pulls back to the
+tensor product of the two rows for the restrictions of
+the dual point, with the same multiplier $\mu$.
+In torus coordinates the two scalar restrictions agree,
+and the connected kernel preserves the return labels.
+More explicitly, torus induction pulls back with
+unchanged Weyl types, by the torus quotient argument or
+\eqref{eq:ell-pull} for the finite part and Lang for
+the connected kernel. The resulting torus projections
+determine the two labels by ordinary type A orthogonality
+and \cite[Proposition 3.3]{P1} on the symplectic return.
+Use the scalar adjustment of Section~\ref{sec:paired}
+on the exchanged factor. Both factor rows have quadratic
+norm self-twist. Tensor their involutions, ordered by the
+two given differences. The tensor descends through the
+scalar kernel and gives the two constituents on $M$,
+since its trace changes sign under nonsquare norm and
+the only possible norm self-twists are the identity and
+the quadratic character.
+
+A rational product representing an element of $M$ has
+inverse norms. Square norms can be made one by an inverse
+pair of rational scalars. For nonsquare norms each
+intertwiner trace is zero by covariance. This proves
+\eqref{eq:rel-extra}, including the zero prescription.
+The two possible decompositions with norms one differ
+by $(z,z)$, which leaves the product unchanged.
+The full adjoint dual centralizer is in the dual Levi:
+the lift centralizer preserves the summands and the
+component negates all entries simultaneously, preserving
+the selected exchanged blocks and the residual space.
+Thus \cite[Theorem B$'$]{BR} gives irreducibility up to
+the indicated degree sign, as in
+Theorem~\ref{thm:paired}. The ordinary Jordan comparison
+in the connected-centre group identifies the label
+because the dual centralizer has not changed. Restriction
+commutes with induction, so the two resulting rows
+indeed have the asserted sum.
+
+We specify the remaining evaluation of $R_M^G D$.
+For each $w$ use the function $b_w$ on $M_w$ given on
+the positions $\alpha t_0 v$ by
+$\theta(\alpha)f_t(v)$ in \eqref{eq:rel-local-sum} and
+zero off their conjugates. Thus $R_{M_w}^{G_m} b_w=B_w$.
+Inside $M$ take the Levi $N_w$ obtained by refining the
+residual group to $M_w$. On it use
+\[
+       d_w(yx)=D_{\rm e}(y)b_w(x),
+       \qquad y\in M_{\rm e},\quad x\in M_w ,
+\]
+again zero outside the rational product. Then
+\begin{equation}\label{eq:rel-extra-eval}
+       R_M^G D=
+       \sum_{[w]}\frac{C_m\varphi_{\alpha,\beta}(w)}
+                          {z_w B_w(x_m)}\,R_{N_w}^G d_w .
+\end{equation}
+Indeed the algebraic product of the two spin factors
+has kernel $\langle(z,z)\rangle$ and the inverse image
+of the refined Levi is the product of the indicated
+Levis. Apply \eqref{eq:ell-pull} to induction inside
+$M$. This gives the product with $B_w$ on the rational
+image. Outside it the induction is zero by the character
+formula: the image is the kernel of the connecting sign,
+contains all unipotents and is invariant under conjugation.
+Now use transitivity.
+
+Finally use the semisimple positions of
+Section~\ref{sec:paired} in $N_w$. Discard those outside
+the rational product. For each of the others choose an
+actual decomposition of its semisimple representative.
+Its unipotent centralizer arguments lift uniquely to the
+two factors. On the exchanged part expand the local
+function by Proposition~\ref{prop:paired-local}. On the
+other part keep $f_t$ and its scalar. These expansions
+multiply on the centralizer by \eqref{eq:ell-pull}:
+the inverse image of the connected centralizer is the
+product of the two centralizers. Indeed a simultaneous
+commutator $(z,z)$ is excluded already on the exchanged
+side, whose vector semisimple centralizer in the linear
+blocks is connected. Equivalently one can take identity
+components and use surjectivity of their product by
+dimension. All new linear blocks now have size two,
+with the two triangular residual systems unchanged.
+Transitivity gives precisely the local computations of
+\eqref{eq:rel-local-sum}, with the added blocks included
+in the same primary factors as the old ones. Transport
+the full source tuple in determining each scalar. This
+proves the evaluation assertion.
+\end{proof}

@@ -30,7 +30,8 @@ class lift $s$ and the rational unipotent class $u$ in its centralizer.
   to get $(S+\Delta)/2,(S-\Delta)/2$ in that order.
 - The sum uses all odd defects. For the pure cuspidal symbol use
   the [signed cuspidal difference](signed-cuspidal.md) of §23.
-  Other higher-defect differences need a separate calculation. A general
+  [Section 24](relative-signs.md) gives all higher-defect
+  differences under the slot hypotheses of §20. A general
   spin calculation with arbitrary type A slots does not assert
   splitting on restriction.
 
