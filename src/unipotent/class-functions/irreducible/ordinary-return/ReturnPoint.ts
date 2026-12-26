@@ -210,7 +210,7 @@ export function returnIntersections(
       if (c.sign === -1) {
         return { ...c, logarithm: half };
       }
-    } else if (q % 4n === 1n && Math.floor(c.length / 2) % 2 !== 0) {
+    } else if (c.reversed === true) {
       reverse = !reverse;
     }
     return c;

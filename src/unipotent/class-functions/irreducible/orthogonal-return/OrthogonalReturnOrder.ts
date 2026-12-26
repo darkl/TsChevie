@@ -1,5 +1,6 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import { fixedDomain, freeVolume, type PairedDomain } from '../paired/PairedDomain.js';
 import {
   ClassicalSymbol,
   type Bipartition,
@@ -14,6 +15,8 @@ import type { OrthogonalReturnParameter } from './OrthogonalReturnTypes.js';
 
 /** One fixed-defect series with its Frobenius exchange and marked central character. */
 export interface ReturnOrder extends MixedSeries {
+  readonly domain: PairedDomain;
+  readonly beta: CyclotomicNumber;
   readonly sector: NonNullable<MixedSeries['sector']>;
   readonly a: number;
   readonly lambda: readonly number[];
@@ -90,7 +93,20 @@ export function returnOrder(
   const equal = ordered[0].join() === ordered[1].join() && defect === 0;
   const l = rank - initialRank(defect);
   const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
-  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms');
+  const multiplier = label.multiplier ?? new Rational(1, field.q - 1n);
+  const phase = multiplier.div(2).add(new Rational(1, 4));
+  const domain = fixedDomain(
+    field.q,
+    rank,
+    false,
+    multiplier,
+    label.blocks ?? [],
+    { phase, partition: lambda },
+    label.maximumTerms,
+  );
+  if (domain.coveringSign !== -1) {
+    throw new RangeError('Use a nonsquare multiplier for the quadratic orthogonal return');
+  }
   return {
     ...data,
     minus,
@@ -109,14 +125,7 @@ export function returnOrder(
     oddSlot: a % 2 === 1,
     fixedDefect: true,
     sector: { ordered, beta, end },
-    domain: {
-      dimension: 4 * rank + 2 * a,
-      field,
-      coveringSign: -1,
-      blocks: [],
-      rankSign: 1,
-      scalarExponent: 1n,
-      maximumTerms,
-    },
+    domain,
+    beta: beta.mul(freeVolume(domain)),
   };
 }

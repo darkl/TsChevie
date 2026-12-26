@@ -224,6 +224,7 @@ export function signedVectorClass(
   mark: SignedSpinClass['orientation'],
   expectedDimension?: number,
   expectedDeterminant: Sign = 1,
+  expectedSpinor: Sign = 1,
 ): SignedVectorClass {
   const { minus, two } = quadraticSigns(q);
   const seen = new Set<string>();
@@ -276,7 +277,10 @@ export function signedVectorClass(
       spinor *= -1;
     }
   }
-  if (spinor !== 1) {
+  if (spinor !== expectedSpinor) {
+    if (expectedSpinor === -1) {
+      throw new RangeError('A nonsquare Clifford norm requires a nonsquare vector spinor norm');
+    }
     throw new RangeError('The vector class must belong to the spinor kernel');
   }
   determinant *= orthogonalWittSign(free) * minus ** freeRank;

@@ -21,12 +21,12 @@ import { mixedExpansion, mixedIndices } from './MixedSpinWeights.js';
 type Pair = readonly [Polynomial, Polynomial];
 
 /**
- * Evaluate spinor pairs with both c²=μ and x²=−μ present in the dual spectrum.
+ * Evaluate spinor pairs with c²=μ, optional x²=−μ and arbitrary matched four-sets.
  * Odd-defect symbols select B with either covering character. Even-defect
  * symbols select D with square multiplier and the Witt form determined by λ.
  * Each primary assignment uses one joint Green calculation for both colours.
  * @param fieldSize Odd prime power.
- * @param parameter Common symbol, order-four slot, multiplier and optional exchanged returns.
+ * @param parameter Common symbol, optional order-four slot, multiplier and optional exchanged returns.
  * @example
  * const row = mixedSpinCharacter(3, {
  *   symbol: [[1], []], multiplier: new Rational(1, 2),

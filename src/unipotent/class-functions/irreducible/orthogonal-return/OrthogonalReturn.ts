@@ -143,7 +143,8 @@ export function orthogonalSpinReturn(
       dimension,
       field: { q },
     },
-    sector: { ordered, beta },
+    sector: { ordered },
+    beta,
     symbol,
   } = order;
   const words = mixedExpansion(order);

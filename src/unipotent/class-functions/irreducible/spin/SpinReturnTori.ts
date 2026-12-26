@@ -28,6 +28,8 @@ interface Source {
 /** Actual ambient torus cycle and first normalized dual logarithm. */
 export interface MarkedCycle extends RelativeSignedCycle {
   readonly logarithm: Rational;
+  /** Odd parity of the reversals needed to straighten a unitary return. */
+  readonly reversed?: boolean;
 }
 
 /** The signed return w over q² embeds with doubled lengths and the same signs. */
@@ -78,7 +80,14 @@ export function ordinaryMonomials<T extends Source>(
         continue;
       }
       for (const d of partition) {
-        cycles.push({ length: factor.degree * d, sign: cycleSign(factor.sign, d), logarithm });
+        const reversed =
+          factor.sign === -1 && factor.degree % 2 !== 0 && Math.floor(d / 2) % 2 !== 0;
+        cycles.push({
+          length: factor.degree * d,
+          sign: cycleSign(factor.sign, d),
+          logarithm,
+          reversed,
+        });
       }
       extend(source, index + 1, coefficient.mul(new Rational(m, partitionCentralizer(partition))));
       cycles.length = start;

@@ -8,11 +8,7 @@ import { twoRunnerData, type UnitaryPartitionData } from '../../../type-a/Unitar
 import { seed, type Seed } from '../elliptic/TriangularTargets.js';
 import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { markedRows } from '../orthogonal/OrthogonalPairedExpansion.js';
-import {
-  pairedDomain,
-  type PairedDomain,
-  type PairedSourceDomain,
-} from '../paired/PairedDomain.js';
+import { fixedDomain, type PairedDomain, type PairedSourceDomain } from '../paired/PairedDomain.js';
 import {
   checkedSign,
   quadraticSigns,
@@ -63,18 +59,21 @@ export function mixedOrder(field: number | bigint, parameter: MixedSpinParameter
   const odd = symbol.defect % 2 !== 0;
   const { rank } = symbol;
   const slots = parameter.blocks ?? [];
-  const size = spinPartitionSize(parameter.exceptional.partition);
-  const dimension =
-    4 * rank +
-    2 * size +
-    Number(odd) +
-    4 * slots.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
-  const domain = pairedDomain(
+  const lambda = parameter.exceptional?.partition ?? [];
+  const size = spinPartitionSize(lambda);
+  const domain = fixedDomain(
     field,
-    { ...parameter, dimension, blocks: slots },
-    { ...parameter.exceptional, fixedRank: rank },
+    rank,
+    odd,
+    parameter.multiplier,
+    slots,
+    parameter.exceptional,
+    parameter.maximumTerms,
   );
-  const data = twoRunnerData(domain.partitions[0]);
+  if (!odd && domain.coveringSign === -1) {
+    throw new RangeError('The mixed orthogonal pair requires a square multiplier');
+  }
+  const data = twoRunnerData(lambda);
   const oddSlot = size % 2 !== 0;
   const forks = markedRows(symbol.rows).degenerate;
   const signs = quadraticSigns(domain.field.q);

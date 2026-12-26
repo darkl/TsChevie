@@ -1,5 +1,4 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
 import type { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
@@ -49,7 +48,17 @@ const zero = new Polynomial([]);
 
 // The lower indices use only the pure return, even when the
 // requested value has an x slot. A given height needs both forms.
-function sourceSigns(order: ReturnOrder) {
+type ReturnSpectrum = Pick<
+  ReturnOrder,
+  'symbol' | 'form' | 'delta' | 'orientation' | 'volume' | 'minus' | 'two'
+> & {
+  readonly domain: Pick<
+    ReturnOrder['domain'],
+    'dimension' | 'field' | 'maximumTerms' | 'freeFactors' | 'multiplier'
+  >;
+};
+
+function sourceSigns(order: ReturnSpectrum) {
   const {
     domain: {
       field: { q },
@@ -104,7 +113,7 @@ function sourceSigns(order: ReturnOrder) {
 }
 
 /** Use the same normalized dual frame for the sum, the signed differences and the descent. */
-export function ordinaryReturn(order: ReturnOrder): {
+export function ordinaryReturn(order: ReturnSpectrum): {
   readonly ordinary: OrthogonalReturnSum;
   valueAt(vector: SpinLift): OrthogonalReturnComponents;
 } {
@@ -116,21 +125,9 @@ export function ordinaryReturn(order: ReturnOrder): {
       field: { q },
       maximumTerms,
     },
-    a,
-    lambda,
-    minus,
     delta,
   } = order;
-  const alpha = -minus as Sign;
-  const freeFactors: {
-    degree: number;
-    sign: Sign;
-    phase: Rational;
-    partition: readonly number[];
-  }[] = [];
-  if (a > 0) {
-    freeFactors.push({ degree: 1, sign: alpha, phase: new Rational(1, 4), partition: lambda });
-  }
+  const { freeFactors, multiplier } = order.domain;
   let residual: 'split' | 'nonsplit' = 'split';
   if (delta === -1) {
     residual = 'nonsplit';
@@ -139,6 +136,10 @@ export function ordinaryReturn(order: ReturnOrder): {
     rank: 2 * symbol.rank,
     form: residual,
   });
+  let determinant = order.minus ** (dimension / 2);
+  if (form === 'nonsplit') {
+    determinant = -determinant;
+  }
   const sign = sourceSigns(order);
   let sources: readonly OrthogonalReturnSource[] | undefined;
   let terms: ReturnType<typeof ordinaryMonomials<OrthogonalReturnSource>> | undefined;
@@ -152,10 +153,7 @@ export function ordinaryReturn(order: ReturnOrder): {
     );
     let total = zero,
       graph = zero;
-    terms ??= ordinaryMonomials(
-      { freeFactors, maximumTerms, multiplier: new Rational(0) },
-      expansion(),
-    );
+    terms ??= ordinaryMonomials({ freeFactors, maximumTerms, multiplier }, expansion());
     for (const term of terms) {
       const {
         source: { height, form: initial },
@@ -195,7 +193,7 @@ export function ordinaryReturn(order: ReturnOrder): {
       });
     },
     value(point: OrdinaryReturnPoint): OrthogonalReturnComponents {
-      const vector = spinLift(point, q, dimension, (delta * (-1) ** a) as Sign);
+      const vector = spinLift(point, q, dimension, determinant as Sign);
       return valueAt(vector);
     },
   });

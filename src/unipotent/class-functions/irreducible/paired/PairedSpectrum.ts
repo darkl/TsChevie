@@ -134,7 +134,11 @@ export function pairedSpectrum(
     addPair(new Rational(0), rank);
   } else if (exceptional !== undefined) {
     const phase = moduloOne(exceptional.phase);
-    const { partition, size: multiplicity } = spinPartition(exceptional.partition);
+    const partition = Object.freeze([...exceptional.partition]);
+    let multiplicity = 0;
+    if (!combined || partition.length > 0) {
+      multiplicity = spinPartition(partition).size;
+    }
     if (2 * multiplicity > dimension || !moduloOne(phase.mul(2).sub(multiplier)).equals(half)) {
       throw new RangeError('The self-opposite slot must fit the dimension and satisfy x² = −μ');
     }
@@ -147,15 +151,14 @@ export function pairedSpectrum(
     if (combined) {
       const fixedRank = exceptional.fixedRank;
       if (coveringSign === -1) {
-        if (dimension % 2 === 0) {
-          throw new RangeError('The mixed orthogonal pair requires a square multiplier');
-        }
         relativeRank -= fixedRank;
       }
       addPair(new Rational(0), fixedRank);
       // The two-slot ordinary sum inserts this orbit once, along
       // with the other connected type A factors.
-      freeFactors.push({ degree: 1, sign: exceptionalReturn, phase, partition });
+      if (multiplicity > 0) {
+        freeFactors.push({ degree: 1, sign: exceptionalReturn, phase, partition });
+      }
     } else {
       partitions.push(partition);
       factors.push({ sign: exceptionalReturn, partition });

@@ -75,7 +75,10 @@ export function pureQuadraticReturn(
 
 /** Construct the complete ordinary sum from a validated rational spectrum. */
 export function ordinaryQuadraticReturn(
-  spectrum: PairedSpectrum,
+  spectrum: Pick<
+    PairedSpectrum,
+    'dimension' | 'field' | 'maximumTerms' | 'inductionSign' | 'freeFactors' | 'multiplier'
+  >,
   symbol: ClassicalSymbol,
 ): QuadraticReturn {
   const { dimension, field, maximumTerms, inductionSign: rankSign } = spectrum;

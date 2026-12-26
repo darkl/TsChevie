@@ -3,7 +3,7 @@ import type { FiniteField } from '../../../FiniteField.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { pairedSpectrum, type PairedSlot, type PairedSpectrum } from './PairedSpectrum.js';
-import { checkedSign } from '../signed/SignedSpinDomain.js';
+import { checkedSign, spinPartitionSize } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinProduct } from '../signed/SignedSpinTypes.js';
 import { spinFibre, type FaithfulSpinCharacter } from '../spin/FaithfulSpinCharacter.js';
 import { spinFrame } from '../spin/SpinFrame.js';
@@ -122,6 +122,41 @@ export function pairedDomain(
     rankSign = -1;
   }
   return { ...spectrum, blocks, rankSign };
+}
+
+/** Assemble the matched orbits around c,−c and an optional x pair. */
+export function fixedDomain(
+  q: number | bigint,
+  rank: number,
+  odd: boolean,
+  multiplier: Rational,
+  blocks: readonly PairedSpinBlock[],
+  exceptional: Pick<PairedSpinBlock, 'phase' | 'partition'> | undefined,
+  maximumTerms: number = 100000,
+): PairedDomain {
+  const slot = exceptional ?? { phase: multiplier.div(2).add(new Rational(1, 4)), partition: [] };
+  const a = spinPartitionSize(slot.partition);
+  const size = blocks.reduce((n, b) => n + b.degree * spinPartitionSize(b.partition), 0);
+  const dimension = 4 * (rank + size) + 2 * a + Number(odd);
+  return pairedDomain(
+    q,
+    { dimension, multiplier, blocks, maximumTerms },
+    { ...slot, fixedRank: rank },
+  );
+}
+
+/** The character at the lift of −I with determinant root (−1)^j on each selected 2j-space. */
+export function freeVolume(domain: PairedDomain): Sign {
+  let exponent = 0n;
+  for (const { phase, degree, sign, size } of domain.returns) {
+    const angle = phase.mul(2).sub(domain.multiplier).add(half);
+    const step = BigInt(sign) * domain.field.q ** BigInt(degree);
+    exponent += angle.mul(step - 1n).toBigInt() * BigInt(size);
+  }
+  if (exponent % 2n !== 0n) {
+    return -1;
+  }
+  return 1;
 }
 
 /** The connected torus expansion of the sum, retaining the true central character. */

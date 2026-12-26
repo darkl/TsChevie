@@ -25,8 +25,8 @@ export interface MixedSpinParameter {
   readonly symbol: SymbolRows;
   /** Phase of the rational multiplier in turns. Use a square in D. */
   readonly multiplier: Rational;
-  /** A chosen x with x²=−μ and the common partition λ. */
-  readonly exceptional: Pick<PairedSpinBlock, 'phase' | 'partition'>;
+  /** A chosen x with x²=−μ and partition λ. Omit if this slot is absent. */
+  readonly exceptional?: Pick<PairedSpinBlock, 'phase' | 'partition'>;
   /** Further nonexceptional exchanged orbits in Levi order. */
   readonly blocks?: readonly PairedSpinBlock[];
   /** Relative orientation of the c frames. The full pairing also includes x. */

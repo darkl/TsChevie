@@ -209,3 +209,11 @@ export type {
   OrdinaryReturnPoint,
 } from './irreducible/ordinary-return/OrthogonalReturnSum.js';
 export type { OrthogonalReturnSource } from './irreducible/ordinary-return/ReturnSources.js';
+
+export {
+  generalSpinCharacter,
+  type GeneralSpinParameter,
+  type GeneralSpinCharacter,
+  type GeneralSpinPoint,
+} from './irreducible/assembly/GeneralSpinCharacter.js';
+export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';

@@ -102,6 +102,7 @@ export function graphOrdinary(
   rows: readonly OrthogonalJordanCharacter[],
   limit: number,
   character: readonly bigint[] = [],
+  determinant: Sign = 1,
 ): Polynomial[] {
   const cycles: SignedJordanCycle[] = [];
   const eigenvalues: Record<string, Rational> = {};
@@ -166,7 +167,7 @@ export function graphOrdinary(
       cycles,
       ...blocks,
     };
-    if (vector.minus ** (vector.dimension / 2) === -1) {
+    if (determinant * vector.minus ** (vector.dimension / 2) === -1) {
       form = 'nonsplit';
     }
   }

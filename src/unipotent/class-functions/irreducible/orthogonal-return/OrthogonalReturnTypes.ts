@@ -1,3 +1,5 @@
+import type { Rational } from '../../../../algebra/Rational.js';
+import type { PairedSpinBlock } from '../paired/PairedSpinTypes.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type {
@@ -15,6 +17,10 @@ export interface OrthogonalReturnParameter {
   readonly symbol: SymbolRows;
   /** Partition λ on the order-four slot. Omit at a=0. */
   readonly exceptional?: readonly number[];
+  /** Nonsquare multiplier in turns, default 1/(q−1). Free block phases use this lift. */
+  readonly multiplier?: Rational;
+  /** Additional matched four-sets in Levi order, before the residual c and x words. */
+  readonly blocks?: readonly PairedSpinBlock[];
   /** Sign of the frame exchange on the first zero coordinate. Defaults to +1. */
   readonly orientation?: Sign;
   /** Volume V=h+ηe₁ in natural cocharacters, h=(1/2,…,1/2). Defaults to η=0. */
@@ -24,7 +30,7 @@ export interface OrthogonalReturnParameter {
 }
 
 /** A marked spin class. In positive defect the second reference is the h-translate of the first. */
-export interface OrthogonalReturnPoint extends Omit<MixedSpinPoint, 'cut'> {
+export interface OrthogonalReturnPoint extends MixedSpinPoint {
   /** Kernel mark after pullback by h. Defaults to the lift in the transported reference. */
   readonly conjugateLift?: Sign;
 }

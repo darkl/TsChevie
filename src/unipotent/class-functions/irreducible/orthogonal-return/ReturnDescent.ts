@@ -70,7 +70,7 @@ function quotientIndex(order: ReturnOrder): 0 | 1 {
   if (order.oddSlot) {
     throw new RangeError('A volume quotient requires even a');
   }
-  if (order.sector.beta.toBigInt() !== 1n) {
+  if (order.beta.toBigInt() !== 1n) {
     throw new RangeError('The marked volume must act trivially on the chosen half-spin quotient');
   }
   return ((order.volume + order.domain.dimension / 4) % 2) as 0 | 1;
