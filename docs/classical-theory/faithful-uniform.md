@@ -590,6 +590,57 @@ generate and each inverse pair meets both rational upper-root
 parameters. These values agree with (2)–(4), including the change
 of sign at a different central lift.
 
+### Independent ordinary character checks at $q=3$
+
+The first example can be compared with ordinary character tables,
+without interpolating any of its coefficients. Use the three
+double covers in [CT], respectively from the tables credited to
+the *Atlas* and to M. Neunhöffer for the nonsplit eight-dimensional
+case. The covers here are $\mathrm{Spin}_5(3)\simeq\mathrm{Sp}_4(3)$,
+$\mathrm{Spin}_7(3)$ and $\mathrm{Spin}_8^-(3)$. Use GAP's table
+order, starting at one.
+
+| Table | Degree | Positions of the unipotent columns | Values in that order |
+| --- | ---: | --- | --- |
+| <code>2.U4(2)</code> | 80 | 1, 5, 7, 9, 11, 27, 29 | 80, 8, 8, 2, −4, −1, −1 |
+| <code>2.O7(3)</code> | 7280 | 1, 6, 8, 10, 12, 14, 16, 18, 52, 54, 56, 58 | 7280, 314, 80, 8, −37, −37, −10, 8, 2, −4, −1, −1 |
+| <code>2.O8-(3)</code> | 22960 | 1, 6, 8, 10, 12, 14, 16, 18, 60, 62, 64, 66, 68, 70 | 22960, 1090, 280, 280, 37, 37, 10, 64, 10, 10, 1, 1, 1, 1 |
+
+For reproducibility, select the columns whose iterated cube map
+reaches the identity. They are precisely the $3$-elements and all
+are the first lifts under the tabulated central quotient fusion.
+Thus the projective values on the factor table give the actual
+values on these columns in the library's <code>ConstructProj</code>
+convention. Compare the multiset of **pairs** (class size, value),
+using the rational unipotent class sizes on the Green side and
+the group order divided by the centralizer order on the ordinary
+side. In the first and third cases there is a unique faithful row
+of the indicated degree. In the middle case four projective rows
+have this degree and only the second has the predicted multiset.
+For example the value $314$ occurs at centralizer order $1259712$.
+The check matches all 33 columns with multiplicity. It makes no
+choice of label among columns with identical comparison data.
+
+In the five-dimensional case we can check **all** columns, including
+the mixed ones. The inducing torus has order eight and type one
+negative and one positive cycle. The Spin cocharacter lattice
+consists of integral pairs of even sum. A generator in logarithms
+is $a=(-1/4,1/2)$, since $(3E-1)a=(1,1)$ in column notation
+with $E=\operatorname{diag}(-1,1)$, and $4a$ represents $z$.
+The weight above takes a primitive eighth root on $a$.
+The two independent sign changes commute with $E$, so have
+rational normalizer representatives by Lang in the torus. They
+send $a$ to $3a,5a$ respectively modulo the lattice.
+On every noncentral power of $a$ the orbit sum of the inducing
+character is zero, either the sum of the four primitive eighth
+roots or that of the two primitive fourth roots. For points
+interchanged by a rational normalizer, the transported Green terms
+in (3) agree by composing the transport with that normalizer.
+Consequently every class with noncentral semisimple part has
+value zero. The seven unipotent values, their negatives on their
+seven central translates and twenty zeros agree with the entire
+degree-80 row.
+
 ## Sources
 
 * [DL] P. Deligne and G. Lusztig, [Representations of reductive groups over finite fields](https://doi.org/10.2307/1971021), Ann. of Math. 103 (1976), 103–161.
@@ -598,3 +649,4 @@ of sign at a different central lift.
 * [Gr] J. A. Green, [The characters of the finite general linear groups](https://doi.org/10.1090/S0002-9947-1955-0072878-2), Trans. Amer. Math. Soc. 80 (1955), 402–447.
 * [TV] N. Thiem and C. R. Vinroot, [On the characteristic map of finite unitary groups](https://arxiv.org/abs/math/0511220), §4.
 * [St] R. Steinberg, *Endomorphisms of linear algebraic groups*, Mem. Amer. Math. Soc. 80 (1968), Theorems 8.1 and 9.1.
+* [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.

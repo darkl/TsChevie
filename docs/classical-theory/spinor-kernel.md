@@ -321,6 +321,35 @@ values at this column, whereas at least one faithful pair has
 nonzero opposite values by (6). This argument proves existence
 without assigning the column to a particular faithful row.
 
+At $q=3$ there is an independent check of the sign on this
+mixed class. The centralizer in $H$ has order $4q^2=36$.
+Indeed the determinant on the positive line is prescribed by
+the action on the negative space. On the length-three chain
+alone the commuting isometries are polynomials in $L$ with
+constant coefficient $\pm1$, arbitrary linear coefficient and
+quadratic coefficient determined by the norm equation. Thus
+there are $2q$ choices. The generator of the orthogonal line
+of length one can be sent to either sign of itself plus any
+multiple of the bottom vector of the long chain. All $2q$ choices
+occur because such a nonsingular line splits off orthogonally, its
+complement still has length three and its primitive sign is fixed
+by the determinant, so the chain model gives the needed isometry.
+The two counts multiply.
+
+Here $\eta=(-1)^r$ on the centralizer, and both signs occur.
+Thus $x$ and $zx$ are distinct $S$-classes, each with centralizer
+order $2\cdot36/2=36$. In the ordinary table <code>2.U4(2)</code>
+[CT] only positions 22 through 25 have that centralizer order.
+Their images in the quotient are 13, 14, 15, 15. Hence the two
+lifts are columns 24 and 25 in some order. The nonzero faithful
+values there belong to three pairs of degrees $4,20,60$, with
+opposite values $\pm(\zeta_3-\zeta_3^2)$ at a fixed lift.
+Indeed the two columns differ by central translation and are
+interchanged by a nonsquare conjugator, so those opposite rows
+are interchanged in each degree. The squared differences add to
+$3\cdot 12=36$ as required by (6). This check determines no
+absolute order of the two lifts.
+
 ## Half-spin classes, including those without a rational spin lift
 
 Suppose $N=2n$, $n$ even, and Frobenius is split in the orthogonal
@@ -765,3 +794,4 @@ Neither can be inferred from agreement of principal Green tables.
 * [Lu] G. Lusztig, [Character sheaves on disconnected groups, II](https://arxiv.org/abs/math/0307268), §14.
 * [CSV] G. Lusztig, [Character sheaves, V](https://doi.org/10.1016/0001-8708(86)90071-X), Adv. Math. 61 (1986), 103–155.
 * [Shoji] T. Shoji, [Generalized Green functions and unipotent classes for finite reductive groups, I](https://arxiv.org/abs/math/0507057), §1.
+* [CT] T. Breuer, [The GAP Character Table Library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/), version 1.3.9, tables <code>2.U4(2)</code>, <code>2.O7(3)</code> and <code>2.O8-(3)</code>.
