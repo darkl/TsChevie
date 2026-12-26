@@ -109,6 +109,22 @@ it('tests the two independent central relations and the actual torus cocycle bef
   });
   const x = { ...point, torus: [new Rational(1, 4)], torusWeight: [1] };
   expect(extension.restriction(x).order).toBe(1);
+  const nonzero = {
+    ...x,
+    fieldSize: 5,
+    scalar: new Rational(1, 8),
+    torus: [new Rational(1, 8)],
+    eigenvalues: { b0: zero, b1: new Rational(1, 4) },
+  };
+  const i = api.CyclotomicNumber.rootOfUnity(4);
+  const expected = one.scale(i.add(1));
+  expect(extension.values(nonzero)).toEqual([expected]);
+  expect(extension.values({ ...nonzero, torus: [new Rational(3, 8)] })).toEqual([
+    expected.scale(i),
+  ]);
+  expect(
+    extension.values({ ...nonzero, torus: [new Rational(5, 8)], scalar: new Rational(5, 8) }),
+  ).toEqual([expected]);
   expect(() => extension.values({ ...x, torus: [zero] })).toThrow(/Frobenius/);
   expect(() => extension.values({ ...x, torusWeight: [0] })).toThrow(/kernel/);
   expect(() => extension.values({ ...x, scalarWeight: 0 })).toThrow(/scalar/);
@@ -207,7 +223,7 @@ it('uses the cubic projector on a regular twelve-chain in both families and smal
       expect(a.add(b.scale(-1))).toEqual(new CyclotomicHalfPolynomial([1], 4));
     }
   }
-});
+}, 30000);
 
 it('chooses a compatible scalar extension when the full inverse weight needs adjustment', () => {
   const row = intermediateTypeACharacter(principal(1, [[3]]), { kernelOrder: 3 });

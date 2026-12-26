@@ -129,6 +129,26 @@ export class Rational {
   }
 }
 
+/** Return the canonical bigint modular inverse; throw Error when the residue is not invertible. */
+export function modularInverse(a: bigint, m: bigint): bigint {
+  let b = m,
+    u = 1n,
+    v = 0n;
+  a = ((a % m) + m) % m;
+
+  while (b !== 0n) {
+    const t = a / b;
+    [a, b] = [b, a - t * b];
+    [u, v] = [v, u - t * v];
+  }
+
+  if (a !== 1n) {
+    throw new Error('Noninvertible residue');
+  }
+
+  return ((u % m) + m) % m;
+}
+
 export function integer(x: bigint | number): bigint {
   if (typeof x === 'bigint') {
     return x;

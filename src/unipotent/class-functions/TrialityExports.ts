@@ -1,4 +1,18 @@
 export {
+  trialityPowerChoices,
+  type TrialityPowerChoices,
+  type TrialityPowerMark,
+} from './irreducible/triality/TrialityMarks.js';
+export { trialityCentralTransport } from './irreducible/triality/TrialityCentral.js';
+export type {
+  TrialityCentralTransport,
+  TrialityCentralSpecialization,
+  TrialityDerivedRow,
+  TrialityProduct,
+  TrialitySquareMark,
+  TrialityTorusTransport,
+} from './irreducible/triality/TrialityCentral.js';
+export {
   TrialityToralCharacterExpression,
   trialityToralCharacterExpression,
 } from './irreducible/triality/toral/TrialityToralExpression.js';

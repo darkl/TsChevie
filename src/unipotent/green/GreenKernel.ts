@@ -1,7 +1,7 @@
 // The block factorization and normalizations follow MIT Chevie.jl src/Ucl.jl
 // and GenLinearAlgebra.jl. Copyright (c) 2025 Jean Michel and contributors.
 import { LaurentPolynomial, ZERO } from '../../algebra/LaurentPolynomial.js';
-import { Rational, lcm } from '../../algebra/Rational.js';
+import { Rational, lcm, modularInverse } from '../../algebra/Rational.js';
 import {
   RationalLaurentPolynomial,
   type ValuePolynomial,
@@ -9,7 +9,6 @@ import {
 import {
   PrimeField,
   interpolate,
-  inverse,
   modularFactor,
   prime,
   reconstruct,
@@ -214,7 +213,7 @@ export function greenFactorization(
     }
 
     const coefficientsMod = interpolate(nodes, values, f),
-      inv = Number(inverse(modulus, BigInt(p)));
+      inv = Number(modularInverse(modulus, BigInt(p)));
     combined = coefficientsMod.map((row, i) =>
       row.map((v, j) => {
         const previous = combined[i]?.[j] ?? 0n;
