@@ -6,9 +6,9 @@ multiplier in D. The ordinary sums in these cases are available.
 [Section 31](../../manuscript/matching-forks.tex) separates the
 extensions in the square-multiplier half-spin quotient.
 [Section 32](../../manuscript/quadratic-orthogonal.tex) computes the
-differences also on the nonsquare orthogonal return. Section 32.5
-specifies the remaining ordinary input. Section 32.6 gives
-half-spin descent on the return.
+differences also on the nonsquare orthogonal return. Section 32.6
+gives half-spin descent on the return. [Section 33](ordinary-return.md)
+computes the ordinary sums and matches them to these differences.
 
 ## Domain and marks
 
@@ -204,13 +204,11 @@ the actual kernel sign minus everywhere.
 4. Equal rows give one pair with a uniform connected fork
    sum. Otherwise the signed part supplies two real integral
    combinations of characters, each an actual pair difference.
-   Their ordinary sums require the total diagonal orbit sum
-   and the component $a_0$ in §32.5, or the indicated class
-   product counts on the supports. The convolution identity
-   fixes which sum belongs to which difference. It is not
-   a symbolic evaluation of these counts. In particular a
-   principal torus projection omits the possible nonuniform
-   term in the total.
+   Use the [ordinary return formulas](ordinary-return.md) for
+   the total and the component $a_0$. Theorem 33.5 evaluates
+   the weighted class product of §32.5 and matches the two
+   sums to the two differences. A principal torus projection
+   alone omits the possible nonuniform term in the total.
 
 ## Nonlifting half-spin coset on the nonsquare return
 
@@ -219,9 +217,9 @@ use even $a$. With two pairs the constituents exchanged by
 the diagonal action of cocycle $v$ induce. They vanish on
 the other coset. On the image use half the total of the
 four members plus or minus half the sum of the two differences
-ordered by that action. Thus the missing ordinary component
-$a_0$ cancels here, though a nonuniform term in the total
-can still be needed.
+ordered by that action. The component $a_0$ cancels here.
+Use $\sqrt2 X_{U,\lambda}$ from §33.5 for the total,
+including the nonuniform terms.
 
 At equal rows $r=2l$ use Corollary 32.4. Choose the selected
 isotropic $r$-space over $q^2$ and its Frobenius image.

@@ -7,8 +7,9 @@ The two orthogonal spaces are exchanged by Frobenius.
 A reflection now changes the central character. The
 following construction computes the \emph{individual
 differences}, including the choice of their lines
-within a four-member packet. We specify at the end the
-ordinary input still needed for individual values.
+within a four-member packet. We isolate the ordinary
+input for individual values in the last two subsections.
+Section~\ref{sec:or} computes it.
 
 \subsection{Two orientations and a fixed central character}
 
@@ -765,12 +766,10 @@ Then its own pair sum is
 This follows from Schur orthogonality for normalized
 convolution. In particular even the relative labelling
 of the two sums is fixed by the signed calculation.
-The needed counts concern only the supports of the
-two-block inductions above, with the signs of central
-translates retained. This identity gives a finite
-reduction. A symbolic formula for these class products
-or directly for the missing ordinary functions in
-general rank remains to be found.
+Only products on the supports of the two-block
+inductions enter, with the signs of central translates
+retained. Theorem~\ref{thm:or-order} evaluates this
+weighted product directly.
 
 For a check on the order-four case take $r=a=1$
 at $q=3$. Then $d=2$, $k=1$, $(i,j)=(3,0)$.
@@ -805,7 +804,9 @@ where $P$ is the sum of the four spin characters
 and $\Delta$ one difference of Theorem~\ref{thm:nr}.
 Indeed $h_v$ interchanges the pair sums. Thus
 only the total, including its possible nonuniform
-part, is needed here.
+part, is needed here. It is $\sqrt2\,X_{U,\lambda}$
+of Proposition~\ref{prop:or-x} on the spin image,
+evaluated on either lift.
 
 \begin{cor}\label{cor:nr-half}
 Suppose $r=2l>0$ and $U$ has equal rows, with
