@@ -1,4 +1,4 @@
-import { rootdatum, Rational } from 'tschevie';
+import { rootdatum, Rational, symbolicElement } from 'tschevie';
 import {
   faithfulSpinCharacter,
   dominoSpinCharacter,
@@ -9,6 +9,7 @@ import {
   mixedSpinCharacter,
   orthogonalSpinReturn,
   generalSpinCharacter,
+  vectorSpinCharacterExpression,
   regularSpinValue,
   spinPacket,
   halfSpinOrbitValue,
@@ -280,6 +281,23 @@ const suppliedPoint: import('tschevie/unipotent').SpinPacketPoint = {
 };
 assembled.values(suppliedPoint);
 halfSpinOrbitValue(assembled, [0, 2], { volume: 0, point: suppliedPoint });
+declare const projection: import('tschevie/unipotent').OrthogonalCharacterExpression;
+const vectorTwist: import('tschevie').VectorSpinTwist = {
+  norm: symbolicElement('N', { fieldDegree: 1 }),
+  normCharacter: 'nu',
+};
+const normRow: import('tschevie').VectorSpinCharacterExpression = vectorSpinCharacterExpression(
+  projection,
+  vectorTwist,
+);
+const restriction: import('tschevie/unipotent').VectorSpinRestriction = normRow.restriction;
+const specialized: import('tschevie').SpecializedVectorSpinCharacter = normRow.specialize({
+  fieldSize: 7,
+  eigenvalues: { N: new Rational(1, 3) },
+  character: [1],
+});
+// @ts-expect-error A norm twist also needs the Clifford norm of the point.
+vectorSpinCharacterExpression(projection, { normCharacter: 'nu' });
 const general: import('tschevie').GeneralSpinCharacter = generalSpinCharacter(3, {
   kind: 'faithful',
   symbol: [[2], [0]],

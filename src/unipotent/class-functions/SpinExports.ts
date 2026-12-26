@@ -216,6 +216,15 @@ export {
   type GeneralSpinCharacter,
   type GeneralSpinPoint,
 } from './irreducible/assembly/GeneralSpinCharacter.js';
+export {
+  vectorSpinCharacterExpression,
+  VectorSpinCharacterExpression,
+  type VectorSpinTwist,
+  type VectorSpinRestriction,
+  type VectorSpinOrbitTest,
+  type VectorSpinNormCondition,
+  type SpecializedVectorSpinCharacter,
+} from './irreducible/assembly/VectorSpinCharacter.js';
 export type { GeneralSpinFactor } from './irreducible/assembly/SpinSlots.js';
 
 export {

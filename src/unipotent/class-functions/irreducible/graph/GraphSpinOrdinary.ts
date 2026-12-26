@@ -1,6 +1,6 @@
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { GSOCharacterExpression } from '../gso/GSOCharacterExpression.js';
-import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
@@ -16,6 +16,7 @@ import type {
 import { symbolicConstant, symbolicElement } from '../../symbolic/SymbolicElements.js';
 import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalCoreGroup } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { orthogonalPhasePolynomial } from '../orthogonal/OrthogonalCharacterTerms.js';
 import { orthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import type {
   OrthogonalCharacterCore,
@@ -189,15 +190,6 @@ export function markedVectorValue(
   sum: ReturnType<typeof orthogonalCharacterExpression> | GSOCharacterExpression,
   point: DeligneLusztigExpressionSpecialization,
 ): Polynomial {
-  const { terms, fieldSize } = sum.specialize(point);
-  const { minus } = quadraticSigns(fieldSize);
-  let result = new Polynomial([]);
-  for (const [i, term] of sum.terms.entries()) {
-    let factor = terms[i].theta;
-    if (term.quadraticMinusOne === true) {
-      factor = factor.mul(minus);
-    }
-    result = result.add(Polynomial.of(term.coefficient).scale(factor));
-  }
-  return result;
+  const { fieldSize, terms } = sum.specialize(point);
+  return orthogonalPhasePolynomial(sum.terms, fieldSize, (_, i) => terms[i].theta);
 }

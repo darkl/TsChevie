@@ -14,7 +14,7 @@ export type GeneralSpinFactor = Pick<PairedSpinBlock, 'degree' | 'sign' | 'phase
 
 /** Retain the full rational orbits. Only the splitting test identifies negated labels. */
 export function spinSlots(q: bigint, multiplier: Rational, input: readonly GeneralSpinFactor[]) {
-  const seen = new Map<string, GeneralSpinFactor>();
+  const seen = new Map<string, number>();
   const freeFactors: GeneralSpinFactor[] = [];
   let rank = 0,
     a = 0;
@@ -35,8 +35,8 @@ export function spinSlots(q: bigint, multiplier: Rational, input: readonly Gener
       if (current.equals(inverse) || seen.has(String(current))) {
         throw new RangeError('Use disjoint full reciprocal orbits away from the c spaces');
       }
-      seen.set(String(current), slot);
-      seen.set(String(inverse), slot);
+      seen.set(String(current), freeFactors.length);
+      seen.set(String(inverse), freeFactors.length);
       current = moduloOne(current.mul(q));
     }
     let end = phase;
@@ -54,30 +54,64 @@ export function spinSlots(q: bigint, multiplier: Rational, input: readonly Gener
     }
     freeFactors.push(slot);
   }
-  const matched = freeFactors.every(
-    (f) => seen.get(String(moduloOne(f.phase.add(half))))?.partition.join() === f.partition.join(),
+  const negation = freeFactors.map((f) => seen.get(String(moduloOne(f.phase.add(half)))) ?? -1);
+  const matched = negation.every(
+    (j, i) => j >= 0 && freeFactors[j].partition.join() === freeFactors[i].partition.join(),
   );
-  return { freeFactors: Object.freeze(freeFactors), matched, rank, sign, a };
+  return {
+    freeFactors: Object.freeze(freeFactors),
+    matched,
+    negation: Object.freeze(negation),
+    rank,
+    sign,
+    a,
+  };
 }
 
-/** Negation on a vector label, including the frame interchange at simultaneous D forks. */
-export function vectorSelfTwist(
-  q: bigint,
+/** Fixed-symbol part of the vector self-twist test.
+ * Equal degenerate D symbols still require the proper frame at the order-four slot. */
+export function vectorFixedMatch(
   odd: boolean,
   row: OrthogonalJordanCharacter,
-  character: readonly bigint[],
-): boolean {
-  const { residual, negative, factors } = row;
-  if (factors.length !== character.length) {
-    throw new RangeError('Supply one residue per vector type A factor');
-  }
+): 'different' | 'equal' | 'degenerate' {
+  const { residual, negative } = row;
   if (
     row.negativePlane !== undefined ||
     residual?.rank !== negative?.rank ||
     (residual?.form ?? 'split') !== (negative?.form ?? 'split')
   ) {
-    return false;
+    return 'different';
   }
+  if (odd) {
+    if (residual?.characterIndex !== negative?.characterIndex) {
+      return 'different';
+    }
+    return 'equal';
+  }
+  const left = markedSymbol(residual),
+    right = markedSymbol(negative);
+  if (!new ClassicalSymbol(left.rows).equals(new ClassicalSymbol(right.rows))) {
+    return 'different';
+  }
+  if (left.degenerate) {
+    return 'degenerate';
+  }
+  return 'equal';
+}
+
+/** Permutation of the decorated free returns for a splitting restriction.
+ * Undefined means irreducible. An empty permutation is a split with only fixed symbols. */
+export function vectorNegation(
+  q: bigint,
+  odd: boolean,
+  row: OrthogonalJordanCharacter,
+  character: readonly bigint[],
+): readonly number[] | undefined {
+  const { factors } = row;
+  if (factors.length !== character.length) {
+    throw new RangeError('Supply one residue per vector type A factor');
+  }
+  const fixed = vectorFixedMatch(odd, row);
   const slots = spinSlots(
     q,
     new Rational(0),
@@ -86,16 +120,8 @@ export function vectorSelfTwist(
       phase: new Rational(character[i], q ** BigInt(f.degree) - BigInt(f.sign)),
     })),
   );
-  if (!slots.matched) {
-    return false;
+  if (fixed === 'different' || !slots.matched || (fixed === 'degenerate' && slots.a % 2 !== 0)) {
+    return undefined;
   }
-  if (odd) {
-    return residual?.characterIndex === negative?.characterIndex;
-  }
-  const left = markedSymbol(residual),
-    right = markedSymbol(negative);
-  if (!new ClassicalSymbol(left.rows).equals(new ClassicalSymbol(right.rows))) {
-    return false;
-  }
-  return !left.degenerate || slots.a % 2 === 0;
+  return slots.negation;
 }

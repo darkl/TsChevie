@@ -1,21 +1,125 @@
 # From a marked spectrum to Spin character values
 
-For an odd prime power `q`, start with the decorated dual spectrum and the rational Jordan
-class in its chosen frame. The field determines the Frobenius orbits, signs and roots of
-unity. Each value is a `CyclotomicHalfPolynomial` in $q^{1/2}$. Use `toCanonical` to
-read exact coefficients and `evaluate` to specialize the polynomial.
+In odd characteristic, start with the decorated dual spectrum and the rational
+Jordan class in its chosen frame. Vector rows admit a formula before choosing
+the field. For marked packets, supply the field and rational phases to fix
+the Frobenius orbits, signs and roots of unity. On a `CyclotomicHalfPolynomial`
+in $q^{1/2}$, use `toCanonical` to read exact coefficients and `evaluate` to
+specialize the polynomial.
 
-| Target                                         | Entry point                                                       | Output                                          |
-| ---------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| Standard general spin $J$                      | `generalSpinCharacter`                                            | One or two ordinary rows and the splitting test |
-| Spin, including the vector image $\Omega$      | `spinPacket`                                                      | One, two or four individual values              |
-| Regular embedding with two central coordinates | `regularSpinValue`                                                | One value with the prescribed central character |
-| Half-spin                                      | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions) | An induced row or two extensions                |
+| Target                                         | Entry point                                                                     | Output                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Spin or GSpin with positive covering sign      | [`vectorSpinCharacterExpression`](#vector-restrictions-before-choosing-a-field) | Formal SO restriction or GSpin norm twist       |
+| Standard general spin $J$                      | `generalSpinCharacter`                                                          | One or two ordinary rows and the splitting test |
+| Spin, including the vector image $\Omega$      | `spinPacket`                                                                    | One, two or four individual values              |
+| Regular embedding with two central coordinates | `regularSpinValue`                                                              | One value with the prescribed central character |
+| Half-spin                                      | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)               | An induced row or two extensions                |
 
 The spectrum determines which sum or pair to evaluate. The class marks
 fix the signs at the chosen lift. In particular, `lift` selects a point
 above the vector class, while `spinor` records the proper conjugator.
 Keep both choices when combining an ordinary column and a signed difference.
+
+## Vector restrictions before choosing a field
+
+Start with an [odd-field SO character](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
+in dimension at least three. `vectorSpinCharacterExpression(source)` restricts
+it to the spinor kernel Ω and pulls it back to Spin. For an individual
+GSpin row, pass the Clifford norm $N$ of the point and a character name
+as the second argument. Both maps have covering sign $+1$ and work in
+either Witt form. The SO component and orientation marks stay on `source`.
+
+In dimension three the split principal series has degree $q+1$. In the
+model $\mathrm{GSpin}_3=\mathrm{GL}_2$, diagonal entries $A,B$ give $x=A/B$
+and $N=AB$. The formula has two arguments $(x,N)$ and $(x^{-1},N)$,
+each with coefficient one. The same SO family can give an irreducible
+Spin restriction or a sum of two constituents.
+
+```ts
+import {
+  orthogonalCharacterExpression,
+  Rational,
+  rootdatum,
+  symbolicElement,
+  vectorSpinCharacterExpression,
+} from 'tschevie';
+
+const source = orthogonalCharacterExpression(
+  rootdatum('so', 3),
+  { factors: [{ degree: 1, sign: 1, partition: [1], character: 'a' }] },
+  {
+    kind: 'odd-orthogonal',
+    stratum: 'regular-cycles',
+    minusOne: 'absent',
+    cycles: [{ length: 1, sign: 1, element: symbolicElement('x', { fieldDegree: 1 }) }],
+  },
+);
+const spin = vectorSpinCharacterExpression(source);
+const general = vectorSpinCharacterExpression(source, {
+  norm: symbolicElement('N', { fieldDegree: 1 }),
+  normCharacter: 'nu',
+});
+console.log(spin.kind, general.kind, String(general.degree));
+for (const k of [1, 2]) {
+  const result = spin.specialize({
+    fieldSize: 9,
+    eigenvalues: { x: new Rational(1, 4) },
+    character: [k],
+  });
+  console.log(result.kind, String(result.value));
+}
+const twisted = general.polynomialValue({
+  fieldSize: 7,
+  eigenvalues: { x: new Rational(1, 6), N: new Rational(1, 2) },
+  character: [1, 1],
+});
+console.log(String(twisted.evaluate(7)));
+```
+
+```text
+conditional individual q + 1
+individual 0
+pair-sum -2
+-1
+```
+
+Read `terms`, `degree`, `conditions` and `characterConditions` before
+specialization. For GSpin the last entry of `character` is the exponent
+$k$ modulo $q-1$ of the character on $N$. In the marked-point convention
+below take `twist: k` and give `scalar` either half of the phase of $N$.
+Thus a scalar $t$ contributes the exponent $2k$. On Spin set $N=1$.
+The extra `normCondition` on the class is
+
+$$
+N^{(q-1)/2} = s \, \eta(-1)^b \prod_j x_j^{e_j}.
+$$
+
+Here $s$ is `sign`, $b$ is the bit `quadraticMinusOne` and
+$\eta(-1)=(-1)^{(q-1)/2}$. The entries of `powers` specify the
+[spinor norm](orthogonal-character-values.md#spinor-norm-twists)
+on the remaining primaries. This test applies even if the class misses
+every torus in the expansion.
+
+For the restriction, `restriction.fixed` compares the two fixed labels.
+If they agree, each free return $i$ of degree $d$ and sign $\delta$ must
+have a partner $j$ of the same type and partition. With $m=q^d-\delta$
+the test recorded in `restriction.orbits` is
+
+$$
+k_i + m/2 \equiv \pm q^a k_j \pmod m, \qquad 0\le a<d.
+$$
+
+When `excludeOrderFour` is set in type D, also exclude $2k_i\equiv m/2$
+modulo $m$ to preserve the proper frame. The restriction splits exactly
+when the fixed labels and all orbit tests agree. This is the quadratic
+self-twist criterion of §34.1. A `conditional` restriction leaves the
+residue tests open. `specialize` returns the resolved `kind` on the
+requested group, `splits` on Spin and, for a split, the zero-based
+`negationPermutation`. A split Spin value and its degree describe the **pair
+sum**. Use `spinConstituentDegree` for one degree and
+[the marked packet](#individual-spin-rows) for ordered values.
+`polynomialValue` resolves just the phases and signs and retains the
+exact powers of $q^{1/2}$.
 
 ## Ordinary rows and the splitting test
 

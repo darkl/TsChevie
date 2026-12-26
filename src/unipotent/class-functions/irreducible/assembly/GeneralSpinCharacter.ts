@@ -26,7 +26,7 @@ import { checkedSign, quadraticSigns, signedVectorClass } from '../signed/Signed
 import type { Sign, SignedSpinClass } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
 import { spinConstituents } from '../spin/SpinTrace.js';
-import { spinSlots, vectorSelfTwist, type GeneralSpinFactor } from './SpinSlots.js';
+import { spinSlots, vectorNegation, type GeneralSpinFactor } from './SpinSlots.js';
 
 type Form = 'split' | 'nonsplit';
 interface Common {
@@ -111,7 +111,7 @@ function vectorSeries(
   }
   const row = normalizedOrthogonalCharacter(label.row, orthogonalCharacterDomain(g, { kind }));
   const coords = (label.character ?? []).map(integer);
-  const splits = vectorSelfTwist(field.q, odd, row, coords);
+  const splits = vectorNegation(field.q, odd, row, coords) !== undefined;
   return {
     dimension,
     form,

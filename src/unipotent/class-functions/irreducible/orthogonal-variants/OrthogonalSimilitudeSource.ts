@@ -11,6 +11,7 @@ import {
 } from '../full-orthogonal/OuterExpression.js';
 import type {
   OrthogonalCharacterCondition,
+  OrthogonalCharacterCoordinate,
   OrthogonalCharacterTerm,
   OrthogonalJordanCharacter,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
@@ -20,6 +21,22 @@ import type {
   EvenOrthogonalSimilitudeIsometryClass,
   EvenOrthogonalSimilitudeSource,
 } from './OrthogonalSimilitudeTypes.js';
+
+/** Append independent base-field characters in the given scalar or norm order. */
+export function scalarCoordinates(
+  source: readonly OrthogonalCharacterCoordinate[],
+  names: readonly string[],
+): readonly OrthogonalCharacterCoordinate[] {
+  const occupied = new Set(source.map((c) => c.name));
+  const scalars = names.map((name) => {
+    if (typeof name !== 'string' || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) || occupied.has(name)) {
+      throw new RangeError('Scalar characters need distinct identifiers');
+    }
+    occupied.add(name);
+    return Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) });
+  });
+  return Object.freeze([...source, ...scalars]);
+}
 
 function connectedSource(
   input: EvenOrthogonalSimilitudeInput,
@@ -104,7 +121,7 @@ export function orthogonalSimilitudeSources(
   return [source];
 }
 
-/** Collect the ordered source terms once, adjoining a scalar argument only on GO and GSO. */
+/** Collect the ordered source terms once, optionally adjoining a scalar or Clifford norm. */
 export function orthogonalSourceTerms(
   sources: readonly EvenOrthogonalSimilitudeSource[],
   maximumTerms: number,

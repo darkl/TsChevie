@@ -1,4 +1,3 @@
-import { q } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -24,6 +23,7 @@ import type {
 import {
   orthogonalSimilitudeSources,
   orthogonalSourceTerms,
+  scalarCoordinates,
   orthogonalScalarDescent,
 } from './OrthogonalSimilitudeSource.js';
 import type {
@@ -115,14 +115,9 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
       maximumTerms,
     );
     const source = sources[0];
-    const name = character.scalarCharacter;
-    if (
-      typeof name !== 'string' ||
-      !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ||
-      source.characterCoordinates.some((c) => c.name === name)
-    ) {
-      throw new RangeError('The scalar character needs a distinct identifier');
-    }
+    this.characterCoordinates = scalarCoordinates(source.characterCoordinates, [
+      character.scalarCharacter,
+    ]);
     this.group = source.group;
     if (source.coset) {
       this.coset = source.coset;
@@ -141,10 +136,6 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
       this.multiplierDomain = 'all';
     }
     this.degree = polynomialCombination(sources.map((s) => [s.degree, 1]));
-    this.characterCoordinates = Object.freeze([
-      ...source.characterCoordinates,
-      Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) }),
-    ]);
     const conditions = [...source.characterConditions];
     if (!even) {
       conditions.push(orthogonalScalarDescent(source.character, domain.rank, domain.form));

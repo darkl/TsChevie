@@ -1,3 +1,4 @@
+import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -94,6 +95,16 @@ export function specializeOrthogonalCharacter(
 ): SpecializedOrthogonalCharacterExpression {
   const { q, values } = validatedEigenvalues(elements, expression.conditions, options);
   const exponents = characterExponents(expression, q, options);
+  return evaluateOrthogonalCharacter(expression, q, values, exponents);
+}
+
+/** Pair an SO expansion on a validated domain, including any extra scalar coordinates. */
+export function evaluateOrthogonalCharacter(
+  expression: Pick<SpecializationInput, 'terms' | 'degree'>,
+  q: bigint,
+  values: ReadonlyMap<string, Rational>,
+  exponents: readonly bigint[],
+): SpecializedOrthogonalCharacterExpression {
   let value = CyclotomicNumber.of(0);
   const terms = expression.terms.map((term) => {
     const theta = characterTermPhase(term, q, values, exponents);
@@ -111,4 +122,21 @@ export function specializeOrthogonalCharacter(
     value,
     terms: Object.freeze(terms),
   });
+}
+
+/** Apply only the resolved torus phases and the quadratic sign, keeping q formal. */
+export function orthogonalPhasePolynomial(
+  terms: readonly OrthogonalCharacterTerm[],
+  fieldSize: bigint,
+  phase: (term: OrthogonalCharacterTerm, index: number) => CyclotomicNumber,
+): CyclotomicHalfPolynomial {
+  let result = new CyclotomicHalfPolynomial([]);
+  for (const [i, term] of terms.entries()) {
+    let factor = phase(term, i);
+    if (term.quadraticMinusOne && fieldSize % 4n === 3n) {
+      factor = factor.neg();
+    }
+    result = result.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(factor));
+  }
+  return result;
 }

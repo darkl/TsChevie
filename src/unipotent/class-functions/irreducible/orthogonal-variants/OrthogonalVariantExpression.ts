@@ -20,6 +20,7 @@ import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/Expr
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import { OddOrthogonalPolarExpression } from './PolarOrthogonalExpression.js';
 import { CharacteristicTwoOrthogonalCharacterExpression } from '../orthogonal/CharacteristicTwoCharacters.js';
+import { scalarCoordinates } from './OrthogonalSimilitudeSource.js';
 import { orthogonalVariantDomain } from './OrthogonalVariantTransport.js';
 import type {
   OrthogonalCharacterCoordinate,
@@ -155,13 +156,7 @@ export class OrthogonalVariantCharacterExpression {
       parameter.orthogonal,
       maximumTerms,
     );
-    const occupied = new Set(this.source.characterCoordinates.map((c) => c.name));
-    for (const name of names) {
-      if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) || occupied.has(name)) {
-        throw new RangeError('Scalar characters need distinct identifiers');
-      }
-      occupied.add(name);
-    }
+    this.characterCoordinates = scalarCoordinates(this.source.characterCoordinates, names);
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
@@ -179,12 +174,6 @@ export class OrthogonalVariantCharacterExpression {
     this.character = Object.freeze({ orthogonal: this.source.character, ...extra });
     this.parameter = Object.freeze({ orthogonal: this.source.parameter, scalars: this.#scalars });
     this.degree = this.source.degree;
-    this.characterCoordinates = Object.freeze([
-      ...this.source.characterCoordinates,
-      ...names.map((name) =>
-        Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) }),
-      ),
-    ]);
     this.characterConditions = this.source.characterConditions;
     const scalarConditions: SymbolicClassCondition[] = [];
     if (domain.finiteSign) {
