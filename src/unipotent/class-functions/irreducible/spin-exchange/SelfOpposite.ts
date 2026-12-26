@@ -4,7 +4,7 @@ import { dominoGreen, dominoTargets } from '../domino/DominoIntersection.js';
 import { dominoClasses, dominoFrame } from '../domino/DominoWeyl.js';
 import { expansion } from '../elliptic/SpinCycleExpansion.js';
 import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
-import { assignSpinOrbits, pairedLifts, transportedCycles } from '../paired/PairedIntersection.js';
+import { pairedLifts, transportedCycles } from '../paired/PairedIntersection.js';
 import { transportSign } from '../paired/PairedSpinGreen.js';
 import type { PairedSpinTransport } from '../paired/PairedSpinTypes.js';
 import { spinWeight, supported, spinPartitionSize } from '../signed/SignedSpinDomain.js';
@@ -18,13 +18,9 @@ import {
 } from '../staircase/StaircaseIntersections.js';
 import { staircaseShape } from '../staircase/StaircaseOrder.js';
 import { determinantPhase } from './ExchangeDeterminant.js';
-import { ordinaryFactors, ordinarySlots } from './ExchangeOrdinary.js';
-import { candidates, sources, type PhaseTerm } from './ExchangeSources.js';
-import type {
-  ExchangeSpectrum,
-  ExchangedSpinStart,
-  SignedSpinPacketPoint,
-} from './ExchangeSpectrum.js';
+import { packetAssignments, type ExchangedSpinStart } from '../spin-packets/PacketAssignments.js';
+import { sources, type PhaseTerm } from './ExchangeSources.js';
+import type { ExchangeSpectrum, SignedSpinPacketPoint } from './ExchangeSpectrum.js';
 
 type Phase = FaithfulSpinPacketTerm['theta'];
 
@@ -113,10 +109,9 @@ function domino(
   }
   const count = spinTermCounter(maximumTerms, 'Signed Weyl induction exceeds maximumTerms');
   const targets = dominoTargets(vector, flags, residualDimension, count);
-  const factors = ordinarySlots(spectrum, ordinaryFactors(spectrum).factors);
   const rankSign = orthogonalInductionSign(
     { rank: Math.floor(dimension / 2), form: 'split' },
-    factors,
+    spectrum.factors,
   );
   const gaussProduct = new Polynomial([sign * order.minus ** Math.floor(active / 2)], active / 2);
   const normalization = { dimension, residualDimension, rankSign, gaussProduct };
@@ -128,11 +123,7 @@ function domino(
   for (const twist of twists) {
     const blocks = twist.cycles.map((c) => ({ ...c, size: 1 }));
     const domain = { dimension, residualDimension, blocks };
-    const choices = candidates(domain, vector);
-    for (const assigned of assignSpinOrbits(domain, vector.primary, choices, count)) {
-      const primaries = Object.freeze(
-        assigned.map(({ phase, ...start }) => Object.freeze({ ...start, ...phase })),
-      );
+    for (const primaries of packetAssignments(domain, vector, count)) {
       const free: ExchangedSpinStart[] = [];
       for (const primary of primaries) {
         const { block, degree } = twist.cycles[primary.block];

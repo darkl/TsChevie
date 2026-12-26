@@ -64,6 +64,9 @@ it('retains the source and attachment congruences at defect four even on zero su
   expect(packet.differences).toEqual([zero, zero]);
   const terms = packet.rows[0].terms;
   const attachment = terms.find((t) => t.theta.attachment !== undefined)?.theta.attachment;
+  const signed = api.signedSpinPacketExpression(label, point, 3);
+  expect(signed.rows).toEqual(packet.rows);
+  expect(signed.differences).toEqual([[], []]);
   expect(attachment?.modulus).toBe(4n);
   expect(terms.find((t) => t.theta.sourceSign !== undefined)?.theta.sourceSign?.height).toBe(2);
   const common = Polynomial.of(q.pow(6).mul(3).add(q.pow(10))).scale(new Rational(1, 8));
@@ -73,6 +76,7 @@ it('retains the source and attachment congruences at defect four even on zero su
   for (const field of [3, 11, 27]) {
     const values = packet.polynomialValues(options(field));
     expect(values).toEqual([first, first, second, second]);
+    expect(signed.polynomialValues(options(field))).toEqual(values);
     const actual = spinPacket(field, {
       kind: 'paired',
       ...label,
@@ -174,7 +178,27 @@ it('retains all four regular transports on a mixed unitary primary', () => {
     },
   };
   const packet = expression(label, point, 3);
-  expect(starts).toEqual(new Set(['0false', '0true', '1false', '1true']));
+  const orientations = new Set(['0false', '0true', '1false', '1true']);
+  expect(starts).toEqual(orientations);
+  starts.clear();
+  const signed = api.signedSpinPacketExpression(
+    label,
+    {
+      ...point,
+      transportTuple(
+        tuple: api.MixedSpinPosition<api.ExchangedSpinStart>,
+      ): api.PairedSpinTransport {
+        const [start] = tuple.primaries;
+        expect([start.block, start.primary, start.degree, start.size]).toEqual([0, 1, 1, 1]);
+        starts.add(String(start.power) + String(start.inverse));
+        return { sign: 1 };
+      },
+    },
+    3,
+  );
+  expect(starts).toEqual(orientations);
+  expect(signed.rows).toEqual(packet.rows);
+  expect(signed.differences[0].map((t) => t.coefficient)).toEqual(packet.differences);
   const i = CyclotomicNumber.rootOfUnity(4);
   expect(packet.differences).toEqual([new Polynomial([i.mul(-1)], 1.5)]);
   expect(
@@ -196,6 +220,9 @@ it('retains all four regular transports on a mixed unitary primary', () => {
       transport: 1,
     });
     expect(values).toEqual(actual);
+    expect(signed.polynomialValues({ fieldSize: field, eigenvalues: { z: phase } })).toEqual(
+      values,
+    );
   }
 });
 

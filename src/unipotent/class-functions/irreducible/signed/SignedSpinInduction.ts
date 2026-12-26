@@ -2,14 +2,9 @@ import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPoly
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { signedDomain, type SignedDomain } from './SignedInductionDomain.js';
 import { spinTrace } from '../spin/SpinTrace.js';
-import {
-  checkedSign,
-  signedDomain,
-  signedOrientation,
-  supported,
-  type SignedDomain,
-} from './SignedSpinDomain.js';
+import { checkedSign, signedOrientation, supported } from './SignedSpinDomain.js';
 import { compressedFactor, linearFlags, type LinearFlagTerm } from './SignedLinearFactor.js';
 import { signedQuotients } from './SignedQuotients.js';
 import type {

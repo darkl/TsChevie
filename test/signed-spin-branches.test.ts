@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { OrdinaryFlags } from '../src/unipotent/class-functions/irreducible/signed/OrdinaryFlags.js';
 import { signedQuotients } from '../src/unipotent/class-functions/irreducible/signed/SignedQuotients.js';
-import { signedDomain } from '../src/unipotent/class-functions/irreducible/signed/SignedSpinDomain.js';
+import { signedDomain } from '../src/unipotent/class-functions/irreducible/signed/SignedInductionDomain.js';
 
 const regular = (...partition: number[]): api.SignedSpinFixed => ({
   eigenvalue: 1,

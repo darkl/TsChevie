@@ -5,19 +5,17 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { determinantSources, type SourceCoefficient } from '../paired/PairedLinear.js';
 import { checkedSign } from '../signed/SignedSpinDomain.js';
+import type { ExchangedSpinStart } from '../spin-packets/PacketAssignments.js';
 import type { PacketVector } from '../spin-packets/PacketShape.js';
-import type { FaithfulSpinPacketTerm, SpinPacketPower } from '../spin-packets/PacketTerms.js';
+import type { SpinPacketPower } from '../spin-expressions/SpinPhases.js';
+import type { FaithfulSpinPacketTerm } from '../spin-packets/PacketTerms.js';
 import { compressedLinearTerms } from '../type-a/ordered/OrderedTracePolynomial.js';
 import {
   linearTraceStatistics,
   unitaryRegularSign,
   unitaryTraceWeight,
 } from '../type-a/ordered/TraceWeights.js';
-import type {
-  SignedSpinPacketPoint,
-  ExchangedSpinStart,
-  ExchangeSpectrum,
-} from './ExchangeSpectrum.js';
+import type { SignedSpinPacketPoint, ExchangeSpectrum } from './ExchangeSpectrum.js';
 
 /** Invert the compressed trace with the common determinant twist factored out.
  * After compression there is one degree-one dual factor. Its torus monomial
@@ -83,9 +81,7 @@ export function determinantPhase(
     } else {
       argument = b.element.expression;
     }
-    const Q = q.pow(row.degree);
-    const step = Q.mul(row.sign);
-    const norm = Q.sub(1).divExact(q.sub(1));
+    const step = row.fieldOrder.mul(row.sign);
     let determinant = step
       .pow(f.degree)
       .sub(1)
@@ -95,12 +91,10 @@ export function determinantPhase(
     if (f.inverse) {
       determinant = determinant.mul(-1);
     }
-    const affine = norm
-      .mul(-spectrum.condition.multiplierExponent)
-      .add(Number(row.exchanged))
-      .mul(2 * row.sign)
-      .add(row.modulus);
-    powers.push({ argument, exponent: new RationalLaurentPolynomial(determinant.mul(affine), 2) });
+    powers.push({
+      argument,
+      exponent: new RationalLaurentPolynomial(determinant.mul(row.twiceOffset), 2),
+    });
     if (!('eigenvalue' in b)) {
       powers.push({
         argument,

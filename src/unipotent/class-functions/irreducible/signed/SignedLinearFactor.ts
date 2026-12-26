@@ -18,7 +18,8 @@ import {
 } from '../type-a/ordered/LinearTraceDomain.js';
 import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import { OrdinaryFlags, columnLengths } from './OrdinaryFlags.js';
-import type { SignedDomain, SignedOrbit } from './SignedSpinDomain.js';
+import type { SignedDomain } from './SignedInductionDomain.js';
+import type { SignedOrbit } from './SignedSpinDomain.js';
 import type { SignedSpinProduct } from './SignedSpinTypes.js';
 
 interface Compressed extends CompressedLinearRow {

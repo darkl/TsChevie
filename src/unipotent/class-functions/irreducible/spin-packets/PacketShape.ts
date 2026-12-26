@@ -1,27 +1,22 @@
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { twoRunnerData } from '../../../type-a/UnitaryPartitions.js';
 import { quadraticColumn } from '../quadratic/QuadraticPoint.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import type { SignedJordanCycle } from '../../symbolic/ConstrainedExpressionTypes.js';
 import { evenJordanLabels } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { SpinPacketPoint } from '../assembly/SpinPacket.js';
-import type { MixedSeries } from '../mixed/MixedSpinOrder.js';
+import { mixedShape, type MixedSeries } from '../mixed/MixedSpinOrder.js';
 import type { MixedSpinPosition } from '../mixed/MixedSpinTypes.js';
 import { returnBlock } from '../ordinary-return/ReturnPoint.js';
-import { returnShape, type ReturnShape } from '../orthogonal-return/OrthogonalReturnOrder.js';
-import type { OrthogonalReturnParameter } from '../orthogonal-return/OrthogonalReturnTypes.js';
-import { pairedDimension } from '../paired/PairedSpectrum.js';
-import type { PairedSpinTransport } from '../paired/PairedSpinTypes.js';
 import {
-  checkedSign,
-  fixedDeterminant,
-  quadraticSigns,
-  signedOrientation,
-  spinPartition,
-  spinPartitionSize,
-} from '../signed/SignedSpinDomain.js';
+  returnFrame,
+  returnShape,
+  type ReturnShape,
+} from '../orthogonal-return/OrthogonalReturnOrder.js';
+import type { OrthogonalReturnParameter } from '../orthogonal-return/OrthogonalReturnTypes.js';
+import type { PairedSpinTransport } from '../paired/PairedSpinTypes.js';
+import { checkedSign, markedProjection, quadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed, SignedSpinFree } from '../signed/SignedSpinTypes.js';
 import type { SpinLiftShape } from '../spin/SpinEvaluation.js';
 import type { FaithfulGSpinPoint } from '../spin-expressions/FaithfulGSpinCharacter.js';
@@ -81,42 +76,77 @@ export interface PacketVector extends SpinLiftShape {
   readonly primary: FaithfulSpinPacketPoint['primary'];
 }
 
-/** Separate the two return types before expanding any torus characters. */
+/** Positive-covering series with fixed factors. Its ordinary sums are already ordered. */
+export interface VectorOrder extends MixedSeries {
+  readonly form: 'split' | 'nonsplit';
+  readonly lambda: readonly number[];
+  readonly matching: Sign;
+  readonly pairing: Sign;
+  readonly forks: boolean;
+  readonly volume: 0;
+}
+
+interface PacketExtension {
+  readonly freeRank: number;
+  readonly coveringSign: Sign;
+  readonly matching: Sign | undefined;
+}
+
+/** The fixed-symbol interface requires a positive-rank quadratic factor. */
+export function packetShape(label: FaithfulSpinPacketLabel, residue: SpinFieldResidue): PacketShape;
+/** The signed interface also admits a pure GL/U spectrum on either cover. */
 export function packetShape(
   label: FaithfulSpinPacketLabel,
   residue: SpinFieldResidue,
-  extraRank: number = 0,
-  selfOpposite: boolean = false,
-): PacketShape {
+  extension: PacketExtension,
+): PacketShape | VectorOrder;
+export function packetShape(
+  label: FaithfulSpinPacketLabel,
+  residue: SpinFieldResidue,
+  extension?: PacketExtension,
+): PacketShape | VectorOrder {
   if (![1, 3, 5, 7].includes(residue)) {
     throw new RangeError('Use an odd residue modulo 8');
   }
   if ('blocks' in label || 'multiplier' in label) {
-    throw new RangeError('Use only the c and x slots in a formal faithful Spin packet');
-  }
-  const symbol = new ClassicalSymbol(label.symbol);
-  if (!selfOpposite && symbol.rank === 0 && extraRank > 0 && (label.exceptional?.length ?? 0) > 0) {
-    throw new RangeError('A mixed order-four slot requires a positive quadratic return rank');
-  }
-  if (symbol.defect % 2 === 0) {
-    return returnShape(BigInt(residue), label, true, extraRank, selfOpposite);
-  }
-  if (
-    (!selfOpposite && symbol.rank + extraRank < 1) ||
-    label.orientation !== undefined ||
-    label.volume !== undefined
-  ) {
     throw new RangeError(
-      'Use a positive return rank in B and specify a volume or dual frame only in D',
+      'Use the marked four-set coordinates and a covering sign in a formal packet',
     );
   }
-  const lambda = Object.freeze([...(label.exceptional ?? [])]);
-  const a = spinPartitionSize(lambda);
-  const domain = {
-    coveringSign: -1 as const,
-    maximumTerms: enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms'),
-    dimension: pairedDimension([], a, symbol.rank + extraRank, true),
-  };
+  const frame = returnFrame(label, extension);
+  const { symbol, lambda, a, domain } = frame;
+  const { coveringSign } = domain;
+  const matching = extension?.matching;
+  if (coveringSign === 1 && label.volume !== undefined) {
+    throw new RangeError('The positive covering sector has no volume lift coordinate');
+  }
+
+  if (coveringSign === 1 && symbol.rank > 0) {
+    if (label.orientation !== undefined) {
+      throw new RangeError('Use the relative matching for fixed vector factors');
+    }
+    let volume: Sign | undefined;
+    if (a % 2 === 0) {
+      volume = ((-1) ** (a / 2)) as Sign;
+    }
+    const shape = mixedShape(symbol, lambda, coveringSign, matching, volume);
+    const signs = quadraticSigns(BigInt(residue));
+    let form: 'split' | 'nonsplit' = 'split';
+    if (!shape.odd && shape.oddSlot && signs.minus === -1) {
+      form = 'nonsplit';
+    }
+    return { ...shape, ...signs, domain, lambda, form, volume: 0 };
+  }
+
+  if (matching !== undefined) {
+    throw new RangeError('Matching requires positive-covering relative forks');
+  }
+  if (symbol.defect % 2 === 0) {
+    return returnShape(BigInt(residue), label, true, frame);
+  }
+  if (label.orientation !== undefined || label.volume !== undefined) {
+    throw new RangeError('Specify a volume or dual frame only in D');
+  }
   return {
     ...twoRunnerData(lambda),
     ...quadraticSigns(BigInt(residue)),
@@ -210,60 +240,42 @@ export function packetPoint(
 } {
   checkedSign(point.spinor, 'Spinor mark');
   const lift = checkedSign(point.lift, 'Covering lift');
-  const fixed = new Map<Sign, SignedSpinFixed>();
-  const orbits: SpinPacketOrbit[] = [];
-  const cycles: SignedJordanCycle[] = [];
-  let spinor = 1,
-    dimension = 0;
-  const primary = point.primary.map((b) => {
-    const { partition, size } = spinPartition(b.partition);
-    if ('eigenvalue' in b) {
-      const determinant = fixedDeterminant(b);
-      if (fixed.has(b.eigenvalue) || size % 2 !== Number(order.odd && b.eigenvalue === 1)) {
-        throw new RangeError('Use one fixed block of the required parity per occupied eigenvalue');
-      }
-      const block = Object.freeze({ ...b, partition, signs: Object.freeze([...b.signs]) });
-      fixed.set(b.eigenvalue, block);
-      dimension += size;
-      if (b.eigenvalue === -1) {
-        spinor *= determinant;
-      }
-      return block;
-    }
-    const { degree, sign } = b;
-    if (!Number.isSafeInteger(degree) || degree < 1) {
-      throw new RangeError('A reciprocal orbit requires a positive trace degree');
-    }
-    checkedSign(sign, 'Return sign');
-    const quadratic = checkedSign(b.quadratic, 'Quadratic character of the primary');
-    const element = immutableElement(b.element);
-    const block = Object.freeze({ degree, sign, element, partition, quadratic });
-    cycles.push({
-      length: degree,
-      sign,
-      multiplicity: size,
-      element,
-      unipotentPartition: partition,
-    });
-    orbits.push(block);
-    dimension += 2 * degree * size;
-    spinor *= quadratic ** size;
-    return block;
-  });
-  if (dimension !== order.domain.dimension || spinor !== 1) {
-    throw new RangeError(
-      'The class must have the specified dimension and lie in the spinor kernel',
-    );
-  }
-  const orientation = signedOrientation(primary, point.orientation);
-  const vector = {
-    primary: Object.freeze(primary),
+  // In a splitting spectrum the two fixed factors have equal rank.
+  // The allowed D forms therefore have square determinant in this frame.
+  const {
+    fixed,
+    free: orbits,
     dimension,
     orientation,
-    lift,
-    minus: order.minus,
-    two: order.two,
-  };
+    primary,
+  } = markedProjection(
+    point.primary,
+    point.orientation,
+    {
+      minus: order.minus,
+      dimension: order.domain.dimension,
+      determinant: 1,
+      spinor: 1,
+    },
+    ({ degree, sign, element, quadratic }, _index, partition) => ({
+      block: Object.freeze({
+        degree,
+        sign,
+        element: immutableElement(element),
+        quadratic,
+        partition,
+      }),
+      quadratic,
+    }),
+  );
+  const cycles = orbits.map((b) => ({
+    length: b.degree,
+    sign: b.sign,
+    multiplicity: primaryBlockSize(b),
+    element: b.element,
+    unipotentPartition: b.partition,
+  }));
+  const vector = { primary, dimension, orientation, lift, minus: order.minus, two: order.two };
   const ordinary = projection(order, point, vector, fixed.get(1), fixed.get(-1), cycles);
-  return { vector, ordinary, orbits: Object.freeze(orbits) };
+  return { vector, ordinary, orbits };
 }

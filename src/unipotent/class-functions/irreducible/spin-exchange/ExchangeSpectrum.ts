@@ -1,20 +1,19 @@
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
-import { mixedShape, type MixedSeries } from '../mixed/MixedSpinOrder.js';
 import type { StaircaseSpinTuple } from '../staircase/StaircaseSpinCharacter.js';
 import type {
   DominoSpinClass,
   DominoSpinCycle,
   DominoSpinTwist,
 } from '../domino/DominoSpinTypes.js';
-import { q } from '../../../../algebra/LaurentPolynomial.js';
+import { q, ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { packetFactors } from '../spin-packets/PacketOrdinary.js';
 import { integer, Rational } from '../../../../algebra/Rational.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterFactor,
 } from '../orthogonal/OrthogonalCharacterTypes.js';
-import { oppositeSlot, pairedDimension, pairedSpectrum } from '../paired/PairedSpectrum.js';
+import { oppositeSlot, pairedSpectrum } from '../paired/PairedSpectrum.js';
+import type { ExchangedSpinStart } from '../spin-packets/PacketAssignments.js';
 import { pairedCharacters } from '../paired/PairedDomain.js';
 import type {
   PairedSpinClass,
@@ -22,20 +21,15 @@ import type {
   PairedSpinSource,
   PairedSpinTransport,
 } from '../paired/PairedSpinTypes.js';
-import {
-  checkedSign,
-  quadraticSigns,
-  spinPartition,
-  spinPartitionSize,
-} from '../signed/SignedSpinDomain.js';
+import { checkedSign, spinPartition } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import {
   packetShape,
   type FaithfulSpinPacketLabel,
   type FaithfulSpinPacketPoint,
   type PacketShape,
+  type VectorOrder,
   type SpinFieldResidue,
-  type SpinPacketStart,
 } from '../spin-packets/PacketShape.js';
 
 /** One orbit of {x,−x,μ/x,−μ/x}. After degree steps Frobenius takes x
@@ -52,13 +46,6 @@ export interface ExchangedSpinPacketLabel extends FaithfulSpinPacketLabel {
   readonly blocks: readonly ExchangedSpinBlock[];
   /** Defaults to −1. Use +1 for the sector trivial on the covering kernel. */
   readonly coveringSign?: Sign;
-}
-
-/** A primary for the compressed determinant. The relative orbit has
- * length degree over the block field and multiplicity size. */
-export interface ExchangedSpinStart extends SpinPacketStart {
-  readonly degree: number;
-  readonly size: number;
 }
 
 /** Supplied transports in the actual separating Levi and target class frames. */
@@ -130,66 +117,50 @@ export interface ExchangeRow
     Pick<ReturnType<typeof pairedCharacters>, 'character' | 'smaller'> {
   readonly size: number;
   readonly fieldModuloFour: bigint;
+  readonly fieldOrder: LaurentPolynomial;
+  /** The multiplier exponent times the norm polynomial (Q−1)/(q−1). */
+  readonly multiplierNorm: LaurentPolynomial;
+  /** Twice the constant part of the signed determinant weight. */
+  readonly twiceOffset: LaurentPolynomial;
 }
 
-/** Positive-covering series with fixed factors. Its ordinary sums are already ordered. */
-export interface VectorOrder extends MixedSeries {
-  readonly form: 'split' | 'nonsplit';
-  readonly lambda: readonly number[];
-  readonly matching: Sign;
-  readonly pairing: Sign;
-  readonly forks: boolean;
-  readonly volume: 0;
+interface Weight {
+  readonly coordinate: number;
+  readonly slope: LaurentPolynomial;
+  readonly twiceConstant: LaurentPolynomial;
 }
 
-function signedOrder(
-  label: FaithfulSpinPacketLabel,
-  rank: number,
-  residue: SpinFieldResidue,
-  covering: Sign,
-  matching?: Sign,
-): PacketShape | VectorOrder {
-  const symbol = new ClassicalSymbol(label.symbol);
-  const lambda = Object.freeze([...(label.exceptional ?? [])]);
-  const size = spinPartitionSize(lambda);
-  const selfOpposite = symbol.rank === 0 && size > 0;
-  if (covering === 1 && label.volume !== undefined) {
-    throw new RangeError('The positive covering sector has no volume lift coordinate');
-  }
-  if (covering === -1 || symbol.rank === 0) {
-    if (matching !== undefined) {
-      throw new RangeError('Matching requires positive-covering relative forks');
+// Each ordinary factor carries an affine weight on one four-set.
+// Separate returns give k,k+(Q−ε)/2. An exchanged 2e-cycle gives
+// (Q+ε)(k+1/2)+δmR, with R=(Q−1)/(q−1).
+function ordinaryChart(order: PacketShape | VectorOrder, rows: readonly ExchangeRow[]) {
+  const free: OrthogonalCharacterFactor[] = [];
+  const weights: Weight[] = [];
+  for (const [coordinate, row] of rows.entries()) {
+    const { degree, sign, partition, exchanged, fieldOrder, multiplierNorm } = row;
+    function add(
+      e: number,
+      epsilon: Sign,
+      slope: LaurentPolynomial,
+      twiceConstant: LaurentPolynomial,
+    ): void {
+      free.push({ degree: e, sign: epsilon, partition, character: 'f' + free.length });
+      weights.push({ coordinate, slope, twiceConstant });
     }
-    return packetShape(label, residue, rank, selfOpposite);
+    if (exchanged) {
+      const slope = fieldOrder.add(sign);
+      add(2 * degree, 1, slope, slope.add(multiplierNorm.mul(1 - sign)));
+    } else {
+      add(degree, sign, ONE, ZERO);
+      add(degree, sign, ONE, row.modulus);
+    }
   }
-  if (![1, 3, 5, 7].includes(residue) || label.orientation !== undefined) {
-    throw new RangeError(
-      'Use an odd residue modulo 8 and the relative matching for fixed vector factors',
-    );
-  }
-  const signs = quadraticSigns(BigInt(residue));
-  let volume: Sign | undefined;
-  if (size % 2 === 0) {
-    volume = ((-1) ** (size / 2)) as Sign;
-  }
-  const shape = mixedShape(symbol, lambda, covering, matching, volume);
-  let form: 'split' | 'nonsplit' = 'split';
-  if (!shape.odd && shape.oddSlot && signs.minus === -1) {
-    form = 'nonsplit';
-  }
-  const dimension = pairedDimension([], size, symbol.rank + rank, shape.odd);
-  const maximumTerms = enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms');
-  return {
-    ...shape,
-    ...signs,
-    domain: { dimension, maximumTerms, coveringSign: covering },
-    lambda,
-    form,
-    volume: 0,
-  };
+  return { factors: packetFactors(order, free), weights };
 }
 
 export interface ExchangeSpectrum {
+  readonly factors: readonly OrthogonalCharacterFactor[];
+  readonly weights: readonly Weight[];
   readonly referenceLift: Sign;
   readonly additiveScaleProduct: Sign;
   readonly order: PacketShape | VectorOrder;
@@ -240,23 +211,30 @@ export function exchangeSpectrum(
     checkedSign(sign, 'Return sign');
     const { partition, size } = spinPartition(b.partition);
     const scale = checkedSign(b.additiveCharacterSquareClass ?? 1, 'Additive scale');
+    const fieldOrder = q.pow(degree);
+    const modulus = fieldOrder.sub(sign);
+    const multiplierNorm = fieldOrder.sub(1).divExact(q.sub(1)).mul(multiplierExponent);
+    const twiceOffset = modulus.add(multiplierNorm.sub(Number(exchanged)).mul(-2 * sign));
     const coordinate = Object.freeze({
       name,
       degree,
       sign,
       exchanged,
       partition,
-      modulus: q.pow(degree).sub(sign),
+      modulus,
     });
     coordinates.push(coordinate);
     rank += degree * size;
     if (sign === -1 && exchanged) {
       frame *= (-1) ** (degree * size);
     }
-    // Reduce the exponent of freeVolume modulo two before choosing k.
+    // At −1 the slope 2ε contributes trivially. The parity of
+    // the remaining integral weight depends only on q modulo four.
     const mod4 = 1 + ((residue % 4) - 1) * (degree % 2);
-    volume *=
-      (-1) ** ((Number(exchanged) - multiplierExponent * degree + (mod4 - sign) / 2) * size);
+    const parity = (twiceOffset.evaluate(residue).toBigInt() / 2n) % 2n;
+    if (parity !== 0n && size % 2 !== 0) {
+      volume = -volume;
+    }
     let power = size;
     if (sign === -1) {
       scalar *= (-1) ** size;
@@ -269,11 +247,14 @@ export function exchangeSpectrum(
     return {
       ...coordinate,
       size,
+      fieldOrder,
+      multiplierNorm,
+      twiceOffset,
       fieldModuloFour: BigInt(mod4),
       ...pairedCharacters(partition, exchanged),
     };
   });
-  const order = signedOrder(fixed, rank, residue, coveringSign, matching);
+  const order = packetShape(fixed, residue, { freeRank: rank, coveringSign, matching });
   const isolated = order.symbol.rank === 0 && order.lambda.length > 0;
   if (referenceLift !== undefined && (!isolated || order.core < 2)) {
     throw new RangeError('Use a reference lift only for a staircase of height at least two');
@@ -296,6 +277,7 @@ export function exchangeSpectrum(
   });
   return {
     order,
+    ...ordinaryChart(order, rows),
     referenceLift: checkedSign(referenceLift ?? 1, 'Reference lift'),
     additiveScaleProduct: checkedSign(additiveScaleProduct ?? 1, 'Additive scale product'),
     rows,
@@ -321,8 +303,8 @@ export function exchangeResidues(
   }
   const multiplier = new Rational(condition.multiplierExponent, field - 1n);
   const residues: bigint[] = [];
-  const blocks = rows.map(({ degree, sign, exchanged, partition }, i) => {
-    const modulus = field ** BigInt(degree) - BigInt(sign);
+  const blocks = rows.map(({ degree, sign, exchanged, partition, modulus: polynomial }, i) => {
+    const modulus = polynomial.evaluate(field).toBigInt();
     const k = ((integer(input?.[i] ?? 0) % modulus) + modulus) % modulus;
     residues.push(k);
     let numerator = new Rational(k);

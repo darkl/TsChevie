@@ -1,11 +1,8 @@
 import { q, ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import {
-  RationalLaurentPolynomial,
-  type ValuePolynomial,
-} from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
-import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
+import { SpinPowers, spinPhaseKey, type FaithfulGSpinPower } from './SpinPhases.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { orthogonalMatchingBlock } from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
@@ -31,16 +28,6 @@ import type {
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { spinTermCounter } from '../spin/SpinEvaluation.js';
 import { spinFixedBlock, spinFrameEntry } from '../spin/SpinReturnTori.js';
-
-/** One summand in the angle, in turns. Multiply the indicated dual residue by
- * exponent(q) and the representative in [0,1) of the argument's logarithm.
- * Half powers use this marked representative before reduction modulo one. */
-export interface FaithfulGSpinPower {
-  /** Zero-based index into characterCoordinates. */
-  readonly coordinate: number;
-  readonly argument: EigenvalueExpression;
-  readonly exponent: RationalLaurentPolynomial;
-}
 
 /** A polynomial times the optional source sign and exp(2πi times the sum of the marked powers). */
 export interface FaithfulGSpinTerm {
@@ -152,47 +139,18 @@ function frameAt(frames: ReadonlyMap<SymbolicElement, Frame>, start: SymbolicEle
   return frame;
 }
 
-interface Weight extends Pick<FaithfulGSpinPower, 'argument' | 'coordinate'> {
-  readonly twice: LaurentPolynomial;
-}
-
-/** Accumulate twice the exponents in Z[q] so opposite half powers cancel exactly. */
-class Powers {
-  readonly #entries = new Map<string, Weight>();
-
-  add(coordinate: number, argument: EigenvalueExpression, twice: LaurentPolynomial): void {
-    if (twice.isZero || (argument.kind === 'constant' && argument.value === 1)) {
-      return;
-    }
-    const key = coordinate + ':' + expressionKey(argument);
-    const sum = (this.#entries.get(key)?.twice ?? ZERO).add(twice);
-    if (sum.isZero) {
-      this.#entries.delete(key);
-    } else {
-      this.#entries.set(key, { coordinate, argument, twice: sum });
-    }
-  }
-
-  finish() {
-    const weights = [...this.#entries];
-    const key = JSON.stringify(weights.map(([k, w]) => [k, w.twice.toString()]).sort());
-    const powers = weights.map(([, w]) =>
-      Object.freeze({
-        coordinate: w.coordinate,
-        argument: w.argument,
-        exponent: new RationalLaurentPolynomial(w.twice, 2),
-      }),
-    );
-    return { key, theta: Object.freeze({ kind: 'theta' as const, powers: Object.freeze(powers) }) };
-  }
-}
+type AddPower = (
+  coordinate: number,
+  argument: EigenvalueExpression,
+  twice: LaurentPolynomial,
+) => void;
 
 // Pair the same edges as theta in SpinReturnTori. With μ=m/(q−1), m odd,
 // the j-th normalized logarithm is q^j y−μ/2 modulo one. Summing the
 // y-terms telescopes to (s q^L−1)y b_last. The constant part contributes
 // −m Σ b_j/2 and, on a negative final edge, q μ b_last.
 function appendCycle(
-  powers: Powers,
+  add: AddPower,
   cycle: EvenTorusCycle,
   factors: readonly OrthogonalCharacterFactor[],
   at: Frame,
@@ -201,7 +159,7 @@ function appendCycle(
   const primary = factors[factor];
   const ratio = q.pow(length).sub(sign).divExact(q.pow(primary.degree).sub(primary.sign)).mul(sign);
   const last = at(length - 1);
-  powers.add(factor, last.argument, ratio.mul(2 * last.direction));
+  add(factor, last.argument, ratio.mul(2 * last.direction));
   const multiplier = factors.length;
   if (primary.sign === -1) {
     // A unitary return has y=(k+μ)/(q^d+1). The combined numerator
@@ -210,11 +168,11 @@ function appendCycle(
     if (sign === -1) {
       shift = shift.add(q);
     }
-    powers.add(multiplier, last.argument, shift.divExact(q.sub(1)).mul(2 * last.direction));
+    add(multiplier, last.argument, shift.divExact(q.sub(1)).mul(2 * last.direction));
   }
   for (let j = 0; j < length; j++) {
     const b = at(j);
-    powers.add(multiplier, b.argument, ONE.mul(-b.direction));
+    add(multiplier, b.argument, ONE.mul(-b.direction));
   }
 }
 
@@ -223,7 +181,7 @@ function appendCycle(
 // Each edge q b_prev−b is integral. Multiplying its half by the
 // odd multiplier residue preserves the sign in the same power chart.
 function appendDoubled(
-  powers: Powers,
+  add: AddPower,
   cycle: RelativeSignedCycle,
   at: Frame,
   multiplier: number,
@@ -240,8 +198,8 @@ function appendDoubled(
       previous = at(j - 1);
     }
     const current = at(j);
-    powers.add(multiplier, previous.argument, q.mul(previous.direction));
-    powers.add(multiplier, current.argument, ONE.mul(-current.direction));
+    add(multiplier, previous.argument, q.mul(previous.direction));
+    add(multiplier, current.argument, ONE.mul(-current.direction));
   }
 }
 
@@ -294,29 +252,30 @@ export function faithfulGSpinTerms(
         if (match.coefficient.isZero) {
           continue;
         }
-        const powers = new Powers();
+        const powers = new SpinPowers<Pick<FaithfulGSpinPower, 'coordinate' | 'argument'>>();
+        const add: AddPower = (coordinate, argument, twice) =>
+          powers.add({ coordinate, argument }, twice, 2n);
         for (const [i, c] of doubled.entries()) {
-          appendDoubled(powers, c, frameAt(frames, match.point[i]), multiplier, even);
+          appendDoubled(add, c, frameAt(frames, match.point[i]), multiplier, even);
         }
         for (const [i, c] of free.entries()) {
-          appendCycle(powers, c, row.factors, frameAt(frames, match.point[doubled.length + i]));
+          appendCycle(add, c, row.factors, frameAt(frames, match.point[doubled.length + i]));
         }
         if (target.side === -1 && height % 2 !== 0) {
           // The negative residual volume contributes κ(−1).
-          powers.add(multiplier, symbolicConstant(-1).expression, q.sub(1));
+          add(multiplier, symbolicConstant(-1).expression, q.sub(1));
         }
-        powers.add(multiplier, scalar.expression, ONE.mul(2));
+        add(multiplier, scalar.expression, ONE.mul(2));
         if (twist) {
-          powers.add(multiplier + 1, scalar.expression, ONE.mul(4));
+          add(multiplier + 1, scalar.expression, ONE.mul(4));
         }
-        const phase = powers.finish();
         const sourceSign = rules(height, source.form);
-        let key = phase.key;
-        let theta: FaithfulGSpinTerm['theta'] = phase.theta;
+        let theta: FaithfulGSpinTerm['theta'] = { kind: 'theta', powers: powers.finish() };
         if (sourceSign !== undefined) {
-          key = height + ':' + String(source.form) + ':' + key;
-          theta = Object.freeze({ ...theta, sourceSign });
+          theta = { ...theta, sourceSign };
         }
+        Object.freeze(theta);
+        const key = spinPhaseKey(theta);
         const sum = polynomialCombination([
           [terms.get(key)?.coefficient ?? ZERO, 1],
           [match.coefficient, weight],

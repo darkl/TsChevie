@@ -4,16 +4,13 @@ import { integer, Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import {
-  enumerationBudget,
-  moduloOne,
-} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type {
   ClassicalSymbol,
   SymbolRows,
 } from '../../../classical/characters/ClassicalSymbols.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { eigenvaluePhase, rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
+import { spinPhase } from './SpinPhases.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import {
   evenOrthogonalJordanClass,
@@ -275,12 +272,9 @@ export class FaithfulGSpinCharacterExpression {
     const sign = returnSignAt(q);
     let polynomial = new CyclotomicHalfPolynomial([]);
     const terms = this.terms.map((term) => {
-      let angle = new Rational(0);
-      for (const p of term.theta.powers) {
-        const turns = eigenvaluePhase(p.argument, q, values);
-        angle = angle.add(turns.mul(p.exponent.evaluate(q)).mul(residues[p.coordinate]));
-      }
-      const theta = rootOfUnity(moduloOne(angle)).mul(sign(term.theta.sourceSign));
+      const theta = spinPhase(term.theta.powers, q, values, residues).mul(
+        sign(term.theta.sourceSign),
+      );
       polynomial = polynomial.add(CyclotomicHalfPolynomial.of(term.coefficient).scale(theta));
       return { theta, coefficient: term.coefficient };
     });

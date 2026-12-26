@@ -1,14 +1,9 @@
-import { finiteField, type FiniteField } from '../../../FiniteField.js';
-import { integer, Rational } from '../../../../algebra/Rational.js';
-import {
-  enumerationBudget,
-  moduloOne,
-} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { primaryRank } from '../../catalogs/PrimaryProfiles.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
 import type { EvenOrthogonalLabel } from '../../symbolic/ConstrainedExpressionTypes.js';
 import { orthogonalOrientations } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
 import { orthogonalWittSign } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import type { SignedSpinStartingPair } from './StartingPairTypes.js';
 import { chainCounts } from './OrdinaryFlags.js';
 import type {
   Sign,
@@ -16,7 +11,6 @@ import type {
   SignedSpinFixed,
   SignedSpinFree,
   SignedSpinPrimary,
-  SignedSpinProduct,
 } from './SignedSpinTypes.js';
 
 /** A separate q-orbit for the linear factor, even on a reciprocal pair. */
@@ -42,19 +36,6 @@ export interface SignedVectorClass extends QuadraticSigns {
   readonly orbits: readonly SignedOrbit[];
   readonly primary: readonly SignedSpinPrimary[];
   readonly orientation: EvenOrthogonalLabel['orientation'];
-}
-
-/** Validated data common to every primary assignment on this class. */
-export interface SignedDomain extends SignedVectorClass {
-  readonly field: FiniteField;
-  readonly halfDimension: number;
-  readonly coveringSign: Sign;
-  readonly scalarExponent: bigint;
-  /** Joint central and spinor weight before the individual flag completions. */
-  readonly inputWeight: Sign;
-  readonly additiveScale: Sign;
-  readonly residual: Exclude<SignedSpinProduct['residual'], SignedSpinStartingPair>;
-  readonly maximumTerms: number;
 }
 
 /** Validate a geometric mark before using it in a character weight. */
@@ -182,6 +163,106 @@ export function fixedDeterminant(block: SignedSpinFixed): number {
   return block.signs.reduce<number>((d, x) => d * checkedSign(x, 'Primitive determinant'), 1);
 }
 
+/** Value of the quadratic character on the cyclic linear or unitary
+ * return, evaluated at a marked logarithm in turns. */
+export function primaryQuadratic(
+  { degree, sign }: DecoratedTraceOrbit,
+  phase: Rational,
+  q: bigint,
+): Sign {
+  const power = phase.mul(q ** BigInt(degree) - BigInt(sign)).toBigInt();
+  if (power % 2n !== 0n) {
+    return -1;
+  }
+  return 1;
+}
+
+interface ProjectionFrame {
+  readonly minus: Sign;
+  readonly dimension: number | undefined;
+  readonly determinant: Sign;
+  readonly spinor: Sign;
+}
+
+/** Normalize Cayley signs, orthogonal orientation and spinor norm in
+ * primary order. A free mark is either supplied on a symbolic orbit or
+ * read off from the eigenvalue on its rational return torus. */
+export function markedProjection<F extends DecoratedTraceOrbit>(
+  input: readonly (SignedSpinFixed | F)[],
+  mark: SignedSpinClass['orientation'],
+  frame: ProjectionFrame,
+  resolve: (
+    block: F,
+    index: number,
+    partition: readonly number[],
+  ) => { readonly block: F; readonly quadratic: Sign },
+) {
+  const fixed = new Map<Sign, SignedSpinFixed>();
+  const free: F[] = [];
+  const blocks: (SignedSpinFixed | F)[] = [];
+  let dimension = 0,
+    determinant = 1,
+    spinor = 1,
+    freeRank = 0;
+  for (const [index, b] of input.entries()) {
+    const { partition, size } = spinPartition(b.partition);
+    if ('eigenvalue' in b) {
+      if (fixed.has(b.eigenvalue)) {
+        throw new RangeError('Combine all chains at the same fixed eigenvalue');
+      }
+      const det = fixedDeterminant(b);
+      const block = Object.freeze({
+        eigenvalue: b.eigenvalue,
+        partition,
+        signs: Object.freeze([...b.signs]),
+      });
+      fixed.set(b.eigenvalue, block);
+      blocks.push(block);
+      determinant *= det;
+      dimension += size;
+      if (b.eigenvalue === -1) {
+        if (size % 2 !== 0) {
+          throw new RangeError('The vector projection must have determinant one');
+        }
+        spinor *= det;
+      }
+      continue;
+    }
+    checkedSign(b.sign, 'Return sign');
+    if (!Number.isSafeInteger(b.degree) || b.degree < 1) {
+      throw new RangeError('A free primary needs a positive trace degree');
+    }
+    const { block, quadratic } = resolve(b, index, partition);
+    free.push(block);
+    blocks.push(block);
+    freeRank += block.degree * size;
+    spinor *= checkedSign(quadratic, 'Quadratic character of the primary') ** size;
+  }
+  if (spinor !== frame.spinor) {
+    if (frame.spinor === -1) {
+      throw new RangeError('A nonsquare Clifford norm requires a nonsquare vector spinor norm');
+    }
+    throw new RangeError('The vector class must belong to the spinor kernel');
+  }
+
+  dimension += 2 * freeRank;
+  determinant *= orthogonalWittSign(free) * frame.minus ** freeRank;
+  if (frame.dimension !== undefined && frame.dimension !== dimension) {
+    throw new RangeError('The class must have the specified dimension');
+  }
+  if (dimension % 2 === 0 && determinant !== frame.determinant) {
+    throw new RangeError('The primary forms disagree with the required even Witt form');
+  }
+  const orientation = signedOrientation(blocks, mark);
+  return {
+    dimension,
+    orientation,
+    primary: Object.freeze(blocks),
+    fixed,
+    free: Object.freeze(free),
+  };
+}
+
 function freeOrbits(
   q: bigint,
   block: SignedSpinFree,
@@ -189,10 +270,6 @@ function freeOrbits(
   seen: Set<string>,
 ): SignedOrbit[] {
   const { degree, sign } = block;
-  checkedSign(sign, 'Return sign');
-  if (!Number.isSafeInteger(degree) || degree < 1) {
-    throw new RangeError('A free primary needs a positive trace degree');
-  }
   let phase = moduloOne(block.phase);
   const initial = phase;
   for (let j = 0; j < degree; j++) {
@@ -229,170 +306,32 @@ export function signedVectorClass(
   expectedDeterminant: Sign = 1,
   expectedSpinor: Sign = 1,
 ): SignedVectorClass {
-  const { minus, two } = quadraticSigns(q);
+  const signs = quadraticSigns(q);
   const seen = new Set<string>();
-  const fixed = new Set<number>();
-  const free: SignedSpinFree[] = [];
-  const blocks: SignedSpinPrimary[] = [];
-  const orbits: SignedOrbit[] = [];
-  let dimension = 0,
-    determinant = 1,
-    spinor = 1,
-    freeRank = 0;
-  for (const [primary, block] of input.entries()) {
-    const { partition, size } = spinPartition(block.partition);
+  const byPrimary: SignedOrbit[][] = [];
+  const { dimension, primary, orientation } = markedProjection(
+    input,
+    mark,
+    {
+      ...signs,
+      dimension: expectedDimension,
+      determinant: expectedDeterminant,
+      spinor: expectedSpinor,
+    },
+    (b, index, partition) => {
+      const orbits = freeOrbits(q, b, index, seen);
+      byPrimary[index] = orbits;
+      const phase = orbits[0].phase;
+      const block = Object.freeze({ degree: b.degree, sign: b.sign, phase, partition });
+      return { block, quadratic: primaryQuadratic(b, phase, q) };
+    },
+  );
+  const orbits = primary.flatMap((block, index) => {
     if ('eigenvalue' in block) {
-      if (fixed.has(block.eigenvalue)) {
-        throw new RangeError('Combine all chains at the same fixed eigenvalue');
-      }
-      fixed.add(block.eigenvalue);
-      const det = fixedDeterminant(block);
-      blocks.push(
-        Object.freeze({
-          eigenvalue: block.eigenvalue,
-          partition,
-          signs: Object.freeze([...block.signs]),
-        }),
-      );
-      determinant *= det;
-      dimension += size;
-      let phase = new Rational(0);
-      if (block.eigenvalue === -1) {
-        if (size % 2 !== 0) {
-          throw new RangeError('The vector projection must have determinant one');
-        }
-        spinor *= det;
-        phase = new Rational(1, 2);
-      }
-      orbits.push({ primary, degree: 1, phase, inverse: false });
-      continue;
+      const phase = new Rational(1 - block.eigenvalue, 4);
+      return [{ primary: index, degree: 1, phase, inverse: false }];
     }
-    free.push(block);
-    const orbit = freeOrbits(q, block, primary, seen);
-    orbits.push(...orbit);
-    blocks.push(
-      Object.freeze({ degree: block.degree, sign: block.sign, phase: orbit[0].phase, partition }),
-    );
-    freeRank += primaryRank(block);
-    // On the linear and norm-one tori the spinor character detects squares.
-    const power = orbit[0].phase.mul(q ** BigInt(block.degree) - BigInt(block.sign)).toBigInt();
-    if (size % 2 !== 0 && power % 2n !== 0n) {
-      spinor *= -1;
-    }
-  }
-  if (spinor !== expectedSpinor) {
-    if (expectedSpinor === -1) {
-      throw new RangeError('A nonsquare Clifford norm requires a nonsquare vector spinor norm');
-    }
-    throw new RangeError('The vector class must belong to the spinor kernel');
-  }
-  determinant *= orthogonalWittSign(free) * minus ** freeRank;
-  dimension += 2 * freeRank;
-  if (expectedDimension !== undefined && expectedDimension !== dimension) {
-    throw new RangeError('The class must have the specified dimension');
-  }
-  if (dimension % 2 === 0 && determinant !== expectedDeterminant) {
-    throw new RangeError('The primary forms disagree with the required even Witt form');
-  }
-
-  const orientation = signedOrientation(blocks, mark);
-  return { dimension, orbits, primary: Object.freeze(blocks), orientation, minus, two };
-}
-
-/** Check all class, Witt and scalar data before applying a vanishing test. */
-export function signedDomain(
-  q: number | bigint,
-  product: SignedSpinProduct,
-  point: SignedSpinClass,
-): SignedDomain {
-  const field = finiteField(q, 0);
-  if (field.characteristic === 2) {
-    throw new RangeError('Signed induction requires odd characteristic');
-  }
-  const vector = signedVectorClass(point.primary, field.q, point.orientation);
-  const { dimension, minus } = vector;
-  const w = product.residualDimension,
-    halfDimension = (dimension - w) / 4;
-  if (
-    !Number.isSafeInteger(w) ||
-    w < 0 ||
-    w === 2 ||
-    !Number.isSafeInteger(halfDimension) ||
-    halfDimension < 1
-  ) {
-    throw new RangeError(
-      'The dimensions must give a GL(2m) factor and a self-twisted residual space',
-    );
-  }
-  if (w % 2 === 0) {
-    if (product.form !== 'split' && product.form !== 'nonsplit') {
-      throw new RangeError('Specify the ambient even Witt form');
-    }
-    let witt = 1;
-    if (product.form === 'nonsplit') {
-      witt = -1;
-    }
-    if (witt * minus ** (dimension / 2) !== 1) {
-      throw new RangeError(
-        'A self-twisted product requires square determinant of the quadratic form',
-      );
-    }
-  } else if (product.form !== undefined) {
-    throw new RangeError('Only an even-dimensional space takes a Witt form');
-  }
-  if (w === 0) {
-    checkedSign(product.maximalFamily, 'Reference maximal family');
-  } else if (product.maximalFamily !== undefined) {
-    throw new RangeError('Only maximal isotropic spaces in even dimension have two families');
-  }
-  let residual = product.residual;
-  const needsResidual = w >= 3;
-  if (needsResidual !== (residual !== undefined)) {
-    throw new RangeError('Supply the ordered residual trace exactly in dimension three or higher');
-  }
-
-  let scalarExponent = 0n;
-  let coveringSign: Sign = 1;
-  let lift: Sign = 1;
-  if (product.group === 'GSpin') {
-    scalarExponent = integer(product.scalarExponent);
-    if (scalarExponent % 2n !== 0n) {
-      coveringSign = -1;
-    }
-    lift = checkedSign(point.lift, 'Input spin lift');
-  } else if (product.group !== 'SO' || point.lift !== undefined) {
-    throw new RangeError('Use SO without a lift or standard GSpin with its actual lift');
-  }
-
-  if (residual !== undefined && typeof residual !== 'function') {
-    if (
-      residual === null ||
-      residual.fieldSize !== field.q ||
-      residual.dimension !== w ||
-      residual.coveringSign !== coveringSign ||
-      typeof residual.residual !== 'function'
-    ) {
-      throw new RangeError(
-        'A starting pair must have the residual dimension, field and covering sign',
-      );
-    }
-    residual = residual.residual;
-  }
-  if (typeof point.complete !== 'function') {
-    throw new RangeError('Supply the geometric frame completion marks');
-  }
-  const inputWeight = spinWeight(point.spinor, lift, coveringSign);
-  const additiveScale = checkedSign(product.additiveCharacterSquareClass ?? 1, 'Additive scale');
-  const maximumTerms = enumerationBudget(product.maximumTerms ?? 100_000, 'maximumTerms');
-  return {
-    ...vector,
-    field,
-    halfDimension,
-    coveringSign,
-    inputWeight,
-    additiveScale,
-    residual,
-    scalarExponent,
-    maximumTerms,
-  };
+    return byPrimary[index];
+  });
+  return { dimension, orbits, primary, orientation, ...signs };
 }

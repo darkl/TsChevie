@@ -12,6 +12,7 @@ import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/Expr
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { checkNorm, type VectorSpinNormCondition } from '../spin-expressions/SpinNorm.js';
+import { primaryQuadratic } from '../signed/SignedSpinDomain.js';
 import { packetDifferences } from './PacketDifferences.js';
 import { packetSums } from './PacketOrdinary.js';
 import {
@@ -39,10 +40,9 @@ export function packetValues(
   if (q % 8n !== BigInt(packet.residue)) {
     throw new RangeError('The field size must have the selected residue modulo 8');
   }
-  for (const { degree, element, sign, quadratic } of packet.orbits) {
-    const turns = eigenvaluePhase(element.expression, q, values);
-    const power = turns.mul(q ** BigInt(degree) - BigInt(sign)).toBigInt();
-    if ((power % 2n === 0n) !== (quadratic === 1)) {
+  for (const orbit of packet.orbits) {
+    const turns = eigenvaluePhase(orbit.element.expression, q, values);
+    if (primaryQuadratic(orbit, turns, q) !== orbit.quadratic) {
       throw new RangeError('The eigenvalue has the wrong quadratic character on its return torus');
     }
   }

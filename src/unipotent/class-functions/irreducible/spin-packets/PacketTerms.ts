@@ -2,14 +2,18 @@ import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/Cycl
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { finiteField } from '../../../../algebra/FiniteField.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { eigenvaluePhase, rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
-import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
+import { rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import { returnSignAt, type SpinReturnSign } from '../spin/SpinReturnSigns.js';
 import type { FaithfulGSpinCharacterExpression } from '../spin-expressions/FaithfulGSpinCharacter.js';
-import type { FaithfulGSpinPower } from '../spin-expressions/FaithfulGSpinTerms.js';
+import {
+  SpinPowers,
+  spinPhase,
+  spinPhaseKey,
+  type FaithfulGSpinPower,
+  type SpinPacketPower,
+} from '../spin-expressions/SpinPhases.js';
 import { quadraticGaussPower } from '../type-a/ordered/LinearTraceGauss.js';
 import {
   attachmentAt,
@@ -17,14 +21,7 @@ import {
   packetExponent,
   type SpinPairAttachment,
 } from './PacketOrdinary.js';
-import type { VectorOrder } from '../spin-exchange/ExchangeSpectrum.js';
-import type { PacketShape, SpinFieldResidue } from './PacketShape.js';
-
-/** A marked exponent. A coordinate multiplies it by the corresponding free dual residue. */
-export interface SpinPacketPower extends Omit<FaithfulGSpinPower, 'coordinate'> {
-  readonly coordinate?: number;
-}
-type Power = SpinPacketPower;
+import type { PacketShape, SpinFieldResidue, VectorOrder } from './PacketShape.js';
 
 /** Primitive-sign test on a square-multiplier exterior line, with d the initial index. */
 export interface SpinPrimitiveSign {
@@ -41,7 +38,7 @@ export interface FaithfulSpinPacketTerm {
   readonly theta: {
     readonly kind: 'theta';
     /** Apply each exponent to the marked representative in [0,1) before reducing the sum. */
-    readonly powers: readonly Power[];
+    readonly powers: readonly SpinPacketPower[];
     /** Multiply by the absolute-trace quadratic Gauss sum divided by √q. */
     readonly absoluteGauss?: true;
     /** Apply the indicated primitive orientation test before evaluation. */
@@ -72,14 +69,11 @@ export function collect(terms: Terms, theta: Theta, value: Polynomial): void {
   if (value.isZero) {
     return;
   }
-  const { powers, sourceSign, attachment } = theta;
   const key = JSON.stringify([
+    spinPhaseKey(theta),
     theta.absoluteGauss,
     theta.primitiveSign,
-    sourceSign?.height,
-    sourceSign?.form,
-    attachment !== undefined,
-    powers.map((p) => [p.coordinate, expressionKey(p.argument), p.exponent.toString()]).sort(),
+    theta.attachment !== undefined,
   ]);
   const previous = terms.get(key);
   let coefficient = value;
@@ -99,15 +93,12 @@ export function packetPhase(
   theta: Theta,
   coefficient: Polynomial,
 ): FaithfulSpinPacketTerm {
-  const weights = new Map<string, Power>();
+  const weights = new SpinPowers();
   for (const p of theta.powers) {
-    const { argument } = p;
-    let { exponent } = p;
-    if (argument.kind === 'constant' && argument.value === 1) {
-      continue;
-    }
+    const { argument, exponent } = p;
     if (
       argument.kind === 'constant' &&
+      argument.value === -1 &&
       p.coordinate === undefined &&
       exponent.valuation >= 0 &&
       4n % exponent.denominator === 0n
@@ -115,23 +106,11 @@ export function packetPhase(
       coefficient = coefficient.scale(rootOfUnity(moduloOne(exponent.evaluate(residue).mul(half))));
       continue;
     }
-    const key = JSON.stringify([p.coordinate, expressionKey(argument)]);
-    const old = weights.get(key)?.exponent;
-    if (old !== undefined) {
-      exponent = new RationalLaurentPolynomial(
-        old.numerator.mul(exponent.denominator).add(exponent.numerator.mul(old.denominator)),
-        old.denominator * exponent.denominator,
-      );
-    }
-    if (exponent.isZero) {
-      weights.delete(key);
-    } else {
-      weights.set(key, Object.freeze({ ...p, exponent }));
-    }
+    weights.add(p, exponent.numerator, exponent.denominator);
   }
   return {
     coefficient,
-    theta: Object.freeze({ ...theta, powers: Object.freeze([...weights.values()]) }),
+    theta: Object.freeze({ ...theta, powers: weights.finish() }),
   };
 }
 
@@ -142,7 +121,7 @@ export function packetRows(
   residue: SpinFieldResidue,
   sums: readonly Pick<FaithfulGSpinCharacterExpression, 'terms'>[],
   differences: readonly (Polynomial | readonly FaithfulSpinPacketTerm[])[],
-  substitute: (p: FaithfulGSpinPower) => readonly Power[] = (p) => [
+  substitute: (p: FaithfulGSpinPower) => readonly SpinPacketPower[] = (p) => [
     { argument: p.argument, exponent: packetExponent(order, p.coordinate, p.exponent) },
   ],
 ): readonly FaithfulSpinPacketRow[] {
@@ -229,15 +208,7 @@ export function packetPolynomials(
         attachment ??= attachmentAt(theta.attachment, field, source);
         sign *= attachment;
       }
-      let angle = new Rational(0);
-      for (const power of theta.powers) {
-        let turns = eigenvaluePhase(power.argument, field, values);
-        if (power.coordinate !== undefined) {
-          turns = turns.mul(residues[power.coordinate]);
-        }
-        angle = angle.add(turns.mul(power.exponent.evaluate(field)));
-      }
-      let scalar = rootOfUnity(moduloOne(angle)).mul(sign);
+      let scalar = spinPhase(theta.powers, field, values, residues).mul(sign);
       if (theta.absoluteGauss) {
         gauss ??= quadraticGaussPower(finiteField(field, 0), 1, 1).coefficients[0];
         scalar = scalar.mul(gauss);

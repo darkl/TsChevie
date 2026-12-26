@@ -569,6 +569,30 @@ The order uses the marked reference, independently of external table numbering.
   and covering column must describe the same element. Use the specialized
   selectors for local terms, source coefficients and calibration data.
 
+## Central quotients of marked packets
+
+For an individual row $\chi$ and a central kernel $K$, check
+$\chi(z)=\chi(1)$ on generators $z$ of $K$. When this holds, the value
+at a quotient class is $\chi(g)$ for any marked lift $g$. To list each
+class once, take orbits of the lifted conjugacy classes under multiplication
+by $K$. Keep the rational marks until this action has been computed.
+
+- **Ω and PΩ.** The choice `coveringSign: 1` gives rows on Ω. For the
+  finite image PΩ, check the remaining scalar centre of Ω, including
+  $-I$ when it belongs to Ω. In that case use either Spin lift of $-I$.
+  The [vector restriction](#vector-restrictions-before-choosing-a-field)
+  supplies the sum for a split row. Use [the signed packet](#signed-spin-packets-on-a-residue-class)
+  to evaluate its individual constituents. Rational PSO also has its
+  own [similitude description](orthogonal-similitudes.md#route-map).
+- **Half-spin.** In split D of even rank choose which volume $v$ the
+  quotient kills. For a faithful packet, `beta` gives the character of
+  the marked volume. The other lift of that volume has the opposite
+  character. Use the lift acting by $+1$ for descent.
+
+The evaluators take the eligible row and marked class as inputs.
+Selecting representatives for PΩ and determining the diagonal orbit
+for each half-spin row are separate steps for the caller.
+
 ## Diagonal orbits and extensions
 
 In split type D of even rank, fix the volume $v$ killed by the quotient.

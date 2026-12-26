@@ -54,22 +54,43 @@ function volumePairing(
   return CyclotomicNumber.rootOfUnity(4, Number(((quarters % 4n) + 4n) % 4n));
 }
 
+type ReturnFrame = Pick<ReturnShape, 'symbol' | 'lambda' | 'a' | 'domain'>;
+
+/** Normalize the quadratic symbol and order-four partition once. The
+ * signed packet supplies the total rank of its symbolic four-sets in
+ * place of resolved blocks. Only that interface permits an empty symbol. */
+export function returnFrame(
+  label: OrthogonalReturnParameter,
+  extension?: { readonly freeRank: number; readonly coveringSign: Sign },
+): ReturnFrame {
+  const symbol = new ClassicalSymbol(label.symbol);
+  const lambda = Object.freeze([...(label.exceptional ?? [])]);
+  const a = spinPartitionSize(lambda);
+  const rank = symbol.rank + (extension?.freeRank ?? 0);
+  if (rank === 0 && (extension === undefined || a === 0)) {
+    throw new RangeError('Use a positive quadratic rank or a nonempty signed spectrum');
+  }
+  const domain = {
+    dimension: pairedDimension(label.blocks ?? [], a, rank, symbol.defect % 2 !== 0),
+    maximumTerms: enumerationBudget(label.maximumTerms ?? 100_000, 'maximumTerms'),
+    coveringSign: extension?.coveringSign ?? -1,
+  };
+  return { symbol, lambda, a, domain };
+}
+
 /** Fix both alphabets, the order-four slot and the initial volume using only q modulo eight. */
 export function returnShape(
   residue: bigint,
   label: OrthogonalReturnParameter,
   requirePair: boolean = true,
-  extraRank: number = 0,
-  selfOpposite: boolean = false,
+  frame: ReturnFrame = returnFrame(label),
 ): ReturnShape {
   const { minus, two } = quadraticSigns(residue);
-  const symbol = new ClassicalSymbol(label.symbol);
+  const { symbol, lambda, a, domain } = frame;
   const { rank, defect } = symbol;
-  if ((!selfOpposite && rank + extraRank < 1) || defect % 2 !== 0) {
-    throw new RangeError('Use positive rank and even defect for the orthogonal return');
+  if (defect % 2 !== 0) {
+    throw new RangeError('Use even defect for the orthogonal return');
   }
-  const lambda = Object.freeze([...(label.exceptional ?? [])]);
-  const a = spinPartitionSize(lambda);
   const delta = ((-1) ** (defect / 2)) as Sign;
   if (requirePair && (-1) ** a !== delta) {
     throw new RangeError('The return Witt sign must equal (−1)^a');
@@ -98,11 +119,6 @@ export function returnShape(
   const equal = ordered[0].join() === ordered[1].join() && defect === 0;
   const l = rank - initialRank(defect);
   const diagonal = ((-minus) ** l * (-1) ** data.relativeRank) as Sign;
-  const domain = {
-    dimension: pairedDimension(label.blocks ?? [], a, rank + extraRank),
-    maximumTerms: enumerationBudget(label.maximumTerms ?? 100000, 'maximumTerms'),
-    coveringSign: -1 as const,
-  };
   return {
     ...data,
     minus,

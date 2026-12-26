@@ -424,7 +424,9 @@ Deligne–Lusztig values.
 
 For [signed spinor restrictions](signed-spin-induction.md),
 `irreducible/signed/SignedSpinDomain.ts` checks rational orbits, primitive
-signs and the spinor kernel. `SignedLinearFactor.ts` compresses a quadratic
+signs and the spinor kernel for both formal and specialized classes.
+`SignedInductionDomain.ts` checks the parabolic factors, their central
+characters and the residual dimension. `SignedLinearFactor.ts` compresses a quadratic
 self-twist using the type A character expansion and the triangular
 matrix in `OrdinaryFlags.ts`. `SignedQuotients.ts` counts paired frames
 on the three primitive forms. `SignedSpinInduction.ts` transports the
@@ -496,6 +498,16 @@ applies the scalar pairing and `SpinPacket.ts` selects the ordered restriction.
 `HalfSpinLevi.ts` computes the two obstructions and `HalfSpinFree.ts` assigns
 the free primaries before removing their geometric scalars.
 
+For [formal Spin packets](spin-assembly.md#signed-spin-packets-on-a-residue-class),
+`spin-expressions/SpinPhases.ts` combines the marked powers and evaluates
+their pairing in turns for GSpin and Spin. `spin-packets/PacketShape.ts`
+uses the fixed return frame for both covering signs. `spin-exchange/ExchangeSpectrum.ts`
+supplies the ordinary sums and signed determinants with the same coordinates
+on each four-set. `spin-packets/PacketAssignments.ts` places the cycles
+on rational primaries, using the same orbit enumeration for fixed and free
+factors. `paired/PairedWords.ts` orders the cycles for both formal and
+specialized traces.
+
 The [half-spin selector](half-spin.md) in `irreducible/half-spin/`
 tests the quotient lattice before choosing the ordered formula.
 `HalfSpinSeries.ts` applies the dual lift in the oriented frame and
@@ -526,8 +538,7 @@ signed transform. `QuadraticIntersections.ts` assembles the scalar
 tuples, transported flag marks and local Green columns. The
 [relative normalization](quadratic-spin.md#why-the-local-calculation-works-in-relative-rank)
 in `green/SpringerGreen.ts` removes the common fibre power.
-The signed and paired evaluators share rational vector validation in
-`signed/SignedSpinDomain.ts`. The sum and difference use the same lift
+The sum and difference use the same lift
 from `spin/SpinEvaluation.ts`. Each trace keeps its own geometric terms
 and uses `spin/SpinTrace.ts` for Clifford reconstruction and signed
 column products. `type-a/ordered/OrderedTracePolynomial.ts` supplies the

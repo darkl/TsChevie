@@ -7,10 +7,10 @@ import { mixedOrder } from '../mixed/MixedSpinOrder.js';
 import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import type { PacketVector } from '../spin-packets/PacketShape.js';
+import type { PacketVector, VectorOrder } from '../spin-packets/PacketShape.js';
 import type { FaithfulSpinPacketTerm, SpinPrimitiveSign } from '../spin-packets/PacketTerms.js';
 import { type PhaseTerm, sources } from './ExchangeSources.js';
-import type { ExchangeSpectrum, SignedSpinPacketPoint, VectorOrder } from './ExchangeSpectrum.js';
+import type { ExchangeSpectrum, SignedSpinPacketPoint } from './ExchangeSpectrum.js';
 
 function primitive(order: VectorOrder, term: MixedComponent): PhaseTerm {
   if (term.index === order.firstIndex) {

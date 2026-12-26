@@ -2,9 +2,10 @@ import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra
 import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { orbits } from '../elliptic/SpinCycleExpansion.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
-import type { SpinLift } from '../spin/SpinEvaluation.js';
+import type { SpinLift, SpinLiftShape } from '../spin/SpinEvaluation.js';
 import type { PairedSourceDomain } from './PairedDomain.js';
 import {
+  type SpinAssignment,
   scalarRatio,
   semisimpleAssignments,
   transportedCycles,
@@ -23,6 +24,28 @@ export interface PairedWord<Primary = PairedSpinPrimary> {
   readonly coefficient: Polynomial;
   /** Separate symbolic determinant monomials through the common Green calculation. */
   readonly phaseIndex?: number;
+}
+
+/** Interleave determinant cycles with the singleton scalars in primary-first
+ * order, then transport the assembled word to each target centralizer. */
+export function wordCycles(
+  domain: SpinAssignment,
+  vector: SpinLiftShape,
+  primaries: readonly Pick<PairedSpinPrimary, 'degree' | 'primary' | 'block'>[],
+  freeCount: number,
+  cycles: readonly (readonly number[])[],
+): Pick<PairedWord, 'sourceCycles' | 'returns'> {
+  let next = 0;
+  const sourceCycles = Object.freeze(
+    primaries.map(({ block }) => {
+      if (block < freeCount) {
+        return cycles[next++];
+      }
+      return singleton;
+    }),
+  );
+  const returns = transportedCycles(domain, vector.primary, primaries, sourceCycles);
+  return { sourceCycles, returns };
 }
 
 /** Enumerate the combined intersection of exchanged returns and one or two signed words. */
@@ -62,17 +85,8 @@ export function* pairedWords(
       if (blocks.length > 0) {
         count();
       }
-      let next = 0;
-      const sourceCycles = Object.freeze(
-        primaries.map((f) => {
-          if (f.block < blocks.length) {
-            return source.cycles[next++];
-          }
-          return singleton;
-        }),
-      );
-      const returns = transportedCycles(assignment, vector.primary, primaries, sourceCycles);
-      yield { primaries, sourceCycles, returns, coefficient: source.coefficient.scale(theta) };
+      const placement = wordCycles(assignment, vector, primaries, blocks.length, source.cycles);
+      yield { primaries, ...placement, coefficient: source.coefficient.scale(theta) };
     }
   }
 }

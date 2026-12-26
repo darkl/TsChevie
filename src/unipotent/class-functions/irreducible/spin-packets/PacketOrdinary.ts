@@ -25,7 +25,12 @@ import {
 } from '../spin-expressions/FaithfulGSpinCharacter.js';
 import type { FaithfulGSpinTerm } from '../spin-expressions/FaithfulGSpinTerms.js';
 import { packetDifferences } from './PacketDifferences.js';
-import { packetPoint, type PacketShape, type SpinFieldResidue } from './PacketShape.js';
+import {
+  packetPoint,
+  type PacketShape,
+  type SpinFieldResidue,
+  type VectorOrder,
+} from './PacketShape.js';
 
 type ReferenceRow = readonly {
   readonly coefficient: ValuePolynomial;
@@ -55,30 +60,42 @@ export function checkPacketOrbits(
   }
 }
 
+/** Choose the vector group in the Witt form of this packet. */
+export function packetGroup({
+  domain,
+  form,
+}: PacketShape | VectorOrder): RootDatum | RootDatumCoset {
+  if (form === 'nonsplit') {
+    return rootdatum('so-', domain.dimension);
+  }
+  return rootdatum('so', domain.dimension);
+}
+
+/** Insert the self-opposite factor first. Its return sign is ω κ(−1),
+ * where ω is the action of the covering kernel. */
+export function packetFactors(
+  order: PacketShape | VectorOrder,
+  free: FaithfulGSpinCharacter['factors'] = [],
+): FaithfulGSpinCharacter['factors'] {
+  if (order.lambda.length === 0) {
+    return free;
+  }
+  const sign = (order.domain.coveringSign * order.minus) as Sign;
+  return [{ degree: 1, sign, partition: order.lambda, character: 'x' }, ...free];
+}
+
 /** Ordinary S+ and, at unequal D symbols, S− on the same vector frame. */
 export function packetSums(
   order: PacketShape,
   point: FaithfulGSpinPoint,
-  extraFactors: FaithfulGSpinCharacter['factors'] = [],
+  factors: FaithfulGSpinCharacter['factors'] = packetFactors(order),
   frame: Sign = 1,
 ): readonly FaithfulGSpinCharacterExpression[] {
   const {
     symbol,
-    domain: { dimension, maximumTerms },
-    lambda,
+    domain: { maximumTerms },
   } = order;
-  let group: RootDatum | RootDatumCoset;
-  if (order.form === 'nonsplit') {
-    group = rootdatum('so-', dimension);
-  } else {
-    group = rootdatum('so', dimension);
-  }
-  const sign = -order.minus as Sign;
-  const factors: FaithfulGSpinCharacter['factors'][number][] = [];
-  if (lambda.length > 0) {
-    factors.push({ degree: 1, sign, partition: lambda, character: 'k' });
-  }
-  factors.push(...extraFactors);
+  const group = packetGroup(order);
   function sum(extra: Pick<FaithfulGSpinCharacter, 'orientation' | 'constituent'>) {
     const row = faithfulGSpinCharacterExpression(
       group,
@@ -173,18 +190,20 @@ export function packetAttachment(
   return rule;
 }
 
-/** For m=1 the marked x=μ/2+1/4 has k=(q−ε+2)/4, in either GL or U coordinates.
- * Other terms use the unit multiplier coordinate. */
+/** On x=μ/2+1/4 the ordinary residue is (q−ε+2m)/4 with
+ * ε=ωκ(−1), 2m=1−ω. This covers both covering signs and both returns. */
 export function packetExponent(
-  order: Pick<PacketShape, 'lambda' | 'minus'>,
+  order: PacketShape | VectorOrder,
   coordinate: number,
   exponent: RationalLaurentPolynomial,
 ): RationalLaurentPolynomial {
   if (order.lambda.length === 0 || coordinate !== 0) {
     return exponent;
   }
+  const omega = order.domain.coveringSign;
+  const epsilon = omega * order.minus;
   return new RationalLaurentPolynomial(
-    exponent.numerator.mul(q.add(2 + order.minus)),
+    exponent.numerator.mul(q.sub(epsilon).add(1 - omega)),
     4n * exponent.denominator,
   );
 }
