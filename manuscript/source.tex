@@ -1,0 +1,288 @@
+\section{The ordinary source at a quadratic symplectic return}
+\label{sec:ordsource}
+
+A kernel line in a unipotent character table does not by
+itself give values on the original group. We now determine
+the images of all the lines in Proposition~\ref{prop:sqred}.
+Two different uses of cuspidality enter the calculation.
+On the dual side it is an orthogonality condition on symbols.
+On the element side it leaves one local system, after the
+covering sign has excluded all noncentral semisimple supports.
+The sign of the comparison can then be determined by an
+integer test at one class.
+
+Throughout this section $q$ is odd, $\mu$ is nonsquare and
+$c^2=\mu$. We use the groups $\widetilde G_r$, the series with
+entries $c,-c$ and the positive Jordan maps $J_r$ of
+Section~\ref{sec:sqred}. For $h\ge1$ put
+\[
+   r_h=h(h+1),\qquad d=2h+1,\qquad
+   4r_h+1=d^2,\qquad E_d=(d^3-d)/3.
+\]
+The exponent $E_d/2$ is an integer. Write $z$ for the vector
+kernel sign of spin and $\omega_h$ for the character of the
+rational scalar torus in the series of $\widetilde G_{r_h}$,
+computed by the torus pairing. Thus $\omega_h(z)=-1$.
+
+\subsection{An explicit unit vector}
+
+In the symbol convention of Section~\ref{sec:sq} distribute
+the integers $\{0,\ldots,2h\}$ between two rows $A,B$, one
+occurrence of each integer, modulo row exchange. Write
+$U_{A,B}$ for the resulting unipotent character on the
+$q^2$-return group. We use the following orientation of
+the line:
+\begin{equation}\label{eq:ordsource-N}
+ N_h=2^{-h}\sum_{\{A,B\}}
+            (-1)^{\sum_{i\in B}i+h|B|}\,U_{A,B}.
+\end{equation}
+Here and below a zero-size rank uses the trivial vector $N_0$.
+
+\begin{lem}\label{lem:ordsource-N}
+The vector \eqref{eq:ordsource-N} is a unit vector in
+$\mathcal N_{r_h}$. In particular each defect-one label
+in its support has coefficient of absolute value $2^{-h}$.
+\end{lem}
+\begin{proof}
+The rank is $\sum_{i=0}^{2h}i-h^2=r_h$. The sign is unchanged
+by complementation because
+$\sum_{i=0}^{2h}i+h(2h+1)$ is even. The $2^{2h}$ choices
+after row exchange give norm one. To remove a hook or cohook
+of positive length, move an entry $j$ to $i<j$. In the
+result $j$ is missing and $i$ doubled. Use ordered rows of
+the original total length during this operation. Simultaneous
+shifts can be undone afterwards.
+
+For a hook the two entries were in different rows. For a
+cohook they were in the same row. In either case there are
+two possible sources for the same result, obtained by
+switching the rows at both $i,j$. The signs in
+\eqref{eq:ordsource-N} have ratio $(-1)^{j-i}$. The removal
+signs in Asai's rule \cite[Theorem 3.2]{LM} have ratio
+$(-1)^{j-i-1}$. For hooks the two counts of entries strictly
+between $i,j$ add to $j-i-1$. For cohooks the sign exponent
+is the number below $j$ in its source row plus the number
+below $i$ in the other row. Entries below $i$ occur in both
+counts of the two exponents together, the entry at $i$ is
+counted twice, and the intervening entries once. This proves
+cancellation in both cases. The row interchange is free at
+odd total length, so the calculation descends to the
+unordered symbols. The result follows from
+Proposition~\ref{prop:sqred}.
+\end{proof}
+
+\subsection{Localization of absolute cuspidality}
+
+For a connected reductive group $\mathbf J$ write
+$J=\mathbf J^F$. Call a class function absolutely cuspidal
+if its Lusztig restrictions to all proper $F$-stable Levis
+vanish. This includes Levis whose parabolics move.
+
+\begin{lem}\label{lem:ordsource-local}
+Suppose $\mathbf J$ has simply connected derived group and
+$f$ is absolutely cuspidal on $J$. Fix a rational semisimple
+$s$, put $\bH=C_{\mathbf J}(s)$ and let $f_s$ be the function
+$u\mapsto f(su)$ on unipotents of $H$, extended by zero.
+If $Z(\bH)^\circ$ strictly contains $Z(\mathbf J)^\circ$,
+then $f_s=0$. In every case $f_s$ is orthogonal to inductions
+of unipotently supported class functions from all proper
+$F$-stable Levis of $\bH$.
+\end{lem}
+\begin{proof}
+All semisimple centralizers needed in $\mathbf J$ and its
+Levis are connected by \cite[Theorem 8.1]{StEnd}. Take an
+$F$-stable torus $\mathbf D$ in $\bH$ and put
+$\mathbf M=C_{\mathbf J}(\mathbf D)$,
+$\mathbf K=C_{\bH}(\mathbf D)=C_{\mathbf M}(s)$.
+For a unipotently supported class function $b$ of $K$ define
+$B$ on $M$ by $B(sv)=b(v)$ on the unipotents $v$ of $K$,
+extend by $M$-conjugacy and use zero elsewhere.
+The character formula \cite[Theorem 2.1]{MR} gives
+\[
+             (R_M^J B)(su)=(R_K^H b)(u)
+\]
+and support over the single $J$-class of $s$ in the
+semisimple argument. Indeed the transporters for this
+$M$-class give $|M||H|/|K|$ choices, cancelling the
+centralizer factors exactly as in
+Section~\ref{sec:paired}. Also the scalar product against
+$f$ is exactly $\pair{f_s}{R_K^H b}$, by summing first
+over the $|J|/|H|$ conjugates of $s$. If $\mathbf M$ is
+proper it is zero. For a given proper rational Levi
+$\mathbf K$ of $\bH$, take its connected centre for
+$\mathbf D$; then $\mathbf M$ is proper. For the first
+assertion use $\mathbf D=Z(\bH)^\circ$. Now $\mathbf K=\bH$
+and $\mathbf M$ is proper by hypothesis, so $b$ is arbitrary
+on the unipotents of $H$.
+\end{proof}
+
+\begin{lem}\label{lem:ordsource-abs}
+The function $J_{r_h}(N_h)$ is absolutely cuspidal.
+\end{lem}
+\begin{proof}
+First $N_h$ is orthogonal to every proper rational Levi
+induction in the symplectic return. Only unipotent inputs
+can contribute by disjointness of rational series. Each
+proper Levi has at least one linear block, possibly with
+unitary or longer field return. Its unipotent characters
+are uniform. Expand on that block into inductions from
+maximal tori and use transitivity. Separating one cycle
+shows that every such term lies in the image of one of the
+$H_j^\pm$ of Proposition~\ref{prop:sqred}. This proves
+the required orthogonality.
+
+Now let a proper rational Levi of the general spin group
+contribute. By compatibility of rational series we may
+conjugate the dual point into the dual Levi. The latter's
+connected centre lies in the connected dual centralizer.
+It cannot be central there, because the connected centre
+of this centralizer consists just of the ambient scalars.
+Indeed on the two symplectic spaces independent scalars
+must have equal squares to give a common multiplier.
+The intersection of the dual Levi with the centralizer
+is therefore a proper rational Levi there. Passing through
+the central torus and the central isogeny, its derived
+calculation is a proper Levi calculation in the symplectic
+return over $q^2$. More explicitly the two geometric factors
+are exchanged by Frobenius and a proper Levi on one returns
+to itself in two steps. Unipotent labels and their induction
+are unchanged by central isogenies and adjoining central
+tori, by torus restriction and the induction-variety
+argument of \eqref{eq:ell-pull}. Jordan compatibility for
+the connected-centre groups \cite[Theorem 4.7.2]{GM} now
+gives zero for the scalar product with the proposed
+induction.
+\end{proof}
+
+\subsection{The support and the magnitude}
+
+On the odd orthogonal group of dimension $d^2$ take the
+partition
+\[
+                     (2d-1,2d-3,\ldots,3,1).
+\]
+Use the Cayley chain convention of Section~\ref{sec:signed}.
+Write $\epsilon_i$ for the quadratic character of the
+primitive line on the chain of length $2i+1$,
+$0\le i<d$. More precisely, use the sign of the top to
+bottom pairing for the skew shift on the chain. This is
+also $\delta^i\eta_{2i+1}$ in the notation of
+Theorem~\ref{thm:so}. Put
+\begin{equation}\label{eq:ordsource-Y}
+   Y_d(u)=\left(\prod_{i=0}^{d-1}\epsilon_i\right)^h
+                      \prod_{\substack{0\le i<d\\ i\ {\rm odd}}}
+                                      \epsilon_i .
+\end{equation}
+Use zero on other unipotent classes and the same notation
+on unipotent lifts. This is the alternating cuspidal mask
+normalized to one at equal primitive signs. The first
+product is the discriminant sign of the odd space in the
+convention removing hyperbolic planes. Indeed an odd
+antidiagonal chain with alternating entries has determinant
+the primitive value modulo squares, and $(d^2-1)/2$ is even.
+Use the bilinear form of Section~\ref{sec:orth} consistently.
+A common change of scale
+does not affect $Y_d$, since there are $h$ odd indices.
+
+\begin{prop}\label{prop:ordsource-sup}
+There is a sign $\sigma_h(q)$ such that, on the whole
+general spin group in question,
+\begin{equation}\label{eq:ordsource-value}
+ J_{r_h}(N_h)(su)=
+ \begin{cases}
+    \omega_h(s)\,\sigma_h(q)\,q^{E_d/2}Y_d(u),
+             &s\text{ scalar},\\
+    0,       &\text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{prop}
+\begin{proof}
+Apply Lemmas~\ref{lem:ordsource-local}
+and~\ref{lem:ordsource-abs}. The centralizer of a semisimple
+element in general spin maps onto the connected vector
+centralizer with kernel the scalar torus. Indeed the inverse
+image of that connected group is connected, and the
+commutator with the lift lies both in the derived group
+and the scalar torus, hence in the finite vector kernel of
+spin. The converse follows by connectedness of the original
+centralizer. In particular a free eigenvalue pair supplies
+a noncentral connected torus in the centre of the centralizer
+and is excluded. The vector semisimple part thus has only
+the signs $+1,-1$, on spaces of dimensions $a,b$ with
+$a$ odd and $b$ even. Its connected vector centralizer is
+$\SO_a\times\SO_b$, omitting a zero space. A two-dimensional
+factor is already excluded by its torus.
+
+On these vector factors we may use the ordinary orthogonal
+generalized Springer correspondence, including the systems
+outside the principal block. To justify passage to the
+vector factors, a quotient through a central torus is onto
+on rational points by Lang and identifies unipotent classes
+and unipotent centralizers modulo the torus. Restriction of
+functions by this map commutes with Lusztig induction.
+For instance on the coset variety used for
+\eqref{eq:ell-pull}, the discrepancy in the Lang condition
+lies in the central torus. Lang there corrects it, and the
+corrected lifts form a torsor under the rational kernel.
+The downstairs variety is the quotient by this finite kernel
+and tensoring with an inflated representation takes the
+invariants. This also proves the assertion on the source
+Levi. Scalar products of functions on the unipotent set
+change by just the reciprocal of the rational kernel order.
+Consequently the local orthogonality in
+Lemma~\ref{lem:ordsource-local} holds on the vector product.
+
+For precision, on an orthogonal factor the traces of the
+stable simple pairs form a basis on unipotents by triangularity
+and component character orthogonality. Equivalently one
+can use the intersection cohomology traces. Distinct
+generalized Springer blocks are orthogonal by
+\cite[V]{CSV}, \cite[(1.16.1)--(1.16.4)]{LS}.
+For each block from a proper Levi its stable traces are
+spanned by the inductions from the rational twists of that
+Levi: apply twisted Weyl orthogonality to the generalized
+Green expansion \cite[\S8]{BW} and
+Proposition~\ref{prop:green-field}. The statement on the
+product follows by taking a proper Levi on one factor and
+the full other factor. Thus only cuspidal pairs on the
+whole of each factor can contribute. By the classification
+\cite{IC}, \cite[\S\S3.1, 3.8]{S} these require square
+dimensions and, on a space of dimension $j^2$, have support
+$(2j-1,2j-3,\ldots,1)$ with the alternating mask of
+Section~\ref{sec:orth}. The cuspidal block consists of one
+pair, whose normalized trace vanishes off this class by
+cleanness, or by the one-by-one transition matrix.
+On a line use the trivial function.
+
+Suppose now $b>0$ and a local value is nonzero. In each of
+the two spaces choose one odd chain of the supporting
+partition, and negate that chain. The product is a rational
+proper isometry centralizing the vector unipotent and the
+vector semisimple parts. It lifts rationally to general spin.
+The lift fixes the unique unipotent lift but carries $s$ to
+$zs$: up to a scalar $s$ is the volume of the negative
+space and the isometry has determinant $-1$ on it. Since
+$\omega_h(z)=-1$, conjugation invariance forces zero. This
+also excludes decompositions of $d^2$ into two nonzero
+squares. The only possible semisimple parts are scalars.
+
+On the full odd space the unique remaining unipotent line
+is \eqref{eq:ordsource-Y}. For the norm, each of its
+$2^{d-1}$ rational forms has special orthogonal centralizer
+of order $2^{d-1}q^{E_d}$. Indeed the odd chains are
+distinct, the component signs have product one and the
+connected centralizer is unipotent of dimension $E_d$,
+as computed in Section~\ref{sec:orth}. The general spin
+centralizer adds a factor $q-1$, cancelled by the number
+of scalar translates. The unit norm of $J_{r_h}(N_h)$
+therefore gives magnitude $q^{E_d/2}$. The value at a
+unipotent is real, in fact rational: powering by an integer
+prime to $p$ preserves the orthogonal unipotent class in
+odd dimension. On the multiplicity forms it scales the
+leading pairing at length $j$ by the $(j-1)$st power,
+a square for odd $j$, with alternating forms for even $j$.
+An improper conjugator can be corrected by minus identity,
+and a proper one lifts by Lang. This proves rationality by
+Galois action on character values. The possible scalar is
+therefore a sign.
+\end{proof}
