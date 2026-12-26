@@ -1,6 +1,13 @@
 import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import type { NormalizedLinearBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
-import type { GONonsquareOuterCharacter, GOWeightedLineCharacter } from '../GSOTypes.js';
+import type {
+  GONonsquareOuterCharacter,
+  GOWeightedLineCharacter,
+  GOOuterCharacter,
+} from '../GSOTypes.js';
+import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { OrthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import type { NonsquareOuterClassData } from '../GSOClass.js';
+import { goOuterUnipotentData, goOuterUnipotentTrace } from './GOOuterUnipotent.js';
 import { goOuterLineCoefficients, type GOOuterLineCoefficient } from './GOOuterLineInduction.js';
 import {
   goOuterPolarDegree,
@@ -14,8 +21,7 @@ type GOOuterRow = GONonsquareOuterCharacter['row'] | GOWeightedLineCharacter['ro
 type WittForm = 'split' | 'nonsplit';
 
 /** Normalized class data shared by scalar traces and singular-line fibres. */
-export interface GOOuterRowContext {
-  readonly blocks: readonly NormalizedLinearBlock[];
+export interface GOOuterRowContext extends NonsquareOuterClassData {
   readonly steinberg: GOOuterSteinbergData;
 }
 
@@ -39,8 +45,18 @@ interface GOOuterLineRow extends GOOuterRowBase {
   coefficients(context: GOOuterRowContext): readonly GOOuterLineCoefficient[];
 }
 
-/** The two character-argument shapes used by canonical outer GO rows. */
-export type GOOuterRowModel = GOOuterScalarRow | GOOuterLineRow;
+/** A native unipotent row with rational degree and ordered single-multiplier trace. */
+interface GOOuterUnipotentRow {
+  readonly kind: 'unipotent';
+  readonly minimumRank: number;
+  /** Native connected degree before either twist. */
+  degree(rank: number, form: WittForm): ValuePolynomial;
+  /** Individually ordered Fourier trace on the normalized Jordan class. */
+  trace(context: GOOuterRowContext): ValuePolynomial;
+}
+
+/** Character behavior shared by fixed rows, line inductions and the unipotent family. */
+export type GOOuterRowModel = GOOuterScalarRow | GOOuterLineRow | GOOuterUnipotentRow;
 
 function scalarRow(
   minimumRank: number,
@@ -112,7 +128,22 @@ const rows: Readonly<Record<GOOuterRow, GOOuterRowModel>> = Object.freeze({
 });
 
 /** Resolve the proved row behavior and reject an unsupported runtime selector. */
-export function goOuterRowModel(row: GOOuterRow): GOOuterRowModel {
+export function goOuterRowModel(
+  character: GOOuterCharacter,
+  domain: OrthogonalCharacterDomain,
+  budget: number,
+): GOOuterRowModel {
+  if (character.row === 'unipotent') {
+    const data = goOuterUnipotentData(domain, character);
+    return Object.freeze({
+      kind: 'unipotent',
+      minimumRank: 2,
+      degree: () => data.degree,
+      trace: (context: GOOuterRowContext) =>
+        goOuterUnipotentTrace(data.rows, domain.form, context, budget),
+    });
+  }
+  const row = character.row;
   if (!Object.hasOwn(rows, row)) {
     throw new RangeError('Choose a certified GO row with extension sign and multiplier character');
   }

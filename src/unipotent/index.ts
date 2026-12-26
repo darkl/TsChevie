@@ -587,6 +587,9 @@ export type {
   GONonsquareOuterClass,
   GONonsquareOuterCharacter,
   GOWeightedLineCharacter,
+  GOUnipotentCharacter,
+  GOOuterCharacter,
+  GOOuterCharacterDegree,
   GSONonsquareClass,
   GSOSquareClass,
 } from './class-functions/irreducible/gso/GSOTypes.js';

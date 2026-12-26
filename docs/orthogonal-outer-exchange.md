@@ -679,6 +679,12 @@ isometry comparison is in its [all-odd-field form](outer-orthogonal-traces.md#de
 
 ### Using the formula
 
+The [public selector](orthogonal-similitudes.md#general-unipotent-rows) is
+`row: 'unipotent'` in the GO and PGO outer factories. The
+[implementation](../src/unipotent/class-functions/irreducible/gso/full/GOOuterUnipotent.ts)
+uses the local-partition form of (2), caching each height's Green
+products across the ordered Fourier columns.
+
 1. Use [`nonsquareOuterClass`](../src/unipotent/class-functions/irreducible/gso/GSOClass.ts)
    to validate the class, even for a vanishing coefficient. Use the
    merged primaries to compute $\epsilon_0$. Take the connected degree
@@ -736,7 +742,8 @@ These are coefficient comparisons. Under `test/fixtures/oracles/`,
 `classical-bc.json` supplies the local Green factors.
 The tables `unipotent-characters-d.json` and
 `unipotent-characters-twisted-d.json` supply independently indexed
-connected labels. The resulting GO traces are predictions of (2).
+connected labels. The exact tests compare the resulting GO traces
+with the implementation of (2).
 
 For $n=9$ take no free primary. Use the columns
 `531(11,11)`, `531(11,2)`, `531(2,11)`, `531(2,2)` in that order.
@@ -785,6 +792,13 @@ calculations for $(h,d)=(3,1),(5,3),(5,1)$ check (4) on all
 cycles and with the first sign reversed. The nonzero IC multipliers
 in (5) number 14, 55 and 439 respectively. Of those, 3, 5 and 10
 lie on the seed, all with coefficient one.
+
+The public regressions also invert the ordered Fourier transform
+on complete character expressions. They compare the five relative-rank-two
+B6 tori on marked thirteen-dimensional returns with the stored
+`classical-bc-higher.json` Green data. Other controls cover long norm
+primaries and repeated primary orbits in ambient vector rank thirteen.
+The six height-one selectors agree on semisimple and mixed classes.
 
 The comparison uses the single unipotent symbol. General ordinary
 series still require equivariant transport for a second fixed

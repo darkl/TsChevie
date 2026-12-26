@@ -65,8 +65,8 @@ Orthogonal values include [scalar and isogeny variants](docs/orthogonal-characte
 [traces on the outer component of even O](docs/outer-orthogonal-traces.md),
 and [connected GSO and full GO/PGO routes](docs/orthogonal-similitudes.md#route-map).
 The [GO row guide](docs/orthogonal-similitudes.md#choosing-a-nonsquare-outer-go-row)
-explains the character coordinates, canonical extension signs, quotient fibres
-and projective scalar conditions.
+explains native unipotent row indices, canonical extension signs, weighted
+quotient fibres and projective scalar conditions.
 
 ## From a class to a symbolic formula
 

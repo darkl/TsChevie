@@ -1317,3 +1317,12 @@ of its sign by a rectangular Schur-function calculation are deductions
 given in the guide. The exact checks use the existing Julia odd orthogonal
 Green tables and split and twisted D character labels. The higher GO
 values follow from the proof.
+
+The general unipotent selector implements this identity by folding the
+marked torus point counts into local signed and ordinary partition sums.
+It shares the ordered symbol, signed Weyl character, odd SO IC/Green and
+GL/U primary providers. Stored Julia degree and rational Green columns
+check the height-three coefficients and positive relative ranks through
+B6, while the fixed canonical selectors independently check the
+Steinberg and polar extension order. The PGO adapter reuses the GO
+expression and its scalar condition.

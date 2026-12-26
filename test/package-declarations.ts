@@ -1332,3 +1332,65 @@ const mixedPGSpCycle: import('tschevie').ProjectiveSymplecticParameter = {
     },
   ],
 };
+
+const goOuterAPI = await import('tschevie');
+const goOuterMu = goOuterAPI.symbolicElement('go_mu', { fieldDegree: 1 });
+const goOuterRoot = goOuterAPI.symbolicElement('go_c', { fieldDegree: 2 });
+const unipotentGOCharacter: import('tschevie/unipotent').GOUnipotentCharacter = {
+  row: 'unipotent',
+  characterIndex: 56,
+  extension: 1,
+  multiplierCharacter: 'omega',
+};
+const unipotentGOClass: import('tschevie').GONonsquareOuterClass = {
+  multiplier: goOuterMu,
+  scalarRoot: goOuterRoot,
+  cycles: [],
+  exchanged: { rank: 4, unipotentLabel: '531(11,11)' },
+};
+const unipotentGO: import('tschevie').GONonsquareOuterCharacterExpression<
+  import('tschevie').GOUnipotentCharacter
+> = goOuterAPI.goNonsquareOuterCharacterExpression(
+  rootdatum('so', 18),
+  unipotentGOCharacter,
+  unipotentGOClass,
+  100_000,
+);
+const unipotentGODegree: import('tschevie').ValuePolynomial = unipotentGO.degree;
+const unipotentGOIndex: number = unipotentGO.character.characterIndex;
+const unipotentPGO: import('tschevie').ProjectiveOrthogonalOuterCharacterExpression<
+  import('tschevie').GOUnipotentCharacter
+> = new goOuterAPI.ProjectiveOrthogonalOuterCharacterExpression(
+  rootdatum('pso', 18),
+  unipotentGOCharacter,
+  unipotentGOClass,
+  100_000,
+);
+const unipotentPGODegree: import('tschevie').GOOuterCharacterDegree<
+  import('tschevie').GOUnipotentCharacter
+> = unipotentPGO.degree;
+const canonicalGO = goOuterAPI.goNonsquareOuterCharacterExpression(
+  rootdatum('so', 18),
+  { row: 'trivial', extension: 1, multiplierCharacter: 'omega' },
+  unipotentGOClass,
+);
+const integralCanonicalGODegree: import('tschevie').LaurentPolynomial = canonicalGO.degree;
+const canonicalPGO = goOuterAPI.projectiveOrthogonalOuterCharacterExpression(
+  rootdatum('pso', 18),
+  { row: 'steinberg', extension: 1, multiplierCharacter: 'omega' },
+  unipotentGOClass,
+);
+const integralCanonicalPGODegree: import('tschevie').LaurentPolynomial = canonicalPGO.degree;
+const completeGORow: import('tschevie').GOOuterCharacter = unipotentGOCharacter;
+goOuterAPI.goNonsquareOuterCharacterExpression(
+  rootdatum('so', 18),
+  // @ts-expect-error The general unipotent selector requires a native row index.
+  {
+    row: 'unipotent',
+    extension: 1,
+    multiplierCharacter: 'omega',
+  },
+  unipotentGOClass,
+);
+// @ts-expect-error A general unipotent degree can have rational coefficients.
+const unipotentDegreeAsIntegral: import('tschevie').LaurentPolynomial = unipotentGO.degree;

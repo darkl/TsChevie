@@ -2,8 +2,8 @@
 
 For odd q, [full connected GSO](#full-connected-gso-at-odd-q) accepts
 either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
-covers the trivial and Steinberg extensions and multiplier twists on
-the nonsquare coset. The [two polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes)
+covers all graph-invariant unipotent rows and multiplier twists on
+the nonsquare coset, using native vector character indices. The [two polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes)
 also cover arbitrary supplied Jordan classes in rank at least three.
 The [weighted singular-line construction](#weighted-singular-line-characters)
 adds nontrivial line characters with the same mixed-class domain.
@@ -24,23 +24,24 @@ These operations evaluate supplied irreducible labels and rational representativ
 in both Witt forms. Choose the finite group first: full adjoint fixed points and
 the rational image of SO/O use different input data and scalar conditions.
 
-| Finite group or route                                                    | Supplied-label coverage                                                                                                                                       | Input and restriction                                                         |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                                                               | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                                                      | Vector datum, central character trivial at −I                                 |
-| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                                                         | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial/Steinberg extensions, polar rows and their duals, plus weighted-line fibres: trivial/Steinberg quotient for n≥3, polar or dual polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
-| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                                                               | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
-| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                                                       | Same Frobenius, with existing O outer-trace guards                            |
+| Finite group or route                                                    | Supplied-label coverage                                                                                                               | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                                                       | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                                                              | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                                                                 | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component                       | All graph-invariant unipotent rows and weighted-line fibres: trivial/Steinberg quotient for n≥3, polar or dual polar quotient for n≥4 | Adjoint datum, scalar condition on the supplied character coordinates         |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches                                       | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                                                               | Same Frobenius, with existing O outer-trace guards                            |
 
 The labels retain the SO/GSO source row, graph orbit or ordered extension,
 and the rational class orientation. Independent tensor and Hermitian checks
 below pin the stated matrix conventions; general external GO/PGO row-number
 matching remains open. An induced zero on an outer component still validates
 the class and central character.
-The [odd-height exchange theorem](orthogonal-outer-exchange.md) gives a
-general formula for graph-invariant unipotent rows and their multiplier
-twists. The table below lists the selectors currently implemented.
+The general selector [unipotent](#general-unipotent-rows) evaluates all
+graph-invariant unipotent GSO rows with multiplier twists on the nonsquare
+outer component. It uses the [odd-height exchange theorem](orthogonal-outer-exchange.md).
+The table below lists the available selectors.
 
 ## Choosing a nonsquare outer GO row
 
@@ -50,6 +51,7 @@ datum for full rational PGO. Both accept the same character and class labels.
 
 | Character `row`                                            | Construction                                                                                                                  | Minimum vector rank | Character coordinates                                         |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `unipotent`                                                | All graph-invariant unipotent rows, by native vector character index                                                          | 2                   | Multiplier $\omega$                                           |
 | `trivial`, `steinberg`                                     | Canonical trivial or Steinberg extension                                                                                      | 2                   | Multiplier $\omega$                                           |
 | `polar-r`, `polar-s`                                       | The two ordered singular-line permutation summands                                                                            | 3                   | Multiplier $\omega$                                           |
 | `polar-r-dual`, `polar-s-dual`                             | Their [Alvis–Curtis partners](orthogonal-polar-duality.md)                                                                    | 3                   | Multiplier $\omega$                                           |
@@ -82,6 +84,69 @@ Specialization takes character residues in `characterCoordinates` order.
 Full rational PGO additionally requires $2k_\omega=0\bmod(q-1)$ for an
 unweighted row, or $k_\lambda+2k_\omega=0\bmod(q-1)$ for a weighted line.
 Both class and character conditions are checked when the trace is zero.
+
+### General unipotent rows
+
+Use `row: 'unipotent'` with a native `unipotentCharacters` index
+in the supplied vector form. This selects any graph-invariant
+unipotent GSO row, with one multiplier character. It accepts every
+odd q, either Witt form and arbitrary supplied rational Jordan
+classes in vector rank at least two. A degenerate D symbol uses the
+[Clifford-induced route](#clifford-induced-full-go-and-pgo).
+
+The positive extension is the one whose restriction to O has
+`extension: 1` in the ordered O formula. The other sign tensors it
+by $\nu=\det/\mu^n$. The evaluator combines the ordered Fourier
+coefficients with the [odd-height exchange theorem](orthogonal-outer-exchange.md#ordered-character-formula).
+It retains the native rational return label over $\mathbb F_{q^2}$.
+Ordinary GL and unitary primaries retain their supplied partitions.
+
+The first nonuniform height is three. The split special symbol below
+has value $(q^8+3q^4)/4$ on the indicated class.
+
+```ts
+import {
+  ClassicalSymbol,
+  goNonsquareOuterCharacterExpression,
+  rootdatum,
+  symbolicElement,
+  unipotentCharacters,
+} from 'tschevie';
+
+const group = rootdatum('so', 18);
+const symbol = new ClassicalSymbol([
+  [1, 3, 5],
+  [0, 2, 4],
+]);
+const characterIndex = unipotentCharacters(group).characters.findIndex(
+  (record) => record.parameter.kind === 'symbol' && record.parameter.symbol.equals(symbol),
+);
+const expression = goNonsquareOuterCharacterExpression(
+  group,
+  { row: 'unipotent', characterIndex, extension: 1, multiplierCharacter: 'omega' },
+  {
+    multiplier: symbolicElement('mu', { fieldDegree: 1 }),
+    scalarRoot: symbolicElement('c', { fieldDegree: 2 }),
+    cycles: [],
+    exchanged: { rank: 4, unipotentLabel: '531(11,11)' },
+  },
+);
+console.log(String(expression.terms[0].coefficient));
+```
+
+For PGO use `projectiveOrthogonalOuterCharacterExpression` with the
+adjoint datum and the same vector character index. Its multiplier
+residue must satisfy $2k_\omega=0\bmod(q-1)$, including when the trace
+vanishes. The scalar root may be replaced by its negative, and
+scalar relifts preserve the projective value.
+
+The public type `GOUnipotentCharacter` records this selector.
+`GOOuterCharacter` is the union with the canonical and weighted-line
+selectors. A native unipotent degree has type `ValuePolynomial`,
+allowing rational coefficients. Existing fixed selectors retain
+`LaurentPolynomial` degrees. The fourth argument to either factory,
+`maximumTerms`, is an optional computational bound on the exact
+Fourier and local-partition sums, defaulting to 100,000.
 
 ## Scalar transport
 
@@ -1707,10 +1772,10 @@ The implementation reuses scalar transport with scalar character
 zero and retains every source outer-trace guard.
 
 Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
-datum for the canonical trivial and Steinberg GO extensions and
-the polar rows and their Alvis–Curtis duals on arbitrary supplied Jordan classes in the nonsquare
-outer component of full rational PGO. The polar rows require vector
-rank at least three.
+datum for all graph-invariant unipotent GO extensions on arbitrary
+supplied Jordan classes in the nonsquare outer component of full rational
+PGO. The general selector requires vector rank at least two.
+The canonical polar selectors require rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
 The weighted-line rows and their [Steinberg](orthogonal-line-steinberg.md) and
 [polar quotient partners](orthogonal-line-polar.md) use the two coordinates $\lambda,\omega$
@@ -1925,3 +1990,7 @@ The [exchange checks](orthogonal-outer-exchange.md#implementation-and-exact-chec
 compare the general unipotent formula with the six canonical height-one
 constructions and give exact higher-column predictions using stored
 Julia Green functions and connected symbol labels.
+The general selector is tested on all four height-three seed marks,
+both Witt forms and extension signs, mixed norm primaries and
+positive relative ranks through the stored B6 Green data. The public
+type checks retain integral degree signatures for the canonical selectors.

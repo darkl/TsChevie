@@ -1,7 +1,8 @@
-import { q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { q } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { enumerationBudget } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type {
   SymbolicElement,
@@ -26,20 +27,24 @@ import type {
   GONonsquareOuterCharacter,
   GONonsquareOuterClass,
   GOWeightedLineCharacter,
+  GOOuterCharacter,
+  GOOuterCharacterDegree,
 } from '../GSOTypes.js';
 
-/** Odd-q GO traces for canonical trivial, Steinberg, polar, polar dual and weighted-line rows. */
-export class GONonsquareOuterCharacterExpression {
+/** Ordered odd-q GO traces for all graph-invariant unipotent rows and canonical line inductions. */
+export class GONonsquareOuterCharacterExpression<
+  C extends GOOuterCharacter = GONonsquareOuterCharacter | GOWeightedLineCharacter,
+> {
   /** The original vector frame of SO. */
   readonly group: RootDatum;
   /** Supplied Frobenius action, when the vector datum is given as a coset. */
   readonly coset?: RootDatumCoset;
   /** The supplied irreducible row and its canonical component-extension choice. */
-  readonly character: GONonsquareOuterCharacter | GOWeightedLineCharacter;
+  readonly character: C;
   /** Immutable class snapshot with merged primaries and descending Jordan partitions. */
   readonly parameter: GONonsquareOuterClass;
   /** Full irreducible degree, independent of the chosen extension sign and multiplier twist. */
-  readonly degree: LaurentPolynomial;
+  readonly degree: GOOuterCharacterDegree<C>;
   /** The line character when present, followed by the rational multiplier character. */
   readonly characterCoordinates: readonly OrthogonalCharacterCoordinate[];
   /** Nontriviality of the line character, checked even when no fixed line occurs. */
@@ -53,18 +58,22 @@ export class GONonsquareOuterCharacterExpression {
   /** Construct a canonical GO trace on a supplied odd-q nonsquare improper class.
    * Polar rows, their duals and line inductions require rank at least three.
    * Polar quotient fibres require rank at least four. The eigenvalues refer to g itself.
+   * A native unipotent row uses its ordered O extension and vector character index.
+   * @see GOUnipotentCharacter
    * @see GONonsquareOuterCharacter
    * @see GOWeightedLineCharacter
-   * @throws RangeError for any other row, dimension or incompatible class. */
+   * @throws RangeError for an invalid row, incompatible class or computational term limit. */
   constructor(
     input: RootDatum | RootDatumCoset,
-    character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
+    character: C,
     parameter: GONonsquareOuterClass,
+    maximumTerms: number = 100_000,
   ) {
+    const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const n = domain.rank;
-    const { row, extension, multiplierCharacter: name } = character;
-    const model = goOuterRowModel(row);
+    const { extension, multiplierCharacter: name } = character;
+    const model = goOuterRowModel(character, domain, budget);
     if (
       (extension !== 1 && extension !== -1) ||
       typeof name !== 'string' ||
@@ -97,7 +106,7 @@ export class GONonsquareOuterCharacterExpression {
     const data = nonsquareOuterClass(n, parameter);
     const { multiplier: mu } = data.parameter;
     const context: GOOuterRowContext = {
-      blocks: data.blocks,
+      ...data,
       steinberg: goOuterSteinbergData(
         n,
         data.parameter.exchanged.rank,
@@ -109,7 +118,7 @@ export class GONonsquareOuterCharacterExpression {
     if (domain.coset) {
       this.coset = domain.coset;
     }
-    this.character = Object.freeze({ ...character });
+    this.character = Object.freeze(Object.assign({}, character));
     this.characterCoordinates = Object.freeze(
       names.map((name) => Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) })),
     );
@@ -117,7 +126,9 @@ export class GONonsquareOuterCharacterExpression {
     this.conditions = data.conditions;
     this.#elements = data.elements;
     this.parameter = data.parameter;
-    this.degree = model.degree(n, domain.form);
+    // The generic preserves integral degrees for the existing fixed row selectors.
+    // The unipotent model alone returns a rational polynomial degree.
+    this.degree = model.degree(n, domain.form) as GOOuterCharacterDegree<C>;
     const terms = new OrthogonalCharacterTerms();
     const sign = new Rational(extension);
     if (model.kind === 'line') {
@@ -148,17 +159,20 @@ export class GONonsquareOuterCharacterExpression {
   }
 }
 
-/** Evaluate a canonical GO row on the odd-field nonsquare outer coset.
+/** Evaluate an ordered unipotent GO extension or canonical line induction on the odd-q nonsquare outer coset.
+ * A native unipotent row is graph invariant and uses the extension order of the O evaluator.
  * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
  * A polar quotient fibre requires ambient vector rank at least four.
  * The extension sign selects the canonical action or its component twist.
+ * @see GOUnipotentCharacter
  * @see GONonsquareOuterCharacter
  * @see GOWeightedLineCharacter
- * @throws RangeError for unsupported characters or inconsistent primary data. */
-export function goNonsquareOuterCharacterExpression(
+ * @throws RangeError for invalid characters, inconsistent primary data or a term-budget overflow. */
+export function goNonsquareOuterCharacterExpression<C extends GOOuterCharacter>(
   input: RootDatum | RootDatumCoset,
-  character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
+  character: C,
   parameter: GONonsquareOuterClass,
-): GONonsquareOuterCharacterExpression {
-  return new GONonsquareOuterCharacterExpression(input, character, parameter);
+  maximumTerms?: number,
+): GONonsquareOuterCharacterExpression<C> {
+  return new GONonsquareOuterCharacterExpression(input, character, parameter, maximumTerms);
 }

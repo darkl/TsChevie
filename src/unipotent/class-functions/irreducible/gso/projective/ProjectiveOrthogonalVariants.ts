@@ -21,6 +21,7 @@ import type {
   GONonsquareOuterCharacter,
   GONonsquareOuterClass,
   GOWeightedLineCharacter,
+  GOOuterCharacter,
 } from '../GSOTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
@@ -123,7 +124,9 @@ export class FullOrthogonalImageCharacterExpression {
 }
 
 /** Scalar-trivial canonical GO traces on the nonsquare outer component of full rational PGO. */
-export class ProjectiveOrthogonalOuterCharacterExpression {
+export class ProjectiveOrthogonalOuterCharacterExpression<
+  C extends GOOuterCharacter = GONonsquareOuterCharacter | GOWeightedLineCharacter,
+> {
   readonly kind = 'adjoint-outer' as const;
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
@@ -132,31 +135,34 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   /** Integral weights of the adjoint covering map in that frame. */
   readonly coveringWeights: Matrix;
   /** Canonical GO expression from which this full rational PGO character descends. */
-  readonly lift: GONonsquareOuterCharacterExpression;
-  readonly character: GONonsquareOuterCharacterExpression['character'];
+  readonly lift: GONonsquareOuterCharacterExpression<C>;
+  readonly character: GONonsquareOuterCharacterExpression<C>['character'];
   readonly parameter: GONonsquareOuterClass;
-  readonly degree: GONonsquareOuterCharacterExpression['degree'];
-  readonly characterCoordinates: GONonsquareOuterCharacterExpression['characterCoordinates'];
+  readonly degree: GONonsquareOuterCharacterExpression<C>['degree'];
+  readonly characterCoordinates: GONonsquareOuterCharacterExpression<C>['characterCoordinates'];
   /** Source character conditions together with full rational scalar descent. */
   readonly characterConditions: readonly OrthogonalCharacterCondition[];
-  readonly conditions: GONonsquareOuterCharacterExpression['conditions'];
-  readonly terms: GONonsquareOuterCharacterExpression['terms'];
+  readonly conditions: GONonsquareOuterCharacterExpression<C>['conditions'];
+  readonly terms: GONonsquareOuterCharacterExpression<C>['terms'];
 
   /** Use the supplied adjoint vector fork to descend a canonical GO trace.
+   * Native unipotent rows use the O extension order and preserve all rational return marks.
    * Polar rows, their duals and weighted-line rows accept Jordan classes in vector rank at least three.
    * Polar quotient fibres require ambient rank at least four.
    * Specialization checks 2*k_omega=0, or k_lambda+2*k_omega=0 for a weighted line.
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
-    character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
+    character: C,
     parameter: GONonsquareOuterClass,
+    maximumTerms?: number,
   ) {
     const domain = projectiveOrthogonalDomain(input);
     const source = new GONonsquareOuterCharacterExpression(
       domain.specialOrthogonal,
       character,
       parameter,
+      maximumTerms,
     );
     this.group = domain.group;
     if (domain.coset) {
@@ -217,17 +223,25 @@ export function fullOrthogonalImageCharacterExpression(
   );
 }
 
-/** Descend a canonical odd-q nonsquare outer GO trace to full rational PGO.
+/** Descend an ordered unipotent GO trace or canonical line induction to full rational PGO.
+ * Native unipotent rows use the same vector character index and extension as the GO source.
  * Use an adjoint even orthogonal datum. Polar rows and their duals require rank at least three.
  * Line induction with a polar quotient requires rank at least four.
  * Multiplier and line-character residues are checked for scalar descent at specialization.
+ * @see GOUnipotentCharacter
  * @see GONonsquareOuterCharacter
  * @see GOWeightedLineCharacter
  * @throws RangeError for a character outside this proved source scope or invalid class data. */
-export function projectiveOrthogonalOuterCharacterExpression(
+export function projectiveOrthogonalOuterCharacterExpression<C extends GOOuterCharacter>(
   input: RootDatum | RootDatumCoset,
-  character: GONonsquareOuterCharacter | GOWeightedLineCharacter,
+  character: C,
   parameter: GONonsquareOuterClass,
-): ProjectiveOrthogonalOuterCharacterExpression {
-  return new ProjectiveOrthogonalOuterCharacterExpression(input, character, parameter);
+  maximumTerms?: number,
+): ProjectiveOrthogonalOuterCharacterExpression<C> {
+  return new ProjectiveOrthogonalOuterCharacterExpression(
+    input,
+    character,
+    parameter,
+    maximumTerms,
+  );
 }

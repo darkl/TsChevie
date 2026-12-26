@@ -1,3 +1,5 @@
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { OrthogonalJordanCharacter } from '../orthogonal/OrthogonalCharacterTypes.js';
 import type {
   EvenOrthogonalJordanBlock,
@@ -93,3 +95,27 @@ export interface GOWeightedLineCharacter {
    * −1 applies the component twist. */
   readonly extension: 1 | -1;
 }
+
+/** An ordered extension of a graph-invariant unipotent GSO character at odd q. */
+export interface GOUnipotentCharacter {
+  /** Evaluate the complete single-symbol unipotent family, including nonuniform columns. */
+  readonly row: 'unipotent';
+  /** Native unipotentCharacters index in the supplied vector Witt form.
+   * Degenerate D symbols have graph-noninvariant restrictions and use Clifford induction. */
+  readonly characterIndex: number;
+  /** +1 restricts to the ordered O extension. −1 tensors by det/mu^n. */
+  readonly extension: 1 | -1;
+  /** Name of the base-field multiplier character, the only free coordinate. */
+  readonly multiplierCharacter: string;
+}
+
+/** All GO rows supported on the odd-q nonsquare outer component. */
+export type GOOuterCharacter =
+  | GONonsquareOuterCharacter
+  | GOWeightedLineCharacter
+  | GOUnipotentCharacter;
+
+/** General unipotent degrees allow rational coefficients. Fixed canonical rows retain integral degrees. */
+export type GOOuterCharacterDegree<C extends GOOuterCharacter> = C extends GOUnipotentCharacter
+  ? ValuePolynomial
+  : LaurentPolynomial;
