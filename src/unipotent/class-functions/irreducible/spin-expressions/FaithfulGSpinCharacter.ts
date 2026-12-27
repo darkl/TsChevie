@@ -129,7 +129,39 @@ function projection(domain: OrthogonalCharacterDomain, vector: Vector) {
   return { ...data, marked: Object.freeze({ ...data.marked, minusOne }) };
 }
 
-function chart(character: FaithfulGSpinCharacter) {
+/** Validate a faithful spectrum independently of which class meets its torus. */
+export function faithfulCoordinates(
+  q: bigint,
+  character: FaithfulGSpinCharacter,
+  coordinates: readonly OrthogonalCharacterCoordinate[],
+  options: DeligneLusztigExpressionSpecialization,
+) {
+  const residues = options.character?.map(integer);
+  if (residues === undefined || residues.length !== coordinates.length) {
+    throw new RangeError('Supply the return residues, multiplier and any selected norm twist');
+  }
+  const n = character.factors.length;
+  const { multiplier, exponent } = faithfulMultiplier(q, new Rational(residues[n], q - 1n));
+  residues[n] = exponent;
+  const slots = spinSlots(
+    q,
+    multiplier,
+    character.factors.map((factor, i) => {
+      const c = coordinates[i];
+      const phase = multiplier
+        .mul(c.multiplierPower ?? 0)
+        .add(residues[i])
+        .div(c.modulus.evaluate(q).toBigInt());
+      return { ...factor, phase };
+    }),
+  );
+  const scalarExponent = exponent + 2n * (residues[n + 1] ?? 0n);
+  const phases = Object.freeze(slots.freeFactors.map((f) => f.phase));
+  return { residues, slots, scalarExponent, phases, multiplier };
+}
+
+/** Common chart for the full GSpin spectrum and its two-centre induction. */
+export function faithfulChart(character: FaithfulGSpinCharacter) {
   const { coordinates, conditions } = orthogonalCharacterCoordinates({
     factors: character.factors,
   });
@@ -208,7 +240,7 @@ export class FaithfulGSpinCharacterExpression {
       symbol: this.symbol.rows,
       factors: spectrum.row.factors,
     });
-    const dual = chart(this.character);
+    const dual = faithfulChart(this.character);
     this.characterCoordinates = dual.coordinates;
     this.characterConditions = dual.conditions;
     this.centralConditions = faithfulCentralConditions(
@@ -264,29 +296,14 @@ export class FaithfulGSpinCharacterExpression {
       options,
     );
     const norm = checkNorm(this.normCondition, this.norm, q, values);
-    const residues = options.character?.map(integer);
-    if (residues === undefined || residues.length !== this.characterCoordinates.length) {
-      throw new RangeError('Supply the return residues, multiplier and any selected norm twist');
-    }
-    const n = this.character.factors.length;
-    const { multiplier, exponent } = faithfulMultiplier(q, new Rational(residues[n], q - 1n));
-    residues[n] = exponent;
-    const slots = spinSlots(
+    const { residues, slots, scalarExponent, phases, multiplier } = faithfulCoordinates(
       q,
-      multiplier,
-      this.character.factors.map((factor, i) => {
-        const c = this.characterCoordinates[i];
-        const phase = multiplier
-          .mul(c.multiplierPower ?? 0)
-          .add(residues[i])
-          .div(c.modulus.evaluate(q).toBigInt());
-        return { ...factor, phase };
-      }),
+      this.character,
+      this.characterCoordinates,
+      options,
     );
     const splits =
       slots.matched && (this.dimension % 2 !== 0 || this.returnSign === (-1) ** slots.a);
-    const scalarExponent = exponent + 2n * (residues[n + 1] ?? 0n);
-    const phases = Object.freeze(slots.freeFactors.map((f) => f.phase));
     const sign = returnSignAt(q);
     let polynomial = new CyclotomicHalfPolynomial([]);
     const terms = this.terms.map((term) => {

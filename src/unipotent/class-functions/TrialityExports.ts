@@ -6,6 +6,8 @@ export {
 export { trialityCentralTransport } from './irreducible/triality/TrialityCentral.js';
 export type {
   TrialityCentralTransport,
+  TrialityCentralExpression,
+  TrialityExceptionalFamily,
   TrialityCentralSpecialization,
   TrialityDerivedRow,
   TrialityProduct,

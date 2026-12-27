@@ -1,3 +1,10 @@
+export {
+  centralTorusExpression,
+  type CentralTorusCoordinates,
+  type CentralTorusExpression,
+  type CentralCharacterExpression,
+  type CentralCharacterSpecialization,
+} from './symbolic/CentralExpression.js';
 export type {
   TorusOrbitDomain,
   TorusOrbitTerm,

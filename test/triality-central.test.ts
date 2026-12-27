@@ -107,6 +107,17 @@ it('retains the central phase on a twisted Φ12 torus and transports arbitrary p
     character: weight.derived,
     eigenvalues,
   });
+  const formal = frame.expression(expression);
+  expect(formal.source).toBe(expression);
+  const digits = formal.central.digits(2, product.central);
+  const at = {
+    fieldSize: 2,
+    central: { digits, weight: weight.central },
+    character: weight.derived,
+    eigenvalues,
+  };
+  expect(formal.polynomialValue(at)).toEqual(value);
+  expect(formal.central.point(2, digits)).toEqual(product.central);
   const period = [1, 5, 8, 12].reduce(
     (s, k) => s.add(CyclotomicNumber.rootOfUnity(13, k)),
     CyclotomicNumber.of(0),
@@ -224,4 +235,58 @@ it('checks the derived class, torus ownership and central arguments even at a to
   expect(() => frame.torus(subspets(frame.derived, []))).toThrow(/owner/);
   expect(() => trialityCentralTransport(input).value(miss, options)).toThrow(/derived/);
   expect(() => trialityCentralTransport(spets(input.W))).toThrow(/triality/);
+});
+
+it('keeps the actual Φ3 action and both ordered square marks before any field is selected', () => {
+  for (const matrix of [forward, backward]) {
+    const frame = trialityCentralTransport(spets(rootdatum('gpin', 8), matrix));
+    const q = api.q;
+    for (const branch of [2, 'odd'] as const) {
+      for (const plane of ['split', 'nonsplit'] as const) {
+        const sign = { split: 1, nonsplit: -1 }[plane];
+        const { column, squareCentralizer } = frame.exceptionalFamily(branch, plane);
+        expect(squareCentralizer).toEqual(
+          q
+            .pow(8)
+            .mul(2)
+            .mul(frame.centralOrder)
+            .mul(q.pow(2).add(q.mul(sign)).add(1)),
+        );
+        const row = api.trialityJordanUnipotentValue(frame.derived, 'phi2,2', column);
+        expect(row.nonuniformAlmostCharacter).toEqual(q.pow(2).mul(sign));
+        const formal = frame.expression(row);
+        const { numerator, denominator } = formal.central.theta;
+        // The unreduced inverse (I+qF+q²F²)/(q³−1) is independent of the two marks.
+        expect(denominator).toEqual(q.pow(3).sub(1));
+        for (const [i, r] of frame.centralFrobenius.entries()) {
+          for (const [j, c] of r.entries()) {
+            const id = Number(i === j);
+            expect(numerator[i][j]).toEqual(
+              q
+                .pow(2)
+                .mul(-id - c)
+                .add(q.mul(c))
+                .add(id),
+            );
+          }
+        }
+        const sizes = branch === 2 ? [2, 4] : [3, 5, 9];
+        for (const fieldSize of sizes) {
+          const N = fieldSize ** 2 + fieldSize + 1;
+          const c = matrix === forward ? fieldSize - 1 : -fieldSize - 2;
+          const t = new Rational(1, N);
+          const z = [t.mul(c), t];
+          const weight = [1, 14];
+          const digits = formal.central.digits(fieldSize, z);
+          const options = { fieldSize, eigenvalues: {}, central: { weight, digits } };
+          const expected = frame.value(row, { ...options, central: z, weight });
+          expect(formal.polynomialValue(options)).toEqual(expected);
+          expect(formal.specialize(options)).toEqual(expected.evaluate(fieldSize));
+          expect(() =>
+            formal.polynomialValue({ ...options, central: { weight: [], digits } }),
+          ).toThrow();
+        }
+      }
+    }
+  }
 });

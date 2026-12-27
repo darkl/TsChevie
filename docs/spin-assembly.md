@@ -810,7 +810,33 @@ common factor $\gamma_f^e$. Both vanish at $i=1$.
 
 ## Regular embeddings
 
-`regularSpinValue` uses the three cases of Proposition 34.3 of the manuscript
+Use `regularSpinExpression` to keep the central phase separate from the
+source polynomials. On the vector route pass the GSO expression and
+optionally `twist: { frobenius }` for the inverse twist. For induction
+give the even SO datum, the nonsquare symbol with unequal ordered rows,
+its free factors and the coset. Inside $CJ$ also supply the marked point.
+The two source expressions retain the same spectrum and class coordinates.
+The complement has empty support.
+
+The integral point digits $j$ and character weight $w$ pair by
+$w^t(qF-I)^{-1}j$ turns, as in [central descent](central-descent.md#triality-with-a-central-torus).
+On $CJ$, `restriction` gives the scalar and marked volume tests.
+Write $F(R,t)=(R+Lt,et)$ with $(L,e)=(0,1)$ or $(-1,-1)$
+for the split or twisted frame. Let $s=m+2a$ be the scalar exponent
+of the GSpin row with reduced multiplier digit $m$ and norm twist $a$.
+First require $w_0-s=(q-1)\ell$ for an integer $\ell$. Then require
+
+$
+2(w_1-L\ell)\equiv ns+v\pmod 4,
+$
+
+where $2n$ is the dimension and $v$ is the [volume exponent](#reading-the-central-congruences).
+Indeed the second generator of the intersection has $t=1/2$ and
+$R=-L/(2(q-1))$. In $J$ this is $V_0$ times the scalar $R+n/4$.
+Equating the two turns gives the displayed test even if those two factors
+are separately nonrational.
+
+For already specialized data `regularSpinValue` uses the three cases of Proposition 34.3 of the manuscript
 (`manuscript/assembly.tex` in the source tree).
 
 - `vector` takes the connected similitude expression on the common cover,

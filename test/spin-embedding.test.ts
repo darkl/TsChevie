@@ -24,6 +24,44 @@ it('detects opposite kernel obstructions on the very same volume coset', () => {
   }
 });
 
+it('transports the nonsplit centre on the CTblLib degree-224 restrictions in D3', () => {
+  const expression = api.regularSpinExpression({
+    kind: 'induced',
+    coset: 'inside',
+    group: api.rootdatum('so-', 6),
+    character: {
+      symbol: [[0, 1], []],
+      factors: [{ degree: 1, sign: 1, partition: [1], character: 'k' }],
+      multiplierCharacter: 'm',
+    },
+    point: {
+      vector: {
+        kind: 'even-orthogonal',
+        stratum: 'semisimple-cycles',
+        cycles: [],
+        orientation: 'unique',
+        plusOne: { rank: 3, form: 'nonsplit', unipotentLabel: '4(11)' },
+      },
+      lift: 1,
+    },
+  });
+  expect(expression.central.frobenius).toEqual([
+    [1, -1],
+    [0, -1],
+  ]);
+  const options = { fieldSize: 3, character: [1, 1], eigenvalues: {} };
+  expect(expression.sources.map((r) => r.specialize(options).value.toBigInt())).toEqual([-2n, 1n]);
+  const digits = [0, 1];
+  const at = (weight: number[]) =>
+    expression.polynomialValue({ ...options, central: { digits, weight } });
+  // Adding the first row of qF−I changes the required parity of the second weight.
+  expect(at([3, -2])).toEqual(at([1, 1]));
+  expect(() => at([3, 1])).toThrow(/volume/);
+  // (3F−I)⁻¹(0,1) = (−3/8,−1/4). Include the sum −2 + 1 of the two rows.
+  expect(expression.central.point(3, digits)).toEqual([new Rational(5, 8), new Rational(3, 4)]);
+  expect(at([1, 1]).evaluate(3).a.equals(CyclotomicNumber.rootOfUnity(8, -1))).toBe(true);
+});
+
 it('uses the ordinary total on CJ, the marked central torus on both coordinates and zero on its complement', () => {
   const row = api.generalSpinCharacter(3, {
     kind: 'faithful',
@@ -91,6 +129,19 @@ it('evaluates the common cover through the nonsplit GSO4 Hermitian model', () =>
   } as const;
   const x = regularSpinValue({ kind: 'vector', expression, specialization, twist: inverse });
   expect(x.toCanonical(4)).toEqual([[0, ['0', '1']]]);
+  const formal = api.regularSpinExpression({
+    kind: 'vector',
+    expression,
+    twist: { frobenius: inverse.frobenius },
+  });
+  expect(formal.sources[0]).toBe(expression);
+  expect(formal.central.theta.denominator).toEqual(api.q.pow(2).sub(1));
+  const digits = formal.central.digits(3, inverse.phases);
+  expect(digits).toEqual([0n, -1n]);
+  expect(
+    formal.polynomialValue({ ...specialization, central: { weight: inverse.weights, digits } }),
+  ).toEqual(x);
+  expect(() => formal.polynomialValue(specialization)).toThrow(/central/);
 });
 
 it('preserves both marked centre directions of the uniform row', () => {
@@ -133,4 +184,47 @@ it('orders the extensions of the split GSO4 multiplier on the nonlifting coset b
   expect(() => stableHalfSpinValues(input, { ...mark, gamma: new Rational(1, 4) })).toThrow(
     /square/,
   );
+});
+
+it('retains both GSpin sources, the scalar congruence and the second central generator on CJ', () => {
+  const point = {
+    vector: {
+      kind: 'even-orthogonal',
+      stratum: 'semisimple-cycles',
+      cycles: [],
+      orientation: 'unique',
+      minusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+    },
+    lift: 1,
+  } as const;
+  const input = {
+    kind: 'induced',
+    group: api.rootdatum('so', 4),
+    character: { factors: [], symbol: [[1], [0]], multiplierCharacter: 'm', normCharacter: 'a' },
+    point,
+  } as const;
+  const row = api.regularSpinExpression({ ...input, coset: 'inside' });
+  const outside = api.regularSpinExpression({ ...input, coset: 'outside' });
+  expect(row.sources.map((s) => s.character.constituent)).toEqual(['+', '-']);
+  expect(row.central.theta.denominator).toEqual(api.q.sub(1));
+  expect(row.restriction.scalarWeights).toEqual([1, 2]);
+  expect(row.restriction.branches.map((c) => c.residue)).toEqual([1, 3, 5, 7]);
+  expect(outside.terms).toHaveLength(0);
+  for (const fieldSize of [3, 5, 7, 9]) {
+    const options = { fieldSize, character: [1, 1], eigenvalues: {} };
+    const eta = (-1) ** ((fieldSize - 1) / 2);
+    const v = Number(eta === 1);
+    const central = { weight: [3, v], digits: [1, 0] };
+    const value = row.polynomialValue({ ...options, central });
+    expect(value).toEqual(
+      new api.CyclotomicHalfPolynomial([CyclotomicNumber.rootOfUnity(fieldSize - 1, 3).mul(-eta)]),
+    );
+    expect(() =>
+      row.polynomialValue({ ...options, central: { ...central, weight: [4, v] } }),
+    ).toThrow(/scalar/);
+    expect(() =>
+      row.polynomialValue({ ...options, central: { ...central, weight: [3, 1 - v] } }),
+    ).toThrow(/volume/);
+    expect(outside.polynomialValue(options).isZero).toBe(true);
+  }
 });

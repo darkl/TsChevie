@@ -386,6 +386,14 @@ export {
   type HalfSpinDeterminant,
 } from './irreducible/assembly/HalfSpinLevi.js';
 export {
+  regularSpinExpression,
+  type RegularSpinVectorInput,
+  type RegularSpinInductionInput,
+  type RegularSpinVectorExpression,
+  type RegularSpinInductionExpression,
+  type RegularSpinRestriction,
+} from './irreducible/assembly/RegularExpression.js';
+export {
   regularSpinValue,
   stableHalfSpinValues,
   type SpinCentralPairing,

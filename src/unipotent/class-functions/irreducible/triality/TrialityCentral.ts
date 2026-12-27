@@ -2,7 +2,10 @@ import { characteristicPolynomial } from '../../../../algebra/CharacteristicPoly
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { finiteField } from '../../../../algebra/FiniteField.js';
-import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import {
+  q as fieldVariable,
+  type LaurentPolynomial,
+} from '../../../../algebra/LaurentPolynomial.js';
 import {
   bigMultiply,
   fractions,
@@ -29,6 +32,11 @@ import {
   rationalTorusPoint,
   torusDiscrepancy,
 } from '../../symbolic/CentralTorus.js';
+import {
+  centralTorusExpression,
+  centralProduct,
+  type CentralCharacterExpression,
+} from '../../symbolic/CentralExpression.js';
 import { rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
@@ -97,6 +105,19 @@ export type TrialitySquareMark =
   | { readonly squareCentralizer: number | bigint }
   | { readonly plane: 'split' | 'nonsplit' };
 
+/** Factored ordinary expression with the full derived row and its original class conditions. */
+export interface TrialityCentralExpression<Row extends TrialityDerivedRow = TrialityDerivedRow>
+  extends CentralCharacterExpression {
+  /** Preserve the native spectral powers or the full unipotent value, including its ordered contrast. */
+  readonly source: Row;
+}
+
+/** The two exceptional supports distinguished by the ambient centralizer of the square. */
+export interface TrialityExceptionalFamily {
+  readonly column: TrialityInvolutionClass | TrialityUnipotentClassParameter;
+  readonly squareCentralizer: LaurentPolynomial;
+}
+
 /** A product description of rational triality points and characters, including regular embeddings. */
 export interface TrialityCentralTransport {
   /** Simply connected triality in the original simple-root order. */
@@ -113,6 +134,10 @@ export interface TrialityCentralTransport {
   centralCharacter(fieldSize: number | bigint, weight: Weight, point: Point): CyclotomicNumber;
   /** Transport an owned root-free subspets with the same Weyl word on the derived factor. */
   torus(ambient: RootDatumSubcoset): TrialityTorusTransport;
+  /** Pair a derived ordinary row with a central character before choosing q, the torus digits or the weight. */
+  expression<Row extends TrialityDerivedRow>(row: Row): TrialityCentralExpression<Row>;
+  /** Select the marked exceptional support by its rational plane and retain the order polynomial. */
+  exceptionalFamily(branch: 2 | 'odd', plane: 'split' | 'nonsplit'): TrialityExceptionalFamily;
   /** Order the exceptional supports by the plane of g² or its full centralizer order.
    * A central torus contributes to this order. Generator choices remain independent. */
   exceptional(
@@ -148,7 +173,10 @@ function correction(q: bigint, action: Matrix, v: Point): Point {
   return action.map((row) => pairing(row, v).mul(q));
 }
 
-function polynomial(row: TrialityDerivedRow, options: TrialityCentralSpecialization): Polynomial {
+function polynomial(
+  row: TrialityDerivedRow,
+  options: DeligneLusztigExpressionSpecialization,
+): Polynomial {
   if ('value' in row) {
     if ((options.character?.length ?? 0) !== 0) {
       throw new RangeError('A unipotent triality row has no free torus character coordinates');
@@ -202,6 +230,7 @@ export function trialityCentralTransport(input: RootDatumCoset): TrialityCentral
   const action = productAction(input.F);
   const centralFrobenius = freezeMatrix(action.slice(0, r).map((row) => row.slice(0, r)));
   const centralOrder = characteristicPolynomial(centralFrobenius);
+  const chart = centralTorusExpression(centralFrobenius);
   const derived = spets(
     rootdatum(W.cartan, identity(4)),
     action.slice(r).map((row) => row.slice(r)),
@@ -254,6 +283,39 @@ export function trialityCentralTransport(input: RootDatumCoset): TrialityCentral
     });
   }
 
+  function exceptionalFamily(
+    branch: 2 | 'odd',
+    plane: 'split' | 'nonsplit',
+  ): TrialityExceptionalFamily {
+    if ((branch !== 2 && branch !== 'odd') || (plane !== 'split' && plane !== 'nonsplit')) {
+      throw new RangeError('Specify the characteristic branch and rational plane of the square');
+    }
+    const positive = plane === 'split';
+    const q = fieldVariable;
+    const factor = q
+      .pow(2)
+      .add(q.mul({ split: 1, nonsplit: -1 }[plane]))
+      .add(1);
+    const squareCentralizer = centralOrder.mul(q.pow(8)).mul(2).mul(factor);
+    if (branch === 'odd') {
+      const classes = trialityInvolutionClasses(derived);
+      const column = classes[3 + Number(!positive)];
+      return Object.freeze({ column, squareCentralizer });
+    }
+    let label = '62(2)';
+    if (positive) {
+      label = '62(11)';
+    }
+    const column = Object.freeze({ kind: 'unipotent', characteristic: 2, label } as const);
+    return Object.freeze({ column, squareCentralizer });
+  }
+
+  function check(row: TrialityDerivedRow) {
+    if (row.coset !== derived) {
+      throw new RangeError('Build the triality row on the derived factor of this frame');
+    }
+  }
+
   return Object.freeze({
     derived,
     centralBasis,
@@ -267,45 +329,37 @@ export function trialityCentralTransport(input: RootDatumCoset): TrialityCentral
       }
       return parts(bigMultiply([weight.map(integer)], toBig(basis))[0], r);
     },
+    expression<Row extends TrialityDerivedRow>(row: Row): TrialityCentralExpression<Row> {
+      check(row);
+      return Object.freeze({
+        source: row,
+        ...centralProduct(chart, (options) => polynomial(row, options)),
+      });
+    },
+    exceptionalFamily,
     exceptional(
       fieldSize: number | bigint,
       mark: TrialitySquareMark,
-    ): TrialityInvolutionClass | TrialityUnipotentClassParameter {
-      const { q } = finiteField(fieldSize, 0);
-      let positive: boolean;
-      if ('squareCentralizer' in mark) {
-        const common = 2n * q ** 8n * centralOrder.evaluate(q).toBigInt();
-        const size = integer(mark.squareCentralizer);
-        positive = size === common * (q * q + q + 1n);
-        if (!positive && size !== common * (q * q - q + 1n)) {
-          throw new RangeError(
-            'The square centralizer must distinguish the two exceptional supports',
-          );
-        }
-      } else {
-        if (mark.plane !== 'split' && mark.plane !== 'nonsplit') {
-          throw new RangeError('Specify the rational plane of the square');
-        }
-        positive = mark.plane === 'split';
+    ): TrialityExceptionalFamily['column'] {
+      const { q, characteristic } = finiteField(fieldSize, 0);
+      let branch: 2 | 'odd' = 'odd';
+      if (characteristic === 2) {
+        branch = 2;
       }
-
-      if (q % 2n === 1n) {
-        const classes = trialityInvolutionClasses(derived);
-        if (positive) {
-          return classes[3];
+      if ('plane' in mark) {
+        return exceptionalFamily(branch, mark.plane).column;
+      }
+      const size = integer(mark.squareCentralizer);
+      for (const plane of ['split', 'nonsplit'] as const) {
+        const family = exceptionalFamily(branch, plane);
+        if (family.squareCentralizer.evaluate(q).toBigInt() === size) {
+          return family.column;
         }
-        return classes[4];
       }
-      let label = '62(2)';
-      if (positive) {
-        label = '62(11)';
-      }
-      return Object.freeze({ kind: 'unipotent', characteristic: 2, label });
+      throw new RangeError('The square centralizer must distinguish the two exceptional supports');
     },
     value(row: TrialityDerivedRow, options: TrialityCentralSpecialization): Polynomial {
-      if (row.coset !== derived) {
-        throw new RangeError('Build the triality row on the derived factor of this frame');
-      }
+      check(row);
       return polynomial(row, options).scale(
         centralCharacter(options.fieldSize, options.weight, options.central),
       );

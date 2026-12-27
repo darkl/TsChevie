@@ -459,6 +459,17 @@ on `frame.derived`. The central point is in the basis of `frame.centralBasis`,
 and `weight` is in its dual. The ordinary expression keeps its own torus
 parameters in `character` and `eigenvalues`.
 
+Before choosing a field, use `frame.expression(row)`. The derived
+expression stays in `source`. For the central action $F$ on columns,
+`central.theta` records $N/d=(qF-I)^{-1}$. An integral point digit
+column $j$ represents $Nj/d$ modulo the lattice. Its pairing with weight
+$w$ is $w^tNj/d$ turns. Adding $(qF-I)b$ to $j$ or $(qF-I)^t a$ to
+$w$ changes the result by an integer. `central.digits` and `central.point`
+convert between the two descriptions at specialization. Pass the weight
+and digits together in `central: { weight, digits }`.
+
+Use `frame.exceptionalFamily(2, 'split')` for instance to obtain the
+marked column and square centralizer polynomial in characteristic two.
 For a class known to lie on the exceptional pair, give the **ambient**
 centralizer order of the square. It is
 $|T^F|\,2q^8(q^2+\delta q+1)$, where $\delta=\pm1$ gives the value
