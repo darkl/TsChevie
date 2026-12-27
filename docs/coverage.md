@@ -1784,10 +1784,11 @@ marked domains. The following distinctions matter when building a caller.
   space and comparison with the chosen Jordan basis or Hermitian cut.
   The public formulas consume these data. Arbitrary-matrix
   recognition and automatic row enumeration for every group remain separate.
-  Orthogonal vector constructors start in dimension three, with even
-  groups starting at four. For a plane, the source map gives the torus
-  and the order-two action. There is no standalone full orthogonal
-  plane selector.
+  In dimension two [`orthogonalPlaneCatalog`](orthogonal-plane.md)
+  gives the connected and full groups, similitudes and central forms
+  in paired torus coordinates. The higher-dimensional orthogonal
+  vector constructors start in dimension three, with even groups
+  starting at four.
 - **Conventions.** A marked pullback fixes the diagonal partner in an
   unequal four-member Spin packet. A generator choice fixes a torus
   coordinate system. The [triality square test](central-descent.md#triality-with-a-central-torus)

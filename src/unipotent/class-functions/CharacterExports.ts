@@ -4,6 +4,13 @@ export type {
   TorusOrbitExpression,
 } from './irreducible/torus-families/Orbits.js';
 export {
+  orthogonalPlaneCatalog,
+  type OrthogonalPlaneOptions,
+  type OrthogonalPlaneCatalog,
+  type OrthogonalPlaneClassFamily,
+  type OrthogonalPlaneCharacterFamily,
+} from './irreducible/torus-families/OrthogonalPlane.js';
+export {
   suzukiCatalog,
   type SuzukiCatalog,
   type SuzukiField,
