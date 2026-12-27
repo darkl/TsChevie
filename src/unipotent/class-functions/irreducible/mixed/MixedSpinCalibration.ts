@@ -1,12 +1,17 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
 import { sameChains } from '../elliptic/TriangularTargets.js';
-import { graphSpinCalibration } from '../graph/GraphSpinCalibration.js';
+import { graphSpinCalibration, primitiveSymbol } from '../graph/GraphSpinCalibration.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import { spinLift } from '../spin/SpinEvaluation.js';
 import { mixedDifference } from './MixedSpinLocal.js';
-import { central, mixedSeed, type MixedOrder, type MixedSeed } from './MixedSpinOrder.js';
+import {
+  central,
+  mixedSeed,
+  type MixedOrder,
+  type MixedSeed,
+  type MixedSeries,
+} from './MixedSpinOrder.js';
 import { mixedOrdinary } from './MixedSpinOrdinary.js';
 import type { MixedSpinTest } from './MixedSpinTypes.js';
 import { mixedExpansion } from './MixedSpinWeights.js';
@@ -46,11 +51,7 @@ function passes(numerators: Polynomial[], q: bigint): boolean {
 }
 
 function testingOrder(order: MixedOrder, d: number, delta: Sign): MixedOrder {
-  const levels = Array.from({ length: d }, (_, i) => i);
-  let symbol = new ClassicalSymbol([levels, []]);
-  if (delta === -1) {
-    symbol = new ClassicalSymbol([levels.slice(1), [0]]);
-  }
+  const symbol = primitiveSymbol(d, delta);
   const k = order.core;
   const partition = Array.from({ length: k }, (_, i) => k - i);
   const freeFactors = [];
@@ -79,14 +80,14 @@ function primaries(
   return Object.freeze(primary);
 }
 
-interface Entry extends MixedSpinTest {
+export interface ChainEntry extends MixedSpinTest {
   readonly mark: Sign | undefined;
 }
 
 // Each common length has two individual chains. Interchanging them
 // contributes κ(2), including when the other lengths are unchanged.
 function startingMark(
-  order: MixedOrder,
+  order: MixedSeries,
   start: MixedSeed,
   primary: readonly SignedSpinFixed[],
   signs: readonly Sign[],
@@ -120,10 +121,10 @@ function startingMark(
 
 /** Enumerate all even products of chain negations in (30.6), keeping the repeated positions. */
 export function* chainSubgroup(
-  order: MixedOrder,
+  order: MixedSeries,
   index: number,
   delta: Sign,
-): Generator<Entry, void, undefined> {
+): Generator<ChainEntry, void, undefined> {
   const start = mixedSeed(order, index);
   const lengths = Object.freeze([...start.big.space.partition, ...start.small.space.partition]);
   const size = 2 ** (lengths.length - 1);
@@ -199,6 +200,11 @@ function test(order: MixedOrder, index: number, delta: Sign, calibrate: Calibrat
       negative.push(common);
     }
   }
+  return chainSign(q, positive, negative);
+}
+
+/** Apply (30.6) to the two candidate numerators in binary order. The transform consumes the arrays. */
+export function chainSign(q: bigint, positive: Polynomial[], negative: Polynomial[]): Sign {
   const plus = passes(positive, q),
     minus = passes(negative, q);
   if (plus === minus) {

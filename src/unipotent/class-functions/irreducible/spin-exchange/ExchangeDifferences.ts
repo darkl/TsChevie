@@ -83,7 +83,7 @@ export function exchangeDifferences(
   if (isolated) {
     components = [selfOppositeTerms(spectrum, point, vector, phases)];
   } else if ('matching' in order) {
-    components = vectorDifferences(order, spectrum, point, vector, phases);
+    components = vectorDifferences(order, spectrum, point, vector, phases, firstOnly);
   } else if (order.symbol.rank === 0) {
     components = [pureTerms(spectrum, point, vector, phases)];
   } else {

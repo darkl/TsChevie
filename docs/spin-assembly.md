@@ -351,9 +351,12 @@ cases below admit additional [GL and unitary blocks](#exchanged-linear-and-unita
 - With a positive-rank symbol and positive covering sign, use `matching`
   on relative forks in D. The [graph order](graph-spin.md#which-difference-goes-with-which-sum)
   includes the rational factor $\kappa(2)$. A later exterior line
-  carries `theta.primitiveSign`. The `graph` test is automatic. For
-  `chain`, supply `calibrationPoint` at specialization with the
-  [subgroup columns and frame marks](mixed-spin.md#later-primitive-signs).
+  carries `theta.primitiveSign`. Pass a fourth argument to
+  `signedSpinPacketExpression` or `exchangedSpinPacketExpression` to
+  inspect the tests in `primitiveComparisons`. Use `{}` for the automatic
+  graph test and `{ calibrationPoint }` for the
+  [chain subgroup](mixed-spin.md#later-primitive-signs). Omitting the
+  argument leaves the comparisons for specialization.
 - With a positive-rank symbol and negative covering sign, use the
   [faithful return conventions](#ordered-faithful-spin-packets-before-choosing-a-field).
   Both Witt forms retain the rational marks of the supplied class.

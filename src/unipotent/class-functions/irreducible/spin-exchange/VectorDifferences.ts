@@ -36,6 +36,7 @@ export function vectorDifferences(
   point: SignedSpinPacketPoint,
   vector: PacketVector,
   phases: FaithfulSpinPacketTerm['theta'][],
+  firstOnly: boolean,
 ): readonly (readonly PhaseTerm[])[] {
   const words = mixedExpansion(order);
   function evaluate(v: PacketVector, p: SignedSpinPacketPoint): readonly MixedComponent[] {
@@ -52,7 +53,7 @@ export function vectorDifferences(
   }
   const even = evaluate(vector, point);
   const left = even.map((term) => primitive(order, term));
-  if (order.odd) {
+  if (order.odd || firstOnly) {
     return [left];
   }
   const transported = graphPullbackTerms(vector, point, even, evaluate);

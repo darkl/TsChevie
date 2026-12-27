@@ -119,6 +119,22 @@ positions. A swap of these positions changes the mark by $\kappa(2)$.
 On the starting support the mark is fixed by the ordered chains.
 On other classes the comparison must be with the same chain model.
 
+For a symbolic packet pass `{ calibrationPoint }` as the fourth argument.
+Each entry of a chain comparison in `packet.primitiveComparisons` retains
+the actual chain positions and the connected column. Its numerators are
+`ordinary` plus the signed sum of `lower` contributions, plus or minus
+`leading`. Each lower term with a comparison points to a strictly smaller
+starting index. Graph comparisons instead retain the two ordinary values
+and the signed unipotent reference. Use `signAt(q)` to recover the sign
+of a single test, or specialize the packet with all comparisons in place.
+
+These polynomials are independent of a field choice within the marked
+residue branch. The subgroup arguments are $1,-1$, and an exponent on
+$-1$ is a polynomial with denominator dividing four. Its phase therefore
+depends only on $q$ modulo eight. The lower terms are handled by the
+same reduction, down to the fixed initial sign. The final integrality
+test still uses the actual field size.
+
 The two candidate vectors $(\chi+E)/2$ are transformed on the
 group of all even products of chain negations. Exactly one has
 algebraic integer Fourier coefficients. The test uses exact

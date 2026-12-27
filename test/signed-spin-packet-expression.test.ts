@@ -161,7 +161,7 @@ it('translates each faithful row by the selected volume at a central multiple of
   }
 });
 
-it('resolves later chain signs only at specialization using the native subgroup columns', () => {
+it('prepares the marked chain polynomials before specialization and agrees with the direct subgroup test', () => {
   const label = { symbol: [[0, 1, 2], []], exceptional: [1], coveringSign: 1 } as const;
   const columns: Readonly<Record<string, { plusOne: string; minusOne?: string }>> = {
     '731': { plusOne: '731(11,11)' },
@@ -169,25 +169,23 @@ it('resolves later chain signs only at specialization using the native subgroup 
     '3': { plusOne: '2', minusOne: '71(11)' },
     '1': { plusOne: '1', minusOne: '73(11)' },
   };
-  const packet = expression(
-    label,
-    {
-      ...marks,
-      column: columns['1'],
-      primary: [
-        { eigenvalue: 1, partition: [1], signs: [1] },
-        { eigenvalue: -1, partition: [7, 3], signs: [1, 1] },
-      ],
-    },
-    1,
-  );
+  const point = {
+    ...marks,
+    column: columns['1'],
+    primary: [
+      { eigenvalue: 1, partition: [1], signs: [1] },
+      { eigenvalue: -1, partition: [7, 3], signs: [1, 1] },
+    ],
+  } as const;
+  const packet = expression(label, point, 1);
   const [term] = packet.differences[0];
   expect(term.theta.primitiveSign).toEqual({ kind: 'chain', index: 3, core: 1, seedSign: 1 });
   expect(term.coefficient).toEqual(one.shift(3.5));
   expect(() => packet.specialize(options(9))).toThrow(/subgroup/);
-  const result = packet.specialize({
-    ...options(9),
+  let calls = 0;
+  const comparison = {
     calibrationPoint(test: api.MixedSpinTest): api.MixedSpinTestMarks {
+      calls++;
       return {
         column: columns[test.primary[0].partition.join('')],
         spinor: 1,
@@ -195,7 +193,31 @@ it('resolves later chain signs only at specialization using the native subgroup 
         transport: 1,
       };
     },
-  });
+  };
+  const prepared = expression(label, point, 1, comparison);
+  expect(calls).toBe(4);
+  const [test] = prepared.primitiveComparisons;
+  if (test.kind !== 'chain') {
+    throw new Error('Expected the even chain subgroup');
+  }
+  expect(test.entries.map((e) => e.request.eigenvalues)).toEqual([
+    [1, 1, 1],
+    [-1, 1, -1],
+    [1, -1, -1],
+    [-1, -1, 1],
+  ]);
+  expect(test.entries.filter((e) => !e.leading.isZero).map((e) => e.leading)).toEqual([
+    one.shift(3.5),
+  ]);
+  expect(test.signAt(9)).toBe(-1);
+  expect(() => test.signAt(7)).toThrow(/residue/);
+  const result = prepared.specialize(options(9));
+  expect(calls).toBe(4);
+  for (const fieldSize of [9, 17]) {
+    expect(prepared.specialize(options(fieldSize))).toEqual(
+      packet.specialize({ ...options(fieldSize), ...comparison }),
+    );
+  }
   expect(result.differences).toEqual([one.shift(3.5).scale(-1)]);
   expect(result.values.map((v) => v.toBigInt())).toEqual([-1116n, 1071n]);
 }, 20000);
@@ -212,12 +234,59 @@ it('applies the automatic graph congruence to the higher-defect coefficient', ()
       ],
     },
     1,
+    {},
   );
+  const [test] = packet.primitiveComparisons;
+  if (test.kind !== 'graph') {
+    throw new Error('Expected graph reference');
+  }
+  expect(test.mixed.toCanonical(1)).toEqual([
+    [2, ['1/4']],
+    [4, ['1/2']],
+    [6, ['1/4']],
+  ]);
+  expect(test.unipotent.toCanonical(1)).toEqual([
+    [12, ['3/8']],
+    [14, ['1/2']],
+    [20, ['1/8']],
+  ]);
+  expect(test.evenUnipotent.toCanonical(1)).toEqual([[16, ['-1']]]);
+  expect(test.signAt(9)).toBe(-1);
   const [term] = packet.differences[0];
   expect(term.theta.primitiveSign).toEqual({ kind: 'graph', index: 4, core: 0, seedSign: 1 });
   expect(term.coefficient).toEqual(Polynomial.of(q.pow(5)));
   expect(packet.specialize(options(9)).differences).toEqual([Polynomial.of(q.pow(5).neg()), zero]);
 }, 20000);
+
+it('matches both primitive Witt signs and κ(2) on every odd residue branch', () => {
+  for (const [residue, field] of [
+    [1, 9],
+    [3, 3],
+    [5, 5],
+    [7, 7],
+  ] as const) {
+    for (const delta of [1, -1] as const) {
+      const direct = api.graphSpinCalibration(field, 4, delta);
+      const row = expression(
+        { symbol: direct.symbol.rows, coveringSign: 1 },
+        { ...direct.reference, lift: 1 },
+        residue,
+        {},
+      );
+      const [test] = row.primitiveComparisons;
+      if (test.kind !== 'graph') {
+        throw new Error('Expected the two-column comparison');
+      }
+      expect(test.mixed).toEqual(direct.mixed);
+      expect(test.unipotent).toEqual(direct.unipotent);
+      expect(test.evenUnipotent).toEqual(direct.evenUnipotent);
+      expect(test.signAt(field)).toBe(direct.sign);
+      expect(row.specialize(options(field)).differences[0]).toEqual(
+        Polynomial.of(q.pow(5)).scale(direct.sign),
+      );
+    }
+  }
+}, 90000);
 
 function markedCycle(sign: 1 | -1, size: number): api.SpinPacketOrbit {
   let element = symbolicElement('z', { fieldDegree: 1 });

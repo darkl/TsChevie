@@ -37,6 +37,52 @@ export interface GraphSpinCalibration {
   readonly rejectedResidue: bigint;
 }
 
+/** Single levels in the initial symbol of an exterior line. */
+export function primitiveSymbol(index: number, delta: Sign): ClassicalSymbol {
+  const levels = Array.from({ length: index }, (_, j) => j);
+  let symbol = new ClassicalSymbol([levels, []]);
+  if (delta === -1) {
+    symbol = new ClassicalSymbol([levels.slice(1), [0]]);
+  }
+  return symbol;
+}
+
+/** The two positive reference classes for (28.7), before choosing the field. */
+export function graphReference(index: number, delta: Sign) {
+  const symbol = primitiveSymbol(index, delta);
+  const primary = Object.freeze([seed(index, 1, 1).space, seed(index - 1, -1, 1).space] as const);
+  const u: SignedSpinFixed = {
+    eigenvalue: 1,
+    partition: Array.from({ length: index }, (_, j) => 2 * (index - j) - 1),
+    signs: Array<Sign>(index).fill(1),
+  };
+  return { symbol, primary, u };
+}
+
+/** Compare the two graph numerators modulo four with the same odd reference columns. */
+export function graphResidues(
+  q: bigint,
+  index: number,
+  mixed: Polynomial,
+  unipotent: Polynomial,
+  evenUnipotent: Polynomial,
+) {
+  const base =
+    mixed.evaluate(q).toBigInt() -
+    unipotent.evaluate(q).toBigInt() -
+    evenUnipotent.evaluate(q).toBigInt();
+  const power = q ** BigInt((index ** 3 - index) / 12);
+  const residue = (s: number): bigint => (((base + BigInt(s) * power) % 4n) + 4n) % 4n;
+  let sign: Sign = 1;
+  if (residue(1) !== 0n) {
+    sign = -1;
+  }
+  if (residue(sign) !== 0n || residue(-sign) !== 2n) {
+    throw new Error('The reference classes do not separate the graph orientations');
+  }
+  return { sign, residue: residue(sign), rejectedResidue: residue(-sign) };
+}
+
 const saved = new Map<string, GraphSpinCalibration>();
 
 function columns(space: SignedSpinFixed, minus: Sign): string[] {
@@ -109,18 +155,8 @@ export function graphSpinCalibration(
   if (prior !== undefined) {
     return prior;
   }
-  const levels = Array.from({ length: index }, (_, j) => j);
-  let symbol = new ClassicalSymbol([levels, []]);
-  if (delta === -1) {
-    symbol = new ClassicalSymbol([levels.slice(1), [0]]);
-  }
-  const primary = Object.freeze([seed(index, 1, 1).space, seed(index - 1, -1, 1).space] as const);
+  const { symbol, primary, u } = graphReference(index, delta);
   const reference = Object.freeze({ primary, spinor: 1 as const });
-  const u: SignedSpinFixed = {
-    eigenvalue: 1,
-    partition: levels.map((j) => 2 * (index - j) - 1),
-    signs: levels.map(() => 1),
-  };
   const point = { primary: [u], spinor: 1 as const, lift: 1 as const };
   const vector = spinLift(point, q, index ** 2);
   const transform = graphTransform(symbol, delta, vector.minus, limit);
@@ -130,19 +166,7 @@ export function graphSpinCalibration(
   const [row] = graphRows(q, symbol, delta, 1);
   const mixed = positiveColumn(q, row, limit, ...primary);
   const unipotent = positiveColumn(q, row, limit, u);
-  const base =
-    mixed.value.evaluate(q).toBigInt() -
-    unipotent.value.evaluate(q).toBigInt() -
-    evenUnipotent.evaluate(q).toBigInt();
-  const power = q ** BigInt((index ** 3 - index) / 12);
-  const residue = (s: number): bigint => (((base + BigInt(s) * power) % 4n) + 4n) % 4n;
-  let sign: Sign = 1;
-  if (residue(1) !== 0n) {
-    sign = -1;
-  }
-  if (residue(sign) !== 0n || residue(-sign) !== 2n) {
-    throw new Error('The reference classes do not separate the graph orientations');
-  }
+  const comparison = graphResidues(q, index, mixed.value, unipotent.value, evenUnipotent);
   const result = Object.freeze({
     symbol,
     reference,
@@ -151,9 +175,7 @@ export function graphSpinCalibration(
     mixed: mixed.value,
     unipotent: unipotent.value,
     evenUnipotent,
-    sign,
-    residue: residue(sign),
-    rejectedResidue: residue(-sign),
+    ...comparison,
   });
   saved.set(key, result);
   return result;

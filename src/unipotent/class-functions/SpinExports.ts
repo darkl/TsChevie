@@ -352,6 +352,13 @@ export type {
   FaithfulSpinPacketTerm,
   SpinPrimitiveSign,
 } from './irreducible/spin-packets/PacketTerms.js';
+export type {
+  SpinPrimitiveMarks,
+  SpinChainEntry,
+  SpinPrimitiveComparison,
+  SpinGraphComparison,
+  SpinChainComparison,
+} from './irreducible/spin-exchange/PrimitiveComparisons.js';
 export {
   signedSpinPacketExpression,
   type SignedSpinPacketExpression,
