@@ -1,5 +1,6 @@
 import { e7TransportAnswers, withComparisonField } from '../transport/Comparisons.js';
 import { integer } from '../Exact.js';
+import { tripleFactors, tripleCycles } from '../transport/E7Triples.js';
 import { oddE7LangTranslation } from './ComponentTransport.js';
 import type { OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7ClassFamily } from '../../irreducible/e7/odd/Fusion.js';
@@ -21,6 +22,7 @@ export function markedReturn(c: OddE7Column): OrdinaryE7Return {
     regularSix,
     split,
     triples,
+    ...(triples.length === 2 && { tripleFactors: tripleFactors(c), tripleCycles: tripleCycles(c) }),
     ...(cubic !== undefined && { cubic }),
     ...(quadratic !== undefined && { quadratic }),
     ...(coxeter !== undefined && { coxeter }),
@@ -34,15 +36,6 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
   const { e7 = {}, characterChart = 0, classChart = 0 } = s;
   const { gaussSign = 1 } = e7;
   const answers: Record<string, number> = { ...e7.answers };
-  if (e7.transports) {
-    const resolved = e7TransportAnswers(e7.transports, r.domain.field.qMod12);
-    for (const [id, value] of Object.entries(resolved)) {
-      if (Object.hasOwn(answers, id)) {
-        throw new RangeError('Duplicate E₇ comparison ' + id);
-      }
-      answers[id] = value;
-    }
-  }
   if (
     Object.keys(e7).some(
       (k) => k !== 'answers' && k !== 'gaussSign' && k !== 'lang' && k !== 'transports',
@@ -80,6 +73,15 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     translation = ask(f.origin, 'e7-translation', 'translation', [0, 1] as const);
   }
   const c = f.column(translation);
+  if (e7.transports) {
+    const resolved = e7TransportAnswers(e7.transports, r.domain.field.qMod12, c);
+    for (const [id, value] of Object.entries(resolved)) {
+      if (Object.hasOwn(answers, id)) {
+        throw new RangeError('Duplicate E₇ comparison ' + id);
+      }
+      answers[id] = value;
+    }
+  }
   const signs = [1, -1] as const;
   // The two positions of a common A₇ column have the same sector.
   // The quadratic return has the opposite primitive sign.

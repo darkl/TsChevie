@@ -2,6 +2,7 @@ import { bigIdentity, transpose, type BigMatrix } from '../../../../algebra/Matr
 import {
   inverse,
   multiply,
+  operator,
   read,
   reduce,
   scale,
@@ -13,12 +14,19 @@ import {
   type SpinMatrix,
 } from './Forms.js';
 import { markedField, type SpinFieldSpace } from './Field.js';
+import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 
 /** Actual nonsquare similitude before scalar normalization, with the
  * first maximal isotropic space of the ambient frame given in rows. */
 export interface SpinDiagonalInput extends SpinFieldSpace {
   readonly reference: SpinMatrix;
   readonly matrix: SpinMatrix;
+}
+
+/** Two Jordan operators differing by a proper nonsquare similitude.
+ * The rows of first span the chosen maximal isotropic space. */
+export interface SpinDiagonalPair extends SpinJordanPair {
+  readonly first: SpinMatrix;
 }
 
 // Complete a maximal isotropic space over the stated field. First
@@ -58,9 +66,31 @@ function projection(s: ReturnType<typeof markedField>, reference: SpinMatrix): B
  * multiplier. The choice of its isotropic complement only changes h₀
  * by a unipotent isometry. The remaining SO element has spinor class j.
  * @throws RangeError unless the multiplier is nonsquare and h is proper. */
-export function spinDiagonalCocycle(input: SpinDiagonalInput): 0 | 1 {
+export function spinDiagonalCocycle(input: SpinDiagonalInput | SpinDiagonalPair): 0 | 1 {
   const s = markedField(input);
   const { p, n, gram } = s;
+  const id = bigIdentity(n);
+  if ('actual' in input) {
+    // Scale the first space by any nonsquare. Changing it by a square
+    // changes the chosen comparison by a spinor-trivial isometry after
+    // scalar normalization in dimension divisible by four.
+    if (s.rank % 4 !== 0) {
+      throw new RangeError('A pair needs an ambient dimension divisible by four');
+    }
+    const P = projection(s, input.first);
+    const T = s.nonsquareScalar();
+    const base = subtract(id, multiply(subtract(id, T, p), P, p), p);
+    const L = operator(input.reference, n, p);
+    const moved = multiply(base, multiply(L, inverse(base, p), p), p);
+    const h = spinJordanTransport({
+      ...input,
+      reference: { cayley: moved.map((r) => r.map(String)) },
+    });
+    if (spinorNorm(h) === 1) {
+      return 0;
+    }
+    return 1;
+  }
   const h = square(input.matrix, n, p);
   s.linear(h);
   const T = multiply(inverse(gram, p), multiply(transpose(h), multiply(gram, h, p), p), p);
@@ -69,7 +99,6 @@ export function spinDiagonalCocycle(input: SpinDiagonalInput): 0 | 1 {
     throw new RangeError('Expected a nonsquare multiplier');
   }
   const P = projection(s, input.reference);
-  const id = bigIdentity(n);
   const inverseBase = subtract(id, multiply(subtract(id, inverse(T, p), p), P, p), p);
   const g = multiply(h, inverseBase, p);
   s.linear(g);

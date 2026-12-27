@@ -1,4 +1,5 @@
 import type { OddE7Transports } from '../transport/Comparisons.js';
+import type { OddE7TripleFactor } from '../transport/E7Triples.js';
 import type { OddE7LangTransport } from './ComponentTransport.js';
 import type { OddE7Character, OddE7Form } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
@@ -61,6 +62,10 @@ export type OrdinaryE7Return = Pick<
   'label' | 'columns' | 'split' | 'regularSix' | 'triples' | 'quadratic' | 'coxeter' | 'cubic'
 > & {
   readonly halfSpin?: NonNullable<OddE7Column['halfSpin']>;
+  /** Active components in each of the two positions, in local transport order. */
+  readonly tripleFactors?: readonly (readonly OddE7TripleFactor[])[];
+  /** Node orbits for rank-one projections in the corresponding positions. */
+  readonly tripleCycles?: readonly (readonly (readonly number[])[])[];
 };
 
 /** The component may transport a row or a class independently of the diagonal lift. */
@@ -92,7 +97,7 @@ export interface OrdinaryE7ComparisonRequest {
 
 /** Gauss orientation (positive by default) and the comparisons requested by nextComparison. */
 export interface OrdinaryE7Choices {
-  /** Jordan and Clifford representatives in the two marked D₆ positions. */
+  /** Classical factor transports on two triples or the D₆ primitive positions. */
   readonly transports?: OddE7Transports;
   /** Compute the simple-image translation on the two actual Lang classes. */
   readonly lang?: OddE7LangTransport;

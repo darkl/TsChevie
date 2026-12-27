@@ -104,6 +104,40 @@ it('derives the ambient volume bit of a nonsquare similitude in the chosen maxim
   );
 });
 
+it('recovers the cocycle from the two images of the regular (3,1) Jordan class', () => {
+  const gram = [
+    [0, 0, 1, 0],
+    [0, -1, 0, 0],
+    [1, 0, 0, 0],
+    [0, 0, 0, 1],
+  ];
+  const reference = {
+    cayley: [
+      [0, 0, 0, 0],
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 0, 0],
+    ],
+  };
+  // Scale <e₀,e₁+e₃> by −1, fixing <e₂,e₁−e₃> over F₃.
+  const actual = {
+    cayley: [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, -1],
+      [1, 0, 0, 0],
+    ],
+  };
+  const point = { fieldSize: 3, gram, reference, actual };
+  const first = [
+    [1, 0, 0, 0],
+    [0, 1, 0, 1],
+  ];
+  expect(spinDiagonalCocycle({ ...point, first })).toBe(0);
+  expect(spinDiagonalCocycle({ ...point, first: [first[0], [0, 1, 0, -1]] })).toBe(1);
+  expect(() => spinDiagonalCocycle({ ...point, first, actual: reference })).toThrow(/Jordan/);
+});
+
 // CTblLib 1.3.11, 2.O8+(3), degree-1456 quartet on the regular
 // unipotent class. Three rows coincide. The matching is fixed on the
 // inducing word, independently of this nonseparating column.

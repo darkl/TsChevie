@@ -1,4 +1,5 @@
 import { chart } from '../src/unipotent/class-functions/selection/Tori.js';
+import { tripleComparison } from '../src/unipotent/class-functions/selection/transport/E7Triples.js';
 import { it, expect } from 'vitest';
 import {
   ordinaryCharacterSelector,
@@ -6,6 +7,7 @@ import {
   oddE7Catalog,
   oddE7Comparison,
   CyclotomicNumber,
+  CyclotomicHalfPolynomial as Value,
   Rational,
   q,
   type OrdinarySelection,
@@ -312,6 +314,120 @@ it('keeps the two primitive transports separate from the relative triple compari
   const terms = (sign: 1 | -1) =>
     p.expression({ ...s, e7: { answers: { tripleComparison: sign } } }, { limit: 15 }).value;
   expect(terms(1)).not.toEqual(terms(-1));
+  expect(prompt?.position).toMatchObject({
+    tripleFactors: [
+      [
+        { kind: 'vector', dimension: 12 },
+        { kind: 'linear', dimension: 2 },
+      ],
+      [{ kind: 'half-spin', dimension: 12, sumFork: false }],
+    ],
+  });
+  const hyperbolic = identity.slice().reverse();
+  const plane = (x: number) => ({
+    fieldSize: 5,
+    matrix: [
+      [x, 0],
+      [0, 1],
+    ],
+  });
+  const so = { fieldSize: 5, gram: hyperbolic, matrix: identity };
+  const diag = [2, ...Array<number>(10).fill(1), 3];
+  const moved = { ...so, matrix: identity.map((row, i) => row.map((v) => diag[i] * v)) };
+  // An SO transporter acts trivially on the vector system, by its
+  // spinor norm on either half-spin system.
+  const local = (x: number) => ({
+    ...s,
+    e7: { transports: { fieldSize: 5, triples: [[moved, plane(x)], [moved]] as const } },
+  });
+  expect(p.nextComparison(local(1))).toBeNull();
+  expect(p.expression(local(1), { limit: 15 }).value).toEqual(terms(-1));
+  expect(p.expression(local(2), { limit: 15 }).value).toEqual(terms(1));
+  // F₄ has order 1152. The two stabilizers B₄ and B₃ × A₁ give
+  // 3 and 12 positions respectively, each carrying half a Gauss cube.
+  const negative = p.expression(local(1), { limit: 15 }).value;
+  if (negative.kind !== 'generic') {
+    throw new Error('Expected one sign branch');
+  }
+  expect(negative.terms.items.map((t) => t.coefficient)).toEqual(
+    Array.from({ length: 15 }, (_, i) =>
+      polynomial(new Value([new Rational(i < 3 ? 1 : -1, 2)], 1.5)),
+    ),
+  );
+  expect(() =>
+    p.expression({ ...s, e7: { transports: { fieldSize: 5, triples: [[so], [moved]] } } }),
+  ).toThrow(/factor/);
+  const u = (t: number) => ({
+    unipotent: [
+      [1, t],
+      [0, 1],
+    ],
+  });
+  const origin = (t: number) => ({ fieldSize: 5, reference: u(1), actual: u(t) });
+  const one = { planes: [origin(1), origin(1), origin(1)] };
+  const two = { planes: [origin(2), origin(1), origin(1)] };
+  const regular = { ...s, e7: { transports: { fieldSize: 5, triples: [one, two] as const } } };
+  expect(p.expression(regular, { limit: 15 }).value).toEqual(terms(-1));
+  const scale = [2, ...Array<number>(9).fill(1), 3, 1];
+  const eleven = identity.map((row, i) => row.map((_, j) => Number(i === j + 1 && i <= 10)));
+  const jordan = {
+    fieldSize: 5,
+    gram: identity.map((row, i) =>
+      row.map((_, j) => Number(i + j === 10) * (-1) ** i + Number(i === 11 && j === 11)),
+    ),
+    reference: { cayley: eleven },
+    actual: {
+      cayley: eleven.map((row, i) => row.map((x, j) => x * scale[i] * (scale[10 - j] ?? 1))),
+    },
+  };
+  const matrices = {
+    ...s,
+    e7: { transports: { fieldSize: 5, triples: [[jordan, origin(1)], [jordan]] as const } },
+  };
+  expect(p.expression(matrices, { limit: 15 }).value).toEqual(terms(-1));
+  const shorter = column((x) => x.column().domain.type === 'A1+D6' && x.column().label === '75,2+');
+  expect(() => p.expression({ ...regular, classId: shorter.item.id })).toThrow(/regular/);
+  expect(() => p.expression({ ...matrices, classId: shorter.item.id })).toThrow(/partition/);
+  expect(p.expression({ ...local(1), classId: shorter.item.id }, { limit: 1 }).value.kind).toBe(
+    'generic',
+  );
+  // One F₂₅ factor for a swapped pair. Multiplication by i with
+  // i²=2 has determinant −2, nonsquare over F₅.
+  const swapped = column((x) => {
+    const y = x.column();
+    return (
+      y.domain.type === 'A1+A1+A1+A1+A1' &&
+      y.triples.length === 2 &&
+      y.domain.centralizer.phi[1] === 4
+    );
+  });
+  const doubled = {
+    fieldSize: 25,
+    reference: {
+      cayley: [
+        [0, 0, 1, 0],
+        [0, 0, 0, 1],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+    },
+    actual: {
+      cayley: [
+        [0, 0, 0, 2],
+        [0, 0, 1, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+    },
+  };
+  const projected = { planes: [origin(1), doubled] };
+  expect(tripleComparison(swapped.c.column(), [projected, projected], 5n)).toBe(1);
+  expect(
+    tripleComparison(swapped.c.column(), [projected, { planes: [origin(2), doubled] }], 5n),
+  ).toBe(-1);
+  expect(() =>
+    p.expression({ ...s, e7: { transports: { fieldSize: 5, triples: [one, { planes: [] }] } } }),
+  ).toThrow(/cycle/);
 }, 120000);
 
 it('imposes the adjoint scalar kernel and checks projected coordinates even on a trivial row', () => {

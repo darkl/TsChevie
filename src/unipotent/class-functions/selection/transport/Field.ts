@@ -133,7 +133,11 @@ export function markedField(input: SpinFieldSpace) {
       p,
     );
   }
-  return { ...s, alpha, line, linear, scalar };
+  function nonsquareScalar(): BigMatrix {
+    const coefficients = nonsquare(alpha, p).map((row) => row[0]);
+    return linearCombination(powers, coefficients, p);
+  }
+  return { ...s, alpha, line, linear, scalar, nonsquareScalar };
 }
 
 // Find a nonsquare in the power basis. In even degree every nonzero

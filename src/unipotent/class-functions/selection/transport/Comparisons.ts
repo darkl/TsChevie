@@ -1,10 +1,12 @@
 import { integer, type NativePoint } from '../Exact.js';
 import type { Prepared } from '../Selection.js';
+import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
+import { tripleComparison, type OddE7TripleTransports } from './E7Triples.js';
 import type { SpinDualCoordinate } from '../../irreducible/spin-catalog/DualOrbits.js';
 import { spinPartitionSize } from '../../irreducible/signed/SignedSpinDomain.js';
 import type { SpinComparisonRequest } from '../spin/Types.js';
 import { spinCliffordTransport, type SpinCliffordInput } from './Clifford.js';
-import { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
+import { spinDiagonalCocycle, type SpinDiagonalInput, type SpinDiagonalPair } from './Diagonal.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 import {
   cutSize,
@@ -35,12 +37,15 @@ export type SpinComparisonGeometry =
   | SpinJordanPair
   | SpinLinearJordanPair
   | SpinRegularTraceInput
+  | SpinDiagonalPair
   | SpinDiagonalInput;
 
 /** A proper transporter suffices for the spinor coordinate. Clifford
  * words in the same space additionally determine the kernel translate. */
 export interface OddE7Transports {
   readonly fieldSize: number | string;
+  /** Two systems, ordered as in the selected column after central translation. */
+  readonly triples?: OddE7TripleTransports;
   readonly lifting?: {
     readonly positive?: SpinJordanInput;
     readonly negative?: SpinJordanInput;
@@ -109,7 +114,10 @@ export function geometricSign(
   if (kind === 'transport' && 'factors' in data) {
     return { q, sign: spinRegularTraceSign(data) };
   }
-  if (kind === 'diagonal-cocycle' && 'matrix' in data && 'reference' in data) {
+  if (
+    kind === 'diagonal-cocycle' &&
+    (('matrix' in data && 'reference' in data) || 'first' in data)
+  ) {
     if (data.gram.length !== dimension * field(data.fieldSize).f) {
       throw new RangeError('Use the whole ambient space for the diagonal cocycle');
     }
@@ -151,6 +159,7 @@ function primitive(data: SpinJordanInput, q: bigint): Sign {
 export function e7TransportAnswers(
   data: OddE7Transports,
   residue: number,
+  column: OddE7Column,
 ): Readonly<Record<string, Sign>> {
   const { lifting, nonlifting } = data;
   const q = integer(data.fieldSize);
@@ -159,6 +168,9 @@ export function e7TransportAnswers(
   }
   const { f } = field(data.fieldSize);
   const answers: Record<string, Sign> = {};
+  if (data.triples !== undefined) {
+    answers.tripleComparison = tripleComparison(column, data.triples, q);
+  }
   if (lifting?.positive) {
     answers['lifting.positive'] = primitive(lifting.positive, q);
   }
@@ -185,7 +197,7 @@ export function e7TransportAnswers(
     }
   }
   if (Object.keys(answers).length === 0) {
-    throw new RangeError('Supply a D₆ transporter or a (5,1) space');
+    throw new RangeError('Supply the two triple transports, a D₆ transporter or a (5,1) space');
   }
   return answers;
 }

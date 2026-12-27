@@ -1,7 +1,7 @@
 import { integer } from '../Exact.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 export { spinJordanTransport, type SpinJordanPair };
-export { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
+export { spinDiagonalCocycle, type SpinDiagonalInput, type SpinDiagonalPair } from './Diagonal.js';
 export {
   spinJordanDeterminant,
   spinRegularTraceSign,
@@ -107,3 +107,9 @@ export function ordinaryF4SpinClass(
 }
 
 export type { OddE7Transports, SpinComparisonGeometry } from './Comparisons.js';
+export type {
+  OddE7TripleFactor,
+  OddE7FactorTransport,
+  OddE7TriplePosition,
+  OddE7TripleTransports,
+} from './E7Triples.js';

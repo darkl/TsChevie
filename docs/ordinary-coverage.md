@@ -147,13 +147,16 @@ marked domains they describe. Three distinct checks apply to the software.
 1. The [matrix comparisons](ordinary-selection.md#matrix-comparisons)
    compute primitive forms, spinor norms, maximal families, linear and
    Hermitian determinant signs and Clifford translates in specified
-   frames. Deriving the reference transporters from a raw element still
-   requires its primary decomposition and compatible local origins.
-   Further comparisons include the transported regular trace, diagonal
-   cocycle, [relative E₇ triples](ordinary-selection.md#odd-e₇-and-fused-classes)
-   and the [F₄](f4-semisimple.md#ordinary-character-values) columns left
-   paired by the component test. A choice of primitive root, additive
-   character or external generator fixes a convention.
+   frames. The selector constructs proper transporters from compatible
+   Jordan pairs with a unique spinor sign. Returned regular factors,
+   diagonal comparisons and [the F₄ involution columns](ordinary-selection.md#exceptional-torus-parameters)
+   accept primary data. Deriving compatible local origins and the
+   embeddings of the inducing Levis from raw elements remains separate.
+   In particular, [the two E₇ triples](e7-odd.md#two-active-triples)
+   accept marked classical transports. Their normalization at the
+   positive quartet origin still needs a separate comparison.
+   A choice of primitive root, additive character or external generator
+   fixes a convention.
 2. Check small-field orbit representatives in each residue branch and
    compare further individual nonuniform and nonlifting entries with
    independent tables. Equal row and class totals leave room for missing

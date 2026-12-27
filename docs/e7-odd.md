@@ -189,6 +189,59 @@ software does not convert the D₄ or Coxeter mark into this comparison.
 An inactive factor contributes its ordinary Green value. Each fixed
 double coset uses its own torus character and permutation sign.
 
+### Two active triples
+
+The [ordinary selector](ordinary-selection.md#odd-e₇-and-fused-classes)
+can compute the relative sign from two classical transports. The
+reference for each system is the positive open column in its own
+Green product, with the inducing regular element in the positive
+finite orbit of §6. Both images must represent the same element.
+In particular, taking the first column of two unrelated tables does
+not establish compatibility. The shared diagonal translation of the
+images reverses the two signs together, leaving their product fixed.
+
+For a rational adjoint transporter, the central obstruction to lifting
+acts on the open system by its inducing character. This follows by
+equivariance on the inducing orbit and commutation with induction.
+It can be evaluated on the adjoint torus since the simply connected
+image acts trivially. In a split torus frame the character is the
+product of the quadratic signs on the selected simple roots. A cycle
+of components contributes one character on the return. Equivalently
+one evaluates the character on the product of the conjugate factors
+over a cycle. The Weyl permutation sign is already in the Green
+formula. This gives the following matrix tests.
+
+* On the even type A blocks the central character is the quadratic
+  determinant, on the norm-one determinant group for a unitary
+  return. It kills scalar changes because the dimension is even.
+* On a split D component use fork-first simple nodes. On the first
+  maximal space let the torus entries be $t_1,\ldots,t_n$, with
+  complementary entries $\mu/t_i$. The first fork has root
+  $t_{n-1}t_n/\mu$, the second $t_{n-1}/t_n$. The vector system uses
+  both, giving $\kappa(\mu)$. The primitive forms on simple odd
+  Jordan chains scale by this sign. An alternating set of nodes
+  contributes $\kappa(\prod t_i)$, times $\kappa(\mu)$ if the
+  first fork is present (`sumFork`). Since $n$ is even the first
+  factor is the spinor sign after dividing out the similitude that
+  scales the first maximal space by $\mu$.
+* On regular active factors one may use the actual rank-one
+  projections. The split parabolic projection is the inducing trace
+  of [§6](https://github.com/darkl/TsChevie/blob/e3e88dd305fe28e5d05a5f49e1f37df107e47a14/papers/exceptional/e7-odd/differences.tex). Each plane
+  contributes the determinant sign of its two-chain comparison. On
+  a nonregular active factor use the open reference itself.
+
+An unmarked conversion would require an additional identity. For
+two active triples $I,J$, their half-sums represent the same nonzero
+weight class. The squared norm of their difference is
+$3-|I\cap J|$ in the even root lattice, so they meet at one node.
+The four remaining nodes form the quadratic quartet. This gives the
+transformation law of the product of the two signs. It leaves the
+value of that product at the positive quartet origin to be determined
+on each return and support. In particular, the transported D₄ scalar
+and the normalizations of the two classical open columns enter that
+comparison. The selector makes no identification of these origins
+from a Coxeter exponent or a quartet sign alone.
+
 ### Primitive order-four differences
 
 The folded projection vanishes for A₅ partition 321, A₇ partitions 32111

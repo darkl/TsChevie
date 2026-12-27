@@ -689,6 +689,31 @@ twelve-space over $q$. Include the two Clifford words there to compute
 the kernel translate as well. Supply just the positions that contribute
 and use `nextComparison` to obtain any outstanding requests.
 
+For `e7-triples`, `position.tripleFactors` describes two ordered lists of
+active components. Supply the corresponding pair of lists in
+`pair.e7.transports.triples`. Each entry compares the positive open
+reference **of that system** to the actual class, with `fieldSize`
+$q^e$ for the indicated component degree $e$.
+
+- For `linear` and `unitary`, use a determinant comparison, either the
+  change of basis or [two even Jordan operators](#even-jordan-cuts).
+- For `vector` and `half-spin`, give the [proper isometry](#matrix-comparisons)
+  or the two orthogonal operators. For a nonsquare multiplier use the
+  [diagonal comparison](#constructing-the-local-isometry). On the
+  vector system two Jordan operators alone determine the multiplier
+  sign. On a half-spin system give the first isotropic space as well
+  when the multiplier is nonsquare.
+
+If every active component in a list is regular, that list can instead
+be `{ planes }`. Project onto each simple rank-one group of the triple
+and use one linear `{ fieldSize, reference, actual }` Jordan pair per
+Frobenius cycle in `position.tripleCycles`. For a cycle of
+length $a$ the plane is defined over $q^a$. The reference is the
+inducing regular element in the positive finite orbit. The actual
+element is the parabolic projection in that same frame.
+See [odd E₇ triple comparisons](e7-odd.md#two-active-triples) for the
+precise normalization and the limits of this conversion.
+
 ### General spin
 
 Use `ordinaryCharacterSelector({ kind: 'gspin', dimension: 6, form: 'nonsplit', qMod8: 3 })`
@@ -925,6 +950,15 @@ this space by $\mu$ and fixing an isotropic complement gives $h_0$.
 Changing the complement changes $h_0$ by a unipotent isometry. The
 spinor sign of $hh_0^{-1}$ is therefore $(-1)^j$ independently of this
 choice. The selector [computes the pure defect-zero case directly](spin-assembly.md#matching-unequal-nonsquare-returns).
+
+In dimensions divisible by four, if the spinor comparison is unique,
+the input can instead be the two Jordan operators with `first` for a
+basis of the first maximal space. The function scales that space by a
+nonsquare and carries the resulting reference to the actual operator
+by a proper isometry. Its spinor norm gives the bit. Changing the
+nonsquare by a square multiplies the normalized isometry by a torus
+element with the same entry on an even number of hyperbolic planes,
+so preserves the bit.
 
 `spinCliffordTransport` takes a proper isometry $g$ together with
 `reference` and `actual` in that frame. It returns `{ spinor, lift }`
