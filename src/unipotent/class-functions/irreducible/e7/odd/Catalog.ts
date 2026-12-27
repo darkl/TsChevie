@@ -3,6 +3,8 @@ import { rowTimes } from '../../../../../algebra/Matrix.js';
 import { RationalLaurentPolynomial as Fraction } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { connectedRows, triality } from '../../e6/Jordan.js';
 import { frame } from '../Factors.js';
+import { columnsOf, type OddE7Column } from './Columns.js';
+import { oddE7Character, type OddE7Options, type OddE7Expression } from './Values.js';
 import type { OddE7Field } from './Green.js';
 import { domains, order, type OddE7Domain } from './Domains.js';
 
@@ -22,6 +24,8 @@ export interface OddE7Character {
   readonly degree: Fraction;
   /** Count this once per label, including each ordered constituent separately. */
   readonly multiplicity: Fraction;
+  /** Pair this ordered label with a marked connected return. */
+  expression(c: OddE7Column, options?: OddE7Options): OddE7Expression;
 }
 /** Ordinary series and projected semisimple parameters for one group and field branch. */
 export interface OddE7Catalog {
@@ -31,6 +35,8 @@ export interface OddE7Catalog {
   readonly series: readonly OddE7Domain[];
   readonly semisimple: readonly OddE7Domain[];
   readonly characters: readonly OddE7Character[];
+  /** Connected Jordan inputs, before fusing scalar translates or taking diagonal lifts. */
+  readonly columns: readonly OddE7Column[];
 }
 
 // The component commutes with Frobenius. Permute entire returning factors.
@@ -78,6 +84,13 @@ function parents(domain: OddE7Domain) {
     };
   });
 }
+function expression(
+  this: OddE7Character,
+  c: OddE7Column,
+  options: OddE7Options = {},
+): OddE7Expression {
+  return oddE7Character(this, c, options);
+}
 type Parent = ReturnType<typeof parents>[number];
 const labels = new WeakMap<OddE7Domain, Parent[]>();
 function rows(d: OddE7Domain, form: OddE7Form) {
@@ -108,6 +121,7 @@ function rows(d: OddE7Domain, form: OddE7Form) {
         rows.push(
           Object.freeze({
             ...item,
+            expression,
             form,
             degree: new Fraction(degree.numerator, 2n * degree.denominator),
             constituent,
@@ -128,7 +142,7 @@ function rows(d: OddE7Domain, form: OddE7Form) {
       }
       multiplicity = new Fraction(m.numerator.mul(scale), m.denominator * BigInt(d.componentOrder));
     }
-    rows.push(Object.freeze({ ...item, form, multiplicity }));
+    rows.push(Object.freeze({ ...item, form, multiplicity, expression }));
   }
   return rows;
 }
@@ -170,6 +184,7 @@ export function oddE7Catalog({
     order: size,
     series: Object.freeze(series),
     semisimple: Object.freeze(semisimple),
+    columns: Object.freeze(semisimple.flatMap(columnsOf)),
     characters: Object.freeze(series.flatMap((d) => rows(d, form))),
   });
   cache.set(key, result);

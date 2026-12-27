@@ -22,6 +22,8 @@ export interface OddE7Mark {
 }
 /** Principal and faithful Springer data on the first lift, with the Gauss cube factored out. */
 export interface OddE7Green extends Omit<EvenE7Green, 'intermediate' | 'marks'> {
+  /** Torus Green rows in the order of GreenE7good.g or GreenE7char3.g. */
+  readonly green: EvenE7Green['green'];
   readonly marks: readonly OddE7Mark[];
   /** IC rows in CHEVIE F₄ order. At E₇(a₄), rows 18 and 7 carry ε′ and τε″. */
   readonly faithful: readonly (readonly ValuePolynomial[])[];

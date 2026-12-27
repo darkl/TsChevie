@@ -157,7 +157,7 @@ export interface Flat {
 }
 
 /** Connected centralizer frames. In odd characteristic include the full affine diagram. */
-export function strata(odd = false): { frame: Flat; returns: Return[]; above: Flat[] }[] {
+export function strata(odd: boolean = false): { frame: Flat; returns: Return[]; above: Flat[] }[] {
   const flats: Flat[] = [],
     frames: Flat[] = [];
   const seen = new Set<bigint>();

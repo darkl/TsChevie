@@ -1,15 +1,20 @@
 import { inverse, type RationalMatrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { frobenius, type EvenE7Domain } from './Domains.js';
+import { frame, type FrameDomain } from './Factors.js';
 import { inductions } from './Green.js';
 import { ambient as W } from './Reflection.js';
 import { complement, compose, invert, key, type Action } from './Weyl.js';
 
 const base = [1, 2, 3, 4];
-const lines = W.coroots.slice(0, 63).flatMap((r, i) => (base.every((j) => r[j] === 0) ? [i] : []));
-const internal = lines.filter((i) => W.roots[i][0] === 0);
+/** Three perpendicular root lines on which the relative B₃ acts faithfully. */
+export const lines: readonly number[] = W.coroots
+  .slice(0, 63)
+  .flatMap((r, i) => (base.every((j) => r[j] === 0) ? [i] : []));
+
 let group: Action[] | undefined;
-function relativeGroup() {
+/** B₃ in the common chamber of the inducing D₄. */
+export function relativeGroup(): readonly Action[] {
   group ??= complement(base);
   return group;
 }
@@ -31,8 +36,16 @@ function signedType(p: Action) {
 
 // Internal lines are e₅+e₆ and e₅−e₆. Diagonal signs in one basis
 // become a swap in the other when the signs differ.
-function d6Type(p: Action) {
-  const [i, j] = internal;
+function d6Type(p: Action, d: FrameDomain) {
+  // In D₆A₁ the perpendicular A₁ need not be the same line
+  // as in the standard parabolic D₆. Remove the actual simple factor.
+  const single = frame(d).find((f) => f.cycle[0].length === 1);
+  const L = d.centralizer;
+  let external: number | undefined;
+  if (single !== undefined) {
+    external = L.simpleRootIndices[single.cycle[0][0]];
+  }
+  const [i, j] = lines.filter((k) => k !== external && L.rootInclusion.includes(k));
   const oppositeSigns = Number(p[i] >= 63) + Number(p[j] >= 63) === 1;
   if (oppositeSigns) {
     return 3 + Number(p[i] % 63 !== i);
@@ -49,28 +62,35 @@ function arms(p: Action) {
   }
   return 1 + Number(p[p[i]] !== i);
 }
-function classify(type: string, p: Action): number {
-  switch (type) {
+function primary(d: FrameDomain, p: Action): number {
+  switch (d.type.split('+').at(-1)) {
     case 'E7':
       return signedType(p);
     case 'D6':
-      return d6Type(p);
+      return d6Type(p, d);
     case 'D4':
       return 0;
     case 'D5':
     case 'E6':
       return arms(p);
-    case 'A1+D4':
-    case 'A1+D5':
-      return 2 * classify(type.slice(3), p) + Number(p[6] >= 63);
     default:
       throw new RangeError('No D4 induction in this centralizer');
   }
 }
 
-function matrix(d: EvenE7Domain): number[][] {
+function classify(d: FrameDomain, p: Action) {
+  let t = primary(d, p);
+  for (const { cycle } of frame(d)) {
+    if (cycle[0].length === 1) {
+      const flips = cycle.filter(([i]) => p[d.centralizer.simpleRootIndices[i]] >= 63).length;
+      t = 2 * t + (flips % 2);
+    }
+  }
+  return t;
+}
+function primaryMatrix(d: FrameDomain): number[][] {
   const sign = 3 - 2 * d.armOrder;
-  switch (d.type) {
+  switch (d.type.split('+').at(-1)) {
     case 'E7':
       return inductions;
     case 'D6':
@@ -95,8 +115,14 @@ function matrix(d: EvenE7Domain): number[][] {
       [1, 1],
     ];
   }
-  if (d.type.startsWith('A1+')) {
-    return V.flatMap((r) => [r.flatMap((a) => [a, a]), r.flatMap((a) => [a, -a])]);
+  return V;
+}
+function matrix(d: FrameDomain) {
+  let V = primaryMatrix(d);
+  for (const { cycle } of frame(d)) {
+    if (cycle[0].length === 1) {
+      V = V.flatMap((r) => [r.flatMap((a) => [a, a]), r.flatMap((a) => [a, -a])]);
+    }
   }
   return V;
 }
@@ -108,17 +134,28 @@ interface Relative {
   readonly induction: readonly (readonly number[])[];
   readonly inverse: RationalMatrix;
 }
-const systems = new WeakMap<EvenE7Domain, Relative>();
+const systems = new WeakMap<FrameDomain, Relative>();
 /** Actual return coset and induction basis for a Levi containing the pinned D₄. */
-export function relative(d: EvenE7Domain): Relative {
+export function relative(d: FrameDomain): Relative {
   const existing = systems.get(d);
   if (existing !== undefined) {
     return existing;
   }
   const F = frobenius(d);
   const axes = [0, 1, 2, 3, 4, 5, 6].filter((i) => !d.centralizer.simpleRootIndices.includes(i));
+  // The two extra non-Levi cases have D₆A₁ and D₄A₁² respectively.
+  // Each extra A₁ acts by changing the sign on its perpendicular line.
+  const singles = frame(d).flatMap((f) =>
+    f.cycle[0].length === 1 ? f.cycle.map(([i]) => d.centralizer.simpleRootIndices[i]) : [],
+  );
   // Pointwise stabilizer of the complementary coweights is W_M.
   const normalizer = relativeGroup().filter((p) => {
+    if (d.type === 'A1+D6') {
+      return p[singles[0]] % 63 === singles[0];
+    }
+    if (d.type === 'A1+A1+D4') {
+      return lines.every((i) => p[i] === i || (singles.includes(i) && p[i] === i + 63));
+    }
     for (let i = 0; i < 7; i++) {
       if (!axes.every((j) => W.roots[p[i]][j] === Number(i === j))) {
         return false;
@@ -133,7 +170,7 @@ export function relative(d: EvenE7Domain): Relative {
   const chamber = normalizer.map((g) => compose(g, twist));
   const induction = matrix(d);
   const representatives = induction.map((_, i) => {
-    const hit = chamber.find((p) => classify(d.type, p) === i);
+    const hit = chamber.find((p) => classify(d, p) === i);
     if (hit === undefined) {
       throw new Error('Missing signed D4 return in ' + d.type);
     }
@@ -180,7 +217,7 @@ export function placements(column: EvenE7Domain, D: Action): Placement[] {
     const p = compose(compose(invert(A), D), A);
     const id = key(p);
     if (target.chamber.some((h) => key(h) === id)) {
-      result.push({ A, t: classify(column.type, p) });
+      result.push({ A, t: classify(column, p) });
     }
   }
   return result;

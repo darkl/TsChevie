@@ -18,6 +18,7 @@ to find the input requirements for each group, or start with a
 - [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md), [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values) and [Ree ²F₄](ree-f4.md)
 - E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
 - [E₇ in characteristic two](e7-even.md) on both integral lattices
+- [Odd E₇](e7-odd.md) in four forms, including ordered comparisons
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1473,6 +1474,23 @@ two exceptional regular terms. `evenE7Green()` gives the principal matrix,
 unipotent class weights and the ten signed rows. Rational marks use the
 origins in the [guide](e7-even.md#rational-marks). Comparing an external
 generator or representative requires its orientation in these coordinates.
+
+### E₇ in odd characteristic
+
+Use [`oddE7Catalog({form, qMod12})`](e7-odd.md) for the adjoint,
+simply connected, simple or regular embedding group. The row list includes
+the ordered restrictions, scalar twist orbits, degrees and multiplicities.
+The class side supplies connected Jordan coordinates and scalar lift
+conditions. Full fusion of the marked inputs into quotient classes is
+separate.
+
+The torus projection covers all returns. Ordinary parent values include
+all type A dual products, both cubic systems, the exceptional order-four
+pair and the regular 4A₁ calculation with an optional perpendicular A₁.
+The larger quadratic targets and the general folded restriction
+differences remain open in the evaluator. For the eight exceptional
+E₆ labels, both ordered values are available on the two comparison fibres
+of Theorem 9.1. See the [scope and marking conventions](e7-odd.md#marked-inputs-and-current-scope).
 
 ## Root datum conventions and names
 

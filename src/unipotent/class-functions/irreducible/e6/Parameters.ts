@@ -191,7 +191,10 @@ export function coordinates(
           b.every((row, i) => x.evaluate(row).equals(x.coordinates[i])),
         )
       ) {
-        throw new RangeError('Point belongs to a stratum with an extra chamber stabilizer');
+        if (name === 'E6') {
+          throw new RangeError('Point belongs to an E6 stratum with a cubic stabilizer');
+        }
+        throw new RangeError('Point belongs to an E7 stratum with a quadratic stabilizer');
       }
       return x;
     },

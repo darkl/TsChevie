@@ -495,3 +495,10 @@ export {
   type OddE7Catalog,
 } from './irreducible/e7/odd/Catalog.js';
 export type { OddE7Domain } from './irreducible/e7/odd/Domains.js';
+export type { OddE7Column } from './irreducible/e7/odd/Columns.js';
+export {
+  oddE7Character,
+  type OddE7Options,
+  type OddE7Expression,
+  type OddE7Term,
+} from './irreducible/e7/odd/Values.js';

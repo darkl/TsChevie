@@ -4,10 +4,9 @@ import { Rational } from '../../../../algebra/Rational.js';
 import { reflectionWord } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { productIndices } from '../../../products/ProductCombinatorics.js';
 import { tensor } from '../e6/Jordan.js';
-import type { EvenE7Class, EvenE7Character } from './Catalog.js';
-import { action, frobenius, type EvenE7Domain } from './Domains.js';
-import { frame } from './Factors.js';
-import { evenE7Green } from './Green.js';
+import { action, frobenius } from './Domains.js';
+import { frame, type FrameDomain } from './Factors.js';
+
 import { ambientIndex, permutation } from './Reflection.js';
 import { compose, invert, transporters, type Action } from './Weyl.js';
 
@@ -17,17 +16,27 @@ export interface Contribution {
   readonly D?: Matrix;
   readonly A?: Matrix;
 }
+/** Connected unipotent coordinates of a parent series. */
+export interface ParentRow {
+  readonly domain: FrameDomain;
+  readonly indices: readonly number[];
+}
+/** Rational Green columns of the connected return. */
+export interface ReturnColumn {
+  readonly domain: FrameDomain;
+  readonly columns: readonly number[];
+}
 interface Torus {
   readonly p: Action;
   readonly ambient: number;
   readonly rows: readonly number[];
   readonly denominator: number;
 }
-const cache = new WeakMap<EvenE7Domain, readonly Torus[]>();
+const cache = new WeakMap<FrameDomain, readonly Torus[]>();
 // A single component carries the whole word of a first return.
 // In the dual datum transpose on the paired lattice means inverting
 // the permutation. Retain this inverse also on an arm three-cycle.
-function tori(d: EvenE7Domain) {
+function tori(d: FrameDomain) {
   const existing = cache.get(d);
   if (existing !== undefined) {
     return existing;
@@ -58,8 +67,8 @@ interface Column {
   readonly t: Torus;
   readonly value: Value;
 }
-const columnCache = new WeakMap<EvenE7Class, readonly Column[]>();
-function columns(c: EvenE7Class) {
+const columnCache = new WeakMap<ReturnColumn, readonly Column[]>();
+function columns(c: ReturnColumn) {
   const existing = columnCache.get(c);
   if (existing !== undefined) {
     return existing;
@@ -72,11 +81,11 @@ function columns(c: EvenE7Class) {
   return result;
 }
 
-function ambient(r: EvenE7Character, c: EvenE7Class) {
-  const g = evenE7Green();
+function ambient(r: ParentRow, c: ReturnColumn) {
+  const g = frame(r.domain)[0].model;
   const j = r.indices[0];
   if (c.domain.type === 'E7') {
-    return Value.of(g.principal[j][c.columns[0]]);
+    return Value.of(g.values[j][c.columns[0]]);
   }
   return columns(c).reduce(
     (s, { t, value }) => s.add(value.scale(g.traces[t.ambient][j])),
@@ -88,13 +97,13 @@ function ambient(r: EvenE7Character, c: EvenE7Class) {
 // transport equation and fixes the marked point modulo integers.
 // Keep its positive representatives, reinstating the full orbit weight.
 function* positions(
-  r: EvenE7Domain,
-  c: EvenE7Domain,
+  r: FrameDomain,
+  c: FrameDomain,
   t: Torus,
   s: Torus,
   weight: Value,
 ): Generator<Contribution, void, void> {
-  const sc = c.field.isogeny === 'simply-connected';
+  const sc = 'isogeny' in c.field && c.field.isogeny === 'simply-connected';
   const D = action(t.p, sc);
   let reverse = false;
   let factors: readonly number[] = [];
@@ -118,8 +127,8 @@ function* positions(
 
 /** Jordan torus projection, with the two local rational Weyl denominators. */
 export function* uniform(
-  r: EvenE7Character,
-  c: EvenE7Class,
+  r: ParentRow,
+  c: ReturnColumn,
   sign: number,
 ): Generator<Contribution, void, void> {
   if (r.domain.type === 'E7') {
@@ -134,7 +143,11 @@ export function* uniform(
     }
     const weight = new Rational(trace, t.denominator);
     if (c.domain.type === 'E7') {
-      yield { coefficient: Value.of(evenE7Green().green[t.ambient][c.columns[0]]).scale(weight) };
+      yield {
+        coefficient: Value.of(frame(c.domain)[0].model.green[t.ambient][c.columns[0]]).scale(
+          weight,
+        ),
+      };
       continue;
     }
     for (const { t: s, value } of columns(c)) {

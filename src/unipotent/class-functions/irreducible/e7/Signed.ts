@@ -9,7 +9,7 @@ import { action, frobenius, type EvenE7Domain } from './Domains.js';
 import { frame } from './Factors.js';
 import { evenE7Green, fourier } from './Green.js';
 import { placements, relative } from './Placements.js';
-import type { Contribution } from './Tori.js';
+import type { Contribution, ParentRow, ReturnColumn } from './Tori.js';
 
 function hasBlock(d: EvenE7Domain) {
   return d.type.includes('D') || d.type.startsWith('E');
@@ -45,6 +45,39 @@ function induced(c: EvenE7Class) {
   return result;
 }
 
+/** Formula §5: expand a connected row in the signed induction basis,
+ * tensoring the returning A₁ factors in their actual cycle order. */
+export function* signedSources(
+  r: ParentRow,
+  sign: number,
+): Generator<{ D: ReturnType<typeof frobenius>; weight: Rational }, void, void> {
+  const factors = frame(r.domain);
+  const k = factors.findIndex((f) => f.model.complementary.length !== 0);
+  if (k < 0) {
+    return;
+  }
+  let C = factors[k].model.complementary.map((row) => row[r.indices[k]]);
+  if (C.every((v) => v.numerator === 0n)) {
+    return;
+  }
+  for (const [j, f] of factors.entries()) {
+    if (j === k) {
+      continue;
+    }
+    const label = f.model.rowLabels[r.indices[j]];
+    C = C.flatMap((x) => ['2', '11'].map((name) => x.mul(Number(name === label))));
+  }
+  const source = relative(r.domain);
+  for (const [i, D] of source.representatives.entries()) {
+    const weight = source.inverse[i]
+      .reduce((s, v, j) => s.add(v.mul(C[j])), new Rational(0))
+      .mul(sign);
+    if (weight.numerator === 0n) {
+      continue;
+    }
+    yield { D, weight };
+  }
+}
 function* d4(
   r: EvenE7Character,
   c: EvenE7Class,
@@ -53,28 +86,12 @@ function* d4(
   if (!hasBlock(c.domain)) {
     return;
   }
-  const [main, extra] = frame(r.domain);
-  let C = main.model.complementary.map((row) => row[r.indices[0]]);
-  if (C.every((x) => x.numerator === 0n)) {
-    return;
-  }
-  if (extra !== undefined) {
-    const j = extra.model.rowLabels[r.indices[1]];
-    C = C.flatMap((x) => ['2', '11'].map((name) => x.mul(Number(name === j))));
-  }
   const target = induced(c);
   if (target.every((x) => x.isZero)) {
     return;
   }
-  const source = relative(r.domain);
   const sc = c.domain.field.isogeny === 'simply-connected';
-  for (const [i, D] of source.representatives.entries()) {
-    const weight = source.inverse[i]
-      .reduce((s, v, j) => s.add(v.mul(C[j])), new Rational(0))
-      .mul(sign);
-    if (weight.numerator === 0n) {
-      continue;
-    }
+  for (const { D, weight } of signedSources(r, sign)) {
     const F = action(D, sc);
     for (const { A, t } of placements(c.domain, D)) {
       const coefficient = target[t].scale(weight);
@@ -107,9 +124,10 @@ function cubicPair(
 // The common A₂³ closure is the standard E₆ on the first six roots.
 // The two rational placements act by ±1 on its quotient line.
 const negative = identity(7).map((row) => row.map((x) => -x));
-function* cubic(
-  r: EvenE7Character,
-  c: EvenE7Class,
+/** Cubic pair from the two E₆ Levi returns, including the characteristic-three specialization. */
+export function* cubic(
+  r: ParentRow,
+  c: ReturnColumn & { readonly cubic?: number },
   sign: number,
 ): Generator<Contribution, void, void> {
   const j = c.cubic;
@@ -117,11 +135,12 @@ function* cubic(
     return;
   }
   const slot = r.indices[0];
-  const line = c.domain.type === 'A2+A2+A2';
+  const line = c.domain.type === 'A2+A2+A2' || c.domain.type === 'E6';
   const delta = action(frobenius(c.domain), false)[6][6];
   const short =
-    c.domain.type === 'A2+A5' &&
-    frame(c.domain).some((f, i) => f.model.classLabels[c.columns[i]] === '33');
+    (c.domain.type === 'E7' && c.columns[0] === 54 + j) ||
+    (c.domain.type === 'A2+A5' &&
+      frame(c.domain).some((f, i) => f.model.classLabels[c.columns[i]] === '33'));
   if (r.domain.type === 'E7') {
     const first = cubicPair(slot, j, fourier, 70, 2);
     const second = cubicPair(slot, j, fourier, 71, 2);

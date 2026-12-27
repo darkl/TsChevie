@@ -83,7 +83,12 @@ export function centreAction(c: E6Centre, F: Matrix): Matrix {
 }
 
 /** Constrained coordinates fixed modulo integers by qF, in units of 1/modulus. */
-export function centreMarks(c: E6Centre, action: Matrix, residue: number, modulus = 6): number[][] {
+export function centreMarks(
+  c: E6Centre,
+  action: Matrix,
+  residue: number,
+  modulus: number = 6,
+): number[][] {
   const result: number[][] = [];
   const count = c.torsion.reduce((n, t) => n * t.divisor, 1);
   for (let code = 0; code < count; code++) {
