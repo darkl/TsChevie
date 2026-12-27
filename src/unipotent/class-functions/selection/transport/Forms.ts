@@ -174,12 +174,16 @@ export function sign(a: Rows, p: bigint, f: number): Sign {
   return (correction * quadratic(determinant(a, p), p)) as Sign;
 }
 
-export function space(input: SpinQuadraticSpace) {
+export function space(input: SpinQuadraticSpace, alternating: boolean = false) {
   const { p, f } = field(input.fieldSize);
   const n = input.gram.length;
   const rank = dimension(n, f);
   const gram = square(input.gram, n, p);
-  if (n === 0 || gram.some((r, i) => r.some((v, j) => v !== gram[j][i]))) {
+  if (alternating) {
+    if (n === 0 || gram.some((r, i) => r.some((v, j) => (v + gram[j][i]) % p !== 0n))) {
+      throw new RangeError('Expected a nonempty alternating Gram matrix');
+    }
+  } else if (n === 0 || gram.some((r, i) => r.some((v, j) => v !== gram[j][i]))) {
     throw new RangeError('Expected a nonempty symmetric Gram matrix');
   }
   determinant(gram, p);
@@ -303,10 +307,27 @@ export function spinCayleyClass(input: SpinJordanInput): {
   readonly partition: readonly number[];
   readonly signs: readonly Sign[];
 } {
-  const { p, f, n, rank, gram } = space(input);
+  return primitiveClass(input, false);
+}
+
+/** Symplectic Jordan space in a common pinned frame. Use the trace of
+ * the alternating pairing at a nonprime field. */
+export type SymplecticJordanInput = SpinJordanOperator & {
+  readonly fieldSize: number | string;
+  readonly gram: SpinMatrix;
+};
+
+/** Signs of B(L^(j−1)x,y) on the nonzero symmetric primitive
+ * quotients, in decreasing order of distinct lengths. */
+export function primitiveClass(
+  input: SpinJordanInput | SymplecticJordanInput,
+  alternating: boolean,
+) {
+  const { p, f, n, rank, gram } = space(input, alternating);
   const L = operator(input, n, p);
   const skew = multiply(gram, L, p);
-  if (skew.some((r, i) => r.some((v, j) => (v + skew[j][i]) % p !== 0n))) {
+  const symmetry = BigInt(1 - 2 * Number(alternating));
+  if (skew.some((r, i) => r.some((v, j) => (v + symmetry * skew[j][i]) % p !== 0n))) {
     throw new RangeError('The Cayley operator must be skew adjoint');
   }
   let power = bigIdentity(n);
@@ -319,15 +340,22 @@ export function spinCayleyClass(input: SpinJordanInput): {
     if (K.length === 0) {
       break;
     }
-    const restriction = multiply(multiply(K, gram, p), multiply(previous, transpose(K), p), p);
+    // Columns come from K, so transpose the first variable after
+    // applying L^(length−1). This fixes the alternating-space sign.
+    const columns = transpose(K);
+    const restriction = multiply(
+      transpose(multiply(previous, columns, p)),
+      multiply(gram, columns, p),
+      p,
+    );
     const { pivot } = reduce(restriction, p);
     const m = dimension(pivot.length, f);
     if (m !== 0) {
-      if (length % 2 !== 0) {
+      if ((length % 2 === 0) === alternating) {
         const primitive = pivot.map((i) => pivot.map((j) => restriction[i][j]));
         signs.unshift(sign(primitive, p, f));
       } else if (m % 2 !== 0) {
-        throw new RangeError('Even orthogonal chain lengths have even multiplicity');
+        throw new RangeError('Alternating primitive spaces must have even multiplicity');
       }
       partition.unshift(...Array<number>(m).fill(length));
     }

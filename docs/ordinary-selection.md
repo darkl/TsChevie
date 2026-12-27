@@ -562,9 +562,27 @@ Use letters 0 through 3 in the same frame for the image of $s$ and the
 inner action of Frobenius. For an order-four image $r$, the routine
 finds $j$ from $\gamma=r^j$, distinguishing inverse generators. For a
 double transposition it separates the two central lifts of $531$ and
-the rotation class. On the reflection and transposition cases it returns
-both matching columns. Use the native local mark to distinguish them.
+the rotation class. A reflection or a transposition leaves two candidates.
 The returned families keep their own Smith chart choices.
+
+To distinguish the candidates pass `primary` as well. It also works
+alone when component permutations are unavailable. For a double
+transposition give `primary: { orthogonal }` with the [Jordan operator](#matrix-comparisons)
+on the nine-space. Its 531 Cayley signs select the orthogonal column.
+Only the central pair still needs the component frame or a split flag.
+For a transposition use `primary: { six, plane }` with the two symplectic
+operators of partitions 42 and 2. Give `fieldSize`, an alternating
+`gram` in the same pinning on both spaces and `unipotent` or `cayley`.
+Use the trace of the pairing when restricting scalars. In both cases
+the function checks consistency with any supplied permutations.
+
+Write $D_j$ for the quadratic sign of $B(L^{j-1}x,y)$ on the primitive
+quotient for $L=(u-1)/(u+1)$, and $E$ for the analogous sign on the
+external plane. By [the split origin formula (2)](symplectic-gelfand-graev-ordering.md)
+the two signs in `42(a,b),2` are $\kappa(-1)E(D_2,D_4)$ in this order.
+Both internal chains have odd $k-j/2$, while the external one has
+zero. Normalizing the external transvection to the square class cancels
+the common $\kappa(2)$ and any simultaneous change of symplectic scale.
 
 On the five Spin₉ split-flag supports $9,531,522,441,22221$, use
 `ordinaryF4SpinClass(selector, partition, transport)`. Give a list of

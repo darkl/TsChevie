@@ -4,6 +4,14 @@ import {
   inversePermutation as inverse,
 } from '../../../../coxeter/WeylEnumeration.js';
 import type { OrdinaryCharacterSelector, OrdinaryFamily, OrdinaryMark } from '../Types.js';
+import { integer } from '../Exact.js';
+import { spinCayleyColumn } from '../transport/index.js';
+import {
+  primitiveClass,
+  spinCayleyClass,
+  type SpinJordanInput,
+  type SymplecticJordanInput,
+} from '../transport/Forms.js';
 
 /** A faithful common permutation frame for the finite component group
  * upstairs and its transporters. Products act on the right. */
@@ -21,12 +29,19 @@ export interface OddE7LangTransport {
   readonly comparison?: Permutation;
 }
 
+/** Primary spaces on the two involution centralizers of F₄(a₃).
+ * Use the same symplectic normalization on the two factors. */
+export type F4ComponentPrimary =
+  | { readonly orthogonal: SpinJordanInput }
+  | { readonly six: SymplecticJordanInput; readonly plane: SymplecticJordanInput };
+
 /** Commuting images in the same S₄ on the F₄(a₃) component group. */
 export interface F4ComponentTransport {
   /** Image of s, of order two or four. */
   readonly semisimple: Permutation;
   /** The unique γ such that Frobenius acts by conjugation by γ. */
   readonly frobenius: Permutation;
+  readonly primary?: F4ComponentPrimary;
 }
 
 function check(p: Permutation, n: number): void {
@@ -160,30 +175,79 @@ function component({
   return (m) => m.kind === 'dihedral' && !m.central && m.rotation === rotation;
 }
 
+// In C₃×A₁ simultaneous conjugation permits fixing the external
+// transvection to be square. At 42 both even chains have k−i odd in
+// the Shoji frame. The factor κ(2) cancels against the external plane.
+function primaryLabels(data: F4ComponentPrimary, residue: number): readonly string[] {
+  const orthogonal = 'orthogonal' in data;
+  let q: bigint;
+  if (orthogonal) {
+    q = integer(data.orthogonal.fieldSize);
+  } else {
+    q = integer(data.six.fieldSize);
+  }
+  if (q % 12n !== BigInt(residue) || (!orthogonal && q !== integer(data.plane.fieldSize))) {
+    throw new RangeError('Use the selected F₄ field on every primary space');
+  }
+  if (orthogonal) {
+    const point = spinCayleyClass(data.orthogonal);
+    if (point.partition.join() !== '5,3,1') {
+      throw new RangeError('Expected the 531 vector class on the nine-space');
+    }
+    const { unipotentLabel: name } = spinCayleyColumn(point, Number(q % 8n) as 1 | 3 | 5 | 7);
+    if (name === '531(11,11)') {
+      return ['531(1)', '531(z)'];
+    }
+    return [name.replace('531(', '531(lift(') + ')'];
+  }
+  const x = primitiveClass(data.six, true);
+  const y = primitiveClass(data.plane, true);
+  if (x.partition.join() !== '4,2' || y.partition.join() !== '2') {
+    throw new RangeError('Expected the 42 and 2 symplectic partitions');
+  }
+  const origin = y.signs[0] * (-1) ** ((residue - 1) / 2);
+  const signs = x.signs.reverse().map((d) => (d === origin ? '11' : '2'));
+  return ['42(' + signs.join(',') + '),2'];
+}
+
 /** Select split F₄ families over F₄(a₃) from the component action.
  * The order-four case, the two central Spin₉ lifts and its rotations
  * give one family each. For a reflection or a transposition retain both
- * matching native columns until an additional local comparison is given.
+ * matching native columns unless the primary spaces are given. With
+ * primary spaces alone, only the central Spin₉ lifts remain paired.
  * @throws RangeError for other groups or incompatible component data.
  */
 export function ordinaryF4ComponentClasses(
   selector: OrdinaryCharacterSelector,
-  data: F4ComponentTransport,
+  data: F4ComponentTransport | { readonly primary: F4ComponentPrimary },
 ): readonly OrdinaryFamily[] {
   if (selector.group.kind !== 'f4') {
     throw new RangeError('Use a split F₄ selector');
   }
-  const match = component(data);
+  let match: ReturnType<typeof component> | undefined;
+  if ('semisimple' in data) {
+    match = component(data);
+  }
+  let labels: readonly string[] | undefined;
+  if (data.primary) {
+    labels = primaryLabels(data.primary, selector.group.qMod12);
+  }
+  if (!match && !labels) {
+    throw new RangeError('Supply the component frame or primary spaces');
+  }
   const candidates: OrdinaryFamily[] = [];
   let offset: number | null = 0;
   while (offset !== null) {
     const page = selector.classes({ offset, limit: 128 });
     for (const c of page.items) {
-      if (c.marks.some(match)) {
+      if ((!match || c.marks.some(match)) && (!labels || labels.includes(c.label))) {
         candidates.push(c);
       }
     }
     offset = page.nextOffset;
+  }
+  if (candidates.length === 0) {
+    throw new RangeError('The F₄ component action and primary spaces disagree');
   }
   return candidates;
 }

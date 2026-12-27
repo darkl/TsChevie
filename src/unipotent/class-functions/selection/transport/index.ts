@@ -23,6 +23,7 @@ export {
   type SpinMatrix,
   type SpinQuadraticSpace,
   type SpinJordanInput,
+  type SymplecticJordanInput,
   type SpinJordanOperator,
   type SpinIsotropicBases,
 } from './Forms.js';
