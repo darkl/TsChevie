@@ -67,7 +67,7 @@ export function smithCentre(equations: Matrix, dimension: number): E6Centre {
   const torsion: { index: number; divisor: number }[] = [];
   for (let i = 0; i < rank; i++) {
     const divisor = Number(diagonal[i][i]);
-    if (12 % divisor !== 0) {
+    if (60 % divisor !== 0) {
       throw new Error('Unexpected fixed centre Smith divisor ' + divisor);
     }
     if (divisor > 1) {

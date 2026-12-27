@@ -9,10 +9,10 @@ const bits = identity.map((i) => 1n << BigInt(i % 63));
 /** Ambient permutation with right action on roots, stored one byte per root. */
 export type Action = Uint8Array;
 
-/** Invert a permutation on all 126 roots. */
+/** Invert a permutation on all roots. */
 export function invert(p: Action): Action {
-  const v = new Uint8Array(126);
-  for (let i = 0; i < 126; i++) {
+  const v = new Uint8Array(p.length);
+  for (let i = 0; i < p.length; i++) {
     v[p[i]] = i;
   }
   return v;
@@ -20,8 +20,8 @@ export function invert(p: Action): Action {
 
 /** Apply the left factor first, as for the rows of the simple root matrix. */
 export function compose(a: Action, b: Action): Action {
-  const v = new Uint8Array(126);
-  for (let i = 0; i < 126; i++) {
+  const v = new Uint8Array(a.length);
+  for (let i = 0; i < a.length; i++) {
     v[i] = b[a[i]];
   }
   return v;
@@ -71,7 +71,7 @@ export function* transporters(
   subgroup ??= stabilizer();
   for (const r of reps) {
     const needed = invert(r);
-    const allowed = new Uint8Array(126);
+    const allowed = new Uint8Array(D.length);
     for (const i of base) {
       allowed[needed[i]] = 1;
     }

@@ -102,7 +102,7 @@ export function chartRow(chart: E6Chart, row: readonly number[]): Poly[] {
  * The scalar coordinate of the regular embedding is paired separately.
  * Keep a cache per root datum so unrelated charts cannot share a lift.
  */
-export function weightCharts(index: 2 | 3, cartan: () => Matrix): (chart: E6Chart) => E6Chart {
+export function weightCharts(index: 1 | 2 | 3, cartan: () => Matrix): (chart: E6Chart) => E6Chart {
   let rows: Matrix | undefined;
   const lifts = new WeakMap<E6Chart, E6Chart>();
   return (chart) => {
@@ -137,7 +137,8 @@ export function coordinates(
   centralizer: RootDatumSubcoset,
   c: E6Centre,
   excludedStabilizers: readonly Matrix[],
-  qMod12?: number,
+  residue?: number,
+  modulus: 12 | 15 = 12,
 ): Pick<E6ParameterDomain, 'point' | 'exclusions' | 'charts' | 'relations' | 'dimension'> {
   const group = centralizer.parent.W;
   const name = 'E' + group.rank;
@@ -151,8 +152,8 @@ export function coordinates(
     free.map((row, i) => row.map((x, j) => q.mul(x).sub(Number(i === j)))),
   );
   const forced = multiply(exclusions, basis).filter((row) => row.slice(rank).every((a) => a === 0));
-  const marks = centreMarks(c, action, qMod12 ?? residueSix(field), 12).filter((m) =>
-    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % 12 !== 0),
+  const marks = centreMarks(c, action, residue ?? residueSix(field), modulus).filter((m) =>
+    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % modulus !== 0),
   );
   const pencil = inversePencil(free);
   const linear = basis.map((row) =>
@@ -161,20 +162,14 @@ export function coordinates(
     ),
   );
   const charts = Object.freeze(
-    marks.map((twelfths) => {
-      const thirds = twelfths.map((x) => x / 4);
+    marks.map((mark) => {
+      const thirds = mark.map((x) => (3 * x) / modulus);
       let scale = 1;
-      if (twelfths.some((x) => x % 4 !== 0)) {
-        scale = 2;
-      }
-      if (twelfths.some((x) => x % 2 !== 0)) {
-        scale = 4;
-      }
-      if (twelfths.some((x) => x % 3 !== 0)) {
-        scale *= 3;
+      while (mark.some((x) => (x * scale) % modulus !== 0)) {
+        scale++;
       }
       const offset = (row: readonly number[]) =>
-        (twelfths.reduce((s, x, i) => s + x * row[i], 0) * scale) / 12;
+        (mark.reduce((s, x, i) => s + x * row[i], 0) * scale) / modulus;
       const shift = action.slice(rank).map(offset);
       // (qD-I)z = k - q B c for the free block D and torsion lift c.
       const numerator = freezePolynomialMatrix(
@@ -210,7 +205,7 @@ export function coordinates(
       }
       if (
         value % 3n !== BigInt(field.qMod3) ||
-        (qMod12 !== undefined && value % 12n !== BigInt(qMod12))
+        (residue !== undefined && value % BigInt(modulus) !== BigInt(residue))
       ) {
         throw new RangeError('Incompatible ' + name + ' residue');
       }

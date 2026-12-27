@@ -14,6 +14,10 @@ import { rationalValue } from '../../../green/factorization/GreenPolynomials.js'
 import { transformGreenRows } from '../../../green/GreenKernel.js';
 import { greenTable, unipotentClasses, unipotentValues } from '../../../green/ValueTables.js';
 import { trialityCharacterData } from '../../../type-d/triality/TrialityCharacters.js';
+import { symmetricLeviCosetClasses } from '../../../levi/lusztig/SymmetricLeviClasses.js';
+import { evenSignedCharacterData } from '../../../type-d/EvenSignedCharacters.js';
+import { evenSignedClassWord, evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
+import { twistedDCharacterData } from '../../../type-d/TwistedDCharacters.js';
 import { e6Table } from './Green.js';
 import type { E6ParameterDomain } from './Parameters.js';
 
@@ -123,7 +127,11 @@ function classical(type: string, rank: number, order: number, odd: boolean): Loc
   const ordinary = unipotentValues(uc);
   let extra: number[] = [];
   if (type === 'D') {
-    extra = complementaryRows(rank, order);
+    if (rank === 7 || (rank === 6 && order === 2)) {
+      extra = [...unipotentCharacters(K).almostHarishChandraSeries[1].characterIndices];
+    } else {
+      extra = complementaryRows(rank, order);
+    }
   }
   const green = table.scalar.slice(0, ordinary.scalar.length - extra.length);
   const labels = unipotentCharacters(K).characters.map((c, i) => {
@@ -151,6 +159,50 @@ function classical(type: string, rank: number, order: number, odd: boolean): Loc
   function enumerate() {
     if (tori !== undefined) {
       return tori;
+    }
+    // Use conjugacy representatives directly, even for A₈ and D₇.
+    const representative = (word: readonly number[], size: bigint) => ({
+      row: greenIndex(word),
+      word,
+      denominator: Number(W.orderBigInt / size),
+    });
+    if (type === 'A') {
+      const classes = symmetricLeviCosetClasses(
+        Array.from({ length: rank }, (_, i) => i),
+        [],
+        order === 2,
+      );
+      tori = classes.classes.map((t) => representative(t.word, t.size));
+      return tori.sort((a, b) => a.row - b.row);
+    }
+    if (order === 1) {
+      const data = evenSignedCharacterData(rank);
+      tori = data.classParameters.map((c, i) =>
+        representative(evenSignedClassWord(c), data.classSizes[i]),
+      );
+      return tori.sort((a, b) => a.row - b.row);
+    }
+    if (order === 2) {
+      const data = twistedDCharacterData(rank);
+      tori = data.classParameters.map(([positive, negative], i) => {
+        const image: number[] = [];
+        for (const [part, sign] of [
+          [positive, 1],
+          [negative, -1],
+        ] as const) {
+          for (const length of part) {
+            const first = image.length + 1;
+            for (let j = 1; j < length; j++) {
+              image.push(first + j);
+            }
+            image.push(first * sign);
+          }
+        }
+        // Remove the diagram involution on the right.
+        const word = evenSignedImageWord(image.map((x) => (Math.abs(x) === 1 ? -x : x)));
+        return representative(word, data.classSizes[i]);
+      });
+      return tori.sort((a, b) => a.row - b.row);
     }
     const { elements } = enumerateWeylGroup(W);
     const groups = green.map(() => ({ word: [] as readonly number[], size: 0 }));
@@ -200,6 +252,7 @@ function modelFor(type: string, rank: number, order: number, odd: boolean) {
 /** Connected classical factors on the actual Frobenius cycles. */
 export function classicalFrames(
   d: Pick<E6ParameterDomain, 'centralizer' | 'armOrder' | 'field'>,
+  exceptional?: (type: string, twisted: boolean) => LocalModel,
 ): E6Factor[] {
   const { W, phi } = d.centralizer;
   const seen = new Set<number>();
@@ -228,6 +281,10 @@ export function classicalFrames(
       }
     } else if (roots[0] !== indices[0]) {
       order = 2;
+    }
+    if (type === 'E' && exceptional !== undefined) {
+      result.push({ cycle, model: exceptional(type + indices.length, order === 2) });
+      continue;
     }
     const model = modelFor(
       type,

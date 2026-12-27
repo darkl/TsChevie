@@ -46,11 +46,11 @@ export interface AdjointE6Catalog {
 
 /** Order of the triality or fork permutation in a connected return. */
 export function arms(c: RootDatumSubcoset): 1 | 2 | 3 {
-  const p = c.phi.slice(0, c.W.semisimpleRank);
-  if (p.every((i, j) => i === j) || !c.W.components.some((d) => d.type === 'D')) {
+  const d = c.W.components.find((x) => x.type === 'D');
+  if (d === undefined || d.indices.every((i) => c.phi[i] === i)) {
     return 1;
   }
-  if (p.every((i, j) => p[i] === j)) {
+  if (d.indices.every((i) => c.phi[c.phi[i]] === i)) {
     return 2;
   }
   return 3;

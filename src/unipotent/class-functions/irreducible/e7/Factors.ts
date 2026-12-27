@@ -13,7 +13,8 @@ export interface FrameDomain
   readonly field: EvenE7Domain['field'] | OddE7Field;
 }
 const models = new Map<string, LocalModel>();
-function exceptional(type: string, twisted: boolean, odd?: OddE7Field): LocalModel {
+/** Exceptional first returns, including the common twisted E₆ labels. */
+export function exceptional(type: string, twisted: boolean, odd?: OddE7Field): LocalModel {
   let key = type + Number(twisted);
   if (odd !== undefined) {
     key += 'odd' + Number(odd.qMod12 % 3 === 0);

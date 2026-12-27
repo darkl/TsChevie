@@ -507,3 +507,21 @@ export {
 
 export { evenE8Green, type EvenE8Green, type EvenE8Field } from './irreducible/e8/Green.js';
 export type { E8Mark } from './irreducible/e8/Marks.js';
+export {
+  evenE8Catalog,
+  type EvenE8Catalog,
+  type EvenE8Class,
+  type EvenE8Character,
+} from './irreducible/e8/Catalog.js';
+export type {
+  EvenE8Branch,
+  EvenE8Domain,
+  EvenE8ClassFamily,
+  EvenE8Series,
+} from './irreducible/e8/Domains.js';
+export {
+  evenE8Character,
+  type EvenE8Expression,
+  type EvenE8Term,
+  type EvenE8Options,
+} from './irreducible/e8/Values.js';
