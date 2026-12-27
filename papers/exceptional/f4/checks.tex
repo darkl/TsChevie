@@ -1,0 +1,95 @@
+\section{Consistency and ordering checks}
+
+\subsection{Aligning the cuspidal and classical marks}
+
+The preceding calculation of the five relative rows is
+independent of the cuspidal marking. This gives useful tests
+when the input is already labelled in the smaller groups.
+For \(s\) an involution on the support of \eqref{tr}, compute
+\(\chi_1(su)\) first omitting \(A_{30}\). The two proposed
+corrections are \(\mp q^3/4\), since \(S_{30,1}=-1/4\).
+Exactly one gives an integer. Indeed all terms are rational
+by the unipotent-series formulas, so the actual value is an
+integer. The two choices differ by \(q^3/2\), which is not
+integral. This recovers the sign without using a second
+involution.
+
+On the two central lifts in Corollary~\ref{conj} the same
+character determines the individual fusion. Write
+\(b=q^4(q^2-1)/8\). Then
+\[
+ \chi_1(su)\equiv
+ \begin{cases}
+ b&\text{for }x_{14},\\
+ b+1&\text{for }x_{15}
+ \end{cases}
+ \pmod2 .
+\]
+Indeed the two unipotent values are \(b,b+q^4\), by
+\cite[Table 9]{CS} in our order, also by \eqref{IC} at
+\(p=3\). The trace difference is twice the trace of \(u\)
+on the \(-1\)-eigenspace of \(s\), and is rational, so is
+even. This test uses the split-flag mark of
+Proposition~\ref{spin}, without presupposing which central
+lift in a different labeling is \(x_{14}\).
+
+On the order four support put \(C=-A_{27}-A_{26}+A_{28}\)
+at \(su\). The two Weyl sums of Section~\ref{fusion} give
+\[
+ 4\chi_1(su)=-\eta_q+C+A_{31}+A_{32}.
+\]
+In fact the sole principal contribution in the large family is
+\(A_{17}=\eta_q\). Hence \(C\equiv-\eta_q\bmod4\) on the
+two real classes and \(C\equiv\eta_q\bmod4\) on the other two.
+For the real classes the preceding parity test at \(s^2u\)
+separates \(j=0,2\). For either other class take the relative
+Lang mark from the class \(j=0\), using \(s\) as generator.
+This fixes the two fourth roots individually.
+
+\subsection{Parameter counts}
+
+Let \(N\) be the number of irreducibles and \(n\) the dimension
+of the orthogonal complement of the uniform functions. Polynomial
+checks with the semisimple records and degree multiplicities of
+\cite{Lue} give
+\[
+\begin{array}{c|l|l}
+ &N& n\\\hline
+ p=2&q^4+2q^3+6q^2+10q+19&q^2+2q+9\\
+ p=3&q^4+2q^3+7q^2+15q+30&q^2+3q+12\\
+ p>3&q^4+2q^3+7q^2+15q+31&q^2+3q+12
+\end{array}
+\]
+Here is a reproducible check. In each record use the number
+of unipotent characters of the indicated dual group as weight
+for \(N\), and subtract the number of twisted Weyl classes
+from this weight for \(n\). In order of the twenty geometric
+records the weights for \(N\) before factor permutations are
+\[
+ 37,25,10,9,24,12,6,5,6,12,12,8,3,4,6,4,3,2,2,1 .
+\]
+Halve the weights for records 12 and 16 when two \(A_1\)'s
+are exchanged. For \(n\) the only nonzero weights are
+\(12,5,4,2,2,2,1\) on records \(1,2,5,6,10,11,15\).
+The unweighted multiplicities sum to \(q^4\). Independently,
+if \(d\) and \(m_d\) are the generic degrees and multiplicities,
+summing the degree lists gives
+\[
+ \sum_d m_d=N,\qquad
+ \sum_d m_d d^2=q^{24}\prod_{i\in\{2,6,8,12\}}(q^i-1).
+\]
+These identities were checked over \(\Q[q]\) in the nine
+possible residues modulo 12. They check dimensions and series
+coverage. They do not test the sign of a local system.
+
+The remaining comparison problem is finer. Given representatives
+in a different rational class convention, determine their
+simultaneous transport to the split-flag, component and root
+marks above. Even two classes with equal centralizer orders
+can have opposite traces. Agreement of the three polynomial
+sums does not supply that information. In particular, can the
+split-flag mark be expressed directly on fixed Clifford lifts
+and the order four exponent on fixed determinant representatives
+in both the linear and unitary cases, without constructing a
+conjugator in \(F_4\)? This question about conversion of labels
+is distinct from evaluation in the marks used here.

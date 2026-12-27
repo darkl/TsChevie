@@ -1,0 +1,274 @@
+\section{The odd characteristic cuspidal marks}\label{fusion}
+
+Let \(p\) be odd. We now specify the seven cuspidal almost
+characters on mixed elements. Their supports and the
+character-sheaf normalizations used below are due to Lusztig,
+Shoji and Geck, as detailed in \cite[7.5--7.12]{CS}. The
+issue here is to relate different choices of rational origin.
+In particular \cite[7.10(d)]{CS} leaves a conjecture concerning
+the unipotent parts of two classes. We give a proof and determine
+the order four scalar relative to the same unipotent origin.
+The argument includes characteristic three.
+
+\subsection{Two commuting permutations}
+
+Let \(u\in F_4(a_3)^F\). We use the facts
+\cite[7.5, 7.12]{CS}, \cite{MS} that
+\(U=C_\G(u)^\circ\) is unipotent of dimension 12 and
+\(A=C_\G(u)/U\simeq\mathfrak S_4\).
+Write \(F|_A=\operatorname{Int}(\gamma)\). This defines a unique
+\(\gamma\), since all automorphisms of \(\mathfrak S_4\) are inner
+and its centre is trivial. The rational labels are
+\[
+\begin{array}{c|ccccc}
+ &x_{14}&x_{15}&x_{16}&x_{17}&x_{18}\\ \hline
+ \gamma&1111&22&211&4&31 .
+\end{array}
+\]
+For semisimple \(s\in C_G(u)\) write \(c=sU\). Then \(c\) and
+\(\gamma\) commute. Both are read in the same copy of
+\(\mathfrak S_4\), up to simultaneous conjugation.
+
+\begin{lemma}\label{lifting}
+The map \(C_\G(su)\to A\) induces an isomorphism
+\[
+ A_\G(su)\simeq C_A(c).
+\]
+For given geometric \(c\) of order prime to \(p\), the rational
+classes of the pair are the \(C_A(c)\)-classes of \(\gamma\).
+Relative to \(\gamma=1\), the Lang mark of the pair is the
+class of \(\gamma\) itself.
+\end{lemma}
+
+\begin{proof}
+The order of \(s\) is that of \(c\), since \(U\) is unipotent.
+Every prime-to-\(p\) cyclic subgroup of \(A\) lifts and its
+complements are conjugate under \(U\). Indeed take points over a
+finite extension on which the required representatives exist and
+apply Schur--Zassenhaus to the inverse image of the cyclic
+group. The same argument conjugates any two lifts of the
+generator of the specified order. Thus an element centralizing
+\(c\) lifts, after adjustment by \(U\), to one centralizing \(s\).
+
+The kernel \(C_U(s)\) is connected. For completeness, in a
+commutative connected unipotent group of exponent dividing
+\(p^a\) the fixed group is the image of the norm followed by
+multiplication by an inverse of \(|s|\) modulo \(p^a\).
+In general pass to the quotient by the connected centre and
+argue by induction. The fixed group maps onto the fixed group
+of the quotient because the first cohomology of a cyclic group
+of order prime to \(p\) on an abelian \(p\)-group vanishes by
+averaging. The kernel is connected by the commutative case.
+This proves the component assertion.
+
+Take a representative with \(\gamma=1\). Every required \(c\)
+lifts rationally by Lang for \(U\), followed by the finite
+complement argument. Frobenius acts trivially on the component
+group of this pair. Transport by \(h\) with \(h^{-1}F(h)\)
+mapping to \(a\in C_A(c)\) changes the action on \(A\) to
+\(\operatorname{Int}(a)\). Lang for the connected kernel now
+gives exactly the stated parametrization.
+\end{proof}
+
+For clarity, the order two and four cases are as follows. The last
+column gives the dimension of the connected centralizer of \(su\).
+\begin{equation}\label{pairs}
+\begin{array}{c|c|c|c|c}
+ c&C_A(c)&\Hh&u\text{ in }\Hh&\dim\\ \hline
+ 211&C_2^2&C_3 A_1&(4,2)\times(2)&6\\
+ 22&D_8&B_4&(5,3,1)&8\\
+ 4&C_4&A_3\widetilde A_1&(4)\times(2)&4
+\end{array}
+\end{equation}
+Indeed \(C_\G(s)\) can have no central torus, and \(u\) is
+distinguished in it. The full rank possibilities of these
+orders are given in \cite[7.1--7.4]{CS}. In type \(B_4\) the
+distinguished partitions of 9 are \(9,531\). In type \(C_3\)
+they are \(6,42\). These are the distinct odd, respectively
+distinct even, parts, by the orthogonal and symplectic
+centralizer formulas. In type \(A\) one must be regular.
+In each involution centralizer a regular unipotent has only
+the centre of order two as component group, hence is excluded.
+The remaining partitions give the groups in \eqref{pairs} by
+\cite[7.10--7.11]{CS}. In particular the cover in the first
+row is \(\Sp_6\times\SL_2\) with diagonal kernel of order two,
+as required by the partition.
+
+\begin{corollary}\label{conj}
+The two \(B_4\) classes of \cite[7.10(a)]{CS} have unipotent
+parts \(x_{14}\) and \(x_{15}\), once each.
+\end{corollary}
+\begin{proof}
+Trivial action on \(C_A(c)=D_8\) means
+\(\gamma\in Z(D_8)=\{1,c\}\). Both occur by Lemma~\ref{lifting}.
+The five centralizer orders are \(8q^8,8q^8,4q^8,4q^8,4q^8\),
+since the connected kernel is unipotent of dimension eight for
+all five classes. In particular the exponent in the last three
+orders printed after \cite[7.10(a)]{CS} must also be eight.
+\end{proof}
+
+\subsection{Signs and the order four phase}
+
+Use \(\eta_q=(-1)^{(q-1)/2}\). For \(D_8\) let \(\sigma\)
+be \(+1\) on the cyclic subgroup of order four and \(-1\)
+on the reflections.
+\begin{theorem}\label{phase}
+On mixed elements \(su\) with \(s\ne1\) the following are the
+nonzero cuspidal almost characters, each on the indicated support.
+\begin{align}
+ A_{30}(su)&=q^3\sgn_{\mathfrak S_4}(\gamma)
+       &&(c\text{ a transposition}),\label{tr}\\
+ A_{35}(su)&=q^4\sigma(\gamma)
+       &&(c\text{ a double transposition}),\label{dt}\\
+ A_{32}(su)&=\eta_q q^2\ii^j,\qquad
+ A_{31}(su)=\eta_q q^2\ii^{-j}
+       &&(c\text{ of order four},\ \gamma=c^j).\label{four}
+\end{align}
+The supports are those in \eqref{pairs}. For \(p\ne3\) also
+include \(A_{33},A_{34}\) from \eqref{order3} on the order
+three support. There is no other mixed cuspidal term.
+\end{theorem}
+
+\begin{proof}
+For \eqref{tr}, \cite[7.11]{CS} gives the positive sign on
+unipotent parts \(x_{14},x_{15}\), and the negative sign on
+the two classes with part \(x_{16}\). Squaring preserves the
+rational class of the unipotent part here. These are exactly
+the parities on the centralizer of a transposition. For
+\eqref{dt} use \cite[7.10(b),(c)]{CS} at the origin of
+Corollary~\ref{conj}. For \eqref{four} the origin \(\gamma=1\)
+is real. Indeed inversion preserves the centralizer of \(u\)
+and its Frobenius action, and \(c^{-1}\) is conjugate to \(c\).
+By \cite[4.1, 7.7]{CS} we obtain the indicated powers of \(\ii\)
+with a common sign \(\zeta\) in place of \(\eta_q\). The generator
+is \(c\) since the image of \(u\) is central in \(A\), hence
+trivial. The support assertions and validity for \(p=3\) follow
+from \cite[7.5--7.12]{CS}. It remains to fix \(\zeta\).
+
+Consider the virtual character \(\Delta=\chi_1-\chi_{11}\)
+in our zero-based order. The Fourier matrix gives
+\begin{equation}\label{Delta}
+ 2\Delta=A_1-A_2+A_{10}-A_{11}-A_{24}-A_{30}+A_{31}+A_{32}.
+\end{equation}
+In particular the five relative rows are absent. The unipotent
+data \eqref{IC} give
+\[
+ (\Delta(x_{14}),\ldots,\Delta(x_{18}))
+       =q^4(-3,1,0,0,0).
+\]
+We detail the small Green calculations used here and below
+at the end of this section. Fix \(u=x_{14}\). The surjection
+\(C_G(u)\to\mathfrak S_4\) has a \(p\)-group as kernel. A Sylow
+two-subgroup of \(\mathfrak S_4\) therefore lifts to a group
+\(D\le C_G(u)\) of order eight, also for \(p=3\).
+Among its elements there are two transpositions, three double
+transpositions and two four-cycles. The values of \(\Delta(su)\)
+on these three sets are, respectively,
+\[
+ -(q+q^3)/2,\qquad q^2,\qquad \zeta q^2 .
+\]
+Averaging over \(D\) gives the trace of \(u\) on a virtual space
+of \(D\)-invariants. This is a rational algebraic integer. Hence
+\[
+ -3q^4-(q+q^3)+3q^2+2\zeta q^2\equiv0\pmod 8 .
+\]
+As \(q^2\equiv1\pmod8\), we get \(\zeta\equiv q\pmod4\).
+This proves \eqref{four}.
+\end{proof}
+
+Thus in the normalization by the rational Coxeter cell of
+\cite[7.7(a)]{CS}, the real class meeting the cell has unipotent
+part \(x_{14}\) if \(q\equiv1\bmod4\), and \(x_{15}\) otherwise.
+
+\subsection{Reading the signs on smaller classes}
+
+In the transposition case the unique double transposition
+\(d\in C_A(c)\) has a rational involution lift \(t\in C_G(su)\)
+by Lemma~\ref{lifting} and Lang. The sign in \eqref{tr} is
+positive precisely when \(|C_G(tu)|=8q^8\), since
+\(\gamma\in\{1,d\}\) is exactly the central condition for \(d\).
+One can construct \(t\) by changing the sign of one summand in a
+rational orthogonal decomposition of the symplectic space into
+the two Jordan blocks of lengths 4 and 2. Such a decomposition
+exists by the classical form classification in odd characteristic.
+These two changes of sign give the two components other than
+\(1,c\) in the central quotient, and their product is \(s\).
+Choose the one with centralizer of type \(B_4\).
+
+For type \(B_4\), in the rational \(\Spin_9\) columns over \(531\)
+the following table determines \eqref{dt} even without identifying
+an individual lift of the split class. Here \(11\) and \(2\) are
+the two component marks in the orthogonal quotient.
+\[
+\begin{array}{c|rrrrr}
+ &1&z&\mathrm{lift}(11,2)&\mathrm{lift}(2,11)&\mathrm{lift}(2,2)\\\hline
+ q^{-2} A_1&1&1&-1&-1&1\\
+ q^{-2} A_8&1&1&-1&1&-1\\
+ q^{-2} A_{10}&1&1&1&1&1\\
+ q^{-4} A_{35}&1&1&1&-1&-1
+\end{array}
+\]
+Here \(A_2,A_{11},A_{15},A_{24}\) vanish. To see the last row
+directly, on this support
+\(4\chi_{32}=A_1+A_8-A_{10}-A_{35}\) by the Fourier matrix.
+Use \(q^2\equiv1\bmod4\) and integrality of the rational value
+\(\chi_{32}(su)\). This check does not require the two central
+lifts to be individually distinguished. It also verifies the
+meaning of the dihedral sign. Of these five values of
+\(\chi_{32}\) just the one over \((11,2)\) is odd. For an
+involution \(s\) this has the same parity as \(\chi_{32}(u)\)
+by the eigenspace decomposition. Of the five unipotent parts
+only \(x_{17}\) gives an odd value by \cite[Table 9]{CS}
+and \eqref{IC}. Hence the extra positive class is exactly
+the class of rotations of order four.
+
+\subsection{Reproducing the polynomial calculations}
+
+In \eqref{Delta} only the five principal rows survive at
+\(F_4(a_3)\). Rows \(1,10,24\) are zero there. Rows \(2,11\)
+give \(q^4\) times the sign twist of the standard character of
+\(\mathfrak S_4\) and the standard character itself. These
+statements follow from the principal Springer correspondence
+in \cite{MS} and triangularity in \eqref{IC}. In particular the
+two rows on this class are diagonal local systems, since
+\(\dim\mathcal B_u=(12-4)/2=4\). Their sum has component values
+\(6,-2,0,0,0\) times \(q^4\) in the order \(x_{14},\ldots,x_{18}\).
+
+For \(s\ne1\) let \(k\) run over the twisted Weyl classes of
+\(\Hh\), of sizes \(m_k\) and ambient fusion \(f(k)\).
+The principal calculation is
+\begin{equation}\label{weylsum}
+ A_j(su)=\frac{1}{|W_H|}\sum_k m_k\,\phi_j(f(k))\,Q_k^H(u),
+ \qquad 0\le j<25 ,
+\end{equation}
+by the semisimple character formula, grouping rational tori in
+\(H\). The following fusions use \cite{Lue} in the signed
+orders of Section~\ref{rel}, with the \(A_1\) class varying fastest.
+\[
+\begin{array}{c|l}
+ B_4&1,17,3,18,2,12,23,22,16,13,24,3,21,6,4,20,19,5,16,25\\
+ C_3 A_1&1,12,12,3,3,13,13,2,17,22,23,21,22,18,21,24,7,14,15,8\\
+ A_3\widetilde A_1&1,17,12,22,3,18,4,19,16,24\\
+ {}^2 A_3\widetilde A_1&18,2,22,13,17,3,20,5,23,16
+\end{array}
+\]
+For rank four use the signed order
+\[
+\begin{gathered}
+ 1111.,111.1,11.11,1.111,.1111,\quad
+ 211.,11.2,21.1,1.21,2.11,.211,\\
+ 22.,2.2,.22,\quad 31.,1.3,3.1,.31,\quad 4.,.4.
+\end{gathered}
+\]
+The signed class weight is
+\((2^{\ell(\alpha)+\ell(\beta)}z_\alpha z_\beta)^{-1}\)
+for signed partitions \(\alpha,\beta\), with
+\(z_\alpha=\prod_i i^{m_i}m_i!\) for part multiplicities \(m_i\).
+Use the ordinary Green rows of \(\SO_9\) on \(531\), lifted as
+above, to obtain the three principal rows in the displayed table.
+For \(42\times2\) use the \(\Sp_6\) rows on \(42\) and the constant
+one for the regular \(A_1\) factor. Of rows \(1,2,8,10,11,15,24\)
+only \(A_{24}=q\) survives on this support. For both \(A_3\)
+rows the Green values are one. The class weights on that factor
+are \((1,6,3,8,6)/24\) in partition order
+\(1111,211,22,31,4\), and all seven sums vanish.

@@ -1,0 +1,203 @@
+\section{The relative \texorpdfstring{\(B_2\)}{B2} signs}\label{rel}
+
+Write \(A=S\chi\) for the column of almost characters, with \(\chi\)
+the column of unipotent irreducibles. We use real orthogonal Fourier
+matrices with the signs of \cite{Carter,Chevie}. For an inclusion
+\(\Lvi\subseteq\G\), let \(I_{G,L}\) have entry
+\(\br{\chi_i^G,R_{\Lvi}^{\G}\chi_j^L}\) at row \(i\), column \(j\).
+It maps coefficient columns. Its transpose restricts coefficients.
+The corresponding map on almost characters is
+\(S_G I_{G,L}S_L^t\).
+
+For a split derived system with central twist \(w\) fixing the
+simple roots of the Levi, the principal block is
+\begin{equation}\label{J}
+ J_{E,e}=\frac{1}{|W_L|}\sum_{v\in W_L} E(vw)e(v).
+\end{equation}
+Here \(E,e\) are Weyl characters. This follows by transitivity from
+the torus definition of principal almost characters. For a diagram
+twist replace \(e(v)\) by the conjugate preferred extension at
+\(vw\) in the Levi coset. There is no off-diagonal block between
+the uniform subspace and its complement, by transitivity and the
+Mackey formula with a torus. The proper Levi subgroups with a
+nonzero complement are precisely \(B_2,B_3,C_3\) with their central
+tori. We suppress the latter from the type.
+
+\subsection{Coordinates}
+
+Use the long, long, short, short simple roots and Alvis--Carter
+convention (AC) of \cite[Remarks 2.1--2.3]{Labels}. For clarity,
+we number coordinates starting at zero. The first 25 slots of
+\(S_G\), in Kondo's notation of \cite[Table 1]{Labels}, are
+\[
+\begin{gathered}
+ 1_1,1_2,1_3,1_4,\quad 2_1,2_2,2_3,2_4,\quad
+ 4_1,\quad 9_1,9_2,9_3,9_4,\quad 6_1,6_2,12_1,\\
+ 4_2,4_3,4_4,4_5,\quad 8_1,8_2,8_3,8_4,\quad 16_1 .
+\end{gathered}
+\]
+The next five slots, in order \(25,\ldots,29\), have relative
+bipartitions
+\[
+ .11,\quad 1.1,\quad .2,\quad 11.,\quad 2.
+\]
+The last seven are \(F_4[-1],F_4[-\ii],F_4[\ii],F_4[\om],
+F_4[\om^2],F_4^{\rm I}[1],F_4^{\rm II}[1]\), where
+\(\om=\exp(2\pi\ii/3)\) and \(\ii=\sqrt{-1}\) has positive
+imaginary part. Thus the large family uses the Fourier matrix of
+\(\mathfrak S_4\) in \cite[p.~456]{Carter}, with positions
+\[
+ 15,36,14,1,10,\ 24,27,17,30,\ 11,35,2,8,26,\
+ 13,33,34,\ 18,28,32,31
+\]
+in the order of \cite{Chevie}. In particular the two other
+nonsingleton families on \((16,6,4,29),(19,7,5,25)\) use the
+symmetric Hadamard matrix divided by two, with rows
+\(++++,++--,+-+-,+--+\).
+
+For the middle two nodes choose the \(C_2\) frame, with a long
+reflection changing a coordinate sign. In \(B_3\) the short
+reflection changes a sign, in \(C_3\) the long one does. Order
+signed cycle types and principal bipartitions by
+\[
+\begin{aligned}
+ &11.,1.1,.11,2.,.2,\\
+ &111.,11.1,1.11,.111,21.,1.2,2.1,.21,3.,.3 .
+\end{aligned}
+\]
+The second partition records negative cycles. Write \(B\) for
+the last almost character of the middle Levi, in slot 5. Write
+\(B_+,B_-\) for the two remaining almost characters of a rank
+three Levi, in slots \(10,11\), with relative trivial and sign
+labels respectively. The classical Fourier matrices are identities
+except for the blocks on \((0,1,4,5)\) in rank two and
+\((0,2,7,11),(4,6,9,10)\) in rank three. Each block is
+\[
+ \frac12\begin{pmatrix}
+ 1&1&-1&-1\\1&1&1&1\\-1&1&1&-1\\-1&1&-1&1
+ \end{pmatrix}.
+\]
+
+\subsection{Determination by a norm and a congruence}
+
+The relative group for the middle Levi is dihedral of order eight.
+It acts on the orthogonal plane by the reflections in the roots
+perpendicular to the two nodes. Indeed these roots form a second
+\(B_2\), and the stabilizer fixing both simple roots is generated
+by the perpendicular reflections. The two nodes have different
+lengths and cannot be exchanged. Use \(1,z,l,t,r\) for the five
+classes, where \(z\) acts as minus the identity on this plane,
+\(l,t\) are long and short reflections, and \(r\) is a quarter
+turn. In rank three use \(+\) and \(-\) for the split and inverted
+central direction. All signs below refer to the full induction,
+before the degree sign of \eqref{series}.
+
+\begin{theorem}\label{reltheorem}
+For every \(q\), the image of \(B\) under induction to \(G\)
+is supported on the five almost characters \(25,\ldots,29\).
+Its coefficients \(v_w\) there are
+\begin{equation}\label{V}
+\begin{array}{c|rrrrr}
+ w&25&26&27&28&29\\ \hline
+ 1&1&2&1&1&1\\
+ z&1&-2&1&1&1\\
+ l&1&0&1&-1&-1\\
+ t&1&0&-1&1&-1\\
+ r&1&0&-1&-1&1
+\end{array}
+\end{equation}
+For \(B_3\) put \(a=t\), and for \(C_3\) put \(a=l\).
+With central twist as indicated, the two coefficient columns
+for induction to \(G\) are
+\begin{equation}\label{V3}
+\begin{array}{c|cc}
+ &B_+&B_-\\ \hline
+ +&(v_1-v_a)/2&(v_1+v_a)/2\\
+ -&(-v_z-v_a)/2&(v_z-v_a)/2.
+\end{array}
+\end{equation}
+For induction of the middle Levi inside either rank three
+group the images of \(B\) are \(B_++B_-\) and \(-B_++B_-\)
+for the split and inverted extra direction, respectively.
+\end{theorem}
+
+\begin{proof}
+The almost character \(B\) has norm one and restricts to zero by
+Lusztig restriction to any proper Levi of the middle Levi.
+Indeed all its proper Levi subgroups have only uniform unipotent
+characters. Restriction preserves the unipotent space, and
+transitivity from tori gives zero against every such character.
+The Mackey formula for the squared norm of the induced image of
+\(B\) therefore retains only normalizers. Each acts trivially on
+\(B\), since it acts by an inner automorphism on the derived group
+and unipotent characters descend from the adjoint group. The
+number of rational normalizer cosets is \(|C_{D_8}(w)|\) by Lang's
+theorem. The required norms squared are thus \(8,8,4,4,4\).
+Inside either rank three group they are \(2,2\).
+
+Let \(D=S_G^t J S_L\), padding \(J\) with zeros outside the
+principal block. In actual target coordinates let \(b\) be the
+unknown image of \(B\). Since the last diagonal entry of \(S_L\)
+is \(1/2\), the last column of the integral matrix \(I_{G,L}\)
+gives
+\begin{equation}\label{cong}
+ b\equiv -2D_{\bullet,5}\pmod{2\Z^{37}}.
+\end{equation}
+The following details make the finite arithmetic of the proof
+reproducible. Use the class order of \cite[p.~413]{Carter},
+numbered from one, and the following fusions of the five signed
+classes of the middle Levi. These are the entries for type 15 in
+\cite{Lue}, equivalently obtained by multiplying by the perpendicular
+Weyl elements.
+\[
+\begin{array}{c|rrrrr|c}
+ w&11.&1.1&.11&2.&.2&\text{positions of absolute value one}\\ \hline
+ 1&1&12&3&17&23&8,14,15,26\\
+ z&3&13&2&18&24&14,26,35,36\\
+ l&12&3&13&22&21&\varnothing\\
+ t&17&22&18&3&16&\varnothing\\
+ r&23&21&24&16&6&\varnothing
+\end{array}
+\]
+In fact the first five entries of the column \(2S_L e_5\)
+are \((-1,1,0,0,-1)^t\). Their combination of the five
+Weyl characters is \((0,0,-4,0,2)\). With class sizes
+\(1,2,1,2,2\), if \(P_i\) denotes the column of the 25 Weyl
+values on class \(i\), padded by zeros, \eqref{cong} reads
+\[
+ b\equiv S_G^t(P_{f(3)}-P_{f(5)})/2\pmod{2\Z^{37}},
+\]
+where \(f\) is the displayed fusion. Multiplication by the indicated
+Fourier blocks gives the same residues as \(S_G^t v_w\) (padding
+\(v_w\) in its five positions). Each of these five candidates has
+sixteen entries of absolute value \(1/2\), with the additional
+unit entries in the last column of the table, and zeros elsewhere.
+Thus each has the minimum possible norm in its residue class and
+attains the Mackey norm. Only signs on unit entries can vary.
+But \(S_G b\) must vanish in the principal positions. For the
+two sets of four unit entries the corresponding minors of \(S_G\)
+on rows \(1,8,13,14\) have determinants \(-1/24,1/24\) respectively.
+Hence the signs too are forced.
+
+For induction to rank three the analogous fusions in the signed
+order above are \((1,2,3,5,6)\) and \((2,3,4,7,8)\) in matching
+signed frames. Exchange the two reflection classes in the source
+when changing frames. The same calculation gives, respectively,
+\(S_3^t(e_{10}+e_{11})\) and \(S_3^t(-e_{10}+e_{11})\)
+modulo twice the integral lattice, where \(S_3\) is the rank three
+Fourier matrix. Each has eight half-unit entries and no others,
+so its norm forces equality.
+
+Finally use transitivity. In the split rank three Levi the two
+inner embeddings have total twists \(1,a\), and in the inverted
+Levi they have twists \(a,z\). Indeed the outer inversion is a
+reflection perpendicular to the inner one, in the same relative
+reflection class. Subtracting and adding the two equations gives
+\eqref{V3}.
+\end{proof}
+
+This argument certifies the signs in the relative induction
+calculation of \cite{Chevie} without selecting a solution of a
+possibly ambiguous integrality problem. The result concerns
+almost characters in all characteristics. The supports of their
+restrictions to unipotent elements will depend on \(p\).

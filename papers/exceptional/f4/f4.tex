@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Induction and rational marks in split F4}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\title{Induction and rational marks in split \(F_4\)}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We make the nonuniform part of Lusztig induction from proper
+Levi subgroups of split \(F_4\) explicit. A short lattice argument
+determines the signs for every field, including the nonsplit
+rational embeddings. We give a direct formula on mixed classes
+when both centralizers are Levi subgroups. In characteristic two
+this covers the varying nonuniform series in Geck's construction.
+For odd \(q\) we prove the fusion assertion conjectured in
+Geck's \S7.10(d) and fix the fourth-root phase relative to the
+split unipotent class by a trace congruence. In every dual series
+the other odd-characteristic corrections reduce to induction of a
+single signed difference of regular unipotent classes in classical
+centralizers. We resolve the twists by the classical marked Green
+functions and a five-column calculation in the spin group.
+\end{abstract}
+
+\section{The two centralizers}
+
+Let \(\G\) be split simple of type \(F_4\) over \(\F_q\), of
+characteristic \(p\), with Frobenius \(F\). Use boldface for
+algebraic groups and plain letters for their fixed points.
+There is only one isogeny type. Write \(su\) for the input class,
+with \(s\) semisimple and \(u\) unipotent in \(H=C_G(s)\).
+The element \(x\) labelling a Lusztig series lies in the dual group.
+Both algebraic semisimple centralizers are connected. Identify
+dual roots with coroots, so long and short are interchanged.
+
+Deligne--Lusztig induction from tori gives an orthogonal projection
+of every irreducible character onto uniform functions. We study
+what remains to be added. We use the alternating cohomological
+sign for \(R_{\Lvi}^{\G}\) throughout. A Levi subgroup will always
+be \(F\)-stable, but a parabolic defining it need not be.
+Transitivity, adjunction, the character formula and Jordan
+decomposition are used in the conventions of
+\cite[\S\S2--4]{Even} and \cite[Chapters 2--4]{GM}.
+The Mackey formula holds for all the Levi inclusions used here,
+even at \(q=2\), by \cite[introductory theorem, (4)]{BM}.
+
+A first distinction is useful. If \(\Hh\) is a Levi subgroup,
+Schewe's formula \cite[2.2(b)]{Even} evaluates any \(\rho\in\Irr G\)
+by restriction to \(H\).
+\begin{equation}\label{Schewe}
+ \rho(su)=({}^*R_{\Hh}^{\G}\rho)(su).
+\end{equation}
+If \(C_{\G^*}(x)\) is a Levi subgroup, a different operation is
+available. Let \(\M\) be a rational Levi dual to this centralizer.
+Its dual central element \(x\) gives a linear character \(\lambda_x\)
+of \(M\), trivial on unipotents. The entire series consists of
+\begin{equation}\label{series}
+ \rho_{x,\psi}=\epsilon_\G\epsilon_\M
+ R_{\M}^{\G}(\lambda_x\psi),\qquad
+ \epsilon_{\M}=(-1)^{\rank_{\F_q}\M},\qquad
+ \psi\in\U(M),
+\end{equation}
+where \(\U(M)\) denotes the unipotent irreducibles.
+This is the Levi case of Jordan decomposition
+\cite[Theorem 3.3.22]{GM}. The sign is fixed by degree. In particular
+the split rank includes the central torus. On a rational maximal
+torus use the character dual to \(x\), with the same positive
+exponential pairing as for ordinary torus induction.
+
+More precisely let \(X,Y\) be the character and cocharacter
+lattices of a split torus, in mutually dual bases. Write \(x\)
+as a column in \(X\otimes(\Q/\Z)_{p'}\), using a fixed
+identification of prime-to-\(p\) roots of unity. Retain one
+\(W\)-orbit when \(qx\in Wx\). The dual centralizer has roots
+\(\alpha^\vee\) for which \(\langle x,\alpha^\vee\rangle=0\)
+modulo one. If \(B_w\) acts on \(X\), all \(w\) satisfying
+\(qB_w x=x\) form one left coset of its Weyl group by
+connectedness of the centralizer. A based representative
+gives the diagram and central actions. For the paired primal
+torus put \(L=qB_w-I\). Its points satisfy \(L^t y=0\)
+modulo one, and the character at \(y\) is
+\[
+ \vartheta_{x,w}(y)=\exp(2\pi\ii (L\widehat x)^t\widehat y).
+\]
+Indeed \(L\widehat x\) is integral and changing the lift of
+\(x\) adds a vector of \(LX\), precisely the annihilator of
+the finite torus. For \(\lambda_x(t)\) use a rational torus
+of the Levi containing \(t\), transporting the central dual
+element in the same frame. This is the torus restriction of
+the linear character in \eqref{series}.
+
+When \(C_{\G^*}(x)\) has only type \(A\) factors, including twisted
+types or permuted factors, the whole series is uniform. Indeed the
+dimension of its uniform part is the number of twisted Weyl
+classes, already the number of unipotent characters of the dual
+centralizer. For the other cases a main issue is to compute the
+unipotent induction matrix with its signs. We do this first.
+\input{relative}
+\input{evaluation}
+\input{mixed}
+\input{fusion}
+\input{dual}
+\input{odd}
+\input{local}
+\input{checks}
+
+\begin{thebibliography}{99}
+\bibitem{BM} C. Bonnaf\'e and J. Michel,
+\href{https://arxiv.org/abs/1003.4922}{\emph{Computational proof of the
+Mackey formula for \(q>2\)}}, J. Algebra \textbf{327} (2011), 506--526.
+\bibitem{DMb} F. Digne and J. Michel,
+\emph{Representations of Finite Groups of Lie Type}, 2nd ed.,
+Cambridge University Press, 2020.
+\bibitem{DM} F. Digne and J. Michel,
+\href{https://arxiv.org/abs/2102.04055}{\emph{Formulae for two-variable
+Green functions}}, J. Algebra \textbf{610} (2022), 270--280.
+\bibitem{BW} C. Bonnaf\'e,
+\href{https://arxiv.org/abs/math/0304500}{\emph{Actions of relative
+Weyl groups I, II}}, especially Table 12.5.
+\bibitem{Cot} S. Cotner,
+\href{https://arxiv.org/abs/2609.22331}{\emph{Base change and the
+Mackey formula in Deligne--Lusztig theory}}, preprint, 2026.
+\bibitem{Gl} M. Geck,
+\href{https://arxiv.org/abs/2612.10910}{\emph{Character sheaves and
+Glauberman correspondence}}, preprint, 2026.
+\bibitem{Even} M. Geck,
+\href{https://doi.org/10.1007/s00013-023-01879-6}{\emph{The character
+table of the finite Chevalley group \(F_4(q)\) for \(q\) a power of 2}},
+Arch. Math. \textbf{121} (2023), 669--679.
+\bibitem{Labels} M. Geck,
+\href{https://doi.org/10.1007/s13366-024-00738-x}{\emph{On the labelling
+of characters of Weyl groups of type \(F_4\)}},
+Beitr. Algebra Geom. \textbf{65} (2024), 853--866.
+\bibitem{CS} M. Geck,
+\href{https://arxiv.org/abs/2105.00722}{\emph{On the computation of
+character values for finite Chevalley groups of exceptional type}},
+Pure Appl. Math. Q. \textbf{21} (2025), 275--325.
+\bibitem{GM} M. Geck and G. Malle,
+\emph{The Character Theory of Finite Groups of Lie Type. A Guided Tour},
+Cambridge University Press, 2020.
+\bibitem{Lu} G. Lusztig,
+\emph{Characters of Reductive Groups over a Finite Field},
+Ann. of Math. Studies 107, Princeton University Press, 1984.
+\bibitem{Green} G. Lusztig, \emph{Green functions and character sheaves},
+Ann. of Math. (2) \textbf{131} (1990), 355--408.
+\bibitem{Dis} G. Lusztig,
+\href{https://arxiv.org/abs/math/0307268}{\emph{Character sheaves
+on disconnected groups, II}}, \S14.
+\bibitem{I} \emph{Individual character values in odd characteristic,
+I. Isometries and similitudes},
+\href{https://github.com/darkl/TsChevie/tree/acde7de13fae67357e4d667207bc8d650eaea408/papers/odd/isometries}{TsChevie manuscript}, \S\S2--4.
+\bibitem{II} \emph{Individual character values in odd characteristic,
+II. Spinor restrictions and central covers},
+\href{https://github.com/darkl/TsChevie/tree/acde7de13fae67357e4d667207bc8d650eaea408/papers/odd/spin}{TsChevie manuscript}, especially the relative action and twisted
+local induction calculations in \S\S4--8.
+\bibitem{MS} R. M. Marcelo and K. Shinoda,
+\href{https://doi.org/10.3836/tjm/1270043466}{\emph{Values of the unipotent
+characters of the Chevalley group of type \(F_4\) at unipotent elements}},
+Tokyo J. Math. \textbf{18} (1995), 303--340.
+\bibitem{Lue} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/SemisimpleClassInfo_F4.txt}{\emph{Centralizers of semisimple elements in \(F_4(q)\)}},
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/index.html?LANG=en}{\emph{Character degrees and their multiplicities}}
+and \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/nrclasses/nrclasses.html}{\emph{Numbers of conjugacy classes}}.
+\bibitem{Carter} R. W. Carter, \emph{Finite Groups of Lie Type},
+Wiley, 1985. See pp.~413--414, 456 and 479.
+\bibitem{Chevie} J. Michel and contributors, \emph{Chevie.jl},
+\href{https://github.com/jmichel7/Chevie.jl/blob/dfbb4cef4f148d6c271613a22cc807833ea45f34/src/Lusztig.jl}{\texttt{src/Lusztig.jl}}
+and \href{https://github.com/jmichel7/Chevie.jl/blob/dfbb4cef4f148d6c271613a22cc807833ea45f34/src/tbl/weylf4.jl}{\texttt{src/tbl/weylf4.jl}}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,181 @@
+\section{The remaining classical calculation in odd characteristic}\label{odd}
+
+We identify exactly which part of a two-variable calculation
+is required. This also explains why a direct extrapolation
+of the characteristic two inverse would fail.
+
+\subsection{The middle Levi on its support}
+
+In a middle Levi \(\mathbf P\) use the adjoint quotient
+\(\mathrm{PGSp}_4\) with its four-dimensional symplectic space
+\(V\). The rational map is onto since \(Z(\mathbf P)\) is connected.
+For semisimple \(t\in P\), denote its projective image by \(\bar t\).
+We need the following type of involution. A similitude lift
+\(h\) has two symplectic eigenplanes with opposite eigenvalues,
+so \(h^2=aI\) where \(a\) is the multiplier. Let
+\(\delta=1\) for rational planes and \(-1\) for a conjugate
+pair. Equivalently \(\delta\) is the quadratic character of \(a\).
+
+\begin{proposition}\label{binary}
+For odd \(q\) the function \(B\) vanishes except when
+\(\bar t\) is of the stated type and the unique symplectic
+unipotent lift \(v\) of the commuting unipotent part is regular
+on both planes. In this case set \(N=v-1\). On \(V/\ker N\)
+the form \(b(\bar y,\bar z)=\langle y,Nz\rangle\) is symmetric
+and nondegenerate. With \(\kappa\) the quadratic character of
+\(\F_q^\times\), one has
+\begin{equation}\label{binaryvalue}
+ B(tv)=q\,\delta\,\kappa(\det b).
+\end{equation}
+Here and below we also use \(v\) for the unipotent in the Levi.
+\end{proposition}
+
+\begin{proof}
+Both \(h\) and its eigenplanes may be considered over the
+algebraic closure. Since \(h\) is self-adjoint and commutes
+with \(v\), the operator \(N\) is skew-adjoint with square zero
+and \(\ker N=\operatorname{im}N\) is Lagrangian. These facts
+prove the assertion about \(b\). The binary form
+\(\langle y,hNz\rangle\) has determinant \(-a\det b\) modulo
+squares. Hence its number of isotropic lines is \(1+\tau\)
+where \(\tau=\delta\,\kappa(\det b)\).
+
+Consider the permutation module on the lines of \(V\). It has
+rank three, with adjacency operator joining distinct perpendicular
+lines. Its eigenvalues are \(q(q+1),q-1,-q-1\). Indeed each line
+has \(q(q+1)\) neighbours, and two distinct lines have \(q-1\)
+or \(q+1\) common neighbours according as they are adjacent or
+not. The \(q-1\) eigenspace affords \(\chi_1^P\), the principal
+character indexed by the two-dimensional reflection character.
+To see this, the line stabilizer is a maximal parabolic, whose
+permutation character has that constituent once by Weyl group
+induction. Its degree \(q(q+1)^2/2\) is the multiplicity of
+\(q-1\), distinct from the other nontrivial degree
+\(q(q^2+1)/2\).
+
+There are \(1+\delta\) fixed lines of \(hv\), and
+\(q+1+(1+\tau)q^2\) lines perpendicular to their images.
+Indeed the radical contributes \(q+1\), and each isotropic
+line of the binary quotient has \(q^2\) lifts. Taking the
+trace of adjacency times \(hv\) gives
+\[
+ q-\delta+(1+\tau)q^2
+ = q(q+1)+(q-1)\chi_1^P(tv)-(q+1)(\delta-\chi_1^P(tv)).
+\]
+Thus \(2\chi_1^P(tv)=\delta+q\tau\).
+On the other hand the Fourier block gives
+\(2\chi_1^P=A_0^P+A_1^P+A_4^P+B\).
+In the \(C_2\) frame the centralizer Weyl group is generated
+by the two sign changes, and its rational coset acts on the
+planes by the indicated permutation. Since \(v\) is regular
+in the centralizer the Green values are one. Averaging the
+three Weyl characters gives \(\delta,0,0\), respectively.
+This proves \eqref{binaryvalue}.
+
+Finally these values exhaust the squared norm one. In the
+adjoint quotient there is one semisimple class of this type for
+each \(\delta\), since the component of the geometric centralizer
+interchanges the planes. Its rational centralizer has order
+twice that of the connected fixed points. The latter group is
+isogenous to two \(\SL_2\)'s, fixed separately or interchanged.
+The proportion of elements in these connected fixed points
+regular unipotent on both planes is \(q^{-2}\). This follows
+from the \(Q^2-1\) nonidentity unipotents of \(\SL_2(Q)\) and
+the equal orders and bijection on unipotents under the central
+isogeny. The other component contains no unipotents. Thus
+each class contributes \(q^2 q^{-2}/2\), as required.
+\end{proof}
+
+\subsection{A single difference in each embedding}
+
+Let \(K=C_{P_w}(t)\) for \(t\) on this support. The algebraic
+centralizer is connected since the derived group of the Levi
+is simply connected. Its roots are two orthogonal long
+\(A_1\)'s. There are exactly two rational regular unipotent
+classes in \(K\). Indeed in the symplectic cover the two
+component signs are taken modulo the simultaneous sign by the
+connected central torus, leaving a group of order two, also
+when the two factors are exchanged. Equivalently
+\(K/Z(\mathbf P_w)^F\) is the rational connected involution
+centralizer in the adjoint group. Write \(v_+,v_-\) for the
+two classes with \(\kappa(\det b)=+1,-1\). Both signs occur.
+For split planes the form is a sum of two one-dimensional forms
+with arbitrary nonzero coefficients. For exchanged planes it
+is a trace form from \(\F_{q^2}\) whose determinant is multiplied
+by the norm when the coefficient is varied.
+
+For each \(g\) in the double cosets of Theorem~\ref{double} with
+\(M=P_w\) write \(t=g^{-1}sg\), \(K'= {}^g K\), and use
+\(H=C_G(s)\), which may now be a non-Levi centralizer.
+Define
+\[
+ D_{K',H}(u)=K_{K',H}[{}^g v_+,u]-K_{K',H}[{}^g v_-,u].
+\]
+The symbol on the right is the weighted kernel in
+Section~\ref{inv} for a Levi of \(\Hh\).
+
+\begin{corollary}\label{diff}
+For odd \(q\) all nonprincipal values in all series, apart
+from the seven cuspidal coordinates, reduce to
+\begin{equation}\label{oddsum}
+ T_w^x(su)=q\sum_g \lambda_{x,w}(t)\,\delta(t)\,D_{K',H}(u),
+\end{equation}
+where the sum retains only the semisimple support of
+Proposition~\ref{binary}.
+\end{corollary}
+\begin{proof}
+Use the general character formula for Lusztig induction,
+\cite[2.2(a)]{Even} in its unipotent specialization and
+\cite[Proposition 10.1.2]{DMb} for the semisimple reduction.
+The normalizing denominator \(|H||P_w|\) in the sum over
+elements \(g\) cancels against the double coset length
+\(|H||P_w|/|K'|\) and the factor \(|K'|\) in the character
+formula. The intersection \(\mathbf K'\) is a Levi of
+\(\Hh\) by centralizing the connected centre of
+\({}^g\mathbf P_w\) in \(\Hh\). Proposition~\ref{binary}
+then gives \eqref{oddsum}, and Theorem~\ref{dualtheorem}
+finishes the reduction.
+\end{proof}
+
+In particular all these coordinates vanish on the unipotent
+set of \(G\), since \(t=1\) is excluded. If \(\Hh\) itself
+is a proper Levi then \(\mathbf K'\) would be a Levi of
+\({}^g\mathbf P_w\), impossible for a proper subgroup of full
+semisimple rank. There is also a direct check. In odd characteristic
+the adjoint groups of types \(B_2,B_3,C_3\) have \(5,10,10\)
+unipotent classes respectively, and their ordinary Green rows
+are bases by principal Springer triangularity. Thus for every
+proper Levi \(L\), \(U_L\) has full column rank, and
+\eqref{invert} still computes \(K_{L,G}\) by a left inverse.
+The right inverse in Proposition~\ref{rank} does fail, for
+example in a middle Levi series, where only five rows out of
+six remain independent on unipotents. Even some principal
+fusions fail, as for the two long reflections in split type
+\(A_1 A_1\) of record 16 of \cite{Lue}.
+
+\subsection{Scope of the reduction}
+
+The remaining class-side systems for \eqref{oddsum} are
+\[
+\begin{array}{c|ccccccc}
+ \text{record of \cite{Lue}}&2&3&5&8&11&12&16\\ \hline
+ \Hh_{\rm der}\text{ type}&B_4&A_3\widetilde A_1&C_3 A_1&A_3&
+ C_2 A_1&A_1^2\widetilde A_1&A_1^2 .
+\end{array}
+\]
+They are the possible non-Levi systems after removing
+\(A_2\widetilde A_2\), which has no orthogonal pair of long
+roots. The latter is absent altogether at \(p=3\).
+When \(K'=H\) the weighted kernel is the identity.
+For a rational parabolic with Levi \(K'\) the difference also
+has an elementary description. Sum \(+1,-1,0\) over the
+\(u\)-fixed rational parabolics in its \(H\)-orbit according
+as the image of \(u\) in the transported Levi quotient belongs
+to the first class, the second, or neither. This is ordinary
+parabolic induction of the class difference.
+
+For general twists the problem is to induce this same signed
+regular function in the displayed central quotients. Passing
+to an adjoint quotient can lose the sign. The next section
+uses instead the classical calculations with their rational
+frames retained.

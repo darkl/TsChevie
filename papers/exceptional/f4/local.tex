@@ -1,0 +1,372 @@
+\section{Resolving the twisted difference}\label{resolve}
+
+We now calculate the difference in \eqref{oddsum}. This step
+uses the marked inductions for classical groups in \cite{I,II}.
+We give the local formulas and their normalization, including
+an independent small-rank calibration in type \(B_4\). The input
+is a rational Jordan class \emph{with marks}. Recognizing such
+a class from an arbitrary matrix is a separate problem.
+
+\subsection{Two reductions}
+
+First, the weighted operation on unipotents pulls back under
+a central isogeny \(\widetilde{\mathbf H}\to\Hh\), with Levi
+the inverse image of \(\K'\). We use the product of the simply
+connected factors with the connected central torus. Factor
+permutations are retained. To see the assertion, consider the
+induction variety with condition
+\(y^{-1}F(y)\in \mathbf V F(\mathbf V)\) for the unipotent
+radical \(\mathbf V\). Over the image of the corresponding
+covering variety the fibre is the rational central kernel.
+The other pieces are right translates by \(K'\), indexed by
+the cokernel on rational points. Indeed the obstruction to
+lifting is the cocycle in the finite central kernel, modulo
+coboundaries, and every obstruction is realized in \(K'\) by
+Lang for the covering Levi. The pieces are open and closed,
+as is seen on the finite cover by recording the discrete central
+coordinate of the Lang image. For the isogenies here the kernel
+has order prime to \(p\).
+
+For clarity, take the alternating cohomology tensor product
+over the rational Levi with a representation. The translates
+reduce this tensor product to one over the image of the covering
+Levi on the first piece. There the cohomology is the invariants
+under the rational central kernel, which also acts trivially on
+the pulled-back representation. This gives exactly the induction
+upstairs restricted along the covering map in the source and
+target. Extend by linearity to class functions. Unipotents lift
+uniquely and the character formula only needs the unipotent
+part of the source. Consequently products may be computed on
+the cover even when the map on fixed points is not onto.
+
+Second, we explain why the size restriction on the geometric
+comparison may be removed in this calculation. This is the
+argument of \cite[Lemma 2.3 and Proposition 2.4]{I}. It is
+important here since \cite[Propositions 3--4]{DM} alone would
+leave a restriction for disconnected centres. All classical
+groups in the calculation have good characteristic, also for
+\(p=3\).
+
+\begin{lemma}\label{descent}
+For the signed regular functions used below the ordinary
+induction on unipotents agrees, at the given \(q\), with the
+generalized Green calculation with the same Frobenius maps.
+\end{lemma}
+\begin{proof}
+The signs are tensor products, with Frobenius descent on
+permuted factors, of the nontrivial local system on regular
+unipotents in \(\SL_2\). This is a cuspidal pair. One can see
+cuspidality from the nontrivial action of the centre, which
+cannot occur in restriction to a torus. The extension by zero
+is clean, since at the identity the centre lies in the connected
+stabilizer. Use the constant system on the connected central
+torus. For a large prime \(r\) put \(R_r=R_{\K'}^{\Hh}\)
+over \(F^r\), with the subgroups fixed geometrically.
+For an \(F\)-invariant integral class function \(f_r\) upstairs,
+at a prime over \(r\) we have
+\[
+ (R_r f_r)|_{H}\equiv R_1(f_r|_{K'}).
+\]
+Indeed the orders upstairs reduce to the base orders by orbit
+counting. Exclude the finitely many primes dividing these
+orders at the base. The character coefficients are then
+integral locally. Signed Glauberman correspondence on stable
+irreducibles is congruent to restriction and other orbit sums
+restrict to zero modulo \(r\). The signed map intertwines both
+inductions by \cite[Theorem 1.2]{Cot}, \cite[Lemmas 2.2, 3.2]{Gl}.
+This proves the congruence.
+
+On the cuspidal complex and its geometric induction use the
+iterated Frobenius maps, with matching shifts. Induction of the
+map commutes with iteration \cite[Theorem 3.5(a), proof]{Gl}.
+For all sufficiently large \(r\) the trace identity holds by
+\cite[Theorem 1.14 and Proposition 9.2]{Green}. At each of
+the finitely many base points the iterated stalk traces are
+alternating sums of \(r\)-th powers of the original algebraic
+eigenvalues. Choose infinitely many large rational primes
+splitting completely in a normal number field containing these
+eigenvalues and the base induction coefficients, omitting
+denominators. Both traces reduce to the original ones at
+primes above \(r\). The source values are integral there by
+finite monodromy and cleanness. The congruence just proved
+now gives equality at the base since a fixed nonzero algebraic
+number has only finitely many prime divisors. Restrict to
+unipotents and cancel the common normalization.
+\end{proof}
+
+\subsection{Transporting a reference}
+
+Write \(K_0\) for the standard Levi of a rational parabolic
+in \(H\) on the two long roots, and choose a regular reference
+\(v_0\) in it. In the cases below we specify a sign function
+\(Y\) on its regular classes with \(Y(v_0)=1\). It affords
+the nontrivial component character. For a relative twist
+\(w\), use \(h^{-1}F(h)=n_w\), with \(n_w\) representing \(w\)
+in the connected centralizer of \(v_0\). Such representatives
+are described below. Transport the Levi and the reference
+by \(h\) and a rational conjugation to \(K'\). Denote the
+transported reference by \(v_w^0\). Use \(Y_w\) for the sign
+normalized there. If \(D_w\) denotes induction of \(Y_w\) on
+the unipotent set of \(H\), the term in \eqref{oddsum} is
+\begin{equation}\label{transport}
+ \delta(t)D_{K',H}(u)=
+ \delta(t)\,\kappa\!\left(\det b(g^{-1}v_w^0g)\right)D_w(u).
+\end{equation}
+Indeed the two functions on the source transform by the
+same component character, so comparison at one point suffices.
+Transport the whole marking if the representative of the
+embedding is changed. A source sign change reverses both factors.
+
+For a direct evaluation of the scalar on the right, put a
+symplectic basis on each eigenplane of the middle Levi with
+\(\langle e_i,f_i\rangle=1\), and write
+\(v f_i=f_i+c_i e_i\). For rational planes the scalar is
+\(\kappa(c_1c_2)\). For conjugate planes with conjugate bases
+it is \(\kappa_{q^2}(c_1)\). In fact the binary form is then
+a trace form with coefficient \(-c_1\). The trace discriminant
+of a quadratic extension is nonsquare and cancels \(\delta=-1\).
+There is also a calculation entirely on root groups.
+Use the symplectic frame over the algebraic closure, writing
+the long roots as \(2\varepsilon_1,2\varepsilon_2\) in weight notation. Put
+\(\gamma=\varepsilon_1+\varepsilon_2\), and normalize its root subgroup by the
+symmetric off-diagonal matrix in the upper symplectic
+unipotent radical. Suppose the transported Frobenius permutes
+the two long simple factors with their positive roots, preserves
+the diagonal torus, and acts by
+\(x_\gamma(z)\mapsto x_\gamma(Rz^q)\). These conditions hold
+in a based frame for the two factors. The scalar multiplying
+\(D_w\) in \eqref{transport} is then
+\begin{equation}\label{rootmark}
+ R(c_1c_2)^{(q-1)/2}.
+\end{equation}
+Indeed choose a symplectic lift of the inner part of Frobenius.
+On the first basis vectors of the planes its factors are
+\(a_1,a_2\) followed by the permutation, and on the second
+vectors they are the inverses. Thus \(R=a_1a_2\). On the
+two-dimensional quotient the determinant of the linear part
+is \(\delta/R\). If \(D\) changes the algebraic basis to a
+rational basis there, \((\det D)^{q-1}=R/\delta\).
+The form determinant becomes \((\det D)^2 c_1c_2\).
+Taking its quadratic character and multiplying by \(\delta\)
+gives \eqref{rootmark}. The result squares to one since
+\(R^2(c_1c_2)^{q-1}=1\). This prescription uses the lifted
+action on one short root as well as the two long coefficients.
+The permutation on the two long roots alone loses a sign.
+
+\subsection{Linear, unitary and symplectic factors}
+
+For a spectator \(A_1\) in records 3 or 12 multiply by the
+ordinary torus Green function. It is one on the regular class
+and \(1+\beta q\) at identity, where \(\beta=1,-1\) for
+split and nonsplit tori. For record 16 just evaluate the
+source sign. If the two active factors are already separate
+\(A_1\)'s as in record 12, evaluate the product of their
+regular signs on them, using one sign over \(q^2\) in the
+exchanged case. The reference signs are positive. All these
+statements follow by transitivity and the product rule.
+
+For records 5 and 11 use \(\Sp_{2m}\times\SL_2\), with \(m=3,2\)
+respectively. One active \(A_1\) is the final symplectic plane
+and the other is the external \(\SL_2\). Use square transvections
+as references, with the split form convention of \cite[(S1)]{I}.
+Represent the twists by signed permutations on the complementary
+hyperbolic planes. Let \(Y_2\) be the regular sign on the
+external factor, zero elsewhere. Then
+\begin{equation}\label{symp}
+ D_w(u_1,u_2)=Y_2(u_2)\,\nu(w)\sum_{\rho\in\Irr W_{m-1}}
+       \rho(w)\,(X Y)_{\rho}(u_1).
+\end{equation}
+Here \(\nu(w)\) is the product of cycle signs and \(W_j\) is
+the signed permutation group of degree \(j\). Use the
+symplectic generalized Springer series with cuspidal partition
+\(2\), with unshifted \(X\) as in \eqref{IC}. This is exactly
+\cite[(S1)]{I} at height one. The two shift indices there are
+both one, so the extra power is zero. The comparison character
+on the complementary coordinates is \(\nu\), with no
+permutation sign. Use Lemma~\ref{descent} for all odd \(q\).
+
+For records 3 and 8 pass to \(\SL_4\) or \(\mathrm{SU}_4\).
+The parabolic stabilizes a plane, totally isotropic in the unitary
+case. Use as \(v_0\) the projection of a rational regular element
+along its unique such invariant plane. For \(w=1\) or the relative
+interchange put \(\alpha=1,-1\) respectively. The interchange
+is represented on the multiplicity space of the two equal
+blocks by a determinant-one interchange with one minus sign.
+In the following formula \(\xi(u)\) is the sign of the
+projection of \(u\) along any rational invariant plane on
+which both graded blocks are regular. Take this sign in \(K_0\)
+relative to \(v_0\). The contribution of this factor is
+\begin{equation}\label{linear}
+ \begin{array}{c|ccc}
+ \text{partition of }u&4&22&\text{all others}\\ \hline
+ D_w(u)&\alpha\,\xi(u)&q(q+\alpha)\xi(u)&0 .
+ \end{array}
+\end{equation}
+
+Here are details verifying \eqref{linear}. The order two
+determinant system requires every part to be even, by the
+component group of a special linear unipotent centralizer.
+For \(4\) the stable flag is unique. For \(22\) there are
+\(q(q+1)\) admissible planes. In the split case first choose
+the image line in the two-dimensional top quotient of the
+two chains and then a lift modulo the bottom line. In the
+unitary case use the skew-adjoint Cayley shift
+\(2(u-1)/(u+1)\). The image line must be isotropic for the
+induced nondegenerate skew-Hermitian form on the top quotient,
+again giving \(q+1\) choices. The lift modulo the bottom line
+then satisfies one nonzero trace equation on a one-dimensional
+space over \(\F_{q^2}\), giving \(q\) choices. The connected
+centralizer acts transitively on these planes on rational
+points. Its special linear or special unitary multiplicity
+group is transitive on the first lines. Maps from top to
+bottom commuting with the shift give all translations of
+the lift, with the skew-adjoint condition in the unitary case
+imposing just the trace equation on the specified column.
+Thus \(\xi\) is well defined, and the first column of the
+relative induction calculation is fixed by the parabolic sum.
+
+For the other twist apply the two-block case of the determinant
+comparison \cite[\S3]{I}, \cite[Computing a twisted local induction]{II}.
+The relative interchange has comparison sign \(-1\)
+\cite[Table 12.5]{BW}. The ratio of the two uncorrected
+coefficients on a partition \(2\lambda\) is the ratio of
+ordinary two-dimensional Green values at \(\lambda\).
+Indeed multiplication of the parts by two doubles the Springer
+dimensions, and the scalar on the local system cancels in the
+ratio. The rational parabolic gives the split torus of the
+compressed rank-one derived group. In unitary notation this
+includes the reversal of the two blocks. The ratios are
+\(1\) on \(2\) and \((1-q)/(1+q)\) on \(11\). Multiplication
+by \(-1\) gives \eqref{linear}, by Lemma~\ref{descent}.
+
+\subsection{The spin factor}
+
+It remains to handle record 2, \(\Hh=\Spin_9\). The Levi cuts
+two successive isotropic planes with a residual line. Realize
+the eight-space as the tensor product of a symplectic plane
+and a symplectic multiplicity space of dimension four. Take
+the same regular element on both two-blocks. The relative
+group \(W_2\) acts by signed permutations of the hyperbolic
+pairs of the multiplicity space. Representatives lift in the
+connected symplectic group centralizing the seed. Use the
+unique unipotent lifts throughout. This specifies the frame
+of \cite[Inducing a difference]{II}.
+
+For the five partitions below use the two rational marks
+\(+,-\) on which the split flag sum \(D_1\) is positive,
+respectively negative. We prove below that these marks exist
+and are unique on the nonzero support. They can also be read
+by the spinor norm of flag completions as in
+\cite[The flag sum for a single plane]{II}. In particular
+one must retain the chosen lift to spin. Put
+\[
+ a=q(q+1)^2,\quad b=q^3+q,\quad c=q(q-1)^2,\quad d=q-q^3.
+\]
+Define \(P\), in the signed class order of Section~\ref{rel}, by
+\begin{equation}\label{spinmatrix}
+\begin{array}{c|ccccc}
+ &522&531&22221&9&441\\\hline
+ 11.&a&2q^2+q&q^4(q+1)^2(q^2+1)&1&a\\
+ 1.1&b&q&q^4-q^8&1&d\\
+ .11&c&q-2q^2&q^4(q-1)^2(q^2+1)&1&c\\
+ 2.&d&q&q^4-q^8&1&b\\
+ .2&d&q&q^4(q^2-1)^2&1&d
+\end{array}
+\end{equation}
+
+\begin{proposition}\label{spin}
+On the indicated mark of column \(j\) the answer is
+\[
+ D_w(u_j^\pm)=\pm\sgn(\pi_w)\nu(w)\,d_j P_{w,j},\qquad
+ (d_j)=(1,2,1,1,1),
+\]
+where \(\pi_w\) is the underlying permutation.
+All other values are zero. In particular the two central
+columns over \(531\) are the two nonzero ones.
+\end{proposition}
+
+\begin{proof}
+The central kernel acts by minus one on the local system.
+In the faithful generalized Springer series
+\cite[II, \S14]{Dis}, \cite{II} the bipartitions in order
+\(11.,1.1,.11,2.,.2\) give exactly the five columns shown,
+with Springer fibre dimensions \(3,2,8,0,3\). The component
+group is cyclic of order two except on \(531\), where the
+faithful character of \(D_8\) has values \(2,-2\) on the
+centre and zero elsewhere. Thus for each column the local
+trace has opposite values on two rational classes and is
+otherwise zero. The relative comparison character is
+\(\sgn(\pi_w)\nu(w)\). Indeed this is the residual line
+case of the relative action calculation of \cite{II}.
+Equivalently \cite[Table 12.5]{BW} in type \(B\) gives
+the nonidentity kernel element both for a two-block interchange
+and for a reversal when the remaining dimension is \(1\bmod4\).
+It acts as \(-1\) in both cases.
+
+For reproducibility, form the matrix
+\[
+ M_{ij}=\frac1{8}\sum_{w\in W_2}
+  \frac{\rho_i(w)\rho_j(w)}{\det(1-q^{-1}w)}.
+\]
+Order by decreasing fibre dimension \(b_i\) and factor
+\(M=U\Lambda U^t\) with \(U\) lower unitriangular,
+\(\Lambda\) diagonal in blocks of equal dimension and \(U\)
+the identity within each diagonal block. Then
+\(P_{w,j}=q^{b_j}\sum_i\rho_i(w)U_{ij}\).
+This is the unshifted IC calculation of \cite{I,II}. To
+check \eqref{spinmatrix}, the five determinants at \(X=q^{-1}\)
+are \((1-X)^2,1-X^2,(1+X)^2,1-X^2,1+X^2\).
+The generalized Green expansion and Lemma~\ref{descent}
+give the displayed answer up to a scalar on each column
+independent of \(w\). We calibrate the absolute values directly.
+
+The orders of the connected centralizers of the unipotent elements
+in column order are
+\[
+ (h_j)=\big(q^8(q^2-1),q^8,q^{14}(q^2-1)(q^4-1),
+                   q^4,q^8(q^2-1)\big).
+\]
+The reductive parts are respectively \(\Sp_2,1,\Sp_4,1,\Sp_2\)
+up to central isogeny. The full orders on the two surviving
+marks are \(2d_j^2 h_j\). By the Mackey formula the Gram
+matrix of the five inductions of the signed source is diagonal
+with entries \(|C_{W_2}(w)|/(q^2 t_w)\), where
+\(t_w=\det(qI-w)\). Indeed the source is cuspidal as a class
+function. Any proper Levi restriction removes a regular
+\(\SL_2\) sign, whose torus restrictions are zero. The two
+source classes have centralizer orders \(2q^2 t_w\).
+Normalizer representatives in the connected centralizer
+of the seed preserve its sign, also after twisting, since
+their Frobenius discrepancies in the symplectic multiplicity
+torus lie in the connected stabilizer. This gives the asserted
+Gram matrix. Direct multiplication gives
+\[
+ P\,\diag(h_j^{-1})\,P^t
+ =\diag\left(\frac{|C_{W_2}(w)|}{q^2t_w}\right).
+\]
+Consequently \(P\) is invertible and each unknown scalar has
+absolute value one. Split parabolic induction is real and
+the entire first row of \(P\) is positive for \(q>1\). Thus
+the proposed marks fix all signs and exist for every odd \(q\).
+\end{proof}
+
+One concrete prescription for the split marking is to sum over
+rational isotropic flags of dimensions \(2,4\) on whose two
+successive planes the Cayley shift \(L=2(u-1)/(u+1)\) is regular.
+Use the ordered frame \((Ly,y)\) on each plane and complete it
+properly to the reference orthogonal space. The summand is the
+spinor sign of the completion. Indeed changing the frame by a
+centralizer of the regular plane has square determinant. The
+obstruction to lifting the completion to a rational spin
+element changes the flag contribution by precisely the kernel
+sign. This proves the rule by parabolic induction, with the
+reference plane bases chosen as above. The polynomial recursion
+in \cite[The flag sum for a single plane]{II} avoids enumerating
+flags. If the class catalog itself is being defined, the signs
+of the split sums specify the two labels directly.
+
+This completes the reduction on marked classes. In particular
+no ordinary character table of a disconnected-centre classical
+group is required. The sign in \eqref{transport} remains
+essential even when the signed cycle type of the embedding
+is already known.

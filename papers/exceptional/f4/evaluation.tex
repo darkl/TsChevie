@@ -1,0 +1,144 @@
+\section{Inversion on the unipotent set}\label{inv}
+
+Write \(U_L=(\psi(v))_{\psi,v}\) for the value matrix of the
+unipotent irreducibles on rational unipotent classes. The whole
+class length belongs in the kernel
+\[
+ K_{L,G}[v,u]=[L:C_L(v)]\,Q_{\Lvi}^{\G}(u,v^{-1}).
+\]
+Here \(Q\) has the normalization of \cite[2.2(a)]{Even}.
+For a row of class values \(f\) on \(L\), the unipotent
+restriction of \(R_{\Lvi}^{\G} f\) is \(f|_{\rm uni} K_{L,G}\).
+In particular the equation of \cite[4.1]{Even} is
+\begin{equation}\label{invert}
+ U_L K_{L,G}=I_{G,L}^t U_G.
+\end{equation}
+The inverse in the argument of \(Q\) is already accounted for in
+\(K\). To request the bare function at \((u,v)\), use the
+\(v^{-1}\) row of \(K\) and divide by \([L:C_L(v)]\).
+
+\subsection{Why the inversion works}
+
+All proper Levi subgroups of \(\G\) have connected centre, since
+every subset of the simple roots extends to a basis of the character
+lattice. Thus their unipotent classes and unipotent characters
+can be taken in the adjoint quotient. Indeed the map on rational
+points is surjective by Lang, and each unipotent element has a
+unique unipotent lift. For type \(A\) the ordinary Green functions
+span the space on unipotent classes by the triangularity of the
+partition matrix. This includes the unitary form, and a cycle
+of \(d\) factors uses the parameter \(q^d\).
+
+For the other proper Levi subgroups the following gives a symbolic
+certificate. In the generalized Springer algorithm use the
+factorization
+\begin{equation}\label{IC}
+ U_D=S_D^t E_D\,\diag\big(q^{(r-r_{\rm rel})/2}\big)\,X_D Y_D .
+\end{equation}
+Here \(r\) is the semisimple rank, \(r_{\rm rel}\) the rank of
+the relative reflection group for the block, \(X_D\) is the
+unshifted intersection cohomology matrix with diagonal
+\(q^{\dim\mathcal B_v}\), and \(Y_D\) expands local systems in
+rational classes by component characters. The inclusion \(E_D\)
+places the blocks in almost character order, with the chosen
+Frobenius scalars. Formula \eqref{IC} specifies the conventions
+for the input Green and unipotent data
+\cite[3.2 and (A4)]{Even}, \cite{MS}, \cite{Chevie}.
+All triangularity assertions refer to closure order within a block.
+
+For \(p=2\), in ranks two and three the rational multiplicities
+and dimensions, with repetitions for local systems, give
+\[
+\begin{array}{c|c|c|c|c}
+ D &\dim\mathcal B_v \text{ with multiplicity}&
+ \#\text{ shifts by }1 &|\det Y_D| & |\det U_D|\\ \hline
+ B_2,C_2&4,1,2,2,0,0&1&2&2q^{10}\\
+ B_3,C_3&9,4,5,1,2,2,6,2,2,3,0,0&2&8&8q^{38}
+\end{array}
+\]
+Each doubled class contributes one ordinary two by two sign
+matrix in \(Y_D\). For specificity the two marks \(+,-\) are
+the identity and the nontrivial component relative to the
+split representatives of the Green data. On the doubled columns
+the additional rows are
+\[
+\begin{array}{c|c|ccc}
+ &4^\pm&33^\pm&411^\pm&6^\pm\\ \hline
+ B&\pm q& & &\\
+ B_+&&0&\pm q^2&\pm q\\
+ B_-&&0&\pm q^3&0
+\end{array}
+\]
+and they vanish elsewhere. These rows also follow directly by
+applying the small Fourier blocks of Section~\ref{rel} to \(U_D\).
+The partition notation uses the symplectic model in both types.
+In particular \eqref{invert} has a unique solution for every
+proper Levi and every power of two.
+
+For \(G\) in characteristic two the 35 positions in \eqref{IC}
+are, in the order of the blocks used here,
+\[
+ 0,\ldots,24\ ;\ 36\ ;\ 28,26,25,29,27\ ;\ 32,31,30,35 .
+\]
+The other two rows of \(S_G U_G\) are zero. The 35 displayed
+rows are independent by triangularity and character orthogonality
+on the component groups. In characteristic three the list is
+\(0,\ldots,24,36,33,34\), and for \(p>3\) it is
+\(0,\ldots,24,36\).
+
+\subsection{The second solve in characteristic two}
+
+For \(x\ne1\) put \(D_x=(\rho(u))_{\rho\in\mathcal E(G,x),u}\).
+In the Levi case of \eqref{series}, \eqref{invert} immediately gives
+\begin{equation}\label{Dx}
+ D_x=\epsilon_{\G}\epsilon_\M I_{G,M}^t U_G .
+\end{equation}
+This uses only \(\lambda_x(v)=1\) for unipotent \(v\).
+The one non-Levi possibility in characteristic two is
+\(A_2\widetilde A_2\), a uniform series computed by the torus
+formula. In these assertions we use the semisimple centralizer
+classification of \cite[3.1]{Even}, \cite{Lue}.
+
+\begin{proposition}\label{rank}
+For \(p=2\) every \(D_x\) with \(x\ne1\) has full row rank.
+If \(f\in\Irr L\) lies over the dual class of \(x\) and \(P_x\)
+is any right inverse of \(D_x\), its induction multiplicities
+in series order form the row
+\[
+ f|_{\rm uni} K_{L,G} P_x.
+\]
+\end{proposition}
+
+\begin{proof}
+For the principal part the rank is the size of the image of
+Weyl class fusion from the dual centralizer coset to \(W\).
+Indeed the two character transforms are invertible, and on
+unipotents torus characters disappear. The 25 torus Green rows
+are independent by \eqref{IC}. Here every such fusion is
+injective. One finite check using \cite{Lue} is to retain
+the records with nonzero multiplicity polynomial in each of the
+columns \(q\equiv2,4,8\bmod12\). Each gives 76 records including
+the identity. In every record the list of ambient Weyl classes
+has as many distinct entries as its length. For the two possible
+\(A_2\widetilde A_2\) cosets the lists are
+\[
+ (1,17,7,12,22,14,4,19,9),\qquad
+ (2,18,8,13,22,15,5,20,10).
+\]
+This finite test concerns root systems and cosets, so it also
+applies when a multiplicity specializes to zero.
+
+In the nonuniform cases Theorem~\ref{reltheorem} supplies one
+nonzero column or two independent columns in a disjoint block.
+All columns land in the first 30 positions, visible in
+\(S_G U_G\). This proves the rank assertion even at \(q=2\).
+Induction preserves the indicated geometric series, which is a
+single rational series here. Restrict the expansion of \(R f\)
+to unipotents and multiply by \(P_x\) on the right.
+\end{proof}
+
+For \(x=1\) use \(I_{G,L}\) directly. This explains the exception
+in \cite[4.3]{Even}, since \(U_G\) has 37 rows and 35 columns.
+The two solves recover the full method of \cite[4.1--4.4]{Even}
+whenever the smaller character values are supplied. There is also
+a shorter route for evaluation alone.
