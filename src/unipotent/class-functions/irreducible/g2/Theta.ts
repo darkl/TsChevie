@@ -3,10 +3,11 @@ import {
   type CyclotomicRadicalValue,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { LaurentPolynomial, ONE, ZERO, q } from '../../../../algebra/LaurentPolynomial.js';
-import { multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootOfUnity, specializeTheta } from '../../symbolic/EigenvalueSpecialization.js';
+import { torusPhaseNumerator } from '../../symbolic/TorusPhase.js';
 import type { Expansion, G2ClassFamily, MarkedClass } from './Jordan.js';
 import type { G2ParameterDomain, G2PolynomialMatrix } from './Parameters.js';
 
@@ -85,7 +86,6 @@ function phase(row: G2ParameterDomain, column: G2ParameterDomain, D: Matrix, A: 
   if (row.series === 'G2' || column.series === 'G2') {
     return zeroTheta(row, column);
   }
-  const DA = multiply(D, A);
   let cancel = ONE,
     denominator = row.denominator.mul(column.denominator);
   if (row.moduli.length !== 0) {
@@ -95,16 +95,8 @@ function phase(row: G2ParameterDomain, column: G2ParameterDomain, D: Matrix, A: 
     cancel = column.denominator;
     denominator = row.denominator;
   }
-  const matrix = transpose(row.numerator).map((x) =>
-    transpose(column.numerator).map((y) => {
-      let entry = ZERO;
-      for (const [i, a] of x.entries()) {
-        for (const [j, b] of y.entries()) {
-          entry = entry.add(a.mul(q.mul(DA[i][j]).sub(A[i][j])).mul(b));
-        }
-      }
-      return remainder(entry.divExact(cancel), denominator);
-    }),
+  const matrix = torusPhaseNumerator(row.numerator, column.numerator, D, A).map((line) =>
+    line.map((entry) => remainder(entry.divExact(cancel), denominator)),
   );
   if (matrix.every((line) => line.every((x) => x.isZero))) {
     return zeroTheta(row, column);

@@ -1,3 +1,18 @@
+export { splitF4Catalog } from './irreducible/f4/Catalog.js';
+export type {
+  F4CharacterSeries,
+  F4ClassFamily,
+  F4PhaseOptions,
+  F4TorusPhase,
+  SplitF4Catalog,
+} from './irreducible/f4/Catalog.js';
+export type {
+  F4CoordinateChart,
+  F4ParameterDomain,
+  F4PolynomialMatrix,
+  SplitF4Field,
+} from './irreducible/f4/Parameters.js';
+
 export { reeG2Catalog } from './irreducible/ree-g2/Catalog.js';
 export type {
   ReeG2Catalog,
