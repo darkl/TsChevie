@@ -10,7 +10,7 @@ import {
 import { markedExponent, type F4TorusPhase } from './Catalog.js';
 import { greenProduct, type LocalModel } from './Factors.js';
 import { principalPart, type Column, type Row } from './Fourier.js';
-import { almostValue, hasOddSupport, type F4ClassComparison } from './Mixed.js';
+import { almostValue, type F4ClassComparison } from './Mixed.js';
 import { markedChart } from './Parameters.js';
 import { middleTerms } from './Middle.js';
 
@@ -119,11 +119,7 @@ export function expression(
   } else {
     uniformTerms(row, column, add);
     if (!project && !row.uniform) {
-      if (domain.field.qMod12 % 2 === 0) {
-        middleTerms(row, column, add);
-      } else if (hasOddSupport(column)) {
-        throw new RangeError('This F4 series needs signed transport from the middle Levi');
-      }
+      middleTerms(row, column, add);
     }
   }
   let kind: F4CharacterExpression['kind'] = 'irreducible';

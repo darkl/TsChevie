@@ -73,9 +73,10 @@ In split G₂, ²G₂ and split F₄, select a character family and a class fami
 call `row.expression(column)`. The result keeps the torus phases and
 their coefficients symbolic. Use `polynomialValue` to evaluate just
 the phases or `specialize` for the exact character value. For split F₄,
-`row.uniformProjection(column)` covers every pair. Individual values include
-all even fields and the [odd-field cases](docs/f4-semisimple.md#ordinary-character-values)
-that can be evaluated without the signed middle Levi contribution.
+[the ordinary catalog](docs/f4-semisimple.md#ordinary-character-values)
+includes the signed middle Levi and cuspidal terms on marked Jordan
+classes in every characteristic. Use `row.uniformProjection(column)` to
+isolate the torus sum.
 
 As a classical example, take the following dual point of Spin₅(3). The two rational
 classes above the same Jordan partition (3, 1, 1) give different values.

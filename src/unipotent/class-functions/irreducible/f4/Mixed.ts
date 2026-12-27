@@ -48,24 +48,6 @@ export function cuspidalValue(slot: number, column: Column, comparison: F4ClassC
   return new Value([]);
 }
 
-/** Odd relative coordinates vanish off the two-long-root support of §7. */
-export function hasOddSupport(column: Column): boolean {
-  const { domain, label, mark, semisimple } = column.family;
-  if (semisimple || domain.componentOrder === 1 || domain.componentOrder === 3) {
-    return false;
-  }
-  if (domain.type === 'B4') {
-    if (mark?.kind === 'dihedral') {
-      return mark.central;
-    }
-    return /^(522|22221|9|441)\(/.test(label);
-  }
-  if (domain.type === 'C3+A1' || domain.type === 'B2+A1') {
-    return label.endsWith(',2');
-  }
-  return mark !== undefined;
-}
-
 /** Read an ambient almost value without changing the native unipotent normalization. */
 export function almostValue(
   model: LocalModel,

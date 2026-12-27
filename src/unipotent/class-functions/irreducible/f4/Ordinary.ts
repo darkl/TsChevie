@@ -21,7 +21,7 @@ export interface F4CharacterFamily {
   uniformProjection(column: F4JordanClass, marks?: F4ValueMarks): F4CharacterExpression;
   /**
    * Compute an individual symbolic character value on the marked column.
-   * @throws RangeError if a required comparison or signed Levi transport is unavailable.
+   * @throws RangeError for an incompatible torus chart, column or transposition comparison.
    */
   expression(column: F4JordanClass, marks?: F4ValueMarks): F4CharacterExpression;
 }
@@ -77,6 +77,11 @@ function find<T extends F4JordanClass | F4CharacterFamily>(
  * const row = g.characterFamily('T:1','1');
  * const x = row.expression(g.classFamily('T:1','1'));
  * x.terms.length; // 1152
+ * @example
+ * const g = splitF4OrdinaryCatalog({ qMod12: 3 });
+ * const c = g.classFamily('0.1.2.15:1', '531(z)');
+ * const row = g.characterFamily('1.2.3.13:1', 'B2:1.1');
+ * row.expression(c).specialize(3).a.toBigInt(); // -36n, including the signed Spin₉ return
  */
 export function splitF4OrdinaryCatalog(field: SplitF4Field): SplitF4OrdinaryCatalog {
   const semisimple = splitF4Catalog(field);

@@ -80,11 +80,22 @@ for (const qMod12 of [1, 3, 5, 7, 9, 11] as const) {
     // §9.1. Four times χ1 on the 42 × 2 support determines the
     // parity of γ, even when the two adjoint marks are the same.
     const chi = g.characters.find((r) => r.label === "phi1,12''")!;
+    const companion = g.characterFamily(chi.domain.id, "phi9,6'");
+    function delta(c: F4JordanClass) {
+      const x = chi.expression(c).terms[0]?.coefficient ?? Value.of(zero);
+      const y = companion.expression(c).terms[0]?.coefficient ?? Value.of(zero);
+      return x.add(y.scale(-1));
+    }
     for (const [i, first] of ['11', '2'].entries()) {
       for (const [j, second] of ['11', '2'].entries()) {
         const c = g.classFamily('1.2.3.23:1', '42(' + first + ',' + second + '),2');
         const sign = (-1) ** (i + (qMod12 - 1) / 2);
         expect(c.transpositionSign).toBe(sign);
+        // Theorem 5.3, χ₁ − χ₁₁ on the three involution and
+        // order-four supports above the split unipotent x14.
+        if (sign === 1) {
+          expect(delta(c).scale(-2)).toEqual(Value.of(q.pow(3).add(q)));
+        }
         const correction = q.pow(3).mul(sign);
         expect(g.almostValue(30, c)).toEqual(Value.of(correction));
         const expected = square
@@ -98,7 +109,13 @@ for (const qMod12 of [1, 3, 5, 7, 9, 11] as const) {
     // Record 3. The relative contrast changes sign between adjacent
     // fourth roots, as required by χ1 integrality in §9.1.
     for (const c of g.classes) {
+      if (c.mark?.kind === 'dihedral' && c.mark.centralClass === '1') {
+        expect(delta(c)).toEqual(Value.of(square));
+      }
       if (c.mark?.kind === 'four-cycle') {
+        if (c.mark.exponent === 0) {
+          expect(delta(c)).toEqual(Value.of(square.mul((-1) ** ((qMod12 - 1) / 2))));
+        }
         compare(g, c, [zero, zero, q, zero, q], (-1) ** c.mark.exponent);
       }
     }

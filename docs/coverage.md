@@ -1413,11 +1413,12 @@ chosen local torus.
 [`splitF4OrdinaryCatalog({ qMod12 })`](f4-semisimple.md#ordinary-character-values)
 adds the ordinary characters in every series, all rational Jordan families
 and their exact degrees, class sizes and multiplicities. Every pair admits
-a symbolic torus projection. Individual values cover characteristic two,
-all uniform rows and the odd-field pairs independent of the signed middle
-Levi terms. In odd characteristic, slots 25–29 and the proper nonprincipal
-series still need the signed local transport on its support. The seven
-ambient cuspidal coordinates use the rational marks in the guide.
+an individual symbolic value and a separate torus projection, including
+in characteristics two and three. The [signed transport](f4-semisimple.md#the-signed-calculation-in-odd-characteristic)
+uses the actual relative action and marked classical Green functions.
+The catalog fixes the Spin₉ flag and cyclic origins intrinsically.
+Comparing a matrix or an external table requires the corresponding
+rational marks.
 
 ## Root datum conventions and names
 

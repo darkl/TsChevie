@@ -77,11 +77,10 @@ it('checks an external transposition comparison against the intrinsic class', ()
   expect(() => g.almostValue(30, c, { transpositionSign: -1 })).toThrow(/parity/);
   const other = g.classFamily(c.domain.id, '42(2),11');
   expect(g.almostValue(30, other)).toEqual(zero);
-  // The relative correction for this proper dual series uses a different
-  // comparison. The torus sum remains accessible on the signed support.
+  // The signed return is separate from the transposition comparison.
   const row = g.characterFamily('2.1:1', '11.');
   expect(row.uniformProjection(c).kind).toBe('uniform-projection');
-  expect(() => row.expression(c, { transpositionSign: 1 })).toThrow(/signed transport/);
+  expect(row.expression(c).kind).toBe('irreducible');
 });
 
 it('uses the two lengths of the reflecting twist in the five relative coordinates', () => {
@@ -106,14 +105,18 @@ it('uses the two lengths of the reflecting twist in the five relative coordinate
   expect([b, c].map((u) => g.almostValue(28, u))).toEqual([Value.of(q.pow(3)), Value.of(q.pow(2))]);
 });
 
-function relativePart(full: F4CharacterExpression, projection: F4CharacterExpression) {
+function relativePart(
+  full: F4CharacterExpression,
+  projection: F4CharacterExpression,
+  denominator: typeof q = q.sub(1),
+) {
   const differences = new Map<string, Value>();
   for (const [expr, sign] of [
     [full, 1],
     [projection, -1],
   ] as const) {
     for (const { coefficient, theta } of expr.terms) {
-      expect(theta.denominator).toEqual(q.sub(1));
+      expect(theta.denominator).toEqual(denominator);
       const key = theta.numerator
         .flat()
         .map((p) => p.toString())
@@ -155,6 +158,70 @@ it('pairs the nonprincipal middle term in all eight rational positions before sp
   }
   expect(difference(positive)).toEqual(expected(1));
   expect(difference(negative)).toEqual(expected(-1));
+});
+
+it('keeps the two affine phase translates when the active long roots are exchanged', () => {
+  const g = splitF4OrdinaryCatalog({ qMod12: 1 });
+  const split = g.classFamily('1.23:1', '2,2@0');
+  const exchanged = g.classFamily('1.23:s0s2s1s2s3s2s1s0s2', '2@0');
+  const row = g.characterFamily('2.1:1', 'B2');
+  const isolated = g.characterFamily('1.2.3.13:1', 'B2:11.');
+  // In the common pinning the transports taking the two long roots
+  // to roots 1,23 start with 013210 and 0123210. The relative
+  // reflections give four free minors and their negatives. For a
+  // conjugate pair the first digit has the additional shift q/2.
+  const minors = [
+    [4, 2, 4, 4],
+    [4, 2, 4, 0],
+    [0, 2, 4, 4],
+    [0, 2, -4, 0],
+  ];
+  for (const column of [split, exchanged]) {
+    let shift = q.mul(0);
+    if (column === exchanged) {
+      shift = q;
+    }
+    const expected = new Map<string, Value>();
+    for (const [a, b, c, d] of minors) {
+      for (const n of [1, -1]) {
+        const key = [
+          0,
+          0,
+          0,
+          shift.mul((n * a) / 2),
+          n * a,
+          n * b,
+          shift.mul((n * c) / 2),
+          n * c,
+          n * d,
+        ].join();
+        expected.set(key, Value.of(new Fraction(q, 2)));
+      }
+    }
+    expect(
+      relativePart(row.expression(column), row.uniformProjection(column), q.sub(1).mul(2)),
+    ).toEqual(expected);
+    // The dual isolated point is (2,3,4,2)/2. Its character has
+    // integral free coefficients and the constant shift ±q/2, so
+    // the mixed correction reverses sign for every odd q.
+    const scalar = new Map<string, Value>();
+    for (const n of [1, -1]) {
+      const unit = q.sub(1).mul(4 * n);
+      for (const last of [0, 1]) {
+        scalar.set(
+          [shift.mul(q.sub(1)).mul(2 * n), unit, unit.mul(last)].join(),
+          Value.of(new Fraction(q, 8)),
+        );
+      }
+    }
+    expect(
+      relativePart(
+        isolated.expression(column),
+        isolated.uniformProjection(column),
+        q.sub(1).mul(4),
+      ),
+    ).toEqual(scalar);
+  }
 });
 
 // F4(2) has a single parameter orbit on every nonempty domain except

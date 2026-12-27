@@ -143,21 +143,31 @@ counts the principal almost coordinates in one series. It can exceed
 the number of individually uniform rows, since linear combinations of
 nonuniform characters may be uniform.
 
-- In characteristic two, `expression` includes the relative and cuspidal
-  corrections for all series.
-- In odd characteristic, `expression` includes all contributions outside
-  the signed support of the middle Levi. On that support it also gives
-  individual rows independent of the signed terms. When a required
-  difference is unavailable, it raises a `RangeError`. The outstanding
-  calculation is the transport in Sections 7–8 of the
-  [split F₄ paper](https://github.com/darkl/TsChevie/blob/3bcb1825d5c0a3e5965787c5a6ef631cb92e45f2/papers/exceptional/f4/f4.pdf)
-  for the proper nonprincipal series. All 37 ambient slots are available.
-  The possible class-side records in Lübeck's numbering are 2, 3, 5, 8,
-  11, 12 and 16.
-- `g.almostValue(i, column)` uses zero-based Alvis–Carter coordinates,
-  with the 25 principal slots first. The seven cuspidal slots 30–36 are
-  available in all characteristics. At the identity semisimple part the
-  unipotent series uses the native unipotent values directly.
+`row.expression(column)` gives the individual value for every marked
+pair, including characteristics two and three. It combines the uniform
+sum with the relative and cuspidal coordinates of the
+[split F₄ paper](https://github.com/darkl/TsChevie/blob/3bcb1825d5c0a3e5965787c5a6ef631cb92e45f2/papers/exceptional/f4/f4.pdf).
+`g.almostValue(i, column)` uses zero-based Alvis–Carter coordinates.
+The 25 principal slots are followed by five relative slots and seven
+cuspidal ones. At the identity semisimple part the unipotent series
+uses the native unipotent values directly.
+
+```ts
+import { splitF4OrdinaryCatalog } from 'tschevie';
+
+const g = splitF4OrdinaryCatalog({ qMod12: 3 });
+const c = g.classFamily('0.1.2.15:1', '531(z)');
+const row = g.characterFamily('1.2.3.13:1', 'B2:1.1');
+const value = row.expression(c);
+c.splitFlag; // -1
+g.almostValue(26, c).toRationalPolynomial().toString(); // '-2q^3'
+value.specialize(3).a.toBigInt(); // -36n
+row.uniformProjection(c).specialize(3).a.toBigInt(); // -9n
+```
+
+Here both semisimple points are isolated. The phases on the odd
+branch reduce to signs. The uniform part is $-q^2$ and the signed
+term is $-q^3$. Replacing `531(z)` by `531(1)` reverses the latter.
 
 ### Rational marks
 
@@ -223,6 +233,61 @@ The relative columns (4)–(5) give the induction into the ambient group
 and either rank-three Levi. This keeps the central twist distinct from
 the two reflection lengths.
 
+### The signed calculation in odd characteristic
+
+Suppose $H=C_G(s)$. The signed contribution comes from two orthogonal
+long roots $a,b$ of $H$ for which $\gamma=(a+b)/2$ lies outside $H$.
+Their span cuts out a middle Levi $P$ in $G$. The relevant standard
+parabolic in $H$ has these two long simple roots. In $B_4$ the pair
+uses disjoint coordinate pairs, since a pair on the same two
+coordinates has its half-sum in $H$. In $C_m A_1$ one root must come
+from each factor for the same reason. In $A_3$ use the outer nodes.
+These choices account for one orbit in each of Lübeck's records
+2, 3, 5, 8, 11, 12 and 16.
+
+Use the positive reference of (23) on the two planes in the standard
+Levi. For rational planes it has square product of transvection
+coefficients. For conjugate planes the coefficient is a square in the
+quadratic extension. In the latter case the discriminant of the trace
+form cancels the exchange sign. In an order-two cyclic fibre `@0` is
+the positive reference and `@1` its opposite. For $SL_4$ and $SU_4$
+read this sign on the two graded blocks of an invariant plane as in
+(26). With an order-four mark the sign is $(-1)^j$. Indeed the signed
+combination $-A_{27}-A_{26}+A_{28}$ is $-q$ times the sign, and
+Section 9.1 gives its residue modulo four.
+
+To transport this reference, distinguish the action on the intermediate
+short root $\gamma$ from the permutation on the two long roots.
+The block interchange in $SL_4$ and the Spin plane interchange lift
+using the two long roots interchanging corresponding coordinates.
+Both are perpendicular to $\gamma$. A plane reversal in the spin
+factor uses the long root perpendicular to its active difference.
+The corresponding root strings through $\gamma$ have one term, giving
+scalar one. A perpendicular short root instead gives a three-term
+string and its reflection representative acts by $-1$ on the middle
+line. This contributes the permutation sign on the complementary
+symplectic coordinates, or the sign of the short spectator reflection.
+The symplectic Green function (25) already includes its separate
+cycle-sign factor. This accounts for the transported scalar in (23)
+without choosing Chevalley constants for individual external generators.
+
+For a proper dual series, use the relative group in the dual centralizer
+for the coefficients in (19). Match its two long primal roots with
+$a,b$ in that order. The eight Weyl frames differ by the pointwise
+stabilizer, the Weyl group of the perpendicular $B_2$. Let $h$ run
+through the normalizer of the positive pair in $W_H$. Correct an
+interchange by the reflection $\tau$ in $(a-b)/2$ to obtain an ordered
+action. The corrected normalizer acts freely on frames. Its kernel
+would have to be generated by $\tau$, which lies outside $W_H$.
+Taking one frame per orbit thus implements the double cosets of (10).
+
+If the return $hF_H$ interchanges the roots, use $\tau hF_H$ to match
+the prescribed relative element. Use the original $hF_H$ in the
+character pairing. Restoring this reflection can change the phase by
+a half-turn. For the ambient unipotent series all eight frames give
+conjugate ordered actions. Their count cancels the relative Weyl
+denominator in (19), leaving the average over the normalizer.
+
 ## How the counts are obtained
 
 The affine alcove description of semisimple classes gives the possible
@@ -284,6 +349,8 @@ gives the multiplicity. The sum over all rational types is $q^4$.
 The ordinary tests compare the class count, the dimension of the
 nonuniform complement and both group-order identities over $\mathbb Q[q]$
 on all nine branches. They also check the individual Steinberg values,
-the cubic and quartic phases, and the two relative reflection lengths.
+the cubic and quartic phases, the two relative reflection lengths,
+the signed Spin₉ matrix of Proposition 8.2 and the affine phase
+translations in the proper series.
 At $q=2$ a separate orthogonality check uses seven ordinary rows on
 all 95 rational classes. These comparisons use intrinsic labels.
