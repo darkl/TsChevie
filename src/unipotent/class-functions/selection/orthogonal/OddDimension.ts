@@ -11,7 +11,7 @@ import { oddColumns, symplecticColumns, reciprocalRows, orthogonalRow } from '..
 import { polynomial, type NativePoint } from '../Exact.js';
 import { coordinate, eigenvalue, primary, fixQuadraticSign } from '../Primary.js';
 import { selector, type Entry } from '../Selection.js';
-import type { OrdinaryCharacterSelector } from '../Types.js';
+import type { OrdinaryCharacterSelector, OrdinaryGroup } from '../Types.js';
 import type { Frame, Sign } from './Frame.js';
 
 type Parameter = OddOrthogonalJordanParameter | OddOrthogonalPolarParameter;
@@ -37,6 +37,7 @@ function* signs<T>(entry: Entry<T>): Generator<Entry<Marked<T>>, void, undefined
 export function oddDimension(
   { group, rank, scalar: scaled }: Frame,
   limit?: number,
+  target: OrdinaryGroup = group,
 ): OrdinaryCharacterSelector {
   const vector = rootdatum('so', group.dimension);
   const polar = { kind: 'sp', rank, characteristic: 2 } as const;
@@ -126,7 +127,7 @@ export function oddDimension(
     }
     return orthogonalCharacterExpression(vector, row, p, limit);
   }
-  return selector(group, rows, columns, (r, c) => {
+  return selector(target, rows, columns, (r, c) => {
     const e = expression(r, c);
     const terms = e.terms.map((t) => {
       if (group.characteristic === 2) {

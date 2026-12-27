@@ -32,9 +32,16 @@ import { mixedIndices } from './MixedSpinWeights.js';
 const zero = new Polynomial([]);
 const one = new Polynomial([1]);
 
-/** Marks shared by numeric and symbolic scalar assignments. */
+/** Optional local comparisons requested only after the pinned and lengthened
+ * reference cases have been exhausted. */
+export interface MixedComparisons<P> {
+  transportTuple(tuple: MixedSpinPosition<P>): PairedSpinTransport;
+  complete: NonNullable<MixedSpinPoint['complete']>;
+  completeVacuum: NonNullable<MixedSpinPoint['completeVacuum']>;
+}
 export interface MixedMarks<P>
   extends Pick<MixedSpinPoint, 'spinor' | 'transport' | 'complete' | 'completeVacuum'> {
+  readonly comparisons?: MixedComparisons<P>;
   transportTuple?(tuple: MixedSpinPosition<P>): PairedSpinTransport;
 }
 
@@ -111,6 +118,9 @@ function transport<P>(
   if (reference) {
     return { sign: 1 };
   }
+  if (point.comparisons !== undefined) {
+    return point.comparisons.transportTuple(tuple);
+  }
   throw new RangeError('Supply the transported regular sign for each mixed tuple');
 }
 
@@ -143,10 +153,11 @@ function assignment<P>(
       vector,
       {
         complete(flag: PairedSpinFlag) {
-          if (point.completeVacuum === undefined) {
+          const complete = point.completeVacuum ?? point.comparisons?.completeVacuum;
+          if (complete === undefined) {
             throw new RangeError('Supply the proper completion and family for the empty seed');
           }
-          return point.completeVacuum(flag);
+          return complete(flag);
         },
       },
       count,
@@ -166,6 +177,7 @@ function assignment<P>(
     point.complete?.bind(point),
     count,
     vacant,
+    point.comparisons?.complete,
   );
   if (local === undefined) {
     return;

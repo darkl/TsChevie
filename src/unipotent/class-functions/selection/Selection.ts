@@ -1,3 +1,4 @@
+import { ComparisonNeeded } from './spin/Comparisons.js';
 import { fieldDomain, groupKey } from './Field.js';
 import { exact, polynomial, readPoint, type NativePoint } from './Exact.js';
 import type {
@@ -200,7 +201,10 @@ export function selector<R, C>(
       c = classes.lookup(classId);
     chart(r.family, characterChart);
     chart(c.family, classChart);
-    const { columns, determinant } = input;
+    const { columns, determinant, spin } = input;
+    if (spin !== undefined && r.family.domain.kind !== 'four-sets') {
+      throw new RangeError('Spin comparisons require a marked Spin spectrum');
+    }
     if (determinant !== undefined && c.family.domain.kind !== 'determinant') {
       throw new RangeError('Determinant comparisons require a type A determinant family');
     }
@@ -219,6 +223,7 @@ export function selector<R, C>(
       throw new RangeError('Unexpected connected SO comparison for this class');
     }
     const selection = {
+      ...(spin !== undefined && { spin: structuredClone(spin) }),
       ...(determinant !== undefined && { determinant: { ...determinant } }),
       ...(columns !== undefined && { columns: { ...columns } }),
       characterId,
@@ -256,6 +261,17 @@ export function selector<R, C>(
         };
       }
       return actions.read(page);
+    },
+    nextComparison(input: OrdinarySelection) {
+      try {
+        pair(input);
+        return null;
+      } catch (error) {
+        if (error instanceof ComparisonNeeded) {
+          return error.request;
+        }
+        throw error;
+      }
     },
     expression(input: OrdinarySelection, terms: OrdinaryPageRequest = {}) {
       const { character, column, selection, prepared } = pair(input);

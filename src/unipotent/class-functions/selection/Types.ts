@@ -33,7 +33,11 @@ import type {
   SpinSelectionPhase,
   SpinSelectionMark,
   ConnectedComparison,
-} from './SpinTypes.js';
+  OrdinarySpinChoices,
+  SpinComparisonRequest,
+  SpinFrameCondition,
+  OrdinaryHalfSpinPhase,
+} from './spin/Types.js';
 import type { SymbolicElement, SymbolicClassCondition } from '../symbolic/SymbolicElementTypes.js';
 import type { EigenvalueExpression } from '../symbolic/ExpressionTypes.js';
 import type { ReeG2ClassMark } from '../irreducible/ree-g2/Marks.js';
@@ -252,6 +256,8 @@ export interface OrdinarySelection {
   readonly classChart?: number;
   /** Override the intrinsic determinant origin or the absolute-trace additive scale. */
   readonly determinant?: IntermediateTypeAMarks;
+  /** Local Spin comparisons on this pair, in the selected rational frames. */
+  readonly spin?: OrdinarySpinChoices;
 }
 
 /** Use decimal strings for large integers. Eigenvalues are turns n/d in the native compatible generator system. */
@@ -274,6 +280,7 @@ export type OrdinaryCharacterCondition = Exclude<
  * Cyclic phases use [1] for empty tuples. Affine phases prepend 1 on both sides. */
 export type OrdinaryPhase =
   | OrdinaryDeterminantPhase
+  | OrdinaryHalfSpinPhase
   | SpinSelectionPhase
   | {
       readonly kind: 'eigenvalues';
@@ -302,6 +309,7 @@ export type OrdinaryValue =
       readonly kind: 'cases';
       readonly branches: readonly {
         readonly condition:
+          | SpinFrameCondition
           | OrdinaryGaussCondition
           | {
               readonly kind: 'residue';
@@ -344,6 +352,9 @@ export interface OrdinaryCharacterSelector {
   characters(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
   /** Page the normalizer action on the ambient point columns of an affine or Smith chart. */
   normalizer(id: string, page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryRationalMatrix>;
+  /** Ask for the next missing local Spin mark after selecting any connected columns.
+   * Copy the chosen value to spin.answers[request.id] and repeat up to null. */
+  nextComparison(selection: OrdinarySelection): SpinComparisonRequest | null;
   /** Prepare the actual value, paging the phase sum separately from the two catalogs. */
   expression(selection: OrdinarySelection, terms?: OrdinaryPageRequest): OrdinaryExpression;
   /** Validate a concrete point with the native evaluator and return the exact value. */

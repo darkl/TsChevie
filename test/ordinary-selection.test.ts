@@ -258,7 +258,10 @@ it('keeps both ordered Weil constituents on each rational Sp₂ transvection', (
       if (value.kind !== 'cases') {
         throw new Error('Expected the two residue classes');
       }
-      expect(value.branches.map((b) => b.condition.residue)).toEqual([1, 3]);
+      expect(value.branches.map((b) => b.condition)).toMatchObject([
+        { residue: 1 },
+        { residue: 3 },
+      ]);
       const sign = (-1) ** (1 + i + j);
       const term = value.branches[1].terms.items[0].coefficient;
       expect(real(term)).toEqual([

@@ -66,6 +66,10 @@ export interface FaithfulSpinPacketPoint<Start = SpinPacketStart>
     | 'completeVacuum'
   > {
   readonly primary: readonly (SignedSpinFixed | SpinPacketOrbit)[];
+  /** Use only for positions without an intrinsic reference. */
+  readonly comparisons?: import('../mixed/MixedSpinLocal.js').MixedComparisons<Start>;
+  /** Resolve the proper pullback only when the two Ω classes need a choice. */
+  pullbackSpinor?(): Sign;
   /** Supply tuple transport when one common sign does not specify the regular comparisons. */
   transportTuple?(tuple: MixedSpinPosition<Start>): PairedSpinTransport;
 }

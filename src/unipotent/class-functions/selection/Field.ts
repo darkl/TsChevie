@@ -66,6 +66,16 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
       return group;
     case 'spin':
     case 'omega':
+    case 'pomega':
+    case 'half-spin':
+    case 'half-spin-image':
+      if ('characteristic' in group) {
+        if (group.characteristic !== 2 || 'qMod8' in group || 'sector' in group) {
+          throw new RangeError('At two omit the odd residue and restriction sector');
+        }
+        characteristic = 2;
+        break;
+      }
       characteristic = 'odd';
       residues.push({ modulus: 8, residue: group.qMod8 });
       break;
@@ -139,7 +149,7 @@ export interface OrdinaryGroupChoice {
   readonly size?: {
     readonly key: 'dimension' | 'rank';
     readonly minimum: number;
-    readonly step: 1 | 2;
+    readonly step: 1 | 2 | 4;
   };
 }
 
@@ -231,14 +241,27 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
         add({ kind: 'plane', group, form, qMod4 });
       }
     }
-    for (const kind of ['spin', 'omega'] as const) {
-      for (const qMod8 of [1, 3, 5, 7] as const) {
-        const initial = { kind, form, qMod8, sector: 'unsplit' } as const;
-        if (form === 'split') {
-          add({ ...initial, dimension: 3 }, { key: 'dimension', minimum: 3, step: 1 });
-        } else {
-          add({ ...initial, dimension: 4 }, { key: 'dimension', minimum: 4, step: 2 });
+    for (const kind of ['spin', 'omega', 'pomega'] as const) {
+      for (const d of [3, 4]) {
+        if (form === 'nonsplit' && d === 3) {
+          continue;
         }
+        const size = { key: 'dimension', minimum: d, step: 2 } as const;
+        const frame = { kind, form, dimension: d };
+        add({ ...frame, characteristic: 2 }, size);
+        for (const qMod8 of [1, 3, 5, 7] as const) {
+          add({ ...frame, qMod8 }, size);
+        }
+      }
+    }
+  }
+  for (const kind of ['half-spin', 'half-spin-image'] as const) {
+    const size = { key: 'dimension', minimum: 8, step: 4 } as const;
+    for (const quotient of [0, 1] as const) {
+      const frame = { kind, quotient, dimension: 8, form: 'split' } as const;
+      add({ ...frame, characteristic: 2 }, size);
+      for (const qMod8 of [1, 3, 5, 7] as const) {
+        add({ ...frame, qMod8 }, size);
       }
     }
   }

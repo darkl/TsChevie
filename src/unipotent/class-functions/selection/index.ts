@@ -14,8 +14,8 @@ export {
   ordinarySelectionGroups,
   type OrdinaryGroupChoice,
 } from './Field.js';
-import { spin } from './Spin.js';
-export type * from './SpinTypes.js';
+import { spin } from './spin/Catalog.js';
+export type * from './spin/Types.js';
 import { reciprocal } from './Reciprocal.js';
 import { reeG2, reeF4, splitF4 } from './Exceptional.js';
 import { e8 } from './E8.js';
@@ -28,7 +28,7 @@ export type * from './Types.js';
 // Reject them before deriving either a field condition or a replay key.
 const determinantOptions = ['dimension', 'fieldIndex'];
 const symplecticOptions = ['rank', 'characteristic', 'qMod4'];
-const spinOptions = ['dimension', 'form', 'sector', 'qMod8'];
+const spinOptions = ['dimension', 'form', 'sector', 'qMod8', 'characteristic'];
 const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   sl: determinantOptions,
   su: determinantOptions,
@@ -47,6 +47,9 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   orthogonal: ['group', 'form', 'dimension', 'characteristic', 'qMod4'],
   spin: spinOptions,
   omega: spinOptions,
+  pomega: spinOptions,
+  'half-spin': [...spinOptions, 'quotient'],
+  'half-spin-image': [...spinOptions, 'quotient'],
   plane: ['group', 'form', 'qMod4'],
   suzuki: ['mParity'],
   'ree-g2': ['mParity'],
@@ -124,6 +127,9 @@ export function ordinaryCharacterSelector(
       return orthogonalSelector(group, maximumTerms);
     case 'spin':
     case 'omega':
+    case 'pomega':
+    case 'half-spin':
+    case 'half-spin-image':
       return spin(group);
     case 'plane':
     case 'suzuki':

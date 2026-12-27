@@ -16,7 +16,7 @@ import type { NativePoint } from '../Exact.js';
 import { selector, type Prepared } from '../Selection.js';
 import { primary, fixQuadraticSign } from '../Primary.js';
 import { validateStarts, multiplierExponent, descendTerm } from '../ReciprocalDescent.js';
-import type { OrdinaryCharacterSelector } from '../Types.js';
+import type { OrdinaryGroup, OrdinaryCharacterSelector } from '../Types.js';
 import { frame, type Frame } from './Frame.js';
 import { rows, type Row } from './Characters.js';
 import { evenColumns, evenMultiplier, type Column, type Isometry } from './Columns.js';
@@ -153,13 +153,14 @@ function columns(f: Frame) {
 export function orthogonalSelector(
   group: OrdinaryOrthogonalGroup,
   limit?: number,
+  target: OrdinaryGroup = group,
 ): OrdinaryCharacterSelector {
   const f = frame(group);
   if (group.dimension % 2 === 1) {
-    return oddDimension(f, limit);
+    return oddDimension(f, limit, target);
   }
   return selector(
-    group,
+    target,
     () => rows(f),
     () => columns(f),
     (r, c) => prepare(f, r, c, limit),

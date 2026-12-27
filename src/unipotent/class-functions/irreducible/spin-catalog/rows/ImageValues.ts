@@ -57,6 +57,7 @@ export function imageFormula(
   source: SpinCharacterFamily,
   column: HalfSpinImageFamily,
   marks: HalfSpinRowMarks,
+  comparisons?: Pick<HalfSpinRowMarks, 'calibrationPoint'>,
 ): HalfSpinImageFormula {
   const { residue, dimension } = family;
   const {
@@ -109,7 +110,7 @@ export function imageFormula(
       return { kind: 'sum', source, terms };
     }
     const indices = members(family, source, marks.diagonalCocycle);
-    const expression = signedSpinPacketExpression(data.label, point, residue);
+    const expression = signedSpinPacketExpression(data.label, point, residue, comparisons);
     return { kind: 'packet', source, expression, members: indices };
   }
   const frame = { odd: false, domain: { dimension }, ...quadraticSigns(BigInt(residue)) };
@@ -146,6 +147,18 @@ export function imageValue(
     selected = { ...marks, diagonalCocycle: parameter.diagonalCocycle };
   }
   const formula = imageFormula(family, image.family, column.family, selected);
+  return imagePolynomial(formula, fieldSize, residues, eigenvalues, marks.calibrationPoint);
+}
+
+/** Resolve a prepared restriction in the canonical four-set coordinates.
+ * The caller validates the central source and the marked class before entry. */
+export function imagePolynomial(
+  formula: HalfSpinImageFormula,
+  fieldSize: bigint,
+  residues: readonly bigint[],
+  eigenvalues: HalfSpinImageClass['image']['eigenvalues'],
+  calibrationPoint?: HalfSpinRowMarks['calibrationPoint'],
+): Polynomial {
   switch (formula.kind) {
     case 'constant':
       return formula.value;
@@ -161,12 +174,12 @@ export function imageValue(
         fieldSize,
         eigenvalues,
         character: residues,
-        ...(marks.calibrationPoint && { calibrationPoint: marks.calibrationPoint }),
+        ...(calibrationPoint !== undefined && { calibrationPoint }),
       });
       return formula.members.reduce((sum, i) => sum.add(values[i]), new Polynomial([]));
     }
     case 'ordinary': {
-      const data = image.family.source;
+      const data = formula.source.source;
       if (data.kind === 'paired') {
         throw new Error('Expected ordinary weights');
       }

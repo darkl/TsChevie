@@ -172,13 +172,19 @@ export function* eligibleVectorStarts(
  * variable central phase picks one of the two orientations at each tuple. */
 export function* quotientSources(
   domain: SpinDomain,
-  quotient: 0 | 1,
+  quotient: 0 | 1 | 'projectiveOmega',
   coveringSign?: Sign,
 ): Generator<readonly SpinCharacterFamily[], void, undefined> {
-  const target = { quotient };
+  let target: SpinCharacterTarget = 'projectiveOmega';
+  if (quotient !== 'projectiveOmega') {
+    target = { quotient };
+  }
   let signs: readonly Sign[] = [1, -1];
   if (coveringSign !== undefined) {
     signs = [checkedSign(coveringSign, 'Covering sign')];
+  }
+  if (quotient === 'projectiveOmega') {
+    signs = [1];
   }
   const select = familySelector(domain, target);
   for (const spectrum of spinSpectra(domain, signs)) {

@@ -119,6 +119,7 @@ export function triangularTarget(
   seed: Seed,
   complete: Completion | undefined,
   count: () => void,
+  compare?: Completion,
 ): LocalTwist {
   const rank = (primaryBlockSize(block) - seed.size) / 4;
   const primitive = seed.primitive ?? block.signs[0];
@@ -144,9 +145,10 @@ export function triangularTarget(
         return zero;
       }
       count();
-      if (complete !== undefined) {
+      const resolve = complete ?? compare;
+      if (resolve !== undefined) {
         const frame = Object.freeze({ index: seed.index, primary, columns, residual });
-        return one.scale(checkedSign(complete(frame), 'Flag completion'));
+        return one.scale(checkedSign(resolve(frame), 'Flag completion'));
       }
       // With one surviving model its sign can be included in the
       // transported tuple. Distinct models need their relative signs.
@@ -177,6 +179,7 @@ export function triangularTargets(
   complete: Completion | undefined,
   count: () => void,
   empty?: (block: SignedSpinFixed, index: number) => LocalTwist,
+  compare?: Completion,
 ): { readonly targets: readonly LocalTwist[]; readonly referenceOnly: boolean } | undefined {
   const targets: LocalTwist[] = [];
   let fixed = 0;
@@ -207,7 +210,7 @@ export function triangularTargets(
     if (excess === 0 && start.primitive !== undefined && block.signs[0] !== start.primitive) {
       return;
     }
-    targets.push(triangularTarget(vector, block, index, start, complete, count));
+    targets.push(triangularTarget(vector, block, index, start, complete, count, compare));
   }
   if (fixed !== Number(first.size > 0) + Number(second.size > 0)) {
     return;

@@ -64,7 +64,7 @@ export function resolveGraph<T extends { readonly contribution: Polynomial }>(
 
 /** Pull back by h₀. Without odd chains the SO class stays fixed but its two Ω classes need a comparison of proper conjugators. */
 export function graphPullback<
-  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'>,
+  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'> & { pullbackSpinor?(): Sign },
   T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
 >(
   vector: SpinLift,
@@ -82,7 +82,7 @@ export function graphPullback<
 /** Transport each coefficient before combining determinant monomials. */
 export function graphPullbackTerms<
   V extends SpinLiftShape,
-  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'>,
+  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'> & { pullbackSpinor?(): Sign },
   T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
 >(
   vector: V,
@@ -99,7 +99,10 @@ export function graphPullbackTerms<
     if (terms.length === 0) {
       return terms;
     }
-    const spinor = checkedSign(point.conjugateSpinor, 'Spinor mark after nonsquare pullback');
+    const spinor = checkedSign(
+      point.conjugateSpinor ?? point.pullbackSpinor?.(),
+      'Spinor mark after nonsquare pullback',
+    );
     if (spinor === point.spinor) {
       return terms;
     }
