@@ -3,14 +3,9 @@ import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Fraction } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { f4CharacterData } from '../../../exceptional/F4Characters.js';
 import { valueProduct, rationalValue } from '../../../green/factorization/GreenPolynomials.js';
+import { productIndices } from '../../../products/ProductCombinatorics.js';
 import type { F4CharacterSeries } from './Catalog.js';
-import {
-  cartesian,
-  greenProduct,
-  returnPolynomial,
-  type Factor,
-  type LocalModel,
-} from './Factors.js';
+import { greenProduct, returnPolynomial, type Factor, type LocalModel } from './Factors.js';
 import type { MarkedColumn } from './Jordan.js';
 import { localWeyl, type LocalWeyl, type TorusType } from './Weyl.js';
 import type { F4ParameterDomain } from './Parameters.js';
@@ -112,7 +107,7 @@ function expansion(data: Frame, indices: readonly number[], degree: Fraction, am
 /** Construct unipotent labels on the dual centralizer, one per Frobenius orbit of factors. */
 export function jordanRows(domain: F4CharacterSeries, data: Frame, ambient: LocalModel): Row[] {
   const { factors } = data;
-  return cartesian(factors.map((f) => f.model.labels.length)).map((indices) => {
+  return productIndices(factors.map((f) => f.model.labels.length)).map((indices) => {
     const label = factors.map((f, i) => f.model.labels[indices[i]]).join(',') || '1';
     const degrees = factors.map(({ model, exchange }, i) =>
       returnPolynomial(model.degrees[indices[i]], exchange),

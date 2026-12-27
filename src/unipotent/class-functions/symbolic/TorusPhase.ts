@@ -68,9 +68,63 @@ export function torusPhaseNumerator(
 
 type Entry = LaurentPolynomial | Poly;
 type Residues = readonly (number | bigint)[];
-interface PolynomialChart {
-  readonly numerator: readonly (readonly Entry[])[];
-  readonly denominator: Entry;
+interface PolynomialChart<P extends Entry = Entry> {
+  readonly numerator: readonly (readonly P[])[];
+  readonly denominator: P;
+}
+
+/** The constant term has zero phase, including when both parameters are fixed. */
+export function constantPhase<P extends Entry>(
+  height: number,
+  width: number,
+  zero: P,
+  one: P,
+): PolynomialChart<P> {
+  const numerator = freezePolynomialMatrix(
+    Array.from({ length: height }, () => Array<P>(width).fill(zero)),
+  );
+  return Object.freeze({ numerator, denominator: one });
+}
+
+/** Homogeneous coordinates for an affine Smith chart, including its translation. */
+export function affineColumn(values: Residues): bigint[] {
+  return [1n, ...values.map(integer)];
+}
+
+interface PhaseTerm {
+  readonly coefficient: Poly;
+  readonly theta: PolynomialChart<LaurentPolynomial>;
+}
+
+/**
+ * Collect equal formal phases before specialising either marked point.
+ * Distinct transporters contribute with multiplicity. Order of first
+ * occurrence is preserved, and exact cancellations leave no zero terms.
+ */
+export class TorusSum {
+  private readonly entries = new Map<string, PhaseTerm>();
+
+  /** Add an entire orbit contribution with its Laurent denominator. */
+  add(coefficient: Poly, theta: PhaseTerm['theta']): void {
+    if (coefficient.isZero) {
+      return;
+    }
+    const key = theta.denominator + '|' + theta.numerator.join(';');
+    const previous = this.entries.get(key);
+    if (previous !== undefined) {
+      coefficient = coefficient.add(previous.coefficient);
+    }
+    if (coefficient.isZero) {
+      this.entries.delete(key);
+    } else {
+      this.entries.set(key, Object.freeze({ coefficient, theta }));
+    }
+  }
+
+  /** Return the exact collected terms with their original charts. */
+  terms(): readonly PhaseTerm[] {
+    return Object.freeze([...this.entries.values()]);
+  }
 }
 
 /** Make the rows and the containing polynomial matrix immutable. */

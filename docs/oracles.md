@@ -1907,6 +1907,29 @@ The complete inventory runs in fast CI and in both installed-fixture entry
 points without Julia. The [class guide](unipotent-data.md#unitary-type-a-class-metadata)
 explains formal catalogs, field selection and class/character coordinates.
 
+## E₆ and ²E₆ in characteristic two
+
+The [adjoint](e6-adjoint-even.md#method-and-checks) and
+[central-form](e6-cubic-even.md#ordering-and-checks) guides specify the
+parameter conventions. The following checks have different scopes.
+
+- `e6-green.test.ts` compares both complete principal Green matrices
+  with the Malle data in GenericCharacterTables.jl.
+- `e6-jordan.test.ts` and `e6-cubic-catalog.test.ts` compare the polynomial
+  degree distributions with [Lübeck's lists](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/index.html?LANG=en).
+  Combine terms with the same degree over the rational polynomial ring
+  before hashing the sorted coefficient pairs. The tests give the two
+  integer scales for each digest. Specialization can make distinct
+  polynomial degrees coincide.
+- `e6-values.test.ts` and `e6-cubic-values.test.ts` compare selected
+  entries with CTblLib 1.3.11. The latter records the two entries of
+  each ordered pure block and mixed differences for the two D series.
+  Its projective column comparison uses a specified central section.
+- `e6-cubic-phases.test.ts` checks the Green inner products and
+  rank-seven torus exponents as polynomial identities. Its line-action
+  comparisons evaluate the phases at specified fields and retain the
+  complete Green coefficient polynomials.
+
 ## Split F₄ class metadata
 
 `f4-class-metadata.json` uses the public MIT Chevie.jl revision

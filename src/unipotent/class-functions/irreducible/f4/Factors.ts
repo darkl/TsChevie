@@ -191,15 +191,6 @@ export function returnPolynomial(p: ValuePolynomial, exchange: boolean): ValuePo
   return p;
 }
 
-/** Ordered tensor indices, including the single empty tuple for an ambient torus. */
-export function cartesian(sizes: readonly number[]): number[][] {
-  let rows: number[][] = [[]];
-  for (const n of sizes) {
-    rows = rows.flatMap((row) => Array.from({ length: n }, (_, i) => [...row, i]));
-  }
-  return rows;
-}
-
 /** Tensor product of the ordinary Green entries in one relative position. */
 export function greenProduct(
   factors: readonly Factor[],

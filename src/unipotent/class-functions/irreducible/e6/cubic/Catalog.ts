@@ -5,7 +5,6 @@ import { RationalLaurentPolynomial as Count } from '../../../../../algebra/Ratio
 import { rootdatum } from '../../../../../rootdata/RootDatumConstructors.js';
 import { spets, type RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { rationalValue } from '../../../../green/factorization/GreenPolynomials.js';
-import { cartesian } from '../../f4/Factors.js';
 import { adjointE6Catalog, type AdjointE6Catalog, type E6ClassFamily } from '../Catalog.js';
 import { e6Factors } from '../Factors.js';
 import {
@@ -14,7 +13,7 @@ import {
   connectedWeight,
   jordan,
   rotation,
-  tensor,
+  connectedRows,
   type E6Weight,
   type E6Character,
   type E6JordanClass,
@@ -128,7 +127,7 @@ function rows(
     .shift(d.centralizer.W.N - a.group.W.N);
   const result: CubicE6Character[] = [];
   const seen = new Set<string>();
-  for (const indices of cartesian(frame.map((f) => f.model.rowLabels.length))) {
+  for (const { indices, label, degree: parent } of connectedRows(frame, index)) {
     if (group !== 'regular' && seen.has(indices.join())) {
       continue;
     }
@@ -137,12 +136,10 @@ function rows(
     seen.add(image.join());
     seen.add(rotate(image).join());
     const split = group !== 'regular' && d.componentOrder === 3 && fixed;
-    const local = rationalValue(tensor(frame, (f, i) => f.model.values[indices[i]][0]));
-    const degree = new Count(
-      index.mul(local.numerator),
-      local.denominator * BigInt(cubicIndex(split)),
-    );
-    const label = frame.map((f, i) => f.model.rowLabels[indices[i]]).join(',') || '1';
+    let degree = parent;
+    if (split) {
+      degree = new Count(parent.numerator, parent.denominator * 3n);
+    }
     const row = connectedWeight(d, indices, frame);
     for (const p of parts) {
       if (split) {

@@ -10,7 +10,8 @@ import {
 } from '../../../green/ValueTables.js';
 import type { LocalComponent } from '../odd-symplectic/LocalTraces.js';
 import type { F4ClassFamily } from './Catalog.js';
-import { cartesian, returnPolynomial, type Factor } from './Factors.js';
+import { productIndices } from '../../../products/ProductCombinatorics.js';
+import { returnPolynomial, type Factor } from './Factors.js';
 
 /** Component information additional to the native unipotent column. Exponents use positive Lang transport. */
 export type F4JordanMark =
@@ -68,7 +69,7 @@ function productClasses(
   tables: readonly ExactSymbolicValueTable[],
   factors: readonly Factor[],
 ): LocalClass[] {
-  return cartesian(tables.map((t) => t.columnNames.length)).map((columns) => {
+  return productIndices(tables.map((t) => t.columnNames.length)).map((columns) => {
     const labels = tables.map((t, i) => t.columnNames[columns[i]]);
     const sizes = tables.map((t, i) =>
       returnPolynomial(t.cardClass[columns[i]], factors[i].exchange),

@@ -266,6 +266,7 @@ evaluator provides an independent specialization check.
 [split G₂](g2-character-values.md) and [Ree](ree-g2.md) expressions
 share exact phase and coefficient evaluation. Each family validates its
 own parameter tuples, including those on which the value is zero.
+
 For [split F₄](f4-semisimple.md), `irreducible/f4/Strata.ts` constructs
 the two embedded centralizers and their Weyl actions. `Parameters.ts`
 uses their common lattice relations and retains the affine component
@@ -283,6 +284,21 @@ centres and counts regular orbits. `Parameters.ts` checks the cyclic
 digits and root exclusions on both sides. `Green.ts` and `Values.ts`
 combine the Fourier blocks, local Green functions and torus phases for
 `Catalog.ts`. `Boundary.ts` resolves the restrictions to the Tits group.
+
+In characteristic two, [adjoint E₆ and ²E₆](e6-adjoint-even.md) use
+`irreducible/e6/Centres.ts` for both integral lattices. `Factors.ts` and
+`Jordan.ts` attach connected labels and degrees. `Tori.ts` enumerates
+rational positions and `Signed.ts` supplies the nonprincipal corrections.
+The [central forms](e6-cubic-even.md) use the same local data.
+`cubic/Fibres.ts` separates the three central congruences.
+`cubic/Seeds.ts` matches translating components to inducing tori, and
+`cubic/Induction.ts` computes the fixed double cosets. `cubic/Values.ts`
+combines both ordered Fourier terms with the parent value.
+
+Split F₄ and both E₆ forms enumerate local tensor factors using
+`products/ProductCombinatorics.ts` in last-factor-fastest order.
+`TorusSum` in `symbolic/TorusPhase.ts` combines equal affine phases,
+keeping their full denominators and the multiplicity of each transporter.
 
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and

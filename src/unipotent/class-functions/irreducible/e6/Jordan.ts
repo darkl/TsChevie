@@ -5,7 +5,7 @@ import {
 } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { rationalValue, valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
-import { cartesian } from '../f4/Factors.js';
+import { productIndices } from '../../../products/ProductCombinatorics.js';
 import {
   adjointE6Catalog,
   type AdjointE6Catalog,
@@ -145,7 +145,7 @@ export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
   const rotate = rotation(domain, frame);
   const classes: E6JordanClass[] = [];
   const seen = new Set<string>();
-  for (const columns of cartesian(frame.map((f) => f.model.classLabels.length))) {
+  for (const columns of productIndices(frame.map((f) => f.model.classLabels.length))) {
     if (!unfold && seen.has(columns.join())) {
       continue;
     }
@@ -190,16 +190,21 @@ export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
   return classes;
 }
 
+/** The same ordered local labels and degrees occur before every central restriction. */
+export function connectedRows(
+  frame: readonly E6Factor[],
+  index: E6CharacterSeries['semisimpleDegree'],
+) {
+  return productIndices(frame.map((f) => f.model.rowLabels.length)).map((indices) => {
+    const label = frame.map((f, i) => f.model.rowLabels[indices[i]]).join(',') || '1';
+    const local = rationalValue(tensor(frame, (f, i) => f.model.values[indices[i]][0]));
+    return { indices, label, degree: new Fraction(index.mul(local.numerator), local.denominator) };
+  });
+}
+
 function ordinary(domain: E6CharacterSeries) {
   const frame = e6Factors(domain);
-  return cartesian(frame.map((f) => f.model.rowLabels.length)).map((indices) => {
-    const label = frame.map((f, i) => f.model.rowLabels[indices[i]]).join(',') || '1';
-    const degree = rationalValue(
-      valueProduct([
-        domain.semisimpleDegree,
-        tensor(frame, (f, i) => f.model.values[indices[i]][0]),
-      ]),
-    );
+  return connectedRows(frame, domain.semisimpleDegree).map(({ indices, label, degree }) => {
     const item: E6Character = Object.freeze({
       domain,
       label,

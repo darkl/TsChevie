@@ -2,8 +2,10 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE, ZERO, LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import { identity, type Matrix } from '../../../../algebra/Matrix.js';
-import { integer } from '../../../../algebra/Rational.js';
 import {
+  affineColumn,
+  constantPhase,
+  TorusSum,
   freezePolynomialMatrix,
   torusEvaluation,
   torusPhaseNumerator,
@@ -60,10 +62,7 @@ export function pairing(x: E6Chart, y: E6Chart) {
     }
     return result;
   }
-  const constant = Object.freeze({
-    numerator: freezePolynomialMatrix(x.numerator[0].map(() => y.numerator[0].map(() => ZERO))),
-    denominator: ONE,
-  });
+  const constant = constantPhase(x.numerator[0].length, y.numerator[0].length, ZERO, ONE);
   return function phase(D?: Matrix, A: Matrix = I): E6CharacterTerm['theta'] {
     if (D === undefined) {
       return constant;
@@ -159,23 +158,12 @@ export function adjointE6Character(
     delta = -1;
   }
   const project = options.projection === 'uniform';
-  const terms = new Map<string, E6CharacterTerm>();
+  const terms = new TorusSum();
   const add: E6Sink = (value, D, A) => {
     if (value.isZero) {
       return;
     }
-    const theta = phase(D, A);
-    const key = theta.numerator.join(';');
-    const previous = terms.get(key);
-    let coefficient = value;
-    if (previous !== undefined) {
-      coefficient = value.add(previous.coefficient);
-    }
-    if (coefficient.isZero) {
-      terms.delete(key);
-    } else {
-      terms.set(key, Object.freeze({ coefficient, theta }));
-    }
+    terms.add(value, phase(D, A));
   };
   if (r.type === 'E6') {
     // The same linear character multiplies the principal and signed terms.
@@ -194,14 +182,14 @@ export function adjointE6Character(
       properCorrection(row, column, delta, add);
     }
   }
-  const collected = Object.freeze([...terms.values()]);
+  const collected = terms.terms();
   const evaluate = torusEvaluation(
     collected,
     (size, k, j) => {
       r.point(size, k, characterChart);
       c.point(size, j, classChart);
     },
-    (values) => [1n, ...values.map(integer)],
+    affineColumn,
   );
   let kind: E6CharacterExpression['kind'] = 'irreducible';
   if (project) {

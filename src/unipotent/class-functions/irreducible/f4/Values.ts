@@ -1,9 +1,10 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE, ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
-import { integer } from '../../../../algebra/Rational.js';
 import {
-  freezePolynomialMatrix,
+  affineColumn,
+  constantPhase,
+  TorusSum,
   torusEvaluation,
   type TorusEvaluation,
 } from '../../symbolic/TorusPhase.js';
@@ -90,11 +91,8 @@ export function expression(
   const c = column.family.domain;
   const x = markedChart(domain.charts, marks.characterMark);
   const y = markedChart(c.charts, marks.classMark);
-  const constant = Object.freeze({
-    numerator: freezePolynomialMatrix(x.numerator[0].map(() => y.numerator[0].map(() => ZERO))),
-    denominator: ONE,
-  });
-  const terms = new Map<string, F4CharacterTerm>();
+  const constant = constantPhase(x.numerator[0].length, y.numerator[0].length, ZERO, ONE);
+  const terms = new TorusSum();
   const add: Sink = (coefficient, action, transporter) => {
     if (coefficient.isZero) {
       return;
@@ -103,16 +101,7 @@ export function expression(
     if (action !== undefined && transporter !== undefined) {
       theta = markedExponent(domain, x, y, action, transporter);
     }
-    const key = JSON.stringify(theta);
-    const previous = terms.get(key);
-    if (previous) {
-      coefficient = coefficient.add(previous.coefficient);
-    }
-    if (coefficient.isZero) {
-      terms.delete(key);
-    } else {
-      terms.set(key, Object.freeze({ coefficient, theta }));
-    }
+    terms.add(coefficient, theta);
   };
   if (domain.type === 'F4') {
     add(ambientValue(row.indices[0], column, ambient, marks, project));
@@ -126,14 +115,14 @@ export function expression(
   if (project && !row.uniform) {
     kind = 'uniform-projection';
   }
-  const collected = Object.freeze([...terms.values()]);
+  const collected = terms.terms();
   const evaluation = torusEvaluation(
     collected,
     (size, k, j) => {
       domain.point(size, k, x.mark);
       c.point(size, j, y.mark);
     },
-    (values) => [1n, ...values.map(integer)],
+    affineColumn,
   );
   return Object.freeze({
     kind,

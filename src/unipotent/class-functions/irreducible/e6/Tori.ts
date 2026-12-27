@@ -3,7 +3,7 @@ import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/Cyclotomi
 import { multiply, transpose, integerInverse, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { cartesian } from '../f4/Factors.js';
+import { productIndices } from '../../../products/ProductCombinatorics.js';
 import { adjointE6Green } from './Green.js';
 import { e6Frame, tensor, type E6Weight, type E6JordanClass } from './Jordan.js';
 import type { E6ParameterDomain } from './Parameters.js';
@@ -36,7 +36,7 @@ export function tori(label: E6Weight | E6JordanClass): readonly Torus[] {
   const factors = e6Frame(label);
   const local = factors.map((f) => f.model.tori());
   const { torusOrders } = adjointE6Green(domain.field.form);
-  const result = cartesian(local.map((t) => t.length)).map((indices) => {
+  const result = productIndices(local.map((t) => t.length)).map((indices) => {
     const chosen = local.map((t, i) => t[indices[i]]);
     const word = chosen.flatMap((t, i) => t.word.map((j) => factors[i].cycle[0][j]));
     let action: Matrix = multiply(wordMatrix(W, word), F);

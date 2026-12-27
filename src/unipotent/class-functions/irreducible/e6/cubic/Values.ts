@@ -2,8 +2,13 @@ import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/Cyclot
 import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
 import { q, ZERO } from '../../../../../algebra/LaurentPolynomial.js';
 import { fractions, inverse } from '../../../../../algebra/Matrix.js';
-import { integer, Rational } from '../../../../../algebra/Rational.js';
-import { freezePolynomialMatrix, torusEvaluation } from '../../../symbolic/TorusPhase.js';
+import { Rational } from '../../../../../algebra/Rational.js';
+import {
+  affineColumn,
+  TorusSum,
+  freezePolynomialMatrix,
+  torusEvaluation,
+} from '../../../symbolic/TorusPhase.js';
 import type { E6Weight, E6Character } from '../Jordan.js';
 import { chartAt, type E6Chart } from '../Parameters.js';
 import { properCorrection } from '../Signed.js';
@@ -123,7 +128,7 @@ function evaluate(
       r.validate(size, k, x);
       c.validate(size, l, y);
     },
-    (a) => [1n, ...a.map(integer)],
+    affineColumn,
   );
   return Object.freeze({
     kind: 'irreducible',
@@ -164,7 +169,7 @@ export function cubicValue(
     );
   }
   const pair = pairing(lift(X), Y);
-  const collected = new Map<string, E6CharacterTerm>();
+  const terms = new TorusSum();
   let scalar = Cyc.rootOfUnity(3, r.centralExponent * c.lift);
   if (r.constituent !== undefined) {
     scalar = scalar.mul(new Rational(1, 3));
@@ -177,17 +182,7 @@ export function cubicValue(
     if (regular) {
       theta = extend(theta, r, c, delta, false);
     }
-    const key = theta.denominator + '|' + theta.numerator.join(';');
-    let coefficient = value.scale(scalar);
-    const prev = collected.get(key);
-    if (prev !== undefined) {
-      coefficient = coefficient.add(prev.coefficient);
-    }
-    if (coefficient.isZero) {
-      collected.delete(key);
-    } else {
-      collected.set(key, Object.freeze({ coefficient, theta }));
-    }
+    terms.add(value.scale(scalar), theta);
   };
   if (w.domain.type === 'E6') {
     add(central(w, col, delta, false));
@@ -198,5 +193,5 @@ export function cubicValue(
   if (r.constituent !== undefined) {
     differences(w, c, r.constituent, Y, add);
   }
-  return evaluate(r, c, x, y, [...collected.values()]);
+  return evaluate(r, c, x, y, terms.terms());
 }

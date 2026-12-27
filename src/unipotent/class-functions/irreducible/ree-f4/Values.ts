@@ -4,6 +4,7 @@ import { identity, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { root2 } from '../../../exceptional/ReeF4Green.js';
 import {
+  constantPhase,
   freezePolynomialMatrix,
   torusEvaluation,
   torusPhaseNumerator,
@@ -83,12 +84,12 @@ function constant(row: Row, column: ReeF4ClassFamily, coefficient: Value) {
   if (coefficient.isZero) {
     return [];
   }
-  const numerator = freezePolynomialMatrix(
-    Array.from({ length: Math.max(1, row.domain.moduli.length) }, () =>
-      Array<Value>(Math.max(1, column.domain.moduli.length)).fill(zero),
-    ),
+  const theta = constantPhase(
+    Math.max(1, row.domain.moduli.length),
+    Math.max(1, column.domain.moduli.length),
+    zero,
+    one,
   );
-  const theta = Object.freeze({ numerator, denominator: one });
   return [Object.freeze({ coefficient, theta })];
 }
 
