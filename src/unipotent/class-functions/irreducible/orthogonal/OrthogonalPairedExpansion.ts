@@ -2,6 +2,7 @@ import { Rational } from '../../../../algebra/Rational.js';
 import { identity } from '../../../../algebra/Matrix.js';
 import { cartanmat } from '../../../../coxeter/CartanFamilies.js';
 import { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { UnipotentCharacter } from '../../../UnipotentCharacterTypes.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { ClassicalDCharacterProvider } from '../../../type-d/ClassicalDCharacters.js';
 import { TwistedDUnipotentCharacterProvider } from '../../../type-d/TwistedDUnipotentCharacters.js';
@@ -22,9 +23,8 @@ import type {
 // The native D2 and D3 catalogs use their accidental type-A descriptions.
 // In split D2 the two degrees q have different fork labels. Elsewhere
 // in these small ranks the generic degree identifies the symbol uniquely.
-function fixedRows(core: OrthogonalCharacterCore): SymbolRows {
+function fixedRows(core: OrthogonalCharacterCore, record: UnipotentCharacter): SymbolRows {
   const { rank, characterIndex } = core;
-  const record = unipotentCharacters(orthogonalCoreGroup(true, core)).characters[characterIndex];
   if (!record) {
     throw new RangeError('Invalid fixed-space SO unipotent character index');
   }
@@ -57,15 +57,22 @@ function fixedRows(core: OrthogonalCharacterCore): SymbolRows {
   return matches[0].parameter.symbol.rows;
 }
 
-// Mark by positive defect, then by the largest single on top at defect zero.
-export function markedSymbol(core?: OrthogonalCharacterCore): {
+/** Mark a fixed-space label by positive defect, then by the largest single on top.
+ * A catalog enumerating the same core can supply the native character directly. */
+export function markedSymbol(
+  core?: OrthogonalCharacterCore,
+  character?: UnipotentCharacter,
+): {
   readonly rows: SymbolRows;
   readonly degenerate: boolean;
 } {
   if (core === undefined) {
     return { rows: [[], []], degenerate: true };
   }
-  return markedRows(fixedRows(core));
+  const record =
+    character ??
+    unipotentCharacters(orthogonalCoreGroup(true, core)).characters[core.characterIndex];
+  return markedRows(fixedRows(core, record));
 }
 
 /** Mark a pair of beta sets by signed defect and then by the largest single. */

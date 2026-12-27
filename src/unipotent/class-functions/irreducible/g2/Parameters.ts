@@ -9,7 +9,7 @@ import {
   transpose,
   type Matrix,
 } from '../../../../algebra/Matrix.js';
-import { Rational, integer } from '../../../../algebra/Rational.js';
+import { type Rational, integer } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Fraction } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
@@ -20,6 +20,7 @@ import {
   moduloOne,
   pairing,
 } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { freezePolynomialMatrix, torusCoordinates } from '../../symbolic/TorusPhase.js';
 
 /** Characteristic 0 denotes p > 3. For powers of two the residue specifies the parity of the exponent. */
 export type SplitG2Field =
@@ -258,7 +259,7 @@ function domain(
     exclusions,
     moduli: Object.freeze(chart.moduli),
     actions: Object.freeze(chart.actions.map(freezeMatrix)),
-    numerator: Object.freeze(chart.numerator.map((row) => Object.freeze(row))),
+    numerator: freezePolynomialMatrix(chart.numerator),
     denominator: chart.denominator,
     multiplicity: chart.multiplicity,
     coordinates(
@@ -272,7 +273,7 @@ function domain(
 
       const values = residues.map((x, i) => {
         const k = integer(x);
-        if (k < 0n || k >= chart.moduli[i].evaluate(size).toBigInt()) {
+        if (k < 0n || k >= chart.moduli[i].evaluate(actual.q).toBigInt()) {
           throw new RangeError('G2 coordinate outside its cyclic modulus');
         }
         return k;
@@ -281,14 +282,7 @@ function domain(
         values.push(1n);
       }
 
-      const point = chart.numerator.map((row) =>
-        moduloOne(
-          new Rational(
-            row.reduce((sum, p, i) => sum + p.evaluate(size).toBigInt() * values[i], 0n),
-            chart.denominator.evaluate(size).toBigInt(),
-          ),
-        ),
-      );
+      const point = torusCoordinates(chart, actual.q, values).map(moduloOne);
       if (exclusions.some((v) => pairing(v, point).denominator === 1n)) {
         throw new RangeError('The point has a larger centralizer than the selected G2 family');
       }

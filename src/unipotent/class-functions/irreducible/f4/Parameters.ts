@@ -8,16 +8,15 @@ import {
 import {
   bigInverse,
   equalMatrices,
-  freezeMatrix,
   identity,
   multiply,
   type Matrix,
 } from '../../../../algebra/Matrix.js';
-import { integer, Rational } from '../../../../algebra/Rational.js';
+import { integer } from '../../../../algebra/Rational.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import { SemisimpleElement } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { fixedTorusLattice } from '../../../../rootdata/semisimple/tori/RationalTorusPoints.js';
+import { freezePolynomialMatrix, torusCoordinates } from '../../symbolic/TorusPhase.js';
 import { fixedMarks, type F4Embedding, type F4Stratum } from './Strata.js';
 
 /** Residues attained by prime powers. This determines the characteristic whenever it is 2 or 3. */
@@ -38,28 +37,11 @@ export interface F4CoordinateChart {
 }
 
 /** An open central torus modulo its rational relative Weyl action, in the original ambient lattices. */
-export interface F4ParameterDomain {
-  /** Embedded base and rational twist word. Unique within this side of the catalog. */
-  readonly id: string;
+export interface F4ParameterDomain extends F4Embedding {
   readonly field: SplitF4Field;
   readonly side: 'class' | 'character';
-  /** Geometric root type. A tilde indicates a short-root component of type A. */
-  readonly type: string;
-  /** Simple-root lengths in centralizer.simpleRootIndices order on this side. */
-  readonly lengths: readonly ('long' | 'short')[];
-  /** Embedded connected centralizer with its full unscaled return F and diagram action phi. */
-  readonly centralizer: RootDatumSubcoset;
+  /** Order of the full rational centralizer of a semisimple point in this family. */
   readonly centralizerOrder: Polynomial;
-  /** Normalizer modulo the local Weyl group, acting on ambient columns. Frobenius acts by conjugation by F. */
-  readonly relativeWeyl: readonly Matrix[];
-  /** Permutation of relativeWeyl induced by F w F⁻¹ on point columns. */
-  readonly relativeFrobenius: readonly number[];
-  /** Elements of relativeWeyl commuting with F. Identify their images modulo integral translations. */
-  readonly actions: readonly Matrix[];
-  /** Each of these positive ambient roots must pair nonintegrally with the chart point. */
-  readonly exclusions: Matrix;
-  /** Smith basis of the vanishing equations. Its final free columns span the connected centre. */
-  readonly basis: Matrix;
   /** Number of free coordinates. */
   readonly dimension: number;
   /** Order of the cyclic group of components of the algebraic centre. */
@@ -85,10 +67,6 @@ export interface F4ParameterDomain {
   fromDigits(size: number | bigint, digits: Parameters, mark?: number): SemisimpleElement;
 }
 
-function frozen(matrix: F4PolynomialMatrix) {
-  return Object.freeze(matrix.map((r) => Object.freeze(r)));
-}
-
 // D has finite order e. The geometric sum gives a polynomial numerator
 // for (qD-I)^-1 with denominator q^e-1, even for noncyclic finite tori.
 function inversePencil(D: Matrix) {
@@ -112,19 +90,16 @@ function inversePencil(D: Matrix) {
 }
 
 function chartsFor(
-  field: SplitF4Field,
   embedding: F4Embedding,
   action: F4Stratum['action'],
-  exclusions: Matrix,
-) {
-  const { basis, centralizer } = embedding;
+  pencil: ReturnType<typeof inversePencil>,
+  fixed: readonly number[],
+): readonly F4CoordinateChart[] {
+  const { basis, centralizer, exclusions } = embedding;
   const r = centralizer.W.semisimpleRank;
   const { torsion, free, shift } = action;
   const forced = multiply(exclusions, basis).filter((row) => row.slice(r).every((x) => x === 0));
-  const marks = fixedMarks(action, field.qMod12).filter((j) =>
-    forced.every((row) => ((row[r - 1] ?? 0) * j) % torsion !== 0),
-  );
-  const pencil = inversePencil(free);
+  const marks = fixed.filter((j) => forced.every((row) => ((row[r - 1] ?? 0) * j) % torsion !== 0));
   const denominator = pencil.denominator.mul(torsion);
   const template = basis.map((row) => {
     const linear = free.map((_, j) =>
@@ -143,7 +118,9 @@ function chartsFor(
       Object.freeze({
         mark,
         denominator,
-        numerator: frozen(template.map((t) => [t.offset.mul(mark), ...t.coefficients])),
+        numerator: freezePolynomialMatrix(
+          template.map((t) => [t.offset.mul(mark), ...t.coefficients]),
+        ),
       }),
     ),
   );
@@ -165,7 +142,6 @@ function specializations(
   field: SplitF4Field,
   embedding: F4Embedding,
   charts: readonly F4CoordinateChart[],
-  exclusions: Matrix,
   D: Matrix,
 ) {
   function check(size: number | bigint) {
@@ -182,16 +158,9 @@ function specializations(
       throw new RangeError('Expected one integer coordinate per free F4 direction');
     }
     const args = [1n, ...k.map(integer)];
-    const d = chart.denominator.evaluate(value).toBigInt();
-    const coordinates = chart.numerator.map(
-      (row) =>
-        new Rational(
-          row.reduce((s, p, i) => s + p.evaluate(value).toBigInt() * args[i], 0n),
-          d,
-        ),
-    );
+    const coordinates = torusCoordinates(chart, value, args);
     const x = new SemisimpleElement(embedding.centralizer.parent.W, coordinates);
-    if (exclusions.some((root) => x.evaluate(root).numerator === 0n)) {
+    if (embedding.exclusions.some((root) => x.evaluate(root).numerator === 0n)) {
       throw new RangeError('The point has a larger centralizer than the selected F4 family');
     }
     return x;
@@ -213,68 +182,39 @@ function specializations(
   };
 }
 
-function describe(centralizer: RootDatumSubcoset, side: F4ParameterDomain['side']) {
-  const ambient = centralizer.parent.W;
-  const long = new Set<number>();
-  if (side === 'class') {
-    long.add(0);
-  } else {
-    long.add(3);
-  }
-  for (const i of long) {
-    for (const s of ambient.generators) {
-      long.add(s[i]);
-    }
-  }
-  const lengths = Object.freeze(
-    centralizer.simpleRootIndices.map((i) => (long.has(i) ? 'long' : 'short')),
-  );
-  const components = centralizer.W.components.map((c) => {
-    let prefix = '';
-    if (c.type === 'A' && lengths[c.indices[0]] === 'short') {
-      prefix = '~';
-    }
-    return prefix + c.type + c.indices.length;
-  });
-  const type = components.join('+') || 'T';
-  const base = centralizer.simpleRootIndices.join('.') || 'T';
-  const word = centralizer.twistWord.map((i) => 's' + i).join('');
-  const id = base + ':' + (word || '1');
-  return { id, type, lengths };
-}
-
-/** Construct the affine torus charts with the pinning and the relative action of one side. */
-export function parameterDomain(
+/** Use the same free-centre relations and inverse pencil for a face and its dual. */
+export function parameterDomains(
   field: SplitF4Field,
-  side: F4ParameterDomain['side'],
   stratum: F4Stratum,
   multiplicity: RationalLaurentPolynomial,
-): F4ParameterDomain {
-  let embedding = stratum.column;
-  if (side === 'character') {
-    embedding = stratum.row;
+): { readonly column: F4ParameterDomain; readonly row: F4ParameterDomain } {
+  const { free, torsion, order } = stratum.action;
+  const pencil = inversePencil(free);
+  const relations = freezePolynomialMatrix(
+    free.map((row, i) => row.map((x, j) => q.mul(x).sub(Number(i === j)))),
+  );
+  const marks = fixedMarks(stratum.action, field.qMod12);
+
+  function domain(side: F4ParameterDomain['side'], embedding: F4Embedding): F4ParameterDomain {
+    const charts = chartsFor(embedding, stratum.action, pencil, marks);
+    return {
+      ...embedding,
+      field,
+      side,
+      centralizerOrder: stratum.centralizerOrder,
+      dimension: free.length,
+      componentOrder: torsion,
+      returnMatrix: free,
+      torusOrder: order,
+      relations,
+      charts,
+      multiplicity,
+      ...specializations(field, embedding, charts, free),
+    };
   }
 
-  const { centralizer } = embedding;
-  const roots = centralizer.parent.W.roots.slice(0, centralizer.parent.W.N);
-  const exclusions = freezeMatrix(roots.filter((_, i) => !centralizer.rootInclusion.includes(i)));
-  const { free, torsion, order } = stratum.action;
-  const charts = chartsFor(field, embedding, stratum.action, exclusions);
-  const relations = frozen(free.map((row, i) => row.map((x, j) => q.mul(x).sub(Number(i === j)))));
   return {
-    ...embedding,
-    ...describe(centralizer, side),
-    field,
-    side,
-    exclusions,
-    centralizerOrder: stratum.centralizerOrder,
-    dimension: free.length,
-    componentOrder: torsion,
-    returnMatrix: free,
-    torusOrder: order,
-    relations,
-    charts,
-    multiplicity,
-    ...specializations(field, embedding, charts, exclusions, free),
+    column: domain('class', stratum.column),
+    row: domain('character', stratum.row),
   };
 }

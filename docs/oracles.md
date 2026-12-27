@@ -902,6 +902,63 @@ isolated stream. Import saved output with
 read the committed fixtures without starting Julia. Public class-record
 Springer/rational-label getters have their separate [metadata inventory](#spin-d-and-half-spin-class-metadata).
 
+## Published degree multiplicities
+
+Frank Lübeck's [degree and multiplicity lists](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/index.html?LANG=en)
+give pairs of polynomials in $q$. In `classical-degree-multiplicities.test.ts`
+the key is the entire rational degree polynomial. Sum multiplicities at
+this key before specializing $q$. Distinct polynomials can take the same
+value in small fields. This comparison tests the character catalogs and
+leaves individual class values and label order independent.
+
+### Split half-spin and special orthogonal groups
+
+The [HS lists](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/index.html?LANG=en#D6HS)
+refer to the full group of rational points of the algebraic half-spin
+group. Count the extensions and inductions returned by
+`spinCharacterCatalog(12, residue).halfSpinFamilies(quotient)`.
+The diagram symmetry exchanges the two volume kernels. For each residue
+modulo four, the tests use the two refinements modulo eight, one per kernel.
+
+Write $\Phi_i=\Phi_i(q)$ for the cyclotomic polynomials and put
+
+$$
+d=\Phi_1^2\Phi_3\Phi_5\Phi_6,\qquad
+e=q^2\Phi_1^2\Phi_2^2\Phi_3\Phi_4\Phi_5\Phi_6^2\Phi_8\Phi_{10}.
+$$
+
+| Polynomial list and line numbers                                                                                                      | Multiplicity at $d$ | Multiplicity at $e$ |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------- |
+| [D6HS, 1 mod 4](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicitiesD6HS_1mod4.txt), 4 and 219 | $(q-1)/2$           | $(q-1)/4$           |
+| [D6HS, 3 mod 4](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicitiesD6HS_3mod4.txt), 4 and 220 | $(q-1)/2$           | $(q+1)/4$           |
+
+In [D6SO, odd $q$](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicitiesD6SO_1mod2.txt)
+lines 4 and 6 give four characters of degree $d/2$ and $q-1$ of degree $d$.
+For this comparison recover the SO rows by Clifford theory for
+$\Omega\triangleleft\mathrm{SO}$ of index two. Each stable member extends
+twice with its original degree. Each exchanged pair induces once with
+twice the member degree.
+
+### Intermediate groups of type A
+
+Lübeck's `f2` and `f3` specify the index of the coroot lattice in the
+cocharacter lattice. This is the order of the algebraic kernel used by
+[the central presentation](central-descent.md). With $\epsilon=1$ for
+the split and $-1$ for the unitary form, the lists for
+$q\equiv\epsilon\pmod{6}$ each cover two catalog branches
+$\gcd(12,q-\epsilon)=6,12$.
+
+- Split, $q\equiv1\pmod{6}$ — [A5f2](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicitiesA5f2_1mod6.txt) and [A5f3](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicitiesA5f3_1mod6.txt).
+- Unitary, $q\equiv5\pmod{6}$ — [2A5f2](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicities2A5f2_5mod6.txt) and [2A5f3](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/tables/DegreesAndMultiplicities2A5f3_5mod6.txt).
+
+`test/fixtures/IntermediateA5Degrees.ts` stores all 112 and 125 pairs
+for the two kernels in each form. Factor a degree as $q^a\prod_i\Phi_i^{b_i}/c$.
+Record $a,c$ and the six exponents in order $1,2,3,4,5,6$ for the split
+form and $2,1,6,4,10,3$ for the unitary form. The four indices point
+to coefficient vectors of 720 times the corresponding multiplicity in
+ascending powers of $q$. Index zero denotes an absent degree. Each of
+the four lists is compared in full on both of its branches.
+
 ## Spin D and half-spin class metadata
 
 `spin-d-class-metadata.json` uses `chevie-spin-d-class-metadata-v1` at the same

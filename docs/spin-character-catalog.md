@@ -148,6 +148,13 @@ has 102 stable members giving 204 extensions and 46 induced rows.
 The two central sectors have respectively 116 and 88 extensions,
 28 and 18 inductions. Each has degree-square sum $|M|/2$.
 
+To count characters of a given generic degree in $M$, sum `multiplicity`
+over all `halfSpinFamilies(quotient)` with that exact `degree`. Each sign
+of an extension already has its own family. The
+[split D₆ comparison](oracles.md#split-half-spin-and-special-orthogonal-groups)
+illustrates how the multiplicities depend on the central kernel and the
+residue of $q$ modulo four.
+
 ### Choosing a value
 
 Use `row.value(column, marks)` to get an exact cyclotomic polynomial

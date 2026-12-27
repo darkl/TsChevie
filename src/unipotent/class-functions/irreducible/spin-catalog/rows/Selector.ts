@@ -3,7 +3,10 @@ import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLauren
 import type { SymbolRows } from '../../../../classical/characters/ClassicalSymbols.js';
 import { rationalValue } from '../../../../green/factorization/GreenPolynomials.js';
 import type { SpinPacketParameter } from '../../assembly/SpinPacket.js';
-import { orthogonalCharacterDegree } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import {
+  orthogonalCharacterDegree,
+  orthogonalLeviFactors,
+} from '../../orthogonal/OrthogonalCharacterDomain.js';
 import type {
   OrthogonalCharacterFactor,
   OrthogonalJordanCharacter,
@@ -203,39 +206,80 @@ function kernelConditions(
   return centralCondition(dimension, sign, residue, { offset, weights });
 }
 
+type Degree = (row: OrthogonalJordanCharacter, fixedDegree: 1 | 2) => RationalLaurentPolynomial;
+
+/**
+ * Reuse the Jordan degree within one enumeration. The fixed labels,
+ * their field of definition, the component divisor and the multiset of
+ * decorated Levi factors determine it. Keep the ordered factors, scalar
+ * characters and the choice of fork on the actual row.
+ */
+function spinLeviDegrees(domain: SpinDomain): Degree {
+  const { dimension, form } = domain;
+  const shape = { rank: Math.floor(dimension / 2), form, even: dimension % 2 === 0 };
+  const degrees = new Map<string, RationalLaurentPolynomial>();
+
+  return (row, fixedDegree) => {
+    const factors = orthogonalLeviFactors(row)
+      .map((f) => [f.degree, f.sign, ...f.partition].join(','))
+      .sort();
+    const key = JSON.stringify([
+      fixedDegree,
+      row.residual,
+      row.negative,
+      row.constituent !== undefined,
+      factors,
+    ]);
+    let value = degrees.get(key);
+    if (value === undefined) {
+      value = rationalValue(orthogonalCharacterDegree(row, shape, fixedDegree));
+      degrees.set(key, value);
+    }
+    return value;
+  };
+}
+
+interface SelectedRow {
+  readonly source: SpinCharacterSource;
+  readonly degree: RationalLaurentPolynomial;
+  readonly rowCount: 1 | 2 | 4;
+  readonly centre: SpinCentralCondition;
+}
+
 /** Compute each individual degree in the same Levi as the ordinary sum.
  * The two stabilizers (ordinary component and norm twist) divide independently. */
-export function spinSelector(domain: SpinDomain, spectrum: SpinSpectrum) {
-  const { dimension, form } = domain;
-  const { source, factors } = select(domain, spectrum);
-  const { paired, coveringSign, disconnected } = spectrum;
-  const even = dimension % 2 === 0;
-  const rank = Math.floor(dimension / 2);
-  let row: OrthogonalJordanCharacter;
-  if (source.kind === 'vector') {
-    row = source.rows[0];
-  } else {
-    row = labels(vectorRow(spectrum, factors), disconnected)[0];
-  }
-
-  let fixedDegree: 1 | 2 = 1;
-  if (coveringSign === -1) {
-    fixedDegree = 2;
-  }
-  const ordinary = rationalValue(orthogonalCharacterDegree(row, { rank, form, even }, fixedDegree));
-  let degree = ordinary;
-  let rowCount: 1 | 2 | 4 = 1;
-  if (disconnected) {
-    rowCount = 2;
-  }
-  if (paired) {
-    degree = new RationalLaurentPolynomial(ordinary.numerator, 2n * ordinary.denominator);
-    rowCount = 2;
-    if (even && spectrum.first.core !== undefined && (coveringSign === 1 || disconnected)) {
-      rowCount = 4;
+export function spinSelector(domain: SpinDomain): (spectrum: SpinSpectrum) => SelectedRow {
+  const degreeOf = spinLeviDegrees(domain);
+  return (spectrum) => {
+    const { source, factors } = select(domain, spectrum);
+    const { paired, coveringSign, disconnected } = spectrum;
+    const even = domain.dimension % 2 === 0;
+    let row: OrthogonalJordanCharacter;
+    if (source.kind === 'vector') {
+      row = source.rows[0];
+    } else {
+      row = labels(vectorRow(spectrum, factors), disconnected)[0];
     }
-  }
-  return { source, degree, rowCount, centre: kernelConditions(domain, spectrum, source) };
+
+    let fixedDegree: 1 | 2 = 1;
+    if (coveringSign === -1) {
+      fixedDegree = 2;
+    }
+    const ordinary = degreeOf(row, fixedDegree);
+    let degree = ordinary;
+    let rowCount: 1 | 2 | 4 = 1;
+    if (disconnected) {
+      rowCount = 2;
+    }
+    if (paired) {
+      degree = new RationalLaurentPolynomial(ordinary.numerator, 2n * ordinary.denominator);
+      rowCount = 2;
+      if (even && spectrum.first.core !== undefined && (coveringSign === 1 || disconnected)) {
+        rowCount = 4;
+      }
+    }
+    return { source, degree, rowCount, centre: kernelConditions(domain, spectrum, source) };
+  };
 }
 
 interface Member {

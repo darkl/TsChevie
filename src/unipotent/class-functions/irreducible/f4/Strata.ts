@@ -46,11 +46,24 @@ interface ClosedCount {
 
 /** The same alcove face in the ordinary or reversed dual pinning. */
 export interface F4Embedding {
+  /** Embedded base and rational twist word. Unique within this side of the catalog. */
+  readonly id: string;
+  /** Geometric root type. A tilde indicates a short-root component of type A. */
+  readonly type: string;
+  /** Simple-root lengths in centralizer.simpleRootIndices order on this side. */
+  readonly lengths: readonly ('long' | 'short')[];
+  /** Embedded connected centralizer with its full unscaled return F and diagram action phi. */
   readonly centralizer: RootDatumSubcoset;
-  readonly basis: Matrix;
+  /** Normalizer modulo the local Weyl group, acting on ambient columns. Frobenius acts by conjugation by F. */
   readonly relativeWeyl: readonly Matrix[];
+  /** Permutation of relativeWeyl induced by F w F⁻¹ on point columns. */
   readonly relativeFrobenius: readonly number[];
+  /** Elements of relativeWeyl commuting with F. Identify their images modulo integral translations. */
   readonly actions: readonly Matrix[];
+  /** Each of these positive ambient roots must pair nonintegrally with the chart point. */
+  readonly exclusions: Matrix;
+  /** Smith basis of the vanishing equations. Its final free columns span the connected centre. */
+  readonly basis: Matrix;
 }
 
 /** A rational type before removal of components absent in the chosen characteristic. */
@@ -79,8 +92,14 @@ function flat(mask: number, base: readonly number[], roots: Matrix): Flat {
   return { mask, base, basis, inverse: integerInverse(basis), torsion };
 }
 
-// A bit represents an unoriented root pair. All possible vanishing sets
-// are Weyl translates of faces of the closed fundamental alcove.
+// The root permutation lists positive roots followed by their negatives.
+// Encode each unoriented root pair by the same bit in both calculations.
+function rootBit(permutation: readonly number[], index: number) {
+  const positiveCount = permutation.length / 2;
+  return 1 << permutation[index] % positiveCount;
+}
+
+// All possible vanishing sets are Weyl translates of faces of the closed fundamental alcove.
 function alcove(group: RootDatum, elements: readonly EnumeratedWeylElement[]) {
   const heights = group.rootdec.slice(0, group.N).map((r) => r.reduce((s, x) => s + x, 0));
   const nodes = [0, 1, 2, 3, heights.indexOf(Math.max(...heights))];
@@ -92,7 +111,7 @@ function alcove(group: RootDatum, elements: readonly EnumeratedWeylElement[]) {
       nodes.filter((_, i) => (face & (1 << i)) !== 0),
     );
     const mask = (permutation: readonly number[]) =>
-      subsystem.rootInclusion.reduce((s, i) => s | (1 << permutation[i] % group.N), 0);
+      subsystem.rootInclusion.reduce((s, i) => s | rootBit(permutation, i), 0);
     const key = mask(elements[0].permutation);
     if (flats.has(key)) {
       continue;
@@ -129,8 +148,7 @@ function restrict(f: Flat, F: Matrix): CentreReturn {
 function inclusionCounts(base: Flat, flats: readonly Flat[], F: Matrix, p: readonly number[]) {
   const stable = flats.filter(
     (f) =>
-      (f.mask & base.mask) === base.mask &&
-      f.base.every((i) => (f.mask & (1 << p[i] % (p.length / 2))) !== 0),
+      (f.mask & base.mask) === base.mask && f.base.every((i) => (f.mask & rootBit(p, i)) !== 0),
   );
   return stable.map((f, i) => ({
     action: restrict(f, F),
@@ -159,6 +177,29 @@ export function multiplicity(stratum: F4Stratum, residue: number): RationalLaure
   return new RationalLaurentPolynomial(exact[exact.length - 1], stratum.column.actions.length);
 }
 
+// The two pinnings have different indices for the same long-root orbit.
+// Compute the length and exclusion data once, independently of the field branch.
+function describe(centralizer: RootDatumSubcoset, longRoots: ReadonlySet<number>) {
+  const ambient = centralizer.parent.W;
+  const roots = ambient.roots.slice(0, ambient.N);
+  const exclusions = freezeMatrix(roots.filter((_, i) => !centralizer.rootInclusion.includes(i)));
+  const lengths = Object.freeze(
+    centralizer.simpleRootIndices.map((i) => (longRoots.has(i) ? 'long' : 'short')),
+  );
+  const components = centralizer.W.components.map((c) => {
+    let prefix = '';
+    if (c.type === 'A' && lengths[c.indices[0]] === 'short') {
+      prefix = '~';
+    }
+    return prefix + c.type + c.indices.length;
+  });
+  const type = components.join('+') || 'T';
+  const base = centralizer.simpleRootIndices.join('.') || 'T';
+  const word = centralizer.twistWord.map((i) => 's' + i).join('');
+  const id = base + ':' + (word || '1');
+  return { centralizer, id, type, lengths, exclusions };
+}
+
 function build() {
   const group = rootdatum('F4'),
     dual = group.dual();
@@ -174,6 +215,8 @@ function build() {
     const v = rowTimes(r, S);
     return dual.roots.findIndex((x) => x.every((a, j) => a === v[j]));
   });
+  const longRoots = new Set(elements.map(({ permutation }) => permutation[0]));
+  const dualLongRoots = new Set([...longRoots].map((i) => dualIndex[i]));
   const matrices = elements.map(({ permutation }) =>
     freezeMatrix(permutation.slice(0, group.rank).map((i) => group.roots[i])),
   );
@@ -211,14 +254,14 @@ function build() {
       const counts = inclusionCounts(face, flats, centralizer.F, p);
       strata.push({
         column: {
-          centralizer,
+          ...describe(centralizer, longRoots),
           basis,
           relativeWeyl,
           relativeFrobenius,
           actions: Object.freeze(rational.map((i) => matrices[i])),
         },
         row: {
-          centralizer: other,
+          ...describe(other, dualLongRoots),
           basis: dualBasis,
           relativeWeyl: dualWeyl,
           relativeFrobenius,

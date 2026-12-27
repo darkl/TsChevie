@@ -1,5 +1,12 @@
+import {
+  CyclotomicHalfPolynomial as Poly,
+  type CyclotomicRadicalValue,
+} from '../../../algebra/CyclotomicHalfPolynomial.js';
 import { q, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { multiply, transpose, type Matrix } from '../../../algebra/Matrix.js';
+import { integer, Rational } from '../../../algebra/Rational.js';
+import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { rootOfUnity } from './EigenvalueSpecialization.js';
 
 type Columns = readonly (readonly LaurentPolynomial[])[];
 
@@ -27,4 +34,106 @@ export function torusPhaseNumerator(
       return entry;
     }),
   );
+}
+
+type Entry = LaurentPolynomial | Poly;
+type Residues = readonly (number | bigint)[];
+interface PolynomialChart {
+  readonly numerator: readonly (readonly Entry[])[];
+  readonly denominator: Entry;
+}
+
+/** Make the rows and the containing polynomial matrix immutable. */
+export function freezePolynomialMatrix<P extends Entry>(
+  rows: readonly (readonly P[])[],
+): readonly (readonly P[])[] {
+  return Object.freeze(rows.map((row) => Object.freeze(row)));
+}
+
+/** Evaluate one integral row of a chart, torus action or pairing at a valid field size. */
+export function torusRowValue(
+  row: readonly Entry[],
+  size: number | bigint,
+  column: readonly bigint[],
+): bigint {
+  return row.reduce((sum, p, i) => sum + p.evaluate(size).toBigInt() * column[i], 0n);
+}
+
+/** Apply a rational coordinate chart in the ambient lattice, before reduction modulo one. */
+export function torusCoordinates(
+  chart: PolynomialChart,
+  size: number | bigint,
+  column: readonly bigint[],
+): Rational[] {
+  const denominator = chart.denominator.evaluate(size).toBigInt();
+  return chart.numerator.map((row) => new Rational(torusRowValue(row, size, column), denominator));
+}
+
+/** Pair two validated columns as kᵗNj/d. Return turns so even large torus orders stay rational. */
+export function torusTurns(
+  phase: PolynomialChart,
+  size: number | bigint,
+  k: readonly bigint[],
+  j: readonly bigint[],
+): Rational {
+  const numerator = phase.numerator.reduce(
+    (sum, row, i) => sum + k[i] * torusRowValue(row, size, j),
+    0n,
+  );
+  return moduloOne(new Rational(numerator, phase.denominator.evaluate(size).toBigInt()));
+}
+
+/** Exact specialization of a sum of torus characters with Green coefficients. */
+export interface TorusEvaluation {
+  /**
+   * Evaluate only the torus phases at an admissible field size. The coefficients remain formal.
+   * Supply character residues first and class residues second. Use an empty tuple for a fixed label.
+   * @throws RangeError if the field or either tuple lies outside its domain, even for an empty sum.
+   */
+  polynomialValue(fieldSize: number | bigint, character?: Residues, eigenvalues?: Residues): Poly;
+  /**
+   * Evaluate both torus phases and coefficients at the given prime power.
+   * Uses the same parameter order and domain checks as polynomialValue.
+   */
+  specialize(
+    fieldSize: number | bigint,
+    character?: Residues,
+    eigenvalues?: Residues,
+  ): CyclotomicRadicalValue;
+}
+
+// A fixed G₂ or Ree label contributes a single constant column.
+function cyclicColumn(values: Residues): bigint[] {
+  if (values.length === 0) {
+    return [1n];
+  }
+  return values.map(integer);
+}
+
+/** Check both cyclic domains even for a zero expression, then pair each exponent with its coefficient. */
+export function torusEvaluation(
+  terms: readonly { readonly coefficient: Poly; readonly theta: PolynomialChart }[],
+  validate: (size: number | bigint, character: Residues, eigenvalues: Residues) => void,
+): TorusEvaluation {
+  function polynomialValue(
+    size: number | bigint,
+    character: Residues = [],
+    eigenvalues: Residues = [],
+  ): Poly {
+    validate(size, character, eigenvalues);
+    const k = cyclicColumn(character);
+    const j = cyclicColumn(eigenvalues);
+    let total = Poly.of(ZERO);
+    for (const { coefficient, theta } of terms) {
+      total = total.add(coefficient.scale(rootOfUnity(torusTurns(theta, size, k, j))));
+    }
+    return total;
+  }
+
+  return {
+    polynomialValue,
+    specialize(size: number | bigint, k?: Residues, j?: Residues): CyclotomicRadicalValue {
+      return polynomialValue(size, k, j).evaluate(size);
+    },
+  };
 }

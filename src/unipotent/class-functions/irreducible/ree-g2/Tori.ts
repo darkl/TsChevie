@@ -12,6 +12,7 @@ import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import type { ReeG2Frobenius } from '../../../../rootdata/ReeFrobenius.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { freezePolynomialMatrix, torusRowValue } from '../../symbolic/TorusPhase.js';
 import { reeField } from './Marks.js';
 
 /** Ward's four rational torus types, in order Q−1, Q+1−√(3Q), Q+1, Q+1+√(3Q). */
@@ -68,18 +69,13 @@ const words: Record<ReeG2TorusName, readonly number[]> = {
   W: [0, 1, 0, 1, 0],
 };
 
-/** Freeze a polynomial matrix for an exposed action or bilinear exponent. */
-export function matrix(rows: ReeG2Matrix): ReeG2Matrix {
-  return Object.freeze(rows.map((row) => Object.freeze(row)));
-}
-
 // Reduce λ₀Ay₀ modulo 1 using det(tF−I)=0 mod M. The off-diagonal
 // entries for S retain the binary coordinate, even when 3^m ≡ 1 mod 4.
 function action(F: Matrix, A: Matrix, weyl: Matrix, order: Poly, binary: boolean): ReeG2Action {
   const [a, b] = A[1];
   const n = new Poly([F[1][0] * b + F[0][0] * a]).add(sqrt3Q.scale(-a));
   if (!binary) {
-    const entry = matrix([[n]]);
+    const entry = freezePolynomialMatrix([[n]]);
     return Object.freeze({ weyl, residues: entry, numerator: entry });
   }
 
@@ -90,19 +86,15 @@ function action(F: Matrix, A: Matrix, weyl: Matrix, order: Poly, binary: boolean
 
   return Object.freeze({
     weyl,
-    residues: matrix([
+    residues: freezePolynomialMatrix([
       [n.scale(half), cross.scale(half)],
       [z, d],
     ]),
-    numerator: matrix([
+    numerator: freezePolynomialMatrix([
       [n, cross],
       [cross, d.mul(m)],
     ]),
   });
-}
-
-function apply(row: readonly Poly[], size: number | bigint, parameter: readonly bigint[]) {
-  return row.reduce((sum, c, i) => sum + c.evaluate(size).toBigInt() * parameter[i], 0n);
 }
 
 function torus(
@@ -162,7 +154,7 @@ function torus(
       actions.map((A) =>
         Object.freeze(
           A.residues.map((row, i) => {
-            const r = apply(row, size, values) % bounds[i];
+            const r = torusRowValue(row, size, values) % bounds[i];
             return (r + bounds[i]) % bounds[i];
           }),
         ),

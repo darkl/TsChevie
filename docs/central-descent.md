@@ -158,6 +158,11 @@ The dual starts 3 and 15 describe two triples of translates. They give the
 twist of exponent $-1$. Changing `'linear'` to `'unitary'` and both
 occurrences of 19 to 17 gives $-193,96,96$.
 
+For the degree distribution on a branch, use `rowFamilies()` without a
+primary filter. Group the rows by their exact `degree` and sum their
+`multiplicity`. The [published A₅ comparison](oracles.md#intermediate-groups-of-type-a)
+uses both intermediate kernels in the split and unitary forms.
+
 - `fieldIndices` lists the divisors $I$ of $2n$. On `branch(I)` require
   $\gcd(2n,q-\epsilon)=I$. If `requiredPrimePart` exceeds one, it must
   be a power of the characteristic. These conditions and the positivity

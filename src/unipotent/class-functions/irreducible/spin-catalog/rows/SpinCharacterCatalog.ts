@@ -24,7 +24,7 @@ import {
 import type { OrbitCoordinate, SpinOrbitCapacity } from '../DualOrbits.js';
 import { orbitTuples } from '../OrbitStarts.js';
 import { spinSpectra } from './Spectra.js';
-import { familyOf, selection, satisfies } from './Selection.js';
+import { familySelector, selection, satisfies } from './Selection.js';
 import { fullFamilies, fullRows } from './HalfSpinRows.js';
 import type { HalfSpinRowFamily, HalfSpinCharacterRow } from './HalfSpinRowTypes.js';
 import type { SpinCharacterSource } from './Selector.js';
@@ -174,8 +174,9 @@ export function spinCharacterCatalog(
       signs = [1];
     }
 
+    const select = familySelector(domain, target);
     for (const spectrum of spinSpectra(domain, signs)) {
-      const family = familyOf(domain, spectrum, target);
+      const family = select(spectrum);
       if (family !== undefined) {
         yield family;
       }

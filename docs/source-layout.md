@@ -262,6 +262,15 @@ specialization. `DeligneLusztigExpression.ts` keeps the public overloads togethe
 and passes them to `GeneralLinearTerms.ts` for allocation. The finite-field mixed
 evaluator provides an independent specialization check.
 
+`symbolic/TorusPhase.ts` pairs torus coordinates in turns. The
+[split G₂](g2-character-values.md) and [Ree](ree-g2.md) expressions
+share exact phase and coefficient evaluation. Each family validates its
+own parameter tuples, including those on which the value is zero.
+For [split F₄](f4-semisimple.md), `irreducible/f4/Strata.ts` constructs
+the two embedded centralizers and their Weyl actions. `Parameters.ts`
+uses their common lattice relations and retains the affine component
+of each side in the pairing in `Catalog.ts`.
+
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and
 `WeylExpressionOrbit.ts` across strata.
@@ -516,8 +525,10 @@ canonical starts with their phases.
 - [Row families](spin-character-catalog.md) live in `rows/`.
   `Spectra.ts` divides the decorated labels by the residual twist.
   `Selector.ts` translates each representative to ordinary or signed
-  coordinates. `Selection.ts` handles the central tests and normalized
-  tuples. `SpinCharacterCatalog.ts` exposes the row and orbit iterators.
+  coordinates and reuses Jordan degrees for the same decorated Levi
+  during one enumeration. `Selection.ts` handles central tests and
+  refines the starts by quadratic character, preserving the ordered
+  labels. `SpinCharacterCatalog.ts` exposes the row and orbit iterators.
   `HalfSpinRows.ts` labels the full rational extensions and inductions.
   `ImageValues.ts` and `NonliftingValues.ts` evaluate their restrictions
   to the two cosets. `QuotientValues.ts` selects the dual lift and

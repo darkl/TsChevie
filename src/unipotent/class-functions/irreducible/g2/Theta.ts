@@ -1,13 +1,15 @@
-import {
-  CyclotomicHalfPolynomial as Poly,
-  type CyclotomicRadicalValue,
-} from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicHalfPolynomial as Poly } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { LaurentPolynomial, ONE, ZERO, q } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { rootOfUnity, specializeTheta } from '../../symbolic/EigenvalueSpecialization.js';
-import { torusPhaseNumerator } from '../../symbolic/TorusPhase.js';
+import { rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
+import {
+  freezePolynomialMatrix,
+  torusEvaluation,
+  torusPhaseNumerator,
+  type TorusEvaluation,
+} from '../../symbolic/TorusPhase.js';
 import type { Expansion, G2ClassFamily, MarkedClass } from './Jordan.js';
 import type { G2ParameterDomain, G2PolynomialMatrix } from './Parameters.js';
 
@@ -23,23 +25,15 @@ export interface G2CharacterTerm {
   readonly theta: G2Theta;
 }
 
-type Residues = readonly (number | bigint)[];
-
 /** A sum on the two indicated parameter domains. The empty sum is zero on those domains. */
-export interface G2CharacterExpression {
+export interface G2CharacterExpression extends TorusEvaluation {
   /** A projection retains just the ordinary Deligne–Lusztig contribution. */
   readonly kind: 'irreducible' | 'uniform-projection';
+  /** Dual torus chart and exclusions for the first tuple. */
   readonly characterDomain: G2ParameterDomain;
   readonly column: G2ClassFamily;
+  /** Collected phase terms after combining the local Green and marked contributions. */
   readonly terms: readonly G2CharacterTerm[];
-  /** Evaluate the phases at q, keeping q formal in every Green coefficient. */
-  polynomialValue(fieldSize: number | bigint, character?: Residues, eigenvalues?: Residues): Poly;
-  /** Evaluate phases and Green coefficients exactly at a compatible prime power. */
-  specialize(
-    fieldSize: number | bigint,
-    character?: Residues,
-    eigenvalues?: Residues,
-  ): CyclotomicRadicalValue;
 }
 
 // All nonconstant denominators are monic torus orders. A constant
@@ -67,7 +61,7 @@ function remainder(value: LaurentPolynomial, modulus: LaurentPolynomial) {
 
 function freezeTheta(matrix: G2PolynomialMatrix, denominator: LaurentPolynomial): G2Theta {
   return Object.freeze({
-    numerator: Object.freeze(matrix.map((row) => Object.freeze(row))),
+    numerator: freezePolynomialMatrix(matrix),
     denominator,
   });
 }
@@ -210,24 +204,16 @@ export function characterExpression(
     terms = torusTerms(row, expansion, marked, project);
   }
 
-  function polynomialValue(size: number | bigint, k: Residues = [], j: Residues = []): Poly {
+  const evaluation = torusEvaluation(terms, (size, k, j) => {
     row.coordinates(size, k);
     column.domain.coordinates(size, j);
-    let total = Poly.of(ZERO);
-    for (const term of terms) {
-      total = total.add(term.coefficient.scale(specializeTheta(term.theta, size, k, j)));
-    }
-    return total;
-  }
+  });
 
   return Object.freeze({
     kind,
     characterDomain: row,
     column,
     terms: Object.freeze(terms),
-    polynomialValue,
-    specialize(size: number | bigint, k?: Residues, j?: Residues): CyclotomicRadicalValue {
-      return polynomialValue(size, k, j).evaluate(size);
-    },
+    ...evaluation,
   });
 }

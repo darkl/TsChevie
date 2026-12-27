@@ -86,37 +86,53 @@ export function satisfies(test: true | SpinVolumeCongruence, ks: readonly bigint
   return test === true || volumeExponent(test, ks) === 0;
 }
 
-/** Construct the ordinary row family on its marked coordinate domain. */
-export function familyOf(
+/** Select row data with a degree cache scoped to the current spectrum iterator. */
+export function familySelector(
   domain: SpinDomain,
-  spectrum: SpinSpectrum,
   target: SpinCharacterTarget,
-): SpinCharacterFamily | undefined {
-  const { coveringSign, coordinates } = spectrum;
-  const selected = spinSelector(domain, spectrum);
-  const eligibility = condition(target, coveringSign, selected.centre);
-  if (eligibility === false) {
-    return undefined;
-  }
-
-  const { source, rowCount } = selected;
-  let diagonalOrbits: readonly HalfSpinOrbit[] | undefined;
-  if (typeof target !== 'string') {
-    if (source.kind === 'paired') {
-      diagonalOrbits = halfSpinKernel(source.centre, target.quotient)?.orbits;
-    } else {
-      diagonalOrbits = ordinaryOrbits(rowCount);
+): (spectrum: SpinSpectrum) => SpinCharacterFamily | undefined {
+  const select = spinSelector(domain);
+  return (spectrum) => {
+    const { coveringSign, coordinates } = spectrum;
+    const selected = select(spectrum);
+    const eligibility = condition(target, coveringSign, selected.centre);
+    if (eligibility === false) {
+      return undefined;
     }
-  }
 
+    const { source, rowCount } = selected;
+    let diagonalOrbits: readonly HalfSpinOrbit[] | undefined;
+    if (typeof target !== 'string') {
+      if (source.kind === 'paired') {
+        diagonalOrbits = halfSpinKernel(source.centre, target.quotient)?.orbits;
+      } else {
+        diagonalOrbits = ordinaryOrbits(rowCount);
+      }
+    }
+
+    return onCoordinates(
+      { ...domain, coveringSign, ...selected, eligibility, diagonalOrbits },
+      coordinates,
+    );
+  };
+}
+
+type RowData = Omit<
+  SpinCharacterFamily,
+  'coordinates' | 'capacities' | 'multiplicity' | 'specialize'
+>;
+
+// Quadratic refinement partitions the starts without reordering factors
+// or changing the scalar condition, row labels or Clifford action.
+function onCoordinates(
+  data: RowData,
+  coordinates: SpinCharacterFamily['coordinates'],
+): SpinCharacterFamily {
+  const { coveringSign, eligibility } = data;
   const family: SpinCharacterFamily = {
-    ...domain,
-    coveringSign,
+    ...data,
     coordinates,
-    ...orbitCounts(coordinates, coveringSign, domain.residue),
-    ...selected,
-    eligibility,
-    diagonalOrbits,
+    ...orbitCounts(coordinates, coveringSign, data.residue),
     specialize(
       size: number | bigint,
       values: readonly (number | bigint)[] = [],
@@ -164,20 +180,20 @@ export function* quotientSources(
   if (coveringSign !== undefined) {
     signs = [checkedSign(coveringSign, 'Covering sign')];
   }
+  const select = familySelector(domain, target);
   for (const spectrum of spinSpectra(domain, signs)) {
-    const family = familyOf(domain, spectrum, target);
+    const family = select(spectrum);
     if (!family) {
       continue;
     }
     if (family.source.kind === 'vector') {
       for (const coordinates of eligibleVectorStarts(family)) {
-        const marked = familyOf(domain, { ...spectrum, coordinates }, target)!;
-        yield [marked];
+        yield [onCoordinates(family, coordinates)];
       }
     } else if (family.eligibility === true) {
       yield [family];
     } else if (spectrum.orientation === 1) {
-      const opposite = familyOf(domain, { ...spectrum, orientation: -1 }, target);
+      const opposite = select({ ...spectrum, orientation: -1 });
       if (!opposite) {
         throw new Error('Opposite volume congruences must be complementary');
       }

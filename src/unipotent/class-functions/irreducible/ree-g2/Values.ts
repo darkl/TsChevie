@@ -1,8 +1,9 @@
-import type {
-  CyclotomicHalfPolynomial as Poly,
-  CyclotomicRadicalValue,
-} from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { specializeTheta } from '../../symbolic/EigenvalueSpecialization.js';
+import type { CyclotomicHalfPolynomial as Poly } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import {
+  freezePolynomialMatrix,
+  torusEvaluation,
+  type TorusEvaluation,
+} from '../../symbolic/TorusPhase.js';
 import type { ReeG2ClassFamily } from './Catalog.js';
 import {
   green,
@@ -14,7 +15,7 @@ import {
 } from './Green.js';
 import { fourierColumn, type FourierColumn } from './Fourier.js';
 import { reeField } from './Marks.js';
-import { matrix, one, zero, type ReeG2Matrix, type ReeG2Torus, type Residues } from './Tori.js';
+import { one, zero, type ReeG2Matrix, type ReeG2Torus, type Residues } from './Tori.js';
 
 /** Phase kᵀNj / d in turns. Use [1] in place of an empty character or class tuple. */
 export interface ReeG2Theta {
@@ -29,20 +30,14 @@ export interface ReeG2CharacterTerm {
 }
 
 /** Symbolic ordinary value on the specified regular domains and rational marks. */
-export interface ReeG2CharacterExpression {
+export interface ReeG2CharacterExpression extends TorusEvaluation {
+  /** A uniform projection retains the principal torus terms of the six-row family. */
   readonly kind: 'irreducible' | 'uniform-projection';
+  /** Torus supplying the first tuple. A fixed row takes no residues. */
   readonly characterDomain: ReeG2Torus | undefined;
   readonly column: ReeG2ClassFamily;
   /** An empty sum denotes zero on the same parameter domains. */
   readonly terms: readonly ReeG2CharacterTerm[];
-  /** Evaluate only phases, keeping the half-power coefficients formal. */
-  polynomialValue(fieldSize: number | bigint, character?: Residues, eigenvalues?: Residues): Poly;
-  /** Evaluate the entire expression at a valid Ree field and canonical residue tuples. */
-  specialize(
-    fieldSize: number | bigint,
-    character?: Residues,
-    eigenvalues?: Residues,
-  ): CyclotomicRadicalValue;
 }
 
 function term(coefficient: Poly, numerator: ReeG2Matrix, denominator: Poly) {
@@ -53,7 +48,7 @@ function constant(row: Expansion, column: ReeG2ClassFamily, value: Poly) {
   if (value.isZero) {
     return [];
   }
-  const shape = matrix(
+  const shape = freezePolynomialMatrix(
     Array.from({ length: row.domain?.moduli.length ?? 1 }, () =>
       Array<Poly>(column.domain?.moduli.length ?? 1).fill(zero),
     ),
@@ -82,7 +77,7 @@ function orderTwoOrbit(torus: ReeG2Torus) {
 
 function involutions(torus: ReeG2Torus, coefficient: Poly, onDual: boolean) {
   return orderTwoOrbit(torus).map((v) =>
-    term(coefficient, matrix(onDual ? v.map((x) => [x]) : [v]), one.scale(2)),
+    term(coefficient, freezePolynomialMatrix(onDual ? v.map((x) => [x]) : [v]), one.scale(2)),
   );
 }
 
@@ -185,16 +180,12 @@ export function expression(
   project: boolean,
 ): ReeG2CharacterExpression {
   const terms = Object.freeze(valueTerms(row, column, project, family));
-  function polynomialValue(size: number | bigint, k: Residues = [], j: Residues = []): Poly {
+  const evaluation = torusEvaluation(terms, (size, k, j) => {
     reeField(size, mParity);
     validate(row.domain, size, k);
     validate(column.domain, size, j);
-    let sum = zero;
-    for (const { coefficient, theta } of terms) {
-      sum = sum.add(coefficient.scale(specializeTheta(theta, size, k, j)));
-    }
-    return sum;
-  }
+  });
+
   let kind: ReeG2CharacterExpression['kind'] = 'irreducible';
   if (project && row.character === 'family') {
     kind = 'uniform-projection';
@@ -205,9 +196,6 @@ export function expression(
     characterDomain: row.domain,
     column,
     terms,
-    polynomialValue,
-    specialize(size: number | bigint, k?: Residues, j?: Residues): CyclotomicRadicalValue {
-      return polynomialValue(size, k, j).evaluate(size);
-    },
+    ...evaluation,
   });
 }

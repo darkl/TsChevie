@@ -44,7 +44,7 @@ function fixedLabels(rank: number, even: boolean): readonly FixedLabel[] {
         labels.push({ core, witt, degenerate: false, rows: symbolFromBipartition(pair, defect) });
         continue;
       }
-      const marked = markedSymbol(core);
+      const marked = markedSymbol(core, character);
       // The two native fork labels give one O-orbit. The relative frame
       // is restored on the whole decorated spectrum below.
       const key = JSON.stringify(marked.rows);

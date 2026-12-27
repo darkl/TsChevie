@@ -1,14 +1,17 @@
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
-import { integer, Rational } from '../../../../algebra/Rational.js';
+import { integer, type Rational } from '../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { torusPhaseNumerator } from '../../symbolic/TorusPhase.js';
+import {
+  freezePolynomialMatrix,
+  torusPhaseNumerator,
+  torusTurns,
+} from '../../symbolic/TorusPhase.js';
 import {
   markedChart,
-  parameterDomain,
+  parameterDomains,
   type F4ParameterDomain,
   type F4PolynomialMatrix,
   type SplitF4Field,
@@ -40,7 +43,10 @@ type Parameters = readonly (number | bigint)[];
 export interface F4TorusPhase {
   readonly numerator: F4PolynomialMatrix;
   readonly denominator: LaurentPolynomial;
-  /** Substitute the two lattice columns after checking their field and exact centralizers. */
+  /**
+   * Return a reduced exponent in [0,1) after checking the field and both centralizers.
+   * Supply the free coordinates only. The chart contributes the leading 1 on each side.
+   */
   evaluate(size: number | bigint, character?: Parameters, point?: Parameters): Rational;
 }
 
@@ -117,9 +123,9 @@ function phase(
   // The geometric-sum denominator cancels in the integral weight.
   // The remaining component denominator is interpreted on this residue.
   const cancel = x.denominator.divExact(series.componentOrder);
-  const numerator = Object.freeze(
+  const numerator = freezePolynomialMatrix(
     torusPhaseNumerator(x.numerator, y.numerator, D, A).map((row) =>
-      Object.freeze(row.map((p) => p.divExact(cancel))),
+      row.map((p) => p.divExact(cancel)),
     ),
   );
   const denominator = y.denominator.mul(series.componentOrder);
@@ -131,12 +137,7 @@ function phase(
       column.point(size, point, y.mark);
       const k = [1n, ...character.map(integer)],
         j = [1n, ...point.map(integer)];
-      const n = numerator.reduce(
-        (s, row, i) =>
-          s + k[i] * row.reduce((t, p, h) => t + p.evaluate(size).toBigInt() * j[h], 0n),
-        0n,
-      );
-      return moduloOne(new Rational(n, denominator.evaluate(size).toBigInt()));
+      return torusTurns({ numerator, denominator }, size, k, j);
     },
   });
 }
@@ -171,8 +172,7 @@ export function splitF4Catalog(input: SplitF4Field): SplitF4Catalog {
     if (count.isZero) {
       continue;
     }
-    const column = parameterDomain(field, 'class', stratum, count);
-    const row = parameterDomain(field, 'character', stratum, count);
+    const { column, row } = parameterDomains(field, stratum, count);
     const classSize = order.divExact(column.centralizerOrder);
     classes.push(Object.freeze({ ...column, side: 'class', classSize }));
     series.push(
