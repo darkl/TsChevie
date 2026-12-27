@@ -1,0 +1,212 @@
+\section{Ordinary characters on a supplied Jordan class}\label{return}
+
+For \(x\) as in Section~\ref{parameters} write
+\(\HH^*=C_{\G^*}(x)\) in the chosen rational model. Distinguish it
+from the centralizer \(\HH=C_\G(s)\) of the input class. The
+first determines the coefficients, the second the Green functions.
+For \(w\in Pd\) put
+\[
+ \mathcal R_{x,w}=R^{\G}_{\T_{w^{-1}}}(\vartheta_{x,w}),\qquad
+ \epsilon_x=(-1)^{\dim\ker(B_d-I)}
+\]
+where the kernel for the sign is over \(\Q\). It is the split
+rank of \(\HH^*\) that enters the sign, including the connected
+centre. In particular the signs in rank one are \(+1,-1\) in
+the order of the two returns. For the involution the sign is
+positive and for the isolated cubic point it is \(\e\).
+
+\begin{theorem}\label{all}
+For \(x\ne0\) the positive Jordan label with unipotent part
+\(\lambda\) in \(\HH^{*F}\) has value
+\begin{equation}\label{ordinary}
+ \rho_{x,\lambda}(su)=\frac{\epsilon_x}{|P|}
+ \sum_{v\in P} f_\lambda(v)\,\mathcal R_{x,vd}(su).
+\end{equation}
+The complete list of coefficient functions is as follows.
+\begin{itemize}
+\item For a torus take \(1\). For a single \(A_1\) take
+\(1,\sgn(v)\) for the trivial and Steinberg characters.
+For two factors take the products independently, keeping the
+two root lengths distinguished.
+\item In type \(A_2\) identify \(P\) with \(\mathfrak S_3\) by
+its specified simple reflections. Let \(w_0^P\) be the longest
+element and \(\chi\) the two-dimensional reflection character.
+For \(\lambda=(3),(21),(111)\), respectively, take
+\[
+ 1,\qquad \chi(vh),\qquad \sgn(v),\qquad
+ h=\begin{cases}1&\e=1,\\w_0^P&\e=-1.\end{cases}
+\]
+In the unitary case \(\sgn(v)=-\sgn(vh)\).
+\end{itemize}
+For \(x=0\) use \eqref{principal}, \eqref{fourier} and
+Theorem~\ref{support}. This exhausts the ordinary irreducible
+characters. In particular no nonprincipal correction belongs to
+a nonidentity dual series.
+\end{theorem}
+
+\begin{proof}
+The connected-centre Jordan decomposition
+\cite[Theorem 15.13]{DM} sends \(\mathcal R_{x,vd}\) to
+\(\epsilon_\G\epsilon_x R^{\HH^*}_{vd}(1)\), with
+\(\epsilon_\G=1\). The parameter \(vd\) describes a torus in
+the chosen rational model of \(\HH^*\). This explains both
+the transpose in \eqref{pair} and the fact that the sign in
+\eqref{ordinary} is constant throughout the sum.
+
+We verify the inversion on \(\HH^*\). Let \(K_v=R^{\HH^*}_{vd}(1)\)
+in this paragraph. The Deligne--Lusztig scalar product gives
+norm squared \(|C_P(vd)|\), and distinct \(P\)-classes in \(Pd\)
+are orthogonal. The multiplicities of \(1,\St\) are
+\(1,\epsilon_x\epsilon_{\T_{vd}}= \det(v)\), respectively.
+Indeed the sign of a rational torus on a rank-two lattice is
+the determinant of its finite part, by pairing the nonreal
+eigenvalues. For a torus use just the trivial character.
+For one \(A_1\) these multiplicities already exhaust the norm.
+For two split \(A_1\)'s there are two more characters, the
+nonconstant constituents of the permutation actions on the two
+projective lines. To see this without a direct-product assumption
+on rational points, the parabolics of relative rank one give
+permutation characters induced from the trivial character of
+the corresponding Levi. Each has norm squared two by the
+double-coset formula, and their mutual scalar product is one.
+Their expansions by torus transitivity are
+\((K_1+K_{s_i})/2\) for the two simple reflections \(s_i\)
+of \(P\). Subtracting \(1\) gives the two individual sign
+functions of the complementary factors as coefficients in \(K_v\).
+The four coefficients exhaust the norm.
+
+For \(A_2\), the automorphism of \(P\) induced by \(d\) is
+conjugation by \(h\). Put \(m=vh\). At a three-cycle \(m\) the
+squared norm is three. Removing \(1\) and \(\sgn(v)\St\) leaves
+a single irreducible with coefficient \(1\) or \(-1\), by
+integrality of Deligne--Lusztig induction. The degrees of \(K_v\)
+for this torus are
+\[
+ (q^2-1)(q-1)\quad\text{and}\quad -(q^2-1)(q+1)
+\]
+in the split and unitary cases, respectively, by the degree
+formula. After removing \(1+\e q^3\) the result is
+\(-q(q+\e)\) in either case. This fixes the coefficient at
+\(-1\) and gives the degree of the middle character. At a
+transposition the first two constituents exhaust the norm.
+At \(m=1\), orthogonality with the three-cycle forces the
+middle coefficient to be \(2\), exhausting norm squared six.
+This proves the asserted functions, in particular the unitary
+sign. All unipotent characters occur since by definition they
+occur in some \(K_v\). The functions are orthonormal with weight
+\(1/|P|\) on \(P\), which proves \eqref{ordinary} by inversion.
+The counts above give \(q^2+2q+7+e_2+e_3\) irreducible characters
+after replacing each dual point orbit by its number of labels.
+\end{proof}
+
+\subsection{Evaluation without a choice of rational conjugator}
+
+For a term in \eqref{ordinary}, let \(s\) have primal coordinates
+\(y_0\) in a rational model with finite part \(D_0\) on \(Y\), so
+\(qD_0y_0=y_0\). Choose \(D_0\) preserving the positive roots of
+the centralizer. Write \(W_s\) for their Weyl group acting on \(Y\).
+The Deligne--Lusztig character formula reduces to
+\begin{equation}\label{points}
+ \mathcal R_{x,w}(su)=
+ \sum_{\substack{y\in W y_0\\ L_w^t y=0}}
+   \vartheta_{x,w}(y)\, Q^{\HH}_{v_y D_0}(u),\qquad
+ v_y=h_y B_w^t h_y^{-1}D_0^{-1}\in W_s ,
+\end{equation}
+where \(h_y\) is any Weyl matrix on \(Y\) carrying \(y\) to \(y_0\).
+Use distinct points modulo the lattice. Here \(Q\) denotes the
+ordinary Green function for the indicated rational torus.
+
+Indeed \(h_y B_w^t h_y^{-1}\) and \(D_0\) have the same action
+on \(qy_0\), proving membership in \(W_s\). Changing \(h_y\)
+changes the transported finite part by \(W_s\)-conjugation,
+so the relative torus type is well defined. A rational transporter
+exists by connectedness of \(C_\G(s)\) and Lang's theorem. Its
+transported torus has the stated type, as can be seen by lifting
+\(h_y\) to the normalizer in the two torus frames and applying
+Lang's theorem inside the centralizer. In the character formula
+\cite[Proposition 14.9]{DM}, each distinct torus point has precisely
+\(|\HH^F|\) transporters, cancelling the denominator. This proves
+\eqref{points}. There is no further stabilizer weight.
+
+For instance when \(x=0\) and \(u\) is regular in \(\HH\), all
+the Green values are one. In the sum \eqref{principal} one may
+first choose the point \(y\) (there are \(|W|/|W_s|\) choices)
+and then the transported finite part (the coset \(W_sD_0\)).
+This proves the invariant-space average used in \eqref{flags1}.
+On the mixed quadratic and cubic supports the first four entries
+of \(R\) in \eqref{fourier} are therefore
+\[
+ (0,1,0,0)^t\qquad\text{and}\qquad(0,0,\e,0)^t
+\]
+respectively. For the cubic case \(\phi''_{1,3}\) is trivial
+on long-root reflections, and \(a\) acts on it by \(-1\).
+Thus two particularly sensitive tests of the normalization are
+\begin{align*}
+ \rho_{\phi_{2,1}}(su)&=\frac{1+q(-1)^j}{2}
+ &&\text{on the mixed quadratic support},\\
+ G_2[\om](su)&=\frac{q(2\om^j-\om^{2j})-\e}{3}
+ &&\text{on the mixed cubic support}.
+\end{align*}
+The latter simplifies to \(q\om^j+(q-\e)/3\)
+when \(j\ne0\). At \(j=0\) the value is \((q-\e)/3\).
+
+\subsection{Green values in proper centralizers}
+
+For completeness the ordinary Green factors in \eqref{points} for
+\(s\ne1\) admit a short description. Use the primal subsystem and
+write \(v=v_y\). On a torus the factor is one. For one or two
+\(A_1\)'s take the product over factors of
+\[
+ \begin{cases}
+ 1+q\sgn(v_i)&\text{if the projection of \(u\) is trivial},\\
+ 1&\text{otherwise}.
+ \end{cases}
+\]
+In type \(A_2\) put \(h=1\) or \(w_0^{W_s}\) as in
+Theorem~\ref{all} and use the natural three-dimensional partition
+of \(u\). Then
+\[
+ Q^{\HH}_{v D_0}(u)=
+ \begin{cases}
+ 1+q(q+\e)\chi(vh)+q^3\sgn(v)& (111),\\
+ 1+\e q\chi(vh)& (21),\\
+ 1& (3).
+ \end{cases}
+\]
+These factors are constant across the regular rational marks.
+Dependence on those marks in the final answer comes entirely through
+\eqref{quadratic} and \eqref{cubic} for the identity dual series.
+
+\begin{proof}
+The expansion of \(K_v\) in Theorem~\ref{all} applies also on the
+primal side. Each rank-one Steinberg value is the number of fixed
+projective points minus one. For the product the full Steinberg
+is the product of the two differences, by the alternating sum of
+parabolic inductions. This proves the rank-one formulas even for
+a central quotient. In type \(A_2\) the identity and regular
+values follow from the degrees and the regular Green value.
+In particular the middle character has value zero on every
+regular unipotent. The Steinberg character vanishes at a
+transvection.
+
+In the split case the action on lines gives the trivial plus the
+middle character. Indeed the permutation character is
+\((K_1+K_{s_i})/2\) for a simple reflection \(s_i\).
+A transvection fixes \(q+1\) lines, giving middle value \(q\).
+In the unitary case the middle character has no fixed vectors
+under the upper unitriangular group \(V\). Otherwise some
+character of the diagonal torus would occur in these fixed
+vectors. Induction of that character from the rational Borel
+is Deligne--Lusztig induction from its torus, so the disjointness
+of rational series forces the character to be trivial. But
+\(K_1=1+\St\) here since \(h\) is a transposition. Now \(V\)
+contains \(q-1\) transvections, exactly the nonzero highest-root
+elements by the coordinates of Proposition~\ref{cube}.
+They are conjugate since the diagonal torus acts on this root
+by the surjective norm from \(\F_{q^2}^\times\) to \(\F_q^\times\).
+All transvections are conjugate into \(V\), a Sylow subgroup.
+The remaining nonidentity elements of \(V\) are regular. Thus
+if the middle value at a transvection is \(z\), the vanishing
+of the fixed space gives \(q(q-1)+(q-1)z=0\). This proves the
+unitary sign.
+\end{proof}
