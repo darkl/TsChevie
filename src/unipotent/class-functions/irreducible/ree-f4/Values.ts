@@ -2,7 +2,6 @@ import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/Cycl
 import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { identity, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { reeF4CharacterData } from '../../../exceptional/ReeF4Characters.js';
 import { root2 } from '../../../exceptional/ReeF4Green.js';
 import {
   freezePolynomialMatrix,
@@ -95,8 +94,7 @@ function constant(row: Row, column: ReeF4ClassFamily, coefficient: Value) {
 
 function sign(domain: ReeF4Domain) {
   if (domain.factor === 'torus') {
-    const { index } = domain.charts[0].torus;
-    return Number(reeF4CharacterData().torusDeterminants[index].coefficient(4) / 4n);
+    return domain.charts[0].torus.inductionSign;
   }
   if (domain.type === 2 || domain.type === 3) {
     return 1;
@@ -113,7 +111,10 @@ function weights({ domain, label }: Row) {
     case 'torus':
       return scaled([1], 1);
     case 'SL2':
-      return scaled([1, label === '1' ? 1 : -1], 2);
+      if (label === '1') {
+        return scaled([1, 1], 2);
+      }
+      return scaled([1, -1], 2);
     case 'SU3': {
       if (label === 'lambda') {
         return scaled([0, 1, -1], 3);
@@ -179,7 +180,10 @@ function terms(row: Row, column: ReeF4ClassFamily, data: ReeColumnValues, ordere
   if (row.domain.factor === 'ambient') {
     const j = reeProviders().V.rowNames.indexOf(row.label);
     const values = data.ambient();
-    return constant(row, column, ordered ? values.ordinary[j] : values.uniform[j]);
+    if (ordered) {
+      return constant(row, column, values.ordinary[j]);
+    }
+    return constant(row, column, values.uniform[j]);
   }
   if (column.domain.factor === 'ambient') {
     return constant(row, column, pure(row, column, data, ordered));
@@ -216,7 +220,10 @@ export function reeExpression(
     row.domain.coordinates(size, k);
     column.domain.coordinates(size, j);
   });
-  const kind = ordered ? 'irreducible' : 'uniform-projection';
+  let kind: ReeF4CharacterExpression['kind'] = 'uniform-projection';
+  if (ordered) {
+    kind = 'irreducible';
+  }
   return Object.freeze({
     kind,
     characterDomain: row.domain,

@@ -2490,6 +2490,34 @@ The first command imports a completed pinned Julia batch; omitting `--from`
 uses `CHEVIE_JULIA_PROJECT` for the separate explicit exporter step. Ordinary
 tests and CI use committed exact fixtures and require neither Julia nor GAP.
 
+## Ree F4 ordinary families
+
+The [ordinary value guide](ree-f4.md) describes the paired coordinates and
+the choices of signs. The field variable in [Himstedt–Huang, Appendix B](https://arxiv.org/abs/1003.1337)
+is $q^2=Q$. Tables B.2, B.7 and B.10 supply independent torus orders and
+orbit counts. The catalog tests compare all eighteen polynomials on each
+side and check the degree-square and class-size sums. The torus tests
+check the integral lifts, the complete open parameter sets at $Q=8$ and
+the product-coordinate congruences for the three Suzuki differences.
+
+The two [GenericCharacterTables.jl files](https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables/2F4)
+use $q_0=t$. Both have 51 class families and 41 character families.
+`test/fixtures/ReeF4Generic.ts` stores the common coefficient expansions
+of the 21 unipotent rows on all 51 columns and the other 20 rows on all
+19 pure columns. The comparison uses the native permutations in Section 2
+of the paper. Each branch contributes 1,451 symbolic checks. The type 5
+diagonal also tests all six residues in the period of $t$ modulo nine.
+The absent character types are 8, 10, 13 and 14. Table B.11 gives the
+two nonsplit Suzuki differences up to sign. The regular types 13 and 14
+use the 96-element rational Weyl sums. The checks on varying torus phases
+cover the specified orbits and generator conversions.
+
+At $Q=2$, `test/ree-f4-boundary.test.ts` compares all 841 full-group
+entries and 484 Tits entries to CTblLib 1.3.11 in the order of Section 4.
+The certificates hash the exact cyclotomic power-basis coordinates of
+each row. The preceding GAP recheck command regenerates the coordinates
+from the two source tables and verifies both orthogonality identities.
+
 ## Direct products
 
 See the [product guide](products.md) for exact tensor composition, integral-lattice

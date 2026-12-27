@@ -5,7 +5,7 @@ import { reeColumn, reeProviders, type ReeColumnValues } from './Green.js';
 import { reeExpression, type ReeF4CharacterExpression } from './Values.js';
 import { parameterDomain, type ReeF4Domain } from './Parameters.js';
 import { reeStrata, type ReeF4Type } from './Strata.js';
-import { field, inField, reeGeometry, split, unitary, type ReeF4Torus } from './Tori.js';
+import { field, inField, reeGeometry, split, t, unitary, type ReeF4Torus } from './Tori.js';
 
 /** Branch for Q=2^(2m+1). Even m includes the full fixed group at Q=2. */
 export interface ReeF4Field {
@@ -60,12 +60,16 @@ const tOrder = tOdd.mul(field.pow(12));
 
 // Local centralizers and unipotent degrees in t. The same central factor
 // enters the mixed centralizers and the odd part of the Jordan degree index.
-function proper(domain: ReeF4Domain) {
+function proper(domain: ReeF4Domain): {
+  readonly odd: LaurentPolynomial;
+  readonly rows: Readonly<Record<string, LaurentPolynomial>>;
+  readonly columns: Readonly<Record<string, LaurentPolynomial>>;
+} {
   const d = domain.charts[0].denominator;
   switch (domain.factor) {
     case 'Suzuki': {
       const odd = d.mul(split).mul(field.pow(2).add(1));
-      const eta = q.mul(split);
+      const eta = t.mul(split);
       const regular = field.mul(2).mul(d);
       return {
         odd,

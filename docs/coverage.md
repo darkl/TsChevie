@@ -15,7 +15,7 @@ to find the input requirements for each group, or start with a
 - [Orthogonal similitudes](orthogonal-similitudes.md#ordinary-rows-on-all-components) and [characteristic-two outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
 - [Spin row](spin-character-catalog.md) and [class catalogs](spin-class-catalog.md), [packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
-- [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md) and [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values)
+- [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md), [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values) and [Ree ²F₄](ree-f4.md)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1419,6 +1419,17 @@ uses the actual relative action and marked classical Green functions.
 The catalog fixes the Spin₉ flag and cyclic origins intrinsically.
 Comparing a matrix or an external table requires the corresponding
 rational marks.
+
+### Ree F₄ ordinary characters and Jordan classes
+
+[`reeF4Catalog({ mParity })`](ree-f4.md) keeps $Q=2^{2m+1}$ symbolic
+on either parity branch. It gives 51 row families and 51 class families
+over eighteen semisimple types, with multiplicities, cyclic coordinates,
+exclusions and torus phases. Use `row.expression(column)` for the individual
+value, including the signed Suzuki pair or cubic mark where applicable.
+`row.uniformExpression(column)` isolates the torus projection.
+[`reeF4Boundary()`](ree-f4.md#the-boundary-at-q--2) resolves all 29 full-group
+and 22 Tits characters at $Q=2$, with ordered lifts on the five split classes.
 
 ## Root datum conventions and names
 

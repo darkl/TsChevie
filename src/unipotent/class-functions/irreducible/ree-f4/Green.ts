@@ -140,7 +140,10 @@ function transform(values: readonly Value[], transpose: boolean) {
   for (const { characterIndices: indices, fourier } of U.families) {
     for (const [i, k] of indices.entries()) {
       result[k] = indices.reduce((s, j, h) => {
-        const weight = transpose ? fourier[h][i] : fourier[i][h];
+        let weight = fourier[i][h];
+        if (transpose) {
+          weight = fourier[h][i];
+        }
         return s.add(values[j].scale(weight));
       }, zero);
     }

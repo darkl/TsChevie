@@ -10,7 +10,6 @@ import {
   type Matrix,
 } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { reeF4CharacterData } from '../../../exceptional/ReeF4Characters.js';
 import { freezePolynomialMatrix } from '../../symbolic/TorusPhase.js';
 import {
   cyclicLifts,
@@ -132,9 +131,12 @@ function cubic(mParity: 0 | 1): Stratum {
 function centre(spec: (typeof cyclicCentres)[number]): Stratum {
   const { weyl, tori } = reeGeometry();
   const { type, factor, order } = spec;
-  const suzuki = factor === 'Suzuki';
-  const axes = suzuki ? [0, 3] : [1, 2];
-  const locals = suzuki ? [2, 4, 4] : [2, 2];
+  let axes = [1, 2];
+  let locals = [2, 2];
+  if (factor === 'Suzuki') {
+    axes = [0, 3];
+    locals = [2, 4, 4];
+  }
   const frame = identity(4).map((r) => axes.map((i) => r[i]));
   const dual = multiply(integerInverse(group.W.simplecoroots), frame);
   const classes: ReeF4Chart[] = [];
@@ -190,8 +192,14 @@ function centre(spec: (typeof cyclicCentres)[number]): Stratum {
       throw new Error('No compatible Ree centre transport');
     }
   }
-  const points = type === 6 ? order.sub(3) : order.sub(1);
-  const orbits = type === 8 || type === 10 ? 4 : 2;
+  let points = order.sub(1);
+  if (type === 6) {
+    points = order.sub(3);
+  }
+  let orbits = 2;
+  if (type === 8 || type === 10) {
+    orbits = 4;
+  }
   return {
     type,
     factor,
@@ -211,8 +219,7 @@ function regularTori(singular: readonly Stratum[]): Stratum[] {
     [10, minus],
   ]);
   return reeGeometry().tori.map((torus, index) => {
-    const det = reeF4CharacterData().torusDeterminants[index];
-    const denominator = squares.get(index) ?? det.mul(det.coefficient(4) / 4n);
+    const denominator = squares.get(index) ?? torus.latticeOrder;
     const chart = (A: Matrix) =>
       Object.freeze({ torus, localOrder: 1, denominator, numerator: cyclicLifts(A, denominator) });
     let multiplicity = torus.order.scale(new Rational(1, torus.actions.length));

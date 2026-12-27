@@ -62,13 +62,18 @@ export function parameterDomain(
   side: ReeF4Domain['side'],
 ): ReeF4Domain {
   const dual = side === 'character';
-  const charts = Object.freeze(dual ? s.characters : s.classes);
+  let charts = Object.freeze(s.classes);
+  if (dual) {
+    charts = Object.freeze(s.characters);
+  }
   const first = charts[0];
   const excluded = exclusions(first, dual);
   const fixed = s.type === 1 || s.type === 5;
-  const moduli = Object.freeze(
-    fixed ? [] : first.numerator[0].map(() => inField(first.denominator)),
-  );
+  const moduli: Value[] = [];
+  if (!fixed) {
+    moduli.push(...first.numerator[0].map(() => inField(first.denominator)));
+  }
+  Object.freeze(moduli);
 
   function coordinates(size: number | bigint, residues: Residues = []) {
     const { t, m } = fieldParameter(size, 2);
@@ -80,7 +85,10 @@ export function parameterDomain(
     if (k.length !== moduli.length || k.some((d) => d < 0n || d >= bound)) {
       throw new RangeError('Expected one Ree F4 residue in range for each cyclic modulus');
     }
-    const point = torusCoordinates(first, t, fixed ? [1n] : k).map(moduloOne);
+    if (fixed) {
+      k.push(1n);
+    }
+    const point = torusCoordinates(first, t, k).map(moduloOne);
     if (excluded.some((r) => pairing(r, point).denominator === 1n)) {
       throw new RangeError('The parameter has a larger connected centralizer');
     }
@@ -95,7 +103,10 @@ export function parameterDomain(
     if (s.factor === 'torus') {
       return Object.freeze(
         first.torus.actions.map((B) => {
-          const A = dual ? transpose(B) : B;
+          let A = B;
+          if (dual) {
+            A = transpose(B);
+          }
           return Object.freeze(A.map((r) => moduloOne(pairing(r, point))));
         }),
       );

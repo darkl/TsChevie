@@ -68,8 +68,9 @@ order the individual values.
 | Split G₂                        | [Ordinary character and class families](docs/g2-character-values.md), individual marked values and torus projections                                                                                                                                                              | Field branch, torus residues and the rational mark in the centralizer.                            |
 | Ree ²G₂                         | [Ordinary characters and classes](docs/ree-g2.md), Green functions, Fourier and Shintani values                                                                                                                                                                                   | Table label, root mark with parity of m, or regular torus orbit.                                  |
 | Split F₄                        | [Ordinary families and marked values](docs/f4-semisimple.md#ordinary-character-values), uniform projections and torus phases                                                                                                                                                      | Field residue modulo 12, lattice coordinates and local Jordan labels.                             |
+| Ree ²F₄                         | [Ordinary families and the Tits subgroup](docs/ree-f4.md), uniform projections and marked differences                                                                                                                                                                             | Parity of m, cyclic digits, Suzuki fusion sign or unitary cubic mark.                             |
 
-In split G₂, ²G₂ and split F₄, select a character family and a class family, then
+In G₂ and F₄ and their Ree forms, select a character family and a class family, then
 call `row.expression(column)`. The result keeps the torus phases and
 their coefficients symbolic. Use `polynomialValue` to evaluate just
 the phases or `specialize` for the exact character value. For split F₄,

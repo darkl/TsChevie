@@ -277,6 +277,13 @@ and `Mixed.ts` for the ordinary families in `Ordinary.ts`. In odd
 characteristic `LocalReturns.ts` transports the marked classical Green
 functions along the normalizer of the two long roots.
 
+For [Ree F₄](ree-f4.md), `irreducible/ree-f4/Tori.ts` constructs the
+integral generators and rational Weyl groups. `Strata.ts` embeds the
+centres and counts regular orbits. `Parameters.ts` checks the cyclic
+digits and root exclusions on both sides. `Green.ts` and `Values.ts`
+combine the Fourier blocks, local Green functions and torus phases for
+`Catalog.ts`. `Boundary.ts` resolves the restrictions to the Tits group.
+
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and
 `WeylExpressionOrbit.ts` across strata.

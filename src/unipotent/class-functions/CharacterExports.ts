@@ -26,6 +26,14 @@ export type {
 } from './irreducible/f4/Parameters.js';
 
 export {
+  reeF4Boundary,
+  type ReeF4Boundary,
+  type ReeF4BoundaryClass,
+  type ReeF4BoundaryCharacter,
+  type TitsClass,
+  type TitsCharacter,
+} from './irreducible/ree-f4/Boundary.js';
+export {
   reeF4Catalog,
   type ReeF4Catalog,
   type ReeF4Field,

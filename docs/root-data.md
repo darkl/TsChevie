@@ -607,6 +607,9 @@ the full group ²F₄(2) of order 35,942,400, whose index-two derived Tits subgr
 has order 17,971,200. Those are distinct group models. The
 [GAP table-library entries](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/2F4%282%29%27.2.html)
 record the full group and its index-two subgroup independently.
+[`reeF4Catalog`](ree-f4.md) uses this pullback on the eleven rational
+tori. [`reeF4Boundary`](ree-f4.md#the-boundary-at-q--2) computes both
+groups at $Q=2$ with explicit restriction and class fusion.
 
 The [class API](unipotent-data.md#ree-f4-classes) uses the same Q field size.
 Its field-aware queries retain the library's safe-integer field-size contract;

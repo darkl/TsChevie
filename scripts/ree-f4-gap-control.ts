@@ -140,9 +140,14 @@ function galois(api: FixtureAPI, value: CyclotomicNumber, exponent: number): Cyc
   );
 }
 
-function readTable(api: FixtureAPI, text: string): GAPTable {
+/** Read one of the two pinned ATLAS tables, expanding Galois and tensor rows exactly. */
+export function reeBoundaryTable(
+  api: FixtureAPI,
+  text: string,
+  name: "2F4(2)'.2" | "2F4(2)'",
+): GAPTable {
   assert.equal(hash(text), rawDigest);
-  let cursor = text.indexOf(`MOT("2F4(2)'.2"`);
+  let cursor = text.indexOf(`MOT("${name}"`);
   assert(cursor >= 0);
   const arrays = [];
   for (let i = 0; i < 4; i++) {
@@ -166,9 +171,13 @@ function readTable(api: FixtureAPI, text: string): GAPTable {
       rows.push(parts.map((x) => coefficient(api, x)));
     }
   }
-  assert.equal(rows.length, 29);
-  assert(rows.every((r) => r.length === 29));
-  assert.equal(centralizers[0], 35942400);
+  const expected = {
+    "2F4(2)'.2": { size: 29, order: 35942400, unipotent: 19 },
+    "2F4(2)'": { size: 22, order: 17971200, unipotent: 14 },
+  }[name];
+  assert.equal(rows.length, expected.size);
+  assert(rows.every((r) => r.length === rows.length));
+  assert.equal(centralizers[0], expected.order);
   for (const [i, row] of rows.entries()) {
     for (let j = 0; j <= i; j++) {
       const inner = row.reduce(
@@ -179,7 +188,7 @@ function readTable(api: FixtureAPI, text: string): GAPTable {
     }
   }
   const powers = new Map<number, number>();
-  for (let j = 0; j < 29; j++) {
+  for (let j = 0; j < rows.length; j++) {
     let power = j;
     let order = 1;
     const seen = new Set();
@@ -192,7 +201,7 @@ function readTable(api: FixtureAPI, text: string): GAPTable {
       powers.set(j, order);
     }
   }
-  assert.equal(powers.size, 19);
+  assert.equal(powers.size, expected.unipotent);
   return { centralizers, square, rows, powers };
 }
 
@@ -230,9 +239,12 @@ function rowMatching(candidates: readonly (readonly number[])[]): number[] | und
 export function reeGAPCertificate(
   api: FixtureAPI,
   fixture: import('../test/fixtures/OracleFixtureTypes.js').ReeF4ValuesFixture,
-  text: string,
+  source: string | GAPTable,
 ) {
-  const gap = readTable(api, text);
+  let gap = source;
+  if (typeof gap === 'string') {
+    gap = reeBoundaryTable(api, gap, "2F4(2)'.2");
+  }
   const c = fixture.cases[0];
   const sample = requiredFixture(c.specializations.find((s) => s.fieldSize === 2));
   const values = sample.unipotent.map((row) => row.map((x) => JSON.stringify(x)));

@@ -9,11 +9,11 @@ import {
   transpose,
   type Matrix,
 } from '../../../../algebra/Matrix.js';
-import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeF4Green.js';
 import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { reeF4CharacterData } from '../../../exceptional/ReeF4Characters.js';
+import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeF4Green.js';
 import { freezePolynomialMatrix } from '../../symbolic/TorusPhase.js';
 
 /** A maximal torus in the long-first integral Ree frame, indexed in Green row order. */
@@ -23,6 +23,10 @@ export interface ReeF4Torus {
   readonly word: readonly number[];
   /** M=wJ. The actual pullback on character rows is tM, t=2^m. */
   readonly returnMatrix: Matrix;
+  /** Order in the integral lattice variable t. */
+  readonly latticeOrder: P;
+  /** Sign of the regular Deligne–Lusztig induction. */
+  readonly inductionSign: 1 | -1;
   /** Order in powers of √Q. */
   readonly order: Value;
   /** Rational Weyl centralizer acting on cocharacter columns. */
@@ -39,7 +43,7 @@ export interface ReeF4Chart {
   readonly denominator: P;
 }
 
-export { inField };
+export { inField, t };
 export const field = t.pow(2).mul(2);
 export const split = field.sub(1);
 export const minus = field.sub(t.mul(2)).add(1);
@@ -57,13 +61,19 @@ function geometry() {
     const M = freezeMatrix(multiply(wordMatrix(W, word), group.J));
     const actions = weyl.filter((B) => equalMatrices(multiply(M, B), multiply(B, M)));
     const d = data.torusDeterminants[index];
-    const sign = d.coefficient(4) / 4n;
+    let inductionSign: 1 | -1 = 1;
+    if (d.coefficient(4) < 0n) {
+      inductionSign = -1;
+    }
+    const latticeOrder = d.mul(inductionSign);
     return Object.freeze({
       index,
       word,
       returnMatrix: M,
       actions: Object.freeze(actions),
-      order: inField(d.mul(sign)),
+      inductionSign,
+      latticeOrder,
+      order: inField(latticeOrder),
     });
   });
   return { weyl, tori: Object.freeze(tori) };
@@ -91,7 +101,10 @@ function generators(A: Matrix, square: boolean) {
       basis.push(...multiply(basis.slice(-rows.length), transpose(A)));
     }
     const d = determinant(basis).coefficient(n);
-    const abs = d < 0n ? -d : d;
+    let abs = d;
+    if (d < 0n) {
+      abs = -d;
+    }
     return abs !== 0n && (abs & (abs - 1n)) === 0n;
   }
   for (const [i, u] of candidates.entries()) {
