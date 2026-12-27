@@ -10,6 +10,7 @@ import type {
   GeneralLinearClassType,
   GeneralLinearPrimaryType,
 } from '../../../DeligneLusztigTypes.js';
+import { mod } from './CentralKernel.js';
 import type {
   IntermediateTypeARowFamily,
   IntermediateTypeADomain as Domain,
@@ -17,10 +18,7 @@ import type {
   IntermediateTypeAProfile as Profile,
 } from './CatalogTypes.js';
 
-export function mod(x: bigint, m: bigint): bigint {
-  return ((x % m) + m) % m;
-}
-
+/** Common order of two subgroups of a cyclic group. */
 export function common(a: number, b: number): number {
   return Number(gcd(integer(a), integer(b)));
 }
@@ -92,6 +90,7 @@ export function* profiles(domain: Domain, selected?: Profile): Generator<Profile
 
 // After e arrows the lift of k is translated by εk/h. Hence translation
 // through all c=gcd(h,k) copies is F^(e·(εk/c)^−1) on the first orbit.
+/** Recover the full primary slots and the translation permutation for a compressed profile. */
 export function spectrum(domain: Domain, profile: Profile) {
   const { order: h } = profile;
   const expanded: GeneralLinearPrimaryType[] = [];
@@ -138,6 +137,7 @@ export function phase(step: number, field: bigint, degree: number, k: bigint): R
   return moduloOne(new Rational(BigInt(step ** (degree - 1)) * k, modulus(step, field, degree)));
 }
 
+/** Determinant exponent of a decorated full-group spectrum. */
 export function exponent(primary: GeneralLinearClassType, exponents: readonly bigint[]): bigint {
   return primary.reduce((s, p, i) => s + exponents[i] * BigInt(primaryBlockSize(p)), 0n);
 }
@@ -197,15 +197,14 @@ function sort(a: Entry, b: Entry): number {
   return 1;
 }
 
-/** Recover the exact stabilizer and compress any decorated GL/GU lift. */
-export function compress(
-  domain: Domain,
+/** Validate exact periods and disjointness, and find the rational decorated stabilizer.
+ * A canonical tuple can use this test without compressing its primaries a second time. */
+export function scalarOrder(
+  step: 1 | -1,
   field: bigint,
-  primary: GeneralLinearClassType,
+  entries: GeneralLinearClassType,
   values: readonly (number | bigint)[],
-) {
-  const entries = linearClassEntries(domain.dimension, primary);
-  const { step } = domain;
+): number {
   const F = BigInt(step) * field;
   if (values.length !== entries.length) {
     throw new RangeError('Supply one exponent per full-group primary');
@@ -224,7 +223,20 @@ export function compress(
     throw new RangeError('Use disjoint primaries of exact signed Frobenius period');
   }
 
-  const order = scalarStabilizer(phases, field, labels, step).rationalOrder;
+  return scalarStabilizer(phases, field, labels, step).rationalOrder;
+}
+
+/** Recover the exact stabilizer and compress any decorated GL/GU lift. */
+export function compress(
+  domain: Domain,
+  field: bigint,
+  primary: GeneralLinearClassType,
+  values: readonly (number | bigint)[],
+) {
+  const entries = linearClassEntries(domain.dimension, primary);
+  const { step } = domain;
+  const F = BigInt(step) * field;
+  const order = scalarOrder(step, field, entries, values);
   const h = BigInt(order);
   const seen = new Set<string>();
   const blocks: Entry[] = [];

@@ -289,9 +289,9 @@ The Phi12 evaluator accepts these class inputs:
 
 A different rational torus type gives an empty sum on its regular
 classes. All class and character conditions are checked before returning
-zero. Scalar or otherwise nonregular points cannot be specialized through
-the regular formula. The following Jordan bridge handles the documented nonregular type-A centralizers.
-Other nonregular strata remain unsupported.
+zero. For a nonregular point choose the [corresponding Jordan or
+unipotent input](#audit-against-the-published-class-strata). This keeps
+the rational unipotent label when the semisimple centralizer grows.
 
 ## Lattice and normalization
 

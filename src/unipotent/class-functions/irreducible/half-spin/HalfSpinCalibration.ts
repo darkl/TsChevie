@@ -194,6 +194,18 @@ export function rotationPolynomial(
   };
 }
 
+/** The two candidate multiplicities differ by an odd half-integer.
+ * The negative sign is integral exactly when the trace is zero modulo four. */
+export function rotationSign(trace: bigint): Sign {
+  if (trace % 2n !== 0n) {
+    throw new Error('The balanced rotation trace must be even');
+  }
+  if (trace % 4n === 0n) {
+    return -1;
+  }
+  return 1;
+}
+
 /** Test the two candidate signs by a balanced character of the all-reflection subgroup. */
 export function calibrate(sector: Sector, dualLift: Sign): HalfSpinCalibration {
   const { core, field, omega, eta } = sector;
@@ -208,11 +220,10 @@ export function calibrate(sector: Sector, dualLift: Sign): HalfSpinCalibration {
   const rotationTrace = new Rational(a + BigInt(dualLift) * b, Q ** BigInt(t)).toBigInt();
   const positive = new Rational(rotationTrace + 2n * field ** BigInt(D), 4);
   const negative = new Rational(rotationTrace, 4);
-  let sign: Sign = 1,
-    multiplicity = positive,
+  const sign = rotationSign(rotationTrace);
+  let multiplicity = positive,
     rejectedMultiplicity = negative;
-  if (negative.denominator === 1n) {
-    sign = -1;
+  if (sign === -1) {
     multiplicity = negative;
     rejectedMultiplicity = positive;
   }

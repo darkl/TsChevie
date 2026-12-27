@@ -126,7 +126,9 @@ export interface IntermediateTypeAClassFamily extends Family {
   readonly obstruction: number;
   /** Exponent of det(g) on the normalized lift, taken modulo q−ε. */
   readonly determinantExponent: number;
+  /** Determinant exponent relative to the chosen Jordan or Hermitian reference. */
   readonly labelPower: number;
+  /** Number of determinant labels left after fusion in this quotient. */
   readonly markCount: number;
   /** Number of kernel translates fixing the full decorated lift and torus point. */
   readonly stabilizer: number;
@@ -141,6 +143,7 @@ export interface IntermediateTypeAClassFamily extends Family {
 
 /** One ordered row per admissible central label and orbit of the allowed twists. */
 export interface IntermediateTypeARowFamily extends Family {
+  /** Zero-based constituent in the ordered restriction, before any scalar extension. */
   readonly index: number;
   /** Number of ordered constituents after restriction. */
   readonly order: number;

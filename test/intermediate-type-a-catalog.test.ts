@@ -165,6 +165,36 @@ for (const form of forms) {
     ).toEqual([trace(2), trace(-1), trace(-1)]);
   });
 
+  it('resolves tied ' + form + ' scalar translates in the central torus', () => {
+    // For Q = q−ε = 4 the two opposite chains have the same decoration.
+    // Shifts by 1/4 and 3/4 both minimize the start. With b = 3 their
+    // torus coordinates are 3/4 and 1/4, so the second shift must win.
+    const catalog = intermediateTypeACatalog(4, form, {
+      kernelOrder: 4,
+      kernelCoordinates: [3],
+      frobenius: [[step]],
+    });
+    const type = profile(2, 2);
+    const field = 4 + step;
+    const family = [...catalog.branch(4).classFamilies(type)].find((c) => c.obstruction === 0)!;
+    expect(family.multiplicity.numerator).toEqual(q.sub(step));
+    expect(family.multiplicity.denominator).toBe(2n);
+    expect(family.stabilizer).toBe(1);
+    const point = family.specialize(field, { starts: [2] });
+    expect(point.starts).toEqual([0n]);
+    expect(point.torus).toEqual([new Rational(1, 4)]);
+    const at = catalog.at(field);
+    const lift = at.reduceClass({
+      primary: blocks(2, 2),
+      scalar: new Rational(0),
+      torus: [new Rational(0)],
+      exponents: [1, 3],
+    });
+    expect(lift.key).toBe(point.key);
+    const columns = [...at.classes(type)];
+    expect(columns.map((c) => c.torus)).toEqual([[new Rational(0)], [new Rational(1, 4)]]);
+  });
+
   it('reduces the ' + form + ' dimension-one endpoint to the central torus', () => {
     const at = intermediateTypeACatalog(1, form, { kernelOrder: 1, frobenius: [[-1]] }).at(3);
     const rows = [...at.rows()],

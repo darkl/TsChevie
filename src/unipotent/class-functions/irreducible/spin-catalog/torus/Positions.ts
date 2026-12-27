@@ -1,22 +1,19 @@
 import { Rational } from '../../../../../algebra/Rational.js';
 import { q, ONE, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
-import { evenSignedImageClass } from '../../../../type-d/EvenSignedWords.js';
 import { orthogonalMatchingBlock } from '../../../symbolic/orthogonal/OrthogonalBlockGreen.js';
 import { linearGreenBlock } from '../../../symbolic/signed-cycles/LinearBlocks.js';
 import {
-  signedCycles,
   visitSignedBlockAllocations,
   type SignedMatchingBlock,
 } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import {
-  torusSignedCycles,
+  torusImageCycles,
   type TorusSignedCycle,
 } from '../../../symbolic/signed-cycles/SignedCycleMatching.js';
 import { spinPartitionSize } from '../../signed/SignedSpinDomain.js';
 import type { Sign } from '../../signed/SignedSpinTypes.js';
 import { spinFrameEntry } from '../../spin/SpinReturnTori.js';
-import { negativeReturns, transferBlock } from '../half-spin/NegativeFrobenius.js';
+import { negativeReturns, transferBlock, transferGreen } from '../half-spin/NegativeFrobenius.js';
 import type { HalfSpinNonliftingFamily } from '../half-spin/ClassTypes.js';
 import type { HalfSpinLogarithm, HalfSpinTorusPairing } from './ExpressionTypes.js';
 
@@ -95,20 +92,16 @@ function fixedGreen(
   plus: readonly number[],
   omega: Sign,
 ): LaurentPolynomial {
+  const labels = new Map(plus.map((slot, i) => [slot, i + 1]));
   const action = plus.map((i) => {
     const j = twice(image, i);
-    return Math.sign(j) * (1 + plus.indexOf(Math.abs(j) - 1));
+    const target = labels.get(Math.abs(j) - 1);
+    if (target === undefined) {
+      throw new Error('The two-step return must preserve the positive sign space');
+    }
+    return Math.sign(j) * target;
   });
-  const { partitions, degeneracy } = evenSignedImageClass(action);
-  const v = block.greenValue(signedCycles(partitions));
-  if (!('direct' in v)) {
-    throw new Error('The sign-space return has even dimension');
-  }
-  let result = v.direct.add(v.reversed.mul(omega));
-  if (degeneracy === 0) {
-    result = result.mul(omega);
-  }
-  return integralLeviPolynomialPower(result, 2);
+  return transferGreen(block, action, omega);
 }
 
 interface Slot {
@@ -190,10 +183,7 @@ export function torusPositions(column: HalfSpinNonliftingFamily, omega: Sign) {
     image: readonly number[],
     emit: (odd: boolean, green: LaurentPolynomial, slots: Slot[]) => void,
   ) => {
-    const action = image.map((j) =>
-      image.map((_, i) => (Math.abs(j) === i + 1 ? Math.sign(j) : 0)),
-    );
-    const target = torusSignedCycles(action, image.length, false);
+    const target = torusImageCycles(image);
     visitSignedBlockAllocations(blocks, target, ({ indices, cycles, point, remaining }) => {
       if (remaining.some((n) => n !== 0)) {
         return;

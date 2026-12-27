@@ -25,9 +25,8 @@ import { cyclicTypeACenter } from '../../../../type-a/CyclicTypeAData.js';
 import { typeAFrobeniusAction } from '../../../../type-a/TypeAFrobenius.js';
 import type { TypeACentralQuotient } from '../IntermediateTypeA.js';
 import type { IntermediateTypeACatalog, IntermediateTypeAForm } from './CatalogTypes.js';
-import { primeToCharacteristic } from './CentralKernel.js';
+import { mod, primeToCharacteristic } from './CentralKernel.js';
 import { intermediateTypeACatalog } from './IntermediateCatalog.js';
-import { mod } from './OrbitProfiles.js';
 
 type Input = RootDatum | RootDatumCoset | RootDatumProduct;
 type Integers = readonly (number | bigint)[];
@@ -56,7 +55,9 @@ export interface IntermediateTypeAProduct<T> {
 export interface IntermediateTypeAPresentation extends TypeACentralQuotient {
   /** The ambient group with normalized finite Frobenius. */
   readonly coset: RootDatumCoset;
+  /** Natural dimension n, equal to the derived rank plus one. */
   readonly dimension: number;
+  /** Action of Frobenius on the based A-chain. */
   readonly form: IntermediateTypeAForm;
   /** Ambient simple-root indices from the chosen end of the A-chain. */
   readonly chain: readonly number[];
@@ -155,12 +156,12 @@ function covering(W: RootDatum, basis: Matrix, r: number) {
   }
 
   // Compute m B⁻¹ with the same Smith factors, entirely in bigint.
-  const inverse = bigMultiply(
+  const scaledInverse = bigMultiply(
     right,
     left.map((row, i) => row.map((x) => x * (m / diagonal[i][i]))),
   );
   const kernelCoordinates = Object.freeze(generator.slice(0, r));
-  return { m, inverse, generator, kernelCoordinates };
+  return { m, scaledInverse, generator, kernelCoordinates };
 }
 
 function parts<T>(v: readonly T[], r: number): IntermediateTypeAProduct<T> {
@@ -190,12 +191,12 @@ export function intermediateTypeAPresentation(
   const coveringMatrix = freezeMatrix(
     transpose([...centralBasis, ...chain.map((i) => W.simplecoroots[i])]),
   );
-  const { m, inverse, generator, kernelCoordinates } = covering(W, coveringMatrix, r);
+  const { m, scaledInverse, generator, kernelCoordinates } = covering(W, coveringMatrix, r);
   const basis = toBig(coveringMatrix);
 
   // The left inverse on the connected centre is the first r rows of B⁻¹.
   const central = transpose(toBig(centralBasis), W.rank);
-  const action = bigMultiply(bigMultiply(inverse.slice(0, r), toBig(coset.F)), central);
+  const action = bigMultiply(bigMultiply(scaledInverse.slice(0, r), toBig(coset.F)), central);
   function integralEntry(x: bigint) {
     if (x % m !== 0n) {
       throw new Error('Frobenius must act integrally on the connected centre');
@@ -238,7 +239,7 @@ export function intermediateTypeAPresentation(
 
     liftWeight(weight: IntermediateTypeAProduct<number | bigint>): readonly bigint[] {
       const v = coordinates(weight).map(integer);
-      const result = bigMultiply([v], inverse)[0];
+      const result = bigMultiply([v], scaledInverse)[0];
       if (result.some((x) => x % m !== 0n)) {
         throw new RangeError('The product weight must kill the central kernel');
       }
@@ -263,7 +264,7 @@ export function intermediateTypeAPresentation(
         throw new RangeError('The ambient torus point must have order prime to the characteristic');
       }
 
-      const lift = inverse.map((row) =>
+      const lift = scaledInverse.map((row) =>
         row.reduce((s, a, i) => s.add(point.coordinates[i].mul(a)), new Rational(0)).div(m),
       );
 

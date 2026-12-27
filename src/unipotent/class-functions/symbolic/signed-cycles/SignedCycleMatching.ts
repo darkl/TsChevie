@@ -42,21 +42,16 @@ export function torusSignedCycles(
       throw new RangeError('The torus requires a signed permutation');
     }
     const target = nonzero[0];
-    let sign: 1 | -1 = 1;
-    let central = 0;
-    if (row[target] === -1) {
-      sign = -1;
-      central = 1;
-    }
-    if (similitude && row[rank] !== central) {
+    const sign = row[target];
+    if (similitude && row[rank] !== Number(sign === -1)) {
       throw new RangeError('A negative torus edge must send x to mu/x');
     }
-    return { target, sign };
+    return sign * (target + 1);
   });
   if (similitude && action[rank].some((value, i) => value !== Number(i === rank))) {
     throw new RangeError('A torus action must permute the eigenvalue positions and fix mu');
   }
-  return permutationCycles(image);
+  return torusImageCycles(image);
 }
 
 /**
@@ -77,16 +72,20 @@ export function typeATorusCycles(
         'Expected the prescribed signed permutation of the natural type-A weights',
       );
     }
-    return { target, sign: step };
+    return step * (target + 1);
   });
-  return permutationCycles(image);
+  return torusImageCycles(image);
 }
 
-function permutationCycles(
-  image: readonly { readonly target: number; readonly sign: 1 | -1 }[],
-): readonly TorusSignedCycle[] {
+/** Ordered cycles of a signed permutation written as one-based images.
+ * Negative edges invert all subsequent weights in the Frobenius frame. */
+export function torusImageCycles(image: readonly number[]): readonly TorusSignedCycle[] {
   const rank = image.length;
-  if (new Set(image.map((entry) => entry.target)).size !== rank) {
+  const targets = new Set(image.map(Math.abs));
+  if (
+    targets.size !== rank ||
+    image.some((x) => !Number.isInteger(x) || x === 0 || Math.abs(x) > rank)
+  ) {
     throw new RangeError('A torus action must permute the eigenvalue positions and fix mu');
   }
   const seen = new Set<number>();
@@ -101,14 +100,14 @@ function permutationCycles(
     do {
       indices.push(current);
       seen.add(current);
-      if (image[current].sign === -1) {
+      if (image[current] < 0) {
         if (sign === 1) {
           sign = -1;
         } else {
           sign = 1;
         }
       }
-      current = image[current].target;
+      current = Math.abs(image[current]) - 1;
     } while (current !== first);
     // qF(t)=t. Walk backwards from the first weight to read t, t^q,
     // t^(q²), ... . A negative edge inverts all subsequent coordinates,
@@ -116,7 +115,7 @@ function permutationCycles(
     let inverted = false;
     let oddFrame = false;
     for (let j = indices.length - 1; j > 0; j--) {
-      if (image[indices[j]].sign === -1) {
+      if (image[indices[j]] < 0) {
         inverted = !inverted;
       }
       if (inverted) {

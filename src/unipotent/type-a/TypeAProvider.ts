@@ -5,7 +5,7 @@ import {
   ordinaryOrthogonalAmbient,
   orthogonalRootClassPermutation,
 } from '../type-d/OrthogonalClassActions.js';
-import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
+import { typeAChain } from '../levi/shared/TypeALevi.js';
 import { partitionName } from '../classical/characters/PartitionNames.js';
 import { cyclicTypeACenter, cyclicTypeAComponentNames } from './CyclicTypeAData.js';
 import { typeAClassMetadata } from './TypeAClassMetadata.js';
@@ -144,7 +144,7 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
 
   /** Locate the ordinary Weyl coset class on the caller's oriented A-chain. */
   ordinaryGreenRow(word: readonly number[]): number {
-    const chain = typeAStandardLevi(this.group, []).chain;
+    const chain = typeAChain(this.group);
     const permutation = Array.from({ length: chain.length + 1 }, (_, i) => i);
     for (const root of word) {
       const i = chain.indexOf(root);

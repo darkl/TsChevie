@@ -13,7 +13,11 @@ import { gsoCharacterExpression } from '../../gso/GSOCharacterExpression.js';
 import { orthogonalScalarDescent } from '../../orthogonal-variants/OrthogonalSimilitudeSource.js';
 import { spinPartitionSize } from '../../signed/SignedSpinDomain.js';
 import type { HalfSpinNonliftingClass, HalfSpinNonliftingFamily } from '../half-spin/ClassTypes.js';
-import { negativeReturns, transferBlock } from '../half-spin/NegativeFrobenius.js';
+import {
+  negativeReturns,
+  possibleOrientations,
+  transferBlock,
+} from '../half-spin/NegativeFrobenius.js';
 import type {
   HalfSpinCharacterRow,
   HalfSpinRowFamily,
@@ -74,15 +78,7 @@ export function nonliftingFormula(
     // Both quadratic scalars are squares on the q² return.
     returnLabel = transferBlock(column.fixed).orbit.unipotentLabel;
   }
-  const orientations: ('even' | 'odd')[] = [];
-  if (column.orientation.weights.some((w) => w % 2 !== 0)) {
-    orientations.push('even', 'odd');
-  } else if (column.orientation.offset % 2 === 0) {
-    orientations.push('even');
-  } else {
-    orientations.push('odd');
-  }
-  const branches = orientations.map((orientation) => {
+  const branches = possibleOrientations(column.orientation).map((orientation) => {
     const data = goNonsquareClass(group, {
       multiplier,
       scalarRoot,

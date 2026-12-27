@@ -13,7 +13,7 @@ import {
 } from '../../algebra/Matrix.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset, spets } from '../../rootdata/RootDatumCoset.js';
-import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
+import { typeAChain } from '../levi/shared/TypeALevi.js';
 
 function determinant(matrix: BigMatrix): bigint {
   const a = matrix.map((r) => [...r]);
@@ -57,7 +57,7 @@ function naturalWeights(group: RootDatum, reject: () => never): Matrix {
   if (n === 1) {
     return freezeMatrix([[1]]);
   }
-  const chain = typeAStandardLevi(group, []).chain;
+  const chain = typeAChain(group);
   const R = toBig(chain.map((r) => group.simpleroots[r]));
   const C = chain.map((r) => group.simplecoroots[r]);
   const smith = smithNormalForm(C, n);
@@ -142,7 +142,7 @@ function determinantOneWeights(group: RootDatum, name: string): Matrix {
     return reject();
   }
 
-  const chain = typeAStandardLevi(group, []).chain;
+  const chain = typeAChain(group);
   const coroots = toBig(chain.map((i) => group.simplecoroots[i]));
   const index = determinant(coroots);
   if (index !== 1n && index !== -1n) {
@@ -196,7 +196,7 @@ function projectiveClassFrame(input: RootDatum | RootDatumCoset, name: string) {
   if (group.components.length !== 1 || group.components[0].type !== 'A') {
     return reject();
   }
-  const chain = Object.freeze([...typeAStandardLevi(group, []).chain]);
+  const chain = typeAChain(group);
   const roots = toBig(chain.map((i) => group.simpleroots[i]));
   const index = determinant(roots);
   if (index !== 1n && index !== -1n) {

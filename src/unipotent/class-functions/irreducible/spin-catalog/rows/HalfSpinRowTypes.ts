@@ -102,6 +102,7 @@ export type HalfSpinNonliftingFormula =
 export interface HalfSpinRowFamily extends SpinDomain, HalfSpinKernel {
   /** Character of the remaining central involution, divided by the degree. */
   readonly coveringSign: Sign;
+  /** Orbit member with either its extension sign or its induced partner. */
   readonly label: HalfSpinRowLabel;
   /** One source, or complementary proper orientations with mutually exclusive eligibility tests. */
   readonly sources: readonly SpinCharacterFamily[];
@@ -123,7 +124,8 @@ export interface HalfSpinRowFamily extends SpinDomain, HalfSpinKernel {
    * on the other coset. For a quotient torus, use `expression(marks)` to
    * retain the independent row and class starts. */
   nonliftingFormula(column: HalfSpinNonliftingFamily): HalfSpinNonliftingFormula;
-  /** Resolve the canonical cyclic starts and the eligible proper end at one odd prime power. */
+  /** Resolve the canonical cyclic starts and the eligible proper end at one odd prime power.
+   * For an unequal nonsquare pair the diagonal cocycle selects the second image member. */
   specialize(
     fieldSize: number | bigint,
     residues?: readonly (number | bigint)[],

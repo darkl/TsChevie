@@ -17,8 +17,11 @@ import type { SpinCharacterFamily } from '../rows/SpinCharacterCatalog.js';
  * Start at (k + exchanged/2 + [sign=-1] μ)/(q^degree−sign), μ=m/(q−1).
  * Take the least four-set conjugate and increasing k in each equal pool. */
 export interface HalfSpinTorusDomain {
+  /** Exponent m of the multiplier in the cyclic frame, zero on the class side. */
   readonly multiplierExponent: 0 | 1;
+  /** Order of the residue vector supplied to polynomialValue. */
   readonly coordinates: readonly SpinDualCoordinate[];
+  /** Each pool must satisfy available(q) ≥ required. */
   readonly capacities: readonly SpinOrbitCapacity[];
 }
 
@@ -109,9 +112,13 @@ export interface HalfSpinTorusBranch {
  * Field sizes are odd prime powers of the indicated residue modulo eight. */
 export interface HalfSpinTorusExpression {
   readonly residue: SpinFieldResidue;
+  /** Dual cyclic starts, subject to the source's volume congruence. */
   readonly character: HalfSpinTorusDomain;
+  /** Class starts in the ordinary cyclic convention for negative Frobenius. */
   readonly eigenvalues: HalfSpinTorusDomain;
+  /** The proper class end is odd when offset + Σ weights[j] k[j] is odd. */
   readonly orientation: HalfSpinNonliftingFamily['orientation'];
+  /** Select by both source eligibility and class orientation. An empty sum is zero. */
   readonly branches: readonly HalfSpinTorusBranch[];
   /** Check both sets of starts and resolve the marked phases. The result
    * retains all polynomial powers of √q. */

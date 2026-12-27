@@ -535,8 +535,9 @@ canonical starts with their phases.
   classes in the two cosets of the full rational group.
 - [Full half-spin classes](half-spin-classes.md) live in `half-spin/`.
   `DiagonalClasses.ts` selects the image orbits. `NegativeFrobenius.ts`
-  gives the cyclic starts and proper frame for `NonliftingClasses.ts`,
-  which computes the transferred centralizers and mark stabilizers.
+  supplies the cyclic starts, volume rule and marked Green return over
+  $q^2$ to both symbolic and specialized values. `NonliftingClasses.ts`
+  computes the transferred centralizers and mark stabilizers.
 
 For [central quotients](spin-assembly.md#central-quotients-of-marked-packets),
 `spin-central/SpinConditions.ts` derives the volume congruences from the
@@ -610,8 +611,9 @@ directions of transport on points and weights.
 `OrbitProfiles.ts` recovers the signed Frobenius rotations on either side.
 `OrbitCounts.ts` counts the exact stabilizers in each determinant residue.
 `CentralLattice.ts` uses Smith coordinates on the torus and its dual.
-`Representatives.ts` reduces the two actions before `Evaluation.ts` applies
-the ordered projector. In `type-a/ordered/`,
+`Representatives.ts` minimizes the class and dual starts before iterating
+the central coordinates. Tied class translations act on the torus point.
+`Evaluation.ts` applies the ordered projector. In `type-a/ordered/`,
 `TraceComponents.ts` compresses both the class and dual slots for each
 supported divisor. `TraceWeights.ts` keeps the split and Hermitian signs
 separate. `TraceEvaluation.ts` transports the residues and

@@ -12,14 +12,11 @@ import { RationalSemisimpleClasses } from '../../../../../rootdata/semisimple/ra
 import { semisimpleTorusIntersection } from '../../../../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
 import type { SemisimpleTorusIntersectionOptions } from '../../../../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
 import { signedImageCycles } from '../../../../classical/characters/SignedWords.js';
-import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
-import { evenSignedImageClass } from '../../../../type-d/EvenSignedWords.js';
 import { rootOfUnity } from '../../../symbolic/EigenvalueSpecialization.js';
 import { orthogonalMatchingBlock } from '../../../symbolic/orthogonal/OrthogonalBlockGreen.js';
 import { blockGreenValue } from '../../../symbolic/signed-cycles/LinearBlocks.js';
-import { signedCycles } from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { oriented } from '../../half-spin-forks/HalfSpinForkTori.js';
-import { transferBlock } from '../half-spin/NegativeFrobenius.js';
+import { transferBlock, transferGreen } from '../half-spin/NegativeFrobenius.js';
 import { orthogonalImageWord } from '../../orthogonal/OrthogonalCharacterTori.js';
 import { spinPartitionSize } from '../../signed/SignedSpinDomain.js';
 import type { FaithfulSpinCharacter } from '../../spin/FaithfulSpinCharacter.js';
@@ -97,16 +94,7 @@ function greenProduct(column: HalfSpinNonliftingClass) {
     let value = ONE;
     if (fixedBlock) {
       const returned = restrict(image, 0, fixedSize / 2, 2);
-      const { partitions, degeneracy } = evenSignedImageClass(returned);
-      const values = fixedBlock.greenValue(signedCycles(partitions));
-      if (!('direct' in values)) {
-        throw new Error('The transferred space has even dimension');
-      }
-      let selected = values.direct;
-      if (degeneracy === 0) {
-        selected = values.reversed;
-      }
-      value = integralLeviPolynomialPower(selected, 2);
+      value = transferGreen(fixedBlock, returned);
     }
     let offset = fixedSize;
     for (const { partition, degree, sign } of free) {

@@ -1,8 +1,13 @@
 import type { Matrix } from '../../../../../algebra/Matrix.js';
-import { gcd, integer } from '../../../../../algebra/Rational.js';
+import { gcd, integer, modularInverse } from '../../../../../algebra/Rational.js';
 import type { FiniteField } from '../../../../../algebra/FiniteField.js';
 import type { TypeACentralQuotient } from '../IntermediateTypeA.js';
 import { centralFrobenius } from '../../../symbolic/CentralTorus.js';
+
+/** Least nonnegative residue for a scalar action on a cyclic coordinate. */
+export function mod(x: bigint, m: bigint): bigint {
+  return ((x % m) + m) % m;
+}
 
 interface Kernel {
   readonly kernelOrder: number;
@@ -73,7 +78,7 @@ export function compatibleWeight(
   supplied?: number | bigint,
 ): bigint {
   const modulus = BigInt(kernelOrder);
-  let scalarWeight = integer(supplied ?? -exponent);
+  const scalarWeight = integer(supplied ?? -exponent);
   if ((scalarWeight + exponent) % period !== 0n) {
     throw new RangeError('The scalar weight must cancel the full central character');
   }
@@ -81,16 +86,17 @@ export function compatibleWeight(
     throw new RangeError('Supply one central weight per torus direction');
   }
   const target = b.reduce((s, x, i) => s + x * torusWeight[i], 0n);
-  if (supplied === undefined) {
-    // All extensions have the same residue on rational scalars.
-    // At most m shifts exhaust their restrictions to the geometric kernel.
-    for (let k = 1; k < kernelOrder && (target - scalarWeight) % modulus !== 0n; k++) {
-      scalarWeight += period;
-    }
-  }
-  if ((target - scalarWeight) % modulus !== 0n) {
-    throw new RangeError('The central character must kill the geometric kernel');
+  const delta = target - scalarWeight;
+  if (delta % modulus === 0n) {
+    return scalarWeight;
   }
 
-  return scalarWeight;
+  // Choose the least shift k with k(q−ε) ≡ b·w + e modulo the geometric order.
+  const divisor = gcd(period, modulus);
+  if (supplied !== undefined || delta % divisor !== 0n) {
+    throw new RangeError('The central character must kill the geometric kernel');
+  }
+  const order = modulus / divisor;
+  const k = mod((delta / divisor) * modularInverse(period / divisor, order), order);
+  return scalarWeight + k * period;
 }

@@ -1,5 +1,3 @@
-import { orbitCounts } from '../DualOrbits.js';
-import { signedTerms } from './SignedTerms.js';
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { finiteField } from '../../../../../algebra/FiniteField.js';
 import { Rational } from '../../../../../algebra/Rational.js';
@@ -8,12 +6,17 @@ import {
   enumerationBudget,
 } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootOfUnity } from '../../../symbolic/EigenvalueSpecialization.js';
-
+import { rotationSign } from '../../half-spin/HalfSpinCalibration.js';
 import type { Sign } from '../../signed/SignedSpinTypes.js';
 import { spinTermCounter } from '../../spin/SpinEvaluation.js';
 import { quadraticGaussPower } from '../../type-a/ordered/LinearTraceGauss.js';
+import { orbitCounts } from '../DualOrbits.js';
 import { checkedTuple, type OrbitTuple } from '../OrbitStarts.js';
-import { cyclicStarts } from '../half-spin/NegativeFrobenius.js';
+import {
+  cyclicStarts,
+  orientationAt,
+  possibleOrientations,
+} from '../half-spin/NegativeFrobenius.js';
 import type { HalfSpinNonliftingFamily } from '../half-spin/ClassTypes.js';
 import type { HalfSpinRowFamily } from '../rows/HalfSpinRowTypes.js';
 import { satisfies } from '../rows/Selection.js';
@@ -26,6 +29,7 @@ import type {
   HalfSpinTorusBranch,
 } from './ExpressionTypes.js';
 import { torusPositions, weightPairing } from './Positions.js';
+import { signedTerms } from './SignedTerms.js';
 
 const half = new Rational(1, 2);
 
@@ -72,16 +76,7 @@ function evaluate(
     }
     let scalar = rootOfUnity(moduloOne(angle));
     if (calibration) {
-      if (rotation === undefined) {
-        const trace = calibration.rotationTrace.evaluate(field).toBigInt();
-        if (trace % 2n !== 0n) {
-          throw new Error('The balanced rotation trace must be even');
-        }
-        rotation = -1;
-        if (trace % 4n !== 0n) {
-          rotation = 1;
-        }
-      }
+      rotation ??= rotationSign(calibration.rotationTrace.evaluate(field).toBigInt());
       scalar = scalar.mul(rotation);
     }
     if (absoluteGauss) {
@@ -108,24 +103,23 @@ export function torusExpression(
   const branches: HalfSpinTorusBranch[] = [];
   const match = torusPositions(column, coveringSign);
   const { orientation } = column;
+  const orientations = possibleOrientations(orientation);
   const available = orbitCounts(cyclic.coordinates, 1, residue).capacities;
   const multiplierExponent = Number(coveringSign === -1) as 0 | 1;
+  let lift = dualLift;
+  if (column.marks.lift === -1) {
+    lift = (lift * coveringSign) as Sign;
+  }
+
   for (const source of sources) {
     const frame = dualFrame(source, quotient);
     const paired = source.source.kind === 'paired';
-    const scale = new Rational(dualLift, 1 + Number(paired));
+    const scale = new Rational(lift, 1 + Number(paired));
     const end = new Map<boolean, HalfSpinTorusTerm[]>();
-    for (const odd of [false, true]) {
-      if (orientation.weights.every((w) => w % 2 === 0) && odd !== (orientation.offset % 2 !== 0)) {
-        continue;
-      }
+    for (const name of orientations) {
       const terms: HalfSpinTorusTerm[] = [];
-      end.set(odd, terms);
-      let endName: 'even' | 'odd' = 'even';
-      if (odd) {
-        endName = 'odd';
-      }
-      branches.push({ source, orientation: endName, terms });
+      end.set(name === 'odd', terms);
+      branches.push({ source, orientation: name, terms });
     }
     visitDualTori(frame, (image, m) => {
       match(image, (reversed, green, slots) => {
@@ -134,10 +128,7 @@ export function torusExpression(
           return;
         }
         count();
-        let coefficient = Polynomial.of(green).scale(m.mul(scale));
-        if (column.marks.lift === -1) {
-          coefficient = coefficient.scale(coveringSign);
-        }
+        const coefficient = Polynomial.of(green).scale(m.mul(scale));
         terms.push({ coefficient, pairing: weightPairing(image, frame.x, slots) });
       });
     });
@@ -164,14 +155,9 @@ export function torusExpression(
     ): Polynomial {
       const x = checkedTuple(family, coveringSign, fieldSize, character);
       const y = checkedTuple(cyclic, 1, fieldSize, eigenvalues);
-      const parity = orientation.weights.reduce(
-        (a, w, i) => a + Number(y.residues[i] % 2n) * w,
-        orientation.offset,
-      );
+      const name = orientationAt(orientation, y.residues);
       const branch = branches.find(
-        (b) =>
-          (b.orientation === 'odd') === (parity % 2 !== 0) &&
-          satisfies(b.source.eligibility, x.residues),
+        (b) => b.orientation === name && satisfies(b.source.eligibility, x.residues),
       );
       if (!branch) {
         throw new RangeError('Missing admissible volume frame');

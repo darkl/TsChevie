@@ -238,19 +238,38 @@ for (const form of ['linear', 'unitary'] as const) {
   );
 }
 
-it('distinguishes a standard full linear group from a different central gluing', () => {
+it('distinguishes central attachments of equal order in both forms of type A', () => {
   const gl = intermediateTypeAPresentation(rootdatum('gl', 5));
   const gu = intermediateTypeAPresentation(rootdatum('u', 5));
-  const twist = intermediateTypeAPresentation(rootdatum('tgl', 5, 2));
-  expect(gl.kernelOrder).toBe(5);
-  expect(gl.kernelCoordinates).toEqual([4n]);
-  expect(gu.kernelCoordinates).toEqual([4n]);
-  expect(twist.kernelCoordinates).toEqual([2n]);
-  expect(gl.frobenius).toEqual([[1]]);
-  expect(gu.frobenius).toEqual([[-1]]);
+  const W = rootdatum('tgl', 5, 2);
+  const twist = intermediateTypeAPresentation(W);
+  const inversion = identity(W.rank).map((row) => row.map((x) => -x));
+  const twistedUnitary = intermediateTypeAPresentation(spets(W, inversion));
+
+  // The first fundamental weight needs central charge 1 or 2, respectively.
+  // Inversion changes the Frobenius, preserving this integral distinction.
+  const derived = [1n, 0n, 0n, 0n];
+  const ordinary = { central: [1n], derived };
+  const attached = { central: [2n], derived };
+  for (const [standard, other, step] of [
+    [gl, twist, 1],
+    [gu, twistedUnitary, -1],
+  ] as const) {
+    expect(other.form).toBe(standard.form);
+    expect(other.catalog.groupOrder).toEqual(standard.catalog.groupOrder);
+    for (const frame of [standard, other]) {
+      expect(frame.kernelOrder).toBe(5);
+      expect(frame.frobenius).toEqual([[step]]);
+    }
+    expect(standard.kernelCoordinates).toEqual([4n]);
+    expect(other.kernelCoordinates).toEqual([2n]);
+    expect(standard.restrictWeight(standard.liftWeight(ordinary))).toEqual(ordinary);
+    expect(other.restrictWeight(other.liftWeight(attached))).toEqual(attached);
+    expect(() => standard.liftWeight(attached)).toThrow(/kernel/);
+    expect(() => other.liftWeight(ordinary)).toThrow(/kernel/);
+  }
   expect(gl.restrictWeight([1, 0, 0, 0, 0])).toEqual({ central: [1n], derived: [1n, 0n, 0n, 0n] });
   expect(gl.liftWeight({ central: [1], derived: [1, 0, 0, 0] })).toEqual([1n, 0n, 0n, 0n, 0n]);
-  expect(() => twist.liftWeight({ central: [1], derived: [1, 0, 0, 0] })).toThrow(/kernel/);
   expect(() => gl.liftWeight({ central: [], derived: [1, 0, 0, 0, 0] })).toThrow(/central/);
   expect(() => gl.restrictWeight([1])).toThrow(/rank/);
   expect(() => gl.combine({ central: [], derived: [zero, zero, zero, zero, zero] })).toThrow(

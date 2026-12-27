@@ -7,7 +7,8 @@ See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
 Use the [ordinary value matrix](#remaining-classical-ordinary-character-scope)
-to find the input requirements for each group. The guides give worked examples.
+to find the input requirements for each group, or start with a
+[symbolic row and class](#select-a-row-and-class-before-choosing-the-field).
 
 - [Linear and unitary groups](type-a-character-values.md#coverage) and [intermediate central quotients](central-descent.md#intermediate-type-a-groups)
 - [Symplectic mixed classes](unipotent-mixed-values.md) and [orthogonal characters](#ordinary-orthogonal-characters)
@@ -1369,6 +1370,19 @@ specializations. Geometric and Springer metadata are also characterized against
 the source. Unit regressions check the complete q=3 matrices and API boundaries.
 Exact characteristic-3 reference coefficients and numeric cases are committed under `test/fixtures/oracles`.
 
+### Ordinary values in G₂ and ²G₂
+
+The split G₂ tables above evaluate **unipotent characters on unipotent
+classes**. The [Green tables](green-values.md#split-g₂-in-good-characteristic)
+also supply the principal torus rows. The tests in
+`test/g2-literature-comparisons.test.ts` check Coxeter transport and
+selected mixed classes with split and unitary A₂ centralizers.
+General ordinary rows on marked semisimple and mixed classes still need
+a symbolic parameterization and the nonprincipal contributions to the
+individual values. For ²G₂ the characteristic-three Ree Frobenius and
+its rational class and Green data are separate requirements. The existing
+`ReeFrobenius` models ²F₄.
+
 ## Root datum conventions and names
 
 `RootDatum.rank` is the full rank of the character lattice; `semisimpleRank`
@@ -1430,7 +1444,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 | Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                         |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two twisted D₂ classes, Green, values and ICC; other Suzuki/Ree twists, exceptional families beyond split G₂/F₄ and Ree F₄, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                 |
+| Green and unipotent value tables | Other Suzuki and Ree twists, exceptional families beyond split G₂ and F₄ and Ree F₄, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                                                       |
 | ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately            |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, semisimple class-type enumeration, mixed classes with uncertified rational-component actions or p-components, Suzuki/Ree semisimple descent, arbitrary finite-field specializations and downstream Frobenius dispatch                            |
@@ -1551,26 +1565,86 @@ is indicated, supply the dual label including its local unipotent choices.
 | [Finite PΩ](spin-assembly.md#central-quotients-of-marked-packets), odd                                   | Formal · `centralConditions` on vector rows and `signedSpinCentre` for pairs test the kernel. Evaluate an eligible row on a marked lift.                                                                        | [`spinClassFusion`](spin-class-fusion.md) fuses marked Spin lifts over $g$ and $-g$ and gives image centralizer orders.                             |
 | [Split half-spin](spin-character-catalog.md#full-rational-half-spin-rows), odd                           | Formal · `halfSpinFamilies` gives degrees and formulas on both cosets, including [quotient tori](spin-character-catalog.md#symbolic-quotient-tori). Phases · `row.value` specializes them.                      | Supply the flag, Levi and [diagonal comparisons](spin-assembly.md#matching-unequal-nonsquare-returns) required by the row.                          |
 | Spin, Ω, GSpin and compatible half-spin, even                                                            | Formal · `orthogonalVariantCharacterExpression` in the certified SO frame with compatible split central coordinates                                                                                             | Use the corresponding SO labels. Retain the root order, central basis and any kernel-preserving twist.                                              |
-| [Triality](triality-character-values.md#supported-rows-and-supplied-classes), both orientations          | Formal · eight unipotent rows and seven toral and seven positive-rank series, including the odd-field involution series. [Central transport](central-descent.md#triality-with-a-central-torus) resolves phases. | Supply the owned torus or marked Jordan class. The square centralizer orders the exceptional pair.                                                  |
+| [Triality](triality-character-values.md#supported-rows-and-supplied-classes), both orientations          | Formal · eight unipotent rows, seven toral and seven positive-rank series with involutions at odd q. Phases · [central transport](central-descent.md#triality-with-a-central-torus) on an extension by a torus. | Supply the owned torus or marked Jordan class. The square centralizer orders the exceptional pair on its support.                                   |
+
+### Select a row and class before choosing the field
+
+1. **Choose a parameter domain.** Fix the form, central quotient and
+   characteristic or residue conditions. For an intermediate linear or
+   unitary group, `branch(I)` means $\gcd(2n,q-\epsilon)=I$, with
+   $\epsilon=1$ or $-1$ respectively. In odd-field Spin catalogs the
+   second argument is a residue modulo eight. Neither choice fixes $q$.
+2. **Keep the row and class coordinates independent.** A partition
+   decorates an orbit. Its length, allowed starts and excluded coincidences
+   are part of the domain. Retain the family multiplicities and capacity
+   inequalities. Apply any central congruence to the row starts. An empty
+   parameter domain at a small field differs from a valid character value
+   of zero.
+3. **Select the rational marks.** Choose the constituent and class in
+   the same reference frame. Two classes with equal Jordan partitions
+   can have different determinant labels. In a covering group keep the
+   chosen lift and any Levi comparison independently.
+
+For example, take the rational points of $\mathrm{SL}_6/\mu_2$.
+Here `slmod` takes the coweight index $3$, so the covering kernel has
+order $2$. This selects the second of three ordered constituents on
+a nonlifting class, for the branch $q\equiv 7\pmod{12}$.
+
+```ts
+import { intermediateTypeAPresentation, rootdatum } from 'tschevie';
+
+const frame = intermediateTypeAPresentation(rootdatum('slmod', 6, 3));
+const branch = frame.catalog.branch(6);
+const pair = (size: number) =>
+  Array.from({ length: 2 }, () => ({ degree: 1, partition: [size], residue: 0 }));
+const rows = branch.rowFamilies({ order: 3, primary: pair(1) });
+const classes = branch.classFamilies({ order: 1, primary: pair(3) });
+const row = Array.from(rows).find((r) => r.index === 1);
+const column = Array.from(classes).find((c) => c.obstruction === 1 && c.labelPower === 0);
+if (row && column) {
+  const value = row.expression(column);
+  console.log(value.formula.components.map((term) => term.order)); // [1, 3]
+}
+```
+
+Keep `value.row.coordinates` and `value.column.coordinates` with the
+formula. They translate the compressed starts to the full primary slots.
+The [quotient example](central-descent.md#quotient-families-and-representatives)
+resolves the phases for all three rows. For full rational half-spin,
+use [`imageExpressions` or `nonliftingFormula`](spin-character-catalog.md#choosing-a-value)
+according to the class's `volume` bit. A [quotient-torus expression](spin-character-catalog.md#symbolic-quotient-tori)
+retains both the dual congruence and the class orientation rule.
 
 ### Priorities for symbolic evaluation
 
 The source map in `docs/classical-theory/scope.md` and the papers in
 `papers/odd/` and `papers/even/` describe the mathematical inputs.
-The audit identifies no missing ordinary coefficient on their specified
-marked domains. For the classical families above, the remaining work is
-primarily input preparation and comparison.
+The review found no missing ordinary value coefficient on the specified
+marked domains. The following distinctions matter when building a caller.
 
-1. **Matrix recognition.** The [type A lattice](central-descent.md#from-a-based-root-datum)
-   determines the central presentation. A matrix still requires primary
-   orbit and Jordan decomposition and comparison with the chosen Jordan
-   basis or Hermitian cut. Spin packets may need comparison flags, Levi
-   lifts and diagonal transports even after the class orbit is known.
-2. **Label transport.** The [triality square test](central-descent.md#triality-with-a-central-torus)
-   identifies the two exceptional columns on their support.
-   [External class names](#external-labels-and-ordered-correspondence) and
-   generator choices still need independent anchors when the ambiguity acts
-   nontrivially. The intrinsic labels suffice for evaluation in their own frame.
+- **Phase evaluation.** The two-centre [regular Spin embedding](spin-assembly.md#regular-embeddings)
+  takes a specialized point or torus row. The triality central product
+  exposes its lattice maps and central order before specialization.
+  Its `value` method evaluates the central pairing at a field. Later
+  [primitive signs](mixed-spin.md#later-primitive-signs) in signed Spin
+  formulas need marked subgroup columns at specialization.
+- **Input preparation.** The [type A lattice](central-descent.md#from-a-based-root-datum)
+  determines the attachment of the centre. A raw matrix additionally
+  requires primary and Jordan decomposition, the form on each fixed
+  space and comparison with the chosen Jordan basis or Hermitian cut.
+  The public formulas consume these data. Arbitrary-matrix
+  recognition and automatic row enumeration for every group remain separate.
+  Orthogonal vector constructors start in dimension three, with even
+  groups starting at four. For a plane, the source map gives the torus
+  and the order-two action. There is no standalone full orthogonal
+  plane selector.
+- **Conventions.** A marked pullback fixes the diagonal partner in an
+  unequal four-member Spin packet. A generator choice fixes a torus
+  coordinate system. The [triality square test](central-descent.md#triality-with-a-central-torus)
+  distinguishes the exceptional columns on their support. Matching
+  [external names](#external-labels-and-ordered-correspondence) can
+  still require a generator anchor. Keep the orbit when a symmetry
+  preserves all supplied marks and permutes the candidate names.
 
 ### Checks on the value routes
 
@@ -1584,7 +1658,10 @@ both class equations and degree masses for all kernels in dimension six,
 the independent $D_3$ counts and a two-dimensional central torus.
 `test/intermediate-type-a-presentation.test.ts` checks both actions on
 reordered chains, coupled central tori, integral weight descent and
-geometric lifts in defining characteristic.
+geometric lifts in defining characteristic. The equal-order linear and
+unitary examples distinguish the two central attachments by the weights
+that descend. The catalog tests also check ties in scalar reduction
+that only the central torus point separates.
 The full orthogonal checks in `test/go-ordinary.test.ts` cover all four
 odd-field branches.
 In characteristic two `test/outer-orthogonal/even-full-catalog.test.ts` checks the two

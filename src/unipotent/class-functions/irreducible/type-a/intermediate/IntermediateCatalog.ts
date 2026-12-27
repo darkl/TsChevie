@@ -37,20 +37,12 @@ import type {
   IntermediateTypeARowStarts,
   IntermediateTypeAValue,
 } from './CatalogTypes.js';
-import { centralKernel, requiredPrimePart } from './CentralKernel.js';
+import { centralKernel, mod, requiredPrimePart } from './CentralKernel.js';
 import { centralLattice, type CentralLattice } from './CentralLattice.js';
 import { orderedValue, character } from './Evaluation.js';
 import { determinantDistribution } from './OrbitCounts.js';
-import {
-  profiles,
-  common,
-  compress,
-  exponent,
-  mod,
-  spectrum,
-  translated,
-} from './OrbitProfiles.js';
-import { classes, rows, classAt, rowAt } from './Representatives.js';
+import { profiles, common, compress, exponent, spectrum, translated } from './OrbitProfiles.js';
+import { classes, rows, classAt, rowAt, normalizedStarts } from './Representatives.js';
 
 function fieldIndex(n: number, step: number, field: bigint): number {
   return Number(gcd(BigInt(2 * n), field - BigInt(step)));
@@ -134,7 +126,8 @@ function families({ domain, centralOrder, groupOrder, group }: Data): Intermedia
               size: number | bigint,
               input: IntermediateTypeAClassStarts,
             ): IntermediateTypeAClass {
-              return classAt(lattice(size), family, input);
+              const l = lattice(size);
+              return classAt(l, family, normalizedStarts(family, l.q, input.starts), input.torus);
             },
           };
           yield family;
@@ -179,7 +172,8 @@ function families({ domain, centralOrder, groupOrder, group }: Data): Intermedia
             size: number | bigint,
             input: IntermediateTypeARowStarts,
           ): IntermediateTypeARow {
-            return rowAt(lattice(size), family, input);
+            const l = lattice(size);
+            return rowAt(l, family, normalizedStarts(family, l.q, input.starts), input);
           },
           expression(
             column: IntermediateTypeAClassFamily,
@@ -212,7 +206,7 @@ function finite(branch: IntermediateTypeABranch, l: CentralLattice): Intermediat
       }
       const mark = integer(lift.labelPower ?? 0) + integer(lift.originPower ?? 0);
       if (BigInt(f.labelPower) === mod(mark, BigInt(f.markCount))) {
-        return classAt(l, f, { starts: translated(f, fieldSize, starts, shift), torus });
+        return classAt(l, f, translated(f, fieldSize, starts, shift), torus);
       }
     }
     throw new RangeError('No quotient class has this obstruction and decorated lift');
@@ -227,11 +221,7 @@ function finite(branch: IntermediateTypeABranch, l: CentralLattice): Intermediat
     );
     for (const f of branch.rowFamilies(profile)) {
       if (f.index === (lift.index ?? 0)) {
-        return rowAt(l, f, {
-          starts: translated(f, fieldSize, starts, shift),
-          torusWeight,
-          extension,
-        });
+        return rowAt(l, f, translated(f, fieldSize, starts, shift), { torusWeight, extension });
       }
     }
     throw new RangeError('Choose an eligible quotient row and a valid constituent index');

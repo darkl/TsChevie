@@ -51,9 +51,10 @@ q^3; q^2 + q; 1
 
 Choose a character and a rational class in the same group. Start with
 the [coverage matrix](docs/coverage.md#remaining-classical-ordinary-character-scope)
-to see which data each formula needs. For symbolic rows, inspect the
-terms and field conditions before choosing `q`. When a restriction
-splits, keep the class marks that order the individual values.
+to see which data each formula needs. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)
+shows how to select a field condition, a row and a marked class while
+keeping `q` free. When a restriction splits, keep the class marks that
+order the individual values.
 
 | Family                          | Calculation                                                                                                                                                                                                                                                                       | Data to keep with the class                                                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

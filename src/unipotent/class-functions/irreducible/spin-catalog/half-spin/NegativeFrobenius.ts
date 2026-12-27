@@ -1,5 +1,12 @@
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { integralLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
+import { evenSignedImageClass } from '../../../../type-d/EvenSignedWords.js';
+import {
+  signedCycles,
+  type SignedMatchingBlock,
+} from '../../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { DecoratedTraceOrbit } from '../../../catalogs/TraceOrbits.js';
 import { returnBlock } from '../../ordinary-return/ReturnPoint.js';
 import { quadraticSigns, spinPartitionSize } from '../../signed/SignedSpinDomain.js';
@@ -111,6 +118,32 @@ export function frobeniusVolume(
   return { offset: parity(sum), weights };
 }
 
+type Orientation = HalfSpinNonliftingClass['orientation'];
+type VolumeRule = HalfSpinNonliftingFamily['orientation'];
+
+function orientationName(value: number): Orientation {
+  if (value % 2 === 0) {
+    return 'even';
+  }
+  return 'odd';
+}
+
+/** Frames allowed by the affine volume rule before imposing the orbit conditions. */
+export function possibleOrientations({ offset, weights }: VolumeRule): readonly Orientation[] {
+  if (weights.some((w) => w % 2 !== 0)) {
+    return ['even', 'odd'];
+  }
+  return [orientationName(offset)];
+}
+
+/** Proper class frame selected by the cyclic starts, independently of the covering lift. */
+export function orientationAt(
+  { offset, weights }: VolumeRule,
+  starts: readonly bigint[],
+): Orientation {
+  return orientationName(weights.reduce((sum, w, i) => sum + w * Number(starts[i] % 2n), offset));
+}
+
 function resolvedFree(
   family: HalfSpinNonliftingFamily,
   phases: readonly Rational[],
@@ -132,6 +165,29 @@ export function transferBlock(
   fixed: NonNullable<HalfSpinNonliftingFamily['fixed']>,
 ): ReturnType<typeof returnBlock> {
   return returnBlock({ eigenvalue: 1, ...fixed }, { minus: 1, two: 1 });
+}
+
+/** Evaluate the marked D fork after two Frobenius arrows. For a single torus
+ * position take its proper end. When summing over both covering positions,
+ * weight the opposite end by the central character. */
+export function transferGreen<Phase>(
+  block: SignedMatchingBlock<Phase>,
+  image: readonly number[],
+  coveringSign?: Sign,
+): LaurentPolynomial {
+  const { partitions, degeneracy } = evenSignedImageClass(image);
+  const values = block.greenValue(signedCycles(partitions));
+  if (!('direct' in values)) {
+    throw new Error('The transferred space has even dimension');
+  }
+  let { direct, reversed } = values;
+  if (degeneracy === 0) {
+    [direct, reversed] = [reversed, direct];
+  }
+  if (coveringSign !== undefined) {
+    direct = direct.add(reversed.mul(coveringSign));
+  }
+  return integralLeviPolynomialPower(direct, 2);
 }
 
 /** A normalized nonsquare spectrum and a nonlifting class both have
@@ -161,18 +217,12 @@ export function nonliftingClass(
   family: HalfSpinNonliftingFamily,
   { fieldSize, residues, phases }: OrbitTuple,
 ): HalfSpinNonliftingClass {
-  const {
-    fixed,
-    marks,
-    orientation: { offset, weights },
-  } = family;
+  const { fixed, marks } = family;
   const free = resolvedFree(family, phases);
   const planes = spinPartitionSize(fixed?.partition ?? []) / 2;
   const logarithm = negativeLogarithm(fieldSize, planes, free);
-  const end = weights.reduce((sum, w, i) => sum + w * Number(residues[i] % 2n), offset);
-  let orientation: 'even' | 'odd' = 'even';
-  if (end % 2 !== 0) {
-    orientation = 'odd';
+  const orientation = orientationAt(family.orientation, residues);
+  if (orientation === 'odd') {
     logarithm[0] = logarithm[0].neg();
   }
   if (marks.lift === -1) {

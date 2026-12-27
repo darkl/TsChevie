@@ -56,10 +56,16 @@ unitary 5 [ 4n ]
 ```
 
 The kernel here identifies inverse scalars on the two factors.
-Identical root systems and group orders need not give the same identification.
-For example `rootdatum('tgl', 5, 2)` has $b=2$ in the default central
-basis, whereas `rootdatum('gl', 5)` has $b=4$. For `rootdatum('slmod', n, k)`
-the coweight index is $k$ and the kernel order is $n/k$.
+The attachment matters even for equal order polynomials. For the first
+fundamental weight of $\mathrm{SL}_5$, the central weight $w$ must solve
+$bw+1\equiv0\pmod5$. In the default basis `rootdatum('gl', 5)` has
+$b=4$, so $w=1$ works. For `rootdatum('tgl', 5, 2)` the coefficient is
+$b=2$ and $w=2$ works instead. The same distinction holds for the
+unitary pair obtained by composing the split Frobenius with inversion.
+In each pair `liftWeight` checks the congruence directly.
+
+For `rootdatum('slmod', n, k)` the coweight index is $k$ and the
+kernel order is $n/k$.
 
 **Conventions.** The chain starts at the lower numbered endpoint in the
 input. `firstRoot` selects the other orientation when desired. Reversal

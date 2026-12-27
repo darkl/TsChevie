@@ -7,13 +7,12 @@ import {
   torusDigits,
 } from '../../../../../rootdata/semisimple/tori/RationalTorusPoints.js';
 import { centralPairing } from '../../../symbolic/CentralTorus.js';
-import { compatibleWeight, geometricOrder } from './CentralKernel.js';
+import { compatibleWeight, geometricOrder, mod } from './CentralKernel.js';
 import type {
   IntermediateTypeADomain as Domain,
   IntermediateTypeAClassLift,
   IntermediateTypeARowLift,
 } from './CatalogTypes.js';
-import { mod } from './OrbitProfiles.js';
 
 type Vector = readonly bigint[];
 type Matrix = readonly Vector[];

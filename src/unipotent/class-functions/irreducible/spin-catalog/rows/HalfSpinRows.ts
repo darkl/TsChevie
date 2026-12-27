@@ -183,8 +183,8 @@ export function* fullRows(
     const families = expansions(kernel, sources);
     for (const tuple of orbitTuples(first, first.coveringSign, field)) {
       let packet = specialize(sources, tuple);
-      if (!first.diagonalOrbits && cocycle) {
-        packet = selection(first, tuple, cocycle(packet));
+      if (!packet.family.diagonalOrbits && cocycle) {
+        packet = selection(packet.family, tuple, cocycle(packet));
       }
       for (const family of families) {
         yield individual(family, packet);

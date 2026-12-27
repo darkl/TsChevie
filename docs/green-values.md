@@ -128,8 +128,13 @@ the singleton retains the common relative-rank-zero normalization.
 
 The [exact oracle inventory](oracles.md#twisted-d2-native-forms) explains the
 pinned routine's omitted `hc=0` field and the independent direct-adjoint check.
-Class, Green, value and ICC calls select odd characteristic; characteristic-two
-twisted D₂ remains a separate coverage item.
+
+For characteristic two, use `unipotentClasses(rootdatum('so-', 4), 2)`
+and pass the result to `greenTable` or `unipotentValues`. The type D
+Springer series gives the two columns `1111` and `22`. In that order the
+Green rows are $[q^2+1,1]$ and $[1-q^2,1]$. The trivial and Steinberg
+rows are $[1,1]$ and $[q^2,0]$. The same labels work for `pso-` and
+`spin-` in dimension four. Twisted D ICC matrices require odd characteristic.
 
 ## Central extensions and identity cosets of B/C
 

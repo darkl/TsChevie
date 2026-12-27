@@ -1,5 +1,5 @@
 import {
-  torusSignedCycles,
+  torusImageCycles,
   type TorusSignedCycle,
 } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -91,13 +91,7 @@ export function orthogonalCharacterCycles(
   cycles: readonly EvenTorusCycle[],
   orientation: 'even' | 'odd',
 ): readonly TorusSignedCycle[] {
-  const image = characterImage(domain, cycles, orientation);
-  const action = image.map((target) =>
-    Array.from({ length: domain.rank }, (_, j) =>
-      Math.abs(target) === j + 1 ? Math.sign(target) : 0,
-    ),
-  );
-  return torusSignedCycles(action, domain.rank, false);
+  return torusImageCycles(characterImage(domain, cycles, orientation));
 }
 
 /** Construct the same signed action as an ambient simple-reflection word. */
