@@ -8,38 +8,42 @@ import { f4CharacterData } from '../../../exceptional/F4Characters.js';
 import { f4ReturnIndex } from '../f4/Weyl.js';
 import { inductions } from '../e7/Green.js';
 import { compose, invert, type Action } from '../e7/Weyl.js';
-import type { EvenE8Domain } from './Domains.js';
+import type { OddE8Field } from './odd/Green.js';
+import type { EvenE8Domain as Domain } from './Domains.js';
 import { frame, frobenius, tori } from './Frames.js';
 import { ambient } from './Reflection.js';
 import { identity, key, normalized, transporters, reflect, gram } from './Weyl.js';
 
+type Family = Domain | Domain<OddE8Field>;
 const base = [1, 2, 3, 4],
   plane = [0, 5, 6, 7];
 let group: Action[] | undefined;
-function normalizer() {
+/** Chamber normalizer of the ambient D₄ source. */
+export function normalizer() {
   group ??= Array.from(transporters(identity, identity, base));
   return group;
 }
 
 /** Local D₄ series and its external tensor factors. */
-export function mainIndex(d: EvenE8Domain): number {
+export function mainIndex(d: Family): number {
   return frame(d).findIndex((f) => f.model.complementary.length !== 0);
 }
 function armTrace(p: Action) {
   const fixed = [1, 2, 4].filter((i) => p[i] === i).length;
   return fixed - 1;
 }
-function ambientColumn(p: Action) {
+/** F₄ class of a normalized action in the full E₈ normalizer. */
+export function ambientColumn(p: Action) {
   const matrix = plane.map((i) => plane.map((j) => ambient.roots[p[i]][j]));
   const a = armTrace(p);
   return f4ReturnIndex(characteristicPolynomial(matrix), (-1) ** Number(a === 0), a);
 }
 
-function column7(d: EvenE8Domain, p: Action) {
+function column7(d: Family, p: Action) {
   const H = d.centralizer;
   const lines = H.rootInclusion
     .slice(0, H.W.N)
-    .filter((i) => base.every((j) => reflect(j)[i] === i));
+    .filter((i) => ambient.roots[i][7] === 0 && base.every((j) => reflect(j)[i] === i));
   const fixed = lines.filter((i) => p[i] % 120 === i);
   const n = lines.filter((i) => p[i] >= 120).length;
   if (fixed.length === 3) {
@@ -83,13 +87,14 @@ function orthogonal(nodes: readonly number[], p: Action) {
   const sign = (-1) ** partitions[1].length;
   return bipartitions(axes.length).map((pair) => sign * Number(signedCharacter(pair, partitions)));
 }
-function primary(d: EvenE8Domain, p: Action) {
+function primary(d: Family, p: Action) {
   switch (d.record) {
     case 1: {
       const j = ambientColumn(p),
         X = f4CharacterData().characters;
       return X.map((row) => Number(row[j] * X[1][j]));
     }
+    case 2:
     case 10: {
       const j = column7(d, p);
       return inductions.map((r) => r[j]);
@@ -113,7 +118,7 @@ function primary(d: EvenE8Domain, p: Action) {
   }
 }
 
-function factorColumn(d: EvenE8Domain) {
+function factorColumn(d: Family) {
   if (d.record === 1) {
     return (p: Action) => primary(d, p);
   }
@@ -124,13 +129,27 @@ function factorColumn(d: EvenE8Domain) {
       return [];
     }
     const simple = f.cycle[0].map((i) => d.centralizer.simpleRootIndices[i]);
-    // Rank one or two. The trace separates all three A₂ torus classes.
+    // Traces of the first and second powers distinguish all five
+    // S₄ classes. On an orbit use the first return before taking traces.
     const trace = (p: Action) => {
-      const [a, b] = simple;
-      if (simple.length === 1) {
-        return gram[a][p[a]] / 2;
-      }
-      return (2 * gram[a][p[a]] + 2 * gram[b][p[b]] + gram[a][p[b]] + gram[b][p[a]]) / 3;
+      const power = (root: number) => {
+        for (const _ of f.cycle) {
+          root = p[root];
+        }
+        return root;
+      };
+      const n = simple.length + 1;
+      const tr = (at: (i: number) => number) =>
+        simple.reduce(
+          (s, a, i) =>
+            s +
+            simple.reduce(
+              (v, b, j) => v + gram[at(a)][b] * (1 + Math.min(i, j)) * (n - 1 - Math.max(i, j)),
+              0,
+            ),
+          0,
+        );
+      return tr(power) * 256 + tr((i) => power(power(i)));
     };
     const table = new Map(tori(d).map((t) => [trace(t.p), f.model.traces[t.rows[j]]]));
     return [(p: Action) => table.get(trace(p))!];
@@ -151,10 +170,10 @@ interface Relative {
   readonly chamber: ReadonlyMap<string, number>;
   readonly cosets: readonly Action[];
 }
-const cache = new WeakMap<EvenE8Domain, Relative>();
+const cache = new WeakMap<Family, Relative>();
 /** Columns are inductions. Retain the chamber of each column for transport,
  * then use the inverse transpose on ordinary coefficient vectors. */
-export function relative(d: EvenE8Domain): Relative {
+export function relative(d: Family): Relative {
   const cached = cache.get(d);
   if (cached !== undefined) {
     return cached;
@@ -205,7 +224,7 @@ export function relative(d: EvenE8Domain): Relative {
 }
 const placed = new WeakMap<Relative, Map<string, readonly { A: Action; t: number }[]>>();
 /** Fixed double cosets of Proposition 2.1 with the returned rational type inside H. */
-export function placements(d: EvenE8Domain, D: Action): readonly { A: Action; t: number }[] {
+export function placements(d: Family, D: Action): readonly { A: Action; t: number }[] {
   const target = relative(d);
   let cache = placed.get(target);
   if (cache === undefined) {

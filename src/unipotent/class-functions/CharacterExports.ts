@@ -505,6 +505,22 @@ export {
   type OddE7Term,
 } from './irreducible/e7/odd/Values.js';
 
+export {
+  oddE8Catalog,
+  type OddE8Character,
+  type OddE8Class,
+  type OddE8Catalog,
+  type OddE8Domain,
+  type OddE8Series,
+  type OddE8ClassFamily,
+} from './irreducible/e8/odd/Catalog.js';
+export { oddE8QuarticClass } from './irreducible/e8/odd/Cuspidal.js';
+export {
+  oddE8Character,
+  type OddE8Options,
+  type OddE8Expression,
+  type OddE8Term,
+} from './irreducible/e8/odd/Values.js';
 export { oddE8Green, type OddE8Field, type OddE8Green } from './irreducible/e8/odd/Green.js';
 export { evenE8Green, type EvenE8Green, type EvenE8Field } from './irreducible/e8/Green.js';
 export type { E8Mark } from './irreducible/e8/Marks.js';

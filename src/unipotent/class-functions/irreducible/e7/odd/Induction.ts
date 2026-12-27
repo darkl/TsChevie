@@ -62,6 +62,26 @@ function relativeCoset(
   d: OddE7Domain,
   K: readonly number[],
 ): readonly { readonly p: Action; readonly word: readonly number[]; readonly returning: Action }[] {
+  return matchingReturns(
+    d,
+    K,
+    frobenius(d),
+    (word) =>
+      Uint8Array.from(
+        permutation(word.flatMap((i) => reflectionWord(W, d.centralizer.simpleRootIndices[i]))),
+      ),
+    key,
+  );
+}
+
+/** Relative reflection words for a quadratic matching in a returned Levi. */
+export function matchingReturns(
+  d: Pick<OddE7Domain, 'centralizer' | 'armOrder'>,
+  K: readonly number[],
+  F: Action,
+  make: (word: readonly number[]) => Action,
+  identify: (p: Action) => number | string,
+) {
   const simple = d.centralizer.simpleRootIndices;
   const generators = simple.flatMap((_, j) => {
     if (K.includes(j)) {
@@ -72,22 +92,20 @@ function relativeCoset(
     if (active.length !== 0) {
       word.push(j);
     }
-    const p = permutation(word.flatMap((i) => reflectionWord(W, simple[i])));
-    return [{ j, p: Uint8Array.from(p) }];
+    return [{ j, p: make(word) }];
   });
-  const unit = Uint8Array.from(permutation([]));
-  const group = new Map<number, { p: Action; word: number[] }>([
-    [key(unit), { p: unit, word: [] }],
+  const unit = make([]);
+  const group = new Map<number | string, { p: Action; word: number[] }>([
+    [identify(unit), { p: unit, word: [] }],
   ]);
   for (const { p, word } of group.values()) {
     for (const g of generators) {
       const a = compose(p, g.p);
-      if (!group.has(key(a))) {
-        group.set(key(a), { p: a, word: [...word, g.j] });
+      if (!group.has(identify(a))) {
+        group.set(identify(a), { p: a, word: [...word, g.j] });
       }
     }
   }
-  const F = frobenius(d);
   return Array.from(group.values(), ({ p, word }) => ({ p, word, returning: compose(p, F) }));
 }
 

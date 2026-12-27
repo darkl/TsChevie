@@ -8,6 +8,8 @@ import {
   type EvenE7Expression,
   type EvenE7Term,
 } from '../e7/Values.js';
+import type { OddE8Field } from './odd/Green.js';
+import type { EvenE8Branch } from './Domains.js';
 import type { EvenE8Character, EvenE8Class } from './Catalog.js';
 import { cubic, cuspidal } from './Cubic.js';
 import { ambient } from './Reflection.js';
@@ -52,10 +54,24 @@ export function evenE8Character(
   column: EvenE8Class,
   options: EvenE8Options = {},
 ): EvenE8Expression {
+  return paired(row, column, options, contributions);
+}
+
+/** Expand the actual lattice pairing lazily, checking each marked point on specialization. */
+export function paired<F extends OddE8Field | EvenE8Branch>(
+  row: EvenE8Character<F>,
+  column: EvenE8Class<F>,
+  options: EvenE8Options,
+  compute: (
+    r: EvenE8Character<F>,
+    c: EvenE8Class<F>,
+    project: boolean,
+  ) => Generator<Contribution, void, void>,
+): EvenE8Expression {
   const r = row.domain,
     c = column.domain;
   if (r.field !== c.field) {
-    throw new RangeError('E₈ parameters require the same residue of q modulo 15');
+    throw new RangeError('E₈ parameters require the same field residue');
   }
   const { characterChart = 0, classChart = 0 } = options;
   const x = lift(chartAt(r.charts, characterChart)),
@@ -63,7 +79,7 @@ export function evenE8Character(
   const project = options.projection === 'uniform';
   function* expand(): Generator<EvenE8Term, void, void> {
     const phase = pairing(x, y);
-    for (const { coefficient, D, A } of contributions(row, column, project)) {
+    for (const { coefficient, D, A } of compute(row, column, project)) {
       if (!coefficient.isZero) {
         yield Object.freeze({ coefficient, theta: phase(D, A) });
       }

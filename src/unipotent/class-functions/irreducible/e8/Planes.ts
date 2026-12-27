@@ -1,9 +1,10 @@
 import { smithCentre } from '../e6/Centres.js';
 import { compose, invert, type Action } from '../e7/Weyl.js';
+import type { OddE8Domain } from './odd/Catalog.js';
 import type { EvenE8Domain } from './Domains.js';
 import { frobenius } from './Frames.js';
 import { ambient } from './Reflection.js';
-import { closure, identity, key, normalized, transporters } from './Weyl.js';
+import { closure, gram, identity, key, normalized, transporters } from './Weyl.js';
 
 const E = [0, 1, 2, 3, 4, 5];
 /** G₂ order 1,r,−r,−c,c,−1. A reflection in a perpendicular root fixes the E₆ diagram. */
@@ -46,8 +47,11 @@ function geometry(K: number[]): Geometry {
   }
   return { K, A, group: Array.from(transporters(identity, identity, K)) };
 }
-let blocks: Geometry | undefined, common: Geometry | undefined;
+let blocks: Geometry | undefined, common: Geometry | undefined, six: Geometry | undefined;
 function intersection(record: number) {
+  if (record === 6) {
+    return (six ??= geometry([0, 2, 4, 6, 7, 115]));
+  }
   if (record === 8) {
     // Consecutive triples in the positive A₈ chain 111,0,2,3,4,5,6,7.
     return (blocks ??= geometry([0, 3, 4, 6, 7, 111]));
@@ -59,11 +63,20 @@ interface Position {
   readonly A: Action;
   readonly D: Action;
   readonly internal: number;
+  readonly line: number;
 }
-function calculate(d: EvenE8Domain) {
+type Family = EvenE8Domain | OddE8Domain;
+function calculate(d: Family) {
   const H = d.centralizer,
     F = frobenius(d);
-  const { A, K, group } = intersection(d.record);
+  const contained = 'qMod60' in d.field && d.field.qMod60 % 3 === 0;
+  let geometry: Geometry;
+  if (contained) {
+    geometry = { A: identity, K: E, group: planes() };
+  } else {
+    geometry = intersection(d.record);
+  }
+  const { A, K, group } = geometry;
   if (!K.every((i) => K.includes(F[i]))) {
     throw new Error('The return must preserve the marked intersection');
   }
@@ -100,15 +113,30 @@ function calculate(d: EvenE8Domain) {
       if (d.record === 22) {
         internal = ambient.roots[R[3]][3];
       }
-      list.push({ D, A: B, internal });
+      let line = 1;
+      if (d.record === 6) {
+        const chain = [115, 4, 5, 6, 7];
+        internal = chain.reduce((s, r, i) => s + gram[R[5]][r] * (3 - Math.abs(i - 2)), 0) / 2;
+        line = gram[R[1]][1] / 2;
+      }
+      if (contained) {
+        if (d.record === 2) {
+          line = gram[R[119]][119] / 2;
+        }
+        if (d.record === 11) {
+          line = gram[R[7]][7] / 2;
+        }
+        internal = 1 - 2 * Number(R[0] !== 0);
+      }
+      list.push({ D, A: B, internal, line });
       answers.set(id, list);
     }
   }
   return answers;
 }
-const cache = new WeakMap<EvenE8Domain, Map<string, Position[]>>();
+const cache = new WeakMap<Family, Map<string, Position[]>>();
 /** Fixed placements and actual torus corrections for a returning E₆ source. */
-export function cubicPositions(d: EvenE8Domain, D: Action): readonly Position[] {
+export function cubicPositions(d: Family, D: Action): readonly Position[] {
   let results = cache.get(d);
   if (results === undefined) {
     results = calculate(d);

@@ -61,8 +61,8 @@ export function oddE8Green({ qMod60 }: OddE8Field): OddE8Green {
   const j = qMod60 % 3;
   let g = cache.get(j);
   if (g === undefined) {
-    const p = j === 0 ? 3 : 5;
-    g = buildGreen(j === 2 ? -1 : 1, p, (a, m) => extra(a, m, p));
+    const p = ([3, 5, 5] as const)[j];
+    g = buildGreen((-1) ** Number(j === 2), p, (a, m) => extra(a, m, p));
     cache.set(j, g);
   }
   return g;

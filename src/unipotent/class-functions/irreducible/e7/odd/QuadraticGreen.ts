@@ -12,10 +12,11 @@ import type { E6Factor } from '../../e6/Factors.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
 
+type LocalDomain = Pick<OddE7Domain, 'centralizer' | 'armOrder'>;
 type Green = (word: readonly number[]) => Value;
-const supports = new WeakMap<OddE7Domain, readonly number[] | null>();
+const supports = new WeakMap<LocalDomain, readonly number[] | null>();
 /** The selected orthogonal quartet has half-sum in the ambient root lattice. */
-export function quartet(d: OddE7Domain): readonly number[] | undefined {
+export function quartet(d: LocalDomain): readonly number[] | undefined {
   const known = supports.get(d);
   if (known !== undefined) {
     return known ?? undefined;
@@ -39,7 +40,7 @@ export function quartet(d: OddE7Domain): readonly number[] | undefined {
 }
 
 /** Omitted nodes meeting the active matching swap the two adjacent blocks. */
-export function neighbors(d: OddE7Domain, nodes: readonly number[], i: number): readonly number[] {
+export function neighbors(d: LocalDomain, nodes: readonly number[], i: number): readonly number[] {
   const adjacent = nodes.filter((j) => d.centralizer.W.cartan[i][j] === -1);
   if (adjacent.length !== 0 && adjacent.length !== 2) {
     throw new Error('The selected matching is not a quadratic Levi');
@@ -48,7 +49,7 @@ export function neighbors(d: OddE7Domain, nodes: readonly number[], i: number): 
 }
 
 /** Sign on the active blocks, including permutations of whole factors. */
-export function blockSign(d: OddE7Domain, nodes: readonly number[]): 1 | -1 {
+export function blockSign(d: LocalDomain, nodes: readonly number[]): 1 | -1 {
   const image = nodes.map((i) => 1 + nodes.indexOf(d.centralizer.phi[i]));
   const cycles = signedImageCycles(image).partitions[0];
   return ([1, -1] as const)[(nodes.length - cycles.length) % 2];
@@ -57,7 +58,7 @@ export function blockSign(d: OddE7Domain, nodes: readonly number[]): 1 | -1 {
 // Read the actual permutation on the small blocks. A cycle of factors
 // gives a single return at q^a. A reversed chain gives the Ennola twist
 // in that field, even when a is even.
-function linear(d: OddE7Domain, f: E6Factor, name: string): Green | undefined {
+function linear(d: LocalDomain, f: E6Factor, name: string): Green | undefined {
   if (!/^[2468]+$/.test(name)) {
     return undefined;
   }
@@ -111,7 +112,11 @@ function orthogonalData(rank: number, graph: boolean, vector: boolean) {
   }
   const uc = unipotentClasses(group, 3);
   const table = greenTable(uc, { exact: true });
-  const [principal, series] = uc.springerSeries;
+  const [principal] = uc.springerSeries;
+  // D₈ has a separate cuspidal singleton before the spin series.
+  const k = uc.springerSeries.findIndex((b) => b.levi.length > 0 && b.levi.length < rank);
+  const series = uc.springerSeries[k];
+  const start = uc.springerSeries.slice(0, k).reduce((s, b) => s + b.localSystems.length, 0);
   const n = principal.localSystems.length;
   const columns = new Map<string, number[]>();
   for (const k of new Set(series.localSystems.map(([c]) => c))) {
@@ -121,13 +126,13 @@ function orthogonalData(rank: number, graph: boolean, vector: boolean) {
   return {
     columns,
     principal: table.scalar.slice(0, n),
-    rows: table.scalar.slice(n),
+    rows: table.scalar.slice(start, start + series.localSystems.length),
     levi: series.levi,
   };
 }
 const blocks = new Map<string, ReturnType<typeof orthogonalData>>();
 function orthogonal(
-  d: OddE7Domain,
+  d: LocalDomain,
   nodes: readonly number[],
   f: E6Factor,
   index: number,
@@ -167,6 +172,10 @@ function orthogonal(
       throw new Error('Missing orthogonal lift for ' + name);
     }
     column = match;
+    // A noncentral class of the dihedral component has only one lift.
+    if (rows.every((r) => r[column].isZero)) {
+      return undefined;
+    }
   }
   const chain = simple.filter((i) => !nodes.includes(i));
   return (word) => rows[signedOrdinaryGreenRow(chain, word)][column].shift(-levi.length / 2);
@@ -201,8 +210,18 @@ export function signedSystem(
   columns: readonly number[],
   nodes: readonly number[],
 ): Green | undefined {
+  return signedProduct(d, columns, nodes, frame(d));
+}
+
+/** Product on a marked matching, retaining its actual component cycles. */
+export function signedProduct(
+  d: LocalDomain,
+  columns: readonly number[],
+  nodes: readonly number[],
+  parts: readonly E6Factor[],
+): Green | undefined {
   const factors: Green[] = [];
-  for (const [i, f] of frame(d).entries()) {
+  for (const [i, f] of parts.entries()) {
     const simple = f.cycle[0];
     const name = f.model.classLabels[columns[i]];
     let local: Green | undefined;

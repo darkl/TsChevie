@@ -138,7 +138,7 @@ export function coordinates(
   c: E6Centre,
   excludedStabilizers: readonly Matrix[],
   residue?: number,
-  modulus: 12 | 15 = 12,
+  modulus: 12 | 15 | 60 = 12,
 ): Pick<E6ParameterDomain, 'point' | 'exclusions' | 'charts' | 'relations' | 'dimension'> {
   const group = centralizer.parent.W;
   const name = 'E' + group.rank;

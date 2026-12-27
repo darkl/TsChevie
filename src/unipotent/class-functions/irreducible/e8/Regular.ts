@@ -3,8 +3,9 @@ import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/Cyclotomi
 import { Rational } from '../../../../algebra/Rational.js';
 import { evenE7Green, fourier as seven } from '../e7/Green.js';
 import type { Contribution } from '../e7/Tori.js';
-import { invert } from '../e7/Weyl.js';
+import { invert, type Action } from '../e7/Weyl.js';
 import type { EvenE8Class, EvenE8Character } from './Catalog.js';
+import type { OddE8Field } from './odd/Green.js';
 import type { EvenE8Domain } from './Domains.js';
 import { fourier } from './Fourier.js';
 import { frame, frobenius } from './Frames.js';
@@ -20,7 +21,7 @@ function green(d: EvenE8Domain) {
 function supported(d: EvenE8Domain) {
   return d.record === 1 || mainIndex(d) !== -1;
 }
-function coefficients(r: EvenE8Character) {
+function coefficients(r: EvenE8Character | EvenE8Character<OddE8Field>) {
   if (r.domain.record === 1) {
     return d4Slots.map((i) => fourier()[i - 1][r.indices[0]].toRational());
   }
@@ -76,17 +77,16 @@ function induced(c: EvenE8Class) {
   return result;
 }
 
-function* d4(
-  r: EvenE8Character,
-  c: EvenE8Class,
+/** Inverse transposed induction coefficients, including the signed tensor factors. */
+export function* d4Sources(
+  r: EvenE8Character | EvenE8Character<OddE8Field>,
   sign: number,
-): Generator<Contribution, void, void> {
-  const C = coefficients(r);
-  if (C.every((x) => x.numerator === 0n)) {
+): Generator<{ D: Action; weight: Rational }, void, void> {
+  if (r.domain.record !== 1 && mainIndex(r.domain) === -1) {
     return;
   }
-  const target = induced(c);
-  if (target.length === 0) {
+  const C = coefficients(r);
+  if (C.every((x) => x.numerator === 0n)) {
     return;
   }
   const source = relative(r.domain);
@@ -94,9 +94,21 @@ function* d4(
     const weight = source.inverse[j]
       .reduce((s, v, k) => s.add(v.mul(C[k])), new Rational(0))
       .mul(sign);
-    if (weight.numerator === 0n) {
-      continue;
+    if (weight.numerator !== 0n) {
+      yield { D, weight };
     }
+  }
+}
+function* d4(
+  r: EvenE8Character,
+  c: EvenE8Class,
+  sign: number,
+): Generator<Contribution, void, void> {
+  const target = induced(c);
+  if (target.length === 0) {
+    return;
+  }
+  for (const { D, weight } of d4Sources(r, sign)) {
     const F = action(D);
     for (const { A, t } of placements(c.domain, D)) {
       const coefficient = target[t].scale(weight);

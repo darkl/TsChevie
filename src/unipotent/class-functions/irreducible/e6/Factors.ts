@@ -127,7 +127,7 @@ function classical(type: string, rank: number, order: number, odd: boolean): Loc
   const ordinary = unipotentValues(uc);
   let extra: number[] = [];
   if (type === 'D') {
-    if (rank === 7 || (rank === 6 && order === 2)) {
+    if (rank >= 7 || (rank === 6 && order === 2)) {
       extra = [...unipotentCharacters(K).almostHarishChandraSeries[1].characterIndices];
     } else {
       extra = complementaryRows(rank, order);

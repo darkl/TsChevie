@@ -10,13 +10,14 @@ import {
   type EvenE8Series,
   type EvenE8Branch,
 } from './Domains.js';
+import type { OddE8Field } from './odd/Green.js';
 import { evenE8Character, type EvenE8Expression, type EvenE8Options } from './Values.js';
 import { frame } from './Frames.js';
 import { evenE8Green, type EvenE8Green } from './Green.js';
 
 /** Rational Jordan class. Additional marks follow the powers of the semisimple component. */
-export interface EvenE8Class {
-  readonly domain: EvenE8ClassFamily;
+export interface EvenE8Class<F extends EvenE8Branch | OddE8Field = EvenE8Branch> {
+  readonly domain: EvenE8ClassFamily<F>;
   readonly columns: readonly number[];
   readonly label: string;
   /** Exponent relative to the inverse-stable origin. */
@@ -27,13 +28,13 @@ export interface EvenE8Class {
   readonly centralizerOrder: Poly;
 }
 /** Ordinary Jordan parameter in a series of the self-dual group. */
-export interface EvenE8Character {
-  readonly domain: EvenE8Series;
+export interface EvenE8Character<F extends EvenE8Branch | OddE8Field = EvenE8Branch> {
+  readonly domain: EvenE8Series<F>;
   readonly label: string;
   readonly indices: readonly number[];
   readonly degree: Fraction;
   /** Pair with a rational class before fixing the torus coordinates. */
-  expression(column: EvenE8Class, options?: EvenE8Options): EvenE8Expression;
+  expression(column: EvenE8Class<F>, options?: EvenE8Options): EvenE8Expression;
 }
 /** Sum domain.multiplicity once per listed character or rational class. */
 export interface EvenE8Catalog {
@@ -47,25 +48,37 @@ export interface EvenE8Catalog {
   readonly characters: readonly EvenE8Character[];
 }
 
-function splits(record: number, names: string[]) {
+/** The cyclic factor has order three precisely on these supports. */
+export function splits(record: number, names: string[], odd: boolean = false) {
   switch (record) {
-    case 3:
-      return (
-        names.includes('3') &&
-        names.some((x) => ['u7', 'u10', 'u19', 'u21', 'u22', 'u25', 'u26', 'u27'].includes(x))
-      );
+    case 3: {
+      let support = ['u7', 'u10', 'u19', 'u21', 'u22', 'u25', 'u26', 'u27'];
+      if (odd) {
+        support = ['u7', 'u10', 'u19', 'u20', 'u21', 'u23', 'u24'];
+      }
+      return names.includes('3') && support.includes(names[0]);
+    }
     case 8:
       return ['9', '63', '333'].includes(names[0]);
     case 17:
     case 38:
       return names.includes('3') && names.every((x) => ['3', '2', '11'].includes(x));
+    case 6:
     case 22:
       return names.includes('3') && (names.includes('6') || names.includes('33'));
     default:
       return false;
   }
 }
-function jordan(domain: EvenE8ClassFamily, g: EvenE8Green): EvenE8Class[] {
+/** Weights of projected component columns, distributed over their distinct lifts. */
+export function jordan<F extends EvenE8Branch | OddE8Field>(
+  domain: EvenE8ClassFamily<F>,
+  g: EvenE8Green,
+  lifts: (
+    names: string[],
+    columns: readonly number[],
+  ) => readonly (Partial<EvenE8Class<F>> & { readonly suffix: string })[],
+): EvenE8Class<F>[] {
   if (domain.record === 1) {
     return g.marks.map(({ label }, j) => {
       const classSize = g.classSizes[j];
@@ -81,36 +94,43 @@ function jordan(domain: EvenE8ClassFamily, g: EvenE8Green): EvenE8Class[] {
     });
   }
   const factors = frame(domain),
-    out: EvenE8Class[] = [];
+    out: EvenE8Class<F>[] = [];
   for (const columns of productIndices(factors.map((f) => f.model.classLabels.length))) {
     const names = factors.map((f, i) => f.model.classLabels[columns[i]]);
     const label = names.join(',') || '1';
-    const cubic = splits(domain.record, names),
-      quintic = domain.record === 5 && names.every((x) => x === '5');
+    const marks = lifts(names, columns);
     const size = rationalValue(tensor(factors, (f, i) => f.model.sizes[columns[i]]));
-    const divisor = size.denominator * BigInt(1 + 2 * Number(cubic) + 4 * Number(quintic));
+    const divisor = size.denominator * BigInt(marks.length);
     const item = {
       domain,
       columns: Object.freeze(columns),
       classSize: new Fraction(domain.classSize.mul(size.numerator), divisor),
       centralizerOrder: domain.centralizerOrder.mul(divisor).divExact(size.numerator),
     };
-    if (cubic) {
-      for (const j of [0, 1, 2] as const) {
-        out.push(Object.freeze({ ...item, label: label + '@' + j, cubic: j }));
-      }
-    } else if (quintic) {
-      for (const j of [0, 1, 2, 3, 4] as const) {
-        out.push(Object.freeze({ ...item, label: label + '@' + j, quintic: j }));
-      }
-    } else {
-      out.push(Object.freeze({ ...item, label }));
+    for (const { suffix, ...mark } of marks) {
+      out.push(Object.freeze({ ...mark, ...item, label: label + suffix }));
     }
   }
   return out;
 }
 
-function rows(domain: EvenE8Series, g: EvenE8Green): EvenE8Character[] {
+/** The prime cyclic fibres with inversion-fixed origins. */
+export function cyclic(record: number, names: string[], odd: boolean = false) {
+  if (splits(record, names, odd)) {
+    return ([0, 1, 2] as const).map((cubic) => ({ suffix: '@' + cubic, cubic }));
+  }
+  if (record === 5 && names.every((x) => x === '5')) {
+    return ([0, 1, 2, 3, 4] as const).map((quintic) => ({ suffix: '@' + quintic, quintic }));
+  }
+  return [{ suffix: '' }];
+}
+
+/** The same Jordan row assembly works in both characteristics. */
+export function rows<F extends EvenE8Branch | OddE8Field>(
+  domain: EvenE8Series<F>,
+  g: EvenE8Green,
+  evaluate: (r: EvenE8Character<F>, c: EvenE8Class<F>, o: EvenE8Options) => EvenE8Expression,
+): EvenE8Character<F>[] {
   function parameters() {
     if (domain.record === 1) {
       return g.values.map((row, i) => ({
@@ -122,13 +142,13 @@ function rows(domain: EvenE8Series, g: EvenE8Green): EvenE8Character[] {
     return connectedRows(frame(domain), domain.semisimpleDegree);
   }
   return parameters().map(({ indices, label, degree }) => {
-    const item: EvenE8Character = Object.freeze({
+    const item: EvenE8Character<F> = Object.freeze({
       domain,
       label,
       indices: Object.freeze(indices),
       degree,
-      expression(column: EvenE8Class, options: EvenE8Options = {}): EvenE8Expression {
-        return evenE8Character(item, column, options);
+      expression(column: EvenE8Class<F>, options: EvenE8Options = {}): EvenE8Expression {
+        return evaluate(item, column, options);
       },
     });
     return item;
@@ -148,8 +168,10 @@ export function evenE8Catalog({ qMod15 }: EvenE8Branch): EvenE8Catalog {
     const green = evenE8Green({ qMod3: (qMod15 % 3) as 1 | 2 });
     result = Object.freeze({
       ...data,
-      classes: Object.freeze(data.semisimple.flatMap((d) => jordan(d, green))),
-      characters: Object.freeze(data.series.flatMap((d) => rows(d, green))),
+      classes: Object.freeze(
+        data.semisimple.flatMap((d) => jordan(d, green, (names) => cyclic(d.record, names))),
+      ),
+      characters: Object.freeze(data.series.flatMap((d) => rows(d, green, evenE8Character))),
     });
     cache.set(qMod15, result);
   }

@@ -26,6 +26,10 @@ function lineMaps() {
 }
 
 const lineMap = lineMaps();
+/** Carry the highest root onto the indicated oriented root line. */
+export function lineTransport(i: number): Action {
+  return lineMap.get(i)!;
+}
 function identify(possible: readonly System[], base: number[], length: number) {
   for (const B of possible) {
     if (B.lines.length !== length || B.base.length !== base.length) {
@@ -112,13 +116,13 @@ function incidence(K: System, possible: readonly System[], positions: Position[]
  * parabolic copies of B over W_K s, sorting by their normalized return. A torus class
  * has weight 1/|C_{W_K}(t)|. This subtracts each larger orbit from the
  * appropriate closed-centre count, without enumerating the ambient flats.
- * A saturated B is automatically parabolic in K. In the other six types
- * the saturation index is prime. On a nonzero translate every extra root
- * of the saturation is nonintegral, so B is still parabolic in K. Conversely
- * a point with zero translate vanishes on the whole saturation.
+ * A saturated B is automatically parabolic in K. On a primitive
+ * translate every extra root of the saturation is nonintegral, so B
+ * is still parabolic in K. A translate of smaller order kills at least
+ * one extra root and cannot have B as its vanishing system.
  */
-function calculate() {
-  const list = systems(),
+function calculate(odd: boolean) {
+  const list = systems(odd),
     T = list[list.length - 1];
   for (const [i, K] of list.entries()) {
     if (K.record === 1 || K === T) {
@@ -143,9 +147,13 @@ function calculate() {
   }
   return list.flatMap((B) => B.strata).sort((a, b) => a.record - b.record);
 }
-let cache: readonly Stratum[] | undefined;
-/** All rational return types, with the four open counts scaled by |W|. */
-export function strata(): readonly Stratum[] {
-  cache ??= calculate();
-  return cache;
+const cache = new Map<boolean, readonly Stratum[]>();
+/** Rational return types with open counts scaled by |W|. */
+export function strata(odd: boolean = false): readonly Stratum[] {
+  let result = cache.get(odd);
+  if (result === undefined) {
+    result = calculate(odd);
+    cache.set(odd, result);
+  }
+  return result;
 }

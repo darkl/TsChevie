@@ -17,51 +17,80 @@ import { action, closure, conjugacy } from './Weyl.js';
 export const group = spets(ambient);
 export const width = ambient.orderBigInt;
 export const residues = [1, 2, 4, 8] as const;
+export const oddResidues = [3, 9, 27, 21, 5, 25] as const;
 
-// Affine simple systems with odd saturation index, labelled by the
+/** Denominator for all finite centre marks and the associated field branches. */
+export function centreBranches(odd: boolean) {
+  if (odd) {
+    return { modulus: 60, fields: oddResidues, characteristic: 'odd' } as const;
+  }
+  return { modulus: 15, fields: residues, characteristic: 'even' } as const;
+}
+
+// Affine simple systems labelled by the
 // geometric records of Lübeck, SemisimpleClassInfo_E8. The last line
 // uses the highest root instead of the conjugate first node for A₁.
 const bases: readonly [number, readonly number[]][] = [
   [1, [0, 1, 2, 3, 4, 5, 6, 7]],
+  [2, [0, 1, 2, 3, 4, 5, 6, 119]],
   [3, [0, 1, 2, 3, 4, 5, 7, 119]],
+  [4, [0, 1, 2, 3, 4, 6, 7, 119]],
   [5, [0, 1, 2, 3, 5, 6, 7, 119]],
+  [6, [0, 1, 2, 4, 5, 6, 7, 119]],
+  [7, [0, 1, 3, 4, 5, 6, 7, 119]],
   [8, [0, 2, 3, 4, 5, 6, 7, 119]],
+  [9, [1, 2, 3, 4, 5, 6, 7, 119]],
   [10, [0, 1, 2, 3, 4, 5, 6]],
   [11, [0, 1, 2, 3, 4, 5, 7]],
   [12, [0, 1, 2, 3, 4, 6, 7]],
+  [13, [0, 1, 2, 3, 4, 6, 119]],
   [14, [0, 1, 2, 3, 5, 6, 7]],
   [15, [0, 1, 2, 4, 5, 6, 7]],
+  [16, [0, 1, 2, 4, 5, 6, 119]],
   [17, [0, 1, 2, 4, 5, 7, 119]],
   [18, [0, 1, 3, 4, 5, 6, 7]],
+  [19, [0, 1, 3, 4, 5, 6, 119]],
+  [20, [0, 1, 3, 4, 6, 7, 119]],
   [21, [0, 2, 3, 4, 5, 6, 7]],
   [22, [0, 2, 3, 4, 5, 7, 119]],
   [23, [1, 2, 3, 4, 5, 6, 7]],
+  [24, [1, 2, 3, 4, 5, 6, 119]],
+  [25, [1, 2, 3, 4, 6, 7, 119]],
+  [26, [1, 3, 4, 5, 6, 7, 119]],
   [27, [0, 1, 2, 3, 4, 5]],
   [28, [0, 1, 2, 3, 4, 6]],
   [29, [0, 1, 2, 3, 5, 6]],
   [30, [0, 1, 2, 3, 5, 7]],
   [31, [0, 1, 2, 4, 5, 6]],
   [32, [0, 1, 2, 4, 5, 7]],
+  [33, [0, 1, 2, 4, 6, 119]],
   [34, [0, 1, 3, 4, 5, 6]],
+  [35, [0, 1, 3, 4, 6, 119]],
   [36, [0, 2, 3, 4, 5, 6]],
   [37, [0, 2, 3, 5, 6, 7]],
   [38, [0, 2, 4, 5, 7, 119]],
   [39, [1, 2, 3, 4, 5, 6]],
   [40, [1, 2, 3, 4, 6, 7]],
+  [41, [1, 2, 3, 4, 6, 119]],
+  [42, [1, 3, 4, 5, 6, 119]],
+  [43, [1, 3, 4, 6, 7, 119]],
   [44, [0, 1, 2, 3, 4]],
   [45, [0, 1, 2, 3, 5]],
   [46, [0, 1, 2, 4, 5]],
   [47, [0, 1, 2, 4, 6]],
   [48, [0, 1, 3, 4, 6]],
+  [49, [0, 1, 4, 6, 119]],
   [50, [0, 2, 3, 4, 5]],
   [51, [0, 2, 3, 5, 6]],
   [52, [1, 2, 3, 4, 6]],
+  [53, [1, 3, 4, 6, 119]],
   [54, [0, 1, 2, 3]],
   [55, [0, 1, 2, 4]],
   [56, [0, 1, 3, 4]],
   [57, [0, 1, 4, 6]],
   [58, [0, 2, 4, 5]],
   [59, [1, 2, 3, 4]],
+  [60, [1, 4, 6, 119]],
   [61, [0, 1, 2]],
   [62, [0, 1, 4]],
   [63, [0, 2, 3]],
@@ -100,8 +129,10 @@ export interface System {
 }
 
 /** Fixed centres in Smith coordinates. Remove the ambient identity once. */
-export function systems(): System[] {
+export function systems(odd: boolean): System[] {
+  const { modulus, fields } = centreBranches(odd);
   return bases
+    .filter(([, roots]) => odd || !roots.includes(119) || [1, 4, 6].some((i) => !roots.includes(i)))
     .map(([record, roots]) => {
       const { base, lines } = closure(roots);
       const smith = smithCentre(
@@ -116,20 +147,25 @@ export function systems(): System[] {
         const A = centreAction(smith, action(p));
         const free = A.slice(base.length).map((r) => r.slice(base.length));
         const order = characteristicPolynomial(free);
-        const counts = residues.map((residue) => {
+        const counts = fields.map((residue) => {
           if (record === 1) {
             return ONE.mul(width);
           }
-          const m = centreMarks(smith, A, residue, 15).length;
-          // In each nonsaturated type the component group has prime order.
-          // The identity translate vanishes on all roots in the saturated span.
+          const marks = centreMarks(smith, A, residue, modulus);
+          // In an affine face the torsion is cyclic of order the gcd of
+          // the omitted coefficients. Only generators leave exactly this
+          // subsystem in its saturated span, also at indices four and six.
           if (smith.torsion.length > 0) {
-            return order.mul(m - 1).mul(width / BigInt(denominator));
+            const { index, divisor } = smith.torsion[0];
+            const m = marks.filter((v) => {
+              const x = (v[index] * divisor) / modulus;
+              return (
+                x !== 0 && (divisor % 2 !== 0 || x % 2 !== 0) && (divisor % 3 !== 0 || x % 3 !== 0)
+              );
+            }).length;
+            return order.mul(m).mul(width / BigInt(denominator));
           }
-          return order
-            .mul(m)
-            .sub(1)
-            .mul(width / BigInt(denominator));
+          return order.sub(1).mul(width / BigInt(denominator));
         });
         return { record, id, centralizer: H, denominator, smith, counts };
       });

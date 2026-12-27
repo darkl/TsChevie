@@ -4,7 +4,8 @@ import { RationalLaurentPolynomial as Fraction } from '../../../../algebra/Ratio
 import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 import { arms } from '../e6/Catalog.js';
 import { coordinates, type E6ParameterDomain } from '../e6/Parameters.js';
-import { group, residues, width } from './Bases.js';
+import { centreBranches, group, width } from './Bases.js';
+import type { OddE8Field } from './odd/Green.js';
 import { strata } from './Centres.js';
 import { frobenius, type Embedded } from './Frames.js';
 import { action, transporters } from './Weyl.js';
@@ -14,7 +15,7 @@ export interface EvenE8Branch {
   readonly qMod15: 1 | 2 | 4 | 8;
 }
 /** An open fixed centre modulo its rational chamber stabilizer. */
-export interface EvenE8Domain
+export interface EvenE8Domain<F extends EvenE8Branch | OddE8Field = EvenE8Branch>
   extends Embedded,
     Pick<
       E6ParameterDomain,
@@ -29,32 +30,42 @@ export interface EvenE8Domain
       | 'point'
     > {
   readonly side: 'class' | 'character';
-  readonly field: EvenE8Branch;
+  readonly field: F;
   readonly normalizerOrder: number;
   /** Iterate the actions on point columns modulo the integral cocharacter lattice. */
   actions(): Iterable<Matrix, void, void>;
 }
 /** Semisimple class and centralizer prior to choosing a rational unipotent column. */
-export interface EvenE8ClassFamily extends EvenE8Domain {
+export interface EvenE8ClassFamily<F extends EvenE8Branch | OddE8Field = EvenE8Branch>
+  extends EvenE8Domain<F> {
   readonly side: 'class';
   readonly classSize: Poly;
 }
 /** Dual semisimple series prior to choosing a unipotent character. */
-export interface EvenE8Series extends EvenE8Domain {
+export interface EvenE8Series<F extends EvenE8Branch | OddE8Field = EvenE8Branch>
+  extends EvenE8Domain<F> {
   readonly side: 'character';
   readonly semisimpleDegree: Poly;
 }
 const order = connectedOrderPolynomial(group);
 /** The dual chart uses the same simple-root evaluations in the unimodular E₈ lattice. */
-export function domains(field: EvenE8Branch) {
-  const semisimple: EvenE8ClassFamily[] = [],
-    series: EvenE8Series[] = [];
-  const j = residues.indexOf(field.qMod15);
-  if (j === -1) {
-    throw new RangeError('Expected a power of two modulo 15');
+export function domains<F extends EvenE8Branch | OddE8Field>(field: F) {
+  const semisimple: EvenE8ClassFamily<F>[] = [],
+    series: EvenE8Series<F>[] = [];
+  const odd = 'qMod60' in field;
+  let residue: number;
+  if (odd) {
+    residue = field.qMod60;
+  } else {
+    residue = field.qMod15;
   }
-  const qMod3 = (field.qMod15 % 3) as 1 | 2;
-  for (const s of strata()) {
+  const { fields, modulus, characteristic } = centreBranches(odd);
+  const j = fields.findIndex((x) => x === residue);
+  if (j === -1) {
+    throw new RangeError('Unsupported E₈ field residue');
+  }
+  const qMod3 = (residue % 3) as 0 | 1 | 2;
+  for (const s of strata(odd)) {
     const n = s.counts[j];
     if (n.isZero) {
       continue;
@@ -78,7 +89,7 @@ export function domains(field: EvenE8Branch) {
       centralizerOrder,
       normalizerOrder: denominator,
       multiplicity: new Fraction(n, width),
-      ...coordinates({ form: 'split', qMod3 }, H, smith, [], field.qMod15, 15),
+      ...coordinates({ form: 'split', qMod3, characteristic }, H, smith, [], residue, modulus),
       *actions(): Iterable<Matrix, void, void> {
         for (const g of transporters(p, p, H.simpleRootIndices)) {
           yield action(g);

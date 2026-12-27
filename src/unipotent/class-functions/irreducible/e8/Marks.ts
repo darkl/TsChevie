@@ -192,7 +192,10 @@ function oddSupports(p: 3 | 5) {
 /** Principal Springer pairs and all rational lifts in the requested characteristic. */
 export function springerMarks(p: 2 | 3 | 5) {
   const dimensions = Array<number>(112);
-  const systems = p === 2 ? supports : oddSupports(p);
+  let systems = supports;
+  if (p !== 2) {
+    systems = oddSupports(p);
+  }
   const points = systems.flatMap(([name, dimension, size, ...slots]) => {
     for (const slot of slots) {
       dimensions[slot - 1] = dimension;
@@ -203,18 +206,24 @@ export function springerMarks(p: 2 | 3 | 5) {
     if (cyclic) {
       names = Array.from({ length: size }, (_, i) => String(i));
     }
-    return names.map((component, offset) =>
-      Object.freeze({
+    return names.map((component, offset) => {
+      let weight: Rational;
+      if (cyclic) {
+        weight = new Rational(1, size);
+      } else {
+        weight = sizes(size, offset);
+      }
+      return Object.freeze({
         name,
         component,
         offset,
         dimension,
         label: name + ':' + component,
-        weight: cyclic ? new Rational(1, size) : sizes(size, offset),
+        weight,
         trivial: slots[0] - 1,
         slots,
-      }),
-    );
+      });
+    });
   });
   return { marks: Object.freeze(points), principalDimensions: Object.freeze(dimensions) };
 }

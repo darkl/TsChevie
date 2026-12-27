@@ -3,6 +3,8 @@ import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.j
 import { productIndices } from '../../../products/ProductCombinatorics.js';
 import { classicalFrames, type E6Factor } from '../e6/Factors.js';
 import { arms } from '../e6/Catalog.js';
+import type { OddE8Field } from './odd/Green.js';
+import type { OddE7Field } from '../e7/odd/Green.js';
 import { exceptional } from '../e7/Factors.js';
 import { compose, invert, type Action } from '../e7/Weyl.js';
 import { ambient, ambientIndex, permutation } from './Reflection.js';
@@ -12,18 +14,29 @@ export interface Embedded {
   readonly centralizer: RootDatumSubcoset;
   readonly record: number;
   readonly id: string;
+  readonly field?: OddE8Field | { readonly qMod15: number };
 }
-const models = new WeakMap<RootDatumSubcoset, readonly E6Factor[]>();
+const models = new WeakMap<Embedded, readonly E6Factor[]>();
 /** First-return factors of a proper centralizer, in diagram order. */
 export function frame(d: Embedded): readonly E6Factor[] {
   const { centralizer } = d;
-  let result = models.get(centralizer);
+  let result = models.get(d);
   if (result === undefined) {
+    let odd: OddE7Field | undefined;
+    let characteristic: 'odd' | 'even' = 'even';
+    if (d.field !== undefined && 'qMod60' in d.field) {
+      characteristic = 'odd';
+      odd = { qMod12: (d.field.qMod60 % 12) as OddE7Field['qMod12'] };
+    }
     result = classicalFrames(
-      { centralizer, armOrder: arms(centralizer), field: { form: 'split', qMod3: 1 } },
-      exceptional,
+      {
+        centralizer,
+        armOrder: arms(centralizer),
+        field: { form: 'split', qMod3: 1, characteristic },
+      },
+      (type, twist) => exceptional(type, twist, odd),
     );
-    models.set(centralizer, result);
+    models.set(d, result);
   }
   return result;
 }

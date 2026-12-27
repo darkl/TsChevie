@@ -13,12 +13,12 @@ import { fourier } from './Fourier.js';
 import { frame, frobenius } from './Frames.js';
 import { cubicPositions, planes, planeType } from './Planes.js';
 import { ambient, permutation } from './Reflection.js';
-import { action } from './Weyl.js';
+import type { OddE8Class, OddE8Character } from './odd/Catalog.js';
+import { oddE8Green, cubicSlots } from './odd/Green.js';
+import { action, reflect } from './Weyl.js';
 
-const slots = [
-  [142, 143, 144, 145, 152, 153],
-  [148, 149, 150, 151, 146, 147],
-];
+type Class = EvenE8Class | OddE8Class;
+type Row = EvenE8Character | OddE8Character;
 // Columns in the order 1,r,−r,−c,c,−1 (Theorem 4.1).
 const V = [
   [1, 1, 1, 1, 1, 1],
@@ -29,19 +29,24 @@ const V = [
   [2, 0, 0, -1, -1, 2],
 ];
 const z = [12, 4, 4, 6, 6, 12];
-function delta(c: EvenE8Class): 1 | -1 {
-  if (c.domain.field.qMod15 % 3 === 1) {
+function delta(c: Class): 1 | -1 {
+  const f = c.domain.field;
+  if (('qMod60' in f && f.qMod60 % 3 === 1) || ('qMod15' in f && f.qMod15 % 3 === 1)) {
     return 1;
   }
   return -1;
 }
 
 /** Equations (6) and (7) on the marked fibre, with the cubic character removed. */
-export function mixedGreen(c: EvenE8Class, t: number, d: number): Poly {
+export function mixedGreen(c: Class, t: number, d: number, line: number = 1): Poly {
   const { record } = c.domain;
   const u = c.columns[0];
   if (record === 3) {
-    return pureGreen([0, 2, 3, 5, 4, 1][t], u, undefined).shift(1);
+    let characteristic: 'odd' | undefined;
+    if ('qMod60' in c.domain.field) {
+      characteristic = 'odd';
+    }
+    return pureGreen([0, 2, 3, 5, 4, 1][t], u, characteristic).shift(1);
   }
   if (record === 17) {
     const factors = frame(c.domain);
@@ -50,8 +55,15 @@ export function mixedGreen(c: EvenE8Class, t: number, d: number): Poly {
       return q.mul(d).add(1).shift(3);
     }
   }
-  if (record === 22 && c.label.includes('33')) {
-    return q.mul(d).add(1).shift(5);
+  if (record === 22 || record === 6) {
+    let v = q.pow(3);
+    if (c.label.includes('33')) {
+      v = q.mul(d).add(1).shift(5);
+    }
+    if (record === 6 && frame(c.domain)[1].model.classLabels[c.columns[1]] === '11') {
+      v = v.mul(q.mul(line).add(1));
+    }
+    return v;
   }
   if (record === 8) {
     const a = q.mul(delta(c));
@@ -78,13 +90,13 @@ interface Source {
 }
 // For E₆A₂ the extra factor takes exactly the three returns of
 // Theorem 6.1. Use the same ordered P/z as in the torus projection.
-function* sources(r: EvenE8Character, axis: number): Generator<Source, void, void> {
+function* sources(r: Row, axis: number): Generator<Source, void, void> {
   const d = r.domain,
     j = r.indices[0];
   if (d.record === 1) {
     const S = fourier();
     for (const [i, n] of z.entries()) {
-      const weight = slots[axis]
+      const weight = cubicSlots[axis]
         .reduce((a, b, k) => a.add(S[b - 1][j].conjugate().mul(V[k][i])), Cyc.of(0))
         .mul(new Rational(1, n));
       if (!weight.isZero) {
@@ -94,7 +106,7 @@ function* sources(r: EvenE8Character, axis: number): Generator<Source, void, voi
     return;
   }
   const F = invert(frobenius(d));
-  if (d.record === 10) {
+  if (d.record === 10 || d.record === 2) {
     const k = 70 + 2 * axis;
     // The second internal line is opposition in E₇ followed by
     // opposition in E₆. Its E₆ diagram action exchanges nodes 1,6.
@@ -110,7 +122,23 @@ function* sources(r: EvenE8Character, axis: number): Generator<Source, void, voi
       if (h === -1) {
         D = compose(p, F);
       }
-      yield { D, weight: Cyc.of(new Rational(seven[k][j] - h * seven[k + 1][j], 12)) };
+      const weight = Cyc.of(new Rational(h * seven[k][j] + seven[k + 1][j], 12));
+      if (d.record === 10) {
+        yield { D, weight };
+      } else {
+        const extra = frame(d)[1];
+        for (const t of extra.model.tori()) {
+          const a = extra.model.traces[t.row][r.indices[1]];
+          let line = D;
+          if (t.word.length !== 0) {
+            line = compose(D, reflect(119));
+          }
+          yield {
+            D: line,
+            weight: weight.mul(new Rational(a, t.denominator)),
+          };
+        }
+      }
     }
     return;
   }
@@ -135,23 +163,50 @@ function* sources(r: EvenE8Character, axis: number): Generator<Source, void, voi
 }
 
 /** The twelve ordered cubic coordinates with individual placement phases. */
-export function* cubic(
-  r: EvenE8Character,
-  c: EvenE8Class,
-  sign: number,
-): Generator<Contribution, void, void> {
-  if (c.cubic === undefined || ![1, 3, 10, 11, 27].includes(r.domain.record)) {
+export function* cubic(r: Row, c: Class, sign: number): Generator<Contribution, void, void> {
+  const field = c.domain.field;
+  const three = 'qMod60' in field && field.qMod60 % 3 === 0;
+  const pure = three && c.domain.record === 1;
+  if ((c.cubic === undefined && !pure) || ![1, 2, 3, 10, 11, 27].includes(r.domain.record)) {
     return;
   }
   for (const axis of [0, 1]) {
-    const phase = Cyc.rootOfUnity(3, (-1) ** axis * c.cubic).mul(sign);
+    const phase = Cyc.rootOfUnity(3, (-1) ** axis * (c.cubic ?? 0)).mul(sign);
     for (const { D, weight } of sources(r, axis)) {
       if (weight.isZero) {
         continue;
       }
       const t = planeType(D);
+      if (pure) {
+        const g = oddE8Green(field);
+        const v = cubicSlots[axis].reduce(
+          (s, b, i) => s.add(g.almost[b - 1][c.columns[0]].scale(V[i][t])),
+          new Value([]),
+        );
+        if (!v.isZero) {
+          yield { coefficient: v.scale(weight.mul(sign)) };
+        }
+        continue;
+      }
       for (const pos of cubicPositions(c.domain, D)) {
-        const coefficient = Value.of(mixedGreen(c, t, pos.internal)).scale(phase.mul(weight));
+        let B = q.pow(3);
+        if (three) {
+          const record = c.domain.record;
+          if (record === 2 || record === 10) {
+            if (c.label.startsWith('E6:')) {
+              B = q.mul(pos.internal).add(1).shift(5);
+            }
+          }
+          if (
+            (record === 2 || record === 11) &&
+            frame(c.domain)[1].model.classLabels[c.columns[1]] === '11'
+          ) {
+            B = B.mul(q.mul(pos.line).add(1));
+          }
+        } else {
+          B = mixedGreen(c, t, pos.internal, pos.line);
+        }
+        const coefficient = Value.of(B).scale(phase.mul(weight));
         if (r.domain.record === 1) {
           yield { coefficient };
         } else {
@@ -163,7 +218,7 @@ export function* cubic(
 }
 
 /** The eight mixed cuspidal terms, ordered by the actual powers of the marked semisimple component. */
-export function cuspidal(slot: number, c: EvenE8Class): Value {
+export function cuspidal(slot: number, c: Class): Value {
   const S = fourier();
   if (c.quintic !== undefined) {
     let w = Cyc.of(0);
@@ -172,7 +227,13 @@ export function cuspidal(slot: number, c: EvenE8Class): Value {
     }
     return new Value([w], 4);
   }
-  const u = c.columns[0];
+  let u = c.columns[0];
+  if ('qMod60' in c.domain.field) {
+    if (u !== 20 && u !== 21) {
+      return new Value([]);
+    }
+    u++;
+  }
   if (c.domain.record === 3 && c.cubic !== undefined && [21, 22, 26, 27].includes(u)) {
     const sign = delta(c) * (-1) ** Number(u === 22 || u === 27);
     let plus = 159,

@@ -41,7 +41,7 @@ it.each(reference)(
     expect(
       digest(g.classSizes.map((x) => key(x.numerator.mul(120).divExact(x.denominator))).join(';')),
     ).toBe(l);
-    const d = qMod60 === 3 ? 1 : 3 - 2 * (qMod60 % 3);
+    const d = (-1) ** Number(qMod60 % 3 === 2);
     const traces = (i: number, first: number, n: number, e: number) =>
       g.almost[i - 1]
         .slice(first - 1, first + n - 1)

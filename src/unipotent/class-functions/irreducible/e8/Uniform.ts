@@ -7,18 +7,22 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { tensor } from '../e6/Jordan.js';
 import type { Contribution } from '../e7/Tori.js';
 import { invert, type Action } from '../e7/Weyl.js';
-import type { EvenE8Character, EvenE8Class } from './Catalog.js';
+import type { EvenE8Character as Row, EvenE8Class as Column } from './Catalog.js';
+import { oddE8Green, type OddE8Field } from './odd/Green.js';
 import { frame, tori, type Position } from './Frames.js';
 import { evenE8Green } from './Green.js';
 import { ambient, ambientTori } from './Reflection.js';
 import { action, transporters } from './Weyl.js';
 
+type Character = Row | Row<OddE8Field>;
+type ColumnLabel = Column | Column<OddE8Field>;
+
 interface LocalColumn {
   readonly t: Position;
   readonly value: ValuePolynomial;
 }
-const columns = new WeakMap<EvenE8Class, LocalColumn[]>();
-function local(c: EvenE8Class) {
+const columns = new WeakMap<ColumnLabel, LocalColumn[]>();
+function local(c: ColumnLabel) {
   let terms = columns.get(c);
   if (terms === undefined) {
     const factors = frame(c.domain);
@@ -31,8 +35,14 @@ function local(c: EvenE8Class) {
   return terms;
 }
 /** Either point is the identity. Central phases disappear before any lattice transport. */
-function central(r: EvenE8Character, c: EvenE8Class, sign: number, project: boolean) {
-  const g = evenE8Green({ qMod3: (r.domain.field.qMod15 % 3) as 1 | 2 });
+function central(r: Character, c: ColumnLabel, sign: number, project: boolean) {
+  const field = r.domain.field;
+  let g;
+  if ('qMod60' in field) {
+    g = oddE8Green(field);
+  } else {
+    g = evenE8Green({ qMod3: (field.qMod15 % 3) as 1 | 2 });
+  }
   const j = r.indices[0],
     k = c.columns[0];
   const terms: [ValuePolynomial, Rational][] = [];
@@ -56,7 +66,7 @@ function central(r: EvenE8Character, c: EvenE8Class, sign: number, project: bool
   }
   return Value.of(polynomialCombination(terms));
 }
-function trace(r: EvenE8Character, t: Position, sign: number) {
+function trace(r: Character, t: Position, sign: number) {
   return frame(r.domain).reduce((a, f, i) => a * f.model.traces[t.rows[i]][r.indices[i]], sign);
 }
 
@@ -64,7 +74,7 @@ function trace(r: EvenE8Character, t: Position, sign: number) {
 // Quotient by the larger reflection subgroup on either side. This preserves
 // the torus character because its local Weyl group fixes the central point.
 const stabilizers = new Map<string, { base: readonly number[]; size: bigint }>();
-function chamber(d: EvenE8Class['domain'] | EvenE8Character['domain'], t: Position) {
+function chamber(d: ColumnLabel['domain'] | Character['domain'], t: Position) {
   const H = d.centralizer;
   const lines = H.rootInclusion.slice(0, H.W.N).filter((i) => t.p[i] % 120 === i);
   const key = lines.join();
@@ -101,18 +111,12 @@ interface Orbit {
   count: number;
 }
 const isolated = new WeakMap<Position, WeakMap<Position, readonly Orbit[]>>();
-function axes(d: EvenE8Class['domain'] | EvenE8Character['domain']) {
+function axes(d: ColumnLabel['domain'] | Character['domain']) {
   return cartanInverse.flatMap((_, i) =>
     d.charts.some((c) => !c.numerator[i][0].isZero) ? [i] : [],
   );
 }
-function collect(
-  r: EvenE8Character,
-  c: EvenE8Class,
-  t: Position,
-  s: Position,
-  items: Iterable<Action>,
-) {
+function collect(r: Character, c: ColumnLabel, t: Position, s: Position, items: Iterable<Action>) {
   let cache = isolated.get(t);
   if (cache === undefined) {
     cache = new WeakMap<Position, readonly Orbit[]>();
@@ -150,8 +154,8 @@ function collect(
 }
 
 function* positions(
-  r: EvenE8Character,
-  c: EvenE8Class,
+  r: Character,
+  c: ColumnLabel,
   t: Position,
   s: Position,
   weight: Value,
@@ -176,8 +180,8 @@ function* positions(
 
 /** Formula (1) on the two integral torus lattices. A pure ordinary pair uses direct IC inversion. */
 export function* uniform(
-  r: EvenE8Character,
-  c: EvenE8Class,
+  r: Character,
+  c: ColumnLabel,
   sign: number,
   project: boolean,
 ): Generator<Contribution, void, void> {

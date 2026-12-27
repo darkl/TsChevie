@@ -19,7 +19,7 @@ to find the input requirements for each group, or start with a
 - E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
 - [E₇ in characteristic two](e7-even.md) on both integral lattices
 - [Odd E₇](e7-odd.md) in four forms, including ordered comparisons
-- [E₈ in characteristic two](e8-even.md) on intrinsically marked classes
+- E₈ on intrinsically marked classes in [characteristic two](e8-even.md) and [characteristics three and five](e8-odd.md)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1506,6 +1506,18 @@ series and the mixed cuspidal terms. The 90 labels over the isolated
 dual E₆A₂ use the ordered 3-cycle comparison. The [rational marks](e8-even.md#rational-marks)
 distinguish columns with equal ordinary Green values. Numerical matrix
 recognition and absolute external column numbering require additional data.
+
+### E₈ in characteristics three and five
+
+[`oddE8Catalog({qMod60})`](e8-odd.md) gives 833 semisimple types at
+three and 849 at five, with separate marked class and ordinary row
+parameters. The [rational marks](e8-odd.md#rational-marks) retain the
+D₄ lift, ordered E₇ trace and cyclic component generators. The twenty
+dual D₈ coordinates use signed cycles. `oddE8QuarticClass` identifies
+the D₅(73) × A₃(4) origin from two marked partial squares. The tests
+cover the three Green files and five degree catalogues, together with
+individual mixed character identities. Fields of characteristic at
+least seven lie outside these branches.
 
 ## Root datum conventions and names
 
