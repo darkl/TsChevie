@@ -475,3 +475,16 @@ export {
   type EvenE7Expression,
   type EvenE7Term,
 } from './irreducible/e7/Values.js';
+
+export {
+  oddE7Green,
+  type OddE7Green,
+  type OddE7Field,
+  type OddE7Mark,
+} from './irreducible/e7/odd/Green.js';
+export {
+  oddE7Comparison,
+  type OddE7ComparisonLabel,
+  type OddE7ComparisonMark,
+  type OddE7Pair,
+} from './irreducible/e7/odd/Comparison.js';

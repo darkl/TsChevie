@@ -1,0 +1,69 @@
+\section{Checks on ordinary multiplicities}\label{checks}
+
+Here are independent checks using all six odd residues
+modulo twelve in \cite{Lu}. Write \(a=[p=3]\). With \(K_A,K_G,K_P\)
+the numbers of ordinary irreducibles, the sums are
+\begin{align*}
+ K_A &=q^7+q^6+2q^5+5q^4+13q^3+24q^2+47q+59-a(q+2),\\
+ K_G &=q^7+q^6+2q^5+7q^4+17q^3+35q^2+71q+103-a(q+4),\\
+ F_0 &=q^4+2q^3+6q^2+13q+24-a,\qquad
+ K_P=(K_A+3F_0)/2 .
+\end{align*}
+Here \(2F_0\) counts split parent orbits in \(G\).
+Each disconnected stable class has two returns with
+opposite lift defects and equal numbers of invariant
+labels, by the folded table and the component action on
+cycles. Thus \(F_0\) counts the self-twists in \(A\),
+giving the last formula by Clifford theory.
+For \(C\) the count is \(N(K_G-3F_0)\), since an
+ordinary orbit has size \(N\) and a split one \(N/2\).
+
+To reproduce the stronger multiplicity check, use the
+simply connected semisimple file for \(A\) and the adjoint
+one for \(G\). Compute a parent degree as
+\[
+      \frac{\prod_{k=2,6,8,10,12,14,18}(q^k-1)}
+           {|D_{\rm red}^F|_{p'}}\,d_\lambda .
+\]
+Here \(D_{\rm red}\) denotes the connected centralizer
+with the extra central line of the regular embedding
+removed, retaining all other central tori.
+Use hook degrees on type \(A\) returns. On other factors
+recover the unipotent degrees by averaging the \(P\) rows
+against \(\eps_D\eps_T |D^F|_{p'}/|T^F|\), weighted by
+inverse torus Weyl orders, since degrees equal the uniform
+values at one. Count one full degree per nonsplit orbit
+and two halves per split orbit. Collect coincident degree
+polynomials over \(\Q[q]\) before comparing multiplicities.
+The numbers of distinct polynomials for \(A,G\) are
+\(1995,2795\) if \(a=0\) and \(1942,2724\) if \(a=1\).
+In each branch all multiplicity differences were zero.
+
+For \(P\) the independent check was of the total and
+degree-square mass. A further consistency test on its
+published multiplicities \(m_P\) recovers the numbers
+\(f\) of fixed \(A\)-rows by degree from
+\(f(d)=m_A(d)+4f(2d)-2m_P(d)\) in descending order.
+Their sum is \(F_0\) and the support is contained in the
+computed fixed degrees. This is not an independent
+degree-by-degree comparison for \(P\).
+The three sums of squared degrees with multiplicity are
+\(|G|,|G|,|G|/2\), respectively. For example the totals
+at the smallest field in each branch are
+\[
+\begin{array}{c|rrr}
+q&A&G&P\\\hline
+ 3&4569&5052&2661\\
+ 5&105644&107833&54493\\
+ 7&992834&999759&501661\\
+ 9&5477205&5494392&2751570\\
+ 11&21674822&21711067&10864705\\
+ 13&68494004&68562129&34298245
+\end{array}
+\]
+These checks address multiplicities. Entry comparisons in
+this note use the Green files in Section~\ref{sign},
+the exceptional values of Geck and Hetz, the characteristic
+three tables of Hetz, and the classical core normalization
+in \cite{Cl}. No full ordinary table of odd \(E_7\) was
+used.

@@ -1,0 +1,227 @@
+\section{Induced differences and a sign anchor}\label{dif}
+
+Fix a projected rational dual class with \(|\Omega_x|=2\).
+Continue to use \(J=\{2,5,7\}\) and \(\Lvi\) of that type
+in \(\G\), now in arbitrary rational position. Write
+\(\wt\Lvi=\Lvi Z(\Cg)\). The following calculation orders
+some of the differences in \eqref{split} without any
+assumption on the scalar of an almost character.
+
+\paragraph{A regular average.}
+Fix a nontrivial additive character \(\psi\) of \(\F_q\)
+and the quadratic character \(\kappa\). Put
+\(\mathfrak g=\sum_{a\ne0}\kappa(a)\psi(a)\), so
+\(\mathfrak g^2=\tau q\).
+Use either \(\G\) or a rational Levi \(\M\) containing
+a conjugate of \(\Lvi\) as a Levi. In a rational based
+frame of \(\M\) the distinguished triple \(J\) is the
+support of the unique relation among its simple roots
+modulo two in the weight lattice of \(\G\).
+Indeed conjugate to a standard Levi in \(\G\) and use
+the Cartan relation of Section~\ref{sign}. It is therefore
+stable in the based frame. The component of the centre
+is \(C_2\) detected by \(z\).
+
+\begin{lemma}\label{average}
+For any difference of a split pair in \(M\), the mean value
+on regular elements of the rational maximal unipotent group
+with all simple entries one is an integer times
+\(\mathfrak g^3\). A choice of nonzero simple coordinates
+instead multiplies the mean by the product of their quadratic
+characters on the orbits in \(J\).
+\end{lemma}
+\begin{proof}
+Let \(U\) be that maximal unipotent group. Average over
+the higher roots to get a function \(f\) on the product of
+additive fields at the simple orbits. The Fourier coefficients
+are integers by restriction to \(U\), since the additive
+characters inflate to linear characters. The adjoint torus
+acts by all independent nonzero scalings. The image of
+the rational torus of \(\M\) has index two, with obstruction
+\(\prod_{O\subset J}\kappa_O(a_O)\) by evaluating the
+half-sum character. Here \(\kappa_O\) is quadratic over the
+orbit field. Indeed the square of the half-sum character
+is the product of the three simple roots, so the obstruction
+is the square class of the product of their norms. The
+missing coset acts diagonally on the split pair since \(z\)
+generates the obstruction. Thus the same transformation
+rule holds on Fourier coefficients. They vanish if an
+entry in \(J\) is zero, and otherwise equal the product
+of the three-axis characters times an integer depending
+only on the support outside \(J\). Fourier inversion at
+the all-one point now gives a product of quadratic Gauss
+sums over the orbits in \(J\), times an integer, since
+each other nonzero-frequency sum is \(-1\). This product
+equals \(\pm\mathfrak g^3\), by squaring and using
+\(\sum_{O\subset J}|O|=3\). This proves the lemma even
+when the simple entries do not distinguish all regular
+classes.
+\end{proof}
+
+\paragraph{The inducing differences.}
+For each rational form of \(\Lvi\) there is one split
+parent orbit for each character \(\theta\) of \(Z(\Lvi)^F\).
+Orient its difference by
+\begin{equation}\label{seed}
+  d_{\Lvi,\theta}(cu)=\mathfrak g^3\theta(c)Y_w(u)
+   \quad(c\in Z(\Lvi)^F),
+\end{equation}
+zero off central multiples of regular unipotents. Here
+\(Y_w\) uses the finite orbit in Section~\ref{rule}
+for the ambient group. Indeed \(z\) is the product of
+the three central involutions. The component relation
+kills the even products. If any factor is nonregular,
+its axis is lost and \eqref{class} fails. The remaining
+fibre has two regular classes interchanged by the diagonal
+action. Thus the anti-invariant space for each central
+character has dimension one. The differences form a basis
+by Clifford theory, and the regular centralizer order
+\(|Z(\Lvi)^F|q^3\) forces magnitude \(q^{3/2}\).
+Lemma~\ref{average} gives the phase up to ordering.
+Every proper Levi loses the relation, so Lusztig restriction
+of the difference to it vanishes by diagonal equivariance.
+
+On the dual side a twist fixing a parent must be realized by
+a Weyl element changing the lift by \(z\). In the Levi this
+requires the product of the three reflections, and all
+three root values are \(1/2\) in turns since the coroots are part
+of an integral basis and \(z\) is their half-sum.
+The point is therefore regular in the Levi and the parent
+a signed single torus row. Read \(\theta\) from the full
+pairing \eqref{pair} on that torus.
+
+\paragraph{Folded parameters.}
+In the extended alcove the nontrivial length-zero symmetry
+exchanges \((0,7),(1,6),(3,5)\). Let \(r\) be its linear
+part after placing the point in the alcove. It preserves
+the positive system of \(D_x\) defined by the walls
+through the point. The negative eigenspace has dimension
+three and its positive roots have simple coefficients
+\[
+                 1122111,\quad1112211,\quad0112221 .
+\]
+This is checked by applying the permutation with
+\(\alpha_0=-\theta_{\rm high}\) and taking the norm-two
+vectors. These roots are orthogonal and their reflections
+multiply to \(r\). Since \(r\) translates a lift by \(z\),
+this is the distinguished triple. Indeed the subsystem in the
+negative space is a Levi, and in standard position the
+half-sum condition forces \(J\). Put
+\[
+                         B_x=C_{W(D_x)}(r).
+\]
+In the rational coset \(W(D_x)\phi_D\) of dual torus
+actions choose a based return commuting with \(r\).
+Take the \(B_x\)-conjugacy classes \(h\) in \(B_x\phi_D\)
+and write \(n_h=|C_{B_x}(h)|\).
+
+To justify this prescription, any triple giving a split
+seed has no centralizer root in its span since each of
+its three roots evaluates to \(1/2\). Hence the fixed
+space of its reflection product meets a chamber of \(D_x\).
+It stabilizes that chamber and is thus conjugate to \(r\)
+by \(W(D_x)\), since each component has a unique element
+preserving a given chamber. The based return commutes
+with \(r\) for the same reason. Once the triple is fixed,
+the translating element in its Weyl group is unique,
+so the torus return commutes with it. Conversely such
+a return gives the Levi, its unique dual torus at the
+point and the split seed. This proves the bijection by
+the rational torus parametrization in the connected
+centralizer of the lift. A rational normalizer stabilizing
+the seed up to twist can absorb the only possible twist
+by the three reflections. In the common frame the Levi
+Weyl stabilizer of the lifted point is trivial, leaving
+\(C_{B_x}(h)\). This is the order-two version of the
+double-coset argument in \cite[\S5]{Cu}.
+
+\begin{theorem}\label{project}
+Write \(w_h\) for the relative type of the resulting
+rational Levi in \(W(F_4)\). Define
+\[
+ F_h=\gamma(w_h)R_{\Lvi_h}^{\G}d_{\Lvi_h,\theta_h}
+       =\sum_i c_{ih}d_i ,
+\]
+where \(i\) runs through the invariant ordinary labels
+in this series. Then
+\begin{equation}\label{constraints}
+ c_{ih}\in\Z,\qquad c_{ih}\equiv P_D(h,i)\pmod2,\qquad
+ c^{\mathsf t}c=\diag(n_h).
+\end{equation}
+For the trivial unipotent label \(0\) one can order
+the pair so that
+\begin{equation}\label{semisimple}
+                        d_0=\sum_h F_h/n_h .
+\end{equation}
+The last assertion holds also in a rational over-Levi
+\(\M\) as in Lemma~\ref{average}, using its own dual
+centralizer and the \emph{same ambient normalization}
+of each seed.
+\end{theorem}
+\begin{proof}
+Lusztig induction preserves rational series, including for
+the derived group \cite[Proposition 11.7 and Theorem 11.10]{Bo}.
+The coefficient of the first constituent in an induced
+difference is integral and agrees modulo two with that in
+the induced sum. Induction of the latter commutes with
+restriction from the regular embedding \cite[Proposition
+10.10]{Bo} and there is only one parent over the pair in
+the specified lifted series. Transitivity from its torus
+gives the congruence. Mackey gives the Gram identity since
+proper restrictions vanish and the seed normalizer fixes
+the regular origin by \cite[Corollary 8.3]{Rel}.
+
+The row \(c_{0h}\) is odd everywhere, since the trivial
+unipotent multiplicity is one. As \(\sum_h 1/n_h=1\),
+orthogonal projection already has the full squared norm
+two, so all entries are \(\pm1\) and
+\(d_0=\sum_h c_{0h} F_h/n_h\).
+On regular unipotents all \(F_h\) equal
+\(\mathfrak g^3\) times the same sign function by
+\eqref{green}: only the trivial relative row survives.
+For the split inducing Levi its value is the regular
+parabolic projection to the triple, hence constant at
+fixed nonzero simple coordinates. For an over-Levi
+choose the standard triple and origin in the finite
+ambient orbit used above. The normalizing character on
+its relative group is the restriction of the ambient
+one, by \cite[\S7]{Rel}. More explicitly both are the
+sign of the permutation of the triple, by the one-node
+test in Section~\ref{rule}. For rational types in a
+fixed over-Levi the permutations in the ambient group
+are the relative permutations times a fixed based return.
+This adds just one common sign. The finite-orbit convention
+agrees by Corollary 8.2 there applied in both groups.
+
+Lemma~\ref{average} now makes \(\sum_h c_{0h}/n_h\)
+an integer. It cannot be zero. On regular unipotents the
+parent value is \(\eps_C\eps_D\), by the uniform formula
+for the trivial label and the regular Green value one
+(with the corresponding rank signs in an over-Levi).
+The difference is congruent to that value modulo two
+in algebraic integers, and averaging over the higher roots
+divides only by an odd number. The integer has absolute
+value at most one, so all signs coincide. This proves
+\eqref{semisimple} after ordering.
+\end{proof}
+
+\paragraph{Values of \(F_h\).}
+In \(G\) use the fixed double cosets of Section~\ref{parents}
+with \(L_h\) in place of \(L\) and require \(s'\) central
+in \(L_h\). Put \(H=C_G(s)\). Now the intersection is the
+entire transported Levi. Each term before the multiplier
+\(\gamma(w_h)\) is
+\[
+ \theta_h(s')\,d_{\Lvi_h,\theta_h}(v')\,
+          {\cal Q}_{\Hh,\K,w'}(u)
+\]
+where \(\K,w',v'\) are obtained as in \eqref{bterm},
+using the distinguished triple in \(\Hh\).
+In fact its three roots must have half-sum representing
+\(z\) in cocharacters, a condition preserved by conjugation.
+In each standard position take the corresponding regular
+sign character on the Levi. For a proper \(H\) the factors
+involved are classical since a factor of type \(E_6\) cannot
+contain the triple as a Levi since the index of its root
+lattice in its weight lattice is odd. For central arguments
+use \eqref{green} in \(\G\) with Theorem~\ref{signth}.

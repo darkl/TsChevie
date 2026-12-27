@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A relative sign and central descent in odd E7}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\wt}{\widetilde}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\al}{\alpha}
+\newcommand{\bb}{\mathbb}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Ker}{\operatorname{Ker}}
+\title{A relative sign and central descent for \(E_7\)\\in odd characteristic}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent
+Let \(q\) be an odd prime power, \(F\) the split Frobenius,
+and \(\G\) simply connected of type \(E_7\). Bold letters
+denote algebraic groups and plain letters their fixed points.
+Write \(Z(\G)=\langle z\rangle\) and \(\tau=(-1)^{(q-1)/2}\).
+The sign considered first occurs when one separates constituents
+on restriction from a regular embedding. It is invisible in the
+ordinary Green functions. A comparison at an involution gives
+it without a choice of square root.
+
+The remaining sections give a reduction of ordinary values
+on marked Jordan classes. They determine the adjoint
+and regular-embedding values, class fusion and ordered
+restrictions to the cover and its simple image.
+Section~\ref{comparison} resolves the two rank-three
+comparisons by using the Coxeter cell and integrality on
+unipotent elements. The only odd bad prime here is three,
+included throughout.
+\input{sign}
+\input{descent}
+\input{exceptional}
+\input{green}
+\input{parents}
+\input{differences}
+\input{moments}
+\input{residual}
+\input{relative}
+\input{half}
+\input{comparison}
+\input{checks}
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Cl} \emph{Rational classes and ordered character values in finite classical groups},
+the classical manuscript in this collection,
+\texttt{manuscript/values.pdf}, especially
+\texttt{cores.tex}, \texttt{halfspin.tex},
+\texttt{halfspin-cores.tex}, revision \texttt{b40baa127b67}.
+\bibitem{Ev} \emph{Mixed character values in type \(E_7\) in
+characteristic two}, companion note, \texttt{b40baa127b67}.
+\bibitem{Odd} \emph{Involution marks and cubic descent for
+the groups of type \(E_6\) in odd characteristic},
+companion note, \texttt{c16b15188bd5}.
+\bibitem{Ad} \emph{Ordinary characters of the adjoint groups of type
+\(E_6\) in even characteristic}, companion note, revision
+\texttt{77f2eac4dc2b}, especially Sections 1--5.
+\bibitem{Cu} \emph{Cubic descent for the groups of type \(E_6\)
+in even characteristic}, companion note, revision
+\texttt{289a7d1dc4ba}.
+\bibitem{Th} J. Hetz, \emph{Characters and Character Sheaves of Finite
+Groups of Lie Type}, Stuttgart dissertation (2023),
+\href{https://doi.org/10.18419/opus-12932}{doi:10.18419/opus-12932}.
+\bibitem{GH} M. Geck, with an appendix by J. Hetz,
+On the character tables of the finite reductive groups
+\(E_6(q)_{\rm ad}\) and \({}^2E_6(q)_{\rm ad}\),
+\href{https://arxiv.org/abs/2403.02434}{arXiv:2403.02434}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite
+Groups of Lie Type: A Guided Tour}, Cambridge University Press, 2020.
+\bibitem{Rel} C. Bonnaf\'e, Actions of relative Weyl groups I, II,
+\href{https://arxiv.org/abs/math/0304500}{arXiv:math/0304500}.
+\bibitem{Pin} P. Arote and M. Mishra, Pinned Jordan decomposition
+and Harish--Chandra induction for finite reductive groups,
+\href{https://arxiv.org/abs/2605.03036v3}{arXiv:2605.03036v3}.
+\bibitem{Bo} C. Bonnaf\'e, \emph{Sur les caract\`eres des groupes
+r\'eductifs finis \`a centre non connexe. Applications aux groupes
+sp\'eciaux lin\'eaires et unitaires}, Ast\'erisque 306 (2006),
+\href{https://arxiv.org/abs/math/0504078}{arXiv:math/0504078}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{Lu} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/}{Centralizers
+of semisimple elements in finite groups of Lie type},
+files \texttt{SemisimpleClassInfo} for \texttt{E7sc}, \texttt{E7ad},
+and the accompanying \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/}{Green functions},
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{degree multiplicities}
+and \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/E72.html}{data for \(E_7(2)\)}.
+\bibitem{C} M. Geck and J. Michel, \href{https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle7.jl}{CHEVIE data for \(E_7\)},
+\texttt{weyle7.jl}, class words, character parameters,
+Harish-Chandra series, families and Springer series.
+\bibitem{He} J. Hetz, On the values of unipotent characters
+of finite Chevalley groups of type \(E_7\) in characteristic 2,
+\href{https://arxiv.org/abs/2003.04757}{arXiv:2003.04757}.
+\bibitem{Ge} M. Geck, On the computation of character
+values for finite Chevalley groups of exceptional type,
+\href{https://arxiv.org/abs/2105.00722}{arXiv:2105.00722}.
+\bibitem{Gr} M. Geck, Computing Green functions in small
+characteristic, J. Algebra 561 (2020), 163--199.
+\bibitem{Ta} J. Taylor, On the Mackey formula for connected
+centre groups, \href{https://arxiv.org/abs/1707.04773}{arXiv:1707.04773}.
+\bibitem{Co} S. Cotner, Base change and the Mackey formula in
+Deligne--Lusztig theory, \href{https://arxiv.org/abs/2609.22331}{arXiv:2609.22331}.
+\bibitem{DM} F. Digne and J. Michel, Formulae for two-variable
+Green functions, \href{https://arxiv.org/abs/2102.04055}{arXiv:2102.04055}.
+\bibitem{F} M. Geck and J. Michel, CHEVIE Weyl table of type
+\(F_4\), Alvis--Carter order, also in
+\texttt{src/unipotent/exceptional/F4WeylTable.ts} at
+\texttt{b40baa127b67}.
+\end{thebibliography}
+\end{document}

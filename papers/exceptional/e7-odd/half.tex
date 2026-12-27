@@ -1,0 +1,175 @@
+\subsection{Evaluating the classical comparison}\label{spin}
+
+In fact the half-spin results of \cite[\S\S21,25,29]{Cl}
+apply to the \(D_6\) in the previous proposition. It is
+important here to identify both the volume being killed
+and the linear twist on the central line.
+
+\begin{proposition}
+The columns \(J_M\) can be computed by the staircase
+\((321)\) formula of \cite{Cl}, including its nonlifting
+coset test, and \eqref{green}. Moreover the two possible
+assignments of the relative signs in each two-column
+induction are separated by a cyclic group of order four.
+\end{proposition}
+\begin{proof}
+Use \(D_6\) on the nodes \(7,6,5,4,3,2\) of \(E_7\) in
+that order, so its last simple root is \(e_5+e_6\).
+Write \(\beta\) for the perpendicular highest root of
+\(E_7\), \(h=(1/2,\ldots,1/2)\), \(b=h-e_6\), and
+use the same letters for central elements modulo the
+\(D_6\) root lattice \(Q_D\). The line has return
+\(\delta=\pm1\), independent of the split derived group.
+Indeed \(W(E_7)\) preserves the gluing below and so the
+normalizer cannot exchange the two end weights. In this
+frame
+\[
+ Y_M=(Q_D\oplus\Z\beta)+\Z(b+\beta/2),\quad
+ z=h,\quad
+ \M=(\Spin_{12}\times\T_\delta)/\br{(b,-1)} .
+\]
+The first identity follows by expanding \(\beta\) in
+simple roots, and the second from the half-sum on
+\(1,3,6\) in the \(D_6\) frame. In particular \(a=hb\)
+in multiplicative notation is the vector kernel.
+The quotient by the connected centre is the full half-spin
+group with character lattice \(X_0=Q_D+\Z h\), because
+\((h,b)=1\) and \((b,b)=3/2\).
+
+Write the rational dual point of \(\M\) as \(y+t\beta\)
+modulo \(X_M=Y_M^\vee\), with \(y\) on the six-space.
+Its image in the adjoint \(D_6\) dual has root system
+\(A_5\) with negating component. After an even signed
+permutation
+\[
+        y\equiv h/2\pmod{P_{\rm wt}},\qquad P_{\rm wt}=Q_D^\vee
+        \quad\text{(dual lattice here)}.
+\]
+In fact the six signed coordinates must coincide modulo
+one in an adapted orientation since the vanishing roots
+form \(A_5\). Negation translates the lift by \(z\),
+so twice the common coordinate is \(1/2\) modulo one
+and twice the signed vector has class \(h\) modulo \(Q_D\).
+The last assertion uses the lift in \(\Cg^*\), where the
+translation has zero difference on the perpendicular
+line and hence is measured modulo \(Q_D\) there.
+It fixes the orientation. The returning Weyl action
+on this \(A_5\) line is a sign \(\eta\).
+Thus the displacement on the six-space is congruent to
+\((q\eta-1)h/2\bmod Q_D\), since the Weyl action on
+\(P_{\rm wt}/Q_D\) is trivial. Its pairing with \(b\) is integral.
+Pairing the full displacement with \(b+\beta/2\) now gives
+\[
+             k=(\delta q-1)t\in\Z .
+\]
+Consequently \(y\) alone is a rational half-spin dual
+point modulo \(X_0\), with the negating component surviving.
+In particular the central character on the killed volume
+is trivial. Keep the actual \(y\bmod X_0\), not merely
+its image modulo the weight lattice.
+
+For \(m=[g,l]\in M\) put \(\nu_M(m)=l^2\) and let
+\(\bar m\) be its projection to the half-spin group.
+The answer on \(M\), up to ordering, is
+\begin{equation}\label{half}
+ d^M_{321}(m)=\e\big(k\log\nu_M(m)\big)
+                     \Delta_{321,y}(\bar m)
+\end{equation}
+in additive turns. Indeed the discarded displacement on
+the line pairs with \(l\) with coefficient \(2k\).
+The map onto the half-spin fixed group is surjective by
+Lang. Its ordinary pair sum pulls back with just this twist
+by the torus formula, since the connected dual factor is
+of type \(A\). Thus the two constituents are precisely
+the two required ones. Changing the representative of
+\(y+t\beta\) can change the dual lift and the twist together.
+The parameters in \cite{Cl} consist of the single
+self-opposite pair \(x^2=-\mu\), multiplicity six,
+partition \((321)\), no other slots. The vector-kernel
+sign is \(\omega=(-1)^{(q\eta-1)/2}\) by pairing with
+\(e_1\). The return is linear or unitary as specified
+by \(\eta\). The lift bit on the class side is the
+defect of \(g\) in \(\br b\), equivalently the square
+class of \(\nu_M(m)\) in \(\T_\delta^F\).
+
+For the final induction retain the double cosets of
+Section~\ref{parents} where \(\K'=\Hh\cap{}^g\M\)
+has derived type \(A_3^2\). Indeed the vector semisimple
+part in \cite[\S\S25,29]{Cl} has two six-spaces and
+the partition on each is \((51)\), the regular partition
+for \(\SO_6\). Thus only the regular system on each
+\(A_3\) occurs. The component of \(\K'\) is cyclic of
+order four on this regular class, as in type 15 above.
+In the frame of \(M\) the semisimple part modulo the
+connected centre generates it, since a spin lift of the
+negative six-space squares to \(a\), whose class is
+\(z\). For the two primitive characters \(\rho\) take
+the two finite Fourier coefficients
+\[
+ \frac14\sum_{c\in C_4}\overline{\rho(c)}\,
+                d^M_{321}(s'v'_c)
+\]
+at the transported origins of Section~\ref{rule}, and
+multiply by the respective \({\cal Q}_{\Hh,\K,w'}(u)\).
+No other characters occur by diagonal anti-invariance.
+For \(H\) of type 15 the induction is the identity,
+in type 4 it appends the ordinary \(A_1\) Green function,
+and in type 5 it is the block-size-four induction in
+\(A_7\). Here \(\gamma\) on the block interchange is
+\(-1\) by \cite[Table 12.5]{Rel}. Formula \eqref{green}
+and its proof apply verbatim to these regular primitive
+systems in type \(A_3\), using the type \(A\) comparison
+of \cite{LS}. This gives each \(J_M\).
+
+\paragraph{Separating the two assignments.}
+Order the two induction columns \(J_1,J_2\) and orient
+the desired row positively on \(J_1\). Its candidates are
+\(d=(J_1\pm J_2)/2\). Use a type 4 semisimple element
+\(s\) of order four and a commuting unipotent \(u\)
+regular in all three factors, chosen as follows.
+For either relative position there is just one contributing
+double coset. Indeed deleting the outside \(A_1\) is the unique
+placement, and its reflection realizes the whole normalizer
+of the line. The two possible rational tori in that
+\(A_1\) give the two positions. At the regular element
+of this factor the ordinary Green value is one.
+The projection to the remaining factors is taken in
+the corresponding Levi. Here \(s\) belongs to the
+rational spin group of that Levi, since the perpendicular
+root has value one multiplicatively. Its square is \(a\).
+Choose a lifting regular mark with the primitive signs
+of \cite[\S25]{Cl} for the \emph{second} position, which
+exists by the lifting construction there. It extends
+to the three-factor class by taking a regular element
+on the remaining \(A_1\). In this assertion one can
+work upstairs on the product with \(\SL_2\). Equivalently
+the regular component map to the two factors is onto
+since it kills the remaining scalar axis.
+At the four powers one therefore has
+\[
+ J_2(u)=J_2(s^2u)=0,\qquad
+ J_2(su)=2\xi q^3,\qquad J_2(s^{-1}u)=\omega J_2(su)
+\]
+with \(\xi\) a fourth root of unity. The zeros follow
+since the semisimple centralizer contains \(D_6\).
+The magnitude follows from the two chains \(5,1\)
+on each space in \cite[Theorem 25.1]{Cl}. The last
+identity is central multiplication by \(a\) inside the
+Levi, where the line twist is trivial on the spin group.
+
+For the actual constituent \(f=(\chi+d)/2\) each
+\[
+                \frac14\sum_{j=0}^3\ii^{-lj}f(s^j u)
+                       \qquad(0\le l<4)
+\]
+is an algebraic integer, being a trace of \(u\) on an
+eigenspace of \(s\). The two candidate functions differ
+by \(J_2/2\). For \((-1)^l=\omega\) their sums therefore
+differ by \(\ii^{-l}\xi q^3/2\), which is not integral.
+This proves uniqueness, including at \(q=3\).
+\end{proof}
+
+The growing part of the comparison thus uses the classical
+result with its prescribed lift data. After these additions
+only the two three-dimensional comparisons of
+Section~\ref{small} remain.

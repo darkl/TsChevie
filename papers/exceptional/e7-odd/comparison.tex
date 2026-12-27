@@ -1,0 +1,581 @@
+\section{The two rank-three comparisons}\label{comparison}
+
+Put \(x=\omega_7/2\) in the adjoint dual and take the
+return \(\delta=1,-1\) of type 6. The covering sign
+is \((-1)^{(\delta q-1)/2}\), so only one return is used
+in the simple image. The difficulty here is that every
+remaining row already has a nonzero projection in
+\eqref{proj}. We give the missing orthogonal summands,
+including their signs relative to those projections.
+
+\paragraph{Coordinates.}
+Use the common \(E_6\) order of \cite{Ad}. On the slots
+\[
+ I=(3,6,17,18,19,28,29,30)
+\]
+orient the rows of \(c\) in each return by the following
+two tests. Put \(h=\delta b\), \(b\in B_x\), and let
+\(D_b=\det(q-b)\) on the four-space fixed by \(r\).
+Require
+\begin{equation}\label{orient}
+ \begin{aligned}
+ R&=\left.(1-c\diag(1/n_h)c^{\mathsf t})\right|_{I,I}
+       =K H K^{\mathsf t},\qquad H=(K^{\mathsf t}K)^{-1},\\
+ K^{\mathsf t}&=
+ \begin{pmatrix}
+ 1&0&-1&0&-1&-1&0&1\\
+ 0&1&1&1&0&1&0&-2\\
+ 0&0&0&0&0&0&1&-1
+ \end{pmatrix},\qquad
+ H=\frac1{12}\begin{pmatrix}4&2&0\\2&3&-2\\0&-2&8\end{pmatrix},\\
+ \sum_b c_{29}(\delta b)D_b/n_b&=-q^2/3 .
+ \end{aligned}
+\end{equation}
+Here and below the sum uses one representative per
+\(B_x\)-class. The graph of nonzero entries of \(R\) is
+connected, so the last test fixes the last common sign.
+For verification, the recursion of Section~\ref{mom} gives
+the same tests in the two returns. The rows \(29,30\) coincide,
+with value 1 at \(\Phi_{12}\) and \(-3\) at
+\(\Phi_3^2,\Phi_6^2\), zero elsewhere. The respective
+centralizer orders are \(12,72,72\). Thus the last sum is
+\((2\Phi_{12}-\Phi_3^2-\Phi_6^2)/24\).
+For all eight rows together the sum is
+\(-q^2(1,1,0,1,2,0,1,1)^{\mathsf t}/3\).
+These checks use the action of \(b\), even for the
+negative return. The actual relative action on the
+centre of the inducing Levi is \(\delta b\).
+
+\paragraph{Two fibres.}
+Use the regular sign convention of \eqref{seed} also in
+\(\G\), taking its value one at the simple coordinates
+all one. This fixes the seed sign by projection from the
+split Borel. Use the following functions, extended by
+the covering sign to the central translate and by zero
+elsewhere.
+\begin{itemize}
+\item At \(E_7(a_5)\) put \(X=\mathfrak g^3 q^9\)
+times the sign of \(\mathfrak S_3\) times the nontrivial
+character of \(\br z\), using the split origin of
+\cite[Proposition 5.8]{LS} for this inducing normalization.
+Equivalently take trivial ordinary mark and positive
+normalized trace for Weyl row 16 in the triple block.
+\item On the regular fibre of Proposition~\ref{support}
+put \(Y_\pm=\mathfrak g^3 q^2(-1)^a\omega^{\pm j}\)
+at mark \(z^a c^j\). Here \(c=s\) is the semisimple
+element of order three for \(p>3\), and \(c=u\) is
+the regular unipotent generator for \(p=3\).
+Use the origin meeting the rational Coxeter cell modulo
+diagonal action. For \(p=3\) take the lift with regular
+sign one. For \(p>3\) use an \(F\)-stable Borel in
+\(H=C_G(s)\) and project its regular unipotent to the
+standard triple Levi, on positions \(1,3,5\) in the
+\(A_5\) chain. Choose the lift whose projection is in
+the finite ambient orbit of the seed \(v\) of
+Section~\ref{rule}. Indeed the Levi is rational and
+the two lifts project to opposite marks by the action of
+\(z\). The order-three shift has trivial image there.
+\end{itemize}
+The geometric class for \(Y_\pm\) in either case is regular
+and inverse-stable, since \(-1\in W(E_7)\).
+By \cite[Proposition 4.7 and Lemma 4.10]{Ge} the Coxeter
+cell singles out one pair of marks differing by \(z\),
+preserved by inversion. Equivalently choose the unique
+inverse-stable origin modulo \(z\), since inversion negates
+the index \(j\) up to translation. The sign for \(p=3\)
+is measurable on the simple coordinates as in
+Lemma~\ref{average}. In the adjoint quotient this is the
+real regular orbit used in Section~\ref{parents}.
+
+All three functions have squared norm two, and are mutually
+orthogonal. Indeed the connected centralizers are unipotent
+of dimensions 21 and 7 respectively and the finite factors
+give component character orthogonality. The first scale uses \(E_7(a_5)\),
+distinct from the orbit of Section~\ref{sign}.
+
+\begin{theorem}\label{finished}
+For either return the ordered differences are
+\begin{equation}\label{finishedformula}
+ d=p+x_0 X+b_0(Y_++Y_-)+\tfrac{t}{2}A(Y_+-Y_-),
+ \qquad A=(0,0,0,0,0,0,1,-1)^{\mathsf t}.
+\end{equation}
+Put \(\rho=-1\) if \(q\equiv-1\bmod3\) and \(\rho=1\)
+otherwise, including \(p=3\). Then in the order \(I\)
+\begin{equation}\label{closed}
+ \begin{aligned}
+  6 x_0^{\mathsf t}&=(2,-1,-3,-1,-2,-3,2,2),\\
+  6 b_0^{\mathsf t}&=\rho(-2,-2,0,-2,2,0,1,1),\qquad t=\rho .
+ \end{aligned}
+\end{equation}
+Here \(p\) in \eqref{finishedformula} denotes the vector
+of projections \(p_i\). The constants are identical in the
+two returns with \eqref{orient}. Equations
+\eqref{firstvalues} and \eqref{secondvalues} below give
+the projections and parent values directly on these fibres.
+\end{theorem}
+
+\begin{proof}
+We first remove the complex unitary ambiguity, then the
+remaining real one. Write \(L=(x_0,l_+,l_-)\) for the
+unknown coefficient matrix in the basis \(X,Y_+,Y_-\).
+By Sections~\ref{res}--\ref{small} we know
+\begin{equation}\label{isometry}
+ LL^*=R,\qquad L^*L=1 .
+\end{equation}
+Let \(S\) interchange the last two rows and fix the rest.
+
+\paragraph{Conjugation and inversion.}
+For a cyclotomic automorphism \(\sigma\) of exponent \(k\)
+write \(e_\sigma=0,1\) according as it fixes or interchanges
+the two primitive cubic roots. Then
+\begin{equation}\label{galois}
+       \sigma(d)=\kappa(k) S^{e_\sigma}d,\qquad
+       \sigma(p)=\kappa(k) S^{e_\sigma}p .
+\end{equation}
+Here \(k\) in \(\kappa\) is reduced to the prime subfield.
+Indeed on \(G\) the inducing linear character of the
+\(E_6\) Levi has order dividing two, since the projected
+dual point has order two. The unipotent rows of that Levi
+are permuted as stated by their formulas in \cite{Odd},
+in particular the last two are conjugate. The same
+assertion applies after induction, whose operator has
+rational entries by the Lefschetz number description of
+the inducing kernel \cite[proof of Corollary 5(ii)]{DM}.
+Thus the parent sums transform by this permutation.
+In the triple Levi the restricted torus character also
+has order dividing two. Its restriction to the centre
+is the \(\theta_h\) of the seed. Each \(F_h\) therefore
+transforms by the sign of the Gauss sum, namely \(\kappa(k)\).
+Every row under consideration has some nonzero \(c_{ih}\),
+and \(c_{29}=c_{30}\). This proves \eqref{galois}, including
+the orientation of the two constituents.
+
+Consequently \(\sigma(x_0)=S^{e_\sigma}x_0\) and complex
+conjugation gives \(\overline{l_+}=S l_-\).
+On the first fibre inversion preserves the split ordinary
+mark, up to the choice of the lift. Indeed the identity
+in the \(\mathfrak S_3\) factor is characterized by
+trivial Frobenius action on components. Comparing
+\(d(g^{-1})-p(g^{-1})\) with \(\tau S(d(g)-p(g))\)
+shows that \(S x_0=\pm x_0\). The negative sign would
+give \(x_0=\pm\ii A/\sqrt2\) by \eqref{isometry} and
+conjugation. This is impossible. At an element of odd
+order the character values, the rational linear
+combinations \(p_i\) of virtual characters, and
+\(\mathfrak g\) all belong to a cyclotomic field of odd
+conductor, which cannot contain \(\sqrt{-2}\).
+We obtain \(S x_0=x_0\) and \(x_0\in\Q^8\).
+
+On the second fibre inversion changes \(j\) to \(-j\)
+and may translate \(a\) by a constant. Hence \(l_-=\pm S l_+\).
+For the negative sign \(l_++l_-\) would be imaginary,
+of length \(\sqrt2\) and on the line of \(A\), hence
+\(\pm\ii A\). The same odd-order argument at \(a=j=0\)
+excludes this. It follows that \(l_\pm\) are real and
+\(l_\pm=b_0\pm t A/2\), where \(S b_0=b_0\) and
+\(t=\pm1\). In particular
+\begin{equation}\label{realgram}
+       x_0 x_0^{\mathsf t}+2 b_0 b_0^{\mathsf t}
+                         = R-AA^{\mathsf t}/2 .
+\end{equation}
+
+\paragraph{Two elementary integrality facts.}
+Write \([f,g]_u\) for the ordinary scalar product restricted
+to the unipotent elements, retaining denominator \(|G|\).
+For virtual characters \(f,g\) we have
+\begin{equation}\label{pint}
+                         [f,g]_u\in\Z_{(p)} .
+\end{equation}
+Indeed apply Brauer induction to \(f\bar g\) and restrict
+each elementary subgroup to its Sylow \(p\)-subgroup,
+using that an elementary group is a direct product of its
+Sylow subgroups. Averaging there gives an integer, divided
+only by the prime-to-\(p\) index. We use here that unipotents
+are precisely the \(p\)-elements.
+
+For every \(v\in\Z^3\), \(D_v=(Kv)^{\mathsf t}d\)
+is a virtual character with \emph{zero} induced projection,
+since \(K^{\mathsf t}c|_{I,*}=0\). Evaluating at the
+first origin shows that \(K^{\mathsf t}x_0\) is integral
+away from \(p\), since only \(\mathfrak g^3 q^9\) was
+removed. For \(p>3\) we have
+\[
+               [D_v,D_v]_u=(v^{\mathsf t}K^{\mathsf t}x_0)^2 .
+\]
+The second fibre is then mixed, and only one central
+translate of the first is unipotent. Thus
+\(K^{\mathsf t}x_0\in\Z^3\) by \eqref{pint}.
+
+Whenever this last integrality holds, put
+\(K^{\mathsf t}x_0=(a,b,0)^{\mathsf t}\) using the symmetry.
+By \eqref{orient} and \eqref{isometry} one has
+\[
+ x_0=KH(a,b,0)^{\mathsf t},\qquad 4a^2+4ab+3b^2=12.
+\]
+The only integer solutions are
+\(\pm(0,2),\ \pm(2,-2)\), by completing the square.
+They determine the first vector. The second is then given
+up to sign by \eqref{realgram}. The two lines below give the possibilities,
+with independent signs for the two vectors.
+\[
+\begin{array}{c|r@{\quad}r}
+ &6x_0\text{ up to sign}&6b_0\text{ up to sign}\\ \hline
+ 1&(2,3,1,3,-2,1,-2,-2)&(2,0,-2,0,-2,-2,1,1)\\
+ 2&(2,-1,-3,-1,-2,-3,2,2)&(2,2,0,2,-2,0,-1,-1)
+\end{array}
+\]
+In particular in either line \(K^{\mathsf t}L\)
+is integral. The columns contributed by \(Y_+\), for
+example, for displayed signs and \(t=1\), are
+\((1,0,1)^{\mathsf t}\) and \((0,2,1)^{\mathsf t}\).
+Changing \(t\) subtracts \(K^{\mathsf t}A\).
+
+\paragraph{Characteristic three, positive return.}
+At three \eqref{pint} on \(D_v\) alone no longer separates
+the two fibres. We instead construct a function in the
+split principal series without computing any individual
+Hecke traces. Take \(w=s_1\cdots s_7\) and the nontrivial
+quadratic character \(\theta\) of \(T^F\) fixed by \(w\),
+where \(T\) here denotes the split maximal torus.
+Indeed \(\det(1-w)=2\) and the fixed vector on weights
+modulo two has entries \(0101111\) in this action
+convention. It lies in the orbit of \(\omega_7\), as
+checked by reflecting that weight modulo two (orbit
+size 28). Hence this is exactly the split projected series.
+
+Extend \(\theta\) trivially over the Borel radical.
+On \(B\dot w B\) give \(b_1\dot w b_2\) weight
+\(\theta(b_1 b_2)\), extending by zero elsewhere, and
+average over conjugation in \(G\). This is well defined
+by \(w\)-invariance. Its character expansion uses only
+constituents of \(\operatorname{Ind}_B^G\theta\), by
+the left Borel transformation law. In particular labels
+28, 29 and 30 do not occur, by torus multiplicity in the
+regular embedding. Indeed lift \(\theta\) to the split
+torus there and use the identity torus row of \(P_{E_6}\),
+which vanishes at all three labels.
+
+This class function is diagonally anti-invariant.
+Indeed on the torus factor of \(U T\dot w U\), conjugation
+by \(T^F\) changes the factor by \((1-w)T^F\), precisely
+the kernel of \(\theta\). Conjugation by a torus element
+with Lang defect \(z\) gives the other coset since the
+geometric kernel of \(1-w\) is \(Z(\G)\), all rational.
+By \cite[Proposition 4.7, Corollary 4.8]{Ge} the cell
+contains only regular elements, and on the geometric
+regular unipotent class it meets exactly the indicated
+two rational classes. The weights are constant and
+opposite on them, so their averages are nonzero.
+Normalize the function \(f\) at the positive origin
+to \(3\mathfrak g^3\). On unipotents this gives exactly
+\begin{equation}\label{coxtrace}
+ f=\mathfrak g^3 Y_{\rm reg}+q^{-2}(Y_++Y_-),
+\end{equation}
+where \(Y_{\rm reg}\) is the regular sign, independent
+of \(j\) and supported on regular unipotents.
+
+Expand \(f=\sum_i t_i d_i\) in this series and let
+\(\sum_b a_b F_b\) be its induced projection.
+The map \(B_x\) to the ambient relative group on the
+fixed four-space is an isomorphism. It is injective
+since the kernel would lie in the triple Weyl group,
+whose intersection with \(W(E_6)\) is trivial by the
+lift test in Section~\ref{dif}, and both orders are 1152.
+Generalized Green orthogonality in \eqref{green} now gives
+\[
+ [F_b,F_{b'}]_u=\delta_{bb'}\,n_b/D_b,\qquad
+ [f,F_b]_u=q^{-4},\qquad a_b=D_b/(q^4 n_b).
+\]
+In the middle equality the regular sign has squared
+norm \(q^{-7}\) on the unipotents. The other summands
+of the expansion are orthogonal there by
+Proposition~\ref{support} and Section~\ref{small}.
+Moreover \eqref{coxtrace} gives the two remaining
+coefficients of \(f\) at \(Y_\pm\) equal to \(q^{-2}\)
+and that at \(X\) zero. These are also the coefficients
+in the full expansion, since the functions have the same
+central sign in this series. Taking the coefficient
+of \(d_{29}\) therefore gives
+\[
+          0=t_{29}=\sum_b a_b c_{29}(b)
+                    +2 q^{-2}(b_0)_{29}
+           =-1/(3q^2)+2 q^{-2}(b_0)_{29}.
+\]
+This proves \((b_0)_{29}=1/6\) for this return.
+
+In particular \eqref{realgram} at \((29,29),(3,29),(3,3)\)
+gives \((x_0)_{29}^2=1/9\),
+\((x_0)_3(x_0)_{29}=-(b_0)_3/3\) and
+\((x_0)_3^2=(b_0)_3^2=1/9\). The inner products with
+rows 3 and 29 determine every other row of the two
+vectors, since these two rows are independent.
+Substitution gives the two lines, with
+\((b_0)_{29}=1/6\). Now use also \(t_{28}=0\).
+The moment sum in \eqref{orient} at row 28 is zero,
+so \((b_0)_{28}=0\) and only line 2 survives.
+In particular \(K^{\mathsf t}L\) is integral here.
+
+\paragraph{Characteristic three, negative return.}
+Use the same origins for both returns and distinguish
+them in subscripts. Put \(y=L_-^{\mathsf t} K v\).
+By \eqref{pint} the eight entries of
+\[
+             \big([d_{+,i},D_{-,v}]_u\big)_{i\in I}
+                         =L_+ y
+\]
+are 3-integral. Indeed both fibres now occur on
+unipotents, each basis function has squared norm one
+there, and the induced projection is orthogonal to them.
+This vector belongs to the image of \(K\), so equals
+\(K w'\) with \(w'\) 3-integral by the identity minor on
+rows \(3,6,29\). Hence \(y=L_+^{\mathsf t}K w'\) is
+3-integral by the positive-return calculation. Its first
+coordinate proves the required integrality for \(x_{0,-}\).
+Thus the two lines apply here as well.
+
+For the relative signs use \(i=3,29\).
+Both folded rows are invariant under the central
+element \(-1\) of \(B_x\), as checked by the recursion
+of Section~\ref{mom}. Thus \(p_{+,i}=p_{-,i}\) on
+unipotents by \eqref{green}. Subtracting
+\([d_{+,i},d_{+,i}]_u\) from \([d_{-,i},d_{+,i}]_u\)
+gives, up to a 3-integral summand from \(t\),
+\[
+  \begin{cases}
+   ((\epsilon_1-1)+2(\epsilon_2-1))/9 & i=3,\\
+   (2(\epsilon_1-1)+(\epsilon_2-1))/18 & i=29 ,
+  \end{cases}
+\]
+where \(\epsilon_1,\epsilon_2\) are the ratios of the
+respective entries at \(i\) of \(x_0,b_0\).
+In each case only \(1,1\) gives a 3-integral number.
+Thus both entries at 3 and 29 agree between returns.
+Their ratios distinguish the two lines and their signs.
+
+\paragraph{The first fibre.}
+We give details of the values used to select the line
+and its first sign. In the following displays vectors of
+values are printed as rows. At mark \((\pi,z^a)\) of
+\(E_7(a_5)\) let \(m\) be the standard character of
+\(\mathfrak S_3\) at \(\pi\). Write \(\chi\) for the
+parent sums in the same order \(I\). We obtain
+\begin{equation}\label{firstvalues}
+\begin{aligned}
+ \frac{6p}{(-1)^a\mathfrak g^3 q^7}
+    &=(2,-1,3,-1,-2,3,2,2)
+      -2m(1,1,0,1,2,0,1,1),\\
+ \frac{\chi}{\delta q^7}
+    &=
+     \begin{cases}
+       (0,1,0,1,2,0,0,0)&\pi=1,\\
+       (0,0,1,0,0,1,0,0)&|\pi|=2,\\
+       (1,0,0,0,0,0,1,1)&|\pi|=3 .
+     \end{cases}
+\end{aligned}
+\end{equation}
+For the first identity append \(23,11,15,16\) to the
+eight rows of Section~\ref{sign}, with dimensions
+\(6,6,7,7\). The last two correspond to the standard
+and trivial characters with negative central sign by
+\cite[(5.6.2), Proposition 5.8]{LS}. In the notation
+of that section direct multiplication gives
+\[
+ \left(\sum_b\frac{c_i(\delta b)}{n_b}
+            X_{k,w_{\delta b}}\right)_{i\in I}
+     =0\quad(k\text{ among the first ten}),
+\]
+and for rows 15 and 16 of the Weyl table gives respectively
+the coefficients of \(m\) and of 1 in the first line
+of \eqref{firstvalues}, divided by six. Thus only the
+identity block of the triangular transition is needed.
+To reproduce the class identification, restrict \(b\)
+to the fixed space of diagram reversal of \(E_6\) and
+multiply by \(\delta\). The two single generators
+\(2,4\) give long reflections and the two paired ones
+short reflections, by orthogonal projection. A simultaneous
+length interchange leaves these particular sums unchanged.
+
+For the parent computation there is no nonprincipal
+term on this orbit by Section~\ref{parents}. Use columns
+44--46 in both odd Green files of \cite{Lu}. Their
+centralizer factors \(6,2,3\) identify the marks.
+In the \(E_6\) class word order of \cite{C} (file
+\texttt{weyle6.jl}) embed each word on nodes \(1,\ldots,6\)
+and multiply its matrix by \(\delta\). The rows of the
+ambient Green table in that order are
+\[
+\begin{array}{c|l}
++&1,3,4,7,6,8,9,13,14,17,16,20,18,25,29,32,35,40,41,45,49,51,53,56,57\\
+-&31,33,34,37,36,38,39,43,44,47,46,50,48,55,59,2,5,10,11,15,19,21,23,26,27 .
+\end{array}
+\]
+These are distinguished by characteristic polynomial and
+cycle lengths on roots and the 56 weights of \(\omega_7\).
+Multiplication by \(\delta P_D^{\mathsf t}\) with inverse
+Weyl centralizer weights gives exactly the second identity.
+
+In particular at the split origin
+\[
+     d_6=\mathfrak g^3 q^7(-5+kq^2)/6,\qquad
+                         k=6(x_0)_6 .
+\]
+For \(p>3\) integrality at three forces \(k=-1\)
+among \(\pm1,\pm3\). At three we already know
+\(k=\pm1\), and \(d_6\equiv\chi_6\bmod2\) forces
+\(k=-1\) since \(q^2\equiv1\bmod4\) and
+\(\mathfrak g\equiv1\bmod2\). This proves the first
+line of \eqref{closed}.
+
+\paragraph{The second fibre.}
+Put \(r_0=\rho\) for \(p>3\) and \(r_0=0\) for \(p=3\).
+Use the following four rows in order \(I\):
+\[
+\begin{array}{c|rrrrrrrr}
+  &3&6&17&18&19&28&29&30\\\hline
+ V&2&-1&0&-1& 1&0&-1&-1\\
+ U&2& 1&0& 1&-1&0&-1&-1\\
+ C_+&-1&1&0&1&-1&0& 2&-1\\
+ C_-&-1&1&0&1&-1&0&-1& 2
+\end{array}
+\]
+Then at mark \(z^a c^j\)
+\begin{equation}\label{secondvalues}
+ p=\frac{(-1)^a\mathfrak g^3 r_0}{3}V,\qquad
+ \chi=\frac{\delta}{3}
+       \big(r_0 U+q^3(C_+\omega^j+C_-\omega^{-j})\big).
+\end{equation}
+At three the eight projected rows vanish on regular unipotents
+by orthogonality with the trivial-label row in
+\eqref{constraints}. The torus contribution vanishes
+there also by averaging \(P_D\), and the cubic term
+is \eqref{cub} inverted and multiplied by the last two
+Fourier rows of \cite[\S2]{Ad}. This proves the formulas
+at three.
+
+Now suppose \(p>3\). In the torus frame take the
+order-three point \(s=2\omega_5^\vee/3\) and the return
+\(\rho\,1\) on its centralizer \(H\), before passing
+to a based return. It has roots \(A_5 A_2\), with chains
+\(0,1,3,4,2\) and \(6,7\).
+A triple carrying \(z\) in this centralizer is necessarily
+a perfect matching of the six letters in \(A_5\).
+Indeed the product of the three central involutions
+is \(z\), and the kernel of the covering by
+\(\SL_6\times\SL_3\) has odd order.
+Thus the triples form one \(W_H\)-orbit. Their relative
+normalizer in \(H\) is \(B'=\mathfrak S_3\times\mathfrak S_3\)
+on the three blocks and on the remaining three letters.
+On the four-space this is the long and short \(A_2\)
+product in \(W(F_4)\), by taking block permutations
+and the ordinary \(A_2\) reflections.
+
+In the fixed double coset sum for \(F_{\delta b}\),
+every contributing term has value \((-1)^a\mathfrak g^3\rho\).
+Indeed the central phase on \(s\) is one. The regular
+projection for the standard triple gives the prescribed
+positive seed at \(a=0\). For any other position the
+origin in the same finite \(H\)-orbit is also in that
+finite ambient orbit. On a regular unipotent only
+the trivial relative row of \eqref{green} contributes.
+The quotient of the ambient and relative permutation
+signs is the sign of the based return on the triple.
+It is \(\rho\), since reversal of the \(A_5\) chain
+interchanges the outer two blocks.
+
+The geometric cosets contributing before taking fixed
+points identify with \(B'\backslash B_x\) by placing
+the triple in \(H\). Indeed the normalizer of the
+triple modulo its own Weyl group is \(B_x\) in \(G\)
+and \(B'\) in \(H\). The fixed cosets have condition
+\(y(\rho\delta b)y^{-1}\in B'\), with the scalars
+on the four-space. Hence averaging the counts against
+\(c_i(\delta b)/n_b\) gives
+\[
+    \frac1{36}\sum_{k\in B'} c_i\big(\delta(\rho\delta k)\big)
+                         = V_i/3 ,
+\]
+where the inner parentheses denote the folded group
+coordinate. For verification the \(B'\) weights on
+\(F_4\) classes \(1,12,17,4,7,22,14,19,9\) in
+\cite{F} are \(1,3,3,2,2,9,6,6,4\). Multiplying the
+classes by \(-1\) gives the same averages on these
+eight rows. This proves the formula for \(p\).
+
+For the uniform part of the parent, the torus value
+at \(su\) is the number of fixed points in the
+\(W(E_7)\)-orbit of \(s\), since the phase is trivial
+and the ordinary regular Green function is one.
+There are 672 orbit points. In the same \(E_6\)
+word order as above, counting solutions \(w y=\rho\delta y\)
+in this orbit gives
+\[
+\begin{array}{c|l}
+ \rho\delta=1&672,0,64,24,42,6,0,4,2,0,0,0,10,0,0,192,24,0,8,18,6,0,0,2,0\\
+ \rho\delta=-1&0,32,0,0,0,0,0,4,0,8,2,2,0,0,0,0,8,8,0,0,0,2,0,0,2 .
+\end{array}
+\]
+For instance one can close \(2\omega_5^\vee\) modulo
+three in the coroot lattice under the seven reflections.
+Applying the same \(P_D\) sum yields \(\delta\rho U/3\).
+
+There is precisely one double coset for the remaining
+cubic induction. Its intersection has type \(A_2^3\),
+corresponding to two blocks of three in \(A_5\).
+They are conjugate as decompositions. The saturated
+subsystem in the span is \(E_6\), since omitting
+3 and 5 in the extended diagram gives index three
+in the saturation and determinant \(27/3^2=3\).
+Equivalently the perpendicular line is a minuscule
+weight line. The block interchange negates this line,
+so it realizes the extra normalizer of the \(E_6\)
+Levi and leaves just one coset, necessarily fixed.
+By Section~\ref{parents} its two cubic values before
+the Fourier transform are \(q^3\eta\omega^j\)
+and its conjugate, with \(|\eta|=1\).
+The generator here is the image of \(s\) itself.
+At \(j=0\) the parent is real by inverse stability modulo
+diagonal action. Row 29 has coefficients \(2/3,-1/3\)
+on this pair, so \(\eta\) is real. Its value there is
+\(\delta(-\rho+q^3\eta)/3\), integral only for
+\(\eta=1\). This proves \eqref{secondvalues}.
+
+\paragraph{Last two signs.}
+For \(p>3\) apply integrality at three to
+\(d_3=\mathfrak g^3(2\rho/3+2q^2(b_0)_3)\)
+at \(a=j=0\). It forces \((b_0)_3=-\rho/3\).
+For \(p=3\) the result at 29 already forces this sign.
+Finally take the change from \(j=0\) to \(j=1\)
+at \(a=0\) in label 29. For the parent it is
+\(\delta q^3\omega\) by \eqref{secondvalues}.
+For the difference it is
+\[
+     \mathfrak g^3 q^2
+       \frac{-\rho+t(\omega-\omega^{-1})}{2}.
+\]
+Modulo two these agree exactly for \(t=\rho\),
+since the two choices in the latter expression reduce
+to \(\omega,\omega^{-1}\), respectively.
+This proves \eqref{closed} and the theorem.
+\end{proof}
+
+\paragraph{Algebraic checks.}
+The columns of \(L\) from \eqref{closed} satisfy
+\eqref{isometry} and \(\det(K^{\mathsf t}L)=6\).
+One can check integrality of all halves directly over
+the six odd residues. Substitute \(q=12n+s\) for
+\(s=1,3,5,7,9,11\), write \(\mathfrak g^3=\tau q(2e-1)\)
+and eliminate \(\omega^2\) by \(-1-\omega\).
+Here \(e=(1+\mathfrak g)/2\) is integral by the defining
+Gauss sum. For both returns, all marks of the two fibres
+and each label in \(I\), expansion of
+\((\chi\pm d)/2\) by \eqref{firstvalues}--\eqref{secondvalues}
+gives integral coefficients in \(n,e,\omega\).
+This checks divisibility symbolically even without imposing
+the quadratic relation on \(e\). For example with the
+standard prime-field Gauss sums, at \(a=j=0\) on the
+second fibre, the ordered values at \(q=3\) in slot 29
+are \(9(\delta\mp\sqrt{-3})/2\), and at \(q=5\)
+in slot 3 they are \(-42\delta\pm40\sqrt5\).
+The anchors in the proof use Green functions, torus
+counts and the principal series. These small examples
+are consequences of the formulas.

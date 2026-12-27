@@ -101,32 +101,78 @@ function mark(i: number) {
   });
 }
 const marks = Object.freeze(dimensions.map((_, i) => mark(i)));
-const local = starts.map((s) => support.flatMap((v, i) => (v === s ? [i] : [])));
-const fibres = marks.map(({ first, offset, size }) => {
-  const rows = local[starts.indexOf(first)];
-  const trivial = rows.find((i) => !signRows.includes(i) && !standardRows.includes(i))!;
-  const sign = rows.find((i) => signRows.includes(i));
-  const standard = rows.find((i) => standardRows.includes(i));
-  let weight = new Rational(1, size);
-  if (size === 3) {
-    weight = new Rational([1, 3, 2][offset], 6);
-  }
-  function expand(row: readonly ValuePolynomial[]) {
-    if (sign === undefined) {
-      return row[trivial];
-    }
-    const terms: [ValuePolynomial, number][] = [
-      [row[trivial], 1],
-      [row[sign], (-1) ** offset],
-    ];
+/** Expand the principal Springer correspondence on rational component classes. */
+export function principalBlock(
+  support: readonly number[],
+  dimensions: readonly number[],
+  marks: readonly { first: number; offset: number; size: number }[],
+  signRows: readonly number[],
+): Omit<EvenE7Green, 'marks' | 'intermediate'> {
+  const starts = [...new Set(support)].sort((a, b) => a - b);
+  const local = starts.map((s) => support.flatMap((v, i) => (v === s ? [i] : [])));
+  const fibres = marks.map(({ first, offset, size }) => {
+    const rows = local[starts.indexOf(first)];
+    const trivial = rows.find((i) => !signRows.includes(i) && !standardRows.includes(i))!;
+    const sign = rows.find((i) => signRows.includes(i));
+    const standard = rows.find((i) => standardRows.includes(i));
+    let weight = new Rational(1, size);
     if (standard !== undefined) {
-      terms.push([row[standard], [2, 0, -1][offset]]);
+      weight = new Rational([1, 3, 2][offset], 6);
     }
-    return polynomialCombination(terms);
-  }
-  return { expand, trivial, weight };
-});
+    function expand(row: readonly ValuePolynomial[]) {
+      if (sign === undefined) {
+        return row[trivial];
+      }
+      const terms: [ValuePolynomial, number][] = [
+        [row[trivial], 1],
+        [row[sign], (-1) ** offset],
+      ];
+      if (standard !== undefined) {
+        terms.push([row[standard], [2, 0, -1][offset]]);
+      }
+      return polynomialCombination(terms);
+    }
+    return { expand, trivial, weight };
+  });
 
+  const weyl = reflectionData();
+  const block = springerGreenBlock({
+    rank: 7,
+    positiveRoots: 63,
+    relativeRank: 7,
+    relativePositiveRoots: 63,
+    weyl,
+    dimensions: support.map((i) => dimensions[i]),
+  });
+  const green = Object.freeze(
+    block.green.map((row) => Object.freeze(fibres.map((f) => f.expand(row)))),
+  );
+  const classSizes = Object.freeze(
+    fibres.map(({ trivial, expand, weight }) =>
+      rationalValue(polynomialCombination([[expand(block.Y[trivial]), weight]])),
+    ),
+  );
+  const traces = Object.freeze(
+    weyl.torusOrders.map((_, k) =>
+      Object.freeze(
+        fourier.map(
+          (_, j) => weyl.characters.reduce((s, v, i) => s + Number(v[k]) * fourier[i][j], 0) / 6,
+        ),
+      ),
+    ),
+  );
+  const weights = fourier.map((_, j) =>
+    traces.map((t, i) => new Rational(weyl.classSizes[i] * BigInt(t[j]), weyl.order)),
+  );
+  const principal = transformGreenRows(green, weights);
+  return Object.freeze({
+    green,
+    classSizes,
+    traces,
+    principal,
+    torusOrders: Object.freeze(weyl.torusOrders),
+  });
+}
 // Six times the Fourier matrix. The exceptional signs act on ordinary
 // columns, so the inverse uses the transpose also in this family.
 function pairing() {
@@ -257,47 +303,6 @@ export interface EvenE7Green {
   /** Almost rows 61 through 70 on the signed fibres, with both signs. */
   readonly intermediate: Table;
 }
-function build(): EvenE7Green {
-  const weyl = reflectionData();
-  const block = springerGreenBlock({
-    rank: 7,
-    positiveRoots: 63,
-    relativeRank: 7,
-    relativePositiveRoots: 63,
-    weyl,
-    dimensions: support.map((i) => dimensions[i]),
-  });
-  const green = Object.freeze(
-    block.green.map((row) => Object.freeze(fibres.map((f) => f.expand(row)))),
-  );
-  const classSizes = Object.freeze(
-    fibres.map(({ trivial, expand, weight }) =>
-      rationalValue(polynomialCombination([[expand(block.Y[trivial]), weight]])),
-    ),
-  );
-  const traces = Object.freeze(
-    weyl.torusOrders.map((_, k) =>
-      Object.freeze(
-        fourier.map(
-          (_, j) => weyl.characters.reduce((s, v, i) => s + Number(v[k]) * fourier[i][j], 0) / 6,
-        ),
-      ),
-    ),
-  );
-  const weights = fourier.map((_, j) =>
-    traces.map((t, i) => new Rational(weyl.classSizes[i] * BigInt(t[j]), weyl.order)),
-  );
-  const principal = transformGreenRows(green, weights);
-  return Object.freeze({
-    marks,
-    green,
-    classSizes,
-    traces,
-    principal,
-    intermediate: relative(),
-    torusOrders: Object.freeze(weyl.torusOrders),
-  });
-}
 let data: EvenE7Green | undefined;
 
 /**
@@ -306,6 +311,10 @@ let data: EvenE7Green | undefined;
  * @example evenE7Green().intermediate[9][68] // q²
  */
 export function evenE7Green(): EvenE7Green {
-  data ??= build();
+  data ??= Object.freeze({
+    marks,
+    ...principalBlock(support, dimensions, marks, signRows),
+    intermediate: relative(),
+  });
   return data;
 }

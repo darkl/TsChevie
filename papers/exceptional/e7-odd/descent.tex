@@ -1,0 +1,165 @@
+\section{Four groups and two kinds of splitting}\label{cent}
+
+Use the regular embedding
+\[
+ \Cg=(\G\times\bb G_m)/\br{(z,-1)},\qquad
+ j(t)=[1,t],\qquad \nu[g,t]=t^2,\qquad
+ \Ag=\Cg/j(\bb G_m).
+\]
+Put \(N=q-1\), \(B=\F_q^\times\), \(P=G/\br z\).
+By Lang's theorem \(C/G=B\), \(C/j(B)=A\),
+and \(A/P=B/B^2\). In particular the derived image \(P\)
+has index two in the full adjoint group.
+A fixed element in product coordinates has
+\(Fg=z^e g,\ Ft=(-1)^e t\), where \(e\)
+records the square class of \(\nu\).
+
+\paragraph{Pairing.}
+Identify roots and coroots at squared length two.
+Write \(Q_0\subset P_0\) for the root and weight lattices,
+\(\lambda=\omega_7\) for the minuscule weight.
+The cocharacter lattice is
+\[
+ Y=(Q_0\oplus\Z)+\Z(\lambda,1/2).
+\]
+Indeed \(\lambda\) represents \(z\). Since
+\((\lambda,\lambda)=3/2\), \(Y\) is self-dual for
+\(((a,b),(c,d))=(a,c)+2bd\), by integrality and
+determinant one. This fixes a self-duality of \(\Cg\).
+Use additive prime-to-\(p\) turns modulo \(Y\) and
+\(\e(t)=\exp(2\pi\ii t)\). In matched torus frames take
+\(D=q\phi-1\) on the derived space and the transpose
+operator for the dual returns. A rational dual point
+\((x,r)\) gives the pairings in \eqref{pair} at a rational point
+\((y,t)\), at \(j(a)\), and at \(z\), respectively.
+\begin{equation}\label{pair}
+  \e\big((x,Dy)+2Nrt\big),\qquad
+  \e(ba),\qquad (-1)^b,\qquad b=2Nr\bmod N .
+\end{equation}
+Here the last two phases are central character values.
+These formulas are well defined by lattice duality and
+fixedness, including when the two summands separately
+depend on lifts. A quotient twist of exponent \(k\) adds
+\(k/N\) to \(r\), hence \(2k\) to \(b\).
+Modulo two, \(b\) can equally be computed on the projected
+dual point by reducing \(D^{\mathsf t}x\) in \(P_0/Q_0\).
+In the basis of fundamental weights sum entries \(2,5,7\)
+modulo two. This is the Cartan null vector used in
+Section~\ref{sign}.
+
+\paragraph{Rows.}
+The connected-centre Jordan decomposition for \(C\)
+labels a parent by a rational semisimple class of \(\Cg^*\)
+and a unipotent label of its connected centralizer
+\cite{GM,Bo}. For \(A\) use exactly the parents with \(b=0\).
+For \(G\) take one parent per quotient-twist orbit.
+Restriction is multiplicity free and its norm squared
+equals the twist stabilizer size, by cyclic Clifford
+theory and reciprocity. For \(P\) keep the even \(b\)
+orbits, equivalently restrict the \(A\)-rows in orbits
+under the quadratic character of \(A/P\).
+
+The following test uses a \emph{rational} semisimple
+class \(x\) in the adjoint dual of \(G\).
+Let \(D_x\) denote the root subsystem vanishing at \(x\)
+and set \(\Omega_x=W_x/W(D_x)\). Lift \(x\) through
+\(\Cg^*\), possible on fixed points by Lang's theorem.
+All lifts are obtained by quotient twists. Lifting instead
+to the simply connected group over the algebraic closure,
+the commutator with a centralizer element belongs to
+\(\br z\). Its kernel is connected by Steinberg's theorem
+upstairs. Thus \(\Omega_x\) is trivial or of order two.
+In the latter case each component is rational and has
+a fixed representative by Lang. Its nontrivial element
+implements the twist \(k=N/2\). Transport the label with
+it. Precisely the invariant labels for \(|\Omega_x|=2\)
+give split pairs. The other labels give one irreducible
+per \(\Omega_x\)-orbit. This is the central-action rule
+in Jordan decomposition \cite[\S\S10--11]{Bo}. Concretely
+the action on type \(A\) factors permutes partitions,
+on \(D_4\) it is the arm action on torus multiplicities
+and on \(E_6\) it fixes the labels, including the two
+cubic cuspidals \cite[\S1]{Ad}. These are all the factors
+that occur with disconnected centralizer.
+
+\paragraph{Columns.}
+For a semisimple point use a rational return on its
+root system, including its component in \(\Omega\) in
+the adjoint case. The two returns in a disconnected
+stable class differ by the component generator. Exactly
+one has \(e=0\), since the commutator changes the lift
+defect by \(z\). One can always use a lift to \(C\) to
+avoid calculations with disconnected unipotent
+centralizers of semisimple elements.
+For each connected semisimple centralizer \(\Hh\)
+in the cover or regular embedding, use the following
+intrinsic mark for an \(F\)-stable geometric unipotent class.
+Fix a rational \(u_0\) and put
+\[
+ E=\pi_0 C_{\Hh}(u_0),\qquad
+ u=h u_0 h^{-1}\longmapsto [h^{-1}Fh]_F\ \text{in }E.
+\]
+These are twisted conjugacy classes by Lang's theorem.
+For a change of frame \(n\) transporting \(s\) to \(s'\),
+choose \(a\) sending the new origin to \(n u_0 n^{-1}\).
+Compute the new cocycle from \((n h n^{-1})a\).
+In particular for a rational \(n\) the result is
+\(a^{-1}n(h^{-1}Fh)n^{-1}F(a)\). This translation of the
+origin matters for pinned roots in odd characteristic.
+To construct rational transporters, start with a Weyl lift
+carrying the semisimple points to each other and correct
+its Lang defect in the connected centralizer. The formula
+is independent of the correction up to rational conjugacy.
+
+On \(G\)-classes conjugation by \(t_0\in C\) with nonsquare
+\(\nu(t_0)\) adds \(z\) to the cocycle. In fact writing
+\(t_0=[g,t]\) gives \(g^{-1}F(g)=z\). Thus a \(C\)-class
+in \(G\) splits precisely when
+\begin{equation}\label{class}
+                         [a]_F\ne[za]_F .
+\end{equation}
+Use the actual conjugacy test, even if \(z\) survives in
+\(E\). Multiplication by \(z\) on group elements is a
+\emph{different} operation. It replaces \(s\) by \(zs\)
+and returns the entire marked class by the transporter
+above. Quotient the \(G\)-classes by this operation for
+\(P\), the \(C\)-classes by multiplication by \(j(B)\)
+for \(A\). Conversely subtract a central scalar of
+prescribed square from a lift of an \(A\)-class with \(e=0\)
+and keep both translates before fusion. For \(e=1\)
+there is no lift to \(G\). These rules follow by taking
+preimages under the two central quotients.
+
+\paragraph{Computing the finite group in \eqref{class}.}
+From a root frame take the simply connected factors of
+\(\Hh_{\rm der}\) times \(\Zer(\Hh)\), with kernel obtained
+by saturation on cocharacters. Compute \(E\) as the product
+of their unipotent component groups modulo the image of
+that kernel on geometric points. Indeed unipotent lifts
+are unique, their centralizers map onto the centralizer
+and the connected centre contributes no components.
+Use the induced Frobenius, including permutations and any
+inner correction to the chosen origins. For an \(A_{n-1}\)
+factor of partition \(\mu\) the component group is
+\(\mu_{\gcd(\mu_i)}(\overline{\F}_q)\), by taking the
+determinant on the block multiplicity groups. A scalar
+\(a\) maps to \(a^{n/\gcd(\mu_i)}\). Thus the prime-to-\(p\)
+part, also at \(p=3\), is automatic. For the spin and
+exceptional factors use the component groups before
+central quotient \cite[\S\S3,5,9]{LS}. In particular
+the two signs above a fixed ordinary mark of
+Section~\ref{sign} are exchanged by the diagonal action.
+
+\paragraph{Ordering.}
+Write \(\chi\) for a parent with split restriction,
+\(\Delta\) for the diagonal action. For a choice of first
+member put \(d_\chi=\chi_+-\chi_-\). Then
+\begin{equation}\label{split}
+ \chi_\pm(g)=\tfrac12\big(\chi(g)\pm d_\chi(g)\big),\qquad
+ d_\chi(\Delta g)=-d_\chi(g),\qquad
+ d_\chi(zg)=(-1)^b d_\chi(g).
+\end{equation}
+The differences vanish off \eqref{class}, have squared norm
+two and are mutually orthogonal for distinct parent orbits.
+In particular neither a degree calculation nor the sign in
+Theorem~\ref{signth} alone orders the two rows.

@@ -1,0 +1,117 @@
+\subsection{A smaller comparison and six remaining directions}\label{small}
+
+One can separate the comparison without knowing a single
+one of its missing entries. This is helpful because the
+problem of growing size occurs already in a classical Levi.
+
+\begin{proposition}
+In types \(23,5,6\) take \(I\) of type \(A_5\), respectively
+the whole chain, the middle six letters in \(A_7\), and the
+chain \(1,3,4,5,6\) in \(E_6\). The over-Levi of
+Theorem~\ref{moment} has type \(D_6\). In that Levi take
+the missing difference \(d^M_{321}\) at the corresponding
+dual point and put \(J_M=R_\M^\G d^M_{321}\).
+\begin{enumerate}
+\item In type 23 the ambient \(d_{321}\) is \(J_M\)
+up to order.
+\item In types 5 and 6 use two relative positions differing
+by the extra normalizer reflection. The two \(J_M\)'s
+are sums and differences, up to signs, of respectively
+the two \(A_7\) zero rows in Theorem~\ref{moment} and the
+two \(E_6\) zero rows \(22,23\).
+\item Over all series these columns span precisely the part
+of Proposition~\ref{support} on types \(4,5,15\).
+Consequently the residuals in each \(E_6\) series at
+\(3,6,17,18,19,28,29,30\) have rank three and are supported
+only on the central fibres and type 3 of that proposition.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The rank of the span used in Theorem~\ref{moment} is
+\(3+3=6\). Of the rank-six Levis only \(D_6\) can contain
+an \(A_5\) with the graph action realized by an inner
+Weyl element of the Levi. Indeed a factor \(A_5\) alone cannot,
+nor can a six-letter subsystem in \(S_7\).
+In type 5 the additional reflection interchanges the
+two unused letters, and in \(E_6\) it is reflection
+in the highest root. Both commute with \(r\) and
+centralize the \(A_5\) subsystem. In each case they
+generate the normalizer quotient of \(W_I\) in \(W_0\).
+For \(E_6\) the pointwise stabilizer of the orthogonal
+line is \(W_I\) and the reflection negates the line.
+In \(A_7\) the claim follows by preserving the six letters.
+Both preserve the span defining \(\M\), since they
+commute with \(r\). Take the two returns with and without
+this reflection, using \(1\) or \(-1\) on the ambient
+centralizer root space as in the computation of
+Theorem~\ref{moment}. They give distinct rational positions
+at the lifted point because the quotient has order two with
+trivial Frobenius action. Type 23 has trivial quotient.
+
+The arguments of Sections~\ref{dif}--\ref{mom} apply
+inside \(M\) with the same projecting triple. In particular
+\(d^M_{321}\) is perpendicular to all its induced triple
+columns. It has zero restriction to every proper rational
+Levi of \(M\). To see this it suffices by diagonal
+equivariance to test differences in that Levi. By rational
+series compatibility one can fix the dual lift, allowing
+a quotient twist. The dual centralizer there is a Levi
+of \(A_5\). If there is a splitting, a component element
+of the \(A_5\) graph coset belongs to the Weyl group
+of this smaller Levi. It can be taken to be a conjugate
+of \(r\). To see this, choose a generic point on the defining central
+torus, and take a chamber of \(A_5\) whose closure contains
+it. The chambers containing the point are permuted
+transitively by the Weyl group of the intersection.
+Correcting by this Weyl group gives the based reversal,
+still fixing the point. Thus the intersection is a
+reversal-stable parabolic after conjugacy, and must be
+proper by the rank-six span calculation. In each such
+parabolic the folded tests give full span, by the
+symmetric group or \(A_3\) cases already proved.
+Transitivity therefore gives zero.
+
+Now use Mackey. Each \(J_M\) is orthogonal to all triple
+columns and has squared norm at most twice the normalizer
+quotient order. Indeed only full intersections survive,
+and the normalizer must fix the parent up to twist. Correct
+the twist by the component element inside \(M\), leaving
+the indicated normalizer in the connected dual
+centralizer. The two positions are orthogonal by the same
+argument. In type 23 one can also use signed Jordan
+induction since the whole lifted centralizer lies in
+the dual Levi.
+
+The parity argument for \eqref{test} now uses on its
+right side the additional weight \(\chi^{321}(a)\) of
+\(S_6\), since the smaller parent is uniform. With
+the longest-element convention only a common sign
+can intervene on the \(A_5\) return. In \(A_7\) the
+odd multiplicities are exactly \((521),(32111)\), since
+adding two boxes has two paths except for horizontal
+or vertical dominoes, and interchanging the remaining
+letters gives the same parities. In \(E_6\) the odd
+positions are \(22,23\) for both returns. To check, sum
+over the eleven cycle types of \(S_6\) with weights
+\(\chi^{321}(\mu)/z_\mu\), identifying the product
+with the optional reflection by its characteristic
+polynomial. For split \(P\) the nonzero entries without
+the reflection are \(2\) at \(17\)--\(21,24,25\)
+and \(1\) at \(22,23\). With it only \(1,-1\)
+at \(22,23\) remain. The twisted signs preserve parity.
+These two odd coefficients exhaust the norm bound.
+Orthogonality forces the asserted sum and difference.
+
+Finally all central cuspidal functions in
+Proposition~\ref{support} have zero proper restriction.
+For the order-six characters in type 3 use the same
+argument inside the centralizer. Indeed the primitive character
+pulls back to orders six and three on \(\SL_6,\SL_3\),
+so the regular product is cuspidal. The intersection
+with a conjugate of \(M\) is a proper Levi of this
+centralizer, by rank. The induction character formula
+therefore gives orthogonality here too. The number of
+independent \(J_M\)'s is
+\((2q-4)+4+4=2q+4\), exactly the dimension on the other
+three types. This proves the separation.
+\end{proof}

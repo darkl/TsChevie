@@ -1,0 +1,260 @@
+\section{Computing all parent rows}\label{parents}
+
+Let \(\D=C_{\Cg^*}(\tilde x)\), \(\Hh=C_\Cg(s)\).
+Write \(\eps_M=(-1)^{\operatorname{rank}_{\F_q}\M}\).
+Use the unipotent coordinates, matrices \(P_D,C_D,V_D\)
+of \cite[\S\S1--2]{Ev}, with central tori retained for
+degrees, ranks and phases. Thus \(P_D\) has torus rows
+and ordinary columns, \(C_D\) has the \(D_4\)-series Fourier
+rows and \(V_D\) has induction columns. For a dual torus
+\(T\) of \(D\) let \(R_T(\tilde x)\) denote the corresponding
+ambient Deligne--Lusztig character. Start the column of
+ordinary values with
+\begin{equation}\label{uniform}
+ \eps_C\eps_D\sum_T
+  \frac{P_D(T,*)^{\mathsf t}}{|W_D(T)^F|}\,
+  R_T(\tilde x)(su).
+\end{equation}
+This is the torus projection by Jordan decomposition.
+Use ordinary Green functions of \(\Hh\) and \eqref{pair}
+in the usual semisimple value formula \cite[(5)--(6)]{Ad}.
+It is the whole answer for products of type \(A\).
+
+\subsection{The ten quadratic columns and their analogues}
+
+Whenever \(D\) contains a Levi of type \(D_4\), take each
+rational embedding type of this Levi in \(\D\), with
+maximal central torus understood. It is an ambient dual
+Levi in all cases here. Denote its primal match by \(\Lvi\)
+and the corresponding linear character by \(\lambda\)
+from \(\tilde x\). For \(b_L\) the single nonprincipal
+\(D_4\) almost character, form the column \(T\) of
+\(R_{\Lvi}^{\Cg}(\lambda b_L)(su)\). Add to \eqref{uniform}
+\begin{equation}\label{cor}
+           \eps_C\eps_D C_D^{\mathsf t}
+                         (V_D^{\mathsf t})^{-1}T .
+\end{equation}
+For this and the next subsection, a product of permuted
+\(A_1\)'s uses one column \((1,\pm1)^{\mathsf t}\)
+per returning factor, the sign of the returning torus.
+
+\begin{proposition}
+The matrices of \cite[\S2]{Ev} apply to \eqref{cor} in
+odd characteristic. In particular use the tensor rule for
+\(D_6 A_1\) and \(D_4 A_1^2\), even though neither centralizer
+is a Levi.
+\end{proposition}
+\begin{proof}
+For an ambient Levi centralizer the assertion is signed
+Jordan induction and transitivity. In the central series
+the proof of the induction matrices in \cite[\S2]{Ev}
+uses only torus multiplicities and fusion, Mackey, and
+Harish--Chandra labels. The norm bounds there are exhausted
+by the indicated rows without using the pure restriction
+kernel, which changes with characteristic. The same proof
+therefore works here. By the list \cite{Lu} only types
+2 and 17 remain among non-Levi centralizers with a \(D\)
+factor.
+
+For clarity first take the entire \(D_m\) factor,
+\(m=6,4\), with tori on the other factors. It is an ambient
+Levi since in the extended diagram the other roots are orthogonal
+to it and the \(D_m\) subsystem is saturated as a root
+subsystem in its span. It contains the dual point centrally.
+Induce the linear twist of each \(D_4\)-series row of
+\(D_m\), multiplying induction by \(\eps_C\eps_D\).
+By Mackey the resulting vectors are orthogonal in each
+torus type with squared norm \(2^a\), for \(a\) returning
+\(A_1\)'s. Indeed after fixing the point the normalizer
+quotient is exactly the rational torus Weyl group on
+these factors. Terms with a proper intersection in the
+\(D_m\) factor require some care for \(m=6\).
+In the Mackey formula nonzero pairings require the two
+dual series to coincide on the intersection, hence the
+transporter can be taken inside \(\D\) by left and right
+Levi conjugation. There the entire \(D_m\) factor is
+normal, so the intersection is full. The same argument
+applies between different torus types. This is the usual
+common-torus proof using disjointness of rational series
+for restriction to a Levi.
+
+The vectors are orthogonal to all torus rows by transitivity
+of restriction. The remaining space in this series consists
+precisely of the \(D_m\) nonprincipal coordinates tensored
+with the ordinary \(A_1\) coordinates. The uniform part of
+the corresponding ordinary induction, with the above rank
+sign, is the orthogonal projector \(I-C_{D_m}^{\mathsf t}
+C_{D_m}\) tensored with the returning torus columns.
+This follows by summing the \(P\) rows, since the Weyl
+group is a product. Choose for each \(D_m\) row an ordinary
+column where it alone contributes with coefficient \(1/2\).
+Integrality of the ordinary induction shows, as in
+\cite[\S2]{Ev}, that the nonprincipal coefficients are
+congruent modulo four to the entries of the identity
+tensored with those same torus columns. There are \(2^a\)
+required odd entries per column. Their least absolute
+residues exhaust the norm and fix every sign. Composing
+with the \(D_m\) calculation proves the assertion.
+\end{proof}
+
+\paragraph{An individual column at \(su\).}
+In a common root frame take
+\[
+ W_H\backslash W_C/W_L,\qquad
+       w\longmapsto\phi_H w\phi_L^{-1}.
+\]
+Retain fixed double cosets. For a rational representative
+\(g\) put \(\K'= \Hh\cap{}^g\Lvi\). Require
+type \(4A_1\) and omit the term otherwise. Choose the
+standard Levi \(\K\) in its \(H\)-geometric class and
+record the relative rational type \(w'\) of \(\K'\).
+Take \(v_{w'}\) as in Section~\ref{rule}, transported
+to this copy. The contribution to the column is
+\begin{equation}\label{bterm}
+      \lambda(s')\, b_L(s'v')\,{\cal Q}_{\Hh,\K,w'}(u),
+      \qquad s'=g^{-1}sg,\quad v'=g^{-1}v_{w'}g .
+\end{equation}
+Use \(\rho\) the nontrivial character on \(C_2\) in
+\eqref{green}. The scalar \(b_L(s'v')\) is exactly
+\(\pm q^2\), with its sign determined \emph{in this \(D_4\)}
+by \cite[\S2]{Odd}. More explicitly for a coefficient
+\(1/2\) ordinary column \(i\), use its uniform projection
+\(U_i\) in \(L\) and
+\[
+ b_L(s'v')\equiv 2U_i(v')-2U_i(s'v')\pmod4.
+\]
+Thus one can use the ordinary \(D_4\) Green mark of the
+transported regular product as input. An arbitrary product
+of four pinned root elements after a Weyl conjugation
+need not be the transported origin.
+
+To prove the rule, \(b_L\) is supported precisely on
+the mixed regular pairs with centralizer \(4A_1\), by
+\cite[\S2]{Odd}. The intersection \(\K'\) is a Levi of
+\(\Hh\) by centralizing the connected centre of
+\({}^g\Lvi\), so connected. Lang's theorem gives one rational
+double coset with denominator \(|K'|\) after cancellation
+in the induction character formula. The function on its
+unipotent part is a multiple of the regular sign system,
+giving \eqref{bterm}. Here \(s'\) need only belong to
+\(L\), so use the full pairing for \(\lambda\).
+
+There is a short exhaustive check on the support.
+Use \(0\) for root \(126\), the negative highest root.
+The only possible types of \(H\), in the indexing of
+\cite{Lu}, are
+\[
+\begin{array}{c|cccccccccc}
+ i&2&4&5&10&14&15&17&25&27&36\\\hline
+ D_s&D_6 A_1&A_3^2 A_1&A_7&A_3 A_1^3&A_5 A_1&
+ A_3^2&D_4 A_1^2&A_3 A_1^2&A_1^5&A_1^4 .
+\end{array}
+\]
+Indeed an orthogonal quartet of simple roots of \(H\)
+must have half-sum in the ambient root lattice, by the
+index-two inclusion in \(D_4\). For the extended diagram
+this is equivalent to containing the set \(0,3,5,7\),
+by the unique relation modulo two. Conversely that
+half-sum and its sign variants are roots, so the saturation
+has type \(D_4\). This proves the list and also determines
+the standard \(\K\), preserved by the based return.
+Its centre modulo the connected centre has order two
+since the root lattice of \(\Cg\) is primitive in its
+character lattice. The half-sum character restricts
+nontrivially on every rank-one centre, proving cuspidality.
+In particular \eqref{bterm} accounts for \emph{all}
+embeddings, even when several have the same ambient
+torus type.
+
+\subsection{Cubic and exceptional additions}
+
+In a central series add the last two Fourier coordinates
+from Proposition~\ref{cox} and the four cubic coordinates
+below, always multiplying by the central series character.
+For \(D\) of derived type \(E_6\) add the signed induction
+of its two cubic Fourier terms, including the linear twist.
+All Fourier coordinates are returned to ordinary values by
+the transpose of the corresponding Fourier rows.
+
+Write \(J_\delta^\eta\) for induction to \(C\) of the
+\(E_6\) cuspidal almost row of sign \(\eta=\pm1\)
+(rows \(29,30\) of \cite{Ad}), from the Levi with return
+\(\delta=\pm1\) on the central line modulo \(Z(\Cg)\).
+Then in slots \((71,72)\) for \(+\), \((73,74)\) for \(-\),
+\begin{equation}\label{cub}
+ \binom{R_{i}}{R_{i+1}}
+   =\frac12
+    \begin{pmatrix}1&-1\\1&1\end{pmatrix}
+    \binom{J_+^\eta}{J_-^\eta},\qquad i=71,73 .
+\end{equation}
+Indeed the uniform subcolumns, split Harish--Chandra
+induction and norm argument of \cite[\S3]{Ev} are unchanged.
+The \(D_4\) part is excluded by Mackey and the two remaining
+cuspidal rows by cuspidality. For the ordering argument
+there, the twisting operator adds the component of \(su\)
+to the unipotent mark in \(H\). In the cubic support below
+this is the generator used in the inducing system. At
+\(p=3\) on pure arguments the eigenvalues follow directly
+from \cite[Tables 4.7--8]{Th}, and on proper centralizers
+from the same property in \(E_6\). This gives the same
+two eigenspaces as in \cite{Ev}, so the integrality test
+there fixes the nonsplit sign. Here are explicit rules
+for evaluating the inductions.
+
+\begin{itemize}
+\item For \(p>3\) perform the same double-coset sum as
+\eqref{bterm}, now with \(L\) of type \(E_6\),
+requiring \(K'\) of type \(A_2^3\). Use instead of
+\(b_L\) the isolated cubic row of \cite[\S5]{GH}
+on the adjoint projection, with the origin of
+\cite[\S1]{Ad}. The component of \(s\) in the centre
+of \(\K'\) modulo its connected centre generates \(C_3\).
+Use the character taking it to \(\omega^\eta\),
+\(\omega=\e(1/3)\), and the value of the isolated
+row at \(s'v'\) as the scalar in \eqref{bterm}.
+For \(J_\delta^\eta\) omit \(\lambda\).
+Only types \(12\) and \(3\) occur, respectively
+\(A_2^3\) and \(A_5 A_2\), with all factors regular
+except that the \(A_5\) partition may also be \((33)\).
+Indeed the only extra full-rank candidates in odd
+characteristic are types \(2,4,5\), none having such
+a Levi. The component and partition calculation of
+\cite[\S3]{Ev} uses the root lattice, still primitive
+here, and is unchanged at three-primary torsion.
+Each factor is active, and the central-covering
+calculation there or \eqref{green} gives the term.
+In the \(A_5\) factor the two relative rows at
+\((6),(33)\) have magnitudes \(q^2,|q^4\pm q^5|\)
+before the remaining \(q\) factor. The transported
+regular origin in \eqref{bterm} avoids any assumption
+on signs of Chevalley lifts.
+\item For \(p=3\) the inducing system is supported on
+the centre times regular unipotents of \(L\)
+\cite[\S1]{Odd}. Require \(s'\) central in \(L\).
+For noncentral \(s\) this forces \(H\) itself to be
+of type \(E_6\), by the list of centralizers.
+Each surviving double coset contributes the transported
+value \(\lambda(s')q^3\omega^{\eta j}\), with \(j\)
+from the inverse-stable regular origin in the adjoint
+\(E_6\) quotient and generator the unipotent element.
+For central \(s\) use the pure rows directly, multiplied
+by the inducing linear character at \(s\) when present.
+In the slot order of \eqref{cub}, on the regular and
+\(E_6\) unipotent classes of the adjoint group these are
+respectively
+\[
+    \omega^{\eta j}(0,q^3),\qquad
+    \omega^{\eta j}(q^6,q^5).
+\]
+All other pure values vanish. Use the real origins
+and the image of the element as generator
+\cite[4.2.17--20]{Th}. To pass back to an individual
+induction invert \eqref{cub}. To check the slot direction,
+the Hecke coefficients in the Coxeter sum are
+\(-q^3,q^4\) for \(71,72\), from the Weyl rows
+\(49,19,45,13\) and \(50,20,46,14\) of \cite{C}
+with weights \((1,-1,-1,1)/3\). Thus the regular
+row of Table 4.7 is the second slot.
+\end{itemize}
+This completes the parent computation including the
+individual irreducibles of the full adjoint group.

@@ -1,0 +1,121 @@
+\section{A normalized induction rule}\label{rule}
+
+We record a way to use generalized Green functions that
+retains the sign of the inducing column. This is a specialization
+of Bonnaf\'e's comparison \cite{Rel}. It applies both to
+mixed values of parent rows and to differences on the cover.
+
+Let \(\K\) be a standard \(F\)-stable Levi in a connected
+group \(\Hh\), with a cuspidal regular local system of
+linear component character \(\rho\). In the applications
+the simple factors of \(\K\) are \(A_1\)'s or \(A_2\)'s
+and the pullbacks of \(\rho\) are primitive on every
+factor. Use a rational regular origin \(v\) in \(\K\),
+and normalize its function by \(Y(v)=1\). Set
+\(W'=N_{\Hh}(\K)/\K\).
+For a twist \(w\in W'\), use as \(v_w\) the unique
+\(K_w\)-class in \(v^H\cap K_w\), where \(v^H\)
+means the \emph{finite} orbit. Equivalently choose
+\(\dot w\in N_{\Hh}(\K)\cap C_{\Hh}(v)^\circ\),
+\(a^{-1}F(a)=\dot w\), and take \({}^a(\K,v)\).
+Existence and uniqueness are \cite[Theorems 5.3--4 and
+Corollary 8.2]{Rel}. For a conjugate copy use rational
+transport. Write \(Y_w(v_{w,c})=\rho(c)\), extended by
+zero. Dropping the connected-centralizer requirement on
+\(\dot w\) can change this formula.
+
+For each stable \(E\in\Irr W'\) use the preferred extension
+and take the generalized Springer intersection cohomology
+function \(X_E\) from \(Y\). Use the normalization with
+open term \(q^{d_E}Y_E\), where \(d_E\) is the Springer
+fibre dimension in \(\Hh\), and the open local system
+uses the comparison from \(Y\). Thus no common power
+\(q^{\rank\K_{\rm der}/2}\) is included. With these conventions
+the function needed below is
+\begin{equation}\label{green}
+ {\cal Q}_{\Hh,\K,w}(u):= R_{\K_w}^{\Hh}(Y_w)(u)
+  =\gamma(w)^{-1}\!
+    \sum_{E\in(\Irr W')^F}
+    \overline{\Tr(wF,\wt E)}\,X_E(u).
+\end{equation}
+Here \(\gamma=\gamma^{\Hh}_{\K,v,\rho}\) of
+\cite[Corollary 6.12]{Rel} is a linear character.
+In particular it is \(1\) for odd-order component group.
+For the quadratic systems used here a simple relative
+reflection contributes \(-1\) if it exchanges two
+\(A_1\) blocks through an \(A_3\), and \(+1\) if it comes
+from an orthogonal simple root. In \(\G\) for the Levi of
+Section~\ref{sign} its four values in order \(1,3,4,6\)
+are \(+,+,-,-\). For example the twist used there has
+\(\gamma(w)=1\).
+
+\begin{proof}
+For large \(q\) apply \cite[Theorem 8.4, Corollary 8.7]{Rel}
+and invert the preferred character table on \(W'F\).
+The twisted inducing function in that theorem is
+\(\gamma(w)Y_w\). All degree shifts are common on the
+inducing side, and the dimension increase from the regular
+orbit on the target is \(2d_E\), giving the stated open
+term. The removal of the almost-good restriction in the
+Green formula is as in \cite[proofs of Propositions 2--3]{DM},
+using cleanness. In particular we use the comparison of
+the two actions on the inducing system, not the good-prime
+description of the full centralizer of a regular element
+in \cite[\S15]{Rel}. The character values are
+\cite[Corollary 6.13, \S7 and Table 12.5]{Rel}.
+For the classical inclusions below the quadratic relation
+on the simple nodes has no adjacent terms. Each omitted
+node meets either zero or two terms, so reduction to the
+one-node enlargements gives precisely the two cases stated.
+The calculation of \(\gamma\) requires good characteristic
+on \(\K\), also satisfied at \(p=3\) for the quadratic case.
+
+For the small-field step take arbitrarily large primes
+\(\ell\equiv1\) modulo the orders of all frame and finite
+component actions and of their chosen extensions.
+The congruence of \cite[Theorem 1.2, Lemma 2.1]{Co} in the
+form proved in \cite[\S6]{Cu} applies to the left side.
+Indeed use \(F^\ell\) on the same rational Levi and element.
+The inducing function is invariant under \(F\) and unchanged
+on small elements, by iteration of its stalk structure.
+The class \(v_w\) still belongs to the finite orbit of \(v\)
+and the return \(wF\) raised to \(\ell\) has the same finite
+action. Replacing signed base change by this inducing function
+is valid modulo a prime over \(\ell\) because induction coefficients
+at \(u\) are constant on \(F\)-orbits and integral there
+after excluding the primes dividing the large group order
+or the fixed denominators. The former exclusion is finite
+by \cite[Lemma 2.1]{Co}. Nonfixed orbits have length \(\ell\).
+On the right use iterates of the cohomology maps. Traces of
+their \(\ell\)-th powers reduce to \(\ell\)-th powers of
+the traces, by Newton's identities. Choose the primes also
+split in the number field of the finitely many traces and
+extension entries (or a Galois closure with the required
+roots of unity). Infinitely many exist by Chebotarev.
+Thus the two sides at \(q\) agree modulo infinitely many
+primes, proving \eqref{green}. This argument works with
+the actual stalks even when a sign is not constant under
+all field extensions.
+\end{proof}
+
+\paragraph{Input marks for \eqref{green}.}
+Use \cite[Theorems 2.19, 2.21, 3.2, 3.13]{LS} for the
+simply connected classical factors. In particular the
+unitary comparison is \(\nu_{\lambda,\eta}(-1)^{\delta_i}\)
+of Theorem 2.19(i), not the split comparison. For a cycle
+of factors use the return over \(q^a\) for cycle length \(a\)
+(the trace of a cyclic tensor permutation is the trace of
+the product). On a central quotient pull the system back
+to the product, evaluate at the unique unipotent lift and
+carry the central cocycle to the quotient. This is valid by
+the central-isogeny argument in \cite[\S6]{Cu}, or by the
+equivariant identification of the unipotent varieties for
+the prime-to-\(p\) kernel. The formula on geometric points
+also holds for an inseparable central kernel by invariance
+of the \'etale site under a universal homeomorphism.
+Changing the inducing origin multiplies the entire
+calculation by the corresponding scalar. In \(\G\) use
+\cite[\S5]{LS} with Theorem~\ref{signth} and the same
+split choice of \(v\). This prescription only uses a
+generalized Springer block, never an identification of
+individual ordinary characters with sheaf traces.
