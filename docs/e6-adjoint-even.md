@@ -129,5 +129,5 @@ several phases agree.
   the pure columns, marked mixed entries, and torus comparisons in orders
   73 and 57. These comparisons use joint generator choices.
 
-Odd characteristic and the distinct simply connected or simple groups
-when the rational centre has order three lie outside this API.
+For the simple image, simply connected group and regular embedding
+see [central forms in characteristic two](e6-cubic-even.md).

@@ -119,7 +119,7 @@ function triality(f: E6Factor, image: readonly number[], dual: boolean) {
 }
 
 /** Component action on connected unipotent classes or partition labels. */
-export function rotation(domain: E6ClassFamily, frame: readonly E6Factor[], dual = false) {
+export function rotation(domain: E6ClassFamily, frame: readonly E6Factor[], dual: boolean = false) {
   const { component, centralizer } = domain;
   if (component === undefined || domain.armOrder === 3) {
     return (indices: readonly number[]) => indices;
@@ -140,7 +140,7 @@ export function rotation(domain: E6ClassFamily, frame: readonly E6Factor[], dual
 }
 
 /** Choose connected columns with their component orbit, optionally retaining every transported label. */
-export function jordan(domain: E6ClassFamily, unfold = false) {
+export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
   const frame = e6Factors(domain);
   const rotate = rotation(domain, frame);
   const classes: E6JordanClass[] = [];

@@ -16,7 +16,7 @@ to find the input requirements for each group, or start with a
 - [Spin row](spin-character-catalog.md) and [class catalogs](spin-class-catalog.md), [packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
 - [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md), [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values) and [Ree ²F₄](ree-f4.md)
-- [Adjoint E₆ and ²E₆ in characteristic two](e6-adjoint-even.md)
+- [E₆ and ²E₆ in characteristic two](e6-adjoint-even.md) and [central forms](e6-cubic-even.md)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1432,7 +1432,7 @@ value, including the signed Suzuki pair or cubic mark where applicable.
 [`reeF4Boundary()`](ree-f4.md#the-boundary-at-q--2) resolves all 29 full-group
 and 22 Tits characters at $Q=2$, with ordered lifts on the five split classes.
 
-### Adjoint E₆ and ²E₆ in characteristic two
+### E₆ and ²E₆ in characteristic two
 
 [`adjointE6JordanCatalog({ form, qMod3 })`](e6-adjoint-even.md) gives
 ordinary and rational Jordan families of the full adjoint fixed points.
@@ -1445,8 +1445,14 @@ At two the groups are E₆(2) and ²E₆(2).3, with 180 and 266 classes.
 
 Use `adjointE6Catalog` for the two semisimple catalogs alone and
 `adjointE6Green` for the ambient principal Green matrix, signed
-intermediate rows and ordinary unipotent restrictions. The simple
-index-three subgroups and the associated covers require separate descent.
+intermediate rows and ordinary unipotent restrictions.
+
+For the simple image, simply connected group and regular embedding,
+[`cubicE6Catalog(field, group)`](e6-cubic-even.md) resolves the cubic
+congruences, central twists and ordered constituents. The central lift
+and translation of the rational unipotent part are independent inputs
+on the cover. `translateE6Class` returns a central translate in the same
+frame, accounting for changes of the unipotent label.
 
 ## Root datum conventions and names
 

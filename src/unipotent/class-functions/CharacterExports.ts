@@ -425,6 +425,15 @@ export {
   type E6CharacterTerm,
   type E6CharacterExpression,
 } from './irreducible/e6/Values.js';
+export {
+  cubicE6Catalog,
+  translateE6Class,
+  type CubicE6Catalog,
+  type CubicE6Class,
+  type CubicE6Character,
+  type CubicE6Options,
+} from './irreducible/e6/cubic/Catalog.js';
+export type { CubicE6Group, CubicE6Parameter, E6Third } from './irreducible/e6/cubic/Fibres.js';
 export type {
   IntermediateTypeAForm,
   IntermediateTypeAPrimary,
