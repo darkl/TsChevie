@@ -33,7 +33,7 @@ export function exact(value: CyclotomicNumber | CyclotomicRadicalValue): Ordinar
   return { a: scalar.a.toJSON(), b: scalar.b.toJSON(), radicand: String(scalar.radicand) };
 }
 
-function integer(x: number | string): bigint {
+export function integer(x: number | string): bigint {
   if (
     (typeof x === 'number' && Number.isSafeInteger(x)) ||
     (typeof x === 'string' && /^-?\d+$/.test(x))
@@ -70,7 +70,44 @@ export function readPoint(point: OrdinaryPoint, row: OrdinaryFamily, column: Ord
       'Supply exactly these class inputs: ' + column.inputs.map((i) => i.name).join(', '),
     );
   }
-  return { fieldSize: integer(point.fieldSize), character, coordinates, eigenvalues };
+  const { central } = point;
+  const fieldSize = integer(point.fieldSize);
+  if (central === undefined) {
+    return { fieldSize, character, coordinates, eigenvalues };
+  }
+  if (column.domain.kind !== 'determinant') {
+    throw new RangeError('Central coordinates require a type A determinant family');
+  }
+  if (central.torus !== undefined && central.digits !== undefined) {
+    throw new RangeError('Choose either torus turns or Smith digits');
+  }
+  const { extension } = central;
+  if (
+    extension !== undefined &&
+    (!Number.isSafeInteger(extension) ||
+      extension < 0 ||
+      extension >= column.domain.central.extensionCount)
+  ) {
+    throw new RangeError('Choose an allowed scalar extension of this row');
+  }
+  const rank = column.domain.central.variables.length;
+  for (const vector of [central.torus, central.weight, central.digits]) {
+    if (vector !== undefined && vector.length !== rank) {
+      throw new RangeError('Supply one coordinate per central torus direction');
+    }
+  }
+  return {
+    fieldSize,
+    character,
+    coordinates,
+    eigenvalues,
+    central: {
+      extension,
+      weight: central.weight?.map(integer),
+      torus: central.torus?.map(turn),
+      digits: central.digits?.map(integer),
+    },
+  };
 }
 
 export type NativePoint = ReturnType<typeof readPoint>;

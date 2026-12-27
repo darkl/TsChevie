@@ -41,7 +41,7 @@ function colours(profile: IntermediateTypeAProfile): Colour[] {
 
 // An orbit of exact period a and determinant exponent k modulo D.
 // Restriction to the e-th fixed group multiplies the determinant by a/e.
-function pool(a: number, k: number, D: number, step: number): Polynomial {
+export function determinantOrbitSupply(a: number, k: number, D: number, step: number): Polynomial {
   let sum = ZERO;
   for (const e of divisors(a)) {
     const divisor = common(a / e, D);
@@ -100,7 +100,7 @@ export function determinantDistribution(domain: IntermediateTypeADomain) {
     const key = a + ',' + k;
     let count = cache.get(key);
     if (count === undefined) {
-      count = pool(a, k, D, step);
+      count = determinantOrbitSupply(a, k, D, step);
       cache.set(key, count);
     }
     return count;

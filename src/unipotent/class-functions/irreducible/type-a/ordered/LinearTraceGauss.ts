@@ -2,8 +2,25 @@ import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { finiteField, type FiniteField } from '../../../../../algebra/FiniteField.js';
 
-function quadraticScale(field: FiniteField, power: number, squareClass: 1 | -1): number {
-  return (-1) ** ((field.exponent - 1) * power) * squareClass ** power;
+function quadraticScale(exponent: number, power: number, squareClass: 1 | -1): number {
+  return (-1) ** ((exponent - 1) * power) * squareClass ** power;
+}
+
+/** Unit of the quadratic Gauss sum. Both the prime and the extension degree
+ * can be replaced by their residues modulo four. */
+export function quadraticTraceUnit(
+  prime: number,
+  exponent: number,
+  squareClass: 1 | -1,
+): CyclotomicNumber {
+  if (prime % 2 === 0) {
+    throw new RangeError('Quadratic Gauss powers require odd characteristic');
+  }
+  const unit = CyclotomicNumber.of(quadraticScale(exponent, 1, squareClass));
+  if (prime % 4 === 3) {
+    return unit.mul(CyclotomicNumber.rootOfUnity(4, exponent));
+  }
+  return unit;
 }
 
 /** Absolute-trace quadratic Gauss power with the positive real square root of q kept formal. */
@@ -12,28 +29,21 @@ export function quadraticGaussPower(
   power: number,
   squareClass: 1 | -1,
 ): CyclotomicHalfPolynomial {
-  if (field.characteristic === 2) {
-    throw new RangeError('Quadratic Gauss powers require odd characteristic');
-  }
-  let coefficient = CyclotomicNumber.of(quadraticScale(field, power, squareClass));
-  if (field.characteristic % 4 === 3) {
-    coefficient = coefficient.mul(CyclotomicNumber.rootOfUnity(4, field.exponent * power));
-  }
-  return new CyclotomicHalfPolynomial([coefficient], power / 2);
+  const unit = quadraticTraceUnit(field.characteristic, field.exponent, squareClass);
+  return new CyclotomicHalfPolynomial([unit.pow(power)], power / 2);
 }
 
 // For 1 ≤ j < d/2 the inverse pair contributes alpha^j(-1) q.
 function inversePairs(
-  field: FiniteField,
+  period: bigint,
   order: number,
   power: number,
 ): { sign: bigint; exponent: number } {
-  if (field.characteristic === 2 || (field.q - 1n) % BigInt(order) !== 0n) {
+  if (period % 2n !== 0n || period % BigInt(order) !== 0n) {
     throw new RangeError('Even-order Gauss products require an odd field and order dividing q-1');
   }
   const k = order / 2;
-  const pairing =
-    (((field.q - 1n) / BigInt(order)) * BigInt((k * (k - 1)) / 2) * BigInt(power)) % 2n;
+  const pairing = ((period / BigInt(order)) * BigInt((k * (k - 1)) / 2) * BigInt(power)) % 2n;
   return { sign: (-1n) ** pairing, exponent: (k - 1) * power };
 }
 
@@ -44,11 +54,25 @@ export function linearGaussPolynomial(
   power: number,
   squareClass: 1 | -1,
 ): CyclotomicHalfPolynomial {
+  return determinantGaussFactor(field.q - 1n, order, power, () =>
+    quadraticTraceUnit(field.characteristic, field.exponent, squareClass),
+  );
+}
+
+/** The sign from inverse pairs uses only the parity of period/d.
+ * For d dividing n we can use gcd(2n,q−1) in place of q−1. */
+export function determinantGaussFactor(
+  period: bigint,
+  order: number,
+  power: number,
+  quadratic: () => CyclotomicNumber,
+): CyclotomicHalfPolynomial {
+  const shift = ((order - 1) * power) / 2;
   if (order % 2 !== 0) {
-    return new CyclotomicHalfPolynomial([1], ((order - 1) * power) / 2);
+    return new CyclotomicHalfPolynomial([1], shift);
   }
-  const pairs = inversePairs(field, order, power);
-  return quadraticGaussPower(field, power, squareClass).shift(pairs.exponent).scale(pairs.sign);
+  const pairs = inversePairs(period, order, power);
+  return new CyclotomicHalfPolynomial([quadratic().pow(power).mul(pairs.sign)], shift);
 }
 
 /** Product of all nontrivial order-d Gauss sums for the absolute-trace additive character.
@@ -65,10 +89,10 @@ export function linearGaussProduct(
   }
   const field = finiteField(fieldSize, 0),
     p = field.characteristic;
-  const pairs = inversePairs(field, order, power);
+  const pairs = inversePairs(field.q - 1n, order, power);
   const exponent = field.exponent * power;
   const scalar =
-    BigInt(quadraticScale(field, power, squareClass)) *
+    BigInt(quadraticScale(field.exponent, power, squareClass)) *
     pairs.sign *
     fieldSize ** BigInt(pairs.exponent) *
     ((-1n) ** BigInt((p - 1) / 2) * BigInt(p)) ** BigInt(Math.floor(exponent / 2));

@@ -1,4 +1,15 @@
 import type {
+  OrdinaryTypeAGroup,
+  OrdinaryTypeAField,
+  OrdinaryTypeADomain,
+  OrdinaryTypeAMark,
+  OrdinaryGaussCondition,
+  OrdinaryDeterminantFactor,
+  OrdinaryDeterminantPhase,
+  OrdinaryCentralPoint,
+} from './type-a/Types.js';
+import type { IntermediateTypeAMarks } from '../irreducible/type-a/intermediate/CatalogTypes.js';
+import type {
   SelectionSpinGroup,
   SpinSelectionDomain,
   SpinSelectionPhase,
@@ -19,6 +30,7 @@ import type { SymplecticCharacterCondition } from '../irreducible/even-symplecti
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | OrdinaryTypeAGroup
   | SelectionSpinGroup
   | { readonly kind: 'gl' | 'gu'; readonly dimension: number }
   | { readonly kind: 'so-odd'; readonly rank: number }
@@ -31,6 +43,7 @@ export type OrdinaryGroup =
 /** The ambient prime powers before the two families' orbit capacities are imposed.
  * For the Suzuki group q = 2^(2m+1), with m nonnegative and the indicated optional parity. */
 export type OrdinaryField =
+  | OrdinaryTypeAField
   | {
       readonly kind: 'prime-power';
       readonly characteristic: 'any' | 'odd' | 'above-three' | 2 | 3;
@@ -80,6 +93,8 @@ export type OrdinaryInput =
 /** Number of distinct orbits needed from a pool. Existence requires available(q) ≥ required. */
 export interface OrdinaryCapacity {
   readonly degree: number;
+  /** Compressed determinant residue modulo the displayed stabilizer order. */
+  readonly residue?: number;
   readonly sign?: 1 | -1;
   readonly exchanged?: boolean;
   readonly quadratic?: 1 | -1;
@@ -100,6 +115,7 @@ export interface OrdinaryChart {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | OrdinaryTypeADomain
   | SpinSelectionDomain
   | {
       readonly kind: 'primary';
@@ -134,6 +150,7 @@ export type OrdinaryDomain =
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
+  | OrdinaryTypeAMark
   | SpinSelectionMark
   | G2ClassMark
   | {
@@ -174,11 +191,15 @@ export interface OrdinarySelection {
   readonly columns?: { readonly plusOne?: string; readonly minusOne?: string };
   readonly characterChart?: number;
   readonly classChart?: number;
+  /** Override the intrinsic determinant origin or the absolute-trace additive scale. */
+  readonly determinant?: IntermediateTypeAMarks;
 }
 
 /** Use decimal strings for large integers. Eigenvalues are turns n/d in the native compatible generator system. */
 export interface OrdinaryPoint {
   readonly fieldSize: number | string;
+  /** Optional type A weight, scalar extension and torus point on the selected lift. */
+  readonly central?: OrdinaryCentralPoint;
   readonly character?: readonly (number | string)[];
   readonly classCoordinates?: readonly (number | string)[];
   readonly eigenvalues?: Readonly<Record<string, string | number>>;
@@ -193,6 +214,7 @@ export type OrdinaryCharacterCondition = Exclude<
 /** Theta arguments in dual input order, or the exponent kᵀNj/d in turns.
  * Cyclic phases use [1] for empty tuples. Affine phases prepend 1 on both sides. */
 export type OrdinaryPhase =
+  | OrdinaryDeterminantPhase
   | SpinSelectionPhase
   | {
       readonly kind: 'eigenvalues';
@@ -216,11 +238,13 @@ export type OrdinaryValue =
   | {
       readonly kind: 'cases';
       readonly branches: readonly {
-        readonly condition: {
-          readonly kind: 'residue';
-          readonly modulus: 4;
-          readonly residue: 1 | 3;
-        };
+        readonly condition:
+          | OrdinaryGaussCondition
+          | {
+              readonly kind: 'residue';
+              readonly modulus: 4;
+              readonly residue: 1 | 3;
+            };
         readonly coreCentralSign?: 1 | -1;
         readonly terms: OrdinaryPage<OrdinaryTerm>;
       }[];
@@ -236,6 +260,8 @@ export interface OrdinaryExpression {
   readonly degree: OrdinaryPolynomial;
   readonly classConditions: readonly SymbolicClassCondition[];
   readonly characterConditions: readonly OrdinaryCharacterCondition[];
+  /** Common central factor and comparison choices for a determinant projector. */
+  readonly determinant?: OrdinaryDeterminantFactor;
   readonly value: OrdinaryValue;
 }
 

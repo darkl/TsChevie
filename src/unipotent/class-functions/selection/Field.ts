@@ -1,8 +1,14 @@
+import { typeABranches, resolveTypeA, type TypeAInput } from './type-a/Branches.js';
+import type { IntermediateTypeAPresentationOptions } from '../irreducible/type-a/intermediate/CentralPresentation.js';
+import type { OrdinaryTypeAChoice } from './type-a/Types.js';
 import { residues as evenResidues } from '../irreducible/e8/Bases.js';
 import type { OrdinaryField, OrdinaryGroup } from './Types.js';
 import { oddPrime, oddResidues } from '../irreducible/e8/odd/Fields.js';
 
 export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
+  if ('fieldIndex' in group) {
+    return resolveTypeA(group).field;
+  }
   let characteristic: Extract<OrdinaryField, { kind: 'prime-power' }>['characteristic'] = 'any';
   const residues: { modulus: number; residue: number }[] = [];
   switch (group.kind) {
@@ -72,9 +78,27 @@ export interface OrdinaryGroupChoice {
   };
 }
 
-/** Version the public ordering and sort flat group keys independently of property insertion order. */
+/** Version the public ordering and sort group keys independently of property insertion order. */
 export function groupKey(group: OrdinaryGroup): string {
   return 'ordinary/v1/' + encodeURIComponent(JSON.stringify(group, Object.keys(group).sort()));
+}
+
+/**
+ * List attainable determinant branches for a named group, central presentation or based datum.
+ * A datum uses intermediateTypeAPresentation, including the actual central Frobenius.
+ * Recompute the menu after changing dimension, isogeny or attachment.
+ * @example
+ * ordinaryTypeABranches({kind:'psu',dimension:3}).map(b=>b.group.fieldIndex); // [1, 2, 3, 6]
+ */
+export function ordinaryTypeABranches(
+  input: TypeAInput,
+  options?: IntermediateTypeAPresentationOptions,
+): readonly OrdinaryTypeAChoice[] {
+  return typeABranches(input, options).map(({ group, field }) => ({
+    group,
+    field,
+    id: groupKey(group),
+  }));
 }
 
 /**
@@ -95,6 +119,12 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
   }
   for (const kind of ['gl', 'gu'] as const) {
     add({ kind, dimension: 1 }, { key: 'dimension', minimum: 1, step: 1 });
+  }
+  for (const kind of ['sl', 'su', 'psl', 'psu', 'pgl', 'pgu'] as const) {
+    choices.push(...ordinaryTypeABranches({ kind, dimension: 3 }));
+  }
+  for (const form of ['linear', 'unitary'] as const) {
+    choices.push(...ordinaryTypeABranches({ kind: 'type-a', dimension: 4, form, kernelOrder: 2 }));
   }
   const rank = { key: 'rank', minimum: 1, step: 1 } as const;
   add({ kind: 'so-odd', rank: 1 }, rank);

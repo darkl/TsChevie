@@ -1,4 +1,10 @@
-export { ordinarySelectionGroups, type OrdinaryGroupChoice } from './Field.js';
+import { typeA } from './type-a/Catalog.js';
+export type * from './type-a/Types.js';
+export {
+  ordinaryTypeABranches,
+  ordinarySelectionGroups,
+  type OrdinaryGroupChoice,
+} from './Field.js';
 import { spin } from './Spin.js';
 export type * from './SpinTypes.js';
 import { reciprocal } from './Reciprocal.js';
@@ -10,8 +16,16 @@ export type * from './Types.js';
 
 // A worker can receive stale options when the user switches groups.
 // Reject them before deriving either a field condition or a replay key.
+const determinantOptions = ['dimension', 'fieldIndex'];
 const spinOptions = ['dimension', 'form', 'sector', 'qMod8'];
 const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
+  sl: determinantOptions,
+  su: determinantOptions,
+  psl: determinantOptions,
+  psu: determinantOptions,
+  pgl: determinantOptions,
+  pgu: determinantOptions,
+  'type-a': [...determinantOptions, 'form', 'kernelOrder', 'kernelCoordinates', 'frobenius'],
   gl: ['dimension'],
   gu: ['dimension'],
   sp: ['rank', 'characteristic'],
@@ -44,6 +58,14 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
   }
 
   switch (group.kind) {
+    case 'sl':
+    case 'su':
+    case 'psl':
+    case 'psu':
+    case 'pgl':
+    case 'pgu':
+    case 'type-a':
+      return typeA(group);
     case 'gl':
     case 'gu':
       if (!Number.isSafeInteger(group.dimension) || group.dimension < 1) {

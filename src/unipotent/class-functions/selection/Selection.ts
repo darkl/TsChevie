@@ -10,6 +10,7 @@ import type {
   OrdinaryRationalMatrix,
   OrdinaryExpression,
   OrdinaryFamily,
+  OrdinaryField,
   OrdinaryGroup,
   OrdinaryPage,
   OrdinaryPageRequest,
@@ -28,7 +29,9 @@ export type Entry<T> = Omit<
   };
 
 export interface Prepared
-  extends Partial<Pick<OrdinaryExpression, 'classConditions' | 'characterConditions'>> {
+  extends Partial<
+    Pick<OrdinaryExpression, 'classConditions' | 'characterConditions' | 'determinant'>
+  > {
   readonly degree: CyclotomicHalfInput;
   value(page: OrdinaryPageRequest): OrdinaryValue;
   specialize(point: NativePoint): CyclotomicNumber | CyclotomicRadicalValue;
@@ -182,8 +185,8 @@ export function selector<R, C>(
   rows: () => Iterable<Entry<R>, void, undefined>,
   columns: () => Iterable<Entry<C>, void, undefined>,
   prepare: (row: R, column: C, selection: OrdinarySelection) => Prepared,
+  field: OrdinaryField = fieldDomain(group),
 ): OrdinaryCharacterSelector {
-  const field = fieldDomain(group);
   const key = groupKey(group);
   const characters = catalog(key, 'character', rows),
     classes = catalog(key, 'class', columns);
@@ -197,7 +200,10 @@ export function selector<R, C>(
       c = classes.lookup(classId);
     chart(r.family, characterChart);
     chart(c.family, classChart);
-    const { columns } = input;
+    const { columns, determinant } = input;
+    if (determinant !== undefined && c.family.domain.kind !== 'determinant') {
+      throw new RangeError('Determinant comparisons require a type A determinant family');
+    }
     for (const { slot, choices } of c.family.comparisons) {
       const label = columns?.[slot];
       if (label === undefined || !choices.includes(label)) {
@@ -213,6 +219,7 @@ export function selector<R, C>(
       throw new RangeError('Unexpected connected SO comparison for this class');
     }
     const selection = {
+      ...(determinant !== undefined && { determinant: { ...determinant } }),
       ...(columns !== undefined && { columns: { ...columns } }),
       characterId,
       classId,
@@ -259,6 +266,7 @@ export function selector<R, C>(
         character,
         column,
         degree: polynomial(prepared.degree),
+        ...(prepared.determinant !== undefined && { determinant: prepared.determinant }),
         classConditions: prepared.classConditions ?? [],
         characterConditions: prepared.characterConditions ?? [],
         value: prepared.value(terms),

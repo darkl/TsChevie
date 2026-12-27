@@ -66,13 +66,18 @@ export function linearWhittakerIntervals(
 // Hermitian cut and regular-datum normalization from docs/unitary-clifford-traces.md.
 /** Unit character alpha at −1 with the exponent of the Hermitian cut formula. */
 export function unitaryRegularSign(scalar: UnitaryRegularScalar, fieldSize: bigint): bigint {
+  return unitaryDeterminantSign(scalar, fieldSize + 1n);
+}
+
+/** Parity of (q+1)/d in the determinant group or its order modulo 2n. */
+export function unitaryDeterminantSign(scalar: UnitaryRegularScalar, period: bigint): bigint {
   const d = BigInt(scalar.order);
-  if ((fieldSize + 1n) % d !== 0n) {
+  if (period % d !== 0n) {
     throw new RangeError('The unitary self-twist order must divide q+1');
   }
   let sign = 1n;
   if (scalar.order % 2 === 0 && scalar.minusOnePower === 1) {
-    sign = (-1n) ** ((fieldSize + 1n) / d);
+    sign = (-1n) ** (period / d);
   }
   return sign;
 }
