@@ -124,6 +124,10 @@ without external table numbers.
 
 ### Quotient families and representatives
 
+For a worker or JSON client, [select a determinant branch](ordinary-selection.md#special-projective-and-intermediate-type-a)
+with `ordinaryTypeABranches`. The selector also distinguishes PSL and PSU
+from the full rational adjoint groups.
+
 The catalog includes the full rational quotient. The `obstruction` is
 zero on the image of the covering group and nonzero on every other coset. For example, this selects the
 three constituents of a linear principal series on a nonlifting class

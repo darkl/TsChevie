@@ -1,5 +1,6 @@
 import { typeA } from './type-a/Catalog.js';
 export type * from './type-a/Types.js';
+export type { OrdinaryTypeAInput } from './type-a/Branches.js';
 export {
   ordinaryTypeABranches,
   ordinarySelectionGroups,

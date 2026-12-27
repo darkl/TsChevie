@@ -58,7 +58,8 @@ expression. A uniform projection alone can omit whole character differences.
 Start with [the symbolic selector](ordinary-selection.md). Call
 `ordinarySelectionGroups()` for the menu and
 `ordinaryCharacterSelector(group)` for the pages of rows, classes and
-formula terms. It covers GL, GU, Sp, odd SO in odd characteristic,
+formula terms. It covers split and unitary type A, including finite projective images,
+rational adjoints and intermediate central presentations, Sp, odd SO in odd characteristic,
 orthogonal planes, unsplit restrictions for Spin and Ω, Suzuki, split G₂
 and E₈. The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
@@ -103,7 +104,7 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  include determinant and twist orbits for type A quotients, compatible
+  include compatible
   multiplier spectra and orthogonal frames, and the reference comparisons
   for split Spin restrictions. Other exceptional catalogs still use
   their native selections.

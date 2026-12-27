@@ -12,7 +12,10 @@ import {
 import { integer } from '../Exact.js';
 import type { OrdinaryTypeAGroup, OrdinaryTypeAField, OrdinaryTypeARequest } from './Types.js';
 
-export type TypeAInput = OrdinaryTypeARequest | Parameters<typeof intermediateTypeAPresentation>[0];
+/** Named series, central presentation or based root datum to resolve before choosing a field. */
+export type OrdinaryTypeAInput =
+  | OrdinaryTypeARequest
+  | Parameters<typeof intermediateTypeAPresentation>[0];
 
 // Odd field indices force characteristic two. A defect in the central
 // attachment can also force a prime. Visit its finite power orbit modulo
@@ -70,7 +73,7 @@ function condition(d: IntermediateTypeABranch): OrdinaryTypeAField | undefined {
   });
 }
 
-function catalog(input: TypeAInput, options?: IntermediateTypeAPresentationOptions) {
+function catalog(input: OrdinaryTypeAInput, options?: IntermediateTypeAPresentationOptions) {
   if (!('kind' in input)) {
     return {
       kind: 'type-a' as const,
@@ -121,7 +124,10 @@ function group(
   return Object.freeze({ kind, dimension, fieldIndex });
 }
 
-export function typeABranches(input: TypeAInput, options?: IntermediateTypeAPresentationOptions) {
+export function typeABranches(
+  input: OrdinaryTypeAInput,
+  options?: IntermediateTypeAPresentationOptions,
+) {
   const { kind, catalog: data } = catalog(input, options);
   return data.fieldIndices.flatMap((index) => {
     const branch = data.branch(index);

@@ -59,16 +59,18 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 
 ## Choosing a family
 
-| Group input                                                            | Families and parameters                                                                                                                                                                                            |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gl`, `gu` with `dimension`                                            | All primary profiles on both sides. The unitary action is $x\mapsto x^{-q}$. Odd lengths $d$ use norm one over the degree-$d$ subfield.                                                                            |
-| `sp` with `rank` and `characteristic`                                  | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                                 |
-| `so-odd` with `rank`                                                   | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist.           |
-| `plane` with `form`, `group` and applicable `qMod4`                    | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                                     |
-| `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'` | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
-| `suzuki`                                                               | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                          |
-| `g2`                                                                   | Split G₂. Characteristic 0 means $p>3$. Give `qMod3` except at three. In odd characteristic an omitted `qMod4` leaves the quadratic phase symbolic.                                                                |
-| `e8`                                                                   | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                                        |
+| Group input                                                              | Families and parameters                                                                                                                                                                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `gl`, `gu` with `dimension`                                              | All primary profiles on both sides. The unitary action is $x\mapsto x^{-q}$. Odd lengths $d$ use norm one over the degree-$d$ subfield.                                                                            |
+| `sl`, `su`, `psl`, `psu`, `pgl`, `pgu` with `dimension` and `fieldIndex` | Special groups, their finite projective images and the full rational adjoint groups.                                                                                                                               |
+| `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                           |
+| `sp` with `rank` and `characteristic`                                    | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                                 |
+| `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist.           |
+| `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                                     |
+| `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'`   | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
+| `suzuki`                                                                 | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                          |
+| `g2`                                                                     | Split G₂. Characteristic 0 means $p>3$. Give `qMod3` except at three. In odd characteristic an omitted `qMod4` leaves the quadratic phase symbolic.                                                                |
+| `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                                        |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
 `id` as an opaque key scoped to its group, field branch and side. IDs
@@ -113,6 +115,87 @@ or signed decimal strings for integral inputs and strings such as
   denominator in turns. Every exclusion root must evaluate nonintegrally.
   Affine coordinates are modulo the column lattice of `relations`.
   Page the ambient actions with `normalizer(family.id, page)`.
+
+### Special, projective and intermediate type A
+
+Use `ordinaryTypeABranches(request)` after changing the dimension, kernel
+or central attachment. For a based root datum, pass the datum directly.
+The resulting choices include the central basis coordinates and Frobenius
+of the [recognized presentation](central-descent.md). The field index is
+$\gcd(2n,q-\epsilon)$ with $\epsilon=1$ for linear and $-1$ for unitary.
+A required characteristic is part of the field condition.
+
+For example, select the three constituents of a self-twist orbit on
+PSU₃ for even $q$ with $3\mid q+1$. The last two lines specialize the
+same three expressions on the regular class of determinant label zero.
+
+```ts
+import { ordinaryTypeABranches, ordinaryCharacterSelector } from 'tschevie';
+
+const choices = ordinaryTypeABranches({ kind: 'psu', dimension: 3 });
+const group = choices.find((c) => c.group.fieldIndex === 3)!.group;
+const picker = ordinaryCharacterSelector(group);
+const rows = picker
+  .characters()
+  .items.filter(
+    ({ domain: d }) => d.kind === 'determinant' && d.order === 3 && d.slots[0].residue === 0,
+  );
+const regular = picker
+  .classes()
+  .items.find(
+    ({ domain: d, marks }) =>
+      d.kind === 'determinant' &&
+      d.slots.length === 1 &&
+      d.slots[0].partition.join() === '3' &&
+      marks.some((m) => m.kind === 'determinant-class' && m.labelPower === 0),
+  )!;
+const pairs = rows.map((r) => ({ characterId: r.id, classId: regular.id }));
+console.log(...pairs.map((pair) => picker.expression(pair).value.kind));
+const point = { fieldSize: 2, character: [0], classCoordinates: [0] };
+console.log(...pairs.map((pair) => picker.specialize(pair, point).a.coefficients[0]));
+```
+
+```text
+generic generic generic
+1 -1 -1
+```
+
+- Supply one integer per compressed slot in `character` and
+  `classCoordinates`. In degree $e$ a start $k$ represents
+  $\epsilon^{e-1}k/(q^e-\epsilon^e)$ turns. Require its indicated residue
+  modulo `domain.order` $h$, exact orbit length under $\epsilon q$ and
+  disjoint orbits. The decorated spectrum must have exactly the stated
+  symmetry. See [orbit reduction](central-descent.md#orbit-reduction-and-counts)
+  for the maximality test and scalar translations.
+- Expand each slot to `copies` exponents `slope` times the start plus
+  `stride` times the zero-based copy number, using `period` as the new
+  degree. The class starts must give the recorded `determinantExponent`.
+  `obstruction` zero denotes a lifting class. The separate `labelPower`
+  distinguishes determinant cuts. The row index orders the eigenspaces
+  of the normalized intertwiner. Use `selection.determinant` to change
+  `originPower` or `additiveCharacterSquareClass` for a known comparison.
+- For PSL and PSU the finite centre has order $d=\gcd(n,q-\epsilon)$.
+  Each orbit of special classes has size $d/h$ at a fixed cut. Divide
+  both its multiplicity and centralizer by that size. On the dual side
+  $d/h$ scalar-trivial lifts restrict to the same packet. The displayed
+  multiplicity already counts **one** index after this reduction.
+  PGL and PGU include the other determinant cosets as well.
+- A `determinant` phase pairs each indicated argument with the dual
+  turn at `sourceCoordinate` in the expanded list, multiplied by
+  `power` and $(\epsilon q)^{\mathrm{frobeniusPower}}$, then shifted
+  by `shift`. Convert a degree-$e$ turn to its exponent by multiplying by
+  $\epsilon^{e-1}(q^e-\epsilon^e)$. When `condition.kind` is `gauss`,
+  match $q\bmod 4$ and one pair of residues $(p,f)\bmod 4$ for $q=p^f$.
+- Multiply the whole sum once by the
+  [central factor](central-descent.md#central-characters-and-rational-marks)
+  $\exp(2\pi i(w\cdot t+s\xi))$. Here $m$ is `kernelOrder`, $b$ is
+  `kernelCoordinates` and $s=b\cdot w+m\cdot\mathrm{extension}$.
+  The normalized scalar $\xi$ uses the obstruction $j$. For the
+  prime-to-characteristic part $u$ of $m$, take
+  $j(m/u)^{-1}$ modulo $u(q-\epsilon)$ and divide by that modulus.
+  Supply `central.weight` and either `central.torus` in turns or
+  `central.digits` in Smith coordinates. The defaults are zero weight,
+  zero digits in this coset and the first compatible extension.
 
 ### Spin coordinates and comparison marks
 
@@ -160,9 +243,6 @@ The [ordinary coverage matrix](ordinary-coverage.md) lists the native
 routes beyond this selector. The following tasks concern parameter
 generation and transfer to the shared interface.
 
-- For SL, SU and central type-A variants, send primary shapes through
-  the determinant fibres and self-twist orbits of the native catalogs.
-  Keep the rational generator, lifting coset and constituent origin.
 - Similitudes need compatible multiplier returns, scalar twists and
   kernel conditions. Even orthogonal variants also require the product
   of the Witt signs, the two fork frames when distinct, and their
@@ -173,7 +253,7 @@ generation and transfer to the shared interface.
   also need the diagonal matching and independent lifting and Levi
   obstructions. The native [half-spin catalogs](half-spin-classes.md)
   distinguish the image from the full rational group.
-- Central tori, triality and the remaining exceptional catalogs use
+- Triality with central tori and the remaining exceptional catalogs use
   their own chart and transport inputs. The shared selector does not
   infer a primary decomposition from a matrix or identify an external
   table generator.

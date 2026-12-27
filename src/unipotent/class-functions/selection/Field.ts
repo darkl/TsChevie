@@ -1,4 +1,4 @@
-import { typeABranches, resolveTypeA, type TypeAInput } from './type-a/Branches.js';
+import { typeABranches, resolveTypeA, type OrdinaryTypeAInput } from './type-a/Branches.js';
 import type { IntermediateTypeAPresentationOptions } from '../irreducible/type-a/intermediate/CentralPresentation.js';
 import type { OrdinaryTypeAChoice } from './type-a/Types.js';
 import { residues as evenResidues } from '../irreducible/e8/Bases.js';
@@ -91,8 +91,8 @@ export function groupKey(group: OrdinaryGroup): string {
  * ordinaryTypeABranches({kind:'psu',dimension:3}).map(b=>b.group.fieldIndex); // [1, 2, 3, 6]
  */
 export function ordinaryTypeABranches(
-  input: TypeAInput,
-  options?: IntermediateTypeAPresentationOptions,
+  input: OrdinaryTypeAInput,
+  options?: Omit<IntermediateTypeAPresentationOptions, 'maximumTerms'>,
 ): readonly OrdinaryTypeAChoice[] {
   return typeABranches(input, options).map(({ group, field }) => ({
     group,
@@ -103,6 +103,7 @@ export function ordinaryTypeABranches(
 
 /**
  * List the selectable isogenies and field branches without opening a family catalog.
+ * Recompute ordinaryTypeABranches after resizing a determinant family.
  * A Suzuki template admits both parities. An odd G₂ template retains the mod-four phase.
  * @example
  * ordinarySelectionGroups().some(c=>c.group.kind==='gu'&&c.size?.key==='dimension'); // true
@@ -117,14 +118,20 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
       ...(size !== undefined && { size }),
     });
   }
+  const dimension = { key: 'dimension', minimum: 1, step: 1 } as const;
   for (const kind of ['gl', 'gu'] as const) {
-    add({ kind, dimension: 1 }, { key: 'dimension', minimum: 1, step: 1 });
+    add({ kind, dimension: 1 }, dimension);
   }
   for (const kind of ['sl', 'su', 'psl', 'psu', 'pgl', 'pgu'] as const) {
-    choices.push(...ordinaryTypeABranches({ kind, dimension: 3 }));
+    for (const choice of ordinaryTypeABranches({ kind, dimension: 3 })) {
+      choices.push({ ...choice, size: dimension });
+    }
   }
   for (const form of ['linear', 'unitary'] as const) {
-    choices.push(...ordinaryTypeABranches({ kind: 'type-a', dimension: 4, form, kernelOrder: 2 }));
+    const request = { kind: 'type-a', dimension: 4, form, kernelOrder: 2 } as const;
+    for (const choice of ordinaryTypeABranches(request)) {
+      choices.push({ ...choice, size: { key: 'dimension', minimum: 2, step: 2 } });
+    }
   }
   const rank = { key: 'rank', minimum: 1, step: 1 } as const;
   add({ kind: 'so-odd', rank: 1 }, rank);
