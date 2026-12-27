@@ -34,6 +34,19 @@ import {
   type ValueRowParameters,
 } from '../UnipotentFamily.js';
 
+/** The positive square root in the Ree coefficient field. */
+export const root2 = CyclotomicNumber.rootOfUnity(8).sub(CyclotomicNumber.rootOfUnity(8, 3));
+
+/** Express an exact t-polynomial in powers of √Q for Q=2t², including Laurent valuations. */
+export function reeF4FieldPolynomial(value: ValuePolynomial): CyclotomicHalfPolynomial {
+  return new CyclotomicHalfPolynomial(
+    value.coefficients.map((coefficient, i) =>
+      CyclotomicNumber.of(coefficient).mul(root2.pow(-value.valuation - i)),
+    ),
+    value.valuation / 2,
+  );
+}
+
 /**
  * Ree F4 ICC, generalized Green functions and actual values from the shared kernel in t=2^m.
  * All seven stable series retain full geometric local-system indices. Output
@@ -107,7 +120,6 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     if (scales === undefined) {
       const series = this.series(index);
       const data = reeF4CharacterData(series.relativeRank);
-      const root2 = CyclotomicNumber.rootOfUnity(8).sub(CyclotomicNumber.rootOfUnity(8, 3));
       scales = Object.freeze(
         series.localSystems.map(([c], i) => {
           let exponent = this.geometry[c].dimBu;
@@ -152,7 +164,7 @@ export class ReeF4GreenProvider extends RationalValueProvider {
         green.map((row) =>
           Object.freeze(
             row.map((value, i) =>
-              this.toFieldPolynomial(value)
+              reeF4FieldPolynomial(value)
                 .scale(this.greenScale(index, i))
                 .shift(factors.shift / 2),
             ),
@@ -185,24 +197,13 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     return value;
   }
 
-  private toFieldPolynomial(value: ValuePolynomial): CyclotomicHalfPolynomial {
-    const root2 = CyclotomicNumber.rootOfUnity(8).sub(CyclotomicNumber.rootOfUnity(8, 3));
-
-    return new CyclotomicHalfPolynomial(
-      value.coefficients.map((coefficient, i) =>
-        CyclotomicNumber.of(coefficient).mul(root2.pow(-value.valuation - i)),
-      ),
-      value.valuation / 2,
-    );
-  }
-
   private fieldMatrix(
     matrix: readonly (readonly ValuePolynomial[])[],
     scale: (i: number, j: number) => CyclotomicNumber,
   ): ExactICCPolynomialMatrix {
     return Object.freeze(
       matrix.map((row, i) =>
-        Object.freeze(row.map((value, j) => this.toFieldPolynomial(value).scale(scale(i, j)))),
+        Object.freeze(row.map((value, j) => reeF4FieldPolynomial(value).scale(scale(i, j)))),
       ),
     );
   }
@@ -324,7 +325,7 @@ export class ReeF4GreenProvider extends RationalValueProvider {
       springerSeries: this.metadata.springerSeries!,
       rationalClasses: this.rationalClasses,
       block: (index) => this.block(index),
-      fieldPolynomial: (value) => this.toFieldPolynomial(value),
+      fieldPolynomial: reeF4FieldPolynomial,
       columnScale: (index, column) => this.greenScale(index, column),
       expand: (row, index, support, representative) =>
         this.expand(row, index, support, representative),
@@ -359,7 +360,7 @@ export class ReeF4GreenProvider extends RationalValueProvider {
           }
 
           const row = pairing[index].map((value, j) =>
-            this.toFieldPolynomial(value).scale(
+            reeF4FieldPolynomial(value).scale(
               CyclotomicNumber.of(1).div(this.greenScale(0, index).mul(this.greenScale(0, j))),
             ),
           );

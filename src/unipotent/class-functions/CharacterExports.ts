@@ -25,6 +25,17 @@ export type {
   SplitF4Field,
 } from './irreducible/f4/Parameters.js';
 
+export {
+  reeF4Catalog,
+  type ReeF4Catalog,
+  type ReeF4Field,
+  type ReeF4ClassFamily,
+  type ReeF4CharacterFamily,
+} from './irreducible/ree-f4/Catalog.js';
+export type { ReeF4Domain } from './irreducible/ree-f4/Parameters.js';
+export type { ReeF4Type, ReeF4Factor } from './irreducible/ree-f4/Strata.js';
+export type { ReeF4Chart, ReeF4Torus } from './irreducible/ree-f4/Tori.js';
+
 export { reeG2Catalog } from './irreducible/ree-g2/Catalog.js';
 export type {
   ReeG2Catalog,
