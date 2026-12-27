@@ -20,7 +20,7 @@ export interface SymplecticGelfandGraevSelection {
   readonly rank: number;
   /** The partition (2k,(2k-2)^2,...,2^2), with the long part occurring once. */
   readonly partition: readonly number[];
-  /** Supplied odd prime-power field size in the existing safe-integer field domain. */
+  /** Supplied odd prime power of safe-integer characteristic. */
   readonly fieldSize: bigint;
   /** Underlying odd prime. */
   readonly characteristic: number;
@@ -74,7 +74,7 @@ function characters(k: number): SymplecticGelfandGraevSelection['characters'] {
  * A selected label is an input to symplecticInvolutionSeriesExpression, whose
  * ordinary values retain the fixed Gauss root G0. No external row number is assigned.
  * @throws RangeError for invalid k, unsafe natural dimension, missing or invalid marks,
- * or a field outside the existing safe-integer odd prime-power domain.
+ * or a field size other than an odd prime power of safe-integer characteristic.
  * @example symplecticGelfandGraevSelector(4, 9, { longSquareClass: 1, binaryDeterminantSquareClasses: [-1, -1, -1], additiveSquareClass: 1 }).multiplicities; // [0, 1]
  */
 export function symplecticGelfandGraevSelector(

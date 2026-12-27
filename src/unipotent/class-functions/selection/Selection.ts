@@ -1,4 +1,5 @@
 import { ComparisonNeeded } from './Requests.js';
+import { multiplicity } from './Multiplicity.js';
 import { fieldDomain, groupKey } from './Field.js';
 import { exact, polynomial, readPoint, type NativePoint } from './Exact.js';
 import type {
@@ -242,18 +243,22 @@ export function selector<R, C>(
     const { prepared } = previous;
     return { character: r.family, column: c.family, selection, prepared };
   }
+  function familyEntry(id: string) {
+    if (id.startsWith(key + '/character/')) {
+      return characters.lookup(id);
+    }
+    return classes.lookup(id);
+  }
   return {
     group,
     field,
     classes: classes.page,
     characters: characters.page,
+    multiplicity(id: string, fieldSize: number | string) {
+      return multiplicity(field, familyEntry(id).family, fieldSize);
+    },
     normalizer(id: string, page: OrdinaryPageRequest = {}) {
-      let entry;
-      if (id.startsWith(key + '/character/')) {
-        entry = characters.lookup(id);
-      } else {
-        entry = classes.lookup(id);
-      }
+      const entry = familyEntry(id);
       if (entry.actions === undefined) {
         throw new RangeError('Only fixed-centre families stream normalizer matrices');
       }

@@ -2,7 +2,10 @@ import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.
 import { valueProduct } from '../../green/factorization/GreenPolynomials.js';
 import { projectiveSymplecticJordanCentralizer } from '../catalogs/projective/ProjectiveSymplecticJordanData.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
+import type {
+  SymplecticSemisimpleCycleParameter,
+  OddOrthogonalJordanParameter,
+} from '../symbolic/ConstrainedExpressionTypes.js';
 import type { OrdinarySymplecticGroup } from './symplectic/Types.js';
 import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
 import { ClassicalSymbol, type SymbolRows } from '../../classical/characters/ClassicalSymbols.js';
@@ -73,8 +76,16 @@ function* labels(
   }
 }
 
+interface ReciprocalProfile {
+  readonly slots: readonly DecoratedTraceOrbit[];
+  readonly factors: Dual['factors'];
+  labels(): ReturnType<typeof labels>;
+}
+
 /** The signed GL/U primaries and the fixed symbols together determine the rank. */
-export function* reciprocalProfiles(group: Group | OrdinarySymplecticGroup) {
+export function* reciprocalProfiles(
+  group: Group | OrdinarySymplecticGroup,
+): Generator<ReciprocalProfile, void, undefined> {
   for (let rank = 0; rank <= group.rank; rank++) {
     for (const slots of primaryProfiles(group.rank - rank)) {
       const factors = slots.map((d, i) => ({ ...d, character: 'k' + (i + 1) }));
@@ -163,7 +174,10 @@ interface ScalarFibre {
 }
 
 /** Lift the signed columns through the polar quotient with an optional central scalar. */
-export function* symplecticColumns(group: Extract<Group, { kind: 'sp' }>, fibre?: ScalarFibre) {
+export function* symplecticColumns(
+  group: Extract<Group, { kind: 'sp' }>,
+  fibre?: ScalarFibre,
+): Generator<Entry<SymplecticSemisimpleCycleParameter>, void, undefined> {
   const { rank, characteristic } = group;
   const datum = rootdatum('sp', 2 * rank);
   const classes = symplecticClassTypes(datum, { characteristic });
@@ -229,7 +243,10 @@ export function orthogonalRow({ factors, positive, negative }: Dual): Orthogonal
   };
 }
 
-export function* oddColumns(group: Extract<Group, { kind: 'so-odd' }>, fibre?: ScalarFibre) {
+export function* oddColumns(
+  group: Extract<Group, { kind: 'so-odd' }>,
+  fibre?: ScalarFibre,
+): Generator<Entry<OddOrthogonalJordanParameter>, void, undefined> {
   const datum = rootdatum('so', 2 * group.rank + 1);
   const classes = oddOrthogonalClassTypes(datum, { scope: 'all' });
 

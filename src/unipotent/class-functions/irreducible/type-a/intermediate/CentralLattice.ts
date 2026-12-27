@@ -11,6 +11,7 @@ import { compatibleWeight, geometricOrder, mod } from './CentralKernel.js';
 import type {
   IntermediateTypeADomain as Domain,
   IntermediateTypeAClassLift,
+  IntermediateTypeARow,
   IntermediateTypeARowLift,
 } from './CatalogTypes.js';
 
@@ -139,7 +140,14 @@ export function centralLattice(domain: Domain, size: number | bigint) {
     return { torusWeight, scalarWeight: target, extension: Number(l), shift: new Rational(k, Q) };
   }
 
-  function* extensions(w: Vector, e: bigint) {
+  function* extensions(
+    w: Vector,
+    e: bigint,
+  ): Generator<
+    Pick<IntermediateTypeARow, 'extension' | 'scalarWeight' | 'torusWeight'>,
+    void,
+    undefined
+  > {
     const base = dot(b, w);
     for (let i = 0n; i < ell; i++) {
       const scalarWeight = base + m * i;

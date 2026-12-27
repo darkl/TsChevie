@@ -233,8 +233,9 @@ record the native reference outputs and conventions.
 `rationalSemisimpleClasses(ambient, s, q)` computes the rational classes
 inside the geometric orbit of s. Supply a split `RootDatum` or an ordinary
 `RootDatumCoset`, a point owned by its underlying datum, and a prime power q.
-The field size uses the existing safe-integer range; orders and torsion
-coordinates use exact bigint arithmetic. The constructor checks that the
+Use a safe integer or `bigint` for the field size and a safe integer for
+the characteristic. Orders and torsion coordinates use exact bigint
+arithmetic. The constructor checks that the
 point's order is prime to the defining characteristic and that its orbit is
 Frobenius-stable.
 

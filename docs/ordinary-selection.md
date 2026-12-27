@@ -59,6 +59,30 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 0 0
 ```
 
+### Checking existence at a given field
+
+Call `selector.multiplicity(id, q)` with either family ID. The result
+is an exact decimal string. For the split principal series above,
+`gl.multiplicity(characterId, 2)` gives `'0'` and
+`gl.multiplicity(characterId, 5)` gives `'6'`. An invalid prime power
+or a field outside the selected branch raises a `RangeError`.
+
+This operation tests every orbit capacity and evaluates the family count,
+including determinant, stabilizer and fusion conditions. It counts the
+whole family across its permitted charts. A positive count does not
+certify a particular chart, tuple or comparison. Use `specialize` to
+check a supplied point. Neither operation is needed to form the symbolic
+expression.
+
+Use a decimal string for a field size beyond the safe integer range.
+Family counts use bigint sizes and primes. The prime test uses the first
+twelve bases in the range proved by
+[Sorenson and Webster, Theorem 1.1](https://arxiv.org/abs/1509.00864).
+Larger candidate primes can be slow because the exact fallback uses
+trial division. Native specializations store the characteristic as a
+safe integer. They can use much larger extension fields, subject to
+the memory and indexing costs of any explicit cyclotomic conductor.
+
 ## Choosing a family
 
 | Group input                                                              | Families and parameters                                                                                                                                                                                  |

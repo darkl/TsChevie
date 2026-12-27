@@ -746,9 +746,10 @@ for (const { dimension, partition } of [
 ```
 
 `rationalClassCounts(q)` returns an immutable array parallel to `classes` for
-odd-characteristic Spin and half-spin. The field is an odd prime power within
-the safe integer range and must match the recorded characteristic; generic
-records with characteristic zero accept every such odd field. The provider
+odd-characteristic Spin and half-spin. Supply an odd prime power as a safe
+integer or `bigint`. Its characteristic must be a safe integer and agree
+with any recorded prime. Generic records with characteristic zero accept
+every such odd field. The provider
 selects the full isogeny and the graph action before counting. Triality also
 provides this operation, retaining its chosen odd- or characteristic-two branch;
 its simply connected geometric components and rational counts are checked by the

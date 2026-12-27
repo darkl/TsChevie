@@ -304,7 +304,7 @@ export class UnipotentClasses {
    * Available for tori, split/unitary type A, ordinary split B/C/D, odd order-two D, triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists, and split/Ree F4. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
-   * q is a prime power within the safe integer range, compatible with the recorded
+   * q is a prime power of safe-integer characteristic, compatible with the recorded
    * characteristic. Odd Spin/half-spin uses its Clifford correspondence; characteristic-two
    * records use ordinary B/C/D metadata. Triality retains its selected
    * odd- or characteristic-two branch. Generic triality records use odd characteristic.

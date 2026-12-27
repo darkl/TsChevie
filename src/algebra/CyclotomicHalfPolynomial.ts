@@ -42,7 +42,8 @@ export class CyclotomicRadicalValue {
   ) {
     let constant = CyclotomicNumber.of(a),
       coefficient = CyclotomicNumber.of(b);
-    const root = new QuadraticNumber(0, 1, radicand);
+    // Integral powers of q need no squarefree decomposition of the field size.
+    const root = new QuadraticNumber(0, Number(!coefficient.isZero), radicand);
 
     constant = constant.add(coefficient.mul(root.a));
     coefficient = coefficient.mul(root.b);

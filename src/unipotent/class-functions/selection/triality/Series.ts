@@ -26,7 +26,22 @@ const providers = {
 };
 const rankOne = ['trivial', 'steinberg'] as const;
 
-export function* seriesRows({ derived: G }: Frame, p: Stratum['parameter']) {
+type Builder =
+  | typeof trialityRegularTorusCharacterExpression
+  | typeof trialityJordanUnipotentValue
+  | typeof trialityInvolutionCharacterExpression
+  | (typeof providers)[keyof typeof providers][keyof typeof providers.split];
+
+/** A dual label together with its evaluator on the marked triality class. */
+export interface Row {
+  readonly label: string;
+  make(c: TrialityOrdinaryClass): ReturnType<Builder>;
+}
+
+export function* seriesRows(
+  { derived: G }: Frame,
+  p: Stratum['parameter'],
+): Generator<Row, void, undefined> {
   switch (p.kind) {
     case 'regular':
       yield {
@@ -75,4 +90,3 @@ export function* seriesRows({ derived: G }: Frame, p: Stratum['parameter']) {
       }
   }
 }
-export type Row = ReturnType<typeof seriesRows> extends Generator<infer T> ? T : never;

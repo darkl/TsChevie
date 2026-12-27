@@ -110,8 +110,8 @@ export interface ValueTableLabels extends ValueRowParameters {
 /**
  * An exact integer matrix at q=p^f, together with rational class sizes and labels.
  * scalar[row][column] and cardClass[column] use the displayed row and column orders.
- * Input field sizes are safe integer prime powers, including bigint inputs;
- * output values and class sizes have unrestricted bigint precision.
+ * Input sizes are prime powers of safe-integer characteristic. Use bigint for large sizes.
+ * Output values and class sizes have unrestricted bigint precision.
  */
 export interface NumericValueTable extends ValueTableLabels {
   readonly scalar: readonly (readonly bigint[])[];

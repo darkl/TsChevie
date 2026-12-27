@@ -78,7 +78,7 @@ export function greenTable(input: ValueInput, options?: ValueTableOptions): Symb
  * Compute a supported rational Green table at the prime power fieldSize=p^f, returning bigint entries.
  * A group input selects its characteristic from fieldSize; a UnipotentClasses input retains
  * its recorded characteristic. Row and rational-class column conventions match the symbolic table.
- * Field sizes are safe integer prime powers, including bigint inputs.
+ * Field sizes are prime powers of safe-integer characteristic. Use bigint for large sizes.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  */
@@ -236,7 +236,7 @@ export function unipotentValues(input: ValueInput, options?: ValueTableOptions):
  * Evaluate supported unipotent-character values at the prime power fieldSize=p^f, as bigint entries.
  * A group input selects its characteristic from fieldSize; an explicit class record keeps its
  * selected characteristic. Labels follow the symbolic table, including nonuniform characters.
- * Field sizes are safe integer prime powers, including bigint inputs.
+ * Field sizes are prime powers of safe-integer characteristic. Use bigint for large sizes.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */

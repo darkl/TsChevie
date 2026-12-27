@@ -97,7 +97,7 @@ export function fixedCentre(
     exclusions: rationalMatrix(d.exclusions),
     normalizerOrder,
   };
-  function* actions() {
+  function* actions(): Generator<OrdinaryRationalMatrix, void, undefined> {
     for (const action of source()) {
       yield rationalMatrix(action);
     }

@@ -369,6 +369,9 @@ export interface OrdinaryCharacterSelector {
   classes(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
   /** Enumerate ordinary rows, retaining both members of ordered pairs. */
   characters(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
+  /** Count the orbits in a row or class family at q, as an exact decimal string.
+   * Returns '0' for an empty family. Throws for an invalid field or an off-branch q. */
+  multiplicity(id: string, fieldSize: number | string): string;
   /** Page the normalizer action on the ambient point columns of an affine or Smith chart. */
   normalizer(id: string, page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryRationalMatrix>;
   /** Ask for the next rational comparison after selecting any connected columns.

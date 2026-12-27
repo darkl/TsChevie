@@ -43,7 +43,7 @@ export function integer(x: number | string): bigint {
   throw new RangeError('Use a safe integer or a decimal integer string');
 }
 
-function turn(x: number | string) {
+export function turn(x: number | string): Rational {
   if (typeof x === 'string' && /^-?\d+\/\d+$/.test(x)) {
     const [n, d] = x.split('/');
     return new Rational(BigInt(n), BigInt(d));

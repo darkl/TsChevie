@@ -63,7 +63,7 @@ export class SemisimpleClasses {
   readonly ambient: RootDatumCoset;
   /** Original ambient datum, including every central direction and coupled isogeny. */
   readonly W: RootDatum;
-  /** Prime-power field size retained as bigint in the established safe-integer field range. */
+  /** Prime-power field size retained as bigint. The characteristic is a safe integer. */
   readonly fieldSize: bigint;
   /** Rational maximal tori in twistings' ambient-word shortlex order, with finite Smith structures. */
   readonly tori: readonly RationalSemisimpleTorus[];

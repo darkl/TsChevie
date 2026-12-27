@@ -213,9 +213,9 @@ q + 1
 ```
 
 The variable **q is the field size**. `specialize(q)` returns a new immutable
-table. A numeric q must be a prime power representable as a safe integer,
-including when supplied as `bigint`; output values have unrestricted bigint
-precision. A recorded characteristic must agree with q.
+table. Supply a prime power as a safe integer or `bigint`. The characteristic
+must be a safe integer and agree with any recorded prime. Output values
+have unrestricted bigint precision.
 
 `ValuePolynomial` is `LaurentPolynomial | RationalLaurentPolynomial`. Both have
 `coefficient(exponent)`, `evaluate(q)`, `equals`, `toJSON`, `toString`, `degree`

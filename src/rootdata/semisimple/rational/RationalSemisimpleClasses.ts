@@ -32,7 +32,7 @@ export class RationalSemisimpleClasses {
   readonly W: RootDatum;
   /** Original representative of the common geometric orbit. */
   readonly element: SemisimpleElement;
-  /** Prime-power field size retained exactly; inputs use the established safe-integer field range. */
+  /** Prime-power field size retained exactly. The characteristic is a safe integer. */
   readonly fieldSize: bigint;
   /** qF(element), before the Weyl transporter is applied. */
   readonly frobeniusImage: SemisimpleElement;
@@ -139,7 +139,7 @@ export class RationalSemisimpleClasses {
 /**
  * Compute rational splitting of one given torsion torus orbit under an ordinary qF.
  * Supply a split datum or its full Frobenius coset, the same-owner torus point,
- * and a safe prime-power field size. Labels are component cocycles relative to
+ * and a prime power of safe-integer characteristic. Labels are component cocycles relative to
  * the chosen transporter; Frobenius forms and exact orders retain every class.
  * @throws RangeError for incompatible ownership, invalid field/limit/transporter,
  * characteristic torsion, or a geometric orbit that is not Frobenius-stable.

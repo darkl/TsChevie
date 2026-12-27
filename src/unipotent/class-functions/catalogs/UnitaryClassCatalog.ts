@@ -80,7 +80,7 @@ export interface UnitaryClassInfo {
   readonly classSize: LaurentPolynomial;
   /**
    * Test orbit availability without enumerating eigenvalues or the other profiles.
-   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   * @throws RangeError unless fieldSize is a prime power of safe-integer characteristic.
    */
   classExists(fieldSize: number | bigint): boolean;
 }
@@ -94,7 +94,7 @@ export interface UnitaryJordanExpression
   readonly classInfo: UnitaryClassInfo;
   /**
    * Test the availability of the primary orbits independently of this torus and character.
-   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   * @throws RangeError unless fieldSize is a prime power of safe-integer characteristic.
    */
   classExists(fieldSize: number | bigint): boolean;
 }
@@ -269,7 +269,7 @@ export class UnitaryClassCatalog {
 
   /**
    * Stream the families of positive multiplicity and exact cardinalities at q.
-   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   * @throws RangeError unless fieldSize is a prime power of safe-integer characteristic.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericUnitaryClassInfo, void, undefined> {
     return this.#numeric(finiteField(fieldSize, 0).q);
@@ -294,7 +294,7 @@ export class UnitaryClassCatalog {
 
   /**
    * Count all individual conjugacy classes of U_n(fieldSize).
-   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   * @throws RangeError unless fieldSize is a prime power of safe-integer characteristic.
    */
   classCount(fieldSize: number | bigint): bigint {
     return this.classCountPolynomial.evaluate(finiteField(fieldSize, 0).q).toBigInt();
