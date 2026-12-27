@@ -469,3 +469,9 @@ export type {
   EvenE7Series,
   EvenE7ClassFamily,
 } from './irreducible/e7/Domains.js';
+export {
+  evenE7Character,
+  type EvenE7Options,
+  type EvenE7Expression,
+  type EvenE7Term,
+} from './irreducible/e7/Values.js';

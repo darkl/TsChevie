@@ -1,9 +1,9 @@
 import { Rational } from '../../../../algebra/Rational.js';
 import { classicalFrames, type E6Factor, type LocalModel } from '../e6/Factors.js';
-import { adjointE6Green, e6Pairing } from '../e6/Green.js';
+import { adjointE6Green, e6Pairing, type AdjointE6Green } from '../e6/Green.js';
 import { e6Weyl } from '../e6/Weyl.js';
 import type { EvenE7Domain } from './Domains.js';
-import { evenE7Green, fourier } from './Green.js';
+import { evenE7Green, fourier, type EvenE7Green } from './Green.js';
 import { ambientTori } from './Reflection.js';
 
 const models = new Map<string, LocalModel>();
@@ -15,7 +15,7 @@ function exceptional(type: string, twisted: boolean): LocalModel {
   }
   const ambient = type === 'E7';
   const delta = ([1, -1] as const)[Number(twisted)];
-  let data: ReturnType<typeof evenE7Green> | ReturnType<typeof splitValues>;
+  let data: EvenE7Green | AdjointE6Green;
   let slots: number[],
     classLabels: readonly string[],
     values: LocalModel['values'],
@@ -27,7 +27,7 @@ function exceptional(type: string, twisted: boolean): LocalModel {
     classLabels = data.marks.map((c) => c.label);
     values = data.principal;
   } else {
-    data = splitValues(twisted);
+    data = adjointE6Green((['split', 'twisted'] as const)[Number(twisted)]);
     slots = [25, 27, 26];
     S = e6Pairing(delta);
     classLabels = data.classSizes.map((_, i) => 'u' + i);
@@ -63,9 +63,6 @@ function exceptional(type: string, twisted: boolean): LocalModel {
   };
   models.set(key, model);
   return model;
-}
-function splitValues(twisted: boolean) {
-  return adjointE6Green((['split', 'twisted'] as const)[Number(twisted)]);
 }
 const cache = new WeakMap<EvenE7Domain, readonly E6Factor[]>();
 /** Embedded component cycles. In ambient E₇ only the pure degrees use model.values. */

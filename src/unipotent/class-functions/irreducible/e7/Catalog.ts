@@ -5,6 +5,7 @@ import { rationalValue } from '../../../green/factorization/GreenPolynomials.js'
 import { productIndices } from '../../../products/ProductCombinatorics.js';
 import { connectedRows, tensor } from '../e6/Jordan.js';
 import { domains, type EvenE7Field, type EvenE7ClassFamily, type EvenE7Series } from './Domains.js';
+import { evenE7Character, type EvenE7Options, type EvenE7Expression } from './Values.js';
 import { frame } from './Factors.js';
 
 /** Rational unipotent label on the first returns inside a semisimple centralizer. */
@@ -24,6 +25,8 @@ export interface EvenE7Character {
   readonly label: string;
   readonly indices: readonly number[];
   readonly degree: Fraction;
+  /** Pair with a marked rational class before fixing either set of torus coordinates. */
+  expression(column: EvenE7Class, options?: EvenE7Options): EvenE7Expression;
 }
 
 /** Sum domain.multiplicity once per row or class, including each cubic mark. */
@@ -66,7 +69,16 @@ function jordan(domain: EvenE7ClassFamily) {
 }
 function rows(domain: EvenE7Series): EvenE7Character[] {
   return connectedRows(frame(domain), domain.semisimpleDegree).map(({ label, degree, indices }) => {
-    return Object.freeze({ domain, label, degree, indices: Object.freeze(indices) });
+    const item: EvenE7Character = Object.freeze({
+      domain,
+      label,
+      degree,
+      indices: Object.freeze(indices),
+      expression(column: EvenE7Class, options: EvenE7Options = {}): EvenE7Expression {
+        return evenE7Character(item, column, options);
+      },
+    });
+    return item;
   });
 }
 const catalogs = new Map<string, EvenE7Catalog>();

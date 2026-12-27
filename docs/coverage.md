@@ -17,6 +17,7 @@ to find the input requirements for each group, or start with a
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
 - [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md), [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values) and [Ree ²F₄](ree-f4.md)
 - E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
+- [E₇ in characteristic two](e7-even.md) on both integral lattices
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1457,6 +1458,21 @@ and translation of the rational unipotent part are independent inputs
 on the cover. At odd primes the quadratic sign at 6,2 is also independent.
 `translateE6Class` returns a central translate in the same
 frame, accounting for changes of the unipotent label.
+
+### E₇ in characteristic two
+
+[`evenE7Catalog({qMod3, isogeny})`](e7-even.md) pairs all ordinary rows with
+intrinsically marked Jordan classes. Use `qMod3: 2` for odd exponents of two
+and `1` for even exponents. The adjoint and simply connected lattices give
+the same finite group. Their torus coordinates are paired in opposite orders.
+The 356 semisimple families per residue include distinct embeddings with
+the same torus order. The count of ordinary classes at two is 531.
+
+`row.expression(column)` includes the D₄ inductions, the cubic pairs and the
+two exceptional regular terms. `evenE7Green()` gives the principal matrix,
+unipotent class weights and the ten signed rows. Rational marks use the
+origins in the [guide](e7-even.md#rational-marks). Comparing an external
+generator or representative requires its orientation in these coordinates.
 
 ## Root datum conventions and names
 

@@ -10,6 +10,7 @@ import { arms } from '../e6/Catalog.js';
 import { smithCentre } from '../e6/Centres.js';
 import { coordinates, type E6Chart } from '../e6/Parameters.js';
 import { fixedCentres } from './Centres.js';
+import { ambient } from './Reflection.js';
 import { invert, transporters, type Action } from './Weyl.js';
 
 /** Characteristic two. The lattices differ, with the same fixed group under the central isogeny. */
@@ -22,6 +23,7 @@ export interface EvenE7Field {
 export type EvenE7Chart = E6Chart;
 /** Open centre with its rational Weyl equivalence in one integral lattice. */
 export interface EvenE7Domain {
+  readonly side: 'class' | 'character';
   readonly field: Required<EvenE7Field>;
   /** Common key for the two paired frames. */
   readonly id: string;
@@ -42,7 +44,7 @@ export interface EvenE7Domain {
   /** Verify the field branch, integer coordinates and open conditions. */
   point(size: number | bigint, k?: readonly (number | bigint)[], chart?: number): SemisimpleElement;
   /** Iterate the rational chamber action on point columns, modulo the lattice. */
-  actions(): Iterable<Matrix>;
+  actions(): Iterable<Matrix, void, void>;
 }
 /** Semisimple class family before choosing a unipotent mark. */
 export interface EvenE7ClassFamily extends EvenE7Domain {
@@ -55,7 +57,7 @@ export interface EvenE7Series extends EvenE7Domain {
   readonly semisimpleDegree: Poly;
 }
 
-const adjoint = spets(rootdatum('E7'));
+const adjoint = spets(ambient);
 const cover = spets(rootdatum('E7sc'));
 const order = connectedOrderPolynomial(adjoint);
 
@@ -85,7 +87,7 @@ function embed(
 ) {
   let cache = embeddings.get(parent);
   if (cache === undefined) {
-    cache = new Map();
+    cache = new Map<string, RootDatumSubcoset>();
     embeddings.set(parent, cache);
   }
   let c = cache.get(id);
@@ -131,7 +133,7 @@ export function domains(field: Required<EvenE7Field>) {
         multiplicity,
         normalizerOrder: denominator,
         ...coordinates({ form: 'split', qMod3: field.qMod3 }, centralizer, centre, []),
-        *actions(): Iterable<Matrix> {
+        *actions(): Iterable<Matrix, void, void> {
           for (const g of transporters(p, p, base)) {
             yield action(g, parent === cover);
           }

@@ -1,11 +1,11 @@
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { type LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import { type Matrix } from '../../../../algebra/Matrix.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { centreAction, centreMarks, smithCentre } from '../e6/Centres.js';
+import { ambient } from './Reflection.js';
 import { strata, type Flat, type Action, type Return } from './Weyl.js';
 
-const roots = rootdatum('E7').roots;
+const { roots } = ambient;
 const bits = roots.map((_, i) => 1n << BigInt(i % 63));
 const axes = [0, 1, 2, 3, 4, 5, 6];
 type Counts = readonly [Poly, Poly];

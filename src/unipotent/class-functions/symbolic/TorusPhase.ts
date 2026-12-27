@@ -196,7 +196,7 @@ function cyclicColumn(values: Residues): bigint[] {
 
 /** Check both parameter domains even for a zero expression, then pair each exponent with its coefficient. */
 export function torusEvaluation(
-  terms: readonly { readonly coefficient: Poly; readonly theta: PolynomialChart }[],
+  terms: Iterable<{ readonly coefficient: Poly; readonly theta: PolynomialChart }>,
   validate: (size: number | bigint, character: Residues, eigenvalues: Residues) => void,
   coordinates: (values: Residues) => readonly bigint[] = cyclicColumn,
 ): TorusEvaluation {

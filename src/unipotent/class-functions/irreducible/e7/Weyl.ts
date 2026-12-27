@@ -1,9 +1,7 @@
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { rootSubsystem } from '../../../../rootdata/RootSubsystem.js';
 import { reducedWord } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { ambientTori, minuscule } from './Reflection.js';
+import { ambient as W, ambientTori, minuscule } from './Reflection.js';
 
-const W = rootdatum('E7');
 const simple = [0, 1, 2, 3, 4, 5, 6];
 const identity = W.roots.map((_, i) => i);
 const bits = identity.map((i) => 1n << BigInt(i % 63));
@@ -62,12 +60,14 @@ function stabilizer() {
 let subgroup: Action[] | undefined;
 const reps = minuscule.reps.map((p) => Uint8Array.from(p));
 
-/** Iterate all A with DA=AS in the adjoint basis and preserving the indicated chamber. */
+/** Iterate all A with DA=AS in the adjoint basis. A base imposes chamber stability.
+ * The optional positive roots select left coset representatives. */
 export function* transporters(
   D: Action,
   S: Action,
   base: readonly number[] = [],
-): Generator<Action> {
+  positive: readonly number[] = [],
+): Generator<Action, void, void> {
   subgroup ??= stabilizer();
   for (const r of reps) {
     const needed = invert(r);
@@ -84,6 +84,11 @@ export function* transporters(
       }
       for (let j = 0; j < 7; j++) {
         if (p[D[j]] !== target[p[j]]) {
+          continue next;
+        }
+      }
+      for (let j = 0; j < positive.length; j++) {
+        if (r[p[positive[j]]] >= 63) {
           continue next;
         }
       }

@@ -87,7 +87,8 @@ const firstDegrees = [
   8, 15, 10, 13, 12, 11,
 ];
 
-const ambient = rootdatum('E7');
+/** Common adjoint root order for all Weyl computations. */
+export const ambient = rootdatum('E7');
 const identity = ambient.roots.map((_, i) => i);
 
 // The minuscule orbit gives both a reflection-ring seed and a transversal

@@ -50,14 +50,15 @@ export function pairing(x: E6Chart, y: E6Chart) {
   const cancel = x.denominator.divExact(scale);
   const denominator = y.denominator.mul(scale);
   const weights = new Map<Matrix, Poly[][]>();
-  const positions = new Map<readonly number[], Poly[]>();
+  const positions = new Map<string, Poly[]>();
   function project(r: readonly number[]) {
-    let result = positions.get(r);
+    const key = r.join();
+    let result = positions.get(key);
     if (result === undefined) {
       result = y.numerator[0].map((_, j) =>
         r.reduce((s, a, i) => s.add(y.numerator[i][j].mul(a)), ZERO),
       );
-      positions.set(r, result);
+      positions.set(key, result);
     }
     return result;
   }
