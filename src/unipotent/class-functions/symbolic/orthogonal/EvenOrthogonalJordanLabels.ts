@@ -71,7 +71,8 @@ interface FixedOrbits {
   minusOne?: EvenOrthogonalBlockOrbit;
 }
 
-function markedBlocks(orbits: FixedOrbits, labels: EvenOrthogonalConnectedLabels) {
+/** Realize one compatible tuple in a pair of fixed-space orbits. */
+export function markedBlocks(orbits: FixedOrbits, labels: EvenOrthogonalConnectedLabels) {
   const result: { plusOne?: EvenOrthogonalJordanBlock; minusOne?: EvenOrthogonalJordanBlock } = {};
   if (orbits.plusOne !== undefined && labels.plusOne !== undefined) {
     result.plusOne = blockParameter(orbits.plusOne, labels.plusOne);
@@ -98,7 +99,7 @@ function tuple(orbits: FixedOrbits, first: number, second: number): EvenOrthogon
  * occupied spaces. Local indices are 0,1 on a very-even pair and 0 on a
  * fixed label. Odd parity reverses the last occupied pair of a split orbit.
  */
-function connectedTuples(
+export function connectedTuples(
   orbits: FixedOrbits,
   orientation: Orientation,
 ): readonly EvenOrthogonalConnectedLabels[] {

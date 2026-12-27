@@ -28,7 +28,7 @@ export interface OrdinarySymplecticClass {
   readonly selfDualFixed?: boolean;
 }
 
-/** Integral numerator of a dependent PGSp exponent b = (constant − sum weights[i] k[i])/2. */
+/** Integral numerator of a dependent projective similitude exponent b = (constant − sum weights[i] k[i])/2. */
 export interface OrdinaryMultiplierSolution {
   readonly solution: 0 | 1;
   readonly constant: OrdinaryPolynomial;

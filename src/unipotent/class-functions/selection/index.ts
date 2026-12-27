@@ -1,3 +1,5 @@
+import { orthogonalSelector } from './orthogonal/Values.js';
+export type * from './orthogonal/Types.js';
 import { tits } from './Tits.js';
 import { exceptionalCentres } from './ExceptionalCentres.js';
 export type * from './ExceptionalTypes.js';
@@ -42,6 +44,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   pgsp: symplecticOptions,
   sp: ['rank', 'characteristic'],
   'so-odd': ['rank'],
+  orthogonal: ['group', 'form', 'dimension', 'characteristic', 'qMod4'],
   spin: spinOptions,
   omega: spinOptions,
   plane: ['group', 'form', 'qMod4'],
@@ -59,7 +62,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
 /**
  * Open a symbolic catalog on a field branch, retaining its native parameter order.
  * Pass the returned IDs to expression before choosing q. The result can be sent from a worker as JSON.
- * For type A and symplectic groups, maximumTerms controls the native expansion separately from message paging.
+ * For type A, symplectic and orthogonal groups, maximumTerms controls the native expansion separately from message paging.
  * @throws RangeError for incompatible group, size or field options.
  * @example
  * const picker=ordinaryCharacterSelector({kind:'gl',dimension:3});
@@ -83,9 +86,9 @@ export function ordinaryCharacterSelector(
   if (maximumTerms !== undefined) {
     if (
       !('fieldIndex' in group) &&
-      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp'].includes(group.kind)
+      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal'].includes(group.kind)
     ) {
-      throw new RangeError('maximumTerms applies to type A and symplectic expansions');
+      throw new RangeError('maximumTerms applies to type A, symplectic and orthogonal expansions');
     }
     enumerationBudget(maximumTerms, 'maximumTerms');
   }
@@ -117,6 +120,8 @@ export function ordinaryCharacterSelector(
         return reciprocal(group, maximumTerms);
       }
       return symplecticSelector(group, maximumTerms);
+    case 'orthogonal':
+      return orthogonalSelector(group, maximumTerms);
     case 'spin':
     case 'omega':
       return spin(group);

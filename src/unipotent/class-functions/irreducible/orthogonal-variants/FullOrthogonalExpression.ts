@@ -20,6 +20,48 @@ import {
   orthogonalSourceTerms,
 } from './OrthogonalSimilitudeSource.js';
 
+import type {
+  EvenOrthogonalSimilitudeCharacter,
+  EvenOrthogonalSimilitudeIsometryClass,
+} from './OrthogonalSimilitudeTypes.js';
+
+/** Combine a graph pair on SO or take the signed outer trace in the same frame. */
+export function fullIsometrySum(
+  input: RootDatum | RootDatumCoset,
+  character: EvenOrthogonalSimilitudeCharacter['orthogonal'],
+  parameter: EvenOrthogonalSimilitudeIsometryClass,
+  extension: OrthogonalExtension,
+  maximumTerms: number = 100_000,
+) {
+  const sources = orthogonalSimilitudeSources(
+    { kind: 'go', specialOrthogonal: input },
+    { orthogonal: character, extension },
+    parameter,
+    maximumTerms,
+  );
+  const source = sources[0];
+  const { characterCoordinates, characterConditions, conditions } = source;
+  const sum = {
+    character: source.character,
+    characterCoordinates,
+    characterConditions,
+    conditions,
+    degree: polynomialCombination(sources.map((s) => [s.degree, 1])),
+    terms: orthogonalSourceTerms(sources, maximumTerms),
+  };
+  return {
+    ...sum,
+    source,
+    specialize(options: DeligneLusztigExpressionSpecialization) {
+      return specializeOrthogonalCharacter(
+        sum,
+        source.parameter.cycles.map((c) => c.element),
+        options,
+      );
+    },
+  };
+}
+
 /** Ordinary O character on a marked class of either component at even q.
  * The same expression gives the PGO value at its unique isometry representative. */
 export class EvenOrthogonalFullCharacterExpression {
@@ -47,13 +89,8 @@ export class EvenOrthogonalFullCharacterExpression {
     extension: OrthogonalExtension,
     maximumTerms: number = 100_000,
   ) {
-    const sources = orthogonalSimilitudeSources(
-      { kind: 'go', specialOrthogonal: input },
-      { orthogonal: character, extension },
-      parameter,
-      maximumTerms,
-    );
-    const source = sources[0];
+    const sum = fullIsometrySum(input, character, parameter, extension, maximumTerms);
+    const { source } = sum;
     this.group = source.group;
     if (source.coset !== undefined) {
       this.coset = source.coset;
@@ -67,11 +104,11 @@ export class EvenOrthogonalFullCharacterExpression {
     } else {
       throw new RangeError('Select a characteristic-two orthogonal class');
     }
-    this.degree = polynomialCombination(sources.map((s) => [s.degree, 1]));
+    this.degree = sum.degree;
     this.characterCoordinates = source.characterCoordinates;
     this.characterConditions = source.characterConditions;
     this.conditions = source.conditions;
-    this.terms = orthogonalSourceTerms(sources, maximumTerms);
+    this.terms = sum.terms;
     Object.freeze(this);
   }
 

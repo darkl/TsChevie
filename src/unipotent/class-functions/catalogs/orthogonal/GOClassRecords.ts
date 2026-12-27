@@ -6,6 +6,8 @@ import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters
 import { goClass } from '../../irreducible/gso/full/GOClassParameters.js';
 import { nonsquarePrimaries, squareScalars } from '../../irreducible/gso/GSOClass.js';
 import type { GOClass } from '../../irreducible/gso/GSOTypes.js';
+import type { SignedEigenvalueCycle } from '../../symbolic/ConstrainedExpressionTypes.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import type { OrthogonalBlockOrbit } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
@@ -159,8 +161,20 @@ function checkRepresentative(info: GOClassInfo, options: SpectrumSpecialization)
     conditions,
     options,
   );
+  validateOrthogonalScalarOrder(profile, info.selfDualFixed, cycles, mu, fieldSize, values);
+}
+
+/** Compare the decorated trace set after testing the fixed-space labels in the target group. */
+export function validateOrthogonalScalarOrder(
+  profile: Pick<GOClassProfile, 'primary' | 'scalarOrder'>,
+  selfDualFixed: boolean,
+  cycles: readonly SignedEigenvalueCycle[],
+  mu: SymbolicElement,
+  fieldSize: bigint,
+  values: ReturnType<typeof validatedEigenvalues>['values'],
+): void {
   let order = 1;
-  if (info.selfDualFixed) {
+  if (selfDualFixed) {
     order = 2;
     if (cycles.length > 0) {
       const points = cycles.flatMap((cycle, i) =>

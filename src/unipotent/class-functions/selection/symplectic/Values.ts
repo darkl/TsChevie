@@ -1,12 +1,11 @@
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import { q } from '../../../../algebra/LaurentPolynomial.js';
+import { validateStarts, descendTerm, multiplierExponent } from '../ReciprocalDescent.js';
 import { symplecticCharacterExpression } from '../../irreducible/even-symplectic/SymplecticCharacterExpression.js';
 import type {
   SymplecticCharacterTerm,
   SymplecticJordanCharacter,
 } from '../../irreducible/even-symplectic/EvenCharacterTypes.js';
-import { scalarCharacterExponent } from '../../irreducible/even-symplectic/EvenCharacterSpecialization.js';
 import { symplecticValueForm } from '../../irreducible/SymplecticValueForms.js';
 import { isometryValue } from '../Reciprocal.js';
 import { primary } from '../Primary.js';
@@ -85,11 +84,7 @@ function freeTerm(row: Row, term: SymplecticCharacterTerm) {
   if (multiplier === undefined) {
     return free;
   }
-  const argument = args.pop();
-  if (argument === undefined) {
-    throw new Error('Missing PGSp multiplier argument');
-  }
-  return { ...free, multiplier: { ...multiplier, argument } };
+  return descendTerm(free, multiplier);
 }
 
 /** Substitute the same plane and multiplier exponents in the native specialization.
@@ -99,21 +94,8 @@ function exponents(group: OrdinarySymplecticGroup, row: Row, point: NativePoint)
   if (group.characteristic === 2) {
     return character;
   }
-  if (size < 3n || size % 4n !== BigInt(group.qMod4)) {
-    throw new RangeError('Field size lies outside the selected residue modulo four');
-  }
   const { slots, negative, multiplier } = row.domain;
-  for (const [i, slot] of slots.entries()) {
-    const k = character[i];
-    if (slot.quadratic !== undefined && (k % 2n === 0n) !== (slot.quadratic === 1)) {
-      throw new RangeError('Determinant exponent has the wrong parity for this orbit pool');
-    }
-    if (slot.degree === 1 && (2n * k) % (size - BigInt(slot.sign)) === 0n) {
-      throw new RangeError(
-        'A free reciprocal orbit excludes trivial and isolated quadratic characters',
-      );
-    }
-  }
+  validateStarts(group.qMod4, slots, point);
   if (group.kind === 'psp') {
     return character;
   }
@@ -122,21 +104,7 @@ function exponents(group: OrdinarySymplecticGroup, row: Row, point: NativePoint)
     digits.splice(slots.length, 0, row.offset.evaluate(size).toBigInt());
   }
   if (multiplier !== undefined) {
-    const weight = scalarCharacterExponent(
-      {
-        kind: 'scalar-trivial',
-        weights: multiplier.weights,
-        modulus: q.sub(1),
-        offset: row.offset,
-      },
-      size,
-      character,
-    );
-    const numerator = BigInt(multiplier.solution) * (size - 1n) - weight;
-    if (numerator % 2n !== 0n) {
-      throw new RangeError('No scalar-trivial multiplier twist on the marked row');
-    }
-    digits.push(numerator / 2n);
+    digits.push(multiplierExponent(multiplier, row.offset, point));
   }
   return digits;
 }

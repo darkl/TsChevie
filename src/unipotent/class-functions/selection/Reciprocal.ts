@@ -1,3 +1,6 @@
+import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { valueProduct } from '../../green/factorization/GreenPolynomials.js';
+import { projectiveSymplecticJordanCentralizer } from '../catalogs/projective/ProjectiveSymplecticJordanData.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import type { OrdinarySymplecticGroup } from './symplectic/Types.js';
@@ -98,7 +101,10 @@ export function dualDescription(
   };
 }
 
-function* rows(group: Group): Generator<Entry<Dual>, void, undefined> {
+export function* reciprocalRows(
+  group: Group,
+  factor: LaurentPolynomial = ONE,
+): Generator<Entry<Dual>, void, undefined> {
   let characteristic: 0 | 2 = 0;
   if (group.kind === 'sp') {
     characteristic = group.characteristic;
@@ -109,7 +115,7 @@ function* rows(group: Group): Generator<Entry<Dual>, void, undefined> {
     );
     const { coordinates } = orthogonalCharacterCoordinates({ factors });
     const common = {
-      multiplicity: polynomial(multiplicity),
+      multiplicity: polynomial(valueProduct([multiplicity, factor])),
       capacities: conditions.map(capacity),
       inputs: coordinates.map(coordinate),
       domain: { kind: 'primary', action: 'reciprocal', slots } as const,
@@ -151,50 +157,65 @@ export function isometryValue(
   );
 }
 
-function symplectic(group: Extract<Group, { kind: 'sp' }>, maximumTerms?: number) {
+interface ScalarFibre {
+  readonly multiplicity: LaurentPolynomial;
+  readonly centralizer: LaurentPolynomial;
+}
+
+/** Lift the signed columns through the polar quotient with an optional central scalar. */
+export function* symplecticColumns(group: Extract<Group, { kind: 'sp' }>, fibre?: ScalarFibre) {
   const { rank, characteristic } = group;
   const datum = rootdatum('sp', 2 * rank);
   const classes = symplecticClassTypes(datum, { characteristic });
-  function* columns() {
-    for (const info of classes.classTypes) {
-      const native = info.parameter;
-      const { primary: slots, selfDual } = info.profile;
-      const marks: OrdinaryMark[] = selfDual.map((block) => ({
-        kind: 'block',
-        rank: block.rank,
-        sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,
-        label: block.unipotentLabel,
-      }));
-      const parts = selfDual.map((block) => block.root + ' ' + block.unipotentLabel);
-      if (slots.length > 0) {
-        parts.push(shapes(slots));
-      }
-      yield {
-        native,
-        label: parts.join(' '),
-        series: group.kind,
-        marks,
-        inputs: native.cycles.map((c) => eigenvalue(c.element)),
-        domain: {
-          kind: 'primary' as const,
-          action: 'reciprocal' as const,
-          slots,
-          tracePairs: info.traceOrbits.map((t) => t.terms),
-        },
-        multiplicity: polynomial(info.classMultiplicity),
-        capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
-      };
+
+  for (const info of classes.classTypes) {
+    const native = info.parameter;
+    const { primary: slots, selfDual } = info.profile;
+    const marks: OrdinaryMark[] = selfDual.map((block) => ({
+      kind: 'block',
+      rank: block.rank,
+      sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,
+      label: block.unipotentLabel,
+    }));
+    const parts = selfDual.map((block) => block.root + ' ' + block.unipotentLabel);
+    if (slots.length > 0) {
+      parts.push(shapes(slots));
     }
+    yield {
+      native,
+      label: parts.join(' '),
+      series: group.kind,
+      marks,
+      inputs: native.cycles.map((c) => eigenvalue(c.element)),
+      domain: {
+        kind: 'primary' as const,
+        action: 'reciprocal' as const,
+        slots,
+        tracePairs: info.traceOrbits.map((t) => t.terms),
+      },
+      multiplicity: polynomial(valueProduct([info.classMultiplicity, fibre?.multiplicity ?? ONE])),
+      ...(fibre !== undefined && {
+        centralizerOrder: polynomial(
+          projectiveSymplecticJordanCentralizer(info, characteristic, 1, 1).mul(fibre.centralizer),
+        ),
+      }),
+      capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
+    };
   }
+}
+
+function symplectic(group: Extract<Group, { kind: 'sp' }>, maximumTerms?: number) {
+  const { rank, characteristic } = group;
+  const datum = rootdatum('sp', 2 * rank);
   return selector(
     group,
-    () => rows(group),
-    columns,
+    () => reciprocalRows(group),
+    () => symplecticColumns(group),
     (row, column) => primary(isometryValue(datum, characteristic, row, column, maximumTerms)),
   );
 }
 
-function orthogonalRow({ factors, positive, negative }: Dual): OrthogonalJordanCharacter {
+export function orthogonalRow({ factors, positive, negative }: Dual): OrthogonalJordanCharacter {
   const first = positive.core,
     second = negative?.core;
   if (first === undefined && second !== undefined) {
@@ -208,58 +229,62 @@ function orthogonalRow({ factors, positive, negative }: Dual): OrthogonalJordanC
   };
 }
 
-function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>) {
+export function* oddColumns(group: Extract<Group, { kind: 'so-odd' }>, fibre?: ScalarFibre) {
   const datum = rootdatum('so', 2 * group.rank + 1);
   const classes = oddOrthogonalClassTypes(datum, { scope: 'all' });
-  function* columns() {
-    for (const info of classes.classTypes) {
-      const native = info.parameter;
-      const { primary: slots, plusOne, minusOne } = info.profile;
-      const marks: OrdinaryMark[] = [
-        {
-          kind: 'block',
-          sign: 1,
-          rank: plusOne.rank,
-          label: plusOne.unipotentLabel ?? '1',
-          discriminantSign: info.plusOne.discriminantSign,
-        },
-      ];
-      const parts = ['+ ' + (plusOne.unipotentLabel ?? '1')];
-      if (minusOne !== undefined) {
-        parts.push('− ' + minusOne.form + ' ' + (minusOne.unipotentLabel ?? '1'));
-        marks.push({
-          kind: 'block',
-          sign: -1,
-          rank: minusOne.rank,
-          form: minusOne.form,
-          label: minusOne.unipotentLabel ?? '1',
-        });
-      }
-      if (slots.length > 0) {
-        parts.push(shapes(slots));
-      }
-      yield {
-        native,
-        label: parts.join(' '),
-        series: group.kind,
-        marks,
-        inputs: native.cycles.map((c) => eigenvalue(c.element)),
-        domain: {
-          kind: 'primary' as const,
-          action: 'reciprocal' as const,
-          slots,
-          tracePairs: info.traceOrbits.map((t) => t.terms),
-        },
-        multiplicity: polynomial(info.classMultiplicity),
-        centralizerOrder: polynomial(info.centralizerOrderPolynomial),
-        capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
-      };
+
+  for (const info of classes.classTypes) {
+    const native = info.parameter;
+    const { primary: slots, plusOne, minusOne } = info.profile;
+    const marks: OrdinaryMark[] = [
+      {
+        kind: 'block',
+        sign: 1,
+        rank: plusOne.rank,
+        label: plusOne.unipotentLabel ?? '1',
+        discriminantSign: info.plusOne.discriminantSign,
+      },
+    ];
+    const parts = ['+ ' + (plusOne.unipotentLabel ?? '1')];
+    if (minusOne !== undefined) {
+      parts.push('− ' + minusOne.form + ' ' + (minusOne.unipotentLabel ?? '1'));
+      marks.push({
+        kind: 'block',
+        sign: -1,
+        rank: minusOne.rank,
+        form: minusOne.form,
+        label: minusOne.unipotentLabel ?? '1',
+      });
     }
+    if (slots.length > 0) {
+      parts.push(shapes(slots));
+    }
+    yield {
+      native,
+      label: parts.join(' '),
+      series: group.kind,
+      marks,
+      inputs: native.cycles.map((c) => eigenvalue(c.element)),
+      domain: {
+        kind: 'primary' as const,
+        action: 'reciprocal' as const,
+        slots,
+        tracePairs: info.traceOrbits.map((t) => t.terms),
+      },
+      multiplicity: polynomial(valueProduct([info.classMultiplicity, fibre?.multiplicity ?? ONE])),
+      centralizerOrder: polynomial(info.centralizerOrderPolynomial.mul(fibre?.centralizer ?? ONE)),
+
+      capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
+    };
   }
+}
+
+function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>) {
+  const datum = rootdatum('so', 2 * group.rank + 1);
   return selector(
     group,
-    () => rows(group),
-    columns,
+    () => reciprocalRows(group),
+    () => oddColumns(group),
     (row, column) => primary(orthogonalCharacterExpression(datum, orthogonalRow(row), column)),
   );
 }

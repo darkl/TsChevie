@@ -1,4 +1,9 @@
 import type {
+  OrdinaryOrthogonalGroup,
+  OrdinaryOrthogonalDual,
+  OrdinaryOrthogonalClass,
+} from './orthogonal/Types.js';
+import type {
   OrdinaryE6Group,
   OrdinaryE7Group,
   OrdinaryE6Mark,
@@ -50,6 +55,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
   | OrdinaryE6Group
+  | OrdinaryOrthogonalGroup
   | OrdinaryE7Group
   | { readonly kind: 'tits' }
   | OrdinarySymplecticGroup
@@ -153,6 +159,8 @@ export interface OrdinaryCentreDomain {
 export type OrdinaryDomain =
   | OrdinaryExceptionalCentre
   | OrdinaryTitsDomain
+  | OrdinaryOrthogonalClass
+  | OrdinaryOrthogonalDual
   | OrdinarySymplecticClass
   | OrdinarySymplecticDual
   | OrdinaryTypeADomain
@@ -196,6 +204,7 @@ export type OrdinaryDomain =
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
   | OrdinaryE6Mark
+  | { readonly kind: 'central-scalar'; readonly sign: 1 | -1 }
   | { readonly kind: 'tits-lift' | 'tits-constituent'; readonly sign: 1 | -1 }
   | OrdinaryTypeAMark
   | SpinSelectionMark
@@ -269,7 +278,7 @@ export type OrdinaryPhase =
   | {
       readonly kind: 'eigenvalues';
       readonly arguments: readonly EigenvalueExpression[];
-      /** Dependent multiplier character for an odd PGSp lift, in addition to the free arguments. */
+      /** Dependent multiplier character for an odd projective similitude lift, in addition to the free arguments. */
       readonly multiplier?: OrdinaryMultiplierSolution & {
         readonly argument: EigenvalueExpression;
       };

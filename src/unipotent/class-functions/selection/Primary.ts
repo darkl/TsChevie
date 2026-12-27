@@ -80,6 +80,17 @@ interface NativePrimary {
   };
 }
 
+export function fixQuadraticSign(term: Term, residue: 1 | 3): Term {
+  if (term.quadraticMinusOne !== true) {
+    return term;
+  }
+  const { quadraticMinusOne, ...base } = term;
+  if (residue === 3) {
+    return { ...base, coefficient: CyclotomicHalfPolynomial.of(term.coefficient).scale(-1) };
+  }
+  return base;
+}
+
 function contribution(term: Term): OrdinaryTerm {
   return {
     coefficient: polynomial(term.coefficient),
@@ -121,12 +132,7 @@ export function primary(
           qMod4,
           terms: value.terms
             .filter((t) => t.qMod4 === undefined || t.qMod4 === qMod4)
-            .map((t) => {
-              if (qMod4 === 3 && t.quadraticMinusOne === true) {
-                return { ...t, coefficient: CyclotomicHalfPolynomial.of(t.coefficient).scale(-1) };
-              }
-              return t;
-            }),
+            .map((t) => fixQuadraticSign(t, qMod4)),
         }));
       } else {
         return { kind: 'generic', terms: termPage(value.terms, page, contribution) };

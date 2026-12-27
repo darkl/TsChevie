@@ -1,3 +1,4 @@
+import { names as orthogonalForms } from './orthogonal/Frame.js';
 import { typeABranches, resolveTypeA, type OrdinaryTypeAInput } from './type-a/Branches.js';
 import type { IntermediateTypeAPresentationOptions } from '../irreducible/type-a/intermediate/CentralPresentation.js';
 import type { OrdinaryTypeAChoice } from './type-a/Types.js';
@@ -71,12 +72,13 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
     case 'so-odd':
       characteristic = 'odd';
       break;
+    case 'orthogonal':
     case 'gsp':
     case 'psp':
     case 'pgsp':
     case 'sp':
       if (group.characteristic === 2 && 'qMod4' in group) {
-        throw new RangeError('Only odd symplectic fields use a residue modulo four');
+        throw new RangeError('Only odd fields use a residue modulo four');
       }
       if (
         group.kind !== 'sp' &&
@@ -91,7 +93,7 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
       } else if (group.characteristic === 0) {
         characteristic = 'odd';
       } else {
-        throw new RangeError('Sp needs the odd (0) or even (2) branch');
+        throw new RangeError('Select the odd (0) or even (2) branch');
       }
       break;
     case 'g2':
@@ -208,6 +210,19 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
     }
   }
   for (const form of ['split', 'nonsplit'] as const) {
+    for (const group of orthogonalForms) {
+      for (const d of [4, 3]) {
+        if (d === 3 && form === 'nonsplit') {
+          continue;
+        }
+        const start = { kind: 'orthogonal', group, form, dimension: d } as const;
+        const size = { key: 'dimension', minimum: d, step: 2 } as const;
+        add({ ...start, characteristic: 2 }, size);
+        for (const qMod4 of [1, 3] as const) {
+          add({ ...start, characteristic: 0, qMod4 }, size);
+        }
+      }
+    }
     for (const group of ['SO', 'PSO', 'Spin', 'GSO', 'GSpin', 'GO'] as const) {
       add({ kind: 'plane', group, form });
     }
