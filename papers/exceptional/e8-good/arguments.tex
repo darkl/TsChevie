@@ -1,0 +1,142 @@
+\section{What changes in good characteristic}
+
+Let \(G=\G^F\) be split of type \(E_8\) over \(\F_q\),
+\(q=p^f,\ p\ge7,\ f\ge1\). Use bold letters for algebraic
+groups and plain letters for fixed points. Put
+\[
+ \delta\in\{1,-1\},\quad \delta\equiv q\bmod3,\qquad
+ \tau=(-1)^{(q-1)/2},\quad
+ \omega=\exp(2\pi\ii/3),\quad \zeta=\exp(2\pi\ii/5).
+\]
+Take positive square roots. We use Bourbaki nodes, with
+0 the negative highest root, and first indices of the
+semisimple catalogue \cite{Lu}. Character positions are
+one-based in \cite{C}. We specify separately the zero-based
+\(E_6\) columns of \cite{M}.
+
+The distinction between an induction series and its support
+is important here. The unipotent series has 166 rows,
+with almost coordinates \(112+25+12+4+13\) from tori,
+\(D_4,E_6,E_7\) and \(G\) respectively
+\cite[4.5.1--4]{Th}. The last four summands together
+have rank just one on unipotents. For instance a sheaf
+in the unipotent series induced from \(E_6\) has a
+semisimple condition in that Levi. The induction
+classification \cite[Table B.5]{R} and the pure value
+theorem \cite[Proposition 3.10]{H} give different parts
+of the input. In order \(x_1,\ldots,x_{13}\) of
+\cite[4.5.1]{Th} use the slots
+\[
+ 165,154,159,158,164,157,163,162,161,160,156,155,166.
+\]
+This uses the eigenvalues and the distinction between
+\(E_8^{\rm II}[1]\) and \(E_8^{\rm I}[1]\) there.
+
+\paragraph{Arguments.}
+At \(g=su\) keep the torus point \(s\) and the embedded
+vanishing roots with their rational return. Write
+\(\Hh=C_\G(s)\). For \(u=h u_0 h^{-1}\) mark the
+\(F\)-conjugacy class of \(h^{-1}F(h)\) in
+\(\pi_0 C_\Hh(u_0)\), from a rational reference \(u_0\).
+In a product of simply connected factors and a torus,
+divide the component group by the image of the central
+kernel before taking twisted conjugacy. Indeed unipotents
+lift uniquely, so the centralizer pulls back, and the
+identity component maps onto the identity component.
+This argument on points includes an inseparable kernel.
+For type \(A\) take the prime-to-\(p\) part of the gcd of
+partition parts before central descent, by the determinant
+on Jordan multiplicity spaces. Use the return field on a
+cycle of factors. Use the classical and exceptional
+references of \cite{Class,Six,Seven} in the other factors.
+If the image of a reference is \(d v_0 d^{-1}\), the
+image cocycle \(a\) must be replaced by \(d^{-1}aF(d)\)
+at \(v_0\).
+
+On the dual side take a rational point \(x\) up to
+conjugacy with the same embedding data, and an ordered
+unipotent label of \(\D=C_{\G^*}(x)\). Both semisimple
+centralizers are connected. Hence on either side stable
+Weyl orbits of prime-to-\(p\) points give single rational
+classes by Steinberg and Lang. All 67 first indices are
+possible generically. Discard empty types at the given \(q\).
+
+\paragraph{Comparison with bad primes.}
+The first indices lost at two are exactly the twenty
+in the \(D_4\) placement list of Section~\ref{induct},
+including all three quartic targets. At three one loses
+the six in the \(E_6\) list. At five one loses just 5.
+This follows by taking the nonzero branches in \cite{Lu},
+or by the prime-to-\(p\) requirement on the isolated
+point in each saturation. Accordingly the pure
+nonprincipal contributions in \cite{Even,Odd} change.
+At two the \(D_4,E_7\) sources are regular unipotent
+systems up to the central torus and the individual
+slots \(154,164,157,166\) also have pure support.
+At three the \(E_6\) source becomes regular up to
+the centre and \(159,158\) occur on \(E_7+A_1\).
+At five the four quintic systems are on regular
+unipotents. Here all these contributions in the
+unipotent series require mixed arguments. The order-six
+pair \(156,155\) occurs on type 6 here and at five,
+on 2 at three and on 3 at two.
+
+\paragraph{Torus projection.}
+Write \(A=S\chi\) for almost rows in terms of ordinary
+unipotent rows. Use the real orthogonal matrices and orders
+of \cite[\S1]{Even}, including the signs on the last
+two \emph{ordinary columns} of the two exceptional families.
+Write \(P_D(T,b)\) for the multiplicity of label \(b\)
+in torus induction of 1 in \(D\). Thus
+\(P_G=W^{\mathsf t}S_{1:112,*}\) for the Weyl table \(W\).
+With \(e_x=(-1)^{\rank_{\F_q}\D}\), start at
+\begin{equation}\label{uniform}
+ U_{x,b}(g)=e_x\sum_{T^*\subset D}
+  \frac{P_D(T^*,b)}{|W_\D(\T^*)^{F^*}|}
+                    R_\T^\G(\theta_x)(g).
+\end{equation}
+Sum over rational torus classes. In paired bases take
+the integral character row \(x(q\phi_T-I)\) on
+cocharacter columns in additive turns, where
+\(\phi_T\) is normalized Frobenius. Exponentiate by
+\(2\pi\ii\), with all central directions retained.
+For the ordinary Green formula in \(H\) use every
+rational torus transport. Equation~\eqref{uniform}
+is the uniform projection by Jordan decomposition
+and torus orthogonality \cite[Chapter 3]{GM}. It
+suffices whenever all dual factors have type \(A\).
+Here \(U_{1,b}\) denotes the unipotent series.
+
+\paragraph{Pure columns in the unipotent series.}
+Use the first 112 rows of \texttt{GreenE8good.g}
+in \cite{Lu}. For \(\delta=-1\) include the file's
+difference matrix at 87--89. Multiply by
+\(W\diag(1/z_W)\) to recover the principal almost
+coordinates, with \(z_W\) the Weyl centralizer orders.
+The only additional coordinate is
+\[
+     A_{165}(u_a)=q^{20}\sgn(a)
+       \quad\text{on }2A_4=E_8(a_7),\qquad a\in\mathfrak S_5.
+\]
+This is row 113 of the file, which must be kept separate
+from the torus rows. All the pure rules follow from
+\cite[Theorem 2.3, Corollary 2.5, \S4]{H}. In particular
+the regular component is trivial here.
+
+Use split origins wherever they exist. For the two classes
+\(D_6(a_1)+A_1,E_7(a_1)+A_1\) the good-element
+condition alone does not choose a member. The positive
+leading traces of rows 27 and 8 select columns 72 and 104
+over 73 and 105, respectively. On \(D_8(a_3)\) take
+the origin with trivial Frobenius on \(\mathfrak S_3\).
+In order \(1,(12),(123)\) at 87--89 the leading rows
+\(51,13,84\) are \(1,\mathrm{std},\delta\sgn\).
+The Bruhat counts divided by \(q^{28}\) are
+\((1+\delta,1-\delta,1+\delta)\). For \(\delta=-1\)
+there is no split element on this class. In characteristic
+three the group is instead \(C_2\).
+On \(2A_4\) take trivial action on \(\mathfrak S_5\)
+at the origin. At 61--67 in cycle order \(1,2,22,3,32,4,5\)
+the counts divided by \(q^{40}\) are \((120,0,0,0,0,0,0)\),
+by \cite[Table 1]{H} after reversing its column of classes.
+These tests use the minimal words specified there.

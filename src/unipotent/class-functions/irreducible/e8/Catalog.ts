@@ -159,7 +159,7 @@ const cache = new Map<number, EvenE8Catalog>();
 /**
  * Enumerate symbolic ordinary rows and marked rational Jordan classes for q=2^f.
  * Select qMod15 = 2, 4, 8 or 1 according as f is 1, 2, 3 or 0 modulo four.
- * @example evenE8Catalog({qMod15:2}).characters.filter(r=>r.domain.record===3)
+ * @example evenE8Catalog({qMod15:2}).characters.filter(r=>r.domain.record===3).length; // 90
  */
 export function evenE8Catalog({ qMod15 }: EvenE8Branch): EvenE8Catalog {
   let result = cache.get(qMod15);
@@ -186,9 +186,16 @@ export function evenE8Catalog({ qMod15 }: EvenE8Branch): EvenE8Catalog {
  * @throws RangeError for a fibre without a cubic or quintic mark.
  * @example
  * const a=evenE8Catalog({qMod15:4});
- * evenE8FromInverse(a.classes.find(c=>c.quintic===0)!,1).quintic; // 2
+ * evenE8FromInverse(a.classes.filter(c=>c.quintic===0)[0],1).quintic; // 2
  */
 export function evenE8FromInverse(column: EvenE8Class, displacement: number | bigint): EvenE8Class {
+  return fromInverse(evenE8Catalog(column.domain.field).classes, column, displacement);
+}
+
+/** Recover a cyclic exponent while retaining every independent projection mark. */
+export function fromInverse<
+  C extends EvenE8Class<EvenE8Branch | OddE8Field> & { readonly quadratic?: 1 | -1 },
+>(classes: readonly C[], column: C, displacement: number | bigint): C {
   if (column.cubic === undefined && column.quintic === undefined) {
     throw new RangeError('Expected a cubic or quintic E₈ fibre');
   }
@@ -203,9 +210,10 @@ export function evenE8FromInverse(column: EvenE8Class, displacement: number | bi
   const j = Number(
     (((BigInt(displacement) * ((modulus - 1n) / 2n)) % modulus) + modulus) % modulus,
   );
-  const result = evenE8Catalog(column.domain.field).classes.find(
+  const result = classes.find(
     (c) =>
       c.domain === column.domain &&
+      c.quadratic === column.quadratic &&
       (c.cubic ?? c.quintic) === j &&
       c.columns.every((u, k) => column.columns[k] === u),
   );

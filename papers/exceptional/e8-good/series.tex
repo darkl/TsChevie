@@ -1,0 +1,161 @@
+\section{Ordering the non-Levi series}\label{soc}
+
+The non-Levi types with a factor outside type \(A\) are
+\[
+\begin{array}{c|cccccccc}
+ i&2&3&4&9&13&24&25&41\\\hline
+ &E_7A_1&E_6A_2&D_5A_3&D_8&D_5A_1^2&D_6A_1&D_4A_3&D_4A_1^2
+\end{array}
+\]
+by the extended diagrams. At 9 use \eqref{addition}
+with the symbol matrix for \(D_8\), and the twenty
+signed-cycle columns of Proposition~\ref{rule} induced
+from the actual ambient \(D_4\)'s with their linear
+twists. No induction from a Levi of type \(D_8\)
+is involved.
+
+For the others let \(J\) be the first factor and
+\(P_{vb},z_v\) the torus multiplicities and Weyl
+centralizers on the remaining factors. Include all
+central directions. Keeping \(J\) and taking the torus
+\(v\) on the other factors gives an ambient dual Levi
+since the \(J\)-roots are all the roots in their span.
+Write \(\M_v\) for its primal match. Put
+\(F_{v,a}=R_{\M_v}^\G(\lambda_{x,v}\chi_a^{M_v})\).
+Expand the latter ordinary character in \(M_v\) as in
+Proposition~\ref{rule}, without \(e_x\), and induce each
+term to \(G\) by transitivity.
+
+\begin{theorem}
+In all seven cases the ordinary answer is
+\begin{equation}\label{finish}
+       \chi_{x,a,b}=e_x\sum_v P_{vb}F_{v,a}/z_v .
+\end{equation}
+Among coincident torus columns at 2 use incidence in the
+split \(A_1\) induction to name the rows. At 3 use
+signed incidence at the 3-cycle. These choices work
+simultaneously for the other returns, including \(75,76\)
+on the nonsplit line at 2.
+\end{theorem}
+
+\begin{proof}
+We give the reductions to \cite[\S6]{Odd} and verify
+the prime-dependent comparison. In the series let
+\(N_v\) have columns \(e_xF_{v,a}\) in ordinary
+coordinates. The row indexed by \((a,b)\), transposed
+to \(n\), satisfies
+\[
+ P_J n=P_{vb}P_J e_a,\qquad
+ N_v^{\mathsf t}N_{v'}={\bf1}_{v=v'}z_v I .
+\]
+These are torus transitivity and Mackey. Matching the
+dual points on a common torus leaves a transporter in
+\(W_J\times W_A\), preserving \(J\) and acting on
+its labels by inner conjugation. The hypothesis \(q>2\)
+holds throughout. The integral comparisons in
+\cite[\S6]{Odd} use the following data.
+\begin{itemize}
+\item For \(D_m\), the defect-four Fourier entries
+isolating a single extra coordinate are \(\pm1/2\).
+Integrality at both ends determines the remaining
+matrix modulo four. Norm and orthogonality give the
+identity on these labels tensored with \(P_{v,*}\),
+including the \(A_3\) degree-two label, where the
+\(22\) sign is fixed by \(31\). The data are independent
+of \(p\).
+\item At 3 take \(v=1,r,c\) acting by \(\delta v\),
+\(e_x=\delta\), \(z_v=6,2,3\) and
+\[
+ P=\begin{pmatrix}1&2&\delta\\1&0&-\delta\\1&-1&\delta\end{pmatrix}.
+\]
+Only \(29,30\) coincide. The integral norm comparison
+leaves possible exchanges at \(1,r\). On column 24
+with \(j=1\) of Section~\ref{cube} the differences
+in the inductions are \(q^3(\omega-\omega^{-1})\lambda_v\)
+with \(\lambda_v^3=1\). At a prime over three
+integrality of the first ordinary difference requires
+\(\tau_1\lambda_1+3\tau_r\lambda_r+2\lambda_c\)
+to vanish in the residue field, where \(\tau_v\)
+is the permutation sign. This forces \(\tau_1=1\).
+The half sum for \(1,r\) is virtual by induction
+through \(E_6 A_1\), so \(\tau_r=1\) too.
+\item At 2 take \(e_x=1\) and \(P_{v,*}=(1,v)\)
+for \(v=\pm1\). The repeated columns of \(P_J\) are
+\((71,73),(72,74),(76,75)\). Each column has one
+incidence at each \(b\) by the norm and cross Gram
+identities. The first two pairs are ordered by
+inducing \(29\) from \(E_6\) to \(71+72\) and using
+the same virtual half sum through \(E_6 A_1\).
+\end{itemize}
+To settle \(76,75\), in eight orthonormal coordinates
+put \(\beta=(1,\ldots,1)/2\), \(s=\beta/4-e_8\)
+in turns and \(x=\beta/2\). Let \(g=su\) be regular
+in type 7 and put \(h=s^2u\) in type 2. Abbreviate
+by \(U,U'\) the uniform projections for \((x,76,1)\)
+and \((1,115)\). We need
+\begin{equation}\label{pair}
+ U(g)=U'(g)=0,\qquad
+ (U(h),U'(h))\in\{(0,0),(q^4,-q^4)\}.
+\end{equation}
+The Weyl averages of \cite[(14) and its verification]{Odd}
+are unchanged. At \(s\) their phases depend only on
+\(q\bmod8\). At \(2s\) the two coefficient vectors
+there, multiplied by \(\diag(1/(4z_{E_7}))Q\) from
+\texttt{GreenE7good.g}, vanish on columns 52--60
+except at 54, where they give \(q^4,-q^4\).
+This uses both values of \(\tau\).
+
+Here is a uniform bound ensuring these columns suffice.
+Under \(A_7\) the \(E_7\) Lie algebra is
+\(\mathfrak{sl}_8\oplus\bigwedge^4\overline{\F}_p^8\),
+by the roots of the minuscule fourth weight. A regular
+block fixes dimension seven in the first summand.
+For the second, take \(J=I_8+\sum_{i=1}^7 e_{i,i+1}\).
+In the lexicographic list of four-subsets \(I_i\)
+of \(\{1,\ldots,8\}\), form
+\[
+       D_{ij}=\det J_{I_i,I_j}-{\bf1}_{i=j}.
+\]
+An integer minor of order 62 is given by deleting
+\[
+\begin{array}{c|l}
+ \text{rows}&61,63,64,65,67,68,69,70\\
+ \text{columns}&1,6,10,16,26,36,40,56 .
+\end{array}
+\]
+Its determinant is \(128\). To reproduce the calculation,
+enter one precisely when each column index in the
+four-subset equals its corresponding row index or
+that index plus one, except on the diagonal where
+the entry is zero. Pivot on the first available nonzero
+entry of the current column, swapping rows as needed.
+Replace the trailing square by
+\((a_{kk}a_{ij}-a_{ik}a_{kj})/d\), where \(d\) is
+the previous pivot, initially one. The last four
+pivots are \(384,256,128,128\), with even row sign
+and final entry \(128\).
+Thus the fixed dimension is at most eight for every
+odd prime. The \(E_7\) centralizer dimension is at most
+15 and the Springer fibre dimension at most four.
+This proves \eqref{pair} including at seven.
+
+Finally take \(C=(F_{+,76}+F_{-,76})/2\).
+The root perpendicular to the two four-blocks
+and \(\beta\) is the half-sign vector with opposite
+signs on the blocks. It takes value \(1/2\bmod1\)
+on \(s\), giving linear phase \(\tau v\). The two
+Fourier matrices as in \cite[\S6]{Odd} give
+\(C(g)=\tau\chi_{115}(g)\), \(C(h)=U(h)\),
+\(\chi_{115}(h)=U'(h)\). Thus \(C(g)\equiv C(h)\)
+above two by \eqref{pair}. Exchanging \(75,76\)
+leaves \(h\) unchanged but adds, up to sign, half
+the difference of the two untwisted nonsplit
+quartic inductions at \(g\). On regulars only the
+degree-zero open term survives in \eqref{gamma}.
+The two values are conjugate fourth roots times
+\(q^{7/2}\), with opposite primitive translations
+under \(\bar s\). On some mark the change is
+\(\pm\ii q^{7/2}\), a unit above two. The exchange
+therefore violates the necessary congruence on
+ordinary traces. This finishes the comparison.
+\end{proof}

@@ -1,3 +1,4 @@
+import type { OddE8Prime } from './odd/Fields.js';
 import { Rational } from '../../../../algebra/Rational.js';
 
 // Springer pairs in Chevie.jl tbl/weyle8.jl, p=2 branch. Labels are in
@@ -129,7 +130,7 @@ function sizes(n: number, j: number) {
 
 // In odd characteristic the four extra classes at two merge with
 // their neighbours. The extra class at three carries Weyl row 13.
-function oddSupports(p: 3 | 5) {
+function oddSupports(p: OddE8Prime) {
   const result: [string, number, number, ...number[]][] = [];
   for (const [name, d, , ...r] of supports) {
     if (name.endsWith(')2')) {
@@ -190,7 +191,7 @@ function oddSupports(p: 3 | 5) {
 }
 
 /** Principal Springer pairs and all rational lifts in the requested characteristic. */
-export function springerMarks(p: 2 | 3 | 5) {
+export function springerMarks(p: 2 | OddE8Prime) {
   const dimensions = Array<number>(112);
   let systems = supports;
   if (p !== 2) {

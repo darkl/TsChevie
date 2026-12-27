@@ -1,6 +1,13 @@
 import { quartet, blockSign, signedProduct } from '../../e7/odd/QuadraticGreen.js';
 import { oddE7Green, type OddE7Field } from '../../e7/odd/Green.js';
-import { jordan, rows, cyclic, type EvenE8Class, type EvenE8Character } from '../Catalog.js';
+import {
+  fromInverse,
+  jordan,
+  rows,
+  cyclic,
+  type EvenE8Class,
+  type EvenE8Character,
+} from '../Catalog.js';
 import {
   domains,
   type EvenE8ClassFamily,
@@ -28,7 +35,7 @@ export interface OddE8Class extends EvenE8Class<OddE8Field> {
   /** Power of the product component from the rational Coxeter origin. */
   readonly sixth?: 0 | 1 | 2 | 3 | 4 | 5;
 }
-/** Ordinary rows and rational Jordan classes at either odd bad prime. */
+/** Ordinary rows and rational Jordan classes in odd characteristic. */
 export interface OddE8Catalog
   extends Omit<ReturnType<typeof domains<OddE8Field>>, 'series' | 'semisimple'> {
   readonly classes: readonly OddE8Class[];
@@ -117,9 +124,11 @@ export function marks(d: OddE8Domain, names: string[], columns: readonly number[
 const cache = new Map<number, OddE8Catalog>();
 /**
  * Enumerate marked ordinary parameters before choosing q. Use residues
- * 3, 9, 27, 21 for powers of three and 5, 25 for powers of five.
+ * 3, 9, 27, 21 for powers of three, 5, 25 for powers of five, or any
+ * unit modulo 60 for good characteristic. The field fixes the ordered
+ * torus returns, including the two distinct returning ²A₄ factors.
  * Each label carries the open multiplicity of its semisimple domain.
- * @example oddE8Catalog({qMod60:3}).series.length // 833
+ * @example oddE8Catalog({qMod60:7}).series.length; // 850
  */
 export function oddE8Catalog({ qMod60 }: OddE8Field): OddE8Catalog {
   let a = cache.get(qMod60);
@@ -136,4 +145,23 @@ export function oddE8Catalog({ qMod60 }: OddE8Field): OddE8Catalog {
     cache.set(qMod60, a);
   }
   return a;
+}
+
+/**
+ * Locate a mixed class by the displacement to its returned inverse.
+ * Measure in powers of the semisimple component in the cubic or quintic
+ * quotient. The input fixes the projected class and any quadratic mark.
+ * In characteristic three, cubic offsets belong to the unipotent column.
+ * @example
+ * const t=oddE8Catalog({qMod60:7});
+ * oddE8FromInverse(t.classes.filter(c => c.quintic === 0)[0], 1).quintic; // 2
+ */
+export function oddE8FromInverse(column: OddE8Class, displacement: number | bigint): OddE8Class {
+  const field = column.domain.field;
+  if (column.cubic !== undefined && field.qMod60 % 3 === 0) {
+    throw new RangeError(
+      'Use the marked unipotent column for a cubic offset in characteristic three',
+    );
+  }
+  return fromInverse(oddE8Catalog(field).classes, column, displacement);
 }

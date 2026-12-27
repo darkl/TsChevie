@@ -33,7 +33,14 @@ function* compute(
   }
 }
 
-/** Evaluate an ordinary E₈ character in characteristic three or five on a marked class. */
+/** Evaluate an ordinary E₈ character on a marked class in odd characteristic.
+ * The default includes the full Fourier and induction terms. Pass
+ * `projection: 'uniform'` for the principal torus projection.
+ * @example
+ * const a = oddE8Catalog({qMod60:7});
+ * const c = a.classes.filter(c => c.quintic === 2)[0];
+ * Array.from(oddE8Character(a.characters[162], c).terms).length; // 1
+ */
 export function oddE8Character(
   r: OddE8Character,
   c: OddE8Class,

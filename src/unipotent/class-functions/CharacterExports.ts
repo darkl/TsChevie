@@ -507,6 +507,7 @@ export {
 
 export {
   oddE8Catalog,
+  oddE8FromInverse,
   type OddE8Character,
   type OddE8Class,
   type OddE8Catalog,

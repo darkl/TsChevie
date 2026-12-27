@@ -1,0 +1,241 @@
+\section{Induction and rational placement}\label{induct}
+
+For a dual centralizer which is a Levi, let \(\M\) be its
+primal match and \(\lambda_x\) the linear character of \(M\)
+from the pairing in Section 1. Include \(M=G\), \(x=1\).
+On a source Levi \(\Lvi_t\) in \(\M\) use a nonprincipal
+almost row \(b\) of \(D_4,E_6,E_7\) inflated from the
+adjoint projection. Include the full central torus.
+The index \(t\) distinguishes rational returns. Write
+\(R_{\Lvi_t}^{\M}(b)=v_t^{\mathsf t}A_I^M\),
+\(V=(v_t)_t\).
+
+\begin{proposition}\label{rule}
+For each such block add to \eqref{uniform}
+\begin{equation}\label{addition}
+ e_x(S_M)_{I,*}^{\mathsf t}(V^{\mathsf t})^{-1}
+ (T_t(\lambda_x))_t,\qquad
+ T_t(\lambda)=R_{\Lvi_t}^{\G}((\lambda|_{L_t})b)(su).
+\end{equation}
+At \(x=1\) add also the thirteen individual coordinates
+of Sections 1, 2 and \ref{personal} times their transposed
+Fourier rows. Use the following induction columns for \(G\).
+\begin{itemize}
+\item On \(D_4\) at nodes \(2,3,4,5\) use the singleton
+extra source, including triality. Take
+\(V=X\diag(X_{2,*})\), \(X\) the Alvis--Carter \(F_4\)
+table, in column order \([59,1,t]\) and slot order
+of \cite[\S2]{Even}. Row 2 is the sign on the arms.
+\item On \(E_7\) at nodes \(1,\ldots,7\), for \(76,75\)
+take \((115,116),(113,114)\), respectively. The split
+and nonsplit central lines give \((1,1)^{\mathsf t}\),
+\((-1,1)^{\mathsf t}\).
+\item On \(E_6\) at nodes \(1,\ldots,6\), for \(29,30\)
+take respectively
+\[
+ I_+=(142,143,144,145,152,153),\quad
+ I_-=(148,149,150,151,146,147).
+\]
+On the perpendicular \(A_2\) plane let \(r,c\) be a
+reflection and a 3-cycle. In the order \(1,r,-r,-c,c,-1\)
+use
+\begin{equation}\label{v6}
+ V=\begin{pmatrix}
+ 1&1&1&1&1&1\\1&-1&1&-1&1&-1\\
+ 1&1&-1&-1&1&-1\\1&-1&-1&1&1&1\\
+ 2&0&0&1&-1&-2\\2&0&0&-1&-1&2
+ \end{pmatrix}.
+\end{equation}
+A minus on the plane entails the graph twist of \(E_6\).
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+The matrices are unipotent multiplicities in fixed
+Fourier bases. Apply \cite[Theorems 2.3, 4.1]{Even}
+and generic induction \cite[Theorem 1.32]{B} with the
+same root embedding, coset, Harish-Chandra labels and
+eigenvalue convention as in \cite[\S1]{Odd}. This
+transfers the matrices only. Signed Jordan induction
+from \(M\), expansion in its almost basis and
+transitivity give \eqref{addition}.
+
+Inside proper Levis use \(1\) at the source, tensor
+with torus columns of unused factors, and use the
+\(D_4\) matrices of \cite{Six,Seven} in \(E_6,E_7\).
+For \(E_6\) in \(E_7\) use the same two columns as
+for \(E_7\) in \(G\), on \((71,72),(73,74)\)
+\cite[\S5]{Seven}. In \(D_n\) use
+\[
+ V_{E,t}=(-1)^{\ell(\nu)}X_E(\mu,\nu),\qquad t=(\mu,\nu)
+\]
+in defect four, \(X\) now the signed permutation table
+of rank \(n-4\), longer beta set first before twisted
+orientation. The \(D_4\) graph sign is the ambient
+sign times \((-1)^{\ell(\nu)}\). The proof of
+\cite[Proposition 3.1]{Odd} uses only Mackey for
+\(q>2\), torus multiplicities, signed cycles and integral
+norms. It applies verbatim, including the isolated dual
+\(D_8\) in Section~\ref{soc}.
+\end{proof}
+
+\paragraph{The rational sum.}
+For compatible returns use the fixed double cosets of
+\(W_H\backslash W/W_L\) under \(w\mapsto\phi_Hw\phi_L^{-1}\).
+If \(\phi_Hw\phi_L^{-1}=a w b'\), use \(a^{-1}\phi_H\)
+on the intersection and \(b'\phi_L\) for the torus
+pairing. Take a rational placement \(y\), put
+\(s'=y^{-1}sy\), \(\K'=\Hh\cap{}^y\Lvi_t\). Then
+\begin{equation}\label{placements}
+ T_t(\lambda)=\sum_{[w]}\lambda(s')R_{\K'}^\Hh
+   [v\mapsto b(s'y^{-1}vy)](u)
+\end{equation}
+with the bracket zero off unipotents. Indeed \(\K'\)
+centralizes the transported connected centre in \(\Hh\)
+and is its full centralizer, hence a connected Levi.
+Lang gives a single rational double coset. Its size
+divided by \(|H||L_t|\) gives \(1/|K'|\) in the
+semisimple induction formula. Centrality of \(s'\)
+in \(L_t\) is unnecessary.
+
+The following list gives the complete possible placements.
+For each source it specifies the simple roots of the
+standard intersection \(\K\) inside the extended diagram
+and the first indices of \(H\) to test.
+\[
+\setlength{\arraycolsep}{4pt}
+\begin{array}{c|c|l}
+ D_4&0,2,5,7&2,4,6,7,9,13,16,19,20,24,25,26,33,35,41,42,43,49,53,60\\
+ E_6&0,1,3,5,6,8&3,6,8,17,22,38\\
+ E_7&0,1,2,4,5,7,8&4,7,20
+\end{array}
+\]
+In fact the mixed supports in the adjoint sources require
+\(A_1^4,A_2^3,A_3^2 A_1\), respectively, with regular
+unipotent there. Each is a parabolic subsystem in \(H\).
+In the ambient lattice its root span has saturation
+index \(2,3,4\) respectively. The unique extended
+relation with coefficients \((1,2,3,4,6,5,4,3,2)\)
+modulo this index requires exactly the listed nodes,
+by the number of nodes. Conversely saturation gives
+the required source, with the image of \(s\) generating
+the central component since a smaller order would
+enlarge the vanishing system. Reading the diagrams
+gives the lists, as in \cite[\S4]{Odd}. In particular
+the newly available \(A_4^2\) admits none. The indices
+are all prime to \(p\), including \(p=7\).
+
+\subsection{Quadratic and quartic systems}
+
+Use a rational regular origin \(v\) in the standard
+intersection \(\K\). For relative type \(w'\) of
+\(\K'\) take \(v_{w'}\) in the same \emph{finite}
+\(H\)-orbit. Equivalently use a Lang solution for a
+normalizer lift in \(C_\Hh(v)^\circ\). Set
+\(v'=y^{-1}v_{w'}y\). For each summand of
+\eqref{placements} take
+\begin{equation}\label{gamma}
+ \lambda(s')b(s'v')\gamma(w')^{-1}
+ \sum_E\overline{\Tr(w'F,\wt E)}X_E(u).
+\end{equation}
+Here \(E\) runs over stable characters of \(N_\Hh(\K)/\K\)
+with preferred extension. Use the generalized Green block
+for \(\bar s\mapsto-1\) or \(\ii^{\pm1}\), respectively,
+inducing trace one at \(v\), open term \(q^{d_E}Y_E\)
+for Springer fibre dimension \(d_E\). The source factor
+occurs just once.
+\begin{itemize}
+\item For \(D_4\) use \(+q^2,-q^2\) on \(v'\) of pure
+mark \(3311(11),3311(2)\) in the returned source, in all
+three forms \cite[\S2]{Six}. A relative simple reflection
+has \(\gamma=-1\) on interchange through \(A_3\) and
+\(1\) at an orthogonal node.
+\item For \(E_7\) use \(q^{7/2}\ii^{\pm j}\), upper sign
+for 76, from the unique Coxeter class in the actual
+adjoint coset of the simple image. Measure \(j\) in
+powers of the projected semisimple component
+\cite[Proposition 3.1]{Seven}. At 20 there is no
+internal reflection. At 4 the reflection in \(D_5\)
+has \(\gamma=1\) and the partitions are \(91,5221\).
+At 7 the interchange in \(A_7\) has \(\gamma=-1\)
+and the partitions are \(8,44\). Keep the other
+factors regular.
+\end{itemize}
+These are Bonnaf\'e's comparison and twists
+\cite[Corollaries 6.12, 8.7, \S\S13--14]{Bon} in
+the normalization of \cite[\S4]{Seven} and
+\cite[\S4.1]{Odd}. Their hypotheses hold since the
+pullback of the inducing character is primitive on every
+block and the factors have good characteristic. The
+descent there by iteration of stalk structures applies
+without any bound on \(q\). For open traces use
+\cite[Theorems 2.19, 2.21, 3.2, 3.13]{LS} including
+the unitary comparison of Theorem 2.19(i) and the spin
+lift. At 2 use \cite[\S5]{LS} on \(E_7\), with
+\(\tau\) on the final faithful system of
+\(D_6(a_1)+A_1\) by \cite[\S1]{Seven}, and multiply
+by the regular \(A_1\) trace. A change of inducing
+origin divides the normalized block by its value
+there and multiplies the source factor accordingly.
+
+\subsection{Cubic systems}\label{cube}
+
+In each placement use \(\lambda(s')\omega^{\pm j}\)
+times the following values, upper sign for 29. Measure
+\(j\) in powers of the image of \(s\) in the cubic
+quotient from the inversion-fixed cubic lift. Equivalently
+return the inverse and read the displacement, since
+\(-2=1\bmod3\). Keep the involution coordinate separately.
+At 17 and 6 multiply also by the returning \(A_1\) Green
+value. All unlisted entries are zero.
+\begin{itemize}
+\item At 38 and 17 use \(q^3\) on three regular triples.
+At 22 and 6 keep the \(A_2\) regular. On \(A_5\)
+use \(q^3\) at \(6\), \(q^5(1+dq)\) at \(33\), where
+\(d\) is the sign on the internal line of the two triples.
+At 6 take fixed cosets for the group generated by block
+interchange and the perpendicular root reflection.
+\item At 8 let \(\delta v\) be the actual action on the
+triple plane, \(v\in\mathfrak S_3\), \(\rho=(2,0,-1)\)
+on \(1,r,c\). With \(a=\delta q\) use on \(9,63,333\)
+respectively
+\[
+ q^3,\qquad q^5(1+a\rho(v)),\qquad
+ q^9(1+(a+a^2)\rho(v)+a^3\sgn(v)).
+\]
+\item At 3 keep the \(A_2\) regular. There is one
+placement per return \(t\). Take row \(t\) of
+\(V^{\mathsf t}B\) with \eqref{v6} and
+\[
+ B=\begin{pmatrix}
+ q^9&q^9&q^5&q^5&0&q^3\\
+ q^{12}&0&q^6&0&q^4&0\\
+ q^{12}&q^{12}&0&0&0&0\\
+ q^{15}&0&0&0&0&0\\
+ q^{14}+q^{10}&q^{10}&q^6&q^6&0&0\\
+ q^{13}+q^{11}&q^{11}&q^7&0&0&0
+ \end{pmatrix}.
+\]
+Use columns \(7,10,19,20/21,23,24\) of \cite{M},
+numbered from zero, in order \(2A_2,2A_2+A_1,A_5,
+E_6(a_3),E_6(a_1),E_6\). Repeat the fourth column.
+\end{itemize}
+
+To see the field dependence, use \cite[\S4.3]{Odd}.
+The two-block and \(E_6\) computations there use
+\cite[\S4]{Six} for every \(p>3\). On \(A_8\) the
+relative table and Green Gram calculation of
+\cite[\S\S3--4]{Even} leave two signs. The same
+specialization at \(\delta q\equiv1\bmod3\) gives
+\(3U_{1,142}\equiv-\delta\bmod3\) and the possible
+corrections to this triple of the value are
+\(\pm q^{3+2n(\lambda/3)}\), \(n(\nu)=\sum(i-1)\nu_i\).
+Integrality forces the plus signs. For the transport,
+Lang adjustment of Tits lifts and removal of based root
+signs can be made in the divisible 2-primary torus,
+so their images at the cubic quotient vanish.
+Returned inversion preserves the projected \(20,21\)
+separately since the ordinary Green columns distinguish
+them. At 6 the cubic system ignores the quadratic mark.
+These arguments require \(p\ne2,3\) and impose no
+relation between \(\delta\) and the parity of \(f\).

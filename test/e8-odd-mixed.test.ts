@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import {
   oddE8Catalog,
   oddE8QuarticClass,
+  oddE8FromInverse,
   oddE8Character,
   type OddE8Class,
   type OddE8Character,
@@ -30,7 +31,33 @@ function almost(rows: readonly OddE8Character[], slot: number, c: OddE8Class) {
     zero,
   );
 }
-const cases = [3, 9, 27, 21, 5, 25] as const;
+const cases = [3, 9, 27, 21, 5, 25, 7, 11, 13, 17] as const;
+it.each([11, 19, 7, 13] as const)(
+  'uses the inverse fifth exponent on ordinary rows in residue %i',
+  (qMod60) => {
+    const a = oddE8Catalog({ qMod60 });
+    const fibre = a.classes.filter((c) => c.quintic !== undefined);
+    expect(fibre).toHaveLength(5);
+    const origin = fibre[0];
+    expect(origin.domain.record).toBe(5);
+    expect(origin.columns).toHaveLength([2, 1, 1, 2][(qMod60 % 5) - 1]);
+    const constant = Value.of(q.pow(4).sub(1)).scale(new Rational(1, 5));
+    for (const [j, c] of fibre.entries()) {
+      expect(oddE8FromInverse(origin, -2 * j)).toBe(c);
+      const inverse = [0, 1, 3, 2, 4][j];
+      for (let k = 1; k <= 4; k++) {
+        let expected = constant;
+        if (j !== 0) {
+          expected = expected.add(new Value([Cyc.rootOfUnity(5, k * inverse)], 4));
+        }
+        expect(plain(a.characters[163 - k], c)).toEqual(expected);
+        expect(almost(a.characters, 164 - k, c)).toEqual(new Value([Cyc.rootOfUnity(5, k * j)], 4));
+      }
+    }
+  },
+  600000,
+);
+
 it.each(cases)(
   'separates mixed order-six and cubic marks over residue %i',
   (qMod60) => {
@@ -39,7 +66,10 @@ it.each(cases)(
     expect(classes).toHaveLength(6);
     for (const c of classes) {
       const j = c.sixth!;
-      expect(c.domain.record).toBe([2, 6][Number(qMod60 % 5 === 0)]);
+      expect(c.domain.record).toBe([2, 6][Number(qMod60 % 3 !== 0)]);
+      if (c.domain.record === 6) {
+        expect(oddE8FromInverse(c, -2 * j)).toBe(c);
+      }
       // The nonprimitive Coxeter frequencies of §5.1 precede the cuspidal pair.
       expect(almost(a.characters, 117, c)).toEqual(new Value([(-1) ** j], 2));
       expect(almost(a.characters, 142, c)).toEqual(new Value([Cyc.rootOfUnity(3, j)], 3));
@@ -56,7 +86,7 @@ it.each(cases)(
   },
   600000,
 );
-it.each([5, 25] as const)(
+it.each([5, 25, 7, 11] as const)(
   'retains the E₆ involution and resolves the two signed labels over residue %i',
   (qMod60) => {
     const a = oddE8Catalog({ qMod60 }),
@@ -89,31 +119,35 @@ it.each([5, 25] as const)(
   600000,
 );
 
-it('retains all relative induction columns including the twenty signed D₈ cycles', () => {
-  const a = oddE8Catalog({ qMod60: 5 });
-  const d = a.series.find((x) => x.record === 9)!;
-  const { columns, representatives, chamber } = relative(d);
-  expect(columns).toHaveLength(20);
-  expect(chamber.size).toBe(384);
-  const counts = columns.map(() => 0);
-  for (const index of chamber.values()) {
-    counts[index]++;
-  }
-  for (const [i, col] of columns.entries()) {
-    const p = representatives[i];
-    const changesArms = [1, 2, 4].filter((j) => p[j] === j).length === 1;
-    expect(col[18]).toBe((-1) ** Number(changesArms));
-    expect(col[19]).toBe(1);
-    for (const [j, row] of columns.entries()) {
-      const dot = row.reduce((z, x, k) => z + x * col[k], 0);
-      expect(dot * counts[i]).toBe(Number(i === j) * 384);
+it.each([5, 7] as const)(
+  'retains the non-Levi induction columns and twenty D₈ cycles in residue %i',
+  (qMod60) => {
+    const a = oddE8Catalog({ qMod60 });
+    const d = a.series.find((x) => x.record === 9)!;
+    const { columns, representatives, chamber } = relative(d);
+    expect(columns).toHaveLength(20);
+    expect(chamber.size).toBe(384);
+    const counts = columns.map(() => 0);
+    for (const index of chamber.values()) {
+      counts[index]++;
     }
-  }
-  for (const r of a.series.filter((x) => [2, 3, 4, 9, 13, 24, 25, 41].includes(x.record))) {
-    const M = relative(r);
-    expect(M.columns.length).toBe(M.columns[0].length);
-  }
-}, 600000);
+    for (const [i, col] of columns.entries()) {
+      const p = representatives[i];
+      const changesArms = [1, 2, 4].filter((j) => p[j] === j).length === 1;
+      expect(col[18]).toBe((-1) ** Number(changesArms));
+      expect(col[19]).toBe(1);
+      for (const [j, row] of columns.entries()) {
+        const dot = row.reduce((z, x, k) => z + x * col[k], 0);
+        expect(dot * counts[i]).toBe(Number(i === j) * 384);
+      }
+    }
+    for (const r of a.series.filter((x) => [2, 3, 4, 9, 13, 24, 25, 41].includes(x.record))) {
+      const M = relative(r);
+      expect(M.columns.length).toBe(M.columns[0].length);
+    }
+  },
+  600000,
+);
 
 it.each(cases)(
   'resolves the three signs of §5 from the actual rational marks over residue %i',
@@ -160,9 +194,17 @@ it.each(cases)(
   600000,
 );
 
-it.each([3, 5] as const)(
+// The last four pairs cover both lifts modulo 120 at a fixed residue modulo 60.
+it.each([
+  [3, [3]],
+  [5, [5]],
+  [7, [7, 67]],
+  [11, [11, 71]],
+  [13, [13, 73]],
+  [17, [17, 197]],
+] as const)(
   'preserves the nonsplit E₇ induction labels at q = %i',
-  (qMod60) => {
+  (qMod60, sizes) => {
     const a = oddE8Catalog({ qMod60 });
     const r = a.characters.find((x) => x.domain.record === 2 && x.label === 'χ76,2')!;
     const other = a.characters.find((x) => x.domain.record === 2 && x.label === 'χ75,2')!;
@@ -170,8 +212,10 @@ it.each([3, 5] as const)(
     expect(classes).toHaveLength(4);
     for (const c of classes) {
       const expected = plain(a.characters[114], c).scale((-1) ** ((qMod60 - 1) / 2));
-      expect(r.expression(c).polynomialValue(qMod60)).toEqual(expected);
-      expect(other.expression(c).polynomialValue(qMod60)).toEqual(expected.scale(-1));
+      for (const residue of sizes) {
+        expect(r.expression(c).polynomialValue(residue)).toEqual(expected);
+        expect(other.expression(c).polynomialValue(residue)).toEqual(expected.scale(-1));
+      }
     }
   },
   600000,
@@ -227,7 +271,7 @@ it.each(cases)(
   600000,
 );
 
-it.each([5, 25] as const)(
+it.each([5, 25, 7, 11] as const)(
   'distinguishes the E₆ pair by three-cycle incidence over residue %i',
   (qMod60) => {
     const a = oddE8Catalog({ qMod60 });
@@ -248,46 +292,50 @@ it.each([5, 25] as const)(
   600000,
 );
 
-it('transports the isolated D₈ central twist and both primitive rank-one blocks', () => {
-  const a = oddE8Catalog({ qMod60: 3 });
-  const at = (n: number, label: string) =>
-    a.classes.find((c) => c.domain.record === n && c.label === label)!;
-  // Project to the signed part before expanding tori. The two lifts have
-  // identical uniform columns. The final twenty symbols have coefficient
-  // +1/2 on the respective defect-four coordinates.
-  const rows = a.characters.filter((r) => r.domain.record === 9 && r.indices[0] >= 100);
-  expect(rows).toHaveLength(20);
-  for (const [i, r] of rows.entries()) {
-    const difference = (label: string) =>
-      paired(r, at(9, label), {}, (row, c) => quadratic(row, c, 1))
-        .polynomialValue(3)
-        .scale(2);
-    const regular = difference('(15,1)+');
-    expect(regular).toEqual(new Value([Number(i === 14)], 2));
-    const lower = difference('7531(11,11)+');
-    expect(lower.add(difference('7531(11,11)−')).isZero).toBe(true);
-    if (i === 14) {
-      expect(lower).toEqual(Value.of(q.pow(5).add(q.pow(7)).mul(2)));
+it.each([3, 7] as const)(
+  'transports the isolated D₈ central twist and both primitive rank-one blocks in residue %i',
+  (qMod60) => {
+    const a = oddE8Catalog({ qMod60 });
+    const at = (n: number, label: string) =>
+      a.classes.find((c) => c.domain.record === n && c.label === label)!;
+    // Project to the signed part before expanding tori. The two lifts have
+    // identical uniform columns. The final twenty symbols have coefficient
+    // +1/2 on the respective defect-four coordinates.
+    const rows = a.characters.filter((r) => r.domain.record === 9 && r.indices[0] >= 100);
+    expect(rows).toHaveLength(20);
+    for (const [i, r] of rows.entries()) {
+      const difference = (label: string) =>
+        paired(r, at(9, label), {}, (row, c) => quadratic(row, c, 1))
+          .polynomialValue(qMod60)
+          .scale(2);
+      const regular = difference('(15,1)+');
+      expect(regular).toEqual(new Value([Number(i === 14)], 2));
+      const lower = difference('7531(11,11)+');
+      expect(lower.add(difference('7531(11,11)−')).isZero).toBe(true);
+      if (i === 14) {
+        expect(lower).toEqual(Value.of(q.pow(5).add(q.pow(7)).mul(2)));
+      }
     }
-  }
-  // The nonidentity return has opposite signs through D₅ and A₇.
-  for (const [n, label, power] of [
-    [4, '91,4', 0],
-    [4, '5221,4', 3],
-    [7, '2,8', 0],
-    [7, '2,44', 3],
-  ] as const) {
-    const c = at(n, label + '@1');
-    const w = Cyc.rootOfUnity(4, 1);
-    const small = new Value([w], 3.5 + power);
-    let large = zero;
-    if (power === 3) {
-      large = small.shift(1);
+    // The nonidentity return has opposite signs through D₅ and A₇.
+    for (const [n, label, power] of [
+      [4, '91,4', 0],
+      [4, '5221,4', 3],
+      [7, '2,8', 0],
+      [7, '2,44', 3],
+    ] as const) {
+      const c = at(n, label + '@1');
+      const w = Cyc.rootOfUnity(4, 1);
+      const small = new Value([w], 3.5 + power);
+      let large = zero;
+      if (power === 3) {
+        large = small.shift(1);
+      }
+      const expected = [small, large];
+      if (n === 4) {
+        expected.reverse();
+      }
+      expect([115, 116].map((slot) => almost(a.characters, slot, c))).toEqual(expected);
     }
-    const expected = [small, large];
-    if (n === 4) {
-      expected.reverse();
-    }
-    expect([115, 116].map((slot) => almost(a.characters, slot, c))).toEqual(expected);
-  }
-}, 600000);
+  },
+  600000,
+);

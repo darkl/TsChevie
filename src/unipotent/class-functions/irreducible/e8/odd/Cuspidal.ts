@@ -1,23 +1,32 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../../algebra/Rational.js';
+import { rationalValue } from '../../../../green/factorization/GreenPolynomials.js';
 import { fourier } from '../Fourier.js';
 import { uniform } from '../Uniform.js';
 import { oddE8Catalog, type OddE8Class } from './Catalog.js';
 import { quadratic } from './Quadratic.js';
 
 const zero = new Value([]);
-const partials = new WeakMap<OddE8Class, Rational>();
+const partials = new WeakMap<OddE8Class, Value>();
 
-// Powers of three and five have the indicated residues modulo 120.
-// Sector signs need only the residue of the rational projection, not q.
-function residue(c: OddE8Class) {
-  const a = c.domain.field.qMod60;
-  if (a === 21) {
-    return 81n;
+// Determine q^{-N}P(q) modulo 4 or 8. For P with denominator D work
+// modulo 4D or 8D before dividing. Check every lift of the field
+// branch to this precision. Each odd residue is its own inverse here.
+function residue(c: OddE8Class, value: Value, power: number, bits: 2 | 3) {
+  const p = rationalValue(value.toRationalPolynomial());
+  const modulus = (1n << BigInt(bits)) * p.denominator;
+  const first = BigInt(c.domain.field.qMod60) % modulus;
+  const at = (r: bigint) => BigInt.asUintN(bits, p.evaluate(r).toBigInt() * r ** BigInt(power % 2));
+  const result = at(first);
+  for (let r = (first + 60n) % modulus; r !== first; r = (r + 60n) % modulus) {
+    if (at(r) !== result) {
+      throw new Error('Incompatible residue lifts on ' + c.label);
+    }
   }
-  return BigInt(a);
+  return Number(result);
 }
+
 function partial(c: OddE8Class) {
   let result = partials.get(c);
   if (result === undefined) {
@@ -29,18 +38,15 @@ function partial(c: OddE8Class) {
     for (const t of quadratic(r, c, 1)) {
       B = B.add(t.coefficient);
     }
-    result = B.toRationalPolynomial().evaluate(residue(c));
+    result = B;
     partials.set(c, result);
   }
   return result;
 }
 function sign(c: OddE8Class, power: number, denominator: number) {
-  const a = partial(c),
-    b = new Rational(residue(c) ** BigInt(power), denominator);
-  for (const s of [1, -1]) {
-    if (a.add(b.mul(s)).denominator === 1n) {
-      return s;
-    }
+  const a = residue(c, partial(c).scale(-denominator), power, 2);
+  if (a === 1 || a === 3) {
+    return 2 - a;
   }
   throw new Error('Inconsistent rational trace at ' + c.label);
 }
@@ -50,7 +56,7 @@ function orthogonal(c: OddE8Class) {
 function primitive(c: OddE8Class) {
   return c.domain.record === 4 && c.label.startsWith('73,4@');
 }
-/** Remaining order-six, involutory and primitive fourth-order terms of §5.
+/** Remaining order-six, involutory and primitive fourth-order terms in odd characteristic.
  * On 73,4 the intrinsic origin is the unique class with positive real A₁₆₄.
  * Its quadratic sign is positive since B=(q+βq³)/4 there.
  */
@@ -86,21 +92,19 @@ function contrast(c: OddE8Class, h: OddE8Class) {
   if (!orthogonal(h) || c.domain.field !== h.domain.field) {
     throw new RangeError('Expected a marked 7531 partial square on the same branch');
   }
-  const a = residue(c);
-  const difference = partial(c).sub(
-    partial(h).add(new Rational(a ** 10n * BigInt(sign(h, 10, 8)), 8)),
-  );
-  for (const b of [0, 2, -2]) {
-    const t = difference.add(new Rational(a ** 5n * BigInt(b), 4));
-    if (t.numerator % 2n === 0n && t.denominator % 2n !== 0n) {
-      return b;
-    }
+  const trace = partial(h).add(new Value([new Rational(sign(h, 10, 8), 8)], 10));
+  const a = residue(c, trace.add(partial(c).scale(-1)).scale(4), 5, 3);
+  if (a === 0 || a === 2) {
+    return a;
+  }
+  if (a === 6) {
+    return -2;
   }
   throw new RangeError('Incompatible 73 and 7531 marks');
 }
 
 /**
- * Identify a D₅(73) × A₃(4) reference by equation (11). Supply its
+ * Identify a D₅(73) × A₃(4) reference by the mod-eight trace comparison. Supply its
  * quadratic sign and the two actual marked D₈ images of the reference
  * and its successor by the semisimple component. These are (s²,u)
  * with u unchanged, including the spin block reference displacement.

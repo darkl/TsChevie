@@ -1,0 +1,127 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Ordinary character values in E8 in good characteristic}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\wt}{\widetilde}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\al}{\alpha}
+\newcommand{\bb}{\mathbb}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\epsi}{\epsilon}
+\title{Ordinary character values in type \(E_8\)\\in good characteristic}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+For every power of a prime at least seven we give an
+evaluation rule for a specified irreducible and a marked
+rational Jordan class. Only one of the thirteen cuspidal
+almost characters in the unipotent series is visible on
+unipotent elements. We locate the others and compare the
+induction normalizations with those in odd bad characteristic.
+A fifth-root example distinguishes the Lang coordinate of
+a class from the exponent in an ordinary character value.
+\end{abstract}
+\input{arguments}
+\input{fifths}
+\input{induction}
+\input{cuspidal}
+\input{series}
+\input{checks}
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Odd} \emph{Ordinary character values in type \(E_8\)
+in characteristics three and five}, companion paper,
+\texttt{3e8151542f12}.
+\bibitem{Even} \emph{Mixed character values in type \(E_8\)
+in characteristic two}, companion paper, \texttt{b1c2fc142c56}.
+\bibitem{Six} \emph{Involution marks and cubic descent for the groups
+of type \(E_6\) in odd characteristic}, \texttt{c16b15188bd5}.
+The common Fourier order is in the adjoint paper \texttt{77f2eac4dc2b}.
+\bibitem{Seven} \emph{A relative sign and central descent for \(E_7\)
+in odd characteristic}, \texttt{e3e88dd305fe}, with the Fourier
+coordinates of the companion paper \texttt{b40baa127b67}.
+\bibitem{Class} \emph{Rational classes and ordered character values
+in finite classical groups}, \texttt{manuscript/values.pdf}
+in the same collection, especially the spin and half-spin calculations.
+\bibitem{B} M. Brou\'e, G. Malle and J. Michel,
+\href{https://agag-malle.math.rptu.de/~malle/download/genblo.pdf}{Generic blocks of finite reductive groups},
+Ast\'erisque 212 (1993), 7--92, Theorem 1.32.
+\bibitem{Bon} C. Bonnaf\'e, Actions of relative Weyl groups I, II,
+\href{https://arxiv.org/abs/math/0304500}{arXiv:math/0304500}.
+\bibitem{Ge} M. Geck, On the computation of character values
+for finite Chevalley groups of exceptional type,
+\href{https://arxiv.org/abs/2105.00722}{arXiv:2105.00722}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory
+of Finite Groups of Lie Type: A Guided Tour}, Cambridge, 2020.
+\bibitem{H} J. Hetz, The values of unipotent characters at unipotent
+elements for groups of type \(E_8\) and \({}^2 E_6\),
+\href{https://arxiv.org/abs/2309.09915}{arXiv:2309.09915}.
+\bibitem{Th} J. Hetz, \emph{Characters and Character Sheaves of
+Finite Groups of Lie Type}, Stuttgart thesis (2023),
+\href{https://doi.org/10.18419/opus-12932}{doi:10.18419/opus-12932}.
+\bibitem{L} G. Lusztig, Unipotent character sheaves and strata of
+a reductive group, \href{https://arxiv.org/abs/2210.14422}{arXiv:2210.14422}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{R} M. Roth, \emph{Character sheaves and modular
+representations of finite reductive groups},
+\href{https://kluedo.ub.rptu.de/frontdoor/deliver/index/docId/9040/file/DissertationMarieRoth.pdf\#page=196}{Appendix B, Table B.5}.
+\bibitem{Lu} F. L\"ubeck, \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/SemisimpleClassInfo_E8.txt}{semisimple class types and fusion for \(E_8\)},
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/}{Green functions}
+and \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{degree multiplicities}.
+\bibitem{C} CHEVIE,
+\href{https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle8.jl}{\texttt{weyle8.jl}},
+class words, Hecke characters, Fourier and Harish-Chandra labels.
+\bibitem{M} GenericCharacterTables.jl,
+\href{https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Greenfunctions}{Green functions},
+\texttt{E6n23.jl}, \texttt{2E6n23.jl}, revision \texttt{7b4e6e01d007}.
+\end{thebibliography}
+\end{document}

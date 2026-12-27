@@ -12,12 +12,12 @@ import {
 import type { Action } from '../e7/Weyl.js';
 import { recordReturn, type Embedded } from './Frames.js';
 import { ambient, ambientIndex, ambientTori, permutation } from './Reflection.js';
+import { oddResidues } from './odd/Fields.js';
 import { action, closure, conjugacy } from './Weyl.js';
 
 export const group = spets(ambient);
 export const width = ambient.orderBigInt;
 export const residues = [1, 2, 4, 8] as const;
-export const oddResidues = [3, 9, 27, 21, 5, 25] as const;
 
 /** Denominator for all finite centre marks and the associated field branches. */
 export function centreBranches(odd: boolean) {

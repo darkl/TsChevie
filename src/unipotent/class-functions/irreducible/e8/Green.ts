@@ -1,3 +1,4 @@
+import type { OddE8Prime } from './odd/Fields.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as Cyc } from '../../../../algebra/CyclotomicNumber.js';
 import { q, ZERO, type LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
@@ -41,7 +42,7 @@ export interface EvenE8Green {
   readonly values: readonly (readonly Value[])[];
 }
 
-function principal(delta: number, p: 2 | 3 | 5) {
+function principal(delta: number, p: 2 | OddE8Prime) {
   const { marks, principalDimensions } = springerMarks(p);
   const weyl = reflectionData();
   const block = springerGreenBlock({
@@ -153,7 +154,7 @@ const cuspidal: readonly [number, string, (j: number) => Cyc][] = [
 /** Common ordinary Fourier transform of the principal and extra local systems. */
 export function buildGreen(
   delta: number,
-  p: 2 | 3 | 5,
+  p: 2 | OddE8Prime,
   complete: (almost: Value[][], points: readonly Point[]) => void,
 ): EvenE8Green {
   const { marks, green, classSizes, almost, torusOrders } = principal(delta, p);
@@ -216,7 +217,7 @@ const cache = new Map<number, EvenE8Green>();
 /**
  * Compute the marked unipotent values of E₈ over q = 2^f.
  * The sign system on D₈(a₃) depends on q modulo three.
- * @example evenE8Green({qMod3:2}).values[67][0].evaluate(2).toBigInt() // 545925250n
+ * @example evenE8Green({qMod3:2}).values[67][0].evaluate(2).toBigInt(); // 545925250n
  */
 export function evenE8Green({ qMod3 }: EvenE8Field): EvenE8Green {
   if (qMod3 !== 1 && qMod3 !== 2) {

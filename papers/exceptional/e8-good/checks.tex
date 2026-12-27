@@ -1,0 +1,128 @@
+\section{Symbolic checks}\label{checks}
+
+\paragraph{Entries.}
+The two records in \texttt{GreenE8good.g} have 70
+geometric classes and 113 rational classes with 113
+distinct ordinary Green columns. For each residue
+modulo three all \(112\cdot113\) torus entries agree
+coefficient by coefficient with the first 113 columns
+of the corresponding characteristic-five file of
+\cite{Lu}. The four further columns at five repeat
+the regular column. For discriminating tests put
+\(\rho=\mathrm{std}\), \(\epsilon=\sgn\) on
+\(\mathfrak S_3\). Multiplying these Green columns
+by \(P_G^{\mathsf t}\diag(1/z_W)\) gives on \(D_8(a_3)\)
+\[
+ 3\chi_{13}=2q^{10}\rho+\delta q^9\epsilon+q^8,\quad
+ 2\chi_{51}=q^{10}(1+\delta\epsilon),\quad \chi_{68}=q.
+\]
+On \(2A_4\), adding the row 113 term gives
+\[
+ \chi_{165}(u_a)=q^{16}{\bf1}_{a=1}+
+       (q^{20}-q^{16})\sgn(a)/120,\qquad
+ \chi_{68}(u_a)=q+q^5(\#\mathrm{Fix}(a)-1).
+\]
+The value of \(\chi_{13}\) alone distinguishes the
+three marks for both signs of \(\delta\). The
+\(\chi_{165}\) test uses the cuspidal normalization.
+
+For the type 3 mixed entries multiply the fused
+torus rows at \([3,1,1],[3,1,2]\) by the \(E_6\)
+Green columns of \cite{M} weighted by the reciprocal
+Weyl centralizers, tensored with \((1/6,1/2,1/3)\).
+After adding the two cubic blocks and the individual
+pair on \(20+b\), write \(D_b=\delta(-1)^b\). We obtain
+\[
+ \chi_{68}=q+D_b q^2,\quad
+ \chi_{159}=-{\bf1}_{b=0}\delta q^3/3+
+ (q^6+D_b q^7)(2\omega^j-\omega^{-j})/6 .
+\]
+On column 24 the result is
+\(\chi_{142}=(q^3(2\omega^j-\omega^{-j})-\delta)/3\).
+
+As a consistency test, clear denominators by 120 and
+reduce the coefficients in the integral power basis
+of the third or fifth roots after the substitution
+for \(\sqrt5\) in Section~\ref{quint}. On all pure
+columns, the seven projected type 3 columns with their
+three lifts, and the five lifts of the regular pair at
+5, all 166 resulting values vanish modulo 120 for
+each applicable unit residue of \(q\) modulo 120.
+This tests 32 residues and all four quintic returns.
+
+\paragraph{Induction norms.}
+Summing the semisimple counts on the three placement
+lists in their order gives \(q^4,q^2,q\).
+For the quartic source on a line of sign \(d\), the
+counts at \(4,7,20\) are \(1,1,(q-d-2)/2\).
+Thus \(2+2+4(q-d-2)/2=2(q-d)\), giving the expected
+norm two. For the six cubic returns in \eqref{v6} let
+\(z_t=12,4,4,6,6,12\) respectively and let \(n_i\)
+count the classes of type \(i\) admitting \(t\). Then
+\[
+ \det(qI-t)=1+2{\bf1}_{t\in\{\delta,-\delta r,\delta c\}}
+    +z_t\bigl(n_{38}+(n_{17}+n_{22})/2+n_6/4\bigr).
+\]
+The central term one is from 3 and the extra two from 8.
+Indeed use the internal orders \(1,2,2,4\) at \(38,17,22,6\)
+in the Green norm formula of \cite[\S7]{Odd}.
+At 17 take \((q-2-h)/2\) on \(h,hr\) for \(h=\pm1\).
+At 22 take \((q-3-(1+\delta)h)/2\) on \(h,-hr\).
+At 6 take one on \(1,r,-r,-1\). Use zero elsewhere
+at these indices. At 38 group the third indices of
+\cite{Lu} by return as follows.
+\[
+\begin{array}{c|cccccc}
+\delta&1&r&-r&-c&c&-1\\\hline
+ +1&1,13&5,15&2&4&3,14&6\\
+ -1&7&10&8,16&11,17&9&12,18
+\end{array}
+\]
+Substitution gives the identity on every branch.
+This checks the squared norm \(z_t\) of each column.
+
+\paragraph{Catalogues and degrees.}
+In each of the sixteen unit residues modulo 60
+the semisimple catalogue has 850 nonzero type
+polynomials before specialization, with union of size
+876. They sum to \(q^8\). Weighting each by the
+length of the torus fusion list gives
+\[
+ q^8+q^7+2q^6+3q^5+9q^4+14q^3+32q^2+49q+66 .
+\]
+For the excesses use the table in \cite[\S7]{Odd}
+with \(e=0\), changing only the class excess at 1
+from five to one. Indeed the regular component
+disappears there. Type 5 now has one semisimple
+class with 49 or 7 torus classes and four additional
+rational classes by Proposition~\ref{fifth}. Its
+dual has no row excess. All other components
+use the same prime-to-\(p\) factors as at five.
+In particular the only possible factor of seven
+in a type \(A\) partition gcd would occur at a block
+of size seven in degree seven. It cannot survive
+the central quotient since the omitted coefficients
+have gcd prime to seven. Both weighted excesses are
+\(q^4+2q^3+8q^2+18q+46\), giving
+\[
+ k(G)=q^8+q^7+2q^6+3q^5+10q^4+16q^3+40q^2+67q+112 .
+\]
+For example \(k(E_8(7))=6\,906\,102\).
+
+Independently the twelve applicable degree files
+of \cite{Lu} have 6345 entries when \(q\equiv\pm1\bmod5\)
+and 6333 otherwise. The latter combine the pairs
+\((7,43),(13,37),(17,53),(23,47)\) modulo 60.
+In each file all 150 distinct degrees from the 166
+unipotent labels at the identity occur. Clearing
+degrees by 120 and multiplicities by \(696729600\),
+expanding cyclotomic polynomials and convolving integer
+coefficients gives
+\[
+ \sum_d m_d=k(G),\qquad \sum_d m_d d^2=q^{120}
+                  \prod_{i=2,8,12,14,18,20,24,30}(q^i-1).
+\]
+These are polynomial counts and degree checks. The
+entry tests above use independent Green inputs and
+the stated Fourier conventions. They do not give a
+comparison with a full ordinary character table.

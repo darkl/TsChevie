@@ -46,8 +46,8 @@ function* contributions(
  * Specialization verifies both open centres including the residue of q.
  * @example
  * const a=evenE8Catalog({qMod15:2});
- * const c=a.classes.find(c=>c.domain.record===3&&c.label==='u21,3@1')!;
- * evenE8Character(a.characters[67],c).specialize(2); // −2
+ * const c=a.classes.filter(c=>c.domain.record===3&&c.label==='u21,3@1')[0];
+ * evenE8Character(a.characters[67],c).specialize(2).toBigInt(); // -2n
  */
 export function evenE8Character(
   row: EvenE8Character,
