@@ -18,6 +18,9 @@ import type {
 } from './SpinTypes.js';
 import type { SymbolicElement, SymbolicClassCondition } from '../symbolic/SymbolicElementTypes.js';
 import type { EigenvalueExpression } from '../symbolic/ExpressionTypes.js';
+import type { ReeG2ClassMark } from '../irreducible/ree-g2/Marks.js';
+import type { SplitF4Field } from '../irreducible/f4/Parameters.js';
+import type { F4JordanMark } from '../irreducible/f4/Jordan.js';
 import type { SplitG2Field } from '../irreducible/g2/Parameters.js';
 import type { G2ClassMark } from '../irreducible/g2/Marks.js';
 import type { EvenE8Branch } from '../irreducible/e8/Domains.js';
@@ -27,11 +30,16 @@ import type { SuzukiField } from '../irreducible/torus-families/Suzuki.js';
 import type { LinearCharacterCondition } from '../irreducible/type-a/LinearCharacterTypes.js';
 import type { SymplecticCharacterCondition } from '../irreducible/even-symplectic/EvenCharacterTypes.js';
 
+/** Parity of m for the full fixed groups at Q=3^(2m+1) or Q=2^(2m+1), respectively. */
+export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mParity: 0 | 1 };
+
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
   | OrdinaryTypeAGroup
   | SelectionSpinGroup
+  | OrdinaryReeField
+  | ({ readonly kind: 'f4' } & SplitF4Field)
   | { readonly kind: 'gl' | 'gu'; readonly dimension: number }
   | { readonly kind: 'so-odd'; readonly rank: number }
   | { readonly kind: 'sp'; readonly rank: number; readonly characteristic: 0 | 2 }
@@ -44,6 +52,7 @@ export type OrdinaryGroup =
  * For the Suzuki group q = 2^(2m+1), with m nonnegative and the indicated optional parity. */
 export type OrdinaryField =
   | OrdinaryTypeAField
+  | OrdinaryReeField
   | {
       readonly kind: 'prime-power';
       readonly characteristic: 'any' | 'odd' | 'above-three' | 2 | 3;
@@ -113,6 +122,15 @@ export interface OrdinaryChart {
   readonly denominator: OrdinaryPolynomial;
 }
 
+/** Integer parameters modulo the relation columns, with an open condition on each chart.
+ * Normalizer matrices act on the resulting ambient points. */
+export interface OrdinaryCentreDomain {
+  readonly centralizerType: string;
+  readonly relations: OrdinaryMatrix;
+  readonly exclusions: OrdinaryRationalMatrix;
+  readonly normalizerOrder: number;
+}
+
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
   | OrdinaryTypeADomain
@@ -130,6 +148,8 @@ export type OrdinaryDomain =
   | {
       readonly kind: 'cyclic';
       readonly actions: readonly OrdinaryMatrix[];
+      /** Exclude multiples of this step in the first coordinate, independently of the second. */
+      readonly excludedStep?: OrdinaryPolynomial;
       readonly excludeKernel?: readonly OrdinaryPolynomial[];
     }
   | {
@@ -137,22 +157,28 @@ export type OrdinaryDomain =
       readonly chart: OrdinaryChart;
       readonly exclusions: OrdinaryRationalMatrix;
       readonly actions: readonly OrdinaryRationalMatrix[];
+      /** Scalar actions on the point in turns for a cyclic Ree centre. */
+      readonly powers?: readonly OrdinaryPolynomial[];
     }
-  | {
+  | (OrdinaryCentreDomain & {
       readonly kind: 'affine';
-      readonly centralizerType: string;
       readonly record: number;
-      readonly relations: OrdinaryMatrix;
       readonly charts: readonly OrdinaryChart[];
-      readonly exclusions: OrdinaryRationalMatrix;
-      readonly normalizerOrder: number;
-    };
+    })
+  | (OrdinaryCentreDomain & {
+      readonly kind: 'smith';
+      readonly componentOrder: number;
+      readonly charts: readonly (OrdinaryChart & { readonly mark: number })[];
+    });
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
   | OrdinaryTypeAMark
   | SpinSelectionMark
   | G2ClassMark
+  | ReeG2ClassMark
+  | F4JordanMark
+  | { readonly kind: 'suzuki' | 'split-flag' | 'transposition'; readonly sign: 1 | -1 }
   | {
       readonly kind: 'symbol';
       readonly positive: readonly (readonly number[])[];
@@ -273,7 +299,7 @@ export interface OrdinaryCharacterSelector {
   classes(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
   /** Enumerate ordinary rows, retaining both members of ordered pairs. */
   characters(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
-  /** Page the normalizer action on an affine family's ambient point columns modulo integers. */
+  /** Page the normalizer action on the ambient point columns of an affine or Smith chart. */
   normalizer(id: string, page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryRationalMatrix>;
   /** Prepare the actual value, paging the phase sum separately from the two catalogs. */
   expression(selection: OrdinarySelection, terms?: OrdinaryPageRequest): OrdinaryExpression;

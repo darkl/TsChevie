@@ -101,6 +101,16 @@ export function suzukiSign(column: Pick<ReeF4ClassFamily, 'domain' | 'label'>): 
   return 0;
 }
 
+/** Lang exponent on the regular unipotents of the isolated unitary centralizer. */
+export function unitaryExponent(
+  column: Pick<ReeF4ClassFamily, 'domain' | 'label'>,
+): number | undefined {
+  if (column.domain.factor === 'SU3' && column.label.startsWith('regular:')) {
+    return Number(column.label.slice(-1));
+  }
+  return undefined;
+}
+
 function completeMixed(column: ReeF4ClassFamily, almost: Value[]) {
   const sign = suzukiSign(column);
   if (sign !== 0) {
@@ -111,8 +121,8 @@ function completeMixed(column: ReeF4ClassFamily, almost: Value[]) {
     almost[14] = B.scale(root2.mul([0, 1, -1][index]));
   }
 
-  if (column.domain.factor === 'SU3' && column.label.startsWith('regular:')) {
-    const j = Number(column.label.slice(-1));
+  const j = unitaryExponent(column);
+  if (j !== undefined) {
     almost[5] = Q.scale(C.rootOfUnity(3, j));
     almost[17] = Q.scale(C.rootOfUnity(3, -j));
   }

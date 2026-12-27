@@ -9,6 +9,7 @@ export {
 import { spin } from './Spin.js';
 export type * from './SpinTypes.js';
 import { reciprocal } from './Reciprocal.js';
+import { reeG2, reeF4, splitF4 } from './Exceptional.js';
 import { e8 } from './E8.js';
 import { linear } from './Linear.js';
 import { orbital, splitG2 } from './Tori.js';
@@ -35,6 +36,9 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   omega: spinOptions,
   plane: ['group', 'form', 'qMod4'],
   suzuki: ['mParity'],
+  'ree-g2': ['mParity'],
+  'ree-f4': ['mParity'],
+  f4: ['qMod12'],
   g2: ['characteristic', 'qMod3', 'qMod4'],
   e8: ['qMod15', 'qMod60'],
 };
@@ -87,6 +91,12 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
       return orbital(group);
     case 'g2':
       return splitG2(group);
+    case 'ree-g2':
+      return reeG2(group);
+    case 'ree-f4':
+      return reeF4(group);
+    case 'f4':
+      return splitF4(group);
     case 'e8':
       return e8(group);
   }

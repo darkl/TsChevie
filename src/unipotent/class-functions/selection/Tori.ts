@@ -4,19 +4,16 @@ import type { CyclotomicHalfInput } from '../../../algebra/CyclotomicHalfPolynom
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { TorusEvaluation } from '../symbolic/TorusPhase.js';
 import { splitG2Catalog } from '../irreducible/g2/Catalog.js';
-import type { G2ParameterDomain } from '../irreducible/g2/Parameters.js';
 import { orthogonalPlaneCatalog } from '../irreducible/torus-families/OrthogonalPlane.js';
+import type { TorusOrbitDomain } from '../irreducible/torus-families/Orbits.js';
 import { suzukiCatalog } from '../irreducible/torus-families/Suzuki.js';
-import type {
-  TorusOrbitDomain,
-  TorusOrbitExpression,
-} from '../irreducible/torus-families/Orbits.js';
 import { polynomial } from './Exact.js';
-import { selector, phasePages, type Prepared } from './Selection.js';
+import { selector, phasePages, type Prepared, type Entry } from './Selection.js';
 import type {
   OrdinaryChart,
   OrdinaryGroup,
   OrdinaryMatrix,
+  OrdinarySelection,
   OrdinaryRationalMatrix,
   OrdinaryTerm,
 } from './Types.js';
@@ -69,7 +66,49 @@ export function torus(
   };
 }
 
-function residues(domain: { readonly moduli: readonly CyclotomicHalfInput[] }, prefix: string) {
+interface Centre {
+  readonly side: 'class' | 'character';
+  readonly id: string;
+  readonly type: string;
+  readonly dimension: number;
+  readonly multiplicity: CyclotomicHalfInput;
+  readonly relations: Pencil;
+  readonly exclusions: Matrix;
+}
+
+/** Both fixed-centre parameterizations use lattice coordinates and
+ * ambient actions. Keep the chart labels specific to each provider. */
+export function fixedCentre(
+  d: Centre,
+  normalizerOrder: number,
+  source: () => Iterable<Matrix, void, void>,
+) {
+  let prefix = 'j';
+  if (d.side === 'character') {
+    prefix = 'k';
+  }
+  const inputs = Array.from({ length: d.dimension }, (_, i) => ({
+    kind: 'lattice' as const,
+    name: prefix + (i + 1),
+  }));
+  const domain = {
+    centralizerType: d.type,
+    relations: matrix(d.relations),
+    exclusions: rationalMatrix(d.exclusions),
+    normalizerOrder,
+  };
+  function* actions() {
+    for (const action of source()) {
+      yield rationalMatrix(action);
+    }
+  }
+  return { series: d.id, inputs, multiplicity: polynomial(d.multiplicity), domain, actions };
+}
+
+export function residues(
+  domain: { readonly moduli: readonly CyclotomicHalfInput[] },
+  prefix: string,
+) {
   return domain.moduli.map((modulus, i) => ({
     kind: 'residue' as const,
     name: prefix + (i + 1),
@@ -77,98 +116,93 @@ function residues(domain: { readonly moduli: readonly CyclotomicHalfInput[] }, p
   }));
 }
 
-function cyclic<
-  C extends { label: string; domain: TorusOrbitDomain; centralizerOrder: CyclotomicHalfInput },
-  R extends {
-    label: string;
-    domain: TorusOrbitDomain;
-    degree: CyclotomicHalfInput;
-    expression(c: C): TorusOrbitExpression;
-  },
->(group: OrdinaryGroup, data: { characters: readonly R[]; classes: readonly C[] }) {
-  function family(domain: TorusOrbitDomain, prefix: string) {
-    return {
-      series: group.kind,
-      inputs: residues(domain, prefix),
-      multiplicity: polynomial(domain.multiplicity),
-      domain: {
-        kind: 'cyclic' as const,
-        actions: domain.actions.map(matrix),
-        ...(domain.excludeKernel !== undefined && {
-          excludeKernel: domain.excludeKernel.map(polynomial),
-        }),
-      },
-    };
-  }
+type Column = { readonly label: string; readonly centralizerOrder: CyclotomicHalfInput };
+type Row<C> = {
+  readonly label: string;
+  readonly degree: CyclotomicHalfInput;
+  expression(c: C): TorusFormula;
+};
+type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
+
+/** Defer native construction until the first page. Both cursors and every
+ * selected expression share the same marked catalog instance. */
+export function torusCatalog<C extends Column, R extends Row<C>>(
+  group: OrdinaryGroup,
+  source: () => { readonly characters: readonly R[]; readonly classes: readonly C[] },
+  family: (entry: R | C, prefix: 'k' | 'j') => Parameters,
+  prepare: (r: R, c: C, selection: OrdinarySelection) => Prepared = (r, c) =>
+    torus(r.degree, r.expression(c)),
+) {
+  let data: ReturnType<typeof source> | undefined;
   function* rows() {
+    data ??= source();
     for (const native of data.characters) {
       yield {
         native,
         label: native.label,
-        ...family(native.domain, 'k'),
+        ...family(native, 'k'),
         degree: polynomial(native.degree),
       };
     }
   }
   function* columns() {
+    data ??= source();
     for (const native of data.classes) {
       yield {
         native,
         label: native.label,
-        ...family(native.domain, 'j'),
+        ...family(native, 'j'),
         centralizerOrder: polynomial(native.centralizerOrder),
       };
     }
   }
-  return selector(group, rows, columns, (r, c) => torus(r.degree, r.expression(c)));
+  return selector(group, rows, columns, prepare);
 }
 
 export function orbital(group: Extract<OrdinaryGroup, { kind: 'plane' | 'suzuki' }>) {
-  if (group.kind === 'suzuki') {
-    return cyclic(group, suzukiCatalog(group));
+  function family({ domain: d }: { domain: TorusOrbitDomain }, prefix: string): Parameters {
+    return {
+      series: group.kind,
+      inputs: residues(d, prefix),
+      multiplicity: polynomial(d.multiplicity),
+      domain: {
+        kind: 'cyclic',
+        actions: d.actions.map(matrix),
+        ...(d.excludeKernel !== undefined && { excludeKernel: d.excludeKernel.map(polynomial) }),
+      },
+    };
   }
-  return cyclic(group, orthogonalPlaneCatalog(group));
+  if (group.kind === 'suzuki') {
+    const data = suzukiCatalog(group);
+    return torusCatalog(group, () => data, family);
+  }
+  const data = orthogonalPlaneCatalog(group);
+  return torusCatalog(group, () => data, family);
 }
 
 export function splitG2(group: Extract<OrdinaryGroup, { kind: 'g2' }>) {
   const data = splitG2Catalog(group);
-  function family(d: G2ParameterDomain, prefix: string) {
-    return {
-      series: d.series,
-      inputs: residues(d, prefix),
-      multiplicity: polynomial(d.multiplicity),
-      domain: {
-        kind: 'root-torus' as const,
-        chart: chart(d),
-        exclusions: rationalMatrix(d.exclusions),
-        actions: d.actions.map(rationalMatrix),
-      },
-    };
-  }
-  function* rows() {
-    for (const native of data.characters) {
-      yield {
-        native,
-        label: native.label,
-        ...family(native.domain, 'k'),
-        degree: polynomial(native.degree),
-      };
-    }
-  }
-  function* columns() {
-    for (const native of data.classes) {
+  return torusCatalog(
+    group,
+    () => data,
+    (entry, prefix) => {
+      const d = entry.domain;
       const marks = [];
-      if (native.mark !== undefined) {
-        marks.push(native.mark);
+      if ('mark' in entry && entry.mark !== undefined) {
+        marks.push(entry.mark);
       }
-      yield {
-        native,
-        label: native.label,
-        ...family(native.domain, 'j'),
-        centralizerOrder: polynomial(native.centralizerOrder),
+      return {
+        series: d.series,
+        inputs: residues(d, prefix),
+        multiplicity: polynomial(d.multiplicity),
         marks,
+        domain: {
+          kind: 'root-torus',
+          chart: chart(d),
+          exclusions: rationalMatrix(d.exclusions),
+          actions: d.actions.map(rationalMatrix),
+        },
       };
-    }
-  }
-  return selector(group, rows, columns, (r, c) => torus(r.degree, r.expression(c)));
+    },
+  );
 }

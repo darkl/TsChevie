@@ -15,16 +15,23 @@ function real(poly: OrdinaryPolynomial) {
   return poly.terms.map((t) => [t.twicePower, t.coefficient.coefficients]);
 }
 
-it('discovers the group branches and round-trips the first page on each side', () => {
-  const choices = reload(ordinarySelectionGroups());
+const menu = ordinarySelectionGroups();
+for (const kind of new Set(menu.map((c) => c.group.kind))) {
+  it('round-trips the first pages of every ' + kind + ' branch', () => {
+    for (const choice of menu.filter((c) => c.group.kind === kind)) {
+      const selector = ordinaryCharacterSelector(reload(choice.group));
+      expect(selector.field).toEqual(choice.field);
+      expect(reload(selector.classes({ limit: 1 })).items).toHaveLength(1);
+      expect(reload(selector.characters({ limit: 1 })).items).toHaveLength(1);
+    }
+  });
+}
+
+it('discovers the group branches and rejects stale group options', () => {
+  const choices = reload(menu);
   expect(new Set(choices.map((c) => c.id)).size).toBe(choices.length);
   expect(choices.filter((c) => c.group.kind === 'e8')).toHaveLength(26);
-  for (const choice of choices) {
-    const selector = ordinaryCharacterSelector(choice.group);
-    expect(selector.field).toEqual(choice.field);
-    expect(reload(selector.classes({ limit: 1 })).items).toHaveLength(1);
-    expect(reload(selector.characters({ limit: 1 })).items).toHaveLength(1);
-  }
+
   // A worker may receive stale branch inputs from the preceding group.
   const stale = { kind: 'gl', dimension: 1, qMod4: 3 } as const;
   expect(() => ordinaryCharacterSelector(stale)).toThrow(/qMod4/);

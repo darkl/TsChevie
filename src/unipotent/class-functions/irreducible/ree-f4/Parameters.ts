@@ -1,5 +1,5 @@
 import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
+import { ZERO, ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { freezeMatrix, transpose, type Matrix } from '../../../../algebra/Matrix.js';
 import { integer, type Rational } from '../../../../algebra/Rational.js';
 import { fieldParameter } from '../../../../rootdata/ReeFrobenius.js';
@@ -55,6 +55,31 @@ function exclusions(chart: ReeF4Chart, dual: boolean) {
   );
 }
 
+/** Relative actions on the first chart in turns. Scalar powers use the
+ * field size Q, whereas the chart itself uses t with Q=2t². */
+export function reeOrbitActions({
+  type,
+  factor,
+  side,
+  charts,
+}: Pick<ReeF4Domain, 'type' | 'factor' | 'side' | 'charts'>) {
+  if (charts[0].denominator.degree === 0) {
+    return { powers: [ONE] };
+  }
+  if (factor === 'torus') {
+    const { actions } = charts[0].torus;
+    if (side === 'character') {
+      return { matrices: actions.map((a) => transpose(a)) };
+    }
+    return { matrices: actions };
+  }
+  const powers = [ONE, ONE.mul(-1)];
+  if (type === 8 || type === 10) {
+    powers.push(q, q.mul(-1));
+  }
+  return { powers };
+}
+
 /** Attach the common validity and orbit tests to either side of a rational family. */
 export function parameterDomain(
   s: Stratum,
@@ -68,7 +93,7 @@ export function parameterDomain(
   }
   const first = charts[0];
   const excluded = exclusions(first, dual);
-  const fixed = s.type === 1 || s.type === 5;
+  const fixed = first.denominator.degree === 0;
   const moduli: Value[] = [];
   if (!fixed) {
     moduli.push(...first.numerator[0].map(() => inField(first.denominator)));
@@ -97,25 +122,18 @@ export function parameterDomain(
 
   function orbit(size: number | bigint, k: Residues = []) {
     const point = coordinates(size, k);
-    if (fixed) {
-      return Object.freeze([point]);
-    }
-    if (s.factor === 'torus') {
+    const actions = reeOrbitActions({ type: s.type, factor: s.factor, side, charts });
+    if (actions.matrices !== undefined) {
       return Object.freeze(
-        first.torus.actions.map((B) => {
-          let A = B;
-          if (dual) {
-            A = transpose(B);
-          }
-          return Object.freeze(A.map((r) => moduloOne(pairing(r, point))));
-        }),
+        actions.matrices.map((a) => Object.freeze(a.map((r) => moduloOne(pairing(r, point))))),
       );
     }
-    const powers = [1n, -1n];
-    if (s.type === 8 || s.type === 10) {
-      powers.push(integer(size), -integer(size));
-    }
-    return Object.freeze(powers.map((p) => Object.freeze(point.map((x) => moduloOne(x.mul(p))))));
+    return Object.freeze(
+      actions.powers.map((power) => {
+        const scalar = power.evaluate(size).toBigInt();
+        return Object.freeze(point.map((x) => moduloOne(x.mul(scalar))));
+      }),
+    );
   }
 
   return Object.freeze({

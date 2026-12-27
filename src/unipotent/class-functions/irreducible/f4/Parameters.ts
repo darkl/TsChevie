@@ -12,9 +12,11 @@ import {
 } from '../../symbolic/TorusPhase.js';
 import { fixedMarks, type F4Embedding, type F4Stratum } from './Strata.js';
 
+export const f4Residues = [1, 2, 3, 4, 5, 7, 8, 9, 11] as const;
+
 /** Residues attained by prime powers. This determines the characteristic whenever it is 2 or 3. */
 export interface SplitF4Field {
-  readonly qMod12: 1 | 2 | 3 | 4 | 5 | 7 | 8 | 9 | 11;
+  readonly qMod12: (typeof f4Residues)[number];
 }
 
 /** Integral pencil or phase coefficients in the field-size variable. */

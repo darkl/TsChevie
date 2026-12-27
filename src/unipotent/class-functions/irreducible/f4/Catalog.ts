@@ -10,6 +10,7 @@ import {
   torusTurns,
 } from '../../symbolic/TorusPhase.js';
 import {
+  f4Residues,
   markedChart,
   parameterDomains,
   type F4CoordinateChart,
@@ -173,7 +174,7 @@ function select<T extends F4ParameterDomain>(families: readonly T[], id: string)
  * @throws RangeError for a residue never attained by a prime power.
  */
 export function splitF4Catalog(input: SplitF4Field): SplitF4Catalog {
-  if (![1, 2, 3, 4, 5, 7, 8, 9, 11].includes(input.qMod12)) {
+  if (!f4Residues.includes(input.qMod12)) {
     throw new RangeError('Choose an F4 prime-power residue modulo 12');
   }
   const field = Object.freeze({ qMod12: input.qMod12 });

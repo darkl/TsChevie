@@ -3,7 +3,9 @@
 Use `ordinarySelectionGroups()` for the initial menu. Each choice has a
 usable group, a field condition and, for a variable size, a key, minimum
 and step. Replace the indicated size to select another rank or natural
-dimension. Opening a selector creates no table of character values.
+dimension. For a determinant family, refresh the branch choices with
+`ordinaryTypeABranches` after resizing. Opening a selector creates no
+table of character values.
 
 ## A first pair
 
@@ -70,6 +72,9 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'`   | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
 | `suzuki`                                                                 | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                          |
 | `g2`                                                                     | Split G₂. Characteristic 0 means $p>3$. Give `qMod3` except at three. In odd characteristic an omitted `qMod4` leaves the quadratic phase symbolic.                                                                |
+| `ree-g2` with `mParity`                                                  | [²G₂](ree-g2.md) at $Q=3^{2m+1}$. The parity of $m$ fixes the sign at the pinned representative $B(1)$.                                                                                                            |
+| `ree-f4` with `mParity`                                                  | [²F₄](ree-f4.md) at $Q=2^{2m+1}$. Both branches include the signed Suzuki returns and the isolated unitary labels.                                                                                                 |
+| `f4` with `qMod12`                                                       | [Split F₄](f4-semisimple.md#ordinary-character-values) on the nine prime-power residues. Select the two Smith charts independently.                                                                                |
 | `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                                        |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
@@ -197,6 +202,24 @@ generic generic generic
   `central.digits` in Smith coordinates. The defaults are zero weight,
   zero digits in this coset and the first compatible extension.
 
+### Exceptional torus parameters
+
+For the Ree groups the polynomial variable is the field size $Q$.
+An even branch includes $m=0$ and uses the full fixed group. The Tits
+subgroup at $Q=2$ has its own [boundary catalog](ree-f4.md#the-boundary-at-q--2).
+In a ²G₂ cyclic domain, exclude multiples of `excludedStep` in the
+first coordinate, for either choice of the second. For ²F₄ read the
+series as the semisimple type and local factor, for example
+`8:Suzuki`. Apply the `root-torus` chart to the residues, or to $[1]$
+for a fixed family. The matrices in `actions`, or the scalar multipliers
+in `powers`, act on the resulting point modulo integral translations.
+
+In split F₄ a `smith` domain uses the same affine coordinates and
+`normalizer` pages as E₈. Display each chart's `mark` but send the
+zero-based index in `characterChart` or `classChart`. For instance,
+the two allowed marks can be 1 and 3. The column records the native
+split-flag and transposition signs wherever they occur.
+
 ### Spin coordinates and comparison marks
 
 The two sides use [four-set coordinates](spin-assembly.md). For a slot
@@ -253,7 +276,6 @@ generation and transfer to the shared interface.
   also need the diagonal matching and independent lifting and Levi
   obstructions. The native [half-spin catalogs](half-spin-classes.md)
   distinguish the image from the full rational group.
-- Triality with central tori and the remaining exceptional catalogs use
-  their own chart and transport inputs. The shared selector does not
-  infer a primary decomposition from a matrix or identify an external
-  table generator.
+- Triality with central tori, E₆, ²E₆ and E₇ use their own chart and
+  transport inputs. A matrix still needs a primary decomposition.
+  External table generators require a separate comparison.

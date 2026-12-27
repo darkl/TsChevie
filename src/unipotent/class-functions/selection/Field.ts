@@ -3,6 +3,8 @@ import type { IntermediateTypeAPresentationOptions } from '../irreducible/type-a
 import type { OrdinaryTypeAChoice } from './type-a/Types.js';
 import { residues as evenResidues } from '../irreducible/e8/Bases.js';
 import type { OrdinaryField, OrdinaryGroup } from './Types.js';
+import { f4Characteristic } from '../irreducible/f4/Ordinary.js';
+import { f4Residues } from '../irreducible/f4/Parameters.js';
 import { oddPrime, oddResidues } from '../irreducible/e8/odd/Fields.js';
 
 export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
@@ -12,6 +14,24 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
   let characteristic: Extract<OrdinaryField, { kind: 'prime-power' }>['characteristic'] = 'any';
   const residues: { modulus: number; residue: number }[] = [];
   switch (group.kind) {
+    case 'ree-g2':
+    case 'ree-f4':
+      if (group.mParity !== 0 && group.mParity !== 1) {
+        throw new RangeError('Choose parity 0 or 1 for the Ree field exponent m');
+      }
+      return group;
+    case 'f4': {
+      if (!f4Residues.includes(group.qMod12)) {
+        throw new RangeError('Select a prime power residue modulo 12 for F₄');
+      }
+      const prime = f4Characteristic(group);
+      characteristic = 'above-three';
+      if (prime !== 0) {
+        characteristic = prime;
+      }
+      residues.push({ modulus: 12, residue: group.qMod12 });
+      break;
+    }
     case 'suzuki':
       return group;
     case 'spin':
@@ -164,6 +184,13 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
     add({ kind: 'g2', characteristic: 2, qMod3 });
   }
   add({ kind: 'g2', characteristic: 3 });
+  for (const mParity of [0, 1] as const) {
+    add({ kind: 'ree-g2', mParity });
+    add({ kind: 'ree-f4', mParity });
+  }
+  for (const qMod12 of f4Residues) {
+    add({ kind: 'f4', qMod12 });
+  }
   for (const qMod15 of evenResidues) {
     add({ kind: 'e8', qMod15 });
   }

@@ -47,7 +47,8 @@ export interface SplitF4OrdinaryCatalog {
   ): CyclotomicHalfPolynomial;
 }
 
-function branch(field: SplitF4Field): PrimeBranch {
+/** Bad-prime branch of the split group, with zero denoting p>3. */
+export function f4Characteristic(field: SplitF4Field): PrimeBranch {
   if (field.qMod12 % 2 === 0) {
     return 2;
   }
@@ -85,7 +86,7 @@ function find<T extends F4JordanClass | F4CharacterFamily>(
  */
 export function splitF4OrdinaryCatalog(field: SplitF4Field): SplitF4OrdinaryCatalog {
   const semisimple = splitF4Catalog(field);
-  const characteristic = branch(field);
+  const characteristic = f4Characteristic(field);
   const factors = localFactors(semisimple.group, characteristic);
   const columns = jordanColumns();
   const ambient = factors(semisimple.classes.find((c) => c.type === 'F4')!)[0].model;

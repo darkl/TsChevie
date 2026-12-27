@@ -160,7 +160,7 @@ function catalog<T>(
 }
 
 function chart(family: OrdinaryFamily, index: number | undefined) {
-  if (family.domain.kind !== 'affine') {
+  if (family.domain.kind !== 'affine' && family.domain.kind !== 'smith') {
     if (index !== undefined) {
       throw new RangeError('No chart choice for this ' + family.side + ' family');
     }
@@ -246,7 +246,7 @@ export function selector<R, C>(
         entry = classes.lookup(id);
       }
       if (entry.actions === undefined) {
-        throw new RangeError('Only affine families stream normalizer matrices');
+        throw new RangeError('Only fixed-centre families stream normalizer matrices');
       }
       if (actions?.id !== id) {
         const source = entry.actions;

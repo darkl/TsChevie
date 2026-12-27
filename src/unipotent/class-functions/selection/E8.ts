@@ -22,7 +22,7 @@ import { oddE8Green, type OddE8Field } from '../irreducible/e8/odd/Green.js';
 import { oddE8Character } from '../irreducible/e8/odd/Values.js';
 import { polynomial } from './Exact.js';
 import { selector } from './Selection.js';
-import { chart, matrix, rationalMatrix, torus } from './Tori.js';
+import { chart, fixedCentre, torus } from './Tori.js';
 import type { OrdinaryGroup, OrdinaryMark } from './Types.js';
 
 type Branch = EvenE8Branch | OddE8Field;
@@ -52,29 +52,16 @@ function components(
 }
 
 function affine(d: EvenE8Domain<Branch>) {
-  let prefix = 'j';
-  if (d.side === 'character') {
-    prefix = 'k';
-  }
-  const inputs = Array.from({ length: d.dimension }, (_, i) => ({
-    kind: 'lattice' as const,
-    name: prefix + (i + 1),
-  }));
-  const domain = {
-    kind: 'affine' as const,
-    centralizerType: d.type,
-    record: d.record,
-    relations: matrix(d.relations),
-    exclusions: rationalMatrix(d.exclusions),
-    charts: d.charts.map(chart),
-    normalizerOrder: d.normalizerOrder,
+  const data = fixedCentre(d, d.normalizerOrder, () => d.actions());
+  return {
+    ...data,
+    domain: {
+      ...data.domain,
+      kind: 'affine' as const,
+      record: d.record,
+      charts: d.charts.map(chart),
+    },
   };
-  function* actions() {
-    for (const action of d.actions()) {
-      yield rationalMatrix(action);
-    }
-  }
-  return { series: d.id, inputs, multiplicity: polynomial(d.multiplicity), domain, actions };
 }
 
 // Cache one chamber at a time as either cursor reaches it. Root-system incidence

@@ -59,9 +59,10 @@ Start with [the symbolic selector](ordinary-selection.md). Call
 `ordinarySelectionGroups()` for the menu and
 `ordinaryCharacterSelector(group)` for the pages of rows, classes and
 formula terms. It covers split and unitary type A, including finite projective images,
-rational adjoints and intermediate central presentations, Sp, odd SO in odd characteristic,
-orthogonal planes, unsplit restrictions for Spin and Ω, Suzuki, split G₂
-and E₈. The routes above give the native constructors, including those
+rational adjoints and intermediate central presentations. It also covers
+Sp, odd SO in odd characteristic, orthogonal planes, unsplit restrictions
+for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄ and E₈.
+The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
 inputs. The [generic class,
 Green and ICC providers](unipotent-data.md#coverage-matrix) have a
@@ -104,10 +105,9 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  include compatible
-  multiplier spectra and orthogonal frames, and the reference comparisons
-  for split Spin restrictions. Other exceptional catalogs still use
-  their native selections.
+  include compatible multiplier spectra, orthogonal frames and the
+  reference comparisons for split Spin restrictions. E₆, ²E₆, E₇ and
+  the Tits subgroup still use their native selections.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
   the chosen references. External numbering also needs generator
