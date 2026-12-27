@@ -12,7 +12,7 @@ import type {
   TorusOrbitExpression,
 } from '../irreducible/torus-families/Orbits.js';
 import { polynomial } from './Exact.js';
-import { selector, termPage, type Prepared } from './Selection.js';
+import { selector, phasePages, type Prepared } from './Selection.js';
 import type {
   OrdinaryChart,
   OrdinaryGroup,
@@ -51,18 +51,17 @@ export function torus(
   expression: TorusFormula,
   kind: 'affine' | 'bilinear' = 'bilinear',
 ): Prepared {
+  const read = phasePages(
+    expression.terms,
+    ({ coefficient, theta }): OrdinaryTerm => ({
+      coefficient: polynomial(coefficient),
+      phase: { kind, ...chart(theta) },
+    }),
+  );
   return {
     degree,
     value(page: OrdinaryPageRequest) {
-      const terms = termPage(
-        expression.terms,
-        page,
-        ({ coefficient, theta }): OrdinaryTerm => ({
-          coefficient: polynomial(coefficient),
-          phase: { kind, ...chart(theta) },
-        }),
-      );
-      return { kind: 'generic', terms };
+      return { kind: 'generic', terms: read(page) };
     },
     specialize({ fieldSize, character, coordinates }: NativePoint) {
       return expression.specialize(fieldSize, character, coordinates);

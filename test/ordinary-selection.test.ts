@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { ordinaryCharacterSelector, type OrdinaryPolynomial } from '../src/index.js';
+import {
+  ordinarySelectionGroups,
+  ordinaryCharacterSelector,
+  type OrdinaryPolynomial,
+} from '../src/index.js';
 
 function reload<T>(data: T): T {
   const result: unknown = JSON.parse(JSON.stringify(data));
@@ -10,6 +14,34 @@ function reload<T>(data: T): T {
 function real(poly: OrdinaryPolynomial) {
   return poly.terms.map((t) => [t.twicePower, t.coefficient.coefficients]);
 }
+
+it('discovers the group branches and round-trips the first page on each side', () => {
+  const choices = reload(ordinarySelectionGroups());
+  expect(new Set(choices.map((c) => c.id)).size).toBe(choices.length);
+  expect(choices.filter((c) => c.group.kind === 'e8')).toHaveLength(26);
+  for (const choice of choices) {
+    const selector = ordinaryCharacterSelector(choice.group);
+    expect(selector.field).toEqual(choice.field);
+    expect(reload(selector.classes({ limit: 1 })).items).toHaveLength(1);
+    expect(reload(selector.characters({ limit: 1 })).items).toHaveLength(1);
+  }
+  // A worker may receive stale branch inputs from the preceding group.
+  const stale = { kind: 'gl', dimension: 1, qMod4: 3 } as const;
+  expect(() => ordinaryCharacterSelector(stale)).toThrow(/qMod4/);
+  expect(choices.find((c) => c.group.kind === 'gl')?.size).toMatchObject({
+    key: 'dimension',
+    minimum: 1,
+  });
+  expect(() =>
+    ordinaryCharacterSelector({
+      kind: 'spin',
+      dimension: 5,
+      form: 'nonsplit',
+      sector: 'unsplit',
+      qMod8: 3,
+    }),
+  ).toThrow(/form/);
+});
 
 it('prepares GL primary and dual spectra, orbit capacities and the two principal phases without q', () => {
   const group = { kind: 'gl', dimension: 2 } as const;
@@ -144,6 +176,19 @@ it('orders split G₂ by product sign and retains the full torus exclusion data'
   }
   expect(regular.domain.exclusions.length).toBeGreaterThan(0);
   expect(regular.inputs).toHaveLength(2);
+  const dual = rows.find((r) => r.series === 'T:A0')!;
+  const free = { classId: regular.id, characterId: dual.id };
+  function terms(offset: number, limit: number) {
+    const result = g.expression(free, { offset, limit }).value;
+    if (result.kind !== 'generic') {
+      throw new Error('Expected the Weyl sum');
+    }
+    return result.terms.items;
+  }
+  const all = terms(0, 20);
+  expect(all).toHaveLength(12);
+  expect([...terms(0, 5), ...terms(5, 5), ...terms(10, 5)]).toEqual(all);
+  expect(terms(2, 3)).toEqual(all.slice(2, 5));
 });
 
 it('browses odd E₈ Springer marks before computing Green matrices', () => {
@@ -160,6 +205,7 @@ it('pages the actual E₈ catalogs and replays the ambient degree without a tabl
   const first = rows.items[0];
   expect(first.label).toBe('χ1');
   expect(identity.domain.kind).toBe('affine');
+  expect(data.normalizer(identity.id, { limit: 1 }).items).toHaveLength(1);
   const pair = { characterId: first.id, classId: identity.id };
   const formula = reload(data.expression(pair, { limit: 1 }));
   if (formula.value.kind !== 'generic') {
@@ -170,7 +216,13 @@ it('pages the actual E₈ catalogs and replays the ambient degree without a tabl
   expect(term.coefficient).toEqual(formula.degree);
   expect(data.specialize(pair, { fieldSize: 2 }).a.coefficients).toEqual(['1']);
   expect(() => data.specialize(pair, { fieldSize: 4 })).toThrow();
-}, 180000);
+  const cubic = data.classes({ offset: 146, limit: 103 }).items.find((c) => c.label === 'u21,3@1')!;
+  const row = data.characters({ offset: 67, limit: 1 }).items[0];
+  expect(cubic.marks).toContainEqual({ kind: 'component', order: 3, exponent: 1 });
+  const marked = { classId: cubic.id, characterId: row.id, classChart: 0 };
+  expect(data.specialize(marked, { fieldSize: 2 }).a.coefficients).toEqual(['-2']);
+  expect(() => data.expression({ ...marked, classChart: 999 })).toThrow(/chart/);
+}, 300000);
 
 it('keeps both ordered Weil constituents on each rational Sp₂ transvection', () => {
   const s = ordinaryCharacterSelector({ kind: 'sp', rank: 1, characteristic: 0 });

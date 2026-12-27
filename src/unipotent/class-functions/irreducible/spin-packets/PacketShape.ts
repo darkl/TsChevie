@@ -184,6 +184,7 @@ function fixedColumn(block: SignedSpinFixed, name: string | undefined, minus: Si
 /** The SO projection depends only on the frame and Witt signs. */
 type ProjectionFrame = Pick<MixedSeries, 'odd' | 'minus' | 'two'> & {
   readonly domain: { readonly dimension: number };
+  readonly determinant?: Sign;
   readonly volume?: 0 | 1;
 };
 
@@ -248,8 +249,8 @@ export function packetPoint(
 } {
   checkedSign(point.spinor, 'Spinor mark');
   const lift = checkedSign(point.lift, 'Covering lift');
-  // In a splitting spectrum the two fixed factors have equal rank.
-  // The allowed D forms therefore have square determinant in this frame.
+  // Splitting spectra have square determinant. Ordinary unsplit spectra
+  // use the determinant of their actual vector space.
   const {
     fixed,
     free: orbits,
@@ -262,7 +263,7 @@ export function packetPoint(
     {
       minus: order.minus,
       dimension: order.domain.dimension,
-      determinant: 1,
+      determinant: order.determinant ?? 1,
       spinor: 1,
     },
     ({ degree, sign, element, quadratic }, _index, partition) => ({

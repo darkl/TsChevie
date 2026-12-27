@@ -62,6 +62,8 @@ function affine(d: EvenE8Domain<Branch>) {
   }));
   const domain = {
     kind: 'affine' as const,
+    centralizerType: d.type,
+    record: d.record,
     relations: matrix(d.relations),
     exclusions: rationalMatrix(d.exclusions),
     charts: d.charts.map(chart),

@@ -17,7 +17,7 @@ import { capacity, coordinate, eigenvalue, primary } from './Primary.js';
 import { polynomial } from './Exact.js';
 import type { OrdinaryGroup } from './Types.js';
 
-export function linear(group: Extract<OrdinaryGroup, { dimension: number }>) {
+export function linear(group: Extract<OrdinaryGroup, { kind: 'gl' | 'gu' }>) {
   const n = group.dimension;
   function model() {
     if (group.kind === 'gu') {

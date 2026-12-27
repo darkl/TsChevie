@@ -1,3 +1,4 @@
+import type { OrthogonalCharacterTerm } from '../orthogonal/OrthogonalCharacterTypes.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { mixedRows } from '../mixed/MixedSpinOrdinary.js';
@@ -24,6 +25,33 @@ type Sum = Pick<
   'terms' | 'degree' | 'conditions' | 'normCondition'
 >;
 
+/** Put the prescribed phases of a vector restriction on the final unit coordinate. */
+export function vectorPhaseTerms(
+  terms: readonly OrthogonalCharacterTerm[],
+  count: number,
+  minus: Sign,
+): readonly FaithfulGSpinTerm[] {
+  return terms.map((term): FaithfulGSpinTerm => {
+    const powers = term.theta.argument.map((argument, coordinate) => ({
+      coordinate,
+      argument,
+      exponent: new RationalLaurentPolynomial(1),
+    }));
+    // The last, unit coordinate carries the prescribed negative-space phases.
+    for (const power of term.orthogonalPhase ?? []) {
+      let exponent = power.exponent;
+      if (!(exponent instanceof RationalLaurentPolynomial)) {
+        exponent = new RationalLaurentPolynomial(exponent);
+      }
+      powers.push({ argument: power.argument, exponent, coordinate: count });
+    }
+    let coefficient = term.coefficient;
+    if (term.quadraticMinusOne === true && minus === -1) {
+      coefficient = polynomialCombination([[coefficient, -1]]);
+    }
+    return { coefficient, theta: { kind: 'theta', powers } };
+  });
+}
 function vectorSums(spectrum: ExchangeSpectrum, point: FaithfulGSpinPoint): Sum[] {
   const { order, frame, residue, factors } = spectrum;
   const { maximumTerms } = order.domain;
@@ -50,26 +78,7 @@ function vectorSums(spectrum: ExchangeSpectrum, point: FaithfulGSpinPoint): Sum[
   return labels.map((label) => {
     const ordinary = orthogonalCharacterExpression(group, label, point.vector, maximumTerms);
     checkPacketOrbits(point, ordinary.parameter);
-    const terms = ordinary.terms.map((term): FaithfulGSpinTerm => {
-      const powers = term.theta.argument.map((argument, coordinate) => ({
-        coordinate,
-        argument,
-        exponent: new RationalLaurentPolynomial(1),
-      }));
-      // The last, unit coordinate carries the prescribed negative-space phases.
-      for (const power of term.orthogonalPhase ?? []) {
-        let exponent = power.exponent;
-        if (!(exponent instanceof RationalLaurentPolynomial)) {
-          exponent = new RationalLaurentPolynomial(exponent);
-        }
-        powers.push({ argument: power.argument, exponent, coordinate: factors.length });
-      }
-      let coefficient = term.coefficient;
-      if (term.quadraticMinusOne === true && order.minus === -1) {
-        coefficient = polynomialCombination([[coefficient, -1]]);
-      }
-      return { coefficient, theta: { kind: 'theta', powers } };
-    });
+    const terms = vectorPhaseTerms(ordinary.terms, factors.length, order.minus);
     return { terms, degree: ordinary.degree, conditions: ordinary.conditions, normCondition };
   });
 }

@@ -1,4 +1,4 @@
-import { fieldDomain } from './Field.js';
+import { fieldDomain, groupKey } from './Field.js';
 import { exact, polynomial, readPoint, type NativePoint } from './Exact.js';
 import type {
   CyclotomicHalfInput,
@@ -18,8 +18,11 @@ import type {
   OrdinaryValue,
 } from './Types.js';
 
-export type Entry<T> = Omit<OrdinaryFamily, 'id' | 'side' | 'marks' | 'capacities'> &
-  Partial<Pick<OrdinaryFamily, 'marks' | 'capacities'>> & {
+export type Entry<T> = Omit<
+  OrdinaryFamily,
+  'id' | 'side' | 'marks' | 'capacities' | 'comparisons'
+> &
+  Partial<Pick<OrdinaryFamily, 'marks' | 'capacities' | 'comparisons'>> & {
     readonly native: T;
     readonly actions?: () => Iterable<OrdinaryRationalMatrix, void, void>;
   };
@@ -44,25 +47,53 @@ function windowOf({ offset = 0, limit = 32 }: OrdinaryPageRequest) {
   return { offset, end: offset + limit };
 }
 
-// Do not retain large Weyl sums when the consumer requests only a window.
-export function termPage<T, U>(
+/** Keep just one term of lookahead in a large Weyl sum. Seeking backwards replays the sum. */
+export function phasePages<T, U>(
   stream: Iterable<T, void, void> | readonly T[],
+  encode: (term: T) => U,
+) {
+  function* replay(): Generator<T, void, void> {
+    for (const item of stream) {
+      yield item;
+    }
+  }
+  let cursor = replay(),
+    position = 0;
+  let next: IteratorResult<T, void> | undefined;
+  return (page: OrdinaryPageRequest): OrdinaryPage<U> => {
+    const { offset, end } = windowOf(page);
+    if (offset < position) {
+      cursor = replay();
+      position = 0;
+      next = undefined;
+    }
+    const items: U[] = [];
+    next ??= cursor.next();
+    while (next.done !== true && position < end) {
+      if (position >= offset) {
+        items.push(encode(next.value));
+      }
+      position++;
+      next = cursor.next();
+    }
+    if (next.done === true) {
+      return { items, nextOffset: null };
+    }
+    return { items, nextOffset: end };
+  };
+}
+
+export function termPage<T, U>(
+  terms: readonly T[],
   page: OrdinaryPageRequest,
   encode: (item: T) => U,
 ): OrdinaryPage<U> {
   const { offset, end } = windowOf(page);
-  const items: U[] = [];
-  let i = 0;
-  for (const term of stream) {
-    if (i === end) {
-      return { items, nextOffset: end };
-    }
-    if (i >= offset) {
-      items.push(encode(term));
-    }
-    i++;
+  const items = terms.slice(offset, end).map(encode);
+  if (terms.length <= end) {
+    return { items, nextOffset: null };
   }
-  return { items, nextOffset: null };
+  return { items, nextOffset: end };
 }
 
 function catalog<T>(
@@ -89,7 +120,11 @@ function catalog<T>(
         entries.length +
         '/' +
         encodeURIComponent(JSON.stringify([data.series, data.label]));
-      entries.push({ native, actions, family: { marks: [], capacities: [], ...data, id, side } });
+      entries.push({
+        native,
+        actions,
+        family: { marks: [], capacities: [], comparisons: [], ...data, id, side },
+      });
     }
   }
   function lookup(id: string) {
@@ -149,22 +184,46 @@ export function selector<R, C>(
   prepare: (row: R, column: C, selection: OrdinarySelection) => Prepared,
 ): OrdinaryCharacterSelector {
   const field = fieldDomain(group);
-  const key = 'ordinary/v1/' + encodeURIComponent(JSON.stringify(group, Object.keys(group).sort()));
+  const key = groupKey(group);
   const characters = catalog(key, 'character', rows),
     classes = catalog(key, 'class', columns);
+  let actions:
+    | { id: string; read: (page: OrdinaryPageRequest) => OrdinaryPage<OrdinaryRationalMatrix> }
+    | undefined;
+  let previous: { key: string; prepared: Prepared } | undefined;
   function pair(input: OrdinarySelection) {
     const { characterId, classId, characterChart, classChart } = input;
     const r = characters.lookup(characterId),
       c = classes.lookup(classId);
     chart(r.family, characterChart);
     chart(c.family, classChart);
+    const { columns } = input;
+    for (const { slot, choices } of c.family.comparisons) {
+      const label = columns?.[slot];
+      if (label === undefined || !choices.includes(label)) {
+        throw new RangeError(
+          'Select a connected SO column for ' + slot + ' from ' + choices.join(', '),
+        );
+      }
+    }
+    if (
+      columns !== undefined &&
+      Object.keys(columns).some((key) => !c.family.comparisons.some((c) => c.slot === key))
+    ) {
+      throw new RangeError('Unexpected connected SO comparison for this class');
+    }
     const selection = {
+      ...(columns !== undefined && { columns: { ...columns } }),
       characterId,
       classId,
       ...(characterChart !== undefined && { characterChart }),
       ...(classChart !== undefined && { classChart }),
     };
-    const prepared = prepare(r.native, c.native, selection);
+    const selected = JSON.stringify(selection);
+    if (previous?.key !== selected) {
+      previous = { key: selected, prepared: prepare(r.native, c.native, selection) };
+    }
+    const { prepared } = previous;
     return { character: r.family, column: c.family, selection, prepared };
   }
   return {
@@ -182,7 +241,14 @@ export function selector<R, C>(
       if (entry.actions === undefined) {
         throw new RangeError('Only affine families stream normalizer matrices');
       }
-      return termPage(entry.actions(), page, (m) => m);
+      if (actions?.id !== id) {
+        const source = entry.actions;
+        actions = {
+          id,
+          read: phasePages({ [Symbol.iterator]: () => source()[Symbol.iterator]() }, (m) => m),
+        };
+      }
+      return actions.read(page);
     },
     expression(input: OrdinarySelection, terms: OrdinaryPageRequest = {}) {
       const { character, column, selection, prepared } = pair(input);

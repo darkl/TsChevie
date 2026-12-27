@@ -155,6 +155,15 @@ export interface ClassLabel {
   readonly reversalResidue: number | undefined;
 }
 
+/** Determinant in the reference frame for proper vector classes and their Spin lifts. */
+export function projectionDeterminant({ dimension, form, residue }: SpinDomain): Sign {
+  if (dimension % 2 !== 0) {
+    return 1;
+  }
+  const { minus } = quadraticSigns(BigInt(residue));
+  return (minus ** (dimension / 2) * (1 - 2 * Number(form === 'nonsplit'))) as Sign;
+}
+
 function* projections(
   domain: SpinDomain,
   rank: number,
@@ -164,10 +173,7 @@ function* projections(
   const { minus } = quadraticSigns(BigInt(residue));
   const { spinor, free, coordinates, orderFour, reversals } = spectrum;
   const volumes = rationalVolumes(dimension, form, residue);
-  let target = 1;
-  if (dimension % 2 === 0) {
-    target = minus ** (dimension / 2) * (1 - 2 * Number(form === 'nonsplit'));
-  }
+  const target = projectionDeterminant(domain);
   const positive = (target * orthogonalWittSign(free) * minus ** rank * spinor) as Sign;
   const remaining = dimension - 2 * rank;
   // On Ω the determinant on V− cancels the product of all free spinor signs.

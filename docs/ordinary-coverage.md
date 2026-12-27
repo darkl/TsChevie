@@ -55,9 +55,14 @@ expression. A uniform projection alone can omit whole character differences.
 
 ## What a caller can share
 
-The ordinary API has family-specific constructors. There is no single
-dispatcher from an arbitrary root datum and two labels. In particular,
-`unipotentCharacterValues` takes symplectic inputs. The [generic class,
+Start with [the symbolic selector](ordinary-selection.md). Call
+`ordinarySelectionGroups()` for the menu and
+`ordinaryCharacterSelector(group)` for the pages of rows, classes and
+formula terms. It covers GL, GU, Sp, odd SO in odd characteristic,
+orthogonal planes, unsplit restrictions for Spin and Ω, Suzuki, split G₂
+and E₈. The routes above give the native constructors, including those
+for groups outside this menu. `unipotentCharacterValues` takes symplectic
+inputs. The [generic class,
 Green and ICC providers](unipotent-data.md#coverage-matrix) have a
 different scope. For E₆ through E₈ use the dedicated catalogs and
 Green functions. The ²B₂ and ²G₂ catalogs also supply their own local data.
@@ -76,12 +81,10 @@ For a browser client, keep the following operations separate.
    too. Classical expressions have family-specific conditions and
    specialization signatures.
 4. Construct a large catalog in a worker. Keep it there with its
-   iterators and evaluators. In particular, the first E₈ catalog
-   computes the embedded returns and Green data. Iterate large torus
-   sums in batches. Transfer selected labels and exact
-   coefficients to the interface, preserving integer precision. The
-   package uses ESM and BigInt. A user interface needs its own
-   serialization of labels, conditions and comparison marks.
+   iterators and evaluators. The selector pages E₈ by chamber and
+   delays Green data until evaluation. Iterate large torus sums in
+   batches. The selector's messages preserve integers and rational
+   coefficients as exact strings where needed for JSON.
 
 ## Keeping central phases and signs symbolic
 
@@ -99,11 +102,11 @@ For a browser client, keep the following operations separate.
 
 ## Bounded gaps
 
-- **Selection.** The classical routes above with supplied spectra need
-  generators of compatible dual orbit shapes for an automatic picker.
-  A common adapter can expose branch conditions, row and class families,
-  required marks, formula terms and specialization while keeping each
-  family's input types.
+- **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
+  include determinant and twist orbits for type A quotients, compatible
+  multiplier spectra and orthogonal frames, and the reference comparisons
+  for split Spin restrictions. Other exceptional catalogs still use
+  their native selections.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
   the chosen references. External numbering also needs generator

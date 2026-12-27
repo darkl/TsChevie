@@ -49,9 +49,10 @@ q^3; q^2 + q; 1
 
 ## Find a character value
 
-Choose a character and a rational class in the same group. Start with
-the [ordinary character matrix](docs/ordinary-coverage.md)
-to see which data each formula needs. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)
+Use [the symbolic selector](docs/ordinary-selection.md) to browse groups,
+choose a row and a rational class, and obtain an exact expression before
+choosing a field size. The [ordinary character matrix](docs/ordinary-coverage.md)
+lists the inputs for each family. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)
 shows how to select a field condition, a row and a marked class while
 keeping `q` free. When a restriction splits, keep the class marks that
 order the individual values.

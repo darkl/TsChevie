@@ -1,3 +1,10 @@
+import type {
+  SelectionSpinGroup,
+  SpinSelectionDomain,
+  SpinSelectionPhase,
+  SpinSelectionMark,
+  ConnectedComparison,
+} from './SpinTypes.js';
 import type { SymbolicElement, SymbolicClassCondition } from '../symbolic/SymbolicElementTypes.js';
 import type { EigenvalueExpression } from '../symbolic/ExpressionTypes.js';
 import type { SplitG2Field } from '../irreducible/g2/Parameters.js';
@@ -12,6 +19,7 @@ import type { SymplecticCharacterCondition } from '../irreducible/even-symplecti
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | SelectionSpinGroup
   | { readonly kind: 'gl' | 'gu'; readonly dimension: number }
   | { readonly kind: 'so-odd'; readonly rank: number }
   | { readonly kind: 'sp'; readonly rank: number; readonly characteristic: 0 | 2 }
@@ -73,6 +81,8 @@ export type OrdinaryInput =
 export interface OrdinaryCapacity {
   readonly degree: number;
   readonly sign?: 1 | -1;
+  readonly exchanged?: boolean;
+  readonly quadratic?: 1 | -1;
   readonly required: number;
   readonly available: OrdinaryPolynomial;
 }
@@ -90,6 +100,7 @@ export interface OrdinaryChart {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | SpinSelectionDomain
   | {
       readonly kind: 'primary';
       readonly action: 'frobenius' | 'unitary' | 'reciprocal';
@@ -113,6 +124,8 @@ export type OrdinaryDomain =
     }
   | {
       readonly kind: 'affine';
+      readonly centralizerType: string;
+      readonly record: number;
       readonly relations: OrdinaryMatrix;
       readonly charts: readonly OrdinaryChart[];
       readonly exclusions: OrdinaryRationalMatrix;
@@ -121,6 +134,7 @@ export type OrdinaryDomain =
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
+  | SpinSelectionMark
   | G2ClassMark
   | {
       readonly kind: 'symbol';
@@ -150,12 +164,14 @@ export interface OrdinaryFamily {
   readonly inputs: readonly OrdinaryInput[];
   readonly capacities: readonly OrdinaryCapacity[];
   readonly marks: readonly OrdinaryMark[];
+  readonly comparisons: readonly ConnectedComparison[];
 }
 
 /** Pair of opaque family IDs. A lattice with several charts needs an explicit zero-based chart choice. */
 export interface OrdinarySelection {
   readonly characterId: string;
   readonly classId: string;
+  readonly columns?: { readonly plusOne?: string; readonly minusOne?: string };
   readonly characterChart?: number;
   readonly classChart?: number;
 }
@@ -177,6 +193,7 @@ export type OrdinaryCharacterCondition = Exclude<
 /** Theta arguments in dual input order, or the exponent kᵀNj/d in turns.
  * Cyclic phases use [1] for empty tuples. Affine phases prepend 1 on both sides. */
 export type OrdinaryPhase =
+  | SpinSelectionPhase
   | {
       readonly kind: 'eigenvalues';
       readonly arguments: readonly EigenvalueExpression[];

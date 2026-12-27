@@ -1,3 +1,6 @@
+export { ordinarySelectionGroups, type OrdinaryGroupChoice } from './Field.js';
+import { spin } from './Spin.js';
+export type * from './SpinTypes.js';
 import { reciprocal } from './Reciprocal.js';
 import { e8 } from './E8.js';
 import { linear } from './Linear.js';
@@ -5,15 +8,41 @@ import { orbital, splitG2 } from './Tori.js';
 import type { OrdinaryGroup, OrdinaryCharacterSelector } from './Types.js';
 export type * from './Types.js';
 
+// A worker can receive stale options when the user switches groups.
+// Reject them before deriving either a field condition or a replay key.
+const spinOptions = ['dimension', 'form', 'sector', 'qMod8'];
+const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
+  gl: ['dimension'],
+  gu: ['dimension'],
+  sp: ['rank', 'characteristic'],
+  'so-odd': ['rank'],
+  spin: spinOptions,
+  omega: spinOptions,
+  plane: ['group', 'form', 'qMod4'],
+  suzuki: ['mParity'],
+  g2: ['characteristic', 'qMod3', 'qMod4'],
+  e8: ['qMod15', 'qMod60'],
+};
+
 /**
  * Open a symbolic catalog on a field branch, retaining its native parameter order.
  * Pass the returned IDs to expression before choosing q. The result can be sent from a worker as JSON.
+ * @throws RangeError for incompatible group, size or field options.
  * @example
  * const picker=ordinaryCharacterSelector({kind:'gl',dimension:3});
  * picker.classes({limit:1}).items[0].capacities[0].required; // 3
  */
 export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharacterSelector {
   const group = Object.freeze({ ...input });
+  if (!Object.hasOwn(options, group.kind)) {
+    throw new RangeError('Unsupported ordinary selection group');
+  }
+  for (const key of Object.keys(group)) {
+    if (key !== 'kind' && !options[group.kind].includes(key)) {
+      throw new RangeError('Unexpected option ' + key + ' for ' + group.kind);
+    }
+  }
+
   switch (group.kind) {
     case 'gl':
     case 'gu':
@@ -27,6 +56,9 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
         throw new RangeError('Choose a positive rank');
       }
       return reciprocal(group);
+    case 'spin':
+    case 'omega':
+      return spin(group);
     case 'plane':
     case 'suzuki':
       return orbital(group);
@@ -34,7 +66,5 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
       return splitG2(group);
     case 'e8':
       return e8(group);
-    default:
-      throw new RangeError('Unsupported ordinary selection group');
   }
 }

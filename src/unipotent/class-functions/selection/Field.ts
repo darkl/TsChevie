@@ -1,5 +1,6 @@
+import { residues as evenResidues } from '../irreducible/e8/Bases.js';
 import type { OrdinaryField, OrdinaryGroup } from './Types.js';
-import { oddPrime } from '../irreducible/e8/odd/Fields.js';
+import { oddPrime, oddResidues } from '../irreducible/e8/odd/Fields.js';
 
 export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
   let characteristic: Extract<OrdinaryField, { kind: 'prime-power' }>['characteristic'] = 'any';
@@ -7,6 +8,11 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
   switch (group.kind) {
     case 'suzuki':
       return group;
+    case 'spin':
+    case 'omega':
+      characteristic = 'odd';
+      residues.push({ modulus: 8, residue: group.qMod8 });
+      break;
     case 'so-odd':
       characteristic = 'odd';
       break;
@@ -51,4 +57,81 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
     characteristic,
     residues: Object.freeze(residues.map((x) => Object.freeze(x))),
   });
+}
+
+/** A field branch with a usable initial group and an optional adjustable size.
+ * The ID describes the group template. Individual family IDs include the chosen size. */
+export interface OrdinaryGroupChoice {
+  readonly id: string;
+  readonly group: OrdinaryGroup;
+  readonly field: OrdinaryField;
+  readonly size?: {
+    readonly key: 'dimension' | 'rank';
+    readonly minimum: number;
+    readonly step: 1 | 2;
+  };
+}
+
+/** Version the public ordering and sort flat group keys independently of property insertion order. */
+export function groupKey(group: OrdinaryGroup): string {
+  return 'ordinary/v1/' + encodeURIComponent(JSON.stringify(group, Object.keys(group).sort()));
+}
+
+/**
+ * List the selectable isogenies and field branches without opening a family catalog.
+ * A Suzuki template admits both parities. An odd G₂ template retains the mod-four phase.
+ * @example
+ * ordinarySelectionGroups().some(c=>c.group.kind==='gu'&&c.size?.key==='dimension'); // true
+ */
+export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
+  const choices: OrdinaryGroupChoice[] = [];
+  function add(group: OrdinaryGroup, size?: OrdinaryGroupChoice['size']) {
+    choices.push({
+      id: groupKey(group),
+      group,
+      field: fieldDomain(group),
+      ...(size !== undefined && { size }),
+    });
+  }
+  for (const kind of ['gl', 'gu'] as const) {
+    add({ kind, dimension: 1 }, { key: 'dimension', minimum: 1, step: 1 });
+  }
+  const rank = { key: 'rank', minimum: 1, step: 1 } as const;
+  add({ kind: 'so-odd', rank: 1 }, rank);
+  for (const characteristic of [0, 2] as const) {
+    add({ kind: 'sp', rank: 1, characteristic }, rank);
+  }
+  for (const form of ['split', 'nonsplit'] as const) {
+    for (const group of ['SO', 'PSO', 'Spin', 'GSO', 'GSpin', 'GO'] as const) {
+      add({ kind: 'plane', group, form });
+    }
+    for (const group of ['O', 'PGO', 'PSO-image', 'PO-image', 'Omega', 'POmega'] as const) {
+      for (const qMod4 of [0, 1, 2, 3] as const) {
+        add({ kind: 'plane', group, form, qMod4 });
+      }
+    }
+    for (const kind of ['spin', 'omega'] as const) {
+      for (const qMod8 of [1, 3, 5, 7] as const) {
+        const initial = { kind, form, qMod8, sector: 'unsplit' } as const;
+        if (form === 'split') {
+          add({ ...initial, dimension: 3 }, { key: 'dimension', minimum: 3, step: 1 });
+        } else {
+          add({ ...initial, dimension: 4 }, { key: 'dimension', minimum: 4, step: 2 });
+        }
+      }
+    }
+  }
+  add({ kind: 'suzuki' });
+  for (const qMod3 of [1, 2] as const) {
+    add({ kind: 'g2', characteristic: 0, qMod3 });
+    add({ kind: 'g2', characteristic: 2, qMod3 });
+  }
+  add({ kind: 'g2', characteristic: 3 });
+  for (const qMod15 of evenResidues) {
+    add({ kind: 'e8', qMod15 });
+  }
+  for (const qMod60 of oddResidues) {
+    add({ kind: 'e8', qMod60 });
+  }
+  return choices;
 }
