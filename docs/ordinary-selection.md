@@ -556,6 +556,16 @@ zero-based index in `characterChart` or `classChart`. For instance,
 the two allowed marks can be 1 and 3. The column records the native
 split-flag and transposition signs wherever they occur.
 
+For a mixed class over $F_4(a_3)$, pass the commuting permutations
+`{ semisimple, frobenius }` to `ordinaryF4ComponentClasses(selector, data)`.
+Use letters 0 through 3 in the same frame for the image of $s$ and the
+inner action of Frobenius. For an order-four image $r$, the routine
+finds $j$ from $\gamma=r^j$, distinguishing inverse generators. For a
+double transposition it separates the two central lifts of $531$ and
+the rotation class. On the reflection and transposition cases it returns
+both matching columns. Use the native local mark to distinguish them.
+The returned families keep their own Smith chart choices.
+
 The Tits subgroup uses `kind: 'tits'` and a fixed field of size two.
 Each `domain.parents` entry names its full-group torus type, label and
 cyclic start. A two-parent orbit gives one restriction. The five fixed
@@ -619,6 +629,17 @@ Call `nextComparison(pair)` after choosing charts. Record each answer
 as `pair.e7.answers[request.id]` and repeat until it returns `null`.
 The request gives the relevant return in `position`.
 
+On a simple-image origin, `pair.e7.lang` can supply the actual finite
+component transport. Use permutations in a common faithful action with
+letters starting at zero and products acting from left to right. Give
+`generators` of the component group upstairs, its `central` involution,
+the `cocycle`, the `frobenius` element acting by conjugation, the rational
+`transporter` and the `comparison` of the two origins. Omit the last only
+for coincident origins. The selector computes `oddE7LangTranslation`
+and uses the resulting bit. The [twisted conjugacy test](e7-odd.md#rational-class-families)
+needs the finite action on the component group. The action on simple
+roots alone can lose the translation of the origin.
+
 | Request          | Input                                                                                                                                                                                                                              |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `e7-translation` | For this simple-image origin, does the central translator preserve (0) or exchange (1) its two diagonal lifts? Use the same bit for every family at this origin and point. The bit selects `reference` or `translation.exchanged`. |
@@ -627,8 +648,9 @@ The request gives the relevant return in `position`.
 | `e7-nonlifting`  | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport.                                                                                                                             |
 
 The two transports can both occur. Give their signs at the first lift
-before the scalar translation. The native evaluator checks agreement
-of their central sectors. Set `pair.e7.gaussSign` independently to
+before the scalar translation. On the common A₇ return, the selector
+derives the quadratic primitive sign as minus the product of the lifting
+signs. An explicit third sign is still checked for agreement. Set `pair.e7.gaussSign` independently to
 reverse the default positive Gauss orientation. See the [comparison
 conventions](e7-odd.md#ordering-a-split-restriction).
 

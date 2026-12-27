@@ -239,3 +239,161 @@ it('keeps the regular Lang exponent on the simple E6 image in characteristic thr
   expect(sum.toCanonical(3)).toEqual([[6, ['1/3', '1']]]);
   expect(p.specialize(key, { fieldSize: 3 }).a.coefficients).toEqual(['9', '27']);
 }, 120000);
+
+// Bourbaki diagram, with node 2 attached to node 4. Generate the orbit
+// of ω₇ in fundamental-weight coordinates independently of the catalog.
+function minusculeFixed(last: number): number {
+  const neighbours = [[2], [3], [0, 3], [1, 2, 4], [3, 5], [4, 6], [5]];
+  function reflect(x: readonly number[], i: number): number[] {
+    const y = x.slice();
+    y[i] = -x[i];
+    for (const j of neighbours[i]) {
+      y[j] += x[i];
+    }
+    return y;
+  }
+  const orbit = [[0, 0, 0, 0, 0, 0, 1]];
+  const seen = new Set([orbit[0].join()]);
+  let count = 0;
+  for (const x of orbit) {
+    let image = x;
+    for (let i = 0; i < 7; i++) {
+      const y = reflect(x, i);
+      if (!seen.has(y.join())) {
+        seen.add(y.join());
+        orbit.push(y);
+      }
+      if (i < last) {
+        image = reflect(image, i);
+      }
+    }
+    if (image.join() === x.join()) {
+      count++;
+    }
+  }
+  expect(orbit).toHaveLength(56);
+  return count;
+}
+
+// Lübeck, Conjugacy Classes and Character Degrees of E₇(2), classes
+// 420 and 426 and series 1. https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/E72.html?LANG=en
+// The minuscule parabolic has Levi E₆. Its four constituents occur
+// once. On regular tori their sum counts fixed weights of w₆ and w₇.
+// This comparison does not assign four individual external row numbers.
+it('checks the minuscule E7 permutation character on all regular 91 and 171 torus classes', () => {
+  const s = ordinaryCharacterSelector({
+    kind: 'e7',
+    isogeny: 'adjoint',
+    characteristic: 2,
+    qMod3: 2,
+  });
+  const degrees = [1, 141986, 95420052, 181785768];
+  const rows = s
+    .characters({ limit: 3000 })
+    .items.filter(
+      (r) =>
+        r.domain.kind === 'exceptional-centre' &&
+        r.domain.centralizerType === 'E7' &&
+        degrees.includes(Number(unpack(r.degree!).evaluate(2).toBigInt())),
+    );
+  expect(rows).toHaveLength(4);
+  const index = q
+    .pow(5)
+    .add(1)
+    .mul(q.pow(9).add(1))
+    .mul(q.pow(14).sub(1).divExact(q.sub(1)));
+  const add = (a: CyclotomicHalfPolynomial, b: CyclotomicHalfPolynomial) => a.add(b);
+  expect(rows.map((r) => unpack(r.degree!)).reduce(add)).toEqual(
+    CyclotomicHalfPolynomial.of(index),
+  );
+  const columns = s
+    .classes({ limit: 1000 })
+    .items.filter(
+      (c) => c.domain.kind === 'exceptional-centre' && c.domain.centralizerType === 'T',
+    );
+  for (const [N, expected, count, last] of [
+    [91, 2, 3, 6],
+    [171, 0, 9, 7],
+  ] as const) {
+    expect(minusculeFixed(last)).toBe(expected);
+    const c = columns.find(
+      (c) =>
+        integral(c.centralizerOrder!).evaluate(2).toBigInt() === BigInt(N) &&
+        s.multiplicity(c.id, 2) !== '0',
+    )!;
+    expect(s.multiplicity(c.id, 2)).toBe(String(count));
+    if (c.domain.kind !== 'exceptional-centre') {
+      throw new Error('Expected a torus chart');
+    }
+    const { numerator, denominator } = c.domain.charts[0];
+    const d = integral(denominator).evaluate(2).toBigInt();
+    // A character label and an ambient lattice basis need not order
+    // the cyclic generator in the same way as the published table.
+    const vectors = Array.from({ length: 7 }, (_, i) =>
+      numerator.map((b) =>
+        integral(b[i + 1])
+          .evaluate(2)
+          .toBigInt(),
+      ),
+    );
+    const axis = vectors.findIndex(
+      (v) =>
+        [...Array<number>(N - 1).keys()].every((k) =>
+          v.some((x) => (x * BigInt(k + 1)) % d !== 0n),
+        ) && v.every((x) => (x * BigInt(N)) % d === 0n),
+    );
+    expect(axis).toBeGreaterThanOrEqual(0);
+    const seen = new Set<number>();
+    const powers: number[] = [];
+    for (let k = 1; k < N; k++) {
+      if (seen.has(k)) {
+        continue;
+      }
+      if (
+        c.domain.exclusions.some(
+          (a) =>
+            (a.reduce((z, b, i) => z + BigInt(b) * vectors[axis][i], 0n) * BigInt(k)) % d === 0n,
+        )
+      ) {
+        continue;
+      }
+      powers.push(k);
+      for (let t = k; !seen.has(t); t = (2 * t) % N) {
+        seen.add(t);
+        seen.add(N - t);
+      }
+    }
+    expect(powers).toHaveLength(count);
+    if (N === 91) {
+      expect(powers).toEqual([1, 3, 9]);
+    } else {
+      expect([19, 57, 171].map((n) => powers.filter((k) => (k * n) % N === 0).length)).toEqual([
+        1, 3, 9,
+      ]);
+    }
+    const sum = rows
+      .flatMap((r) => terms(s.expression({ characterId: r.id, classId: c.id })))
+      .map((t) => {
+        if (t.phase.kind !== 'affine') {
+          throw new Error('Expected affine phases');
+        }
+        expect(t.phase.numerator.flat().every((x) => x.terms.length === 0)).toBe(true);
+        return unpack(t.coefficient);
+      })
+      .reduce(add);
+    expect(sum).toEqual(CyclotomicHalfPolynomial.of(q.pow(0).mul(expected)));
+    for (const k of powers) {
+      const classCoordinates = vectors.map((_, i) => Number(i === axis) * k);
+      const value = rows.reduce(
+        (a, r) =>
+          a +
+          BigInt(
+            s.specialize({ characterId: r.id, classId: c.id }, { fieldSize: 2, classCoordinates }).a
+              .coefficients[0],
+          ),
+        0n,
+      );
+      expect(value).toBe(BigInt(expected));
+    }
+  }
+}, 120000);

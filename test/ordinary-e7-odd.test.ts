@@ -159,9 +159,25 @@ it('requests the translation at the actual simple-image origin and uses it on th
   });
   expect(() => p.expression(s)).toThrow(/translation/);
   for (const translation of [0, 1] as const) {
+    const r4 = [1, 2, 3, 0],
+      one = [0, 1, 2, 3];
+    let cocycle = one;
+    if (translation === 1) {
+      cocycle = r4;
+    }
+    const lang = {
+      generators: [r4],
+      central: [2, 3, 0, 1],
+      transporter: [0, 3, 2, 1],
+      frobenius: one,
+      cocycle,
+    };
+    const transported = { ...s, e7: { lang } };
+    expect(p.nextComparison(transported)).toBeNull();
     const marked = { ...s, e7: { answers: { translation } } };
     expect(p.nextComparison(marked)).toBeNull();
     const e = p.expression(reload(marked));
+    expect(p.expression(reload(transported)).value).toEqual(e.value);
     const expected = Array.from(r.expression(c.column(translation), { lift: c.lift }).terms, (t) =>
       polynomial(t.coefficient),
     );
@@ -203,14 +219,13 @@ it('keeps the two primitive transports separate from the relative triple compari
   );
   const { item, c } = column((c) => c.column().halfSpin === 'both' && c.lift === 0);
   const selection = pair(primitive.item, item);
-  const marked = collect(p, selection, ['nonlifting.primitive']);
+  const marked = collect(p, selection, []);
   expect(Object.keys(marked.e7.answers).sort()).toEqual([
     'lifting.lift',
     'lifting.negative',
     'lifting.positive',
     'lifting.spinor',
     'nonlifting.lift',
-    'nonlifting.primitive',
     'nonlifting.spinor',
   ]);
   const value = p.expression(marked, { limit: 2 }).value;
@@ -234,7 +249,17 @@ it('keeps the two primitive transports separate from the relative triple compari
       phase: { kind: 'affine', ...chart(t.theta) },
     })),
   );
-  expect(() => p.expression(collect(p, selection, []))).toThrow(/same class/);
+  const explicit = {
+    ...selection,
+    e7: { answers: { ...marked.e7.answers, 'nonlifting.primitive': -1 } },
+  };
+  expect(p.expression(explicit, { limit: 2 }).value).toEqual(value);
+  expect(() =>
+    p.expression({
+      ...selection,
+      e7: { answers: { ...marked.e7.answers, 'nonlifting.primitive': 1 } },
+    }),
+  ).toThrow(/same class/);
 
   const folded = row(
     (r) =>

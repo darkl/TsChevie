@@ -25,6 +25,7 @@ import type { OrdinaryGroup, OrdinaryCharacterSelector, OrdinarySelectorOptions 
 
 export type * from './orthogonal/Types.js';
 export type * from './exceptional/Types.js';
+export * from './exceptional/ComponentTransport.js';
 export type * from './symplectic/Types.js';
 export type * from './type-a/Types.js';
 export type { OrdinaryTypeAInput } from './type-a/Branches.js';

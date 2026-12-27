@@ -1,3 +1,4 @@
+import { oddE7LangTranslation } from './ComponentTransport.js';
 import type { OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7ClassFamily } from '../../irreducible/e7/odd/Fusion.js';
 import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
@@ -31,7 +32,7 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
   const { e7 = {}, characterChart = 0, classChart = 0 } = s;
   const { answers = {}, gaussSign = 1 } = e7;
   if (
-    Object.keys(e7).some((k) => k !== 'answers' && k !== 'gaussSign') ||
+    Object.keys(e7).some((k) => k !== 'answers' && k !== 'gaussSign' && k !== 'lang') ||
     (gaussSign !== 1 && gaussSign !== -1)
   ) {
     throw new RangeError('Choose an E₇ Gauss sign and the requested comparisons');
@@ -54,11 +55,27 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     return value;
   }
   let translation: 0 | 1 | undefined;
-  if (f.origin !== undefined) {
+  if (e7.lang !== undefined) {
+    if (f.origin === undefined || Object.hasOwn(answers, 'translation')) {
+      throw new RangeError(
+        'Supply a Lang transporter only for a split origin without an explicit translation',
+      );
+    }
+    translation = oddE7LangTranslation(e7.lang);
+  } else if (f.origin !== undefined) {
     translation = ask(f.origin, 'e7-translation', 'translation', [0, 1] as const);
   }
   const c = f.column(translation);
   const signs = [1, -1] as const;
+  // The two positions of a common A₇ column have the same sector.
+  // The quadratic return has the opposite primitive sign.
+  function primitive(): 1 | -1 {
+    if (c.halfSpin !== 'both' || Object.hasOwn(answers, 'nonlifting.primitive')) {
+      return ask(c, 'e7-nonlifting', 'nonlifting.primitive', signs);
+    }
+    return (-ask(c, 'e7-lifting', 'lifting.positive', signs) *
+      ask(c, 'e7-lifting', 'lifting.negative', signs)) as 1 | -1;
+  }
   const halfSpin: OddE7HalfSpinMarks = {
     get lifting() {
       return {
@@ -70,7 +87,7 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     },
     get nonlifting() {
       return {
-        primitive: ask(c, 'e7-nonlifting', 'nonlifting.primitive', signs),
+        primitive: primitive(),
         spinor: ask(c, 'e7-nonlifting', 'nonlifting.spinor', signs),
         lift: ask(c, 'e7-nonlifting', 'nonlifting.lift', signs),
       };
