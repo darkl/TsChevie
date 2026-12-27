@@ -1,3 +1,15 @@
+export { splitG2Catalog } from './irreducible/g2/Catalog.js';
+export type { G2CharacterFamily, SplitG2Catalog } from './irreducible/g2/Catalog.js';
+export type { G2ClassFamily } from './irreducible/g2/Jordan.js';
+export type {
+  G2ParameterDomain,
+  G2PolynomialMatrix,
+  G2Series,
+  G2TorusSeries,
+  SplitG2Field,
+} from './irreducible/g2/Parameters.js';
+export type { G2CharacterExpression, G2CharacterTerm, G2Theta } from './irreducible/g2/Theta.js';
+
 export {
   SymbolicUnipotentCharacterValues,
   unipotentCharacterValues,

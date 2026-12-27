@@ -140,6 +140,11 @@ class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
    */
   ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
     this.validateField(field);
+    return this.symbolicOrdinaryGreenRow(word);
+  }
+
+  /** Locate the same principal row before selecting the field size. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
     const parity = [0, 0];
 
     for (const root of word) {

@@ -1372,16 +1372,23 @@ Exact characteristic-3 reference coefficients and numeric cases are committed un
 
 ### Ordinary values in G₂ and ²G₂
 
-The split G₂ tables above evaluate **unipotent characters on unipotent
-classes**. The [Green tables](green-values.md#split-g₂-in-good-characteristic)
-also supply the principal torus rows. The tests in
-`test/g2-literature-comparisons.test.ts` check Coxeter transport and
-selected mixed classes with split and unitary A₂ centralizers.
-General ordinary rows on marked semisimple and mixed classes still need
-a symbolic parameterization and the nonprincipal contributions to the
-individual values. For ²G₂ the characteristic-three Ree Frobenius and
-its rational class and Green data are separate requirements. The existing
-`ReeFrobenius` models ²F₄.
+[Split G₂ ordinary characters](g2-character-values.md) covers all rational
+Jordan class families and dual character series, including the small fields.
+Use `splitG2Catalog` with the characteristic and residue conditions, then
+select a row and class from that catalog. The orbit multiplicities, class
+sizes, degrees, Green coefficients and torus exponents remain symbolic.
+
+`row.uniform` certifies full values on every class for the trivial and
+Steinberg characters and all proper dual centralizer series. The other
+eight unipotent rows give full values on unipotent and semisimple classes
+and on mixed classes with a unique rational mark. Only the two regular
+unipotent marks above an involution and the three above an order-three
+point still require the nonprincipal contributions. On those columns,
+these eight rows give the [mean over the rational marks](g2-character-values.md#when-the-torus-sum-gives-the-irreducible)
+with `kind: 'uniform-projection'`.
+
+For ²G₂ the characteristic-three Ree Frobenius and its rational class
+and Green data are separate requirements. `ReeFrobenius` models ²F₄.
 
 ## Root datum conventions and names
 
