@@ -1,22 +1,15 @@
 import { finiteField } from '../../../../algebra/FiniteField.js';
-import {
-  LaurentPolynomial as Polynomial,
-  ONE,
-  ZERO,
-  q,
-} from '../../../../algebra/LaurentPolynomial.js';
-import {
-  bigInverse,
-  equalMatrices,
-  identity,
-  multiply,
-  type Matrix,
-} from '../../../../algebra/Matrix.js';
+import { LaurentPolynomial as Polynomial, ZERO, q } from '../../../../algebra/LaurentPolynomial.js';
+import { bigInverse, multiply, type Matrix } from '../../../../algebra/Matrix.js';
 import { integer } from '../../../../algebra/Rational.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { SemisimpleElement } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { fixedTorusLattice } from '../../../../rootdata/semisimple/tori/RationalTorusPoints.js';
-import { freezePolynomialMatrix, torusCoordinates } from '../../symbolic/TorusPhase.js';
+import {
+  freezePolynomialMatrix,
+  torusCoordinates,
+  inversePencil,
+} from '../../symbolic/TorusPhase.js';
 import { fixedMarks, type F4Embedding, type F4Stratum } from './Strata.js';
 
 /** Residues attained by prime powers. This determines the characteristic whenever it is 2 or 3. */
@@ -65,28 +58,6 @@ export interface F4ParameterDomain extends F4Embedding {
   moduli(size: number | bigint): readonly bigint[];
   /** Specialize Smith digits, one in [0,d) for each modulus d, applying the same exclusions as point. */
   fromDigits(size: number | bigint, digits: Parameters, mark?: number): SemisimpleElement;
-}
-
-// D has finite order e. The geometric sum gives a polynomial numerator
-// for (qD-I)^-1 with denominator q^e-1, even for noncyclic finite tori.
-function inversePencil(D: Matrix) {
-  if (D.length === 0) {
-    return { denominator: ONE, numerator: [] };
-  }
-  const I = identity(D.length);
-  let power = I;
-  const numerator = I.map((r) => r.map(() => ZERO));
-  let e = 0;
-  do {
-    for (const [i, row] of power.entries()) {
-      for (const [j, a] of row.entries()) {
-        numerator[i][j] = numerator[i][j].add(Polynomial.of(a).shift(e));
-      }
-    }
-    power = multiply(power, D);
-    e++;
-  } while (!equalMatrices(power, I));
-  return { denominator: q.pow(e).sub(1), numerator };
 }
 
 function chartsFor(

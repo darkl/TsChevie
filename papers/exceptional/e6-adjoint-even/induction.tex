@@ -1,0 +1,124 @@
+\section{Induction from the central four nodes}
+
+Let \(\Lvi\) be a rational Levi with derived diagram \(D_4\)
+in a target \(\K\) of type \(E_6\) or \(D_5\), with the relevant
+central torus included. Write \(K=\K^F,L=\Lvi^F\). Let
+\(t=1,2,3\) mean the cycle type of the \emph{actual} action
+on the three arms, including the ambient graph action.
+Although \cite[6.4]{GH} mentions only the first two forms of
+\(D_4\), the third occurs already for the split group at \(q=2\).
+
+\begin{theorem}\label{ind}
+In the orders fixed above, \(R_{\Lvi}^{\K}B_L=v_{K,t}^{\mathsf t}B_K\).
+The columns \(v_{K,t}\) in increasing order of \(t\) are
+\begin{equation}\label{mat}
+ V_G=\begin{pmatrix}1&-1&1\\2&0&-1\\1&1&1\end{pmatrix},
+ \qquad
+ V_M=\begin{pmatrix}\delta&-\delta\\1&1\end{pmatrix}
+ \quad(M\text{ of type }D_5).
+\end{equation}
+Here the form of \(D_5\) has sign \(\delta\). For a rational
+\(D_5\) Levi of \(G\) its sign equals the ambient sign. Its two
+columns of induction to \(B_G\) are
+\[
+       V_G(:,1{:}2)V_M^{-1}
+          =\begin{pmatrix}\delta&0\\\delta&1\\0&1\end{pmatrix}.
+\]
+All signs are for Lusztig induction before imposing positive
+degree in a noncentral series.
+\end{theorem}
+
+\begin{proof}
+The relative normalizer on nodes \(2,3,4,5\) acts as the full
+permutation group of the three arms. Indeed, in the perpendicular plane an integral weight has
+squared length \(4(a^2+ab+b^2)/3\) for integers \(a,b\).
+This excludes perpendicular roots, whose squared length would be two.
+The pointwise stabilizer of the \(D_4\) span is therefore trivial.
+The two longest-element products for the two adjacent
+\(D_5\)'s give transpositions with different fixed arms.
+On the centre, in simple coordinates \(a=\alpha_1,b=\alpha_6\)
+written additively, the transformations for arm swaps \((2,5),(2,3)\), respectively, are
+\((a,b)\mapsto(-a,a+b),(a+b,-b)\). Thus the normalized
+central action in \(G\) is \(\delta\) times the ordinary
+two-dimensional representation at the arm permutation,
+since the pinned graph interchanges the coordinates. Inside \(D_5\)
+there is one relative reflection. The extra central line has
+sign \(\delta\) for \(t=1\), \(-\delta\) for \(t=2\), as is
+also seen by adjoining a signed coordinate. The omitted minuscule weight has order
+three modulo roots, so \(W\) cannot reverse its line. Its
+stabilizer is the parabolic Weyl group. Hence the \(D_5\)
+normalizer quotient in \(G\) is trivial. Thus the central line has sign
+\(\delta\), and the same sign holds on the diagram since for the twist
+one can use \(-I\) followed by opposition normalization
+in \(D_5\). These calculations classify the embeddings by Lang's
+theorem.
+
+Restriction of \(B_L\) to a proper Levi vanishes by adjunction
+and transitivity from tori, since every unipotent character
+of such a Levi is uniform. The rational normalizer fixes \(B_L\).
+For example its action on the derived group preserves the
+positive regular class. With a pinned model the product of the
+three commuting arm elements followed by the central element
+is invariant under all diagram symmetries. In the order-two
+case one can cyclically permute the fixed arm to obtain this
+product from the representative in \cite[3.9]{GH}. Inner
+automorphisms may be taken rational since the derived centre
+has trivial geometric points. In the triality case the residual
+cyclic group of order three cannot exchange two classes.
+The Mackey formula \cite{BM,Ta} therefore gives pairwise
+orthogonal images with squared norms \(6,2,3\) in \(G\) and
+\(2,2\) in \(M\). Taylor's connected-centre theorem covers
+\(q=2\). Each image is unipotent and perpendicular to the
+uniform part by the torus Mackey formula. In \(G\) it is also
+zero on \(\Sigma\) since the inducing function requires the semisimple
+part to be central in a \(D_4\) Levi, impossible in \(A_2^3\).
+This leaves just the indicated coordinates.
+
+Here are details to reproduce the signs without a choice of
+relative extensions. Write \(C_K\) for the rows expressing
+\(B_K=C_K\chi^K\), and similarly for \(L\). If \(f\) fuses the
+tori of \(L\) into \(K\), the induction matrix on irreducibles
+has the form
+\[
+ I_{K,L}=D+C_K^{\mathsf t}v_{K,t}C_L,\qquad
+ D=P_K[f,\cdot]^{\mathsf t}
+       \diag\bigl(|W_L(T)^F|^{-1}\bigr)P_L .
+\]
+The first term is transitivity on the uniform subspace.
+For each row of \(C_K\) select an ordinary column with
+coefficient \(1/2\) on that row and zero on its companions.
+For the ambient group take \(26,18,27\). In split type \(D_5\)
+take the two symbols \((0124,-)\) and \((01234,1)\). For the
+twisted form take \((124,0)\) and \((1234,01)\). For \(C_L\) select
+\((0123,-),(123,0),{}^3D_4[-1]\), respectively. The entries
+of \(4D\) at these positions, by target and source, are
+\[
+\begin{array}{c|rrr}
+ &1&2&3\\\hline
+ E_6 &(3,-2,3)&(1,0,3)&(3,1,3)\\
+ {}^2E_6 &(-1,18,-1)&(1,0,-1)&(-1,1,-1)\\
+ D_5 &(3,3)&(1,3)&\\
+ {}^2D_5 &(1,3)&(3,3)&
+\end{array}
+\]
+For clarity, to calculate these small scalar products, fuse
+into \(D_5\) by adding a cycle of length one with the sign
+computed above. To fuse into \(E_6\), multiply the derived
+torus polynomial by the central determinant
+\((q-\delta)^2,q^2-1,q^2+\delta q+1\) respectively. The 25
+polynomials \(\det(qI-\delta w)\) are distinct, as seen from
+the class words in \cite{C}. For any smaller form one may
+recover \(P_L\) as \(Q_L U_L^{-1}\), with \(U_L\) the square
+matrix of ordinary unipotent values and \(Q_L\) the ordinary
+Green rows, omitting central tori. Invertibility follows from
+\cite[Proposition 3.6]{GH}, and the product is constant by
+decomposition of the torus characters. Its row norms squared
+give the denominators. This works also for \(P_M\).
+
+Integrality of \(I_{K,L}\) now gives \(v_{K,t}\equiv-4D\)
+at the selected positions modulo four. The norms determine
+all entries except the sign of the middle 2 in the first
+column of \(V_G\), which is forced by orthogonality to the
+third column. Finally transitivity through \(M\) gives the last
+matrix of the theorem.
+\end{proof}

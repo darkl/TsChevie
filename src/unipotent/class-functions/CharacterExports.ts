@@ -399,6 +399,19 @@ export {
   type IntermediateTypeAPresentationOptions,
   type IntermediateTypeAProduct,
 } from './irreducible/type-a/intermediate/CentralPresentation.js';
+export {
+  adjointE6Catalog,
+  type AdjointE6Catalog,
+  type E6ClassFamily,
+  type E6CharacterSeries,
+} from './irreducible/e6/Catalog.js';
+export type {
+  AdjointE6Field,
+  E6ParameterDomain,
+  E6PhaseOptions,
+  E6Phase,
+  E6Chart,
+} from './irreducible/e6/Parameters.js';
 export type {
   IntermediateTypeAForm,
   IntermediateTypeAPrimary,

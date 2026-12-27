@@ -1,0 +1,100 @@
+\section{Cubic values and independent checks}
+
+A short consequence is useful for testing the ordering of the
+two cuspidal characters. Put \(\rho=(-1)^f\), the sign of \(q\)
+modulo three. On the support of Section 1 one has
+\[
+ \chi_{29}(su)=\frac{q^3-\rho}{3}+
+       \begin{cases}0&j=0,\\ q^3\omega^j&j\ne0,\end{cases}
+ \qquad \chi_{30}(su)=\overline{\chi_{29}(su)} .
+\]
+Indeed on a regular unipotent all the Green functions of \(\Hh\)
+are one. In \eqref{uniform} with \(x=1\) the normalizer orders
+of \(G\) cancel by \eqref{torus}. Thus we average \(P_{w,29}\)
+over return classes of \(\mathfrak S_3\), independently for each
+cycle of factors. For a cycle of length \(l\) the sign of the
+return is \(\eta=\rho^l\), since it fixes the centre. For
+\(z=q^l\) the three torus polynomials are
+\((z-\eta)^2,z^2-1,z^2+\eta z+1\) with weights
+\(1/6,1/2,1/3\), respectively. The possibilities in
+\cite[type 3]{Lu} give the following scalar products. Multiply
+the polynomials for the cycles and match to \(\det(qI-\delta w)\)
+as in Theorem~\ref{ind}. Substitution in \(X^{\mathsf t}S_{1:25,\cdot}\)
+gives zero in column 29 except when all return permutations are
+three-cycles, in which case the data are
+\[
+\begin{array}{c|c|c|r|c}
+\text{cycle lengths}&\rho&\text{Weyl class index in \cite{C}}&
+ P_{w,29}&\text{weight}\\\hline
+ 1,1,1&\delta&4&-9\rho&1/27\\
+ 3&\delta&14&-\rho&1/3\\
+ 1,2&-\delta&10&-3\rho&1/9
+\end{array}
+\]
+Consequently the uniform part is \(-\rho/3\) in both columns.
+Adding \eqref{isol} gives the assertion.
+
+\paragraph{An identity over \(\Q(q)\).}
+One can check the component weights without a finite group table.
+Let \(U\) be the three-column matrix of \eqref{pure},
+\(J=V_G(:,1{:}2)V_M^{-1}\), \(r=q+\delta\), and put
+\[
+\begin{aligned}
+ P&=U\diag\left(\frac1{q^{13}N^2rc},\frac1{q^9N},\frac1{q^6}\right)U^{\mathsf t},\\
+ D&=V_G\diag\left(\frac{N^2-3N+2}{6N^2},
+      \frac{q^2-1-N}{2(q^2-1)},\frac{c-1}{3c}\right)V_G^{\mathsf t},\\
+ E&=I_2-V_M\diag\left(\frac{N-1}{2N},\frac{r-1}{2r}\right)V_M^{\mathsf t}.
+\end{aligned}
+\]
+Substitution gives \(P+D+(N-1)JEJ^{\mathsf t}/N=I_3\) for
+both signs. The first term uses the paired class lengths of
+\cite{Ma,GC}. For the second, the two regular classes have
+combined squared mass one in the derived \(D_4\). Divide by
+the central torus order and the rational component stabilizer.
+Thus one counts \emph{points} divided by the normalizer order,
+without the extra Burnside terms. Inside the derived \(D_5\)
+the same computation removes the noncentral mixed contribution
+from \(I_2\), leaving \(E\) on unipotents. The two complementary
+one-dimensional tori have orders \(N,r\) and only their identity
+is excluded. Finally there are \(N-1\) parameters of type \(D_5\)
+in \(G\), with centre of order \(N\). This checks the full Gram
+matrix of \(B_G\), independently of the degree test.
+
+\paragraph{Global checks on the parameter sets.}
+Using \cite{Lu} separately for the adjoint class counts and
+the simply connected dual series gives, in both cases,
+\[
+\begin{aligned}
+ k(G)={}&q^6+q^5+2q^4+(3-\delta)q^3+(8-2\delta)q^2\\
+        &+(7-3\delta)q+9-5\delta+(d-1)(q^2+2q+8).
+\end{aligned}
+\]
+For reproducibility, weight each entry of the respective file by
+the number of local labels. Use 28 and 30 respectively at
+\(E_6\), 20 at \(D_5\), and \(14,10,8\) at \(D_4\) before the
+component action of Section 4. For type \(A_n\) use the number
+of partitions of \(n+1\) per return, quotienting by the fixed
+rotation of three factors on the class side when present.
+On the class side add two for each \(A_2^3\) parameter to account
+for the cubic mark. The unweighted sums are \(q^6+(d-1)q^2\)
+and \(q^6\). With the same dual multiplicities, squaring
+the degrees \((|G|_{2'}/|D|_{2'})\psi(1)\) (the ratio of odd parts)
+and summing gives \(|G|\) identically in the four even branches.
+Here use the type \(A\) hook formula on each return, the
+smaller unipotent matrices of Section 3 and \eqref{uniform}
+at the identity for \(G\). These checks do not test the phases.
+
+\paragraph{Small field.}
+Using \cite{GC} for the ordinary Green input and \cite{CT}
+for comparison, the thirty unipotent rows agree entry by entry
+at \(q=2\) on all 28 pure columns and on all mixed columns
+with a nonzero unipotent correction (9 split, 23 twisted).
+Here the external permutations are obtained by matching values.
+For instance the triality columns give \(B_G=\pm(4,-4,4)^{\mathsf t}\).
+In a noncentral triality series of \(E_6(2)\), \eqref{sum} on
+the same columns gives instead
+\(\pm4(\zeta_7+\zeta_7^2+\zeta_7^4)\) or its conjugate,
+where \(\zeta_7=\exp(2\pi\ii/7)\). Here the centre has order seven
+and the three normalizer powers are \(1,2,4\).
+Neither the match nor the count test fixes an external generator.
+At this field neither form has a proper dual \(D_5\) series.

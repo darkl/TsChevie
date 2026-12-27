@@ -1,0 +1,155 @@
+\section{The cubic mark on three factors}
+
+Put \(\omega=\exp(2\pi\ii/3)\), and write \(g=su=us\) in Jordan
+form. Let \(\Hh=C_\G(s)^\circ\). In this section \(\Hh\) has
+type \(A_2^3\) and \(u\) is regular in all three factors. This
+section works also for odd \(p\ne3\). The class \(\Sigma\) of
+these elements has component group \(C_3\times C_3\). The image
+of \(g\), equivalently of \(s\) modulo the connected unipotent
+centralizer, generates the first factor.
+By \cite[5.2--5.7]{GH} there are \(d=(3,q-\delta)\) rational
+semisimple orbits, each with three rational classes in \(\Sigma\).
+Choose the origin over the trivial adjoint quotient coset to be
+the real class, as in that paper. In the case \(d=3\) its
+Lemma 5.6 makes the second component the line inverted
+by \(\gamma\). In the notation of its Table 2 the two coordinates
+are \(j,i\), with component \(\bar g_0^j a^i\). The coordinate
+\(i\) distinguishes the semisimple orbits. Before using the
+published value \(q^3\omega^{\pm j}\), one must identify \(j\)
+over \emph{each} of them.
+
+\begin{proposition}\label{mark}
+Choose \(n\in G\) with \(n\gamma(s^{-1})n^{-1}=s\), and put
+\(u'=n\gamma(u^{-1})n^{-1}\). The relative Lang class from \(u\)
+to \(u'\) in \(\Hh\), measured in \(\Zc(\Hh)=\langle s\rangle\),
+is \(s^j\). Thus the unique class fixed by graph followed by
+inversion over the given semisimple orbit has \(j=0\).
+\end{proposition}
+
+\begin{proof}
+The graph involution preserves the character of the first
+component and negates the second coordinate by \cite[5.6]{GH}.
+Inversion fixes the origin and negates both coordinates by
+inverting the first generator under transport and the image
+in the abelian adjoint quotient. There is no shear, since inversion commutes
+with the graph action and its two eigenlines are distinct.
+The actions on component labels are linear. Indeed, since the
+base class is preserved, a rational conjugator returning the
+base point acts on its centralizer modulo the identity component. For \(d=1\) the same argument on the first
+generator suffices, since the real origin is unique. Thus the
+composite sends \((j,i)\) to \((-j,i)\). This proves existence
+of \(n\), and gives relative displacement \(-2j=j\bmod3\).
+The regular centralizer in \(\Hh\) has component group
+\(\Zc(\Hh)\). Its three rational classes map onto the three
+classes over this semisimple orbit and hence bijectively.
+This proves independence of \(n\). The cocycle convention for
+\(u'=huh^{-1}\) is \(h^{-1}F(h)\).
+\end{proof}
+
+\paragraph{Determinant computation.}
+Let \(\pi:\SL_3^3\to\Hh\) be the simply connected cover, and
+\(\pi_k\) its restriction to factor \(k\). Use the actual maps
+to the embedded centre. In Bourbaki numbering take the three
+simple pairs
+\[
+                (3,1),\qquad (5,6),\qquad (2,-\Theta),
+\]
+where \(\Theta\) is the highest root and the first entry of each
+pair is the inner node. The root lattice of the subsystem has
+index three in the ambient root lattice, by the coefficient
+three at node 4 in \(\Theta\). Thus \(|\Zc(\Hh)|=3\). The
+restriction of \(\alpha_4\) to each simply connected factor has
+weight \(-\varpi_1\). Consequently
+\[
+       \alpha_4\bigl(\pi(z_1 I,z_2 I,z_3 I)\bigr)=(z_1z_2z_3)^{-1}.
+\]
+In particular each \(\pi_k\) maps its centre isomorphically to
+\(\langle s\rangle\). This also describes the required quotient
+of order nine in the cover. Transport these data with the roots.
+
+For each cycle \(c\) on the three factors choose one index \(k\).
+In a return model on that factor let \(Q_c=q^{|c|}\), and let
+\(\eta_c=1,-1\) indicate linear or unitary return. Lift the two
+unipotents uniquely to the cover. Find a conjugator from the
+\(k\)-th lift of \(u\) to that of \(u'\) in \(\GL_3(Q_c)\)
+or the full unitary group \(\GU_3(Q_c)\). If its determinant is
+\(D_c\), then
+\begin{equation}\label{det}
+       s^j=\prod_{c}\pi_k\bigl(D_c^{-(\eta_c Q_c-1)/3}I_3\bigr).
+\end{equation}
+Indeed \(F\) fixes \(s\), so that the return fixes the scalar
+centre and \(3\mid\eta_c Q_c-1\). The full linear centralizer
+of a regular unipotent is connected, giving the rational
+conjugator by Lang's theorem. Its centralizer determinants are
+cubes of fixed scalars. Multiply the conjugator by \(zI\) with
+\(z^3=D_c^{-1}\), and transport it successively around the
+cycle. All defects cancel except at the return, where the scalar
+is \(z^{\eta_c Q_c-1}\). Multiplication in the quotient gives
+\eqref{det}. In particular a three-cycle contributes \emph{one}
+return defect. Dividing a mark by the cycle length would be
+undefined in this case.
+
+\begin{corollary}\label{origin}
+In characteristic two use the Chevalley root maps, transporting
+\(F\) to \(\operatorname{Int}(\dot w)F\) so as to permute the
+six simple roots of the three factors. In the pinned product
+write the regular lifts in upper unitriangular form and let \(a_k,b_k\)
+be the two simple entries, in inner, outer order. The class with
+all these entries one is the origin \(j=0\) over \emph{every}
+semisimple parameter. Formula~\eqref{det} computes \(j\) directly
+with \(D_c=a_k/b_k\).
+\end{corollary}
+
+\begin{proof}
+The Weyl representatives from the Chevalley generators multiply
+without torus signs in characteristic two. In this frame the
+automorphism \(\operatorname{Int}(\dot w_0^\G)\gamma\) acts by
+negation on roots and commutes with the transported Frobenius.
+Compose it with \(\operatorname{Int}(\dot w_0^{\Hh})\) for the
+displayed positive system of \(\Hh\). This still commutes with
+Frobenius, inverts \(s\), and interchanges the two pinned nodes
+in each factor. Transported back to \(\G\), it is
+\(\operatorname{Int}(n)\gamma\) with \(n\in G\), since the
+ambient centre is trivial. Thus it is an allowed choice in
+Proposition~\ref{mark}.
+
+In the three upper entries \((a,b,z)=(u_{12},u_{23},u_{13})\)
+the pinned interchange is \((b,a,z+ab)\). After inversion
+this just swaps \(a,b\). Hence lifts with \(a=b=1\) give the
+fixed class. To construct them, choose at a return \(z^{Q_c}=z\) or
+\(z^{Q_c}=z+1\) as appropriate, then propagate. A regular lift
+may always be put in the stated Borel by rational conjugation,
+using its unique Borel and Lang's theorem.
+
+On a return factor the matrix \(\diag(a,1,b^{-1})\) carries
+the two simple entries from \(1,1\) to \(a,b\). It is rational
+also in the unitary case, where \(b=a^{Q_c}\) and the form is
+antidiagonal. The remaining change of \(z\) is by conjugation
+of determinant one. An elementary unipotent suffices in the
+linear case. In the unitary case use simple entries
+\(x,x^{Q_c}\), adjusting the upper corner by the trace equation.
+The changes \(xb+ax^{Q_c}\) exhaust \(\F_{Q_c}\) by surjectivity
+of the trace. This proves the determinant rule, now measured
+from the fixed class to \(u\).
+\end{proof}
+
+\paragraph{Which rows receive a correction.}
+Write \(A=S\chi\) for the unipotent Fourier transform, with
+almost rows and ordinary columns. Use the common labels of
+\cite[\S\S5.4--5.7]{Ge} and \cite[Table 4.1]{Th}. In addition
+to the uniform projection, a unipotent row \(b\) receives
+\begin{equation}\label{isol}
+           q^3\left(S_{(g_3,\omega),b}\omega^j+
+                 S_{(g_3,\omega^2),b}\omega^{-j}\right).
+\end{equation}
+For its twist by a linear character \(\lambda\), multiply the
+whole value by \(\lambda(s)\). All other series have only their
+uniform projection here. If a factor is nonregular, even
+\eqref{isol} is omitted. Indeed the supported functions of
+\cite[Table 2]{GH} are spanned by uniform functions and these
+two orthonormal almost characters and their linear twists.
+Geck's Propositions 5.5 and 5.7 fix both comparison factors at
+\(+1\). The twists lie in distinct central dual series
+\cite[6.8]{GH}. Projection onto this span proves the assertion,
+including the absence of any factor \(1/d\). The nonregular
+case is \cite[5.1]{GH}.

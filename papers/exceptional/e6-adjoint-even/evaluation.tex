@@ -1,0 +1,232 @@
+\section{Evaluation on the marked domain}\label{how}
+
+We now impose \(p=2\). A letter in bold denotes an algebraic
+group and its plain counterpart denotes fixed points. Use paired
+lattices \(X,Y\), with character rows and cocharacter columns.
+On a transported torus let \(D_T\) be the full character
+pullback minus the identity, including \(q\). Fix a common
+identification of odd-order roots of unity. The finite point
+\(y\) and the dual point \(x\) have \(D_Ty,xD_T\) integral
+respectively, with both points taken modulo integral vectors.
+The torus character is
+\[
+             \theta_x(y)=\exp(2\pi\ii\,xD_Ty).
+\]
+Indeed \(xD_T\) represents the associated weight modulo the
+image of \(D_T\). This gives in particular the linear character
+\(\lambda_x\) of a Levi when \(x\) is central in its dual.
+Use any rational maximal torus of that Levi containing the
+semisimple argument. This also identifies the central dual
+twists in Section 1 without naming a generator of the adjoint
+quotient. More explicitly, for \(d=3\) one can take the first
+fundamental weight \(x_0=(4,3,5,6,4,2)/3\) in the simple-root
+basis. Its class generates the fixed dual centre, since the
+graph acts there by inversion. Number the semisimple orbits
+of Section 1 by \(\lambda_{x_0}(s)=\omega^i\). In the frame
+\(y=e_4/3\), using the full normalized centralizer action
+\(\phi_H\) on columns, this reads
+\[
+  i=x_0(q\phi_H-I)e_4\pmod3 .
+\]
+Indeed any further connected Weyl factor fixes the class of
+\(x_0\) modulo roots and \(s\) is fixed modulo the integral
+lattice. Equivalently, changing the rational torus changes
+the integral defect \((q\phi_H-I)y\) by a coroot-lattice
+element, since the reflections in \(H\) take integral values
+on \(y\). This fixes \(i\) even for the two isomorphic return
+groups. Set \(i=0\) when \(d=1\).
+
+\subsection*{Input orbits}
+
+Take odd-order torus points in Frobenius-stable geometric
+Weyl orbits. Transport Frobenius back to a chosen point
+and compute the vanishing root subsystem, using coroots
+on the dual side. These are necessary and sufficient parameter
+conditions with the following descent.
+
+\begin{itemize}
+\item On the class side keep the twisted conjugacy classes
+in \(W_s/W(\Hh)\), with \(W_s\) the point stabilizer.
+Multiply the transporter by the respective component before
+passing to the positive basis of \(\Hh\). This is Lang
+descent \cite[2.6--2.9]{GH}. The component group embeds
+in the simply connected kernel of order three. Every
+unipotent part lies in \(H\). Take the rational unipotent
+classes of \(H\) modulo the action of the fixed components.
+Their number or their centralizer order alone cannot specify
+a class.
+\item On the dual side \(\G^*\) is simply connected, so
+\(\D=C_{\G^*}(x)\) is connected and one orbit suffices.
+Adjoin an ordinary unipotent label of \(D\). For a Levi
+centralizer we use the dual Levi \(\M\subseteq\G\) and the
+label \(\psi\) on \(M\) determined by the corresponding
+torus coefficients. Transport the framing of the roots,
+including the degenerate pairs when appropriate.
+In the five \(D\)-forms the columns of \(P_D\) are pairwise
+distinct in each form (by the calculation in Theorem~\ref{ind}),
+so permuting torus rows gives unambiguous label transport.
+For \(x\) central use the common labels of Section 2,
+including their specified cubic order.
+\end{itemize}
+
+Here are explicit rules for the first item. By \cite[6.5]{GH}
+and central isogeny the only types on either side are the
+whole group, Levi subgroups of type \(A\) products (including
+a torus), \(D_4,D_5\), and the isolated \(A_2^3\).
+For type \(A\) Levis use one partition per Frobenius cycle
+of factors, with field \(q^{|c|}\) and the linear or unitary
+return. Their centres are connected. Components permute the
+partitions. For the isolated case use the same rule except
+when all partitions are regular, when Section 1 applies.
+Indeed a nonregular factor in the simply connected product
+has connected unipotent centralizer and contains its full
+scalar centre in that identity component. Since this centre
+surjects to \(\Zc(\Hh)\), the quotient kills the components
+of the regular factors. This also follows from \cite[5.1]{GH}.
+
+For \(D_5\) there is no further component since its normalizer
+quotient is trivial. For \(D_4\) the possible order-three
+action on rational classes may be computed by permuting the
+torus rows of the ordinary Green matrix. Transport the torus
+words by the actual diagram action, then take the corresponding
+column permutation. Indeed Green functions are equivariant, and
+the ordinary rows are independent, number one less than the
+columns and agree on the regular pair. Thus the columns separate
+all classes except this pair. The pair is fixed individually
+by an action of order three. This procedure works across
+different triality frames as well, with the positive regular
+mark as in Section 2.
+As a check on this descent, triality on the fourteen split
+columns fixes eight and leaves ten orbits. Indeed the trace on
+the ordinary part counts stable Weyl classes. By twisted Burnside
+counting this equals the number of torus classes of the triality
+form, namely seven. The remaining line is fixed.
+For the triality form itself the rotation acts trivially on
+twisted Weyl classes, hence fixes all eight columns.
+
+\subsection*{The uniform projection}
+
+For any torus character first compute
+\begin{equation}\label{torus}
+ R_T^G(\theta)(su)=
+ \sum_{T'} Q_{T'}^H(u)
+      \frac{\sum_{\nu\in W_G(T)^F}\theta(\nu s')}
+           {|W_H(T')^F|}.
+\end{equation}
+Here \(T'\) ranges over \(H\)-classes of rational maximal tori
+of \(\Hh\) conjugate to \(T\) in \(G\), and \(s'\) is \(s\)
+transported to \(T\). In Weyl group notation we use algebraic
+tori and rational Weyl groups. Grouping the Deligne--Lusztig
+character formula by \(H\)-orbits gives this expression. Each torus
+contributes its full rational normalizer sum and its orbit has
+size \(|H|/|N_H(T')|\). In particular one must retain repeated
+values of \(\nu s'\) when \(C_\G(s)\) is disconnected. Replacing
+\(H\) by the full centralizer in the denominator would lose a
+component factor. For \(A_2^3\) the Green functions are the
+products of the ordinary type \(A\) returns, since they are
+unchanged under central isogeny.
+
+Let \(P_D\) be the matrix of torus multiplicities in the
+unipotent series of \(D\), as in Section 2. Put
+\(e_x=(-1)^{\rank_{\F_q}\G+\rank_{\F_q}\D}\), including all
+central directions. The uniform part of row \(b\) is
+\begin{equation}\label{uniform}
+ U_{x,b}=e_x\sum_{T^*\subseteq\D}
+     \frac{(P_D)_{T^*,b}}{|W_D(T^*)^{F^*}|}\, R_T^G(\theta_x).
+\end{equation}
+The sum uses one representative per rational torus class in
+\(\D\), with the indicated dual transport to \(\G\).
+This is the torus scalar product rule of Jordan decomposition
+and orthogonality of the torus characters. The point stabilizer
+on the dual side is the Weyl group of the connected centralizer.
+For type \(A\) factors \(P_D\) is the product of symmetric group
+tables on the return permutations, with the unitary column signs
+fixed by positive degrees. All rows in these series, including
+isolated dual \(A_2^3\), are uniform. This follows from \cite[Lemma 2.4.18 and (2.5.10)]{GM},
+since the stabilizer Weyl group is a product of symmetric groups.
+For the labeling use \cite[Chapters 2--4]{GM}.
+
+\subsection*{The nonuniform terms}
+
+For \(x=1\), on pure classes use \eqref{pure}, on the isolated
+support use \eqref{isol}, and otherwise use Schewe's formula
+\cite[2.4, 6.7]{GH}. Explicitly, on a proper Levi centralizer
+\(\Hh\) the column \(B_G(su)\) is
+\[
+ \begin{cases}
+   v_{G,t} B_H(u)&(D_4),\\
+   V_G(:,1{:}2)V_M^{-1}B_H(u)&(D_5),\\
+   0&(\text{type }A\text{ products}).
+ \end{cases}
+\]
+The correction to the ordinary column is \(C_G^{\mathsf t}B_G\),
+where \(C_G\) consists of the three Fourier rows of Section 2.
+This follows by adjunction, since \(s\) is central in \(H\).
+For any central \(x\) multiply the corresponding values by
+\(\lambda_x(s)\).
+
+For noncentral \(x\) only the two \(D\)-types remain. In these
+cases \(\M\) is the Levi dual to \(\D\), and the irreducibles
+are \(e_x R_\M^\G(\lambda_x\psi)\) by
+\cite[Theorem 3.3.22]{GM}. The following form of the character
+formula avoids induction of a general class function on a
+smaller group.
+
+\begin{proposition}\label{proper}
+For \(M\) of type \(D_4\) put \(\Lvi=\M\) and use a single
+column with \(V_M=(1)\). For type \(D_5\) take its two
+\(D_4\) Levi embeddings \(\Lvi_t\) in the order of
+\eqref{mat}. In either case form a column \(T^x\), one entry
+per embedding. For each \(\Lvi=\Lvi_t\) use
+\begin{equation}\label{sum}
+ T^x_t(su)=
+ \sum_{\substack{g\in H\backslash G/L\\
+             g^{-1}sg\in\Zc(\Lvi)}}
+       \lambda_x(g^{-1}sg)\,Y_{H,{}^g L}(u).
+\end{equation}
+For \(H=G\) or \(D_5\) the function \(Y\) is
+\(v_{H,t}^{\mathsf t}B_H\), using the actual arm action of
+the transported Levi. For \(H\) of type \(D_4\) it is \(B_H\).
+There are no other terms. The correction to the ordinary
+column in the series of \(x\) is
+\begin{equation}\label{corr}
+             e_x C_M^{\mathsf t}(V_M^{\mathsf t})^{-1}T^x .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By transitivity and the comparison in Theorem~\ref{ind},
+induction of the nonprincipal coordinates of \(M\) after
+twisting is determined by the functions
+\(R_{\Lvi_t}^\G(\lambda_x|_{L_t} B_{L_t})\), with coefficient
+matrix \(V_M^{\mathsf t}\). The central linear character
+passes through induction by the character formula. The
+support of \(B_L\) forces \(g^{-1}sg\in\Zc(\Lvi)\).
+In each surviving summand \({}^g\Lvi\subseteq\Hh\), so
+the smaller induction in the character formula is precisely
+\(R_{{}^g\Lvi}^{\Hh}({}^gB_L)\) on unipotents. Its value is
+\(Y\) by Theorem~\ref{ind}, or by the identity map. A double
+coset has \(|H|\) elements because \({}^g L\subseteq H\),
+which cancels the connected-centralizer denominator. This proves
+\eqref{sum} and inversion gives \eqref{corr}.
+\end{proof}
+
+\paragraph{A finite transport rule for \eqref{sum}.}
+In a common geometric torus retain the double cosets
+\[
+ W_H\backslash\{w\in W:\ w\Phi_L\subseteq\Phi_H\}/W_L
+\]
+fixed by the two transported Frobenius maps. More precisely
+if the normalized actions in the two frames are \(\phi_H,\phi_L\),
+test the double coset of \(\phi_H w\phi_L^{-1}\).
+Indeed the condition is exactly that \(w^{-1}s\) be central
+in the Levi. Any surviving conjugate Levi contains a maximal
+torus of \(\Hh\), giving the Weyl description after geometric
+conjugation. The stabilizer of a surviving geometric double
+coset representative for the left and right action is a copy
+of \(\Lvi\), hence connected. Lang's theorem gives one rational
+double coset per fixed geometric one. This test takes fixed
+points \emph{after} forming the quotient. The central point to
+pair is \(w^{-1}s\), unchanged by inner changes of the Levi frame. Diagram transport preserves the regular marks of
+Section 2. This retains the distinct normalizer contributions
+even when several embeddings have the same torus order.

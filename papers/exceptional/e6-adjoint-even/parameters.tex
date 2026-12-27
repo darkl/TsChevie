@@ -1,0 +1,132 @@
+\section{Two central coordinates for the nonuniform series}
+
+The general lattice test is sufficient for evaluation. The
+following reduction gives the parameter conditions and phases
+for precisely the families using Theorem~\ref{ind}, without
+enumerating ambient tori. Throughout this section \(m=\delta q\),
+\(N=q-\delta\), \(d=(3,N)\), and \(c=q^2+\delta q+1\).
+Represent a point central on the four nodes of \(D_4\) by
+its outer coordinates, as a column on either side. The Weyl
+action on these columns is the two-dimensional action in the
+proof of Theorem~\ref{ind}.
+
+\begin{proposition}\label{params}
+On the adjoint side use \(y=(a,b)^{\mathsf t}\) modulo
+\(\Z^2\) and on the simply connected dual side use \(x=(a',b')^{\mathsf t}\)
+modulo \(\Lambda=\{(i,j)\in\Z^2:i-j\equiv0\bmod3\}\).
+Use odd-order points. For a permutation \(\sigma\) of the
+arms the conditions are
+\[
+             (m\sigma-I)y\in\Z^2,\qquad
+             (m\sigma^{-1}-I)x\in\Lambda .
+\]
+Require that neither coordinate nor their sum be integral for
+type \(D_4\), and take orbits under \(C_{\mathfrak S_3}(\sigma)\).
+Exactly one integral entry among the two coordinates and their
+sum gives \(D_5\), to be counted once using the fixed central
+line. In these coordinates the central twist at a matching point
+in \eqref{sum} is
+\begin{equation}\label{pair2}
+ \lambda_x(y)=\exp\left(2\pi\ii\,x^{\mathsf t}
+           \frac13\begin{pmatrix}4&2\\2&4\end{pmatrix}
+                      (m\sigma-I)y\right).
+\end{equation}
+In particular the coefficients of the ordinary \(A_2\) inverse
+Cartan matrix would miss a factor of two.
+\end{proposition}
+
+\begin{proof}
+The adjoint cocharacter lattice is the coweight lattice and
+the dual cocharacter lattice is the root lattice. On the
+plane of the two outer fundamental weights the latter gives
+\(\Lambda\), since the two weights have opposite nonzero
+images modulo roots. They also allow integer coordinates on
+the four inner nodes to be cleared by subtracting a root-lattice
+element. The highest root has outer coefficients \(1,1\), so the nonzero restrictions of roots are precisely the
+two coordinates, their sum, and their negatives.
+The pairing of the outer weights with the outer coweights
+is the indicated submatrix of the inverse Cartan matrix.
+The relative Weyl action preserves this pairing. Thus transposing
+the pullback gives the inverse permutation on dual points,
+and the full-lattice formula gives \eqref{pair2}. In fact the
+pairing of \(\Lambda\) with \(\Z^2\) has determinant four
+in integral bases, a unit on odd torsion. For type \(D_4\)
+the rational normalizer acts through the centralizer of
+\(\sigma\) by Lang's theorem. Every conjugator must normalize
+the connected centralizer. For \(D_5\) the corresponding quotient
+is trivial.
+\end{proof}
+
+For \(D_5\) use the line \(b=b'=0\), with periods 1 and 3
+respectively in the other coordinate. The normalized Frobenius
+on this line is \(\delta\). Use \(a=i/N\), \(a'=3k/N\)
+with \(i,k\bmod N\), excluding \(i=0\) and \(3k=0\bmod N\).
+The phase in matching frames is \(\exp(2\pi\ii\,4\delta ik/N)\).
+For the two inner \(D_4\) embeddings the transposition fixing
+this line is \((a,b)\mapsto(a+b,-b)\).
+
+\paragraph{Count check.}
+The numbers of rational semisimple parameters with the
+indicated \emph{connected} type on the two sides are
+\[
+\begin{array}{c|cc}
+ &\text{adjoint classes}&\text{dual series}\\\hline
+ E_6&1&d\\
+ D_5& N-1&N-d\\
+ D_4,\ t=1 &(N^2-3N+2d)/6 &(N^2-3N+2d)/6\\
+ D_4,\ t=2 &(q^2-1-N)/2 &(q^2-1-N)/2\\
+ D_4,\ t=3 &(c-1+2(d-1))/3 &(c-d)/3
+\end{array}
+\]
+To check them, realize the adjoint coordinates as successive
+ratios of a triple modulo common scaling and the dual coordinates
+as successive ratios with the triple itself of product one
+retained. In additive notation this is the map
+\((u,v,w)\mapsto(u-v,v-w)\). A \(D_4\) triple has distinct
+entries. For identity permutation the fixed tori have order
+\(N^2\), and the three equality lines each have \(N\) points, with
+common intersection of size 1 or \(d\) respectively. For a
+transposition the fixed torus has order \(q^2-1\), and all
+singular points belong to the fixed equality line of size \(N\).
+For a three-cycle the fixed torus has order \(c\) and only the
+common intersection is singular. The dual action on distinct
+triples is free. On projective triples a nonidentity stabilizer
+can only be cyclic of order three, at the two points with
+\(a=b=\pm1/3\). They are fixed by the torus Frobenius for
+\(t=1,3\) exactly when \(d=3\), and each contributes two
+additional fixed-point terms to Burnside's numerator. For
+\(t=2\) the rational normalizer has order two. This proves the
+counts including coincidences of orders at the smallest field.
+Independently, the two even congruence classes in the four
+files of \cite{Lu} give the same polynomials. Use type
+\([4,1,1]\) and sum \([14,j,k]\) by actual diagram action.
+In the adjoint files \(j=2\) contributes to \(t=1,3,2\)
+in that order. This comparison checks class counts only.
+
+\paragraph{Explicit embeddings for the proper corrections.}
+Choose the common central \(D_4\) as in Theorem~\ref{ind} and
+write \(\sigma\) for its source permutation. For an inducing
+\(D_5\) take \(x=(3k/N,0)^{\mathsf t}\) above and
+\(\sigma=1\) or \(s_0:(a,b)\mapsto(a+b,-b)\). In \eqref{sum}
+one may use the following complete lists.
+\begin{itemize}
+\item If \(H=G\), use one term with phase one.
+\item If \(H\) has type \(D_4\) with permutation \(\tau\),
+use all \(w\in\mathfrak S_3\) satisfying
+\(\tau w=w\sigma\). The argument of \eqref{pair2} is
+\(w^{-1}y\), with repetitions even at the exceptional
+projective triples.
+\item If \(H\) has type \(D_5\) with \(y=(i/N,0)^{\mathsf t}\),
+use the fixed left cosets in
+\(\langle s_0\rangle\backslash\mathfrak S_3\) under right
+multiplication by \(\sigma\). There are \(3,1,0\) respectively
+for \(t=1,2,3\). Use \(w^{-1}y\) for each coset and
+\(v_{H,t}^{\mathsf t}B_H(u)\) for its value factor.
+\end{itemize}
+Indeed the geometric normalizer quotient is \(\mathfrak S_3\).
+Inside \(D_5\) any Levi of type \(D_4\) is conjugate to the
+standard one, by the list of subdiagrams. The residual normalizer
+there is \(\langle s_0\rangle\), and the ambient graph action on
+this \(D_4\) belongs to the same subgroup. Thus the fixed-coset
+test following \eqref{corr} gives the lists. This also explains
+why an inducing triality Levi cannot contribute on \(D_5\).

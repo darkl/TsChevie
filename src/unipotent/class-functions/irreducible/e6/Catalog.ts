@@ -1,0 +1,186 @@
+import type { LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
+import { RationalLaurentPolynomial as Count } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
+import { spets, type RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import { subspets, type RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
+import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
+import { e6Strata, type E6Centre } from './Centres.js';
+import {
+  coordinates,
+  exponent,
+  type AdjointE6Field,
+  type E6ParameterDomain,
+  type E6PhaseOptions,
+  type E6Phase,
+} from './Parameters.js';
+import { e6Weyl, type E6Return } from './Weyl.js';
+
+/** Semisimple classes in the full adjoint fixed points. */
+export interface E6ClassFamily extends E6ParameterDomain {
+  readonly side: 'class';
+  /** Size of one class. A fixed cubic component divides the connected index by three. */
+  readonly classSize: Count;
+}
+
+/** Rational Lusztig series in the simply connected dual. */
+export interface E6CharacterSeries extends E6ParameterDomain {
+  readonly side: 'character';
+  /** Prime-to-two index of the connected centralizer. */
+  readonly semisimpleDegree: Poly;
+  /** Pair the marked torus weight with a transported point before choosing q. */
+  phase(column: E6ClassFamily, options?: E6PhaseOptions): E6Phase;
+}
+
+/** Symbolic rational semisimple parameters in the two paired integral lattices. */
+export interface AdjointE6Catalog {
+  readonly field: AdjointE6Field;
+  readonly group: RootDatumCoset;
+  readonly dual: RootDatumCoset;
+  readonly order: Poly;
+  readonly classes: readonly E6ClassFamily[];
+  readonly series: readonly E6CharacterSeries[];
+}
+
+function arms(c: RootDatumSubcoset): 1 | 2 | 3 {
+  const p = c.phi.slice(0, c.W.semisimpleRank);
+  if (p.every((i, j) => i === j) || !c.W.components.some((d) => d.type === 'D')) {
+    return 1;
+  }
+  if (p.every((i, j) => p[i] === j)) {
+    return 2;
+  }
+  return 3;
+}
+
+interface Orbit {
+  readonly centre: E6Centre;
+  readonly counts: readonly Poly[];
+  readonly generator?: number;
+  readonly normalizer?: readonly number[];
+}
+
+function build(field: AdjointE6Field): AdjointE6Catalog {
+  const { elements, matrix } = e6Weyl();
+  const twisted = field.form === 'twisted';
+  let group: RootDatumCoset, dual: RootDatumCoset;
+  if (twisted) {
+    group = rootdatum('2E6');
+    dual = rootdatum('2E6sc');
+  } else {
+    group = spets(e6Weyl().group);
+    dual = spets(rootdatum('E6sc'));
+  }
+  const order = connectedOrderPolynomial(group);
+  const classes: E6ClassFamily[] = [],
+    series: E6CharacterSeries[] = [];
+  const cubic = field.qMod3 === 1 + Number(twisted);
+  const branch = 2 * Number(twisted) + Number(!cubic);
+  function add(r: E6Return, orbit: Orbit, isDual: boolean, excluded: readonly number[] = []) {
+    const points = orbit.counts[branch];
+    if (points.isZero) {
+      return;
+    }
+    const normalizer = orbit.normalizer ?? r.rational;
+    const generator = orbit.generator;
+    let componentOrder: 1 | 3 = 1;
+    let stabilizer: Pick<E6ParameterDomain, 'component'> = {};
+    if (generator !== undefined) {
+      componentOrder = 3;
+      stabilizer = { component: matrix(generator) };
+    }
+    const multiplicity = new Count(points, normalizer.length / componentOrder);
+    const actions = Object.freeze(normalizer.map((i) => matrix(i, isDual)));
+    const excludedStabilizers = Object.freeze(excluded.map((i) => matrix(i)));
+    const { base } = r.face;
+    const word = [...elements[r.index].word];
+    if (twisted) {
+      word.push(...elements[elements.length - 1].word);
+    }
+    const centralizer = subspets([group, dual][Number(isDual)], base, word);
+    const size = connectedOrderPolynomial(centralizer);
+    const index = order.divExact(size);
+    const type =
+      centralizer.W.components
+        .map((c) => c.type + c.indices.length)
+        .sort()
+        .join('+') || 'T';
+    const id = [base.join('.') || 'T', r.index, generator ?? 0].join(':');
+    const domain: E6ParameterDomain = {
+      field,
+      id,
+      type,
+      armOrder: arms(centralizer),
+      centralizer,
+      centralizerOrder: size.mul(componentOrder),
+      componentOrder,
+      ...stabilizer,
+      multiplicity,
+      actions,
+      excludedStabilizers,
+      ...coordinates(field, centralizer, orbit.centre, excludedStabilizers),
+    };
+    if (isDual) {
+      series.push(
+        Object.freeze({
+          ...domain,
+          side: 'character',
+          semisimpleDegree: index.shift(centralizer.W.N - group.W.N),
+          phase(column: E6ClassFamily, options: E6PhaseOptions = {}): E6Phase {
+            return exponent(domain, column, options);
+          },
+        }),
+      );
+    } else {
+      classes.push(
+        Object.freeze({ ...domain, side: 'class', classSize: new Count(index, componentOrder) }),
+      );
+    }
+  }
+  for (const { face, column, row, exceptional } of e6Strata()) {
+    if (!cubic) {
+      add(face, column, false);
+      add(face, row, true);
+      continue;
+    }
+    const special = exceptional;
+    add(
+      face,
+      column,
+      false,
+      special.flatMap((f) => f.conjugates),
+    );
+    for (const orbit of special) {
+      add(face, orbit, false);
+    }
+    add(face, row, true);
+  }
+  return Object.freeze({
+    field,
+    group,
+    dual,
+    order,
+    classes: Object.freeze(classes),
+    series: Object.freeze(series),
+  });
+}
+const catalogs = new Map<string, AdjointE6Catalog>();
+
+/**
+ * Semisimple class and series families for E₆(q)ad or ²E₆(q)ad at q = 2^f.
+ * A family can have zero multiplicity at a particular field size.
+ * @example adjointE6Catalog({form:'twisted', qMod3:2}).series.filter(s=>s.type==='D4')
+ * @throws RangeError for an invalid graph form or residue.
+ */
+export function adjointE6Catalog(input: AdjointE6Field): AdjointE6Catalog {
+  const { form, qMod3 } = input;
+  if ((form !== 'split' && form !== 'twisted') || (qMod3 !== 1 && qMod3 !== 2)) {
+    throw new RangeError('Select an E6 graph form and a nonzero residue modulo three');
+  }
+  const key = form + qMod3;
+  let catalog = catalogs.get(key);
+  if (catalog === undefined) {
+    catalog = build(Object.freeze({ form, qMod3 }));
+    catalogs.set(key, catalog);
+  }
+  return catalog;
+}

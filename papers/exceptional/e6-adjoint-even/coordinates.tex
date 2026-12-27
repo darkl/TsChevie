@@ -1,0 +1,103 @@
+\section{Coordinates for the nonuniform part}\label{coord}
+
+The following data fix the signs in the calculation. In particular
+the extension used for the intermediate rows of \({}^2E_6\)
+should be fixed before computing any induction matrix.
+
+\paragraph{The ambient group.}
+Use the common parameter set of \cite[4.1.1--4.1.6]{Th}.
+For both ordinary and almost coordinates number the first 25 by
+the following split Weyl order of \cite{C}, starting at one.
+\[
+\begin{gathered}
+ 1_p,1'_p,10_s,6_p,6'_p,20_s,15_p,15'_p,15_q,15'_q,20_p,20'_p,
+ 24_p,24'_p,\\
+ 30_p,30'_p,60_s,80_s,90_s,60_p,60'_p,64_p,64'_p,81_p,81'_p .
+\end{gathered}
+\]
+Append \(D_4[1],D_4[\eps],D_4[r],E_6[\omega],E_6[\omega^2]\)
+as split labels. Here \(r\) is the reflection representation
+of \(\mathfrak S_3\). Apply \cite[Table 4.1]{Th} to name the
+twisted ordinary characters. Write \(R_E\) for a principal
+almost row. Index tori in both cases by \(w\in W\) up to
+conjugacy, with normalized action \(\delta w\). The preferred
+coset values are \(X_{E,w}=\delta^{a_E} E(w)\), where
+\[
+ (a_E)=(0,36,7,1,25,7,3,15,3,15,2,20,6,12,3,15,7,7,7,5,11,4,13,6,10).
+\]
+Indeed the pinned twist is \(-w_0\), so this uses \(ww_0\) as
+the twisting element for the nonsplit form \cite[8.2]{He}.
+
+The real orthogonal matrix \(S\) is the identity except for
+the two singleton entries \(S_{22,22}=S_{23,23}=\delta\)
+and three nonsingleton families. On each of
+\((15,7,9,26)\) and \((16,8,10,27)\) use the Hadamard matrix
+with rows \(++++,++--,+-+-,+--+\), divided by two.
+On \((18,17,3,19,6,28,29,30)\) use
+\[
+ \frac16\begin{pmatrix}
+ 1&3&2&2&1&3&2&2\\
+ 3&3&0&0&-3&-3&0&0\\
+ 2&0&4&-2&2&0&-2&-2\\
+ 2&0&-2&4&2&0&-2&-2\\
+ 1&-3&2&2&1&-3&2&2\\
+ 3&-3&0&0&-3&3&0&0\\
+ 2&0&-2&-2&2&0&4&-2\\
+ 2&0&-2&-2&2&0&-2&4
+ \end{pmatrix}.
+\]
+This is Lusztig's pairing in the indicated order, including
+the degree signs. In particular the last two slots agree with
+\eqref{isol}. For a rational maximal torus \(T_w\) write
+\(P_{w,b}=\langle R_{T_w}^G(1),\chi_b\rangle\). This gives
+\(P=X^{\mathsf t}S_{1:25,\cdot}\).
+
+Put \(B_G=(A_{26},A_{28},A_{27})^{\mathsf t}\), i.e.\ the order
+\(1,r,\eps\). On pure unipotents these are exactly the three
+intermediate functions of \cite[Table 4.4]{Th} and
+\cite[Table 7]{He}. In Malle's numbering their only nonzero
+columns, up to the opposite column \(u_{i+1}\), are
+\begin{equation}\label{pure}
+ \begin{array}{c|rrr}
+        &u_{16}\ (D_4)&u_{23}\ (D_5)&u_{26}\ (E_6)\\\hline
+ A_{26}&q^5&\delta q^3&\delta q^2\\
+ A_{28}&q^7+\delta q^6&q^4&0\\
+ A_{27}&\delta q^8&0&0
+ \end{array}.
+\end{equation}
+For example the twisted positive representatives are specified
+by the root products in \cite[8.7--8.9]{He}. The other two
+nonprincipal rows vanish on unipotents. Thus the ordinary Green
+matrix \(Q\), in the torus order above, gives the remaining
+pure entries by \(A_{1:25}=X\diag(|C_W(w)|^{-1})Q\).
+The three pairs in \eqref{pure} have equal columns in \(Q\), so
+using \(Q\) alone loses exactly these three distinctions.
+
+\paragraph{The smaller groups.}
+Suppress connected central tori, retaining their Frobenius.
+In a \(D_4\) Levi \(L\), let \(B_L\) denote the single unit
+almost character perpendicular to the uniform space. Its
+values in the derived group are \(+q^2,-q^2\) on the two
+regular classes, zero elsewhere. Use the positive simple-root
+product of \cite[3.8, Proposition 3.9]{GH} for the split and
+order-two twists. For triality use Spaltenstein's split regular
+mark \cite[Table 2]{Sp}. In that order
+\[
+ B_L=(\phi_{2,1}-\phi_{2,2}+{}^3D_4[-1]-{}^3D_4[1])/2 .
+\]
+The regular pair alone accounts for the entire norm since the
+centralizer orders are \(2q^4\). In the Levi these functions
+are constant along the central torus. Indeed in characteristic
+two the central isogeny from the product with the simply
+connected derived group has kernel of 2-power order and induces
+an isomorphism on geometric points.
+
+For \(D_5\) take \(B_M=(f_1,f_2)^{\mathsf t}\) in precisely
+the order of \cite[7.1]{GH}. On the positive classes \(82,6211\)
+the columns are \((q^2,0)^{\mathsf t}\) and
+\((q^3,q^4)^{\mathsf t}\). Negate at their partners and use
+zero elsewhere on the pure set \cite[7.6, Table 3]{GH}.
+Here the positive representatives are the products of the
+first five and first four simple root elements at 1 in the
+fork-first numbering of that paper. The mixed values within
+\(M\) will follow from the same induction calculation as in \(G\).

@@ -2,11 +2,41 @@ import {
   CyclotomicHalfPolynomial as Poly,
   type CyclotomicRadicalValue,
 } from '../../../algebra/CyclotomicHalfPolynomial.js';
-import { q, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import { multiply, transpose, type Matrix } from '../../../algebra/Matrix.js';
+import { q, ZERO, ONE, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import {
+  multiply,
+  transpose,
+  identity,
+  equalMatrices,
+  type Matrix,
+} from '../../../algebra/Matrix.js';
 import { integer, Rational } from '../../../algebra/Rational.js';
 import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootOfUnity } from './EigenvalueSpecialization.js';
+
+/** Polynomial numerator and scalar denominator of (qD−I)⁻¹ for a finite order D. */
+export function inversePencil(D: Matrix): {
+  readonly denominator: LaurentPolynomial;
+  readonly numerator: LaurentPolynomial[][];
+} {
+  if (D.length === 0) {
+    return { denominator: ONE, numerator: [] };
+  }
+  const I = identity(D.length);
+  let power = I;
+  const numerator = I.map((r) => r.map(() => ZERO));
+  let e = 0;
+  do {
+    for (const [i, row] of power.entries()) {
+      for (const [j, a] of row.entries()) {
+        numerator[i][j] = numerator[i][j].add(LaurentPolynomial.of(a).shift(e));
+      }
+    }
+    power = multiply(power, D);
+    e++;
+  } while (!equalMatrices(power, I));
+  return { denominator: q.pow(e).sub(1), numerator };
+}
 
 type Columns = readonly (readonly LaurentPolynomial[])[];
 
