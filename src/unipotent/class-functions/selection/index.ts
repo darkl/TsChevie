@@ -1,3 +1,4 @@
+import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { typeA } from './type-a/Catalog.js';
 export type * from './type-a/Types.js';
 export type { OrdinaryTypeAInput } from './type-a/Branches.js';
@@ -13,7 +14,7 @@ import { reeG2, reeF4, splitF4 } from './Exceptional.js';
 import { e8 } from './E8.js';
 import { linear } from './Linear.js';
 import { orbital, splitG2 } from './Tori.js';
-import type { OrdinaryGroup, OrdinaryCharacterSelector } from './Types.js';
+import type { OrdinaryGroup, OrdinaryCharacterSelector, OrdinarySelectorOptions } from './Types.js';
 export type * from './Types.js';
 
 // A worker can receive stale options when the user switches groups.
@@ -46,12 +47,16 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
 /**
  * Open a symbolic catalog on a field branch, retaining its native parameter order.
  * Pass the returned IDs to expression before choosing q. The result can be sent from a worker as JSON.
+ * For type A, maximumTerms controls the native expansion separately from message paging.
  * @throws RangeError for incompatible group, size or field options.
  * @example
  * const picker=ordinaryCharacterSelector({kind:'gl',dimension:3});
  * picker.classes({limit:1}).items[0].capacities[0].required; // 3
  */
-export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharacterSelector {
+export function ordinaryCharacterSelector(
+  input: OrdinaryGroup,
+  limits: OrdinarySelectorOptions = {},
+): OrdinaryCharacterSelector {
   const group = Object.freeze({ ...input });
   if (!Object.hasOwn(options, group.kind)) {
     throw new RangeError('Unsupported ordinary selection group');
@@ -62,6 +67,14 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
     }
   }
 
+  const { maximumTerms } = limits;
+  if (maximumTerms !== undefined) {
+    if (!('fieldIndex' in group) && group.kind !== 'gl' && group.kind !== 'gu') {
+      throw new RangeError('maximumTerms applies to type A expansions');
+    }
+    enumerationBudget(maximumTerms, 'maximumTerms');
+  }
+
   switch (group.kind) {
     case 'sl':
     case 'su':
@@ -70,13 +83,13 @@ export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharact
     case 'pgl':
     case 'pgu':
     case 'type-a':
-      return typeA(group);
+      return typeA(group, limits);
     case 'gl':
     case 'gu':
       if (!Number.isSafeInteger(group.dimension) || group.dimension < 1) {
         throw new RangeError('Choose a positive dimension');
       }
-      return linear(group);
+      return linear(group, maximumTerms);
     case 'sp':
     case 'so-odd':
       if (!Number.isSafeInteger(group.rank) || group.rank < 1) {

@@ -179,11 +179,12 @@ generic generic generic
   distinguishes determinant cuts. The row index orders the eigenspaces
   of the normalized intertwiner. Use `selection.determinant` to change
   `originPower` or `additiveCharacterSquareClass` for a known comparison.
-- For PSL and PSU the finite centre has order $d=\gcd(n,q-\epsilon)$.
-  Each orbit of special classes has size $d/h$ at a fixed cut. Divide
-  both its multiplicity and centralizer by that size. On the dual side
+- To form PSL or PSU, divide SL or SU by its centre of order
+  $d=\gcd(n,q-\epsilon)$. At a fixed cut, the centre acts on special
+  classes in orbits of size $d/h$. The selector divides the class
+  multiplicity and centralizer order by this size. On the dual side,
   $d/h$ scalar-trivial lifts restrict to the same packet. The displayed
-  multiplicity already counts **one** index after this reduction.
+  row multiplicity counts **one** constituent index after this reduction.
   PGL and PGU include the other determinant cosets as well.
 - A `determinant` phase pairs each indicated argument with the dual
   turn at `sourceCoordinate` in the expanded list, multiplied by
@@ -195,7 +196,9 @@ generic generic generic
   [central factor](central-descent.md#central-characters-and-rational-marks)
   $\exp(2\pi i(w\cdot t+s\xi))$. Here $m$ is `kernelOrder`, $b$ is
   `kernelCoordinates` and $s=b\cdot w+m\cdot\mathrm{extension}$.
-  The normalized scalar $\xi$ uses the obstruction $j$. For the
+  The extension must make $s+\sum_i |\lambda_i|k_i$ zero modulo
+  $q-\epsilon$ on the expanded row. The normalized scalar $\xi$
+  uses the obstruction $j$. For the
   prime-to-characteristic part $u$ of $m$, take
   $j(m/u)^{-1}$ modulo $u(q-\epsilon)$ and divide by that modulus.
   Supply `central.weight` and either `central.torus` in turns or
@@ -252,6 +255,12 @@ Each page accepts `{ offset, limit }`, initially zero and 32. A null
 second argument to `expression` to continue a long sum. Each branch has
 its own end marker. Keep successive pages in order to reuse the running
 torus iterator. Seeking backwards replays the sum.
+
+Type A expands the native expression before paging its terms. Use
+`ordinaryCharacterSelector(group, { maximumTerms: 250000 })` to adjust
+the default limit of 100,000 terms. A larger budget preserves the family
+IDs, so a worker can retry the same selection. An insufficient budget
+raises a range error before returning any part of the sum.
 
 E₈ opens one chamber at a time. Browsing its identity series uses
 Springer labels and the Fourier order. Degree and centralizer fields

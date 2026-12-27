@@ -17,7 +17,10 @@ import { capacity, coordinate, eigenvalue, primary } from './Primary.js';
 import { polynomial } from './Exact.js';
 import type { OrdinaryGroup } from './Types.js';
 
-export function linear(group: Extract<OrdinaryGroup, { kind: 'gl' | 'gu' }>) {
+export function linear(
+  group: Extract<OrdinaryGroup, { kind: 'gl' | 'gu' }>,
+  maximumTerms?: number,
+) {
   const n = group.dimension;
   function model() {
     if (group.kind === 'gu') {
@@ -83,5 +86,7 @@ export function linear(group: Extract<OrdinaryGroup, { kind: 'gl' | 'gu' }>) {
       };
     }
   }
-  return selector(group, rows, columns, (row, column) => primary(evaluate(datum, row, column)));
+  return selector(group, rows, columns, (row, column) =>
+    primary(evaluate(datum, row, column, maximumTerms)),
+  );
 }

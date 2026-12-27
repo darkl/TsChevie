@@ -9,6 +9,7 @@ import {
   intermediateTypeAPresentation,
   type IntermediateTypeAPresentationOptions,
 } from '../../irreducible/type-a/intermediate/CentralPresentation.js';
+import type { OrdinarySelectorOptions } from '../Types.js';
 import { integer } from '../Exact.js';
 import type { OrdinaryTypeAGroup, OrdinaryTypeAField, OrdinaryTypeARequest } from './Types.js';
 
@@ -81,12 +82,16 @@ function catalog(input: OrdinaryTypeAInput, options?: IntermediateTypeAPresentat
     };
   }
   const { kind, dimension } = input;
+  const budget = {
+    ...(options?.maximumTerms !== undefined && { maximumTerms: options.maximumTerms }),
+  };
   if (kind === 'type-a') {
     const { form, kernelOrder, frobenius, kernelCoordinates } = input;
     return {
       kind,
       catalog: intermediateTypeACatalog(dimension, form, {
         kernelOrder,
+        ...budget,
         ...(kernelCoordinates !== undefined && {
           kernelCoordinates: kernelCoordinates.map(integer),
         }),
@@ -102,7 +107,7 @@ function catalog(input: OrdinaryTypeAInput, options?: IntermediateTypeAPresentat
   if (kind === 'pgl' || kind === 'pgu') {
     kernelOrder = dimension;
   }
-  return { kind, catalog: intermediateTypeACatalog(dimension, form, { kernelOrder }) };
+  return { kind, catalog: intermediateTypeACatalog(dimension, form, { kernelOrder, ...budget }) };
 }
 
 function group(
@@ -139,8 +144,8 @@ export function typeABranches(
   });
 }
 
-export function resolveTypeA(input: OrdinaryTypeAGroup) {
-  const { kind, catalog: data } = catalog(input);
+export function resolveTypeA(input: OrdinaryTypeAGroup, limits?: OrdinarySelectorOptions) {
+  const { kind, catalog: data } = catalog(input, limits);
   const branch = data.branch(input.fieldIndex);
   const field = condition(branch);
   if (field === undefined) {

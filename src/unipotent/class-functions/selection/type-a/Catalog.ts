@@ -7,6 +7,7 @@ import type {
 } from '../../irreducible/type-a/intermediate/CatalogTypes.js';
 import { intermediateTypeACatalog } from '../../irreducible/type-a/intermediate/IntermediateCatalog.js';
 import { determinantOrbitSupply } from '../../irreducible/type-a/intermediate/OrbitCounts.js';
+import type { OrdinarySelectorOptions } from '../Types.js';
 import { polynomial } from '../Exact.js';
 import { coordinate } from '../Primary.js';
 import { selector, type Entry } from '../Selection.js';
@@ -155,8 +156,8 @@ function* columns(
   }
 }
 
-export function typeA(input: OrdinaryTypeAGroup) {
-  const { group, field, branch } = resolveTypeA(input);
+export function typeA(input: OrdinaryTypeAGroup, limits: OrdinarySelectorOptions) {
+  const { group, field, branch } = resolveTypeA(input, limits);
   const image = group.kind === 'psl' || group.kind === 'psu';
   return selector(
     group,

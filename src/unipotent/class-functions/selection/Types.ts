@@ -291,6 +291,12 @@ export interface OrdinaryExpression {
   readonly value: OrdinaryValue;
 }
 
+/** Worker limits are independent of the mathematical family and its replay key. */
+export interface OrdinarySelectorOptions {
+  /** Positive safe integer bound on the native type A expansion, including divisor traces. */
+  readonly maximumTerms?: number;
+}
+
 /** Keep this object in a worker. Send only its arguments and the returned messages. */
 export interface OrdinaryCharacterSelector {
   readonly group: OrdinaryGroup;

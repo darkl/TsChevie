@@ -5,6 +5,7 @@ import {
   ordinarySelectionGroups,
   rootdatum,
   type OrdinaryFamily,
+  type OrdinaryGroup,
 } from '../src/index.js';
 
 function blocks(...sizes: number[]) {
@@ -159,3 +160,26 @@ for (const [form, kind, step] of [
     expect(() => p.specialize(pair, { ...x, central: { extension: 1 } })).toThrow(/extension/);
   });
 }
+
+it('reopens a saved type A family under a different native expansion budget', () => {
+  const groups: OrdinaryGroup[] = [
+    { kind: 'gl', dimension: 2 },
+    { kind: 'gu', dimension: 2 },
+    { kind: 'psl', dimension: 2, fieldIndex: 2 },
+    { kind: 'pgu', dimension: 2, fieldIndex: 2 },
+    { kind: 'type-a', dimension: 2, form: 'unitary', kernelOrder: 2, fieldIndex: 2 },
+  ];
+  for (const group of groups) {
+    const s = ordinaryCharacterSelector(group, { maximumTerms: 1 });
+    const pair = { characterId: s.characters().items[0].id, classId: s.classes().items[0].id };
+    expect(() => s.expression(pair, { limit: 1 })).toThrow(/maximumTerms/);
+    const full = ordinaryCharacterSelector(group, { maximumTerms: 12 });
+    const x = full.expression(pair, { limit: 1 });
+    expect(x).toEqual(ordinaryCharacterSelector(group).expression(pair, { limit: 1 }));
+    expect(x.value).toMatchObject({ kind: 'generic', terms: { nextOffset: 1 } });
+  }
+  expect(() => ordinaryCharacterSelector(groups[0], { maximumTerms: 0 })).toThrow(/positive/);
+  expect(() => ordinaryCharacterSelector({ kind: 'suzuki' }, { maximumTerms: 1 })).toThrow(
+    /type A/,
+  );
+});
