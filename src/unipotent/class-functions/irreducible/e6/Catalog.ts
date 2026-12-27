@@ -18,6 +18,8 @@ import { e6Weyl, type E6Return } from './Weyl.js';
 /** Semisimple classes in the full adjoint fixed points. */
 export interface E6ClassFamily extends E6ParameterDomain {
   readonly side: 'class';
+  /** For A₂³, the adjoint quotient exponent i of each chart. Empty for other centralizers. */
+  readonly isolatedCosets: readonly (0 | 1 | 2)[];
   /** Size of one class. A fixed cubic component divides the connected index by three. */
   readonly classSize: Count;
 }
@@ -57,6 +59,28 @@ interface Orbit {
   readonly counts: readonly Poly[];
   readonly generator?: number;
   readonly normalizer?: readonly number[];
+}
+
+// At y=±e4/3 use the full pullback to compute x0(qF-I)y, with
+// 3x0=(4,3,5,6,4,2). Changing q by three leaves this phase unchanged
+// since the fourth coordinate of x0F is integral.
+function isolatedCosets(domain: E6ParameterDomain, cubic: boolean): readonly (0 | 1 | 2)[] {
+  if (domain.type !== 'A2+A2+A2') {
+    return Object.freeze([]);
+  }
+  const { F } = domain.centralizer;
+  const weight = [4, 3, 5, 6, 4, 2];
+  const fourth = weight.reduce((s, a, i) => s + a * F[i][3], 0) / 3;
+  return Object.freeze(
+    domain.charts.map((chart) => {
+      if (!cubic) {
+        return 0;
+      }
+      const orientation = Number(chart.numerator[3][0].coefficient(0));
+      const exponent = orientation * (domain.field.qMod3 * fourth - 2);
+      return ([0, 1, 2] as const)[((exponent % 3) + 3) % 3];
+    }),
+  );
 }
 
 function build(field: AdjointE6Field): AdjointE6Catalog {
@@ -132,7 +156,12 @@ function build(field: AdjointE6Field): AdjointE6Catalog {
       );
     } else {
       classes.push(
-        Object.freeze({ ...domain, side: 'class', classSize: new Count(index, componentOrder) }),
+        Object.freeze({
+          ...domain,
+          side: 'class',
+          isolatedCosets: isolatedCosets(domain, cubic),
+          classSize: new Count(index, componentOrder),
+        }),
       );
     }
   }
@@ -142,14 +171,13 @@ function build(field: AdjointE6Field): AdjointE6Catalog {
       add(face, row, true);
       continue;
     }
-    const special = exceptional;
     add(
       face,
       column,
       false,
-      special.flatMap((f) => f.conjugates),
+      exceptional.flatMap((f) => f.conjugates),
     );
-    for (const orbit of special) {
+    for (const orbit of exceptional) {
       add(face, orbit, false);
     }
     add(face, row, true);

@@ -13,6 +13,11 @@ import {
   type E6ClassFamily,
 } from './Catalog.js';
 import { e6Factors, type E6Factor } from './Factors.js';
+import {
+  adjointE6Character,
+  type E6CharacterExpression,
+  type E6CharacterOptions,
+} from './Values.js';
 import type { AdjointE6Field } from './Parameters.js';
 
 /** A marked unipotent orbit in a rational semisimple class family. */
@@ -37,6 +42,8 @@ export interface E6Character {
   readonly label: string;
   readonly indices: readonly number[];
   readonly degree: Fraction;
+  /** Evaluate on a Jordan class in this field branch. Choose each chart independently. */
+  expression(column: E6JordanClass, options?: E6CharacterOptions): E6CharacterExpression;
 }
 
 /** Character and Jordan families with the multiplicity of each carried by its domain. */
@@ -165,7 +172,15 @@ function ordinary(domain: E6CharacterSeries) {
         tensor(frame, (f, i) => f.model.values[indices[i]][0]),
       ]),
     );
-    const item = Object.freeze({ domain, label, indices: Object.freeze(indices), degree });
+    const item: E6Character = Object.freeze({
+      domain,
+      label,
+      indices: Object.freeze(indices),
+      degree,
+      expression(column: E6JordanClass, options: E6CharacterOptions = {}): E6CharacterExpression {
+        return adjointE6Character(item, column, options);
+      },
+    });
     factors.set(item, frame);
     return item;
   });

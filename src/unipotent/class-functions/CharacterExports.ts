@@ -419,6 +419,12 @@ export {
   type E6Character,
   type E6JordanClass,
 } from './irreducible/e6/Jordan.js';
+export {
+  adjointE6Character,
+  type E6CharacterOptions,
+  type E6CharacterTerm,
+  type E6CharacterExpression,
+} from './irreducible/e6/Values.js';
 export type {
   IntermediateTypeAForm,
   IntermediateTypeAPrimary,

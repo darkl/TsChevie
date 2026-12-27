@@ -94,3 +94,41 @@ it('fuses the split triality columns and retains the independent determinant com
   expect(isolated.map((c) => c.determinant)).toEqual([0, 1, 2, 0, 1, 2]);
   expect(isolated[3].domain.multiplicity.equals(2)).toBe(true);
 });
+
+// Full multisets from MOT records of CTblLib 1.3.11. Expand TENSOR
+// degrees by multiplication, keep GALOIS degrees invariant.
+it.each([
+  [
+    'split',
+    'e7ee3798acd0d8fcd260435c4f96227b10b9d5e95580a9428e85e86a14d6996c',
+    'c961757e6fc6c696e64446429da22a8c04cd072b081e26d404ff4c07c542fd98',
+  ],
+  [
+    'twisted',
+    '741e11a9724de622eee1b4b68224cf9a934c5cac78aebf874bb26ebad7a0a607',
+    '1249c08674db4923f79bd894aca5cefdd7716680b65a362928ca5856aa7f3803',
+  ],
+] as const)(
+  'matches every CTblLib centralizer and degree for %s adjoint E6 at two',
+  (form, centralizers, degrees) => {
+    const g = adjointE6JordanCatalog({ form, qMod3: 2 });
+    function copies(m: Fraction, n: bigint) {
+      return Array<string>(Number(m.evaluate(2).toBigInt())).fill(String(n));
+    }
+    function digest(s: string[]) {
+      return createHash('sha256').update(s.sort().join(',')).digest('hex');
+    }
+    expect(
+      digest(
+        g.classes.flatMap((c) =>
+          copies(c.domain.multiplicity, c.centralizerOrder.evaluate(2).toBigInt()),
+        ),
+      ),
+    ).toBe(centralizers);
+    expect(
+      digest(
+        g.characters.flatMap((c) => copies(c.domain.multiplicity, c.degree.evaluate(2).toBigInt())),
+      ),
+    ).toBe(degrees);
+  },
+);

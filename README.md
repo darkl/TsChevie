@@ -69,8 +69,9 @@ order the individual values.
 | Ree ²G₂                         | [Ordinary characters and classes](docs/ree-g2.md), Green functions, Fourier and Shintani values                                                                                                                                                                                   | Table label, root mark with parity of m, or regular torus orbit.                                  |
 | Split F₄                        | [Ordinary families and marked values](docs/f4-semisimple.md#ordinary-character-values), uniform projections and torus phases                                                                                                                                                      | Field residue modulo 12, lattice coordinates and local Jordan labels.                             |
 | Ree ²F₄                         | [Ordinary families and the Tits subgroup](docs/ree-f4.md), uniform projections and marked differences                                                                                                                                                                             | Parity of m, cyclic digits, Suzuki fusion sign or unitary cubic mark.                             |
+| Adjoint E₆ and ²E₆, even q      | [Ordinary rows, Jordan families and values](docs/e6-adjoint-even.md) in the full adjoint fixed points                                                                                                                                                                             | Graph form, residue modulo three, torus charts and rational unipotent marks.                      |
 
-In G₂ and F₄ and their Ree forms, select a character family and a class family, then
+For G₂, F₄, their Ree forms and the even adjoint E₆ groups, select a character family and a class family, then
 call `row.expression(column)`. The result keeps the torus phases and
 their coefficients symbolic. Use `polynomialValue` to evaluate just
 the phases or `specialize` for the exact character value. For split F₄,

@@ -64,7 +64,8 @@ export interface E6ParameterDomain {
   point(size: number | bigint, k?: Parameters, chart?: number): SemisimpleElement;
 }
 
-function chartAt(charts: readonly E6Chart[], index: number = 0) {
+/** Resolve a fixed translate in the declared order, using its first chart by default. */
+export function chartAt(charts: readonly E6Chart[], index: number = 0): E6Chart {
   const chart = charts[index];
   if (chart === undefined) {
     throw new RangeError('Choose an available E6 centre chart');
