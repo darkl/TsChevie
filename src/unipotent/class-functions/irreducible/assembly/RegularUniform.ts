@@ -4,7 +4,9 @@ import type {
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import {
   equalMatrices,
+  fractions,
   integerInverse,
+  rationalMultiply,
   transpose,
   type Matrix,
 } from '../../../../algebra/Matrix.js';
@@ -43,7 +45,8 @@ import {
   TorusSum,
 } from '../../symbolic/TorusPhase.js';
 import { fibreDegree } from '../spin/FaithfulSpinCharacter.js';
-import { extensionFrame, spinFrame, spinTorusWeight } from '../spin/SpinFrame.js';
+import { spinExtensionPresentation } from '../spin/SpinExtension.js';
+import { spinFrame, spinTorusWeight } from '../spin/SpinFrame.js';
 import {
   connectedActions,
   uniformCoefficients,
@@ -57,6 +60,8 @@ export interface RegularSpinUniformInput {
   readonly kind: 'uniform';
   /** The full gpin or gpin− datum, including the two central coordinates. */
   readonly group: RootDatum | RootDatumCoset;
+  /** Optional ordered central cocharacters as in spinExtensionPresentation. */
+  readonly centralBasis?: Matrix;
   /** Generators of the vanishing roots in group.dual(), indexed from zero. */
   readonly dualRoots: readonly number[];
   /** All connected torus classes, including zero coefficients. The first gives the dual chart. */
@@ -87,6 +92,8 @@ export interface RegularSpinUniformExpression {
   readonly kind: 'uniform';
   readonly rank: number;
   readonly form: 'split' | 'nonsplit';
+  /** Cocharacters of the chosen scalar and second central direction. */
+  readonly centralBasis: Matrix;
   readonly degree: ValuePolynomial;
   /** Chart for the full dual logarithm, including the nonsquare multiplier. */
   readonly dual: CentralTorusExpression;
@@ -173,12 +180,8 @@ export function regularUniformExpression(
   if (W.rank !== W.semisimpleRank + 2 || W.semisimpleRank < 2) {
     throw new RangeError('Use the full even-dimensional two-centre datum');
   }
-  const graph = ambient.phi[0] === 1;
-  extensionFrame(ambient, true, graph);
-  let form: 'split' | 'nonsplit' = 'split';
-  if (graph) {
-    form = 'nonsplit';
-  }
+  const presentation = spinExtensionPresentation(ambient, input.centralBasis);
+  const { form, centralBasis } = presentation;
   const limit = enumerationBudget(input.maximumTerms ?? 100000, 'maximumTerms');
   const dualGroup = W.dual();
   const dualCentralizer = rootSubsystem(dualGroup, input.dualRoots);
@@ -231,7 +234,8 @@ export function regularUniformExpression(
   const terms = sum.terms();
   const evaluation = torusEvaluation(terms, (size, character, digits) => {
     const logarithm = dual.point(size, character);
-    const frame = spinFrame(ambient, size, logarithm);
+    const physical = rationalMultiply([logarithm], fractions(presentation.inverse))[0];
+    const frame = spinFrame(ambient, size, physical, -1, centralBasis);
     checkRoots(dualGroup, conditions.dualRoots, logarithm);
     checkRoots(W, conditions.roots, point.point(size, digits));
     for (const torus of tori) {
@@ -242,6 +246,7 @@ export function regularUniformExpression(
     kind: 'uniform',
     rank: W.semisimpleRank,
     form,
+    centralBasis,
     degree,
     dual,
     point,

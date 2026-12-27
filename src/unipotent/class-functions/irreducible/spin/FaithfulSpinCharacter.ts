@@ -1,4 +1,5 @@
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
@@ -38,6 +39,8 @@ import {
 
 /** A rational dual point with no exceptional pair, in the marked B chain or D fork. */
 export interface SpinPairParameter {
+  /** Optional ordered central cocharacters as in spinExtensionPresentation. */
+  readonly centralBasis?: Matrix;
   /** Spin or half-spin uses logs of x_i/sqrt(mu). GSpin uses logs of (mu,x_i), with B after mu for even gpin. */
   readonly logarithm: readonly TorsionCoordinate[];
   /** One descending partition per pair orbit, in order of first occurrence. Defaults to the trivial labels. */
@@ -47,6 +50,8 @@ export interface SpinPairParameter {
 
 /** A rational dual centralizer with supplied principal multiplicities, also for exceptional eigenspaces. */
 export interface MarkedSpinParameter {
+  /** Optional ordered central cocharacters as in spinExtensionPresentation. */
+  readonly centralBasis?: Matrix;
   /** Same physical logarithm convention as SpinPairParameter. Keep the full lift modulo the specified lattice. */
   readonly logarithm: readonly TorsionCoordinate[];
   /** One entry per connected rational torus class with the complete unipotent orbit in consistent order. */
@@ -170,7 +175,10 @@ export function faithfulSpinCharacter(
   fieldSize: number | bigint,
   parameter: SpinPairParameter | MarkedSpinParameter,
 ): FaithfulSpinCharacter {
-  return spinFibre(spinFrame(input, fieldSize, parameter.logarithm), parameter);
+  return spinFibre(
+    spinFrame(input, fieldSize, parameter.logarithm, -1, parameter.centralBasis),
+    parameter,
+  );
 }
 
 /** Assemble the ordinary fibre after the central sign has been fixed in the lattice frame. */

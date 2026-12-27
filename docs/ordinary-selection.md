@@ -745,8 +745,10 @@ and twist use `vectorSpinCharacterExpression` or
 `faithfulGSpinCharacterExpression`. For a [general two-centre
 embedding](spin-assembly.md#regular-embeddings) use
 `regularSpinExpression` with the actual central lattice and marked
-subgroup when needed. These interfaces accept a chosen central
-presentation outside the selector's named Spin quotients.
+subgroup when needed. For a one-centre or two-centre paired datum,
+[`spinExtensionPresentation`](faithful-spin.md#integral-changes-of-basis)
+recovers the integral coordinate maps and a compatible central basis.
+These native interfaces are available outside the named Spin quotients.
 
 A rational comparison is part of the input whenever different
 transports give different values. A raw matrix needs a primary

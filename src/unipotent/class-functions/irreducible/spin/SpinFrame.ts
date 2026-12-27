@@ -1,5 +1,4 @@
 import {
-  equalMatrices,
   fractions,
   identity,
   inverse,
@@ -9,10 +8,9 @@ import {
   type Matrix,
 } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { cartanmat } from '../../../../coxeter/CartanFamilies.js';
 import { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { RootDatumCoset, spets } from '../../../../rootdata/RootDatumCoset.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
+import { spinDiagram, spinExtensionPresentation } from './SpinExtension.js';
 import { SemisimpleElement } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import type { TorsionCoordinate } from '../../../../rootdata/semisimple/geometric/SemisimpleTypes.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -58,41 +56,13 @@ function derivedFrame(group: RootDatum, even: boolean): RationalMatrix {
   );
 }
 
-/** Validate both the full paired basis and its finite Frobenius on a central extension. */
-export function extensionFrame(
-  ambient: RootDatumCoset,
-  even: boolean,
-  graph: boolean,
-): RationalMatrix {
-  const group = ambient.W;
-  const n = group.semisimpleRank * 2 + Number(!even);
-  let name: 'gspin' | 'gpin' = 'gpin';
-  if (even && group.rank === group.semisimpleRank + 1) {
-    name = 'gspin';
-  }
-  const model = rootdatum(name, n);
-  if (
-    !equalMatrices(model.simpleroots, group.simpleroots) ||
-    !equalMatrices(model.simplecoroots, group.simplecoroots)
-  ) {
-    throw new RangeError('Use the marked gspin or gpin root datum for a central extension');
-  }
-  let expected: Matrix = identity(group.rank);
-  if (graph) {
-    expected = rootdatum(`${name}-` as const, n).F;
-  }
-  if (!equalMatrices(ambient.F, expected)) {
-    throw new RangeError('The full central action must match the GSpin frame');
-  }
-  return fractions(identity(group.rank));
-}
-
 /** Convert a physical logarithm into X tensor Q and retain the sign in Y tensor Q/Z. */
 export function spinFrame(
   input: RootDatum | RootDatumCoset,
   q: number | bigint,
   coordinates: readonly TorsionCoordinate[],
   coveringSign: 1 | -1 = -1,
+  centralBasis?: Matrix,
 ): SpinFrame {
   const field = finiteField(q, 0);
   if (field.characteristic === 2) {
@@ -106,19 +76,8 @@ export function spinFrame(
   }
   const group = ambient.W;
   const rank = group.semisimpleRank;
-  const even = rank >= 2 && equalMatrices(group.cartan, cartanmat('D', rank));
-  if (rank === 0 || (!even && !equalMatrices(group.cartan, cartanmat('B', rank)))) {
-    throw new RangeError('Expected the marked B chain or D fork of a Spin group');
-  }
+  const { even, graph } = spinDiagram(ambient);
   const rootOrder = Array.from({ length: rank }, (_, i) => i);
-  const graph = even && ambient.phi[0] === 1;
-  const diagram = [...rootOrder];
-  if (graph) {
-    [diagram[0], diagram[1]] = [1, 0];
-  }
-  if (diagram.some((target, i) => ambient.phi[i] !== target)) {
-    throw new RangeError('Only the orthogonal graph involution is supported');
-  }
   if (coordinates.length !== group.rank) {
     throw new RangeError('Supply a logarithm on the full Spin character lattice');
   }
@@ -129,6 +88,9 @@ export function spinFrame(
   let normalized: readonly Rational[];
   let kernel: SemisimpleElement;
   if (center === 0) {
+    if (centralBasis !== undefined) {
+      throw new RangeError('A semisimple Spin datum has no central torus basis');
+    }
     lattice = derivedFrame(group, even);
     normalized = physical.map(moduloOne);
     kernel = new SemisimpleElement(
@@ -136,12 +98,16 @@ export function spinFrame(
       inverse(lattice).map((row) => row[0]),
     );
   } else {
-    lattice = extensionFrame(ambient, even, graph);
+    const presentation = spinExtensionPresentation(ambient, centralBasis);
+    lattice = fractions(presentation.characterMap);
     if (!moduloOne(physical[0].mul(field.q - 1n).div(2)).equals(half)) {
       throw new RangeError('A faithful GSpin label needs a rational nonsquare multiplier');
     }
     normalized = physical.slice(center).map((x) => moduloOne(x.sub(physical[0].div(2))));
-    kernel = new SemisimpleElement(group, [half, ...Array<number>(group.rank - 1).fill(0)]);
+    kernel = new SemisimpleElement(
+      group,
+      presentation.centralBasis[0].map((x) => half.mul(x)),
+    );
   }
   if (kernel.order !== 2n) {
     throw new RangeError('The Spin covering sign must survive the central map');

@@ -1,4 +1,8 @@
 export {
+  spinExtensionPresentation,
+  type SpinExtensionPresentation,
+} from './irreducible/spin/SpinExtension.js';
+export {
   faithfulSpinCharacter,
   type FaithfulSpinCharacter,
   type SpinUniformValues,

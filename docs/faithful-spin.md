@@ -87,6 +87,38 @@ Omitting `partitions` gives the trivial unipotent label on every factor.
 | Odd `gpin`, even `gspin` or `gspin-` | $\mu,x_1,\ldots,x_n$                                               |
 | Even `gpin` or `gpin-`               | $\mu,B,x_1,\ldots,x_n$ with the second central coordinate retained |
 
+### Integral changes of basis
+
+`spinExtensionPresentation(group)` accepts a paired datum or coset with
+the indicated B chain or D fork in model order. It returns the model,
+dimension, Witt form, central cocharacter rows, character map $L$ and
+inverse. Use $kL$ for a model character row and $L^{-1}j$ for a model
+point column. The input to `faithfulSpinCharacter` stays in the physical
+coordinates of the table. Its output weights use the supplied lattice.
+In a [uniform regular expression](spin-assembly.md#uniform-characters-on-the-two-centre-lattice),
+both specialization tuples already use the supplied lattice.
+
+Write $B_0$ for the model matrix of central cocharacters followed by the
+simple coroots and $B$ for the corresponding input rows. The unique
+rational candidate satisfies $B_0L^{-t}=B$. The test requires an integral
+unimodular map, agreement of the simple roots and $F_0L=LF$ on the full
+lattice. The scalar row divided by two gives the covering translation.
+The ordered central rows also pull the weight back to the central torus
+for a stable half-spin restriction.
+
+With one central generator the default uses the positive Hermite basis.
+With two generators in the split case, start with the Hermite basis and
+try unimodular lifts modulo four. This suffices because the model rows
+have index four. In the twisted case take primitive generators $a,b$ of
+the fixed and negative central eigenlines and test $(a,(b-a)/2)$ with
+both signs on each line. These rules choose a compatible presentation.
+An external identification of the scalar and second central direction
+may be different. Pass the desired rows as the second argument to
+`spinExtensionPresentation` and as `centralBasis` to the row or uniform
+expression. They must span the saturated central cocharacter lattice.
+
+### Half-spin stabilizers
+
 The graph involution interchanges the two half-spin kernels. Use a
 stable quotient with its actual paired simple roots. For split $D_6$ the
 following label has a negation symmetry in Spin. The word exchanging

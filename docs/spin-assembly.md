@@ -895,7 +895,11 @@ are separately nonrational.
 
 ### Uniform characters on the two-centre lattice
 
-Use `kind: 'uniform'` with the full `gpin` datum. Supply the dual root
+Use `kind: 'uniform'` with the full `gpin` datum. An
+[integral change of basis](faithful-spin.md#integral-changes-of-basis)
+is allowed. The expression reports the two chosen central cocharacters
+in `centralBasis`. Supply the same option to specify their correspondence
+with a given presentation. Supply the dual root
 indices and one marked entry per rational torus class of the connected
 dual centralizer, as in [faithful Spin](faithful-spin.md). Include zero
 multiplicities. The class mark gives its own vanishing roots, a word

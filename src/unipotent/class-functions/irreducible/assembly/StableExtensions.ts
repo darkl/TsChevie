@@ -69,10 +69,10 @@ function regularValue(
   }
   const value = source.polynomialValue(options);
   const k = options.character.map(integer);
-  // Pull the first torus weight back along (R,t) -> (R,2t;t,...,t).
-  const b = k.slice(2).reduce((s, x) => s + x, 2n * k[1]);
+  // Pull back along the chosen scalar and second central cocharacters.
+  const central = source.centralBasis.map((r) => r.reduce((s, x, i) => s + BigInt(x) * k[i], 0n));
   const period = integer(options.fieldSize) - 1n;
-  if ((k[0] - w[0]) % period !== 0n || (b - w[1]) % period !== 0n) {
+  if (central.some((v, i) => (v - w[i]) % period !== 0n)) {
     throw new RangeError('Central weight disagrees with the uniform row');
   }
   return value;
