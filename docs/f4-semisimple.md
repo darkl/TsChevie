@@ -151,7 +151,7 @@ nonuniform characters may be uniform.
   difference is unavailable, it raises a `RangeError`. The outstanding
   calculation is the transport in Sections 7–8 of the
   [split F₄ paper](https://github.com/darkl/TsChevie/blob/3bcb1825d5c0a3e5965787c5a6ef631cb92e45f2/papers/exceptional/f4/f4.pdf)
-  for the five relative slots 25–29 and the proper nonprincipal series.
+  for the proper nonprincipal series. All 37 ambient slots are available.
   The possible class-side records in Lübeck's numbering are 2, 3, 5, 8,
   11, 12 and 16.
 - `g.almostValue(i, column)` uses zero-based Alvis–Carter coordinates,
@@ -169,11 +169,17 @@ In characteristic three they have only unipotent support.
 
 For a symplectic factor paired with an external regular plane, fix the
 external transvection in the square class and use the simply connected
-symplectic column. For $42\times2$ in $C_3+A_1$, pass
-`{ transpositionSign: 1 }` or `{ transpositionSign: -1 }` to evaluate
-$A_{30}$. This sign is the parity of Frobenius in the ambient component
-group $S_4$. It is positive when the comparison involution of type $B_4$
-gives centralizer order $8q^8$.
+symplectic column. For $42\times2$ in $C_3+A_1$, the column's
+`transpositionSign` gives the parity of Frobenius in $S_4$. Passing
+this sign as a comparison to `almostValue(30, column, options)` checks
+an independent marking.
+
+To see how the origin is fixed, write $a,b=+1,-1$ for the two signs
+in `42(a,b),2`, with `11` positive and `2` negative. Put
+$\eta=(-1)^{(q-1)/2}$. The principal projection and (25) give
+$4\chi_1+A_{30}=bq^2+(ab-1)q$. Since $A_{30}=\pm q^3$, the unique
+choice making $\chi_1$ integral is $A_{30}=\eta a q^3$. This is
+the test of Section 9.1 in the native symplectic coordinates.
 
 On the order-four support write $r$ for the image of $s$ and $\gamma=r^j$
 for Frobenius. Positive Shintani transport adds one to $j$.
@@ -187,9 +193,15 @@ The mark records the following two restrictions, keeping $u$ fixed.
 | 3   | 4                 | $x_{17}$   | rotation              | $4q^8$                      |
 
 One has $A_{32}(su)=(-1)^{(q-1)/2}q^2 i^j$ and
-$A_{35}(s^2u)=q^4$. The two central Spin₉ lifts have the same weight
-and the same $A_{35}$. Identifying either one with a separately supplied
-split-flag convention requires the comparison of Section 9.1.
+$A_{35}(s^2u)=q^4$. On the signed Spin₉ support, `(1)` denotes a positive
+split flag sum and `(z)` its negative. Write $f=$ `splitFlag`. The two
+central lifts over $531$ have equal weight. The relative terms give
+$8\chi_1=-q^4-4fq^3+5q^2$. Subtracting $q^4(q^2-1)$ and reducing
+modulo 16 gives $4(1-fq)$, so the parity test of Section 9.1 assigns
+`mark.centralClass` equal to `1` for $f=\eta$ and `r²` otherwise.
+An external Clifford lift still needs comparison with the split flag
+reference. These marks likewise do not prescribe a determinant generator
+in an external linear or unitary table.
 
 ### Evaluating the sums
 

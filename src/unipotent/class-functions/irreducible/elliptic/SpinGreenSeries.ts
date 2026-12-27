@@ -245,28 +245,28 @@ export function twistColumn(
 }
 
 /**
- * Vacuum series on one split positive-primitive space with distinct odd
- * chains. Choose the spinor reference with positive leading split flag
- * coefficient. The genuine component representation has degree 2^(t/2−1)
- * for t odd chains. See the normalization in docs/graph-spin.md.
+ * Genuine two-block series with residual dimension zero or one. Use
+ * the positive split flag sum as reference. For t distinct odd chains
+ * the genuine degree is 2^floor((t−1)/2). See docs/graph-spin.md and
+ * Proposition 8.2 of the split F4 paper for the residual line.
  */
-export function positiveSpinColumn(partition: readonly number[]): LocalTwist {
+export function positiveSpinColumn(partition: readonly number[], residual: 0 | 1 = 0): LocalTwist {
   const dimension = partition.reduce((sum, n) => sum + n, 0);
-  const rank = dimension / 4;
-  if (partition[0] === dimension - 1) {
+  const rank = (dimension - residual) / 4;
+  if (residual === 0 && partition[0] === dimension - 1) {
     return triangularTwist(0, rank, () => new Polynomial([1]));
   }
   const block = twoBlockSeries(dimension, rank);
   const column = block.rows.get(JSON.stringify(spinBipartition(partition)));
   if (column === undefined) {
-    throw new Error('Missing vacuum Spin Springer label');
+    throw new Error('Missing genuine Spin Springer label');
   }
   const odd = partition.filter((x) => x % 2 !== 0).length;
-  const degree = 2n ** BigInt(odd / 2 - 1);
-  return triangularTwist(0, rank, (cycles) => {
+  const degree = 2n ** BigInt(Math.floor((odd - 1) / 2));
+  return triangularTwist(residual, rank, (cycles) => {
     const row = block.rows.get(JSON.stringify(cycles));
     if (row === undefined) {
-      throw new Error('Missing vacuum cycle type');
+      throw new Error('Missing genuine Spin cycle type');
     }
     return Polynomial.of(block.data.green[row][column]).scale(degree);
   });

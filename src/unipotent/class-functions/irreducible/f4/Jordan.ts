@@ -8,6 +8,7 @@ import {
   unipotentClasses,
   type ExactSymbolicValueTable,
 } from '../../../green/ValueTables.js';
+import type { LocalComponent } from '../odd-symplectic/LocalTraces.js';
 import type { F4ClassFamily } from './Catalog.js';
 import { cartesian, returnPolynomial, type Factor } from './Factors.js';
 
@@ -22,7 +23,13 @@ export type F4JordanMark =
       /** D8 class of the same element at s²u, with u unchanged. */
       readonly squareComponent: '1' | 'rotation' | 'r²';
     }
-  | { readonly kind: 'dihedral'; readonly central: boolean; readonly rotation: boolean };
+  | {
+      readonly kind: 'dihedral';
+      readonly central: boolean;
+      readonly rotation: boolean;
+      /** Frobenius class in the centre of D₈, when central. */
+      readonly centralClass?: '1' | 'r²' | undefined;
+    };
 
 /** A rational class of su for every admissible orbit of s. Sizes refer to one class. */
 export interface F4JordanClass {
@@ -30,19 +37,28 @@ export interface F4JordanClass {
   /** Factor labels in embedded component order, followed by @j on a cyclic fibre. */
   readonly label: string;
   readonly mark: F4JordanMark | undefined;
+  /** Sign of the split isotropic flag sum on the genuine Spin₉ support. */
+  readonly splitFlag?: 1 | -1 | undefined;
+  /** Intrinsic S₄ parity on the 42 × 2 support in the native symplectic frame. */
+  readonly transpositionSign?: 1 | -1 | undefined;
   readonly semisimple: boolean;
   readonly centralizerOrder: LaurentPolynomial;
   readonly classSize: Fraction;
   readonly multiplicity: Fraction;
 }
 
-export interface MarkedColumn {
+interface SignedComponent {
+  /** Simply connected Sp component after setting the external transvection to a square. */
+  readonly symplectic?: LocalComponent | undefined;
+}
+
+export interface MarkedColumn extends SignedComponent {
   readonly family: F4JordanClass;
   /** Ordinary Green columns on the factors, with quotient marks forgotten. */
   readonly columns: readonly number[];
 }
 
-interface LocalClass {
+interface LocalClass extends SignedComponent {
   readonly size: Fraction;
   readonly labels: readonly string[];
   readonly columns: readonly number[];
@@ -101,7 +117,8 @@ function symplecticClasses(
       throw new Error('Missing adjoint fusion of a symplectic column');
     }
     columns[i] = index;
-    result.push({ ...c, columns });
+    const [geometric, component] = cover.classes[c.columns[i]];
+    result.push({ ...c, columns, symplectic: { geometric, component } });
   }
   return result;
 }
@@ -138,7 +155,37 @@ function cyclicOrder(domain: F4ClassFamily, factors: readonly Factor[], labels: 
   return Number(diagonal[roots.length - 1][roots.length - 1]);
 }
 
-function component(label: string, order: number, j: number): F4JordanMark | undefined {
+// Section 9.1. The parity of χ₁ distinguishes the two central lifts
+// over 531. At 42 × 2 integrality of the same character fixes A₃₀.
+function transpositionSign(domain: F4ClassFamily, label: string): 1 | -1 | undefined {
+  if (domain.type !== 'C3+A1' || !label.startsWith('42(') || !label.endsWith(',2')) {
+    return undefined;
+  }
+  if (label.startsWith('42(11,') === (domain.field.qMod12 % 4 === 1)) {
+    return 1;
+  }
+  return -1;
+}
+
+function flagMark(domain: F4ClassFamily, label: string): 1 | -1 | undefined {
+  if (domain.type === 'B4') {
+    if (label.endsWith('(1)')) {
+      return 1;
+    }
+    if (label.endsWith('(z)')) {
+      return -1;
+    }
+  }
+  return undefined;
+}
+
+function component(
+  domain: F4ClassFamily,
+  label: string,
+  order: number,
+  j: number,
+  flag: 1 | -1 | undefined,
+): F4JordanMark | undefined {
   if (order === 4) {
     return {
       kind: 'four-cycle',
@@ -151,9 +198,17 @@ function component(label: string, order: number, j: number): F4JordanMark | unde
     return { kind: 'cyclic', order, exponent: j };
   }
   if (label.startsWith('531(')) {
+    let centralClass: '1' | 'r²' | undefined;
+    if (flag !== undefined) {
+      centralClass = 'r²';
+      if (flag === (-1) ** ((domain.field.qMod12 - 1) / 2)) {
+        centralClass = '1';
+      }
+    }
     return {
       kind: 'dihedral',
-      central: label === '531(1)' || label === '531(z)',
+      centralClass,
+      central: flag !== undefined,
       rotation: label === '531(lift(11,2))',
     };
   }
@@ -184,7 +239,7 @@ export function jordanColumns(): (
         factors,
       );
     }
-    for (const { labels, columns, size } of classes) {
+    for (const { labels, columns, size, symplectic } of classes) {
       const n = cyclicOrder(domain, factors, labels);
       const denominator = size.denominator * BigInt(n);
       const classSize = new Fraction(domain.classSize.mul(size.numerator), denominator);
@@ -194,20 +249,23 @@ export function jordanColumns(): (
         if (n > 1) {
           label += '@' + j;
         }
-        const mark = component(label, n, j);
+        const splitFlag = flagMark(domain, label);
+        const mark = component(domain, label, n, j, splitFlag);
         if (mark !== undefined) {
           Object.freeze(mark);
         }
         const family = Object.freeze({
+          transpositionSign: transpositionSign(domain, label),
           domain,
           label,
           mark,
+          splitFlag,
           semisimple: size.equals(1),
           multiplicity: domain.multiplicity,
           classSize,
           centralizerOrder,
         });
-        result.push({ family, columns });
+        result.push({ family, columns, symplectic });
       }
     }
     return result;

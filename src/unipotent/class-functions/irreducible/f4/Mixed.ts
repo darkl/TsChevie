@@ -1,13 +1,15 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import { signedCharacterData } from '../../../classical/characters/SignedCharacters.js';
+import { signedFrame } from './LocalReturns.js';
 import { ambientIndex } from './Weyl.js';
 import type { LocalModel } from './Factors.js';
 import type { Column } from './Fourier.js';
 
-/** The extra orientation needed to compare a 42 × 2 column with its ambient S₄ action. */
+/** Optional independent check of the 42 × 2 column against its ambient S₄ action. */
 export interface F4ClassComparison {
   /** Parity of γ for the transposition support, equivalently +1 if |C_G(tu)|=8q⁸ for the commuting B₄ involution. */
   readonly transpositionSign?: 1 | -1;
@@ -15,7 +17,7 @@ export interface F4ClassComparison {
 
 /** Seven mixed cuspidal coordinates in AC order. The unipotent restriction comes from the native Fourier block. */
 export function cuspidalValue(slot: number, column: Column, comparison: F4ClassComparison): Value {
-  const { mark, label, domain } = column.family;
+  const { mark, transpositionSign, domain } = column.family;
   const { qMod12 } = domain.field;
   if (slot === 35 && mark?.kind === 'dihedral') {
     let value = q.pow(4);
@@ -32,12 +34,16 @@ export function cuspidalValue(slot: number, column: Column, comparison: F4ClassC
   if ((slot === 33 || slot === 34) && mark?.kind === 'cyclic' && mark.order === 3) {
     return Value.of(q.pow(2)).scale(CyclotomicNumber.rootOfUnity(3, (slot - 32) * mark.exponent));
   }
-  if (slot === 30 && domain.type === 'C3+A1' && label.startsWith('42(') && label.endsWith(',2')) {
-    const sign = comparison.transpositionSign;
-    if (sign !== 1 && sign !== -1) {
-      throw new RangeError('Supply the parity of the ambient Frobenius permutation for 42 × 2');
+  if (slot === 30 && transpositionSign !== undefined) {
+    if (
+      comparison.transpositionSign !== undefined &&
+      comparison.transpositionSign !== transpositionSign
+    ) {
+      throw new RangeError(
+        'The supplied transposition parity disagrees with the marked 42 × 2 class',
+      );
     }
-    return Value.of(q.pow(3).mul(sign));
+    return Value.of(q.pow(3).mul(transpositionSign));
   }
   return new Value([]);
 }
@@ -82,10 +88,18 @@ export function almostValue(
   if (column.family.domain.field.qMod12 % 2 === 0) {
     return evenRelative(slot, column);
   }
-  if (hasOddSupport(column)) {
-    throw new RangeError('This relative F4 coordinate requires the marked middle Levi difference');
+  const frame = signedFrame(column);
+  if (!frame) {
+    return new Value([]);
   }
-  return new Value([]);
+  // The eight ordered frames permute the ambient relative elements
+  // by conjugation. Their common factor cancels the Weyl denominator.
+  let sum = new Value([]);
+  for (const { ordered, value } of frame.twists) {
+    const weight = middleColumn(ordered)[slot - 25];
+    sum = sum.add(value.scale(weight));
+  }
+  return sum.scale(new Rational(1, frame.twists.length));
 }
 
 function evenRelative(slot: number, column: Column): Value {

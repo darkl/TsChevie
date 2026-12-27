@@ -160,14 +160,24 @@ for (const qMod12 of [1, 3, 5, 7] as const) {
       expect(g.almostValue(32, sources[(j + 1) % 4])).toEqual(
         phase.scale(CyclotomicNumber.rootOfUnity(4)),
       );
-      // Both central lifts have the indicated weight and A35. No assumption on the origin of the Spin labels.
+      // The two equal-weight central lifts are separated by §9.1.
+      const targetComponent = c.mark.squareComponent;
       const targets = b.filter(
         (d) =>
           d.mark?.kind === 'dihedral' &&
-          d.mark.central === (j % 2 === 0) &&
-          d.mark.rotation === (j % 2 === 1),
+          (d.mark.centralClass === targetComponent ||
+            (d.mark.rotation && targetComponent === 'rotation')),
       );
-      expect(targets.length).toBe([2, 1, 2, 1][j]);
+      expect(targets).toHaveLength(1);
+      if (j % 2 === 0) {
+        expect(targets[0].splitFlag).toBe(eta * (-1) ** (j / 2));
+        const testRow = g.characters.find((r) => r.label === "phi1,12''")!;
+        const a = testRow.expression(targets[0]).terms[0].coefficient;
+        const b = testRow.expression(u).terms[0].coefficient;
+        for (const size of [qMod12, qMod12 + 4]) {
+          expect(a.add(b.scale(-1)).evaluate(size).a.toBigInt() % 2n).toBe(0n);
+        }
+      }
       for (const t of targets) {
         expect(t.centralizerOrder).toEqual(q.pow(8).mul([8, 4, 8, 4][j]));
         expect(g.almostValue(35, t)).toEqual(Value.of(q.pow(4)));

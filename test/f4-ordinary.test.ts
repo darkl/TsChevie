@@ -70,13 +70,11 @@ for (const qMod12 of [1, 2, 4, 5] as const) {
   });
 }
 
-it('uses an independent transposition mark on the 42 × 2 support', () => {
+it('checks an external transposition comparison against the intrinsic class', () => {
   const g = splitF4OrdinaryCatalog({ qMod12: 9 });
   const c = g.classes.find((d) => d.domain.type === 'C3+A1' && d.label === '42(11,2),2')!;
-  expect(() => g.almostValue(30, c)).toThrow(/parity/);
-  for (const sign of [1, -1] as const) {
-    expect(g.almostValue(30, c, { transpositionSign: sign })).toEqual(Value.of(q.pow(3).mul(sign)));
-  }
+  expect(g.almostValue(30, c, { transpositionSign: 1 })).toEqual(Value.of(q.pow(3)));
+  expect(() => g.almostValue(30, c, { transpositionSign: -1 })).toThrow(/parity/);
   const other = g.classFamily(c.domain.id, '42(2),11');
   expect(g.almostValue(30, other)).toEqual(zero);
   // The relative correction for this proper dual series uses a different
