@@ -1425,6 +1425,13 @@ The catalog fixes the Spin₉ flag and cyclic origins intrinsically.
 Comparing a matrix or an external table requires the corresponding
 rational marks.
 
+### Suzuki ordinary characters and Green functions
+
+[`suzukiCatalog()`](suzuki.md) gives the seven row and column families
+and the three Green rows of $^2B_2(Q)$. The inverse regular classes
+order the cuspidal pair. Cyclic orbit exclusions specialize to the
+five rows and classes of the full fixed group at $Q=2$.
+
 ### Ree F₄ ordinary characters and Jordan classes
 
 [`reeF4Catalog({ mParity })`](ree-f4.md) keeps $Q=2^{2m+1}$ symbolic
@@ -1583,7 +1590,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 | Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                              |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Suzuki twists, generalized Green and ICC providers for ²G₂, exceptional families beyond G₂ and F₄ and their Ree forms, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                          |
+| Green and unipotent value tables | Generic Suzuki ICC, generalized Green and ICC providers for ²G₂, exceptional families beyond G₂ and F₄ and their Ree forms, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                     |
 | ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                 |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |

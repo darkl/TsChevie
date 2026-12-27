@@ -1,3 +1,4 @@
+import { suzukiDirection, suzukiGreen } from '../torus-families/SuzukiLocal.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as C } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
@@ -13,7 +14,6 @@ export const zero = new Value([]);
 export const one = new Value([1]);
 export const imaginary = C.rootOfUnity(4);
 const Q = one.shift(1);
-const r = new Value([root2], 0.5);
 const d = Q.add(one.scale(-1));
 const b = Q.add(one);
 const c = Q.shift(1).add(d.scale(-1));
@@ -48,19 +48,8 @@ function local(column: ReeF4ClassFamily) {
       }
       return [one, one];
     }
-    case 'Suzuki': {
-      if (label === '1') {
-        return [
-          Q.shift(1).add(one),
-          d.mul(b.add(r)).scale(-1),
-          d.mul(b.add(r.scale(-1))).scale(-1),
-        ];
-      }
-      if (label === 'involution') {
-        return [one, one.add(r), one.add(r.scale(-1))];
-      }
-      return [one, one, one];
-    }
+    case 'Suzuki':
+      return suzukiGreen(label);
     case 'SU3': {
       if (label === '1') {
         return [b.mul(c), d.mul(c).scale(-1), d.mul(b).mul(b).scale(-1)];
@@ -107,12 +96,7 @@ export function suzukiIndex(domain: ReeF4Domain): number {
 /** Fusion with (B₂)₂ and its other rational class fixes the local sign. */
 export function suzukiSign(column: Pick<ReeF4ClassFamily, 'domain' | 'label'>): number {
   if (column.domain.factor === 'Suzuki') {
-    if (column.label === '+') {
-      return 1;
-    }
-    if (column.label === '-') {
-      return -1;
-    }
+    return suzukiDirection(column.label);
   }
   return 0;
 }

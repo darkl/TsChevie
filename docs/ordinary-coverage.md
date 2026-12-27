@@ -44,7 +44,7 @@ expression. A uniform projection alone can omit whole character differences.
 | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [G₂](g2-character-values.md)                     | `splitG2Catalog`                              | Characteristic case and residue modulo three. Include the mixed quadratic and cubic marks.                                                                                                                      |
 | [²G₂](ree-g2.md)                                 | `reeG2Catalog`                                | Parity and torus starts, with the full fixed group at 3.                                                                                                                                                        |
-| ²B₂                                              | No standalone ordinary catalog                | The relative Suzuki data used inside ²F₄ cover the local calculation there.                                                                                                                                     |
+| [²B₂](suzuki.md)                                 | `suzukiCatalog`                               | Both exponent parities, including the full fixed group at 2. Use the two inverse regular marks and paired cyclic digits on the three tori.                                                                      |
 | [F₄](f4-semisimple.md#ordinary-character-values) | `splitF4OrdinaryCatalog`                      | Retain the signed Levi comparisons, flag, component generators and spin lifts. `splitF4Catalog` gives the underlying semisimple domains.                                                                        |
 | [²F₄](ree-f4.md)                                 | `reeF4Catalog`                                | Both parity branches. `reeF4Boundary()` gives fixed-field values for the full group at 2 and for its Tits subgroup separately.                                                                                  |
 | [E₆ and ²E₆](e6-odd.md)                          | `adjointE6JordanCatalog`, `cubicE6Catalog`    | Graph form, characteristic and residue modulo three. The [central forms](e6-cubic-even.md) include the simple image, algebraic cover and regular embedding.                                                     |
@@ -58,7 +58,7 @@ dispatcher from an arbitrary root datum and two labels. In particular,
 `unipotentCharacterValues` takes symplectic inputs. The [generic class,
 Green and ICC providers](unipotent-data.md#coverage-matrix) have a
 different scope. For E₆ through E₈ use the dedicated catalogs and
-Green functions. The ²G₂ catalog also supplies its own local data.
+Green functions. The ²B₂ and ²G₂ catalogs also supply their own local data.
 
 For a browser client, keep the following operations separate.
 
@@ -83,11 +83,7 @@ For a browser client, keep the following operations separate.
 
 ## Bounded gaps
 
-- **Ordinary providers.** A standalone Suzuki catalog can use the
-  three cyclic torus types at $Q=2t^2$, $t=2^m$, and the ordered pair
-  of degree $t(Q-1)$ in the published [²B₂ table](https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables).
-  Include the full group at $Q=2$. The other small missing selector is
-  the orthogonal plane, using its cyclic torus and inversion action.
+- **Orthogonal plane.** Use a cyclic torus and inversion for the two isometry groups.
 - **Field-free assembly.** `regularSpinValue` for the two-centre embedding
   and [`trialityCentralTransport`](central-descent.md#triality-with-a-central-torus)
   use specialized phase data for the final pairing. Later [primitive Spin signs](mixed-spin.md#later-primitive-signs)

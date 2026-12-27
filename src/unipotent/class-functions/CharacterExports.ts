@@ -1,3 +1,17 @@
+export type {
+  TorusOrbitDomain,
+  TorusOrbitTerm,
+  TorusOrbitExpression,
+} from './irreducible/torus-families/Orbits.js';
+export {
+  suzukiCatalog,
+  type SuzukiCatalog,
+  type SuzukiField,
+  type SuzukiTorus,
+  type SuzukiClassFamily,
+  type SuzukiCharacterFamily,
+} from './irreducible/torus-families/Suzuki.js';
+
 export {
   splitF4OrdinaryCatalog,
   type SplitF4OrdinaryCatalog,

@@ -1,3 +1,4 @@
+import { suzukiLocal } from '../torus-families/SuzukiLocal.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { valueQuotient } from '../../../green/factorization/GreenPolynomials.js';
@@ -5,7 +6,7 @@ import { reeColumn, reeProviders, type ReeColumnValues } from './Green.js';
 import { reeExpression, type ReeF4CharacterExpression } from './Values.js';
 import { parameterDomain, type ReeF4Domain } from './Parameters.js';
 import { reeStrata, type ReeF4Type } from './Strata.js';
-import { field, inField, reeGeometry, split, t, unitary, type ReeF4Torus } from './Tori.js';
+import { field, inField, reeGeometry, split, unitary, type ReeF4Torus } from './Tori.js';
 
 /** Branch for Q=2^(2m+1). Even m includes the full fixed group at Q=2. */
 export interface ReeF4Field {
@@ -67,21 +68,8 @@ function proper(domain: ReeF4Domain): {
 } {
   const d = domain.charts[0].denominator;
   switch (domain.factor) {
-    case 'Suzuki': {
-      const odd = d.mul(split).mul(field.pow(2).add(1));
-      const eta = t.mul(split);
-      const regular = field.mul(2).mul(d);
-      return {
-        odd,
-        rows: { '1': ONE, '+': eta, '-': eta, St: field.pow(2) },
-        columns: {
-          '1': odd.mul(field.pow(2)),
-          involution: d.mul(field.pow(2)),
-          '+': regular,
-          '-': regular,
-        },
-      };
-    }
+    case 'Suzuki':
+      return suzukiLocal(d);
     case 'SL2': {
       const odd = d.mul(split).mul(unitary);
       return {

@@ -1,3 +1,4 @@
+import { suzukiCorrection, suzukiPowers, suzukiWeights } from '../torus-families/SuzukiLocal.js';
 import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { identity, type Matrix } from '../../../../algebra/Matrix.js';
@@ -21,7 +22,7 @@ import {
   type ReeColumnValues,
 } from './Green.js';
 import type { ReeF4Domain } from './Parameters.js';
-import { field, inField, type ReeF4Chart } from './Tori.js';
+import { inField, type ReeF4Chart } from './Tori.js';
 
 /** Phase kᵀNj/d in turns, in powers of √Q. Use [1] for the empty digit tuple. */
 export interface ReeF4Theta {
@@ -125,15 +126,8 @@ function weights({ domain, label }: Row) {
       }
       return scaled([3, 1, 2], 6);
     }
-    case 'Suzuki': {
-      if (label === '+' || label === '-') {
-        return scaled([0, -1, 1], 4);
-      }
-      if (label === 'St') {
-        return scaled([2, -1, -1], 4);
-      }
-      return scaled([2, 1, 1], 4);
-    }
+    case 'Suzuki':
+      return scaled(suzukiWeights(label), 4);
     case 'ambient':
       throw new Error('Use the ambient Fourier block');
   }
@@ -164,12 +158,8 @@ function correction(row: Row, column: ReeF4ClassFamily) {
     return [];
   }
   const base = phase(row.domain.charts[0], column.domain.charts[0], identity(4));
-  const powers = [one, one.scale(-1)];
-  if (row.domain.type !== 2) {
-    const Q = inField(field);
-    powers.push(Q, Q.scale(-1));
-  }
-  const coefficient = one.shift(0.5).scale(imaginary.mul(root2).mul(new Rational(sigma, 2)));
+  const powers = suzukiPowers(row.domain.type === 2);
+  const coefficient = suzukiCorrection(sigma);
   return powers.map((p) => {
     const numerator = freezePolynomialMatrix([[base.numerator[0][0].mul(p)]]);
     const theta = Object.freeze({ numerator, denominator: base.denominator });

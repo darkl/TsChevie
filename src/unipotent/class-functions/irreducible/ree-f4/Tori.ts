@@ -1,3 +1,4 @@
+import { field } from '../torus-families/SuzukiLocal.js';
 import { determinantOneMinusVariable as determinant } from '../../../../algebra/CharacteristicPolynomial.js';
 import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { LaurentPolynomial as P, ZERO, q as t } from '../../../../algebra/LaurentPolynomial.js';
@@ -44,10 +45,7 @@ export interface ReeF4Chart {
 }
 
 export { inField, t };
-export const field = t.pow(2).mul(2);
-export const split = field.sub(1);
-export const minus = field.sub(t.mul(2)).add(1);
-export const plus = field.add(t.mul(2)).add(1);
+export { field, split, minus, plus } from '../torus-families/SuzukiLocal.js';
 export const unitary = field.add(1);
 export const group = rootdatum('2F4');
 
