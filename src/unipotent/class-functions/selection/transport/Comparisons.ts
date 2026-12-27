@@ -4,6 +4,8 @@ import type { SpinDualCoordinate } from '../../irreducible/spin-catalog/DualOrbi
 import { spinPartitionSize } from '../../irreducible/signed/SignedSpinDomain.js';
 import type { SpinComparisonRequest } from '../spin/Types.js';
 import { spinCliffordTransport, type SpinCliffordInput } from './Clifford.js';
+import { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
+import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 import {
   field,
   spinCayleyClass,
@@ -19,7 +21,12 @@ import {
 
 /** A comparison in the marked local space. The requested position
  * specifies which transporter or which pair of isotropic spaces to use. */
-export type SpinComparisonGeometry = SpinIsometry | SpinIsotropicBases | SpinLinearMap;
+export type SpinComparisonGeometry =
+  | SpinIsometry
+  | SpinIsotropicBases
+  | SpinLinearMap
+  | SpinJordanPair
+  | SpinDiagonalInput;
 
 /** A proper transporter suffices for the spinor coordinate. Clifford
  * words in the same space additionally determine the kernel translate. */
@@ -59,8 +66,9 @@ export function geometricSign(
   kind: SpinComparisonRequest['kind'],
   data: SpinComparisonGeometry,
   residue: number,
+  dimension: number,
   block?: SpinDualCoordinate,
-): { q: bigint; sign: Sign } {
+): { q: bigint; sign: Sign | 0 } {
   if (kind === 'determinant-cut' && 'matrix' in data && block !== undefined) {
     const { p, f } = field(data.fieldSize);
     if (f % block.degree !== 0) {
@@ -83,12 +91,19 @@ export function geometricSign(
   if (q % 8n !== BigInt(residue)) {
     throw new RangeError('The transporter must be on the selected field branch');
   }
-  if (
-    (kind === 'flag-spinor' || kind === 'subgroup-spinor' || kind === 'pullback-spinor') &&
-    'matrix' in data &&
-    'gram' in data
-  ) {
-    return { q, sign: spinorNorm(data) };
+  if (kind === 'diagonal-cocycle' && 'matrix' in data && 'reference' in data) {
+    if (data.gram.length !== dimension * field(data.fieldSize).f) {
+      throw new RangeError('Use the whole ambient space for the diagonal cocycle');
+    }
+    return { q, sign: spinDiagonalCocycle(data) };
+  }
+  if (kind === 'flag-spinor' || kind === 'subgroup-spinor' || kind === 'pullback-spinor') {
+    if ('actual' in data) {
+      return { q, sign: spinorNorm(spinJordanTransport(data)) };
+    }
+    if ('matrix' in data && 'gram' in data && !('reference' in data)) {
+      return { q, sign: spinorNorm(data) };
+    }
   }
   if (
     (kind === 'flag-family' ||

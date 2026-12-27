@@ -48,6 +48,29 @@ type Kind = SpinComparisonRequest['kind'];
 type Sign = 1 | -1;
 const signs = [1, -1] as const;
 
+// In the all-positive c word the selected maximal space has end
+// e=β₀κ(−1)^r. Scaling it centralizes the inducing GL Levi. H acts
+// there by +1, hence (32.2) gives (−1)^j=e(−κ(−1))^r=β₀(−1)^r.
+// This argument uses the two formal vacua, with no other returns.
+function vacuumCocycle({ source, dimension }: SpinCharacterFamily): 0 | 1 | undefined {
+  if (source.kind !== 'paired' || !source.centre.volumes) {
+    return;
+  }
+  const { symbol, blocks, exceptional } = source.label;
+  if (
+    symbol[0].length !== symbol[1].length ||
+    (blocks?.length ?? 0) !== 0 ||
+    (exceptional?.length ?? 0) !== 0
+  ) {
+    return;
+  }
+  const beta = source.centre.volumes[0].toBigInt();
+  if (beta * (-1n) ** BigInt(dimension / 4) === -1n) {
+    return 1;
+  }
+  return 0;
+}
+
 /** Resolve only actual contributing positions. A repeated flag uses one answer.
  * The key includes its rational position, with the outer subgroup test when present. */
 export class Comparisons {
@@ -111,7 +134,13 @@ export class Comparisons {
       if (answers !== undefined && Object.hasOwn(answers, id)) {
         throw new RangeError('Do not supply both the comparison sign and its geometry');
       }
-      const { q, sign } = geometricSign(kind, geometry[id], this.#source.residue, block);
+      const { q, sign } = geometricSign(
+        kind,
+        geometry[id],
+        this.#source.residue,
+        this.#source.dimension,
+        block,
+      );
       if (this.#fieldSize !== undefined && this.#fieldSize !== q) {
         throw new RangeError('Supply all Spin comparisons over the same base field');
       }
@@ -213,7 +242,17 @@ export class Comparisons {
 
   /** The pullback action for two unequal pairs is independent of the central kernel. */
   diagonal(): 0 | 1 {
-    return this.#select('diagonal-cocycle', {}, [0, 1] as const, this.#choices.diagonalCocycle);
+    const intrinsic = vacuumCocycle(this.#source);
+    const value = this.#select(
+      'diagonal-cocycle',
+      {},
+      [0, 1] as const,
+      this.#choices.diagonalCocycle ?? intrinsic,
+    );
+    if (intrinsic !== undefined && value !== intrinsic) {
+      throw new RangeError('The diagonal cocycle disagrees with the formal vacuum');
+    }
+    return value;
   }
 
   /** Retain chain identities and the independent spinor comparison at each subgroup element. */

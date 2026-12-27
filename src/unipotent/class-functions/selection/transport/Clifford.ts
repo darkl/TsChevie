@@ -5,7 +5,10 @@ import {
   read,
   apply,
   multiply,
-  reduce,
+  zero,
+  inverse,
+  scale,
+  subtract,
   square,
   sign,
   type SpinMatrix,
@@ -30,31 +33,6 @@ export interface SpinCliffordInput extends SpinIsometry {
 }
 
 type Element = BigMatrix;
-
-function zero(a: Element): boolean {
-  return a.every((row) => row.every((x) => x === 0n));
-}
-
-function inverse(a: BigMatrix, p: bigint): BigMatrix {
-  const n = a.length;
-  const unit = bigIdentity(n);
-  const { rows, pivot } = reduce(
-    a.map((r, i) => [...r, ...unit[i]]),
-    p,
-  );
-  if (pivot[n - 1] !== n - 1) {
-    throw new RangeError('Singular Clifford pairing or multiplication matrix');
-  }
-  return rows.map((r) => r.slice(n));
-}
-
-function scale(x: Element, c: bigint, p: bigint): Element {
-  return x.map((row) => row.map((v) => (c * v) % p));
-}
-
-function subtract(x: Element, y: Element, p: bigint): Element {
-  return x.map((r, i) => r.map((v, j) => (v - y[i][j]) % p));
-}
 
 function scalar(value: SpinCliffordWord['scalar'], f: number, p: bigint): Element {
   if (value !== undefined && typeof value === 'object') {

@@ -851,6 +851,7 @@ the same base field throughout.
   `{ fieldSize, gram, matrix }` for the proper isometry $g$.
   `spinorNorm` computes the determinant sign of Wall's form
   $[(1-g)x,(1-g)y]=B((1-g)x,y)$, even when $1+g$ is singular.
+  Alternatively give two orthogonal Jordan operators as described below.
 - For `flag-family`, `positive-family`, `negative-family` and
   `maximal-family` supply `{ fieldSize, gram, reference, image }` with
   bases in **rows**. `spinMaximalFamily` gives $+1$ for even codimension
@@ -864,6 +865,44 @@ the same base field throughout.
   multiplication by $a/\bar a$ has spinor norm $a\bar a$ modulo
   squares. Its quadratic sign equals the determinant character on
   the norm-one group.
+
+#### Constructing the local isometry
+
+`spinJordanTransport({ fieldSize, gram, generator, reference, actual })`
+accepts two operators in the same space. Give each as `{ unipotent }`
+or `{ cayley }` after removing the semisimple scalar. For a prime field
+omit `generator`. Over an extension give the matrix of multiplication by
+one field generator in the common restricted basis. This specifies
+which maps are linear over the extension. The constructor checks its
+minimal polynomial and self-adjointness.
+
+At a maximal length take a cyclic summand, or a pair of dual cyclic
+summands at even length, then continue on the orthogonal complement.
+Match the primitive pairings using one field square root at each odd
+length. The resulting module map $X$ need only be an isometry on the
+primitive quotients. Thus $T=X^*X$ acts there as the identity, so $T-1$
+is in the nilpotent radical of the module endomorphism algebra. For
+$p^a$ at least the restricted dimension, $XT^{(p^a-1)/2}$ is an
+isometry intertwining both operators. Negating an odd summand corrects
+an improper match. Without one, the two very-even ends must agree.
+
+The spinor sign is unique when all odd lengths have multiplicity one
+and all their primitive signs agree, including the case of no odd
+lengths. Otherwise the proper centralizer has both spinor signs and the
+constructor rejects the pair. Give an actual transporter in that case.
+The positive reference fixes the rational origin inside the connected
+orbit. A partition alone cannot fix this origin. `ordinaryF4SpinClass`
+also accepts such a pair on the nine-space and checks the partition.
+
+For `diagonal-cocycle` use `spinDiagonalCocycle` or put its input in
+the geometry slot. Give the whole ambient `gram`, `fieldSize` and
+`generator` as above, the proper nonsquare similitude `matrix` of
+(32.2) before scalar normalization, and a basis in rows of the first
+maximal isotropic space as `reference`. For multiplier $\mu$, scaling
+this space by $\mu$ and fixing an isotropic complement gives $h_0$.
+Changing the complement changes $h_0$ by a unipotent isometry. The
+spinor sign of $hh_0^{-1}$ is therefore $(-1)^j$ independently of this
+choice. The selector [computes the pure defect-zero case directly](spin-assembly.md#matching-unequal-nonsquare-returns).
 
 `spinCliffordTransport` takes a proper isometry $g$ together with
 `reference` and `actual` in that frame. It returns `{ spinor, lift }`
@@ -880,8 +919,7 @@ field basis $\beta_i$ and supply `traceGram` with entries
 $\operatorname{Tr}(\beta_i\beta_j)$. Give each vector $v$ by the $f$
 successive rows $\beta_i v$. A scalar outside the prime field is its
 multiplication matrix acting on columns in the same field basis.
-The regular trace on a transported tuple and the diagonal cocycle still
-require their own comparisons.
+The regular trace on a transported tuple requires its own comparison.
 
 ### Half-spin images and rational quotients
 

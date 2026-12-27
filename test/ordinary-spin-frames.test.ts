@@ -343,6 +343,23 @@ it('matches the shared B2 projection to both stored Green functions and reverses
     const derived = { ...pair, spin: { ...pair.spin, geometry } };
     expect(p.nextComparison(derived)).toBeNull();
     expect(p.expression(derived).value).toEqual(p.expression(marked(-1)).value);
+    // Two paired chains of length two and a fixed line. Scaling the
+    // lower chain levels by −1 on one hyperbolic plane has spinor −1.
+    const split = form.map((_, i) =>
+      form.map((_, j) => Number(i + j === 3 || (i === 4 && j === 4))),
+    );
+    const cayley = form.map((_, i) =>
+      form.map((_, j) => Number(i === 1 && j === 0) - Number(i === 3 && j === 2)),
+    );
+    const jordan = {
+      fieldSize: 3,
+      gram: split,
+      reference: { cayley },
+      actual: { cayley: cayley.map((row) => row.map((x) => -x)) },
+    };
+    const local = { ...pair, spin: { ...pair.spin, geometry: { [request.id]: jordan } } };
+    expect(p.expression(local).value).toEqual(p.expression(marked(-1)).value);
+    expect(() => p.specialize(local, { fieldSize: 11 })).toThrow(/same field/);
     expect(() => p.expression({ ...pair, spin: { ...marked(1).spin, geometry } })).toThrow(/both/);
 
     for (const s of [1, -1]) {

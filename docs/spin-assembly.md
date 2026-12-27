@@ -811,6 +811,20 @@ similitude $h$ before multiplication by $s$. Use the representative for
 the chosen initial orientation, including the reflected vacuum convention.
 With free returns use the ambient cocycle in the selected Levi frame.
 
+The ordinary selector needs no extra mark for unequal defect-zero
+symbols without an order-four slot or free returns. In dimension $4r$
+write $\beta_0=\chi_Z(V_0)$. The word of $r$ positive length-one
+$c$ insertions from the formal vacuum has nonzero coefficient on each
+ordered bipartition. Indeed its coefficient is the number of paths
+adding one box at a time, up to the common normalization. Its end after
+the restoring reflections of §32.2 is $e=\beta_0\kappa(-1)^r$.
+Scaling the maximal space of this end by a nonsquare and fixing the
+opposite space centralizes the entire inducing linear Levi and preserves
+its lift. Hence it fixes this word. Its cocycle $V_\rho$ has
+$(-1)^\rho=e$. Since $H$ also fixes the word, (32.2) gives
+$1=(-\kappa(-1))^r(-1)^{j+\rho}$, or $(-1)^j=(-1)^r\beta_0$.
+The lower-level packet APIs still accept an independently marked comparison.
+
 The two ordinary sums interchange. Since $V_1=zV_0$, the two diagonal
 actions differ by the spinor interchange within each pair. Hence the
 pullback for $V_\rho$ takes the ordered differences to

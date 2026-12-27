@@ -1,4 +1,8 @@
 import { integer } from '../Exact.js';
+import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
+export { spinJordanTransport, type SpinJordanPair };
+export { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
+export type { SpinFieldSpace } from './Field.js';
 import { returnBlock } from '../../irreducible/ordinary-return/ReturnPoint.js';
 import {
   checkedResidue,
@@ -8,7 +12,7 @@ import {
 import type { SignedSpinFixed } from '../../irreducible/signed/SignedSpinTypes.js';
 import type { OrthogonalBlockOrbit } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { OrdinaryCharacterSelector, OrdinaryFamily } from '../Types.js';
-import { field, spinorNorm, type SpinIsometry } from './Forms.js';
+import { field, spinCayleyClass, spinorNorm, type SpinIsometry } from './Forms.js';
 export {
   spinDeterminantSign,
   spinorNorm,
@@ -19,6 +23,7 @@ export {
   type SpinMatrix,
   type SpinQuadraticSpace,
   type SpinJordanInput,
+  type SpinJordanOperator,
   type SpinIsotropicBases,
 } from './Forms.js';
 export {
@@ -48,7 +53,7 @@ export function spinCayleyColumn(
 export function ordinaryF4SpinClass(
   selector: OrdinaryCharacterSelector,
   partition: readonly number[],
-  transport: SpinIsometry,
+  transport: SpinIsometry | SpinJordanPair,
 ): OrdinaryFamily {
   const { group } = selector;
   const { f } = field(transport.fieldSize);
@@ -66,7 +71,17 @@ export function ordinaryF4SpinClass(
   ) {
     throw new RangeError('The partition is outside the split-flag support');
   }
-  const sign = spinorNorm(transport);
+  let point: SpinIsometry;
+  if ('actual' in transport) {
+    const { fieldSize, gram, actual } = transport;
+    if (spinCayleyClass({ fieldSize, gram, ...actual }).partition.join() !== partition.join()) {
+      throw new RangeError('Wrong partition on the Spin₉ flag support');
+    }
+    point = spinJordanTransport(transport);
+  } else {
+    point = transport;
+  }
+  const sign = spinorNorm(point);
   let offset: number | null = 0;
   while (offset !== null) {
     const page = selector.classes({ offset, limit: 128 });

@@ -1,5 +1,5 @@
 import { primePower } from '../../../../algebra/FiniteField.js';
-import { bigIdentity, transpose } from '../../../../algebra/Matrix.js';
+import { bigIdentity, transpose, type BigMatrix } from '../../../../algebra/Matrix.js';
 import { modularInverse } from '../../../../algebra/Rational.js';
 import { integer } from '../Exact.js';
 
@@ -28,8 +28,12 @@ export interface SpinQuadraticSpace {
 export interface SpinIsometry extends SpinLinearMap, SpinQuadraticSpace {}
 
 /** Give the operator on one fixed eigenspace after removing its scalar. */
-export type SpinJordanInput = SpinQuadraticSpace &
-  ({ readonly cayley: SpinMatrix } | { readonly unipotent: SpinMatrix });
+export type SpinJordanInput = SpinQuadraticSpace & SpinJordanOperator;
+
+/** A unipotent isometry or its skew Cayley transform on a marked space. */
+export type SpinJordanOperator =
+  | { readonly cayley: SpinMatrix }
+  | { readonly unipotent: SpinMatrix };
 
 /** Ordered bases of two maximal totally isotropic spaces in split even dimension.
  * Each row records the coordinates of one basis vector. */
@@ -106,6 +110,31 @@ export function reduce(a: Rows, p: bigint) {
     }
   }
   return { rows, pivot, det: residue(det, p) };
+}
+
+export function zero(a: Rows): boolean {
+  return a.every((row) => row.every((x) => x === 0n));
+}
+
+export function inverse(a: Rows, p: bigint): BigMatrix {
+  const n = a.length;
+  const unit = bigIdentity(n);
+  const { rows, pivot } = reduce(
+    a.map((r, i) => [...r, ...unit[i]]),
+    p,
+  );
+  if (pivot[n - 1] !== n - 1) {
+    throw new RangeError('Singular pairing or multiplication matrix');
+  }
+  return rows.map((r) => r.slice(n));
+}
+
+export function scale(x: Rows, c: bigint, p: bigint): BigMatrix {
+  return x.map((row) => row.map((v) => residue(c * v, p)));
+}
+
+export function subtract(x: Rows, y: Rows, p: bigint): BigMatrix {
+  return x.map((r, i) => r.map((v, j) => residue(v - y[i][j], p)));
 }
 
 function determinant(a: Rows, p: bigint): bigint {
@@ -232,7 +261,7 @@ export function spinMaximalFamily(input: SpinIsotropicBases): Sign {
   return ((-1) ** codimension) as Sign;
 }
 
-function operator(input: SpinJordanInput, n: number, p: bigint): bigint[][] {
+export function operator(input: SpinJordanOperator, n: number, p: bigint): bigint[][] {
   if ('cayley' in input) {
     if ('unipotent' in input) {
       throw new RangeError('Supply just one Jordan operator');
@@ -252,10 +281,10 @@ function operator(input: SpinJordanInput, n: number, p: bigint): bigint[][] {
   return rows.map((row) => row.slice(n));
 }
 
-function kernel(a: Rows, p: bigint): bigint[][] {
+export function kernel(a: Rows, p: bigint): bigint[][] {
   const { rows, pivot } = reduce(a, p);
   const basis: bigint[][] = [];
-  for (const [i, e] of bigIdentity(a.length).entries()) {
+  for (const [i, e] of bigIdentity(a[0].length).entries()) {
     if (!pivot.includes(i)) {
       for (const [j, k] of pivot.entries()) {
         e[k] = residue(-rows[j][i], p);
