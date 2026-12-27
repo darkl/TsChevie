@@ -32,6 +32,11 @@ export {
   type ReeF4ClassFamily,
   type ReeF4CharacterFamily,
 } from './irreducible/ree-f4/Catalog.js';
+export type {
+  ReeF4CharacterExpression,
+  ReeF4CharacterTerm,
+  ReeF4Theta,
+} from './irreducible/ree-f4/Values.js';
 export type { ReeF4Domain } from './irreducible/ree-f4/Parameters.js';
 export type { ReeF4Type, ReeF4Factor } from './irreducible/ree-f4/Strata.js';
 export type { ReeF4Chart, ReeF4Torus } from './irreducible/ree-f4/Tori.js';

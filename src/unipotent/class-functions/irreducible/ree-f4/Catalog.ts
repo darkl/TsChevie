@@ -1,10 +1,11 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { valueQuotient } from '../../../green/factorization/GreenPolynomials.js';
-import { greenTable, unipotentClasses, unipotentValues } from '../../../green/ValueTables.js';
+import { reeColumn, reeProviders, type ReeColumnValues } from './Green.js';
+import { reeExpression, type ReeF4CharacterExpression } from './Values.js';
 import { parameterDomain, type ReeF4Domain } from './Parameters.js';
 import { reeStrata, type ReeF4Type } from './Strata.js';
-import { field, group, inField, reeGeometry, split, unitary, type ReeF4Torus } from './Tori.js';
+import { field, inField, reeGeometry, split, unitary, type ReeF4Torus } from './Tori.js';
 
 /** Branch for Q=2^(2m+1). Even m includes the full fixed group at Q=2. */
 export interface ReeF4Field {
@@ -26,6 +27,10 @@ export interface ReeF4CharacterFamily {
   /** Unipotent label in the dual centralizer. The two Suzuki cuspidals are ordered by fusion. */
   readonly label: string;
   readonly degree: Value;
+  /** Ordinary character with the signed Suzuki and cubic contributions. */
+  expression(column: ReeF4ClassFamily): ReeF4CharacterExpression;
+  /** Orthogonal projection onto the span of the rational torus inductions. */
+  uniformExpression(column: ReeF4ClassFamily): ReeF4CharacterExpression;
 }
 
 /** Jordan classes and ordinary series of the full Ree group in a fixed parity branch. */
@@ -36,6 +41,8 @@ export interface ReeF4Catalog extends ReeF4Field {
   readonly semisimple: readonly ReeF4Domain[];
   /** The eighteen dual domains with coroot exclusions. */
   readonly series: readonly ReeF4Domain[];
+  /** Ambient unipotent almost character in native zero-based slot order. */
+  almostValue(index: number, column: ReeF4ClassFamily): Value;
   readonly classes: readonly ReeF4ClassFamily[];
   readonly characters: readonly ReeF4CharacterFamily[];
   /** Select a marked local class, defaulting to the semisimple representative. */
@@ -103,14 +110,6 @@ function proper(domain: ReeF4Domain) {
   }
 }
 
-function providers() {
-  const uc = unipotentClasses(group, 2);
-  const V = unipotentValues(uc, { exact: true });
-  const R = greenTable(uc, { exact: true });
-  return { V, R };
-}
-let cache: ReturnType<typeof providers> | undefined;
-
 function select<T extends ReeF4ClassFamily | ReeF4CharacterFamily>(
   families: readonly T[],
   type: ReeF4Type,
@@ -138,9 +137,29 @@ export function reeF4Catalog({ mParity }: ReeF4Field): ReeF4Catalog {
   const strata = reeStrata(mParity);
   const semisimple = Object.freeze(strata.map((s) => parameterDomain(s, mParity, 'class')));
   const series = Object.freeze(strata.map((s) => parameterDomain(s, mParity, 'character')));
-  const { V } = (cache ??= providers());
+  const { V } = reeProviders();
   const classes: ReeF4ClassFamily[] = [];
   const characters: ReeF4CharacterFamily[] = [];
+
+  const values = new Map<ReeF4ClassFamily, ReeColumnValues>();
+  function data(column: ReeF4ClassFamily) {
+    const entry = values.get(column);
+    if (entry === undefined) {
+      throw new RangeError('Choose a class from this Ree F4 catalog');
+    }
+    return entry;
+  }
+
+  function character(domain: ReeF4Domain, label: string, degree: Value) {
+    const row = { domain, label, degree };
+    characters.push(
+      Object.freeze({
+        ...row,
+        expression: (c: ReeF4ClassFamily) => reeExpression(row, c, data(c), true),
+        uniformExpression: (c: ReeF4ClassFamily) => reeExpression(row, c, data(c), false),
+      }),
+    );
+  }
 
   for (const [i, column] of semisimple.entries()) {
     if (column.type === 1) {
@@ -156,7 +175,7 @@ export function reeF4Catalog({ mParity }: ReeF4Field): ReeF4Catalog {
         );
       }
       for (const [j, label] of V.rowNames.entries()) {
-        characters.push(Object.freeze({ domain: series[i], label, degree: V.scalar[j][0] }));
+        character(series[i], label, V.scalar[j][0]);
       }
       continue;
     }
@@ -174,13 +193,21 @@ export function reeF4Catalog({ mParity }: ReeF4Field): ReeF4Catalog {
       );
     }
     for (const [label, degree] of Object.entries(local.rows)) {
-      characters.push(
-        Object.freeze({ domain: series[i], label, degree: inField(index.mul(degree)) }),
-      );
+      character(series[i], label, inField(index.mul(degree)));
     }
   }
 
+  for (const c of classes) {
+    values.set(c, reeColumn(c));
+  }
+  function almostValue(index: number, column: ReeF4ClassFamily): Value {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= V.rowNames.length) {
+      throw new RangeError('Expected a Ree F4 almost-character slot in 0 through 20');
+    }
+    return data(column).ambient().almost[index];
+  }
   return Object.freeze({
+    almostValue,
     mParity,
     order: Value.of(order),
     tori: reeGeometry().tori,
