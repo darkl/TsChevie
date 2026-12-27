@@ -136,7 +136,42 @@ several phases agree.
 - GAP CTblLib 1.3.11 gives 180 and 266 classes at two. Checks include
   the full degree and centralizer multisets, all thirty ambient rows on
   the pure columns, marked mixed entries, and torus comparisons in orders
-  73 and 57. These comparisons use joint generator choices.
+  73, 57 and [91](#the-split-coxeter-torus-at-two). These comparisons
+  use joint generator choices.
 
 For the simple image, simply connected group and regular embedding
 see [central forms in characteristic two](e6-cubic-even.md).
+
+## The split Coxeter torus at two
+
+Take the split branch $q\equiv2\pmod3$ in characteristic two. The Coxeter
+torus has order $\Phi_3(q)\Phi_{12}(q)$. In the root order with edges
+$13,24,34,45,56$, put $F=s_1s_2s_3s_4s_5s_6$ and let $A$ be the longest
+element on the nodes other than 4. Then $AF=F^{-1}A$. With the paired
+adjoint and simply connected bases, the regular sum has twelve coefficients
+one and phase matrices
+
+$$
+   AF^j\frac{\sum_{i=0}^{11}q^i F^i}{q^{12}-1},
+   \qquad 0\le j<12.
+$$
+
+The [CTblLib 1.3.11 distribution](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/)
+identifies W. Unger's correction of the order-91 irrationalities and power
+maps in the header of the `E6(2)` record in `data/ctoexce1.tbl`.
+The [change list](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/htm/ctbldiff.htm)
+records the correction in 1.3.0. In the following comparison the numbering
+is one-based. Use class digit $e_1$ for column 163 and character digit
+$29e_1$ for row 123. Their value is the period
+$\sum_{i=0}^{11}\zeta_{91}^{-2^i}$. Successive cubes of the point give
+columns 163–168, and the Galois powers $1,19,11,17,9,3$ give rows 123–128.
+
+The seventh powers are regular of order 13 (column 63). The thirteenth
+powers have a larger centralizer of type $D_4$ with triality. The
+zero-based Weyl word `[0,2,3,4,5,4,3,2,1,3,2]` takes the first such
+power to the centre digit $(1,0)$ in the chart with label `11111111`.
+The six powers alternate between columns 30 and 29. The three terms
+on this return have common coefficient $(q^6-1)^2$. The test
+`e6-coxeter-periods.test.ts` checks the full matrix polynomials, all
+36 periods and the eight stored prime power maps with this same choice
+of generators.

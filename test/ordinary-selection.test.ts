@@ -233,12 +233,39 @@ it('pages the actual E₈ catalogs and replays the ambient degree without a tabl
   expect(term.coefficient).toEqual(formula.degree);
   expect(data.specialize(pair, { fieldSize: 2 }).a.coefficients).toEqual(['1']);
   expect(() => data.specialize(pair, { fieldSize: 4 })).toThrow();
-  const cubic = data.classes({ offset: 146, limit: 103 }).items.find((c) => c.label === 'u21,3@1')!;
+  const isolated = data.classes({ offset: 146, limit: 113 }).items;
+  const cubic = isolated.find((c) => c.label === 'u21,3@1')!;
   const row = data.characters({ offset: 67, limit: 1 }).items[0];
   expect(cubic.marks).toContainEqual({ kind: 'component', order: 3, exponent: 1 });
   const marked = { classId: cubic.id, characterId: row.id, classChart: 0 };
   expect(data.specialize(marked, { fieldSize: 2 }).a.coefficients).toEqual(['-2']);
   expect(() => data.expression({ ...marked, classChart: 999 })).toThrow(/chart/);
+
+  // One-based E82cl.g positions with unique centralizer orders. On the
+  // semisimple elements the Steinberg sign and power come from the split
+  // rank and positive roots of ²E₆·²A₂, ²A₄(q²), ²A₈ respectively.
+  for (const [column, power, sign, value, mixed] of [
+    [147, 39, '-1', '1936', '1940'],
+    [247, 20, '1', '0', '0'],
+    [258, 36, '1', '-170', '86'],
+  ] as const) {
+    for (const [offset, expected] of [value, mixed].entries()) {
+      const c = isolated[column + offset - 147];
+      const request = { characterId: row.id, classId: c.id, classChart: 0 };
+      expect(data.multiplicity(c.id, 2)).toBe('1');
+      expect(data.specialize(request, { fieldSize: 2 }).a.coefficients).toEqual([expected]);
+      const st = data.expression({ ...request, characterId: rows.items[1].id }).value;
+      if (st.kind !== 'generic') {
+        throw new Error('Expected the isolated Steinberg expression');
+      }
+      expect(st.terms.nextOffset).toBeNull();
+      if (offset === 0) {
+        expect(st.terms.items.map((t) => real(t.coefficient))).toEqual([[[2 * power, [sign]]]]);
+      } else {
+        expect(st.terms.items).toEqual([]);
+      }
+    }
+  }
 }, 300000);
 
 it('keeps both ordered Weil constituents on each rational Sp₂ transvection', () => {

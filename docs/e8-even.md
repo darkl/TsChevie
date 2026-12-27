@@ -115,5 +115,10 @@ gives one ordinary character of degree 545925250. The 146 pure entries
 are compared in file order. On mixed classes the tests use individual
 anchors where the centralizer identifies a unique column, and multisets
 of centralizer orders paired with values for ambiguous positions.
+The public selector test pairs columns 147, 247, 258 (one-based) with
+their next mixed columns. The respective smallest-character values are
+$(1936,1940)$, $(0,0)$ and $(-170,86)$. The Steinberg formula gives
+$-q^{39}$, $q^{20}$ and $q^{36}$ on those semisimple classes, and zero
+on all three mixed classes. This tests signs and exponents symbolically.
 These comparisons leave external generator choices and recognition
 from matrices to a separate identification step.
