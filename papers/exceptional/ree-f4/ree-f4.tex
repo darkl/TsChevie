@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Ordinary character values for the Ree groups of type F4}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Sz}{Sz}
+\DeclareMathOperator{\St}{St}
+\newcommand{\e}{\mathrm e}
+\title{Ordinary character values for the Ree groups of type \(F_4\)}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent
+Put \(t=2^m,\ Q=2t^2,\ v=\sqrt Q,\ r=\sqrt{2Q}=2t\), with \(m\ge0\).
+We consider the full fixed points \(G={}^2F_4(Q)\). Our input class
+is a rational semisimple orbit and a rational unipotent class in its
+centralizer. We explain how to compute ordinary characters using torus
+sums and a small correction to the uniform projection. The distinction
+between \(v\) and \(r\) matters even for ordering the two characters
+above a Suzuki cuspidal pair.
+
+The generic table is known. Malle \cite{M} computed the unipotent
+characters. For the character labels see \cite[\S2.3 and
+Tables A.1--A.2]{H}. The two files in \cite{GCT} omit ten families. Himstedt
+and Huang \cite[Appendix B]{HH} give the completion for \(m>0\),
+including the two differences in their Table B.11. Our aim is to make
+the formulas independent of table coordinates. In particular one
+three-dimensional calculation will serve all three Suzuki centralizers.
+We treat \(Q=2\) separately below.
+\input{series}
+\input{mixed}
+\input{difference}
+\input{boundary}
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{Sh} K. Shinoda, The conjugacy classes of the finite Ree groups of type
+\((F_4)\), J. Fac. Sci. Univ. Tokyo Sect. IA Math. 22 (1975), 1--15.
+\bibitem{M} G. Malle, Die unipotenten Charaktere von \({}^2F_4(q^2)\),
+Comm. Algebra 18 (1990), 2361--2381.
+\bibitem{HH} F. Himstedt and S.-C. Huang, Dade's invariant conjecture for
+the Ree groups \({}^2F_4(q^2)\) in defining characteristic,
+\href{https://arxiv.org/abs/1003.1337}{arXiv:1003.1337}, Appendix B.
+\bibitem{H} F. Himstedt, On the decomposition numbers of the Ree groups
+\({}^2F_4(q^2)\) in non-defining characteristic,
+\href{https://arxiv.org/abs/0910.1991}{arXiv:0910.1991}, \S2.3,
+Appendices A, D.
+\bibitem{GCT} GenericCharacterTables.jl, \texttt{2F4.1}, \texttt{2F4.2},
+\texttt{2B2}, revision \texttt{7b4e6e01d007}.
+\bibitem{C} Chevie.jl, \texttt{src/tbl/weyl2f4.jl}, revision
+\texttt{dfbb4cef4f14}.
+\bibitem{Atlas} J. H. Conway et al., \emph{ATLAS of Finite Groups},
+Oxford, 1985. GAP Character Table Library 1.3.11,
+\texttt{data/ctotwis1.tbl}, ATLAS tables and class fusion for
+\({}^2F_4(2)'\) and its automorphism group.
+\end{thebibliography}
+\end{document}

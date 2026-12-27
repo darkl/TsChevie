@@ -1,0 +1,190 @@
+\section{The unipotent series and the rational marks}
+
+Use the Fourier matrix \(S\) of \cite{C}, with rows indexed by
+almost characters and columns by ordinary characters. We number
+its slots from zero, in the order of the complete list, placing
+each family in its given order. Thus
+\[
+        A=S\chi,\qquad \chi=S^{\mathsf t}A .
+\]
+The matrix is real orthogonal. Transposition matters. Use
+\(\zeta_k=\exp(2\pi\ii/k)\), \(\om=\zeta_3\), and positive real
+square roots. On pure unipotents we take the marked values \(V\)
+of the 21 characters as given, so \(A=SV\) there. Here and below
+the following two permutations specify the input unambiguously.
+In the order of the first 21 rows of \cite{GCT} the corresponding
+ordinary slots are
+\[
+ 0,11,8,3,2,18,19,7,10,6,13,14,16,15,5,17,20,4,12,9,1 .
+\]
+The columns \(u_0,\ldots,u_{18}\) of that source have slots
+\[
+ 0,1,2,17,18,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+\]
+in the marked unipotent provider. In particular \(u_3,u_4\)
+are its two classes of \((B_2)_2\). These choices fix the
+simultaneous inversion of the fourth roots. The cubic pair,
+indistinguishable on unipotents, will be ordered below.
+
+Let \(X\) denote the matrix of the eleven preferred coset characters
+of \(W(F_4)\) in the order of \cite{C}. Its rows fill the slots
+\[
+ P=(0,1,2,3,4,18,19,6,8,9,7).
+\]
+For a torus column \(w\) put \(z_w=|C_W(wF)|\), using the normalized
+action on \(W\). The columns in the order of the regular types
+\(4,7,9,11,12,\ldots,18\) have zero-based indices
+\[
+                0,2,5,1,6,10,9,8,7,4,3 .
+\]
+The preferred extensions give
+\begin{equation}\label{eq:principal}
+       A_P=\sum_w z_w^{-1}X_{\cdot w}\, R_{T_w}^G(1).
+\end{equation}
+With the integral rows \(C\) of the provider, use \(X_{iw}=
+\sqrt{h_i}C_{iw}\) with \(h=(1,1,1,1,1,1,1,1,2,2,2)\).
+This makes \(X\diag(1/z_w)X^{\mathsf t}=I\). In particular the inverse
+formula on pure classes is the ordinary Green matrix \(X^{\mathsf t}
+(SV)_P\).
+
+\begin{proposition}\label{prop:mixed}
+Suppose \(s\ne1\). Apart from \eqref{eq:principal}, the only
+contributions to \(A(su)\) are as follows.
+\begin{enumerate}
+\item For types \(2,8,10\), respectively \(a=0,-,+\), let \(J'=(11,12,14)\)
+and set
+\[
+ v_0=(1,1,0)^{\mathsf t},\qquad
+ v_\pm=(-1,1,\mp\sqrt2)^{\mathsf t}.
+\]
+On regular unipotents of the Suzuki factor put \(\sigma=1\) if
+\(u\) is \(G\)-conjugate to \(u_3\), and \(\sigma=-1\) for \(u_4\).
+Then
+\[
+                    A_{J'}(su)=v_a B(u),\qquad B(u)=\sigma\ii v .
+\]
+On the other two unipotent classes put \(B=0\).
+\item For type \(5\) and regular \(u\) in \(\SU_3(Q)\) one has
+\[
+               (A_5,A_{17})(su)=Q(\om^j,\om^{-j}).
+\]
+The mark \(j\) is measured from the unique real class of \(su\)
+by the rule below. The equation at \(j=1\) orders the two rows.
+\end{enumerate}
+All unmentioned nonprincipal entries are zero. In particular
+\(10,13,15,16,20\) are supported on the pure unipotent set, while
+\(5,17\) vanish there.
+\end{proposition}
+
+\begin{proof}
+We give the reduction from the known unipotent characters
+\cite{M,GCT}. The nonprincipal rows which need to be retained
+off the pure set have the following expressions:
+\begin{align*}
+ \sqrt2(A_{11},A_{12})&=(\chi_{11}-\chi_8,\chi_{12}-\chi_9),\\
+ 2A_{14}&=\chi_{13}-\chi_{14}-\chi_{15}+\chi_{16},\\
+ 3A_5&=\chi_5-\chi_6+\chi_7+\chi_{10}-2\chi_{17}+\chi_{20}.
+\end{align*}
+Interchange \(5,17\) in the last line for \(3A_{17}\).
+Substitution on the Suzuki columns with local subscript 2 gives
+\(\ii v(1,1,0)\), \(\ii v(-1,1,\sqrt2)\),
+\(\ii v(-1,1,-\sqrt2)\), respectively. Subscript 3 negates
+each vector. On the three regular columns of type 5 the last
+line gives \(3Q,3Q\om,3Q\om^2\). For example on the real
+column \(\chi_5=-(Q+1)/3\) and on the other two
+\(\chi_5=(Q-2)/6\pm\ii\sqrt3\,Q/2\).
+For a check covering the zeros as well, on each nonidentity
+semisimple type form the column
+\[
+            U=\sum_{T'\subset H}
+                  X_{\cdot\, w(T')}\, Q_{T'}^H(u)/|W_H(T')^F|,
+\]
+summing over rational torus classes. This is \eqref{eq:principal}
+by \eqref{eq:dl}. Subtract \(S_{P,\cdot}^{\mathsf t}U\) from
+the 21 source entries. The residues are zero except on the
+six Suzuki columns and three unitary columns above, where they
+are respectively
+\(S_{J',\cdot}^{\mathsf t}v_a B\) and
+\(Q(S_{5,\cdot}^{\mathsf t}\om^j+
+S_{17,\cdot}^{\mathsf t}\om^{-j})\).
+These are polynomial identities in \(t\) over
+\(\Q(\ii,\sqrt2,\sqrt3)\), with precisely the same row and column
+permutations in both branches.
+
+It remains to justify the markings. In the Suzuki case the
+imaginary part of \(\chi_{12}\) on the indicated two mixed columns
+is \(t,-t\) for every \(a\). On pure unipotents the only nonreal
+values of \(\chi_{12}\) have imaginary parts \(tQ^4,-tQ^4\)
+on \(u_3,u_4\). Take \(s\) of odd prime order \(\ell\mid d_a\).
+Reduction modulo a prime over \(\ell\) gives
+\(\chi_{12}(su)\equiv\chi_{12}(u)\), by simultaneous
+diagonalization. The same holds for the conjugate character.
+As \(Q^4\equiv1\bmod\ell\) and \(2t\) is a unit, the two signs
+force the asserted fusions. For any nontrivial central parameter
+the Suzuki factor is the same, and an element of prime order in
+that centre gives the same test. This identifies the two classes
+without assigning a root word to a bare subscript. Their
+centralizers in the factor have order \(2Q\), and
+\((\eta_+-\eta_-)/\sqrt2=B\) if \(\eta_+\) takes \(\ii t\)
+at the positive mark.
+
+For type 5 the three classes are a torsor for the order-three
+centre. Inversion of the full element acts by negation on the
+translation group, since the conjugation returning \(s^{-1}\)
+to \(s\) inverts the centre. Hence exactly one class is real.
+The two possible identifications of the other two classes differ
+by exchanging the conjugate rows. Indeed the difference of the
+rows of \(S\) at 5 and 17 is \(e_5^{\mathsf t}-e_{17}^{\mathsf t}\).
+The other ordinary rows do not see this exchange. The convention
+of the proposition is therefore consistent.
+\end{proof}
+
+\paragraph{Comparison with root representatives.}
+With \(\varepsilon_4=\ii\) in \cite[Table A.1]{H}, its
+characters 2 and 19 correspond to slots 11 and 12. Their
+values at \(c_{1,11}\) and \(c_{1,3}\) fix \(u_{11}\)
+and \(u_3\), respectively. Hence \(c_{1,3}\) is the positive
+pure mark. In \cite[Table B.8]{HH} the unipotent part of
+\(c_{2,2}\) is \(\alpha_5(1)\), the representative of
+\(c_{1,4}\). Thus \(c_{2,2}\) has negative mark, whereas
+the local subscript 2 in \cite{GCT} has positive mark.
+For types 8 and 10 the sign at \(c_{a,2}\) relative to
+\(c_{1,3}\) in \cite[Table B.11]{HH} is positive by
+\eqref{eq:diff}. The root representatives and a generic
+table need not use the same ordering.
+
+\paragraph{Reading the cubic mark.}
+Take \(su_0\) in the real class. For \(su=h(su_0)h^{-1}\)
+the ambient mark \(j\) means that \(h^{-1}F(h)\) has image
+\(s^j\) modulo the connected centralizer. Indeed the component
+group is the product of the two scalar centres modulo the
+covering kernel and is generated by \(s\). This convention is
+compatible with the two entries \(\om,\om^2\) in the
+\texttt{sh} field of \cite{C}: pulling back a function by
+displacement by the class of \(su\) adds one to \(j\), so the
+eigenvalues of the two displayed functions in this convention
+are precisely \(\om,\om^2\). A source using the inverse
+displacement reverses the pair. The ordering here specifies the
+functions directly and does not identify an independently chosen
+matrix representative of a nonreal class.
+
+Identify \(H\) with a single \(\SU_3(Q)\) by the covering
+construction. Let \(s_1\) be the scalar matrix representing \(s\).
+Choose \(n\in G\) carrying \(s^{-1}\) to \(s\) and a full
+unitary conjugator from \(u\) to \(nu^{-1}n^{-1}\) in this model.
+If its determinant is \(D'\), then
+\begin{equation}\label{eq:cubic}
+                 s_1^{2j}=(D')^{(Q+1)/3} I_3 .
+\end{equation}
+Indeed the regular centralizer in the general linear group is
+connected with scalar part and unipotent radical. Thus the
+unitary conjugator exists, and its determinant is well defined
+up to cubes of norm-one elements. Multiplication by \(z\) with
+\(z^3=(D')^{-1}\) gives a special linear conjugator with
+cocycle \(z^{-Q-1}\) for the unitary return. From a class of
+mark \(j\) to its inverse the ambient displacement is
+\(-2j=j\bmod3\). Lifting the cocycle to the cover and composing
+the two steps gives \(s_1^{2j}\) on the first factor: each step
+contributes \(s_1^j\), and the kernel cancels because Frobenius
+inverts it. This proves \eqref{eq:cubic}. The return measures
+twice the ambient mark.

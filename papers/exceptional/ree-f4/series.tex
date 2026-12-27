@@ -1,0 +1,175 @@
+\section{Rational parameters and the uniform part}
+
+\paragraph{The torus pairing.}
+Order the simple roots long, long, short, short. On character rows
+the pullback is \(tJ\), where \(J\) reverses the simple roots with
+multipliers \(2,2,1,1\), so \((tJ)^2=QI\). On a transported maximal
+torus use its actual pullback \(M\) (including the Weyl twist), and
+put \(D=M-I\). With dual bases, the finite torus and its dual are
+represented by columns \(y\) and rows \(x\) modulo integral vectors,
+respectively, with \(Dy,\ xD\) integral. Fix a common identification
+of odd-order roots of unity. Use
+\[
+                   \theta_x(y)=\exp(2\pi\ii\, xDy).
+\]
+Indeed, \(x\mapsto xD\) identifies the dual fixed points with the
+character lattice modulo its image under \(D\). Evaluation gives
+the formula and proves perfectness. In particular no length factor
+is to be inserted a second time.
+
+On either side take Weyl orbits of geometric torus points stable
+under Frobenius. Equivalently take points fixed in the various twisted
+tori and identify them by the full Weyl group in common geometric
+coordinates. The subsystem consists of the roots evaluating trivially,
+or of coroots on the dual side. Its Weyl group absorbs the ambiguity
+in the transport of Frobenius. These tests give precisely rational
+semisimple conjugacy by connectedness of the centralizers (the group
+and its dual are simply connected) and Lang's theorem. They avoid
+special congruence rules for singular points. In a fixed torus the
+\emph{regular} points alone may simply be divided by its rational
+Weyl group.
+
+\paragraph{The centralizers.}
+Write \(d_0=Q-1,\ d_\pm=Q\pm r+1,\ b=Q+1\), and \(C_d\) for a
+cyclic group of order \(d\). The type numbers below are those of
+\cite[Tables B.6--B.10]{HH} on both sides. For \(m>0\) the nonregular
+types, including the identity, are
+\[
+\begin{array}{cclcc}
+\toprule
+\text{type}& & H=C_G(s)&\#\text{orbits}&
+       \#\text{unipotent classes / characters}\\ \midrule
+1 &&G&1&19\,/\,21\\
+2,8,10&a=0,-,+& C_{d_a}\times\Sz(Q)&(d_a-1)/n_a&4\,/\,4\\
+3,6&d=Q-1,Q+1&C_d\times\SL_2(Q)&(Q-2)/2&2\,/\,2\\
+5 &&\SU_3(Q)&1&5\,/\,3\\
+\bottomrule
+\end{array}
+\]
+Here \(n_0=2,\ n_\pm=4\). The two \(A_1\)'s in the root subsystem
+of type 3 or 6 are exchanged, giving a single \(\SL_2(Q)\). The two
+\(A_2\)'s in type 5 are likewise exchanged, with unitary return.
+For clarity, the simply connected cover of this full-rank subsystem
+has kernel of order three (the root lattice index is three).
+On its two centres of order three Frobenius interchanges the factors
+and its square acts by \(-Q\equiv1\bmod 3\). The quotient centre
+contains the fixed element \(s\) of order three, so the kernel is the
+negative eigenspace. Lang's map on the kernel is bijective. Thus the
+fixed points of the cover map isomorphically onto \(H\).
+
+For the Suzuki types take any nonidentity central parameter modulo
+inversion for \(a=0\), or modulo multiplication by \(Q\) for
+\(a=\pm\). Indeed \(Q^2\equiv-1\bmod d_\pm\), and the rational
+normalizer acts by the four powers of \(Q\) (equivalently use
+\cite[Tables B.2--B.4, B.7, B.10]{HH}). These actions are free away
+from 1. For types 3 and 6 divide by inversion, omitting 1 and also
+the two elements of order three in type 6. For type 5 take the
+single orbit of order three. The apparent parity change of its
+root basis in Tables B.6 and B.9 is exactly \(t\equiv(-1)^m\bmod 3\).
+One must test the dual roots separately.
+
+For regular parameters the following list gives the type, the torus
+order and the order of its rational Weyl group. Set
+\(e_\pm=Q^2+Q+1\pm r(Q+1)\).
+\[
+\begin{array}{c|rrrrrr}
+ &4&7&9&11&12&13\\ \hline
+ |T|&d_0^2&d_0 b&d_0d_-&d_0d_+&d_-d_+&d_-^2\\
+ |W(T)^F|&16&4&8&8&16&96\\[2pt]
+ \hline
+ &14&15&16&17&18&\\ \hline
+ |T|&d_+^2&b^2&Q^2-Q+1&e_-&e_+&\\
+ |W(T)^F|&96&48&6&12&12&
+\end{array}
+\]
+These are \cite[Table B.2]{HH} in order. This description includes
+the two omitted regular families 13 and 14 without any additional
+regularity predicate. Use the torus type before numerical
+specialization, since different orders can coincide at \(Q=2\).
+For a count check there are \(Q^2\) semisimple orbits by
+\cite[Table IV]{Sh}. The three Suzuki types together account for
+\(Q-1\) of these and the two linear types for \(Q-2\).
+Consequently the class count is \(Q^2+18+3(Q-1)+(Q-2)+4
+=Q^2+4Q+17\). On the dual side the two differences in the
+last column of the nonregular list cancel, giving the same count.
+
+\paragraph{Evaluation of a torus sum.}
+For \(s u=u s\) in Jordan form, sum over \(H\)-classes of rational
+maximal tori \(T'\) of \(C_{\G}(s)\) conjugate in \(G\) to \(T\).
+Transport \(s\) from \(T'\) to \(s'\in T\). In finite group notation
+\cite[Appendix B, (2)]{HH} reads
+\begin{equation}\label{eq:dl}
+ R_T^G(\theta)(su)=
+ \sum_{T'} Q_{T'}^H(u)
+ \frac{\displaystyle\sum_{w\in W_G(T)^F}\theta(w s')}
+      {|W_H(T')^F|}.
+\end{equation}
+Indeed the stabilizer of \(s'\) in the rational Weyl group is the
+transported rational Weyl group of \(H\). This explains the
+denominator even when the two Weyl groups have different ranks.
+For \(s=1\) only the Green function remains. For \(s\) regular the
+denominator is one. A regular dual parameter gives the irreducible
+\(\epsilon_G\epsilon_T R_T^G(\theta_x)\), where
+\(\epsilon_K=(-1)^{\rank_{\F} K}\) denotes the parity of the split rank
+(the multiplicity of \(v\) in the torus pullback in the Ree convention).
+In particular the sign is positive for types 13 and 14.
+
+\subsection*{The smaller Green functions and the dual projections}
+
+For use on the class side the following are the ordinary Green
+functions. The first column is the identity, the second a transvection
+or the Suzuki involution, and the last a regular unipotent of any
+mark. In rank one of type \(A\) there is only one nonidentity column.
+A central torus contributes the factor one.
+\[
+\begin{array}{c|c|rrr}
+ &\text{torus order in the factor}&1&u&u_{\rm reg}\\\hline
+ \SL_2&d_0& b&1&\\
+ &b&-d_0&1&\\ \hline
+ \Sz&d_0& Q^2+1&1&1\\
+ &d_-&-d_0d_+&1+r&1\\
+ &d_+&-d_0d_-&1-r&1\\ \hline
+ \SU_3&d_0 b& b c&1&1\\
+ &b^2&-d_0 c&1-2Q&1\\
+ &c&-d_0 b^2&b&1
+\end{array}
+\qquad c=Q^2-Q+1.
+\]
+These are the rank-one formulas, the Suzuki table \cite{GCT}
+and the type \(A\) Green polynomials with unitary substitution,
+respectively. For example in the Suzuki group the torus characters at
+trivial parameter are \(1+\St\) and \(1-\St\mp(\eta_++\eta_-)\)
+in the order \(d_0,d_-,d_+\), where the cuspidals \(\eta_\pm\)
+have degree \(t(Q-1)\), value \(-t\) on the involution and opposite
+values \(\pm\ii t\) on a regular unipotent. In the unitary case the
+three expressions are \(1+\St,\ 1-\St+2\lambda,\ 1-\St-\lambda\)
+with \(\lambda\) of degree \(Q(Q-1)\). Thus the three types have
+rational Weyl orders \((2,2),(2,4,4),(2,6,3)\) in the indicated
+orders within each group. Multiply each torus order by the central
+factor from the preceding list to find its ambient type.
+
+On the dual side, for a fixed parameter \(x\) take these same tori
+inside its dual centralizer. Write \(D_i\) for the corresponding
+\emph{ambient} \(R_T^G(\theta_x)\) in \eqref{eq:dl}, indexed by
+the torus order in the smaller factor. The sign
+\(\epsilon=\epsilon_G\epsilon_{C_{\G^*}(x)}\) is \(+\) for types
+2 and 3 and \(-\) for 5, 6, 8 and 10. Jordan decomposition with the
+Deligne--Lusztig scalar product convention of
+\cite[Appendix B, (3)]{HH} gives the following formulas.
+\begin{align*}
+ \SL_2:\qquad (\rho_1,\rho_{\St})
+ &=\tfrac{\epsilon}{2}(D_{d_0}+D_b,D_{d_0}-D_b),\\
+ \SU_3:\qquad \rho_1&=\tfrac{\epsilon}{6}
+        (3D_{d_0b}+D_{b^2}+2D_c),\\
+ \rho_\lambda&=\tfrac{\epsilon}{3}(D_{b^2}-D_c),\qquad
+ \rho_{\St}=\epsilon D_{d_0b}-\rho_1,\\
+ \Sz:\qquad \rho_1&=\tfrac{\epsilon}{4}
+        (2D_{d_0}+D_{d_-}+D_{d_+}),\qquad
+ \rho_{\St}=\epsilon D_{d_0}-\rho_1,\\
+ \rho_\pm&=\tfrac{\epsilon}{4}(D_{d_+}-D_{d_-})\ \pm\tfrac12 f_x .
+\end{align*}
+Indeed one inverts the preceding expressions in each series after
+multiplication by \(\epsilon\). The only undetermined vector in a
+proper series is \(f_x=\rho_+-\rho_-\) for a Suzuki centralizer.
+The signs naming this pair will be specified by a single pure
+unipotent value, independently of \(\epsilon\).

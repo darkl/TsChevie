@@ -1,0 +1,102 @@
+\section{The boundary field}
+
+The hypothesis \(m>0\) in \cite{HH} requires an independent
+argument at the boundary. We give a short verification against
+the two ATLAS tables in \cite{Atlas}. All table positions in
+this section are \emph{one-based}. The symbols \(u_i,\chi_i\)
+retain the previous conventions.
+
+\begin{proposition}
+At \(Q=2\) the formulas give all 29 irreducibles of the group
+of order \(35\,942\,400\). Its derived subgroup of order
+\(17\,971\,200\) has 22 irreducibles.
+\end{proposition}
+
+\begin{proof}
+There are only four semisimple orbits, of orders \(1,3,5,13\)
+and types \(1,5,10,18\). Indeed the torus orders in type order
+are \(1,3,1,5,5,1,25,9,3,1,13\). In the two square tori of
+orders 25 and 9, the relative orbits of the central points
+of types 10 and 5 exhaust the nonidentity points. Their sizes
+are \(96/4=24\) and \(48/6=8\). The same argument in the
+tori of orders \(3,5,13\) gives \(2,4,12\). Equivalently the
+ATLAS power maps have one class of each nontrivial odd order.
+The smaller centralizers have orders \(216,100,13\).
+In particular \(\Sz(2)\) has order 20 and the two cuspidals in
+the formulas have degree one.
+
+Here is a reproducible equality test using only small matrices.
+Order the classes as \(u_0,\ldots,u_{18}\), then the type 5
+classes (identity, transvection, regular marks \(0,1,2\)), the
+type 10 classes (identity, involution, marks \(+,-\)), and
+the type 18 class. The corresponding positions of
+\texttt{2F4(2)'.2} are
+\[
+\begin{gathered}
+ 1,2,3,18,19,6,21,5,7,20,22,10,11,12,23,26,27,17,16,\\
+ 4,9,14,24,25,\quad 8,13,28,29,\quad 15 .
+\end{gathered}
+\]
+For each torus start with \(R_T(1)=
+(X^{\mathsf t} A_P)_T\), computed from the pure Green functions
+and the small matrices of Section 1. For a nonidentity dual
+parameter keep the pure entries and multiply every remaining
+entry by \(-1/(|T|-1)\). This follows from the transitivity
+just proved and the zero sum of a nontrivial linear character.
+In the order of ordinary slots \(0,\ldots,20\), followed by
+\((1,\lambda,\St)\), \((1,+,-,\St)\) and the regular series,
+the row positions obtained by substitution are
+\[
+\begin{gathered}
+ 1,29,14,8,20,10,9,13,6,28,2,4,27,7,5,17,19,11,23,21,3,\\
+ 12,22,26,\quad 15,16,18,25,\quad24 .
+\end{gathered}
+\]
+In particular the last eight degrees are
+\(325,650,2600,351,351,351,1404,675\). In the type 10
+difference \(K_x=-1\), so that the two mixed entries are
+\(-2\ii,2\ii\). These permutations give equality entry by entry
+in \(\Q(\ii,\sqrt3)\), including the pure columns. They certify
+the specialization without an assumption on generic simplicity.
+The registration of cubic and fourth-root signs is a choice of
+marks, as above.
+
+For completeness write \(D=G'\) and \(\tau=\chi_{10}\), the
+nontrivial linear character. The classes in \(D\) occupy the
+first 17 full-group positions. Multiplication by \(\tau\) gives
+12 pairs of irreducibles and five fixed characters of distinct
+degrees
+\[
+                    52,\quad1248,\quad1404,\quad2600,\quad4096 .
+\]
+By Clifford theory each pair restricts to one irreducible and
+each fixed row \(\rho\) restricts to a sum of two. This gives
+\(12+10=22\).
+\end{proof}
+
+\paragraph{Values on the derived subgroup.}
+The only full positions which split in \(D\) are \(12,14,15,16,17\),
+respectively \(u_{13}\), the real regular type 5 class, the
+type 18 class, and \(u_{18},u_{17}\). Choose one lift of each
+as positive, using inverse positive lifts at 16 and 17.
+For each such position \(j\) write \(b_j\) for \(1,-1\) on
+its two lifts and zero elsewhere. The two constituents of a
+fixed row are
+\(\tfrac12(\rho|_D\pm\Delta_{\rho(1)})\), with
+\[
+\begin{aligned}
+ \Delta_{52}&=2\ii\sqrt2\,(b_{16}-b_{17}),&
+ \Delta_{1248}&=2\sqrt3\,b_{14},\\
+ \Delta_{1404}&=2\sqrt2\,(b_{16}+b_{17}),&
+ \Delta_{2600}&=4b_{12},&
+ \Delta_{4096}&=\sqrt{13}\,b_{15}.
+\end{aligned}
+\]
+These are the five differences in the ATLAS table
+\texttt{2F4(2)'} with its stored fusion. More explicitly the
+positive and negative lifts of the five positions in order
+are \((12,13),(15,16),(17,18),(19,21),(20,22)\) in that table.
+Subtract rows \((2,3),(12,13),(16,17),(18,19),(22,21)\)
+in degree order. The order-16 signs follow also from inversion.
+This supplies the extra information required for \(D\);
+a full-group Jordan mark alone cannot specify a split lift.
