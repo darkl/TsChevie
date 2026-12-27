@@ -392,6 +392,11 @@ export {
   halfSpinObstruction,
   type HalfSpinDeterminant,
 } from './irreducible/assembly/HalfSpinLevi.js';
+export type {
+  RegularSpinUniformInput,
+  RegularSpinUniformExpression,
+  RegularSpinUniformSpecialization,
+} from './irreducible/assembly/RegularUniform.js';
 export {
   regularSpinExpression,
   type RegularSpinVectorInput,
@@ -400,6 +405,11 @@ export {
   type RegularSpinInductionExpression,
   type RegularSpinRestriction,
 } from './irreducible/assembly/RegularExpression.js';
+export {
+  stableHalfSpinExpression,
+  type StableHalfSpinExpression,
+  type StableHalfSpinChoice,
+} from './irreducible/assembly/StableExtensions.js';
 export {
   regularSpinValue,
   stableHalfSpinValues,

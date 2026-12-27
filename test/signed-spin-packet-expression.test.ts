@@ -214,9 +214,18 @@ it('prepares the marked chain polynomials before specialization and agrees with 
   const result = prepared.specialize(options(9));
   expect(calls).toBe(4);
   for (const fieldSize of [9, 17]) {
-    expect(prepared.specialize(options(fieldSize))).toEqual(
-      packet.specialize({ ...options(fieldSize), ...comparison }),
-    );
+    const marked = prepared.specialize(options(fieldSize));
+    expect(marked).toEqual(packet.specialize({ ...options(fieldSize), ...comparison }));
+    const direct = api.mixedSpinCharacter(fieldSize, {
+      ...comparison,
+      symbol: label.symbol,
+      multiplier: new Rational(0),
+      exceptional: { phase: new Rational(1, 4), partition: label.exceptional },
+    });
+    if (direct.kind !== 'spinor') {
+      throw new Error('Expected an odd-dimensional comparison');
+    }
+    expect(marked.polynomials).toEqual(direct.values(point, point.column));
   }
   expect(result.differences).toEqual([one.shift(3.5).scale(-1)]);
   expect(result.values.map((v) => v.toBigInt())).toEqual([-1116n, 1071n]);

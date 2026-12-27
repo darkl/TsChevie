@@ -58,7 +58,12 @@ function derivedFrame(group: RootDatum, even: boolean): RationalMatrix {
   );
 }
 
-function extensionFrame(ambient: RootDatumCoset, even: boolean, graph: boolean): RationalMatrix {
+/** Validate both the full paired basis and its finite Frobenius on a central extension. */
+export function extensionFrame(
+  ambient: RootDatumCoset,
+  even: boolean,
+  graph: boolean,
+): RationalMatrix {
   const group = ambient.W;
   const n = group.semisimpleRank * 2 + Number(!even);
   let name: 'gspin' | 'gpin' = 'gpin';

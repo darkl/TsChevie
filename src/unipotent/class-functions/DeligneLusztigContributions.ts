@@ -21,7 +21,7 @@ interface ConnectedGreenContributions {
 
 // A label can be ambiguous. Match the original pair when supplied and
 // require uniqueness before selecting a Green column, even for a missed torus.
-function uniqueColumn(
+export function uniqueColumn(
   pairs: readonly (readonly [number, number])[],
   names: readonly string[],
   selected: string | DeligneLusztigUnipotentClassIndex,

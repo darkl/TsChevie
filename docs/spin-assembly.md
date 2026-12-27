@@ -22,7 +22,7 @@ specialize the polynomial.
 | Spin and finite image classes                      | [`spinClassCatalog`](spin-class-catalog.md)                                              | Class sizes, multiplicities and marked representatives |
 | Full rational half-spin classes                    | [`halfSpinFamilies` and `halfSpinClasses`](half-spin-classes.md)                         | Marked representatives and sizes on both cosets        |
 | Finite PΩ and half-spin images                     | [`spinClassFusion`](spin-class-fusion.md)                                                | Central class orbits and centralizer orders            |
-| Regular embedding with two central coordinates     | `regularSpinValue`                                                                       | One value with the prescribed central character        |
+| Regular embedding with two central coordinates     | [`regularSpinExpression`](#regular-embeddings)                                           | One value with the prescribed central character        |
 | Half-spin                                          | [Diagonal orbits and extensions](#diagonal-orbits-and-extensions)                        | An induced row or two extensions                       |
 
 The spectrum determines which sum or pair to evaluate. The class marks
@@ -766,10 +766,20 @@ to keep the quotient torus and signed comparison in the same frame.
    Choose either zero-based member. The induced character is the sum
    on the image and zero outside. You can also supply the two indices
    of an independently marked orbit.
-2. For a member fixed by both diagonal actions, `stableHalfSpinValues`
-   evaluates (34.1) from a regular-embedding row at $t^e g$ where $F(t)=vt$.
-   Supply the central value at $t^2$ and the phase of the chosen square root.
-   Changing the root interchanges the two extensions.
+2. For a member fixed by both diagonal actions, use `stableHalfSpinExpression`
+   with a vector or uniform [regular embedding](#regular-embeddings)
+   expression at $t^e g$ where $F(t)=vt$. Mark `quotient` by $\eta$,
+   `volume` by $e$ and `rootSign` by $\pm1$. In (34.1) the first root
+   $\gamma$ has the chosen sign relative to halving the turn in $[0,1)$.
+   The ordered extensions multiply the common value by $\gamma^{-e}$
+   and $(-\gamma)^{-e}$. In `polynomialValues(options, square)` give
+   the integral weight of the actual central character and digits for
+   $t^2$. Indeed $v$ has central coordinates $(\eta/2,1/2)$ in turns,
+   so the digits have parity $(\eta,1)$ and the weight kills this pair.
+   For a uniform row the weight must agree with the pullback along
+   $(R,t)\mapsto(R,2t;t,\ldots,t)$. The vector route needs the weight
+   after the inverse twist. With the square and root already evaluated
+   use `stableHalfSpinValues`.
 3. For a stable member of a spinor pair, use [half-spin pairs and matching
    forks](half-spin.md) or the [quadratic fork](orthogonal-spin-return.md#equal-rows-and-half-spin-descent).
    The additional `blocks` use the selected Levi frame. On the nonlifting
@@ -873,15 +883,60 @@ for the split or twisted frame. Let $s=m+2a$ be the scalar exponent
 of the GSpin row with reduced multiplier digit $m$ and norm twist $a$.
 First require $w_0-s=(q-1)\ell$ for an integer $\ell$. Then require
 
-$
+$$
 2(w_1-L\ell)\equiv ns+v\pmod 4,
-$
+$$
 
 where $2n$ is the dimension and $v$ is the [volume exponent](#reading-the-central-congruences).
 Indeed the second generator of the intersection has $t=1/2$ and
 $R=-L/(2(q-1))$. In $J$ this is $V_0$ times the scalar $R+n/4$.
 Equating the two turns gives the displayed test even if those two factors
 are separately nonrational.
+
+### Uniform characters on the two-centre lattice
+
+Use `kind: 'uniform'` with the full `gpin` datum. Supply the dual root
+indices and one marked entry per rational torus class of the connected
+dual centralizer, as in [faithful Spin](faithful-spin.md). Include zero
+multiplicities. The class mark gives its own vanishing roots, a word
+for the rational return and a connected unipotent column. The following
+example uses a regular dual point and a class with centralizer of type A₁.
+
+```ts
+import { regularSpinExpression, rootdatum } from 'tschevie';
+
+const value = regularSpinExpression({
+  kind: 'uniform',
+  group: rootdatum('gpin', 8),
+  dualRoots: [],
+  tori: [{ word: [], normalizerOrder: 1n, multiplicities: [1n] }],
+  column: { roots: [2], unipotent: '2' },
+});
+console.log(value.terms.length, value.terms[0].theta.denominator.toString());
+```
+
+```text
+96 q - 1
+```
+
+With $E_0$ the first torus return and $H$ the class return, let
+$x=(qE_0^t-I)^{-1}k$ and $y=(qH-I)^{-1}j$. The integral inputs
+`character` and `digits` give $k$ and $j$. Their charts are
+`dual` and `point`. The vanishing roots on each side must be exactly
+the ones in `conditions`. Each $x^t(qE-I)$ must be integral with odd
+scalar weight, retaining the covering sign.
+
+Both centralizers are connected in this regular embedding. Hence each
+left coset $W(C)w$ gives one possible point $w^{-1}y$. It contributes
+precisely if $wEw^{-1}H^{-1}$ belongs to $W(C)$, and that relative
+word selects the Green row. Pair the coefficient with
+$x^t(qE-I)w^{-1}y$ turns. Changing either lift by a lattice vector
+changes the turn by an integer, by the return condition and integrality
+of the torus weight. This gives the same transports as evaluating
+`connectedValue` at a fixed field. The orbit norm test excludes a
+proper projection or constituent sum.
+
+### Specialized inputs
 
 For already specialized data `regularSpinValue` uses the three cases of Proposition 34.3 of the manuscript
 (`manuscript/assembly.tex` in the source tree).

@@ -181,6 +181,22 @@ it('orders the extensions of the split GSO4 multiplier on the nonlifting coset b
   expect(a.toCanonical(1)).toEqual([[0, ['-1']]]);
   expect(b).toEqual(a.scale(-1));
   expect(stableHalfSpinValues(input, { ...mark, gamma: half })).toEqual([b, a]);
+  const source = api.regularSpinExpression({ kind: 'vector', expression });
+  for (const quotient of [0, 1] as const) {
+    const fixed = { quotient, volume: 1 } as const;
+    const square = { digits: [quotient, 1], weight: [0, 2] };
+    const positive = api.stableHalfSpinExpression(source, { ...fixed, rootSign: 1 });
+    const negative = api.stableHalfSpinExpression(source, { ...fixed, rootSign: -1 });
+    expect(positive.square.theta.denominator).toEqual(api.q.sub(1));
+    expect(positive.polynomialValues(specialization, square)).toEqual([a, b]);
+    expect(negative.polynomialValues(specialization, square)).toEqual([b, a]);
+    expect(() =>
+      positive.polynomialValues(specialization, { ...square, digits: [1 - quotient, 1] }),
+    ).toThrow(/cocycle/);
+    expect(() => positive.polynomialValues(specialization, { ...square, weight: [0, 1] })).toThrow(
+      /volume/,
+    );
+  }
   expect(() => stableHalfSpinValues(input, { ...mark, gamma: new Rational(1, 4) })).toThrow(
     /square/,
   );

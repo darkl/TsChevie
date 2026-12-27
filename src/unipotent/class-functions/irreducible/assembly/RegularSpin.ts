@@ -1,7 +1,8 @@
 import { CyclotomicHalfPolynomial as Polynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { Rational, integer } from '../../../../algebra/Rational.js';
+import { type Rational, integer } from '../../../../algebra/Rational.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import { centralPairing } from '../../symbolic/CentralTorus.js';
 import { markedVectorValue } from '../graph/GraphSpinOrdinary.js';
 import type { GSOCharacterExpression } from '../gso/GSOCharacterExpression.js';
 import { spinColumnValue } from '../half-spin/HalfSpinSeries.js';
@@ -64,19 +65,7 @@ function pair(q: bigint, central: SpinCentralPairing, scalar?: bigint): Cyclotom
   if (scalar !== undefined && (integer(weights[0]) - scalar) % (q - 1n) !== 0n) {
     throw new RangeError('The central weight disagrees with the general spin scalar character');
   }
-  let angle = new Rational(0);
-  for (const [j, row] of matrix.entries()) {
-    const fixed = phases[0]
-      .mul(integer(row[0]))
-      .add(phases[1].mul(integer(row[1])))
-      .mul(q)
-      .sub(phases[j]);
-    if (fixed.denominator !== 1n) {
-      throw new RangeError('Use a rational point for this central Frobenius');
-    }
-    angle = angle.add(phases[j].mul(integer(weights[j])));
-  }
-  return centralPhase(angle);
+  return centralPhase(centralPairing(q, matrix, weights, phases));
 }
 
 /**
@@ -148,7 +137,11 @@ export function stableHalfSpinValues(
   if (volume !== 0 && volume !== 1) {
     throw new RangeError('Choose the lifting or nonlifting coset');
   }
-  const value = regularSpinValue(argument);
+  return orderedExtensions(regularSpinValue(argument), volume, gamma);
+}
+
+/** Apply the two inverse square roots of (34.1) to the marked extension value. */
+export function orderedExtensions(value: Polynomial, volume: 0 | 1, gamma: Rational): Pair {
   if (volume === 0) {
     return Object.freeze([value, value]);
   }

@@ -133,10 +133,11 @@ The exact named-variable coefficient ring lives in
 
 ## Unipotent computation
 
-`src/unipotent/index.ts` defines the public entry point. Its four named lists in
-`class-functions/` cover catalogs (`CatalogExports.ts`), character formulas
-(`CharacterExports.ts`), Spin and its variants (`SpinExports.ts`) and
-triality (`TrialityExports.ts`).
+`src/unipotent/index.ts` defines the public entry point. Its named lists in
+`class-functions/` cover catalogs (`CatalogExports.ts`), classical
+characters and shared tori (`CharacterExports.ts`), exceptional
+characters (`ExceptionalCharacterExports.ts`), Spin and its variants
+(`SpinExports.ts`) and triality (`TrialityExports.ts`).
 Only named exports in those lists reach the package. The family contracts
 and finite-field validation sit beside the entry point.
 
@@ -551,7 +552,10 @@ and cycle assignments in `spin/SpinReturnTori.ts`.
 The [marked spectrum evaluator](spin-assembly.md) in `irreducible/assembly/`
 uses `SpinSlots.ts` for the decorated negation test. `GeneralSpinCharacter.ts`
 applies the scalar pairing and `SpinPacket.ts` selects the ordered restriction.
-`RegularSpin.ts` handles both central coordinates of a regular embedding.
+In `assembly/`, `RegularExpression.ts` shares the central pairing with triality
+through `symbolic/CentralExpression.ts`. `RegularUniform.ts` pairs full-lattice
+torus weights and connected Green rows. `StableExtensions.ts` applies both
+roots of the central square using the ordering of `RegularSpin.ts`.
 `HalfSpinLevi.ts` computes the two obstructions and `HalfSpinFree.ts` assigns
 the free primaries before removing their geometric scalars.
 
@@ -560,7 +564,8 @@ For [formal Spin packets](spin-assembly.md#signed-spin-packets-on-a-residue-clas
 their pairing in turns for GSpin and Spin. `spin-packets/PacketShape.ts`
 uses the fixed return frame for both covering signs. `spin-exchange/ExchangeSpectrum.ts`
 supplies the ordinary sums and signed determinants with the same coordinates
-on each four-set. `spin-packets/PacketAssignments.ts` places the cycles
+on each four-set. `spin-exchange/PrimitiveComparisons.ts` collects the marked
+chain and graph tests for later starting indices. `spin-packets/PacketAssignments.ts` places the cycles
 on rational primaries, using the same orbit enumeration for fixed and free
 factors. `paired/PairedWords.ts` orders the cycles for both formal and
 specialized traces.

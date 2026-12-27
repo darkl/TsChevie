@@ -3,6 +3,8 @@ import { integer, Rational } from '../../../algebra/Rational.js';
 import { torus } from '../../../rootdata/RootDatumConstructors.js';
 import { moduloOne, pairing } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 
+type IntegralAction = readonly (readonly (number | bigint)[])[];
+
 /** Finite Frobenius on columns of central point coordinates, including a trivial torus. */
 export function centralFrobenius(rank: number, action?: Matrix): Matrix {
   const matrix = action ?? identity(rank);
@@ -22,7 +24,7 @@ export function centralFrobenius(rank: number, action?: Matrix): Matrix {
  */
 export function torusDiscrepancy(
   q: bigint,
-  action: Matrix,
+  action: IntegralAction,
   point: readonly Rational[],
 ): readonly Rational[] {
   return action.map((row, i) => pairing(row, point).mul(q).sub(point[i]));
@@ -39,7 +41,7 @@ export function rationalTorusPoint(q: bigint, action: Matrix, point: readonly Ra
 /** Pair a torus weight with a rational point or with a lift of prescribed discrepancy. */
 export function centralPairing(
   q: bigint,
-  action: Matrix,
+  action: IntegralAction,
   weight: readonly (number | bigint)[],
   point: readonly Rational[],
   discrepancy?: readonly Rational[],

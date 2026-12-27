@@ -4,8 +4,14 @@ import { Rational } from '../../../../algebra/Rational.js';
 import { graphReference, graphResidues, primitiveSymbol } from '../graph/GraphSpinCalibration.js';
 import { chainSign, chainSubgroup } from '../mixed/MixedSpinCalibration.js';
 import { mixedSeed } from '../mixed/MixedSpinOrder.js';
-import type { MixedSpinTest, MixedSpinTestMarks } from '../mixed/MixedSpinTypes.js';
+import type {
+  MixedSpinPosition,
+  MixedSpinTest,
+  MixedSpinTestMarks,
+} from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
+import type { ExchangedSpinStart } from '../spin-packets/PacketAssignments.js';
+import type { PairedSpinTransport } from '../paired/PairedSpinTypes.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
 import {
   packetPoint,
@@ -155,7 +161,7 @@ function markedPoint(request: MixedSpinTest, marks: MixedSpinTestMarks): SignedS
   }
   return {
     ...point,
-    transportTuple(tuple) {
+    transportTuple(tuple: MixedSpinPosition<ExchangedSpinStart>): PairedSpinTransport {
       const primaries = tuple.primaries.map(({ block, primary, degree, size }) => {
         const sign = request.primary[primary].eigenvalue;
         const phase = new Rational(1 - sign, 4);

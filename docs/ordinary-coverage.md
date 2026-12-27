@@ -26,8 +26,9 @@ even when there is no iterator over those inputs.
 | [GO, GSO, PSO and PGO](orthogonal-similitudes.md)                                    | `gsoCharacterExpression`, `goCharacterExpression`, `projectiveOrthogonalCharacterExpression`, `pgoCharacterExpression`               | `goClassTypes` and `pgoClassTypes` fuse full orbits. Keep the connected representative for GSO and PSO. `goCharacterParameters` takes an SO row.                                                                                                     |
 | [Full even-dimensional isometries in characteristic two](even-outer-classes.md)      | `evenOrthogonalFullClassTypes` and `evenOrthogonalSimilitudeCharacterExpression`                                                     | Both Dickson components, full isometries and scalar variants. Keep the native rational labels on a twisted D return.                                                                                                                                 |
 | [Spin, GSpin, Ω and PΩ](spin-assembly.md)                                            | `vectorSpinCharacterExpression`, `faithfulGSpinCharacterExpression`, `faithfulSpinPacketExpression` and `signedSpinPacketExpression` | Odd-field [row](spin-character-catalog.md) and [class](spin-class-catalog.md) families for Spin and its images. Supply the lift, ordered spectrum and local comparisons. GSpin uses the supplied norm and twist. At two use the compatible SO frame. |
+| [Regular Spin embedding](spin-assembly.md#regular-embeddings)                        | `regularSpinExpression`                                                                                                              | Choose the vector, individual uniform or induced route. Supply full torus data on the uniform route and keep both central generators for induction.                                                                                                  |
 | [Both half-spin quotients](half-spin-classes.md)                                     | `halfSpinFamilies`, image expressions and the [quotient-torus formula](spin-character-catalog.md#symbolic-quotient-tori)             | Separate the finite Spin image from both cosets of the rational quotient. Supply the volume kernel, diagonal comparison and independent Levi obstruction. At two use the induced SO identification.                                                  |
-| [Triality](triality-character-values.md)                                             | Series-specific expressions on `trialityJordanClass` and owned torus classes                                                         | Both graph orientations. Supply the dual series and mark. The centralizer of the square separates the exceptional pair.                                                                                                                              |
+| [Triality](triality-character-values.md)                                             | Series expressions on `trialityJordanClass` and owned tori, `trialityCentralTransport(group).expression(row)`                        | Both graph orientations. Supply the dual series and mark. The centralizer of the square separates the exceptional pair.                                                                                                                              |
 
 The [classical API reference](coverage.md#remaining-classical-ordinary-character-scope)
 lists individual constructors and the [intermediate type A example](coverage.md#select-a-row-and-class-before-choosing-the-field)
@@ -82,13 +83,22 @@ For a browser client, keep the following operations separate.
    package uses ESM and BigInt. A user interface needs its own
    serialization of labels, conditions and comparison marks.
 
+## Keeping central phases and signs symbolic
+
+- In a [regular embedding](spin-assembly.md#regular-embeddings) or
+  [triality product](central-descent.md#triality-with-a-central-torus),
+  retain the chart $N/d=(qF-I)^{-1}$. Supply the integral weight and
+  point digits in that chart at specialization. A uniform row carries
+  both ambient charts and its root conditions. On a stable half-spin
+  extension keep the volume kernel and the sign of the square root.
+- For [later exterior lines](mixed-spin.md#later-primitive-signs)
+  pass the marked subgroup at construction. The packet records the
+  ordinary and signed comparison polynomials. Evaluate divisibility
+  or algebraic integrality at the selected field. Keep each chain in its
+  original position, including chains of equal length.
+
 ## Bounded gaps
 
-- **Field-free assembly.** `regularSpinValue` for the two-centre embedding
-  and [`trialityCentralTransport`](central-descent.md#triality-with-a-central-torus)
-  use specialized phase data for the final pairing. Later [primitive Spin signs](mixed-spin.md#later-primitive-signs)
-  consume marked subgroup columns at specialization. A formal adapter
-  must carry these phases and comparison inputs until evaluation.
 - **Selection.** The classical routes above with supplied spectra need
   generators of compatible dual orbit shapes for an automatic picker.
   A common adapter can expose branch conditions, row and class families,

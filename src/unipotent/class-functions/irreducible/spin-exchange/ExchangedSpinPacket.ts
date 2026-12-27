@@ -24,7 +24,6 @@ import {
   type FaithfulSpinPacketRow,
   type FaithfulSpinPacketTerm,
 } from '../spin-packets/PacketTerms.js';
-import { primitiveResolver } from './VectorDifferences.js';
 import {
   primitiveComparisons,
   preparedSigns,
@@ -47,7 +46,9 @@ import {
 
 /** A specialization of an ordered packet. Later mixed primitives use the
  * supplied SO columns of the even chain subgroup in (30.6). */
-export type SignedSpinSpecialization = DeligneLusztigExpressionSpecialization & SpinPrimitiveMarks;
+export interface SignedSpinSpecialization
+  extends DeligneLusztigExpressionSpecialization,
+    SpinPrimitiveMarks {}
 
 /** Exact ordered constituents and their signed differences on the chosen field. */
 export interface SpecializedExchangedSpinPacket extends SpecializedFaithfulSpinPacket {
@@ -126,19 +127,18 @@ export class ExchangedSpinPacketExpression {
   #resolve(options: SignedSpinSpecialization) {
     const { q, values } = packetValues(this, options);
     const residues = exchangeResidues(this.#spectrum, q, options.character);
-    let signs = primitiveResolver(this.#spectrum, q, options.calibrationPoint);
-    if (this.primitiveComparisons.length !== 0) {
-      if (options.calibrationPoint !== undefined) {
-        throw new RangeError('The subgroup comparisons are already marked');
-      }
-      signs = preparedSigns(this.primitiveComparisons, q);
+    let tests = this.primitiveComparisons;
+    if (tests.length === 0) {
+      tests = primitiveComparisons(this.#spectrum, this.differences, options);
+    } else if (options.calibrationPoint !== undefined) {
+      throw new RangeError('The subgroup comparisons are already marked');
     }
     const all = packetPolynomials(
       [...this.rows, ...this.differences.map((terms) => ({ terms }))],
       q,
       values,
       residues,
-      signs,
+      preparedSigns(tests, q),
     );
     return {
       fieldSize: q,

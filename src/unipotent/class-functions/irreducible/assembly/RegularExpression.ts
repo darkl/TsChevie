@@ -30,6 +30,11 @@ import {
 import { faithfulGSpinSpectrum } from '../spin-expressions/FaithfulGSpinSpectrum.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
 import type { SpinCentralPairing } from './RegularSpin.js';
+import {
+  regularUniformExpression,
+  type RegularSpinUniformExpression,
+  type RegularSpinUniformInput,
+} from './RegularUniform.js';
 
 /** Positive covering sign. Supply the connected similitude value on the common cover. */
 export interface RegularSpinVectorInput {
@@ -232,9 +237,14 @@ export function regularSpinExpression(input: RegularSpinVectorInput): RegularSpi
 export function regularSpinExpression(
   input: RegularSpinInductionInput,
 ): RegularSpinInductionExpression;
+/** Pair a faithful uniform row with an embedded connected class on the full lattice. */
+export function regularSpinExpression(input: RegularSpinUniformInput): RegularSpinUniformExpression;
 export function regularSpinExpression(
-  input: RegularSpinVectorInput | RegularSpinInductionInput,
-): RegularSpinVectorExpression | RegularSpinInductionExpression {
+  input: RegularSpinVectorInput | RegularSpinInductionInput | RegularSpinUniformInput,
+): RegularSpinVectorExpression | RegularSpinInductionExpression | RegularSpinUniformExpression {
+  if (input.kind === 'uniform') {
+    return regularUniformExpression(input);
+  }
   if (input.kind === 'vector') {
     return vector(input);
   }

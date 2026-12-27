@@ -116,7 +116,10 @@ const zero = new CyclotomicHalfPolynomial([]);
 // On the identity the torus weight is 1 and the product of the
 // ambient and torus rank signs is det(w). The full central directions
 // occur in both orders. This calculation needs no Green table.
-function fibreDegree(frame: SpinFrame, terms: readonly SpinTorusTerm[]): ValuePolynomial {
+export function fibreDegree(
+  frame: Pick<SpinFrame, 'group' | 'ambient'>,
+  terms: readonly Pick<SpinTorusTerm, 'torus' | 'coefficient'>[],
+): ValuePolynomial {
   const primePart = connectedOrderPolynomial(frame.ambient).shift(-frame.group.N);
   return polynomialCombination(
     terms.map(({ torus, coefficient }) => {

@@ -64,7 +64,22 @@ function markedCentralizer(
 ): Pick<SpinCentralizerData, 'rankSign' | 'componentOrder'> {
   const dual = frame.group.dual();
   const centralizer = new SemisimpleCentralizer(dual, new SemisimpleElement(dual, frame.logarithm));
-  const based = new RootDatumCoset(centralizer.connected, transpose(tori[0].F));
+  const { based, rankSign } = connectedActions(frame.ambient, centralizer.connected, tori, entries);
+  const componentOrder = safeNumber(descendComponents(centralizer, based).fixedOrder);
+  return { componentOrder, rankSign };
+}
+
+/** Check the embedded connected rational frame and compute the common rank sign. */
+export function connectedActions(
+  ambient: RootDatumCoset,
+  connected: SpinFrame['group'],
+  tori: readonly RootDatumSubcoset[],
+  entries: readonly SpinTorusData[],
+) {
+  if (entries.length === 0) {
+    throw new RangeError('Supply the connected torus classes of one dual centralizer');
+  }
+  const based = new RootDatumCoset(connected, transpose(tori[0].F));
   const seen = new Set<string>();
   for (const [i, torus] of tori.entries()) {
     const key = JSON.stringify(torus.F);
@@ -73,28 +88,27 @@ function markedCentralizer(
     }
     seen.add(key);
     const order = entries[i].normalizerOrder;
-    if (order <= 0n || centralizer.connected.orderBigInt % order !== 0n) {
+    if (order <= 0n || connected.orderBigInt % order !== 0n) {
       throw new RangeError('A connected normalizer order must divide the connected Weyl order');
     }
     if (i === 0) {
       continue;
     }
-    const other = new RootDatumCoset(centralizer.connected, transpose(torus.F));
+    const other = new RootDatumCoset(connected, transpose(torus.F));
     if (!equalMatrices(based.F, other.F)) {
       throw new RangeError('All torus words must mark the same rational dual class');
     }
   }
-  const componentOrder = safeNumber(descendComponents(centralizer, based).fixedOrder);
   // In finite order, each nonreal eigenvalue contributes with its
   // conjugate. The constant of det(qI-F) is the split-rank sign.
   const sign =
-    characteristicPolynomial(frame.ambient.F).coefficient(0) *
+    characteristicPolynomial(ambient.F).coefficient(0) *
     characteristicPolynomial(based.F).coefficient(0);
   let rankSign: 1 | -1 = 1;
   if (sign === -1n) {
     rankSign = -1;
   }
-  return { componentOrder, rankSign };
+  return { based, rankSign };
 }
 
 // Every component acts by an isometry preserving the uniform subspace.
@@ -148,6 +162,24 @@ export function spinUniformity(
   } else {
     centralizer = markedCentralizer(frame, tori, entries);
   }
+  const { coefficients, ...summary } = uniformCoefficients(entries, centralizer, !('tori' in data));
+  const terms = coefficients.map(({ index, coefficient }) =>
+    Object.freeze({
+      torus: tori[index],
+      character: characters[index],
+      normalizerOrder: entries[index].normalizerOrder,
+      coefficient,
+    }),
+  );
+  return { ...summary, terms: Object.freeze(terms) };
+}
+
+/** Check mass and projection norm independently of the torus coordinates. */
+export function uniformCoefficients(
+  entries: readonly SpinTorusData[],
+  centralizer: Pick<SpinCentralizerData, 'componentOrder' | 'rankSign'>,
+  checkMembers: boolean,
+) {
   const { componentOrder, rankSign } = centralizer;
   const orbitSize = entries[0].multiplicities.length;
   if (orbitSize === 0 || componentOrder % orbitSize !== 0) {
@@ -155,7 +187,7 @@ export function spinUniformity(
   }
   let mass = new Rational(0);
   let orbitNorm = new Rational(0);
-  const terms: SpinTorusTerm[] = [];
+  const coefficients: { index: number; coefficient: Rational }[] = [];
   for (const [i, { normalizerOrder, multiplicities }] of entries.entries()) {
     if (normalizerOrder <= 0n || multiplicities.length !== orbitSize) {
       throw new RangeError(
@@ -167,15 +199,13 @@ export function spinUniformity(
     orbitNorm = orbitNorm.add(new Rational(trace * trace, normalizerOrder));
     if (multiplicities[0] !== 0n) {
       const coefficient = new Rational(BigInt(rankSign) * multiplicities[0], normalizerOrder);
-      terms.push(
-        Object.freeze({ torus: tori[i], character: characters[i], normalizerOrder, coefficient }),
-      );
+      coefficients.push({ index: i, coefficient });
     }
   }
   if (!mass.equals(1) || orbitNorm.sub(orbitSize).numerator > 0n) {
     throw new RangeError('Inconsistent connected torus mass or orbit norm');
   }
-  if (!('tori' in data)) {
+  if (checkMembers) {
     checkOrbit(entries, orbitSize, orbitNorm);
   }
   const constituentCount = componentOrder / orbitSize;
@@ -193,6 +223,6 @@ export function spinUniformity(
     orbitSize,
     orbitNorm,
     rankSign,
-    terms: Object.freeze(terms),
+    coefficients,
   };
 }

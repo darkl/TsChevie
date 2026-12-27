@@ -1,12 +1,7 @@
-import { Rational } from '../../../../algebra/Rational.js';
 import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { graphPullbackTerms } from '../graph/GraphSpinCharacter.js';
-import { mixedCalibration } from '../mixed/MixedSpinCalibration.js';
 import { mixedTerms, type MixedComponent } from '../mixed/MixedSpinLocal.js';
-import { mixedOrder } from '../mixed/MixedSpinOrder.js';
-import type { MixedSpinParameter } from '../mixed/MixedSpinTypes.js';
 import { mixedExpansion } from '../mixed/MixedSpinWeights.js';
-import type { Sign } from '../signed/SignedSpinTypes.js';
 import type { PacketVector, VectorOrder } from '../spin-packets/PacketShape.js';
 import type { FaithfulSpinPacketTerm, SpinPrimitiveSign } from '../spin-packets/PacketTerms.js';
 import { type PhaseTerm, sources } from './ExchangeSources.js';
@@ -72,33 +67,4 @@ export function vectorDifferences(
       contribution: t.contribution.scale(norm.mul(side * order.pairing)),
     })),
   ]);
-}
-
-/** Resolve only the requested signs at specialization. The tests depend on
- * the initial symbol and staircase, independently of all four-set residues. */
-export function primitiveResolver(
-  spectrum: ExchangeSpectrum,
-  field: bigint,
-  calibrationPoint: MixedSpinParameter['calibrationPoint'],
-): (rule: SpinPrimitiveSign) => Sign {
-  let resolve: ReturnType<typeof mixedCalibration> | undefined;
-  return (rule) => {
-    if (resolve === undefined) {
-      const { order } = spectrum;
-      let parameter: MixedSpinParameter = {
-        symbol: order.symbol.rows,
-        multiplier: new Rational(0),
-        maximumTerms: order.domain.maximumTerms,
-      };
-      if (order.core > 0) {
-        const partition = Array.from({ length: order.core }, (_, j) => order.core - j);
-        parameter = { ...parameter, exceptional: { phase: new Rational(1, 4), partition } };
-      }
-      if (calibrationPoint !== undefined) {
-        parameter = { ...parameter, calibrationPoint };
-      }
-      resolve = mixedCalibration(mixedOrder(field, parameter));
-    }
-    return resolve(rule.index, rule.seedSign);
-  };
 }

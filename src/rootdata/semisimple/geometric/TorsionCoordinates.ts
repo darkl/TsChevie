@@ -15,7 +15,10 @@ export function moduloOne(value: TorsionCoordinate): Rational {
 }
 
 /** Exact real-valued pairing before reduction modulo the integral cocharacter lattice. */
-export function pairing(character: readonly number[], coordinates: readonly Rational[]): Rational {
+export function pairing(
+  character: readonly (number | bigint)[],
+  coordinates: readonly Rational[],
+): Rational {
   return coordinates.reduce((sum, x, i) => sum.add(x.mul(character[i])), new Rational(0));
 }
 

@@ -159,7 +159,11 @@ The second lattice uses index 1.
 To compute both rows before choosing a field, give
 [`signedSpinPacketExpression`](docs/spin-assembly.md#signed-spin-packets-on-a-residue-class)
 a splitting spectrum, a marked class and the residue of `q` modulo eight.
-The formula retains the determinant coordinates and Gauss phase. For
+The formula retains the determinant coordinates and Gauss phase.
+Supply the [chain marks](docs/mixed-spin.md#later-primitive-signs) at
+construction to inspect the sign tests. For two central coordinates use
+[`regularSpinExpression`](docs/spin-assembly.md#regular-embeddings).
+For
 [central quotients](docs/spin-assembly.md#central-quotients-of-marked-packets),
 use `signedSpinCentre(label, residue)` to select the PΩ and half-spin
 kernels before evaluating a class. On the class side,
