@@ -1480,9 +1480,10 @@ generator or representative requires its orientation in these coordinates.
 Use [`oddE7Catalog({form, qMod12})`](e7-odd.md) for the adjoint,
 simply connected, simple or regular embedding group. The row list includes
 the ordered restrictions, scalar twist orbits, degrees and multiplicities.
-The class side supplies connected Jordan coordinates and scalar lift
-conditions. Full fusion of the marked inputs into quotient classes is
-separate.
+`columns` gives connected Jordan coordinates. [Rational families](e7-odd.md#rational-class-families)
+in `classes` include quotient fusion, diagonal lifts, sizes and multiplicities.
+On a fixed split fibre of the simple group the central translation
+test at `family.origin` selects the actual representative.
 
 The adjoint and regular-embedding evaluations include all ten quadratic
 targets, both cubic systems and the exceptional order-four pair.

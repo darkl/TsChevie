@@ -94,11 +94,46 @@ regular embedding's trivial connected row at b = 2 has value −1 on
 the central class of m = 2 at q = 5. Specialization verifies both points
 and the form conditions.
 
-## Marked inputs and current scope
+## Rational class families
 
-`columns` lists connected Jordan inputs. Several can represent the same
-class after scalar fusion, and choices on the cover can refine one input.
-Use `columns` to select an argument. Counting quotient classes also requires fusion of these labels.
+Use `columns` to work in a chosen connected Jordan frame. Use `classes`
+to enumerate rational families of the selected finite group. Each family
+accounts for scalar fusion, transport of returning factors and the D₄
+arm action. Sum `multiplicity` once per family, including each diagonal
+lift. The product of `centralizerOrder` and `classSize` is the group order.
+
+```ts
+const a = oddE7Catalog({ form: 'adjoint', qMod12: 5 });
+const family = a.classes.find((c) => c.column().coxeter === 1)!;
+const row = a.characters.find((r) => r.domain.type === 'E7' && r.label === 'χ1')!;
+const value = row.expression(family.column(), { lift: family.lift });
+```
+
+For C and G take admissible m in the interval from zero inclusive to
+`scalarPeriod` times N exclusive. A translating component that fixes
+the connected label halves the interval. On G it can simultaneously
+exchange the diagonal lifts, so keep the chosen m when using `lift`.
+For A and P the central scalar disappears. Take any admissible lift.
+
+In P a translating component can fix a split connected column. Then
+`family.origin` gives a reference column and `family.column(bit)` needs
+the action on its two G-lifts. Use 0 for preservation and 1 for exchange.
+Use the same bit for all families with that origin at the same point.
+For a rational transporter n returning zs to s and a comparison a of
+the unipotent origins, §2 sends a Lang cocycle c to
+`a⁻¹ n c n⁻¹ F(a)`. Compare its twisted conjugacy class with those of c
+and zc in the component group upstairs. A permutation of simple roots
+alone does not supply this comparison.
+
+Multiplying the cocycle by s interchanges the two outcomes, since
+n conjugates s to zs. This changes the quadratic sign or advances the
+Coxeter mark by one. Thus one member of each adjacent pair contributes
+two lifts and the other one. Counts, class sizes and centralizer orders
+are independent of the bit. The bit selects the actual column for each
+family. Any comparison between two active triples must refer to that
+same representative.
+
+## Marked inputs and current scope
 
 | Calculation            | Scope                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -264,5 +299,6 @@ and [characteristic three](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/G
 files. They compare all six odd branches of each of the
 [adjoint, simply connected and simple degree lists](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/index.html?LANG=en#E7ad)
 after aggregating equal degree polynomials. Counts and squared-degree sums
-also cover the regular embedding. These checks and individual entry tests
+also cover the regular embedding. The class tests compare the polynomials
+of §10 and sum the class sizes with multiplicity in all four groups. These checks and individual entry tests
 do not constitute a comparison against a full ordinary character table.

@@ -1,8 +1,8 @@
 import { q } from '../../../../../algebra/LaurentPolynomial.js';
-import { rowTimes } from '../../../../../algebra/Matrix.js';
 import { RationalLaurentPolynomial as Fraction } from '../../../../../algebra/RationalLaurentPolynomial.js';
-import { connectedRows, triality } from '../../e6/Jordan.js';
+import { connectedRows } from '../../e6/Jordan.js';
 import { frame } from '../Factors.js';
+import { classFamilies, transport, type OddE7ClassFamily } from './Fusion.js';
 import { columnsOf, type OddE7Column } from './Columns.js';
 import { oddE7Character, type OddE7Options, type OddE7Expression } from './Values.js';
 import type { OddE7Field } from './Green.js';
@@ -37,44 +37,10 @@ export interface OddE7Catalog {
   readonly characters: readonly OddE7Character[];
   /** Connected Jordan inputs, before fusing scalar translates or taking diagonal lifts. */
   readonly columns: readonly OddE7Column[];
+  /** Fused rational families, including diagonal lifts, class sizes and scalar multiplicities. */
+  readonly classes: readonly OddE7ClassFamily[];
 }
 
-// The component commutes with Frobenius. Permute entire returning factors.
-// A nontrivial diagram action on an individual label occurs only on split D₄.
-/** Connected-label action of the scalar translating component. */
-export function transport(
-  d: OddE7Domain,
-  dual: boolean = true,
-): (indices: readonly number[]) => readonly number[] {
-  const parts = frame(d);
-  if (d.component === undefined) {
-    return (v: readonly number[]) => v;
-  }
-  const roots = d.centralizer.W.simpleroots;
-  const image = roots.map((r) => {
-    const a = rowTimes(r, d.component!);
-    return roots.findIndex((s) => s.every((x, j) => x === a[j]));
-  });
-  const moves = parts.map((f) => {
-    const simple = f.cycle[0];
-    const j = parts.findIndex((t) => t.cycle.some((c) => c.includes(image[simple[0]])));
-    if (
-      d.armOrder === 1 &&
-      d.type.includes('D4') &&
-      simple.length === 4 &&
-      simple.some((i) => image[i] !== i)
-    ) {
-      const map = triality(
-        f,
-        simple.map((i) => simple.indexOf(image[i])),
-        dual,
-      );
-      return (v: readonly number[]) => map[v[j]];
-    }
-    return (v: readonly number[]) => v[j];
-  });
-  return (v: readonly number[]) => moves.map((move) => move(v));
-}
 function parents(domain: OddE7Domain) {
   const act = transport(domain);
   return connectedRows(frame(domain), domain.semisimpleDegree).map(({ label, indices, degree }) => {
@@ -152,7 +118,7 @@ function rows(d: OddE7Domain, form: OddE7Form) {
 }
 const cache = new Map<string, OddE7Catalog>();
 /**
- * Symbolic odd E₇ character labels. The adjoint and simple forms use
+ * Symbolic odd E₇ character and rational class families. The adjoint and simple forms use
  * defect-zero dual points. The two component signs give separate rows.
  * @example oddE7Catalog({form:'simple',qMod12:3}).characters.filter(r=>r.constituent===1)
  */
@@ -182,8 +148,13 @@ export function oddE7Catalog({
   if (form === 'regular') {
     size = new Fraction(order.mul(q.sub(1)));
   }
+  let classes: readonly OddE7ClassFamily[] | undefined;
   const result = Object.freeze({
     form,
+    get classes(): readonly OddE7ClassFamily[] {
+      classes ??= classFamilies(semisimple, form);
+      return classes;
+    },
     field: series[0].field,
     order: size,
     series: Object.freeze(series),

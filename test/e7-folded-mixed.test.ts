@@ -78,3 +78,33 @@ it('counts the split fibres including those supported only by primitive fourth r
   expect(count).toEqual(F.mul(2n * denominator));
   expect(split.some((c) => c.domain.type === 'A7' && c.label === '44+')).toBe(true);
 }, 180000);
+
+// At the identity return each position contributes one Gauss cube.
+// For the two inequivalent triples of D₆A₁ the stabilizers have types
+// B₄ and B₃ × A₁. This tests the relative sign before phase evaluation.
+it('retains both rational triple origins and all split torus positions', () => {
+  const g = cover();
+  const r = g.characters.find(
+    (r) =>
+      r.constituent === 1 && r.domain.type === 'T' && r.domain.centralizer.twistWord.length === 0,
+  )!;
+  const triple = g.columns.find(
+    (c) =>
+      c.domain.type === 'A1+A1+A1' &&
+      c.triples.length === 1 &&
+      c.domain.centralizer.twistWord.length === 0,
+  )!;
+  const pair = g.columns.find(
+    (c) => c.domain.type === 'A1+D6' && c.triples.length === 2 && c.label === '(11,1),2+',
+  )!;
+  expect(() => r.expression(pair)).toThrow(/relative sign/);
+  const sum = (c: typeof pair, tripleComparison: 1 | -1 = 1) =>
+    Array.from(mixedProjection(r, c, { tripleComparison })).reduce(
+      (v, t) => v.add(t.coefficient),
+      new Value([]),
+    );
+  expect(sum(triple)).toEqual(new Value([1152], 1.5));
+  for (const sign of [1, -1] as const) {
+    expect(sum(pair, sign)).toEqual(new Value([3 + sign * 12], 1.5));
+  }
+}, 180000);

@@ -2,7 +2,8 @@ import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/Cyclot
 import { Rational } from '../../../../../algebra/Rational.js';
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
 import { frame } from '../Factors.js';
-import { transport, type OddE7Character } from './Catalog.js';
+import type { OddE7Character } from './Catalog.js';
+import { transport } from './Fusion.js';
 import type { OddE7Column } from './Columns.js';
 import { gaussCube, slots } from './Comparison.js';
 import type { OddE7Domain } from './Domains.js';
