@@ -1,3 +1,4 @@
+export * from './class-functions/selection/index.js';
 export {
   UnipotentClasses,
   unipotentClasses,

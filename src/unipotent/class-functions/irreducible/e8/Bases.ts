@@ -129,9 +129,10 @@ export interface System {
 }
 
 /** Fixed centres in Smith coordinates. Remove the ambient identity once. */
-export function systems(odd: boolean): System[] {
+export function systems(odd: boolean, ambientOnly: boolean = false): System[] {
   const { modulus, fields } = centreBranches(odd);
   return bases
+    .filter(([record]) => !ambientOnly || record === 1)
     .filter(([, roots]) => odd || !roots.includes(119) || [1, 4, 6].some((i) => !roots.includes(i)))
     .map(([record, roots]) => {
       const { base, lines } = closure(roots);

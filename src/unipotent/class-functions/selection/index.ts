@@ -1,0 +1,40 @@
+import { reciprocal } from './Reciprocal.js';
+import { e8 } from './E8.js';
+import { linear } from './Linear.js';
+import { orbital, splitG2 } from './Tori.js';
+import type { OrdinaryGroup, OrdinaryCharacterSelector } from './Types.js';
+export type * from './Types.js';
+
+/**
+ * Open a symbolic catalog on a field branch, retaining its native parameter order.
+ * Pass the returned IDs to expression before choosing q. The result can be sent from a worker as JSON.
+ * @example
+ * const picker=ordinaryCharacterSelector({kind:'gl',dimension:3});
+ * picker.classes({limit:1}).items[0].capacities[0].required; // 3
+ */
+export function ordinaryCharacterSelector(input: OrdinaryGroup): OrdinaryCharacterSelector {
+  const group = Object.freeze({ ...input });
+  switch (group.kind) {
+    case 'gl':
+    case 'gu':
+      if (!Number.isSafeInteger(group.dimension) || group.dimension < 1) {
+        throw new RangeError('Choose a positive dimension');
+      }
+      return linear(group);
+    case 'sp':
+    case 'so-odd':
+      if (!Number.isSafeInteger(group.rank) || group.rank < 1) {
+        throw new RangeError('Choose a positive rank');
+      }
+      return reciprocal(group);
+    case 'plane':
+    case 'suzuki':
+      return orbital(group);
+    case 'g2':
+      return splitG2(group);
+    case 'e8':
+      return e8(group);
+    default:
+      throw new RangeError('Unsupported ordinary selection group');
+  }
+}

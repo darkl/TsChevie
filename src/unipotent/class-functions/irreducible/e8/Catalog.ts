@@ -1,3 +1,4 @@
+import { fourier } from './Fourier.js';
 import type { LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial as Fraction } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -70,10 +71,12 @@ export function splits(record: number, names: string[], odd: boolean = false) {
       return false;
   }
 }
+type GreenSource = Pick<EvenE8Green, 'values' | 'marks' | 'classSizes'>;
+
 /** Weights of projected component columns, distributed over their distinct lifts. */
 export function jordan<F extends EvenE8Branch | OddE8Field>(
   domain: EvenE8ClassFamily<F>,
-  g: EvenE8Green,
+  g: GreenSource,
   lifts: (
     names: string[],
     columns: readonly number[],
@@ -81,15 +84,18 @@ export function jordan<F extends EvenE8Branch | OddE8Field>(
 ): EvenE8Class<F>[] {
   if (domain.record === 1) {
     return g.marks.map(({ label }, j) => {
-      const classSize = g.classSizes[j];
+      let order: Poly | undefined;
       return Object.freeze({
         domain,
         label,
         columns: Object.freeze([j]),
-        classSize,
-        centralizerOrder: domain.centralizerOrder
-          .mul(classSize.denominator)
-          .divExact(classSize.numerator),
+        get classSize(): Fraction {
+          return g.classSizes[j];
+        },
+        get centralizerOrder(): Poly {
+          const size = g.classSizes[j];
+          return (order ??= domain.centralizerOrder.mul(size.denominator).divExact(size.numerator));
+        },
       });
     });
   }
@@ -128,25 +134,31 @@ export function cyclic(record: number, names: string[], odd: boolean = false) {
 /** The same Jordan row assembly works in both characteristics. */
 export function rows<F extends EvenE8Branch | OddE8Field>(
   domain: EvenE8Series<F>,
-  g: EvenE8Green,
+  g: GreenSource,
   evaluate: (r: EvenE8Character<F>, c: EvenE8Class<F>, o: EvenE8Options) => EvenE8Expression,
 ): EvenE8Character<F>[] {
   function parameters() {
     if (domain.record === 1) {
-      return g.values.map((row, i) => ({
+      return fourier().map((_, i) => ({
         label: 'χ' + (i + 1),
         indices: [i],
-        degree: rationalValue(row[0].toRationalPolynomial()),
+        get degree(): Fraction {
+          return rationalValue(g.values[i][0].toRationalPolynomial());
+        },
       }));
     }
     return connectedRows(frame(domain), domain.semisimpleDegree);
   }
-  return parameters().map(({ indices, label, degree }) => {
+  return parameters().map((parameter) => {
+    const { indices, label } = parameter;
+    let degree: Fraction | undefined;
     const item: EvenE8Character<F> = Object.freeze({
       domain,
       label,
       indices: Object.freeze(indices),
-      degree,
+      get degree(): Fraction {
+        return (degree ??= parameter.degree);
+      },
       expression(column: EvenE8Class<F>, options: EvenE8Options = {}): EvenE8Expression {
         return evaluate(item, column, options);
       },

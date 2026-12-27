@@ -157,3 +157,18 @@ export function strata(odd: boolean = false): readonly Stratum[] {
   }
   return result;
 }
+
+/** The ambient centre is trivial. It precedes all proper strata and needs no incidence calculation. */
+export function* chamberStream(odd: boolean): Generator<Stratum, void, undefined> {
+  const known = cache.get(odd);
+  if (known !== undefined) {
+    yield* known;
+    return;
+  }
+  yield* systems(odd, true)[0].strata;
+  for (const s of strata(odd)) {
+    if (s.record !== 1) {
+      yield s;
+    }
+  }
+}

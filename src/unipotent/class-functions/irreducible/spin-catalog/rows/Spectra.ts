@@ -13,7 +13,7 @@ import type { Sign } from '../../signed/SignedSpinTypes.js';
 import type { SpinDomain } from '../CatalogDomain.js';
 import { orbitProfiles, type SpinDualCoordinate } from '../DualOrbits.js';
 
-interface FixedLabel {
+export interface FixedLabel {
   readonly rows: SymbolRows;
   readonly core?: OrthogonalCharacterCore;
   readonly degenerate: boolean;
@@ -22,7 +22,8 @@ interface FixedLabel {
 
 const forms = ['split', 'nonsplit'] as const;
 
-function fixedLabels(rank: number, even: boolean): readonly FixedLabel[] {
+/** One connected core per graph orbit, including the split and nonsplit rank-one tori. */
+export function fixedLabels(rank: number, even: boolean): readonly FixedLabel[] {
   if (rank === 0) {
     if (even) {
       return [{ ...markedSymbol(), witt: 1 }];

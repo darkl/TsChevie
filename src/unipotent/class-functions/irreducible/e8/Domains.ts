@@ -6,7 +6,7 @@ import { arms } from '../e6/Catalog.js';
 import { coordinates, type E6ParameterDomain } from '../e6/Parameters.js';
 import { centreBranches, group, width } from './Bases.js';
 import type { OddE8Field } from './odd/Green.js';
-import { strata } from './Centres.js';
+import { chamberStream } from './Centres.js';
 import { frobenius, type Embedded } from './Frames.js';
 import { action, transporters } from './Weyl.js';
 
@@ -49,9 +49,16 @@ export interface EvenE8Series<F extends EvenE8Branch | OddE8Field = EvenE8Branch
 }
 const order = connectedOrderPolynomial(group);
 /** The dual chart uses the same simple-root evaluations in the unimodular E₈ lattice. */
-export function domains<F extends EvenE8Branch | OddE8Field>(field: F) {
-  const semisimple: EvenE8ClassFamily<F>[] = [],
-    series: EvenE8Series<F>[] = [];
+export function* domainPairs<F extends EvenE8Branch | OddE8Field>(
+  field: F,
+): Generator<
+  {
+    readonly column: EvenE8ClassFamily<F>;
+    readonly row: EvenE8Series<F>;
+  },
+  void,
+  undefined
+> {
   const odd = 'qMod60' in field;
   let residue: number;
   if (odd) {
@@ -65,7 +72,7 @@ export function domains<F extends EvenE8Branch | OddE8Field>(field: F) {
     throw new RangeError('Unsupported E₈ field residue');
   }
   const qMod3 = (residue % 3) as 0 | 1 | 2;
-  for (const s of strata(odd)) {
+  for (const s of chamberStream(odd)) {
     const n = s.counts[j];
     if (n.isZero) {
       continue;
@@ -96,14 +103,24 @@ export function domains<F extends EvenE8Branch | OddE8Field>(field: F) {
         }
       },
     };
-    semisimple.push(Object.freeze({ ...domain, side: 'class' as const, classSize }));
-    series.push(
-      Object.freeze({
+    yield {
+      column: Object.freeze({ ...domain, side: 'class' as const, classSize }),
+      row: Object.freeze({
         ...domain,
         side: 'character' as const,
         semisimpleDegree: classSize.shift(H.W.N - 120),
       }),
-    );
+    };
+  }
+}
+
+/** Materialize both sides for the array-based native catalog. */
+export function domains<F extends EvenE8Branch | OddE8Field>(field: F) {
+  const semisimple: EvenE8ClassFamily<F>[] = [],
+    series: EvenE8Series<F>[] = [];
+  for (const pair of domainPairs(field)) {
+    semisimple.push(pair.column);
+    series.push(pair.row);
   }
   return {
     group,

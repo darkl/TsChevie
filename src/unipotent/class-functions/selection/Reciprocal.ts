@@ -1,0 +1,244 @@
+import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
+import { ClassicalSymbol, type SymbolRows } from '../../classical/characters/ClassicalSymbols.js';
+import { primaryProfiles } from '../catalogs/PrimaryProfiles.js';
+import { traceOrbitMultiplicity, type DecoratedTraceOrbit } from '../catalogs/TraceOrbits.js';
+import { traceOrbitCount } from '../catalogs/TraceOrbitCounts.js';
+import { symplecticClassTypes } from '../catalogs/SymplecticClassCatalog.js';
+import { oddOrthogonalClassTypes } from '../catalogs/orthogonal/OddOrthogonalClassCatalog.js';
+import { fixedLabels, type FixedLabel } from '../irreducible/spin-catalog/rows/Spectra.js';
+import { symplecticCharacterExpression } from '../irreducible/even-symplectic/SymplecticCharacterExpression.js';
+import { symplecticInvolutionSeriesExpression } from '../irreducible/odd-symplectic/InvolutionSeries.js';
+import { orthogonalCharacterCoordinates } from '../irreducible/orthogonal/OrthogonalCharacterDomain.js';
+import { orthogonalCharacterExpression } from '../irreducible/orthogonal/OrthogonalCharacterExpression.js';
+import type {
+  OrthogonalCharacterFactor,
+  OrthogonalJordanCharacter,
+} from '../irreducible/orthogonal/OrthogonalCharacterTypes.js';
+import { polynomial } from './Exact.js';
+import { capacity, coordinate, eigenvalue, primary } from './Primary.js';
+import { selector, type Entry } from './Selection.js';
+import type { OrdinaryGroup, OrdinaryMark } from './Types.js';
+
+type Group = Extract<OrdinaryGroup, { kind: 'sp' | 'so-odd' }>;
+interface Dual {
+  readonly positive: FixedLabel;
+  readonly negative?: FixedLabel;
+  readonly factors: readonly OrthogonalCharacterFactor[];
+}
+
+function shapes(slots: readonly DecoratedTraceOrbit[]) {
+  return slots
+    .map((p) => [p.sign === 1 ? '+' : '−', p.degree, '[', p.partition.join(), ']'].join(''))
+    .join(' ');
+}
+
+function symbol(rows: SymbolRows) {
+  return '(' + rows[0].join() + ' | ' + rows[1].join() + ')';
+}
+
+// The negative symplectic-dual centralizer in SO(odd) is connected.
+// In the dual of Sp the graph automorphism restores a second ordering
+// precisely for a nondegenerate symbol. Even characteristic has no −1 slot.
+function* labels(group: Group, rank: number): Generator<Omit<Dual, 'factors'>, void, undefined> {
+  let maximum = rank;
+  if (group.kind === 'sp' && group.characteristic === 2) {
+    maximum = 0;
+  }
+  for (let b = 0; b <= maximum; b++) {
+    const positive = fixedLabels(rank - b, false);
+    if (b === 0) {
+      for (const first of positive) {
+        yield { positive: first };
+      }
+      continue;
+    }
+    for (const negative of fixedLabels(b, group.kind === 'sp')) {
+      for (const first of positive) {
+        yield { positive: first, negative };
+        if (group.kind === 'sp' && !negative.degenerate) {
+          const [top, bottom] = negative.rows;
+          yield { positive: first, negative: { ...negative, rows: [bottom, top] } };
+        }
+      }
+    }
+  }
+}
+
+function* rows(group: Group): Generator<Entry<Dual>, void, undefined> {
+  let characteristic: 0 | 2 = 0;
+  if (group.kind === 'sp') {
+    characteristic = group.characteristic;
+  }
+  for (let rank = 0; rank <= group.rank; rank++) {
+    for (const slots of primaryProfiles(group.rank - rank)) {
+      const factors = slots.map((d, i) => ({ ...d, character: 'k' + (i + 1) }));
+      const { multiplicity, conditions } = traceOrbitMultiplicity(slots, (d, s) =>
+        traceOrbitCount(d, s, 'square', characteristic),
+      );
+      const { coordinates } = orthogonalCharacterCoordinates({ factors });
+      const common = {
+        multiplicity: polynomial(multiplicity),
+        capacities: conditions.map(capacity),
+        inputs: coordinates.map(coordinate),
+        domain: { kind: 'primary', action: 'reciprocal', slots } as const,
+      };
+      for (const { positive, negative } of labels(group, rank)) {
+        const parts = [symbol(positive.rows)];
+        if (negative !== undefined) {
+          parts.push('−1 ' + symbol(negative.rows));
+        }
+        if (slots.length > 0) {
+          parts.push(shapes(slots));
+        }
+        yield {
+          ...common,
+          series: group.kind,
+          label: parts.join(' '),
+          marks: [{ kind: 'symbol', positive: positive.rows, negative: negative?.rows ?? [] }],
+          native: { positive, ...(negative !== undefined && { negative }), factors },
+        };
+      }
+    }
+  }
+}
+
+function symplectic(group: Extract<Group, { kind: 'sp' }>) {
+  const { rank, characteristic } = group;
+  const datum = rootdatum('sp', 2 * rank);
+  const classes = symplecticClassTypes(datum, { characteristic });
+  function* columns() {
+    for (const info of classes.classTypes) {
+      const native = info.parameter;
+      const { primary: slots, selfDual } = info.profile;
+      const marks: OrdinaryMark[] = selfDual.map((block) => ({
+        kind: 'block',
+        rank: block.rank,
+        sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,
+        label: block.unipotentLabel,
+      }));
+      const parts = selfDual.map((block) => block.root + ' ' + block.unipotentLabel);
+      if (slots.length > 0) {
+        parts.push(shapes(slots));
+      }
+      yield {
+        native,
+        label: parts.join(' '),
+        series: group.kind,
+        marks,
+        inputs: native.cycles.map((c) => eigenvalue(c.element)),
+        domain: {
+          kind: 'primary' as const,
+          action: 'reciprocal' as const,
+          slots,
+          tracePairs: info.traceOrbits.map((t) => t.terms),
+        },
+        multiplicity: polynomial(info.classMultiplicity),
+        capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
+      };
+    }
+  }
+  return selector(
+    group,
+    () => rows(group),
+    columns,
+    ({ factors, positive, negative }, column) => {
+      if (negative !== undefined) {
+        return primary(
+          symplecticInvolutionSeriesExpression(
+            datum,
+            { factors, positive: new ClassicalSymbol(positive.rows), negative: negative.rows },
+            column,
+          ),
+        );
+      }
+      return primary(
+        symplecticCharacterExpression(
+          datum,
+          {
+            characteristic,
+            factors,
+            ...(positive.core !== undefined && { residual: positive.core }),
+          },
+          column,
+        ),
+      );
+    },
+  );
+}
+
+function orthogonalRow({ factors, positive, negative }: Dual): OrthogonalJordanCharacter {
+  const first = positive.core,
+    second = negative?.core;
+  if (first === undefined && second !== undefined) {
+    // The native single-negative chart takes its free coordinates before the spinor twist.
+    return { factors, residual: second, spinorTwist: true };
+  }
+  return {
+    factors,
+    ...(first !== undefined && { residual: first }),
+    ...(second !== undefined && { negative: second }),
+  };
+}
+
+function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>) {
+  const datum = rootdatum('so', 2 * group.rank + 1);
+  const classes = oddOrthogonalClassTypes(datum, { scope: 'all' });
+  function* columns() {
+    for (const info of classes.classTypes) {
+      const native = info.parameter;
+      const { primary: slots, plusOne, minusOne } = info.profile;
+      const marks: OrdinaryMark[] = [
+        {
+          kind: 'block',
+          sign: 1,
+          rank: plusOne.rank,
+          label: plusOne.unipotentLabel ?? '1',
+          discriminantSign: info.plusOne.discriminantSign,
+        },
+      ];
+      const parts = ['+ ' + (plusOne.unipotentLabel ?? '1')];
+      if (minusOne !== undefined) {
+        parts.push('− ' + minusOne.form + ' ' + (minusOne.unipotentLabel ?? '1'));
+        marks.push({
+          kind: 'block',
+          sign: -1,
+          rank: minusOne.rank,
+          form: minusOne.form,
+          label: minusOne.unipotentLabel ?? '1',
+        });
+      }
+      if (slots.length > 0) {
+        parts.push(shapes(slots));
+      }
+      yield {
+        native,
+        label: parts.join(' '),
+        series: group.kind,
+        marks,
+        inputs: native.cycles.map((c) => eigenvalue(c.element)),
+        domain: {
+          kind: 'primary' as const,
+          action: 'reciprocal' as const,
+          slots,
+          tracePairs: info.traceOrbits.map((t) => t.terms),
+        },
+        multiplicity: polynomial(info.classMultiplicity),
+        centralizerOrder: polynomial(info.centralizerOrderPolynomial),
+        capacities: info.conditions.filter((c) => c.kind === 'orbit-capacity').map(capacity),
+      };
+    }
+  }
+  return selector(
+    group,
+    () => rows(group),
+    columns,
+    (row, column) => primary(orthogonalCharacterExpression(datum, orthogonalRow(row), column)),
+  );
+}
+
+export function reciprocal(group: Group) {
+  if (group.kind === 'sp') {
+    return symplectic(group);
+  }
+  return oddOrthogonal(group);
+}
