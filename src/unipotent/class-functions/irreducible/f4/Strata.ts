@@ -273,7 +273,7 @@ function build() {
       });
     }
   }
-  return { group, dual, order, strata };
+  return { group, dual, order, strata, elements, matrices };
 }
 
 let cached: ReturnType<typeof build> | undefined;

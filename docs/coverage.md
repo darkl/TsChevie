@@ -15,7 +15,7 @@ to find the input requirements for each group, or start with a
 - [Orthogonal similitudes](orthogonal-similitudes.md#ordinary-rows-on-all-components) and [characteristic-two outer tori](outer-orthogonal-traces.md#signed-outer-tori-on-mixed-classes)
 - [Spin row](spin-character-catalog.md) and [class catalogs](spin-class-catalog.md), [packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
-- [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md) and [split F₄ semisimple classes and dual series](f4-semisimple.md)
+- [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md) and [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1400,7 +1400,7 @@ trace and the two square classes determine all seven cyclic marks.
 The full groups at $Q=3,27$ give exact ordinary Gram matrices of sizes
 11 and 35. At $Q=3$ the surviving regular torus has order seven.
 
-### Semisimple classes and series in split F₄
+### Split F₄ ordinary characters and Jordan classes
 
 [Split F₄](f4-semisimple.md) uses `splitF4Catalog({ qMod12 })` for all
 prime-power residues. The class and dual catalogs give embedded connected
@@ -1408,9 +1408,16 @@ centralizers, Weyl actions, marked torus coordinates, multiplicities and
 the degrees of semisimple characters. The 101 rational types across the
 field branches agree with Lübeck's centralizer data, including the fusion
 of maximal tori. Use `series.phase(column, options)` for the pairing on a
-chosen local torus. Mixed Jordan labels and evaluation of an individual
-ordinary row across these families remain separate from the existing
-F₄ unipotent and Green tables.
+chosen local torus.
+
+[`splitF4OrdinaryCatalog({ qMod12 })`](f4-semisimple.md#ordinary-character-values)
+adds the ordinary characters in every series, all rational Jordan families
+and their exact degrees, class sizes and multiplicities. Every pair admits
+a symbolic torus projection. Individual values cover characteristic two,
+all uniform rows and the odd-field pairs independent of the signed middle
+Levi terms. In odd characteristic, slots 25–29 and the proper nonprincipal
+series still need the signed local transport on its support. The seven
+ambient cuspidal coordinates use the rational marks in the guide.
 
 ## Root datum conventions and names
 

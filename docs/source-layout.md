@@ -269,7 +269,11 @@ own parameter tuples, including those on which the value is zero.
 For [split F₄](f4-semisimple.md), `irreducible/f4/Strata.ts` constructs
 the two embedded centralizers and their Weyl actions. `Parameters.ts`
 uses their common lattice relations and retains the affine component
-of each side in the pairing in `Catalog.ts`.
+of each side in the pairing in `Catalog.ts`. `Jordan.ts` constructs the rational
+centralizer columns. `Weyl.ts` matches the local tori and their rational
+positions. `Fourier.ts` and `Factors.ts` supply character coefficients and
+Green entries. `Values.ts` pairs them with the contributions from `Middle.ts`
+and `Mixed.ts` for the ordinary families in `Ordinary.ts`.
 
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and

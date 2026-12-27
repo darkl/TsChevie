@@ -110,10 +110,11 @@ function cyclicColumn(values: Residues): bigint[] {
   return values.map(integer);
 }
 
-/** Check both cyclic domains even for a zero expression, then pair each exponent with its coefficient. */
+/** Check both parameter domains even for a zero expression, then pair each exponent with its coefficient. */
 export function torusEvaluation(
   terms: readonly { readonly coefficient: Poly; readonly theta: PolynomialChart }[],
   validate: (size: number | bigint, character: Residues, eigenvalues: Residues) => void,
+  coordinates: (values: Residues) => readonly bigint[] = cyclicColumn,
 ): TorusEvaluation {
   function polynomialValue(
     size: number | bigint,
@@ -121,8 +122,8 @@ export function torusEvaluation(
     eigenvalues: Residues = [],
   ): Poly {
     validate(size, character, eigenvalues);
-    const k = cyclicColumn(character);
-    const j = cyclicColumn(eigenvalues);
+    const k = coordinates(character);
+    const j = coordinates(eigenvalues);
     let total = Poly.of(ZERO);
     for (const { coefficient, theta } of terms) {
       total = total.add(coefficient.scale(rootOfUnity(torusTurns(theta, size, k, j))));

@@ -1,9 +1,12 @@
-# Semisimple classes and dual series in split F₄
+# Split F₄ characters and Jordan classes
 
 Choose a prime-power residue modulo 12. The same choice specifies every
 field condition in this catalog, including characteristics two and three.
 The field size stays formal in the coefficients, the torus lattices and
 the character phases.
+
+Start with [ordinary character values](#ordinary-character-values) for
+individual rows. The semisimple catalog describes the shared coordinates.
 
 ## A split torus
 
@@ -98,6 +101,116 @@ since $(qH-I)Ay$ is integral as well. The phase matrix has a leading
 constant coordinate on **both** sides. Use `characterMark` and `classMark`
 to select the two translates independently.
 
+## Ordinary character values
+
+`splitF4OrdinaryCatalog` retains the two lattices in `semisimple` and attaches
+a unipotent label on each centralizer. Choose the row and column from the
+same catalog. In this example the two middle Levi subgroups give eight
+rational positions for the nonprincipal correction.
+
+```ts
+import { splitF4OrdinaryCatalog } from 'tschevie';
+
+const g = splitF4OrdinaryCatalog({ qMod12: 4 });
+const row = g.characterFamily('2.1:1', '11.');
+const column = g.classFamily('1.2:1', '4(11)');
+const value = row.expression(column);
+const projection = row.uniformProjection(column);
+```
+
+Select a family from `g.characters` or `g.classes` using its `domain.id` and
+`label`. Each admissible orbit in the domain gives one member. Read its
+`degree` or `classSize` and `centralizerOrder`, and the orbit count
+`multiplicity`. The local labels follow the embedded component order.
+A pair of exchanged factors gives one label over the field of size $q^2$.
+The empty product on a regular torus has label `1`.
+
+Each entry of `value.terms` gives an exact cyclotomic coefficient and an
+affine bilinear phase `theta`, with the same leading ones as in the torus
+pairing above. The optional second argument to `expression` and
+`uniformProjection` selects `characterMark` and `classMark` independently.
+A Jordan mark on the unipotent part belongs to the column itself.
+Use `value.polynomialValue(size, k, j)` to evaluate the phases alone, or
+`value.specialize(size, k, j)` for the character value. Here $k$ is the
+dual parameter and $j$ the class parameter. Both must pass their lattice
+exclusions even when the sum vanishes.
+
+### Uniform and individual values
+
+Every pair has a uniform projection. If `row.uniform` is true, this
+already gives the individual character. The method `g.uniformRank(id)`
+counts the principal almost coordinates in one series. It can exceed
+the number of individually uniform rows, since linear combinations of
+nonuniform characters may be uniform.
+
+- In characteristic two, `expression` includes the relative and cuspidal
+  corrections for all series.
+- In odd characteristic, `expression` includes all contributions outside
+  the signed support of the middle Levi. On that support it also gives
+  individual rows independent of the signed terms. When a required
+  difference is unavailable, it raises a `RangeError`. The outstanding
+  calculation is the transport in Sections 7–8 of the
+  [split F₄ paper](https://github.com/darkl/TsChevie/blob/3bcb1825d5c0a3e5965787c5a6ef631cb92e45f2/papers/exceptional/f4/f4.pdf)
+  for the five relative slots 25–29 and the proper nonprincipal series.
+  The possible class-side records in Lübeck's numbering are 2, 3, 5, 8,
+  11, 12 and 16.
+- `g.almostValue(i, column)` uses zero-based Alvis–Carter coordinates,
+  with the 25 principal slots first. The seven cuspidal slots 30–36 are
+  available in all characteristics. At the identity semisimple part the
+  unipotent series uses the native unipotent values directly.
+
+### Rational marks
+
+In type A products a suffix `@j` distinguishes a cyclic fibre. On the
+double regular class of $A_2+\widetilde A_2$ use the real class as origin
+and the image of $s$ as generator, for both split and unitary returns.
+The two cubic terms $A_{33},A_{34}$ are $q^2\exp(\pm2\pi i j/3)$.
+In characteristic three they have only unipotent support.
+
+For a symplectic factor paired with an external regular plane, fix the
+external transvection in the square class and use the simply connected
+symplectic column. For $42\times2$ in $C_3+A_1$, pass
+`{ transpositionSign: 1 }` or `{ transpositionSign: -1 }` to evaluate
+$A_{30}$. This sign is the parity of Frobenius in the ambient component
+group $S_4$. It is positive when the comparison involution of type $B_4$
+gives centralizer order $8q^8$.
+
+On the order-four support write $r$ for the image of $s$ and $\gamma=r^j$
+for Frobenius. Positive Shintani transport adds one to $j$.
+The mark records the following two restrictions, keeping $u$ fixed.
+
+| $j$ | $u$ in $F_4(a_3)$ | Geck label | $D_8$ class at $s^2u$ | Centralizer order at $s^2u$ |
+| --- | ----------------- | ---------- | --------------------- | --------------------------- |
+| 0   | 1111              | $x_{14}$   | $1$                   | $8q^8$                      |
+| 1   | 4                 | $x_{17}$   | rotation              | $4q^8$                      |
+| 2   | 22                | $x_{15}$   | $r^2$                 | $8q^8$                      |
+| 3   | 4                 | $x_{17}$   | rotation              | $4q^8$                      |
+
+One has $A_{32}(su)=(-1)^{(q-1)/2}q^2 i^j$ and
+$A_{35}(s^2u)=q^4$. The two central Spin₉ lifts have the same weight
+and the same $A_{35}$. Identifying either one with a separately supplied
+split-flag convention requires the comparison of Section 9.1.
+
+### Evaluating the sums
+
+For each twisted Weyl class of the dual centralizer, take its principal
+Fourier coefficient with weight $1/|C_W(wF)|$ in that centralizer.
+The sign is fixed by the exact positive Jordan degree. For a class with
+centralizer $H=C_G(s)$, collect the rational positions modulo $W_H$.
+Each position contributes its transported character phase times the product
+of the Green entries of $H$ on $u$. The ambient Weyl fusion retains root
+lengths using the characteristic polynomial and the sign and reflection
+trace of the short-root quotient $W(F_4)\to S_3$.
+
+For the remaining proper series in characteristic two, induce the last
+almost character of the middle Levi. Its restriction to a proper Levi
+vanishes since that Levi has only uniform characters. Thus in formula
+(10) only positions containing the whole middle pair survive. Its Weyl
+group fixes the point there, so each rational position contributes once.
+The relative columns (4)–(5) give the induction into the ambient group
+and either rank-three Levi. This keeps the central twist distinct from
+the two reflection lengths.
+
 ## How the counts are obtained
 
 The affine alcove description of semisimple classes gives the possible
@@ -156,8 +269,9 @@ gives the multiplicity. The sum over all rational types is $q^4$.
   independently check the class counts and element counts for the
   semisimple and regular semisimple sets.
 
-These sources determine counts and rational types. They leave the choice
-of cyclic generators for comparison with external labels to the reader.
-The catalog uses the displayed lattice coordinates throughout. Mixed
-Jordan classes and individual ordinary values require additional local
-class labels and character coefficients.
+The ordinary tests compare the class count, the dimension of the
+nonuniform complement and both group-order identities over $\mathbb Q[q]$
+on all nine branches. They also check the individual Steinberg values,
+the cubic and quartic phases, and the two relative reflection lengths.
+At $q=2$ a separate orthogonality check uses seven ordinary rows on
+all 95 rational classes. These comparisons use intrinsic labels.

@@ -67,13 +67,15 @@ order the individual values.
 | Triality                        | [Jordan series](docs/triality-character-values.md#supported-rows-and-supplied-classes), [central and torus transport](docs/central-descent.md#triality-with-a-central-torus)                                                                                                      | The square centralizer on the exceptional pair and any known generator anchors.                   |
 | Split G₂                        | [Ordinary character and class families](docs/g2-character-values.md), individual marked values and torus projections                                                                                                                                                              | Field branch, torus residues and the rational mark in the centralizer.                            |
 | Ree ²G₂                         | [Ordinary characters and classes](docs/ree-g2.md), Green functions, Fourier and Shintani values                                                                                                                                                                                   | Table label, root mark with parity of m, or regular torus orbit.                                  |
-| Split F₄                        | [Semisimple classes and dual series](docs/f4-semisimple.md), multiplicities and torus character phases                                                                                                                                                                            | Field residue modulo 12, component mark and lattice coordinates.                                  |
+| Split F₄                        | [Ordinary families and marked values](docs/f4-semisimple.md#ordinary-character-values), uniform projections and torus phases                                                                                                                                                      | Field residue modulo 12, lattice coordinates and local Jordan labels.                             |
 
-In split G₂ and ²G₂, select a character family and a class family, then
+In split G₂, ²G₂ and split F₄, select a character family and a class family, then
 call `row.expression(column)`. The result keeps the torus phases and
 their coefficients symbolic. Use `polynomialValue` to evaluate just
 the phases or `specialize` for the exact character value. For split F₄,
-`series.phase(column)` pairs the two marked torus parameters in turns.
+`row.uniformProjection(column)` covers every pair. Individual values include
+all even fields and the [odd-field cases](docs/f4-semisimple.md#ordinary-character-values)
+that can be evaluated without the signed middle Levi contribution.
 
 As a classical example, take the following dual point of Spin₅(3). The two rational
 classes above the same Jordan partition (3, 1, 1) give different values.

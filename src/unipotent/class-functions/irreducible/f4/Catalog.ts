@@ -12,6 +12,7 @@ import {
 import {
   markedChart,
   parameterDomains,
+  type F4CoordinateChart,
   type F4ParameterDomain,
   type F4PolynomialMatrix,
   type SplitF4Field,
@@ -120,15 +121,7 @@ function phase(
     throw new RangeError('The transporter does not match the marked F4 torus returns');
   }
 
-  // The geometric-sum denominator cancels in the integral weight.
-  // The remaining component denominator is interpreted on this residue.
-  const cancel = x.denominator.divExact(series.componentOrder);
-  const numerator = freezePolynomialMatrix(
-    torusPhaseNumerator(x.numerator, y.numerator, D, A).map((row) =>
-      row.map((p) => p.divExact(cancel)),
-    ),
-  );
-  const denominator = y.denominator.mul(series.componentOrder);
+  const { numerator, denominator } = markedExponent(series, x, y, D, A);
   return Object.freeze({
     numerator,
     denominator,
@@ -140,6 +133,26 @@ function phase(
       return torusTurns({ numerator, denominator }, size, k, j);
     },
   });
+}
+
+/** Pair two marked charts after transporting the point to the weight torus. */
+export function markedExponent(
+  series: F4ParameterDomain,
+  x: F4CoordinateChart,
+  y: F4CoordinateChart,
+  D: Matrix,
+  A: Matrix,
+): Pick<F4TorusPhase, 'numerator' | 'denominator'> {
+  // The geometric-sum denominator cancels in the integral weight.
+  // The remaining component denominator is interpreted on this residue.
+  const cancel = x.denominator.divExact(series.componentOrder);
+  const numerator = freezePolynomialMatrix(
+    torusPhaseNumerator(x.numerator, y.numerator, D, A).map((row) =>
+      row.map((p) => p.divExact(cancel)),
+    ),
+  );
+  const denominator = y.denominator.mul(series.componentOrder);
+  return Object.freeze({ numerator, denominator });
 }
 
 function select<T extends F4ParameterDomain>(families: readonly T[], id: string): T {

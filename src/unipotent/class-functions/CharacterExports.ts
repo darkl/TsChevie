@@ -1,3 +1,15 @@
+export {
+  splitF4OrdinaryCatalog,
+  type SplitF4OrdinaryCatalog,
+  type F4CharacterFamily,
+} from './irreducible/f4/Ordinary.js';
+export type { F4JordanClass, F4JordanMark } from './irreducible/f4/Jordan.js';
+export type { F4ClassComparison } from './irreducible/f4/Mixed.js';
+export type {
+  F4ValueMarks,
+  F4CharacterExpression,
+  F4CharacterTerm,
+} from './irreducible/f4/Values.js';
 export { splitF4Catalog } from './irreducible/f4/Catalog.js';
 export type {
   F4CharacterSeries,
