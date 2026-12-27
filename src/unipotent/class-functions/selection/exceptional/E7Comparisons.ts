@@ -1,3 +1,5 @@
+import { e7TransportAnswers, withComparisonField } from '../transport/Comparisons.js';
+import { integer } from '../Exact.js';
 import { oddE7LangTranslation } from './ComponentTransport.js';
 import type { OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7ClassFamily } from '../../irreducible/e7/odd/Fusion.js';
@@ -30,9 +32,21 @@ export function markedReturn(c: OddE7Column): OrdinaryE7Return {
 // this test in one place, including the independent signs of the two D₆ positions.
 export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySelection): Prepared {
   const { e7 = {}, characterChart = 0, classChart = 0 } = s;
-  const { answers = {}, gaussSign = 1 } = e7;
+  const { gaussSign = 1 } = e7;
+  const answers: Record<string, number> = { ...e7.answers };
+  if (e7.transports) {
+    const resolved = e7TransportAnswers(e7.transports, r.domain.field.qMod12);
+    for (const [id, value] of Object.entries(resolved)) {
+      if (Object.hasOwn(answers, id)) {
+        throw new RangeError('Duplicate E₇ comparison ' + id);
+      }
+      answers[id] = value;
+    }
+  }
   if (
-    Object.keys(e7).some((k) => k !== 'answers' && k !== 'gaussSign' && k !== 'lang') ||
+    Object.keys(e7).some(
+      (k) => k !== 'answers' && k !== 'gaussSign' && k !== 'lang' && k !== 'transports',
+    ) ||
     (gaussSign !== 1 && gaussSign !== -1)
   ) {
     throw new RangeError('Choose an E₇ Gauss sign and the requested comparisons');
@@ -108,5 +122,9 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
       throw new RangeError('Unused E₇ comparison ' + id);
     }
   }
-  return torus(r.degree, expression, 'affine');
+  const result = torus(r.degree, expression, 'affine');
+  if (e7.transports) {
+    return withComparisonField(result, integer(e7.transports.fieldSize));
+  }
+  return result;
 }

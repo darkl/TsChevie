@@ -22,6 +22,7 @@ import type { SpinColumn, SpinRow } from './Catalog.js';
 import { Comparisons, connected } from './Comparisons.js';
 import { affine, encodeTerms, branches } from './Phases.js';
 import { nonlifting } from './Nonlifting.js';
+import { withComparisonField } from '../transport/Comparisons.js';
 
 function projected(
   row: SpinRow,
@@ -141,7 +142,7 @@ function lifting(
 
 /** Prepare a marked image or nonlifting value and check all supplied position keys. */
 export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySelection): Prepared {
-  const marks = new Comparisons(selection.spin);
+  const marks = new Comparisons(row.sources[0], selection.spin);
   let value: Prepared;
   if ('volume' in column && column.volume === 1) {
     if (!row.rational) {
@@ -151,6 +152,5 @@ export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySe
   } else {
     value = lifting(row, column, marks, selection);
   }
-  marks.finish();
-  return value;
+  return withComparisonField(value, marks.finish());
 }

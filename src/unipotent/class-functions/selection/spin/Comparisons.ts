@@ -1,3 +1,6 @@
+import { geometricSign } from '../transport/Comparisons.js';
+import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
+import type { SpinDualCoordinate } from '../../irreducible/spin-catalog/DualOrbits.js';
 import { ComparisonNeeded } from '../Requests.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { orthogonalBlockChoices } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
@@ -60,12 +63,20 @@ const signs = [1, -1] as const;
 export class Comparisons {
   readonly #choices: OrdinarySpinChoices;
   readonly #used = new Set<string>();
-  constructor(input: OrdinarySpinChoices = {}) {
+  readonly #source: SpinCharacterFamily;
+  #fieldSize?: bigint;
+  constructor(source: SpinCharacterFamily, input: OrdinarySpinChoices = {}) {
+    this.#source = source;
     for (const key of Object.keys(input)) {
       if (
-        !['transport', 'answers', 'conjugateLift', 'conjugateSpinor', 'diagonalCocycle'].includes(
-          key,
-        )
+        ![
+          'transport',
+          'geometry',
+          'answers',
+          'conjugateLift',
+          'conjugateSpinor',
+          'diagonalCocycle',
+        ].includes(key)
       ) {
         throw new RangeError('Unknown Spin comparison ' + key);
       }
@@ -90,6 +101,7 @@ export class Comparisons {
     data: unknown,
     choices: readonly T[],
     preset?: T,
+    block?: SpinDualCoordinate,
   ): T {
     const encoded = JSON.stringify(data, (_key: string, value: unknown) => {
       if (typeof value === 'bigint') {
@@ -103,6 +115,18 @@ export class Comparisons {
     let pick: string | number | undefined = preset;
     if (answers !== undefined && Object.hasOwn(answers, id)) {
       pick = answers[id];
+    }
+    const geometry = this.#choices.geometry;
+    if (geometry !== undefined && Object.hasOwn(geometry, id)) {
+      if (answers !== undefined && Object.hasOwn(answers, id)) {
+        throw new RangeError('Do not supply both the comparison sign and its geometry');
+      }
+      const { q, sign } = geometricSign(kind, geometry[id], this.#source.residue, block);
+      if (this.#fieldSize !== undefined && this.#fieldSize !== q) {
+        throw new RangeError('Supply all Spin comparisons over the same base field');
+      }
+      this.#fieldSize = q;
+      pick = sign;
     }
     if (pick === undefined) {
       // Reuse the key's exact wire representation, including rational and bigint conversions.
@@ -118,12 +142,26 @@ export class Comparisons {
   }
 
   /** Reject answers left over from a different pair or an inapplicable branch. */
-  finish(): void {
-    for (const key of Object.keys(this.#choices.answers ?? {})) {
+  finish(): bigint | undefined {
+    for (const key of [
+      ...Object.keys(this.#choices.answers ?? {}),
+      ...Object.keys(this.#choices.geometry ?? {}),
+    ]) {
       if (!this.#used.has(key)) {
         throw new RangeError('Unexpected comparison for the selected Spin position');
       }
     }
+    return this.#fieldSize;
+  }
+
+  #cut(tuple: { readonly block: number }) {
+    return this.#select(
+      'determinant-cut',
+      tuple,
+      signs,
+      undefined,
+      this.#source.coordinates[tuple.block],
+    );
   }
 
   #flag(position: unknown) {
@@ -169,7 +207,7 @@ export class Comparisons {
       ...(conjugateSpinor !== undefined && { conjugateSpinor }),
       ...(conjugateLift !== undefined && { conjugateLift }),
       pullbackSpinor: () => this.#select('pullback-spinor', {}, signs),
-      cut: (tuple) => this.#select('determinant-cut', tuple, signs),
+      cut: (tuple) => this.#cut(tuple),
       comparisons: this.#mixed(),
       free: {
         transport: (tuple) => this.#regular({ free: tuple }),
@@ -208,7 +246,7 @@ export class Comparisons {
     return {
       complete: (flag) => this.#select('flag-spinor', { triangular: flag }, signs),
       completeMaximal: (flag) => this.#flag({ maximal: flag }),
-      cut: (tuple) => this.#select('determinant-cut', tuple, signs),
+      cut: (tuple) => this.#cut(tuple),
       family: (tuple) => this.#select('maximal-family', tuple, signs),
       transportTuple: (tuple) => this.#transport({ torus: tuple }),
     };

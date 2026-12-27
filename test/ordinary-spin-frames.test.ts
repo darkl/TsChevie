@@ -203,6 +203,30 @@ it('keeps both D6 determinant cuts independent of the lifting obstruction and th
       answers[request.id] = cut;
     }
     expect(Object.keys(answers)).toHaveLength(2);
+    // F₉ = F₃[i]. Multiplication by 1+i in one coordinate has
+    // nonsquare determinant over F₉. The return here is GL₂(9).
+    const matrix = Array.from({ length: 4 }, (_, i) =>
+      Array.from({ length: 4 }, (_, j) => Number(i === j)),
+    );
+    if (cut === -1) {
+      matrix[0][1] = -1;
+      matrix[1][0] = 1;
+    }
+    const geometric = (fieldSize: number, gram?: number[][]) => ({
+      ...s,
+      spin: {
+        transport: 1 as const,
+        geometry: Object.fromEntries(
+          Object.keys(answers).map((id) => [id, { fieldSize, matrix, ...(gram && { gram }) }]),
+        ),
+      },
+    });
+    expect(p.expression(geometric(9)).value).toEqual(p.expression(s).value);
+    expect(() => p.expression(geometric(3))).toThrow(/field/);
+    expect(() => p.expression(geometric(9, matrix))).toThrow(/linear/);
+    expect(() =>
+      p.specialize(geometric(9), { fieldSize: 17, character: [1], classCoordinates: [0] }),
+    ).toThrow(/field/);
     const { value } = p.expression(s, { limit: 1024 });
     let terms: readonly api.OrdinaryTerm[];
     if (value.kind === 'cases') {
@@ -314,6 +338,17 @@ it('matches the shared B2 projection to both stored Green functions and reverses
       spin: { ...pair.spin, answers: { [request.id]: s } },
     });
     expect(() => p.expression(marked(0))).toThrow(/flag-spinor/);
+    const form = [1, 2, 1, 1, 1];
+    const gram = form.map((a, i) => form.map((_, j) => a * Number(i === j)));
+    const matrix = form.map((_, i) =>
+      form.map((_, j) => (1 - 2 * Number(i < 2)) * Number(i === j)),
+    );
+    const geometry = { [request.id]: { fieldSize: 3, gram, matrix } };
+    const derived = { ...pair, spin: { ...pair.spin, geometry } };
+    expect(p.nextComparison(derived)).toBeNull();
+    expect(p.expression(derived).value).toEqual(p.expression(marked(-1)).value);
+    expect(() => p.expression({ ...pair, spin: { ...marked(1).spin, geometry } })).toThrow(/both/);
+
     for (const s of [1, -1]) {
       const { value } = p.expression(marked(s));
       if (value.kind !== 'generic') {

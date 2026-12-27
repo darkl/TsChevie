@@ -1,3 +1,4 @@
+import type { OddE7Transports } from '../transport/Comparisons.js';
 import type { OddE7LangTransport } from './ComponentTransport.js';
 import type { OddE7Character, OddE7Form } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
@@ -91,6 +92,8 @@ export interface OrdinaryE7ComparisonRequest {
 
 /** Gauss orientation (positive by default) and the comparisons requested by nextComparison. */
 export interface OrdinaryE7Choices {
+  /** Jordan and Clifford representatives in the two marked D₆ positions. */
+  readonly transports?: OddE7Transports;
   /** Compute the simple-image translation on the two actual Lang classes. */
   readonly lang?: OddE7LangTransport;
   readonly gaussSign?: 1 | -1;

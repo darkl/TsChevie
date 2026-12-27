@@ -144,12 +144,15 @@ marked domains they describe. Three distinct checks apply to the software.
 
 ## Remaining work in evaluation order
 
-1. Derive more comparison data from richer Jordan input. Examples include
-   the [F₄ flag and order-four marks](f4-semisimple.md#ordinary-character-values),
-   [odd E₇ lifting transports](ordinary-selection.md#odd-e₇-and-fused-classes)
-   and [Spin subgroup comparisons](ordinary-selection.md#spin-coordinates-and-comparison-marks).
-   A fixed conjugator or a marked form can determine a displacement.
-   A partition alone can omit it. A choice of primitive root, additive
+1. The [matrix comparisons](ordinary-selection.md#matrix-comparisons)
+   compute primitive forms, spinor norms, maximal families, linear and
+   Hermitian determinant signs and Clifford translates in specified
+   frames. Deriving the reference transporters from a raw element still
+   requires its primary decomposition and compatible local origins.
+   Further comparisons include the transported regular trace, diagonal
+   cocycle, connected SO labels, [relative E₇ triples](ordinary-selection.md#odd-e₇-and-fused-classes)
+   and the [F₄](f4-semisimple.md#ordinary-character-values) columns left
+   paired by the component test. A choice of primitive root, additive
    character or external generator fixes a convention.
 2. Check small-field orbit representatives in each residue branch and
    compare further individual nonuniform and nonlifting entries with

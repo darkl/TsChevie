@@ -229,6 +229,39 @@ it('keeps the two primitive transports separate from the relative triple compari
     'nonlifting.spinor',
   ]);
   const value = p.expression(marked, { limit: 2 }).value;
+  // Two (5,1) Cayley bases, with unit primitive forms. Compare the
+  // two Clifford products in the same proper frame on each D₆ return.
+  const six = Array.from({ length: 6 }, (_, i) => i);
+  const gram = six.map((i) => six.map((j) => Number(i + j === 4 || i + j === 10) * (-1) ** i));
+  const cayley = six.map((i) => six.map((j) => Number(i === j + 1 && i < 5)));
+  const positive = {
+    fieldSize: 5,
+    gram: gram.map((r, i) => r.map((x, j) => (i === 5 && j === 5 ? 1 : x))),
+    cayley,
+  };
+  const identity = Array.from({ length: 12 }, (_, i) =>
+    Array.from({ length: 12 }, (_, j) => Number(i === j)),
+  );
+  const word = { vectors: identity.slice(0, 6) };
+  const transporter = {
+    fieldSize: 5,
+    gram: identity,
+    matrix: identity,
+    reference: word,
+    actual: word,
+  };
+  const transports = {
+    fieldSize: 5,
+    lifting: { positive, negative: positive, transporter },
+    nonlifting: { transporter },
+  };
+  const derived = { ...selection, e7: { transports } };
+  expect(p.nextComparison(derived)).toBeNull();
+  expect(p.expression(derived, { limit: 2 }).value).toEqual(value);
+  expect(() =>
+    p.expression({ ...selection, e7: { transports: { ...transports, fieldSize: 7 } } }),
+  ).toThrow(/field/);
+
   if (value.kind !== 'generic') {
     throw new Error('Expected affine terms');
   }

@@ -566,6 +566,13 @@ the rotation class. On the reflection and transposition cases it returns
 both matching columns. Use the native local mark to distinguish them.
 The returned families keep their own Smith chart choices.
 
+On the five Spin₉ split-flag supports $9,531,522,441,22221$, use
+`ordinaryF4SpinClass(selector, partition, transport)`. Give a list of
+chain lengths and the [proper isometry](#matrix-comparisons) carrying the
+positive flag reference to the actual class in the same rational SO orbit.
+The spinor norm distinguishes the two columns labelled (1) and (z).
+This requires the positive reference in the chosen vector frame.
+
 The Tits subgroup uses `kind: 'tits'` and a fixed field of size two.
 Each `domain.parents` entry names its full-group torus type, label and
 cyclic start. A two-parent orbit gives one restriction. The five fixed
@@ -653,6 +660,16 @@ derives the quadratic primitive sign as minus the product of the lifting
 signs. An explicit third sign is still checked for agreement. Set `pair.e7.gaussSign` independently to
 reverse the default positive Gauss orientation. See the [comparison
 conventions](e7-odd.md#ordering-a-split-restriction).
+
+When [matrix comparisons](#matrix-comparisons) are available, set
+`pair.e7.transports.fieldSize` to $q$. In `transports.lifting` use
+`positive` and `negative` for the two six-dimensional Jordan inputs
+over $q$. In `transports.nonlifting` use `primitive` for one such
+input over $q^2$. Each must have partition $(5,1)$ with equal primitive
+signs. In either record `transporter` is the proper isometry of the
+twelve-space over $q$. Include the two Clifford words there to compute
+the kernel translate as well. Supply just the positions that contribute
+and use `nextComparison` to obtain any outstanding requests.
 
 ### General spin
 
@@ -778,6 +795,68 @@ precedence. The [primitive sign tests](mixed-spin.md#later-primitive-signs)
 remain polynomial until specialization. An `absoluteGauss` factor uses
 the normalized Gauss sum for the absolute trace, which can vary within
 a single residue class.
+
+### Matrix comparisons
+
+On odd fields, matrices act on columns. Use integer entries or decimal
+strings modulo the characteristic $p$. For `fieldSize` $q=p^f$ use
+restriction of scalars to a common prime-field basis. Supply the
+symmetric matrix `gram` for $\operatorname{Tr}_{q/p} Q(x)=x^t G x$,
+so $2G$ represents the polar form. The caller identifies the local
+spaces and supplies maps linear over the stated field. Matrix identities
+alone do not identify a field action or a reference class.
+
+Use `spinCayleyClass({ fieldSize, gram, unipotent })` after removing the
+scalar on a fixed space. Alternatively supply `cayley` for
+$L=(u-1)(u+1)^{-1}$. The function checks skew adjointness and nilpotence
+and gives `partition` and `signs` in descending order, one determinant
+sign per distinct odd length. At length $r$ the multiplicity space is
+the nonsingular quotient of $x^t G L^{r-1} y$ on $\ker L^r$. For a
+quotient of rank $m$ over the local field the factor $(-1)^{m(f-1)}$
+removes the discriminant of the trace pairing. Separate connected
+column choices can remain.
+
+For a request, put the appropriate data in
+`selection.spin.geometry[request.id]` in place of its explicit answer.
+Use the actual local reference at this position. Expressions keep the
+computed sign as a constant. Specialization with these matrices requires
+the same base field throughout.
+
+- For `flag-spinor`, `pullback-spinor` and `subgroup-spinor` supply
+  `{ fieldSize, gram, matrix }` for the proper isometry $g$.
+  `spinorNorm` computes the determinant sign of Wall's form
+  $[(1-g)x,(1-g)y]=B((1-g)x,y)$, even when $1+g$ is singular.
+- For `flag-family`, `positive-family`, `negative-family` and
+  `maximal-family` supply `{ fieldSize, gram, reference, image }` with
+  bases in **rows**. `spinMaximalFamily` gives $+1$ for even codimension
+  of their intersection in either maximal isotropic space.
+- For `determinant-cut`, use the return field $Q=q^e$ as `fieldSize`.
+  In a linear block supply `matrix` for the change of basis of the whole
+  block. In a unitary block supply the [Hermitian cut isometry](unitary-clifford-traces.md#a-determinant-mark-for-the-class)
+  with `gram` for the underlying quadratic form $h(x,x)$ over $Q$.
+  `spinDeterminantSign` uses the prime-field determinant in the linear
+  case and the spinor norm in the unitary case. On a Hermitian line
+  multiplication by $a/\bar a$ has spinor norm $a\bar a$ modulo
+  squares. Its quadratic sign equals the determinant character on
+  the norm-one group.
+
+`spinCliffordTransport` takes a proper isometry $g$ together with
+`reference` and `actual` in that frame. It returns `{ spinor, lift }`
+with $\mathrm{actual}=\mathrm{lift}\cdot g(\mathrm{reference})$.
+For a pullback use the words **after** the similitude and take these
+two results as `conjugateSpinor` and `conjugateLift`. Each word has
+an even product of anisotropic `vectors` with $v^2=Q(v)$ and an optional
+`scalar` defaulting to one. The projections are checked by reflections.
+The scalar part of the quotient is computed by a Pfaffian of the vector
+pairings. A ratio different from $1$ and $-1$ is rejected.
+
+For $f=1$ give one row per vector. For $f>1$ choose a common ordered
+field basis $\beta_i$ and supply `traceGram` with entries
+$\operatorname{Tr}(\beta_i\beta_j)$. Give each vector $v$ by the $f$
+successive rows $\beta_i v$. A scalar outside the prime field is its
+multiplication matrix acting on columns in the same field basis.
+The regular trace on a transported tuple and the diagonal cocycle still
+require their own comparisons.
 
 ### Half-spin images and rational quotients
 

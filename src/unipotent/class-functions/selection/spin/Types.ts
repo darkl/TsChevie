@@ -1,3 +1,4 @@
+import type { SpinComparisonGeometry } from '../transport/Comparisons.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { OrthogonalJordanCharacter } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
@@ -117,6 +118,8 @@ export interface SpinComparisonRequest {
 /** Supply a common transport only when the rational references agree on
  * every contributing tuple. Individual comparisons take precedence. */
 export interface OrdinarySpinChoices {
+  /** Isometries, maximal isotropic bases and linear or Hermitian cuts indexed by request ID. */
+  readonly geometry?: Readonly<Record<string, SpinComparisonGeometry>>;
   readonly answers?: Readonly<Record<string, string | number>>;
   readonly transport?: Sign;
   readonly conjugateSpinor?: Sign;

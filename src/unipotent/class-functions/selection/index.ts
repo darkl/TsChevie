@@ -35,6 +35,7 @@ export {
   type OrdinaryGroupChoice,
 } from './Field.js';
 export type * from './spin/Types.js';
+export * from './transport/index.js';
 export type * from './Types.js';
 
 // A worker can receive stale options when the user switches groups.
