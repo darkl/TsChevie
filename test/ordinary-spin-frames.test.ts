@@ -218,6 +218,15 @@ it('keeps both D6 determinant cuts independent of the lifting obstruction and th
       },
     });
     expect(p.expression(geometric(9)).value).toEqual(p.expression(s).value);
+    const cayley = matrix.map((row, i) => row.map((_, j) => Number(j === i + 2)));
+    const actual = matrix.map((row, i) =>
+      row.map((_, j) => Number(j >= 2 && i < 2) * (row[j - 2] ?? 0)),
+    );
+    const jordan = { fieldSize: 9, reference: { cayley }, actual: { cayley: actual } };
+    const geometry = Object.fromEntries(Object.keys(answers).map((id) => [id, jordan]));
+    expect(p.expression({ ...s, spin: { transport: 1, geometry } }).value).toEqual(
+      p.expression(s).value,
+    );
     expect(() => p.expression(geometric(3))).toThrow(/field/);
     expect(() => p.expression(geometric(9, matrix))).toThrow(/linear/);
     expect(() =>

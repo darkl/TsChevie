@@ -7,6 +7,13 @@ import { spinCliffordTransport, type SpinCliffordInput } from './Clifford.js';
 import { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 import {
+  cutSize,
+  spinJordanDeterminant,
+  spinRegularTraceSign,
+  type SpinLinearJordanPair,
+  type SpinRegularTraceInput,
+} from './Regular.js';
+import {
   field,
   spinCayleyClass,
   spinDeterminantSign,
@@ -26,6 +33,8 @@ export type SpinComparisonGeometry =
   | SpinIsotropicBases
   | SpinLinearMap
   | SpinJordanPair
+  | SpinLinearJordanPair
+  | SpinRegularTraceInput
   | SpinDiagonalInput;
 
 /** A proper transporter suffices for the spinor coordinate. Clifford
@@ -69,7 +78,7 @@ export function geometricSign(
   dimension: number,
   block?: SpinDualCoordinate,
 ): { q: bigint; sign: Sign | 0 } {
-  if (kind === 'determinant-cut' && 'matrix' in data && block !== undefined) {
+  if (kind === 'determinant-cut' && ('matrix' in data || 'actual' in data) && block !== undefined) {
     const { p, f } = field(data.fieldSize);
     if (f % block.degree !== 0) {
       throw new RangeError('Use the full return field of the Levi factor');
@@ -82,7 +91,13 @@ export function geometricSign(
       throw new RangeError('Use a linear cut for GL and a Hermitian isometry for U');
     }
     const size = 2 * spinPartitionSize(block.first) * (1 + Number(block.sign === -1));
-    if (data.matrix.length !== size * f) {
+    if ('actual' in data) {
+      if (cutSize(data) !== size * f) {
+        throw new RangeError('Use the full block for the determinant cut');
+      }
+      return { q, sign: spinJordanDeterminant(data) };
+    }
+    if (data.matrix.length !== size * f || 'reference' in data) {
       throw new RangeError('Use the full block for the determinant cut');
     }
     return { q, sign: spinDeterminantSign(data) };
@@ -91,6 +106,9 @@ export function geometricSign(
   if (q % 8n !== BigInt(residue)) {
     throw new RangeError('The transporter must be on the selected field branch');
   }
+  if (kind === 'transport' && 'factors' in data) {
+    return { q, sign: spinRegularTraceSign(data) };
+  }
   if (kind === 'diagonal-cocycle' && 'matrix' in data && 'reference' in data) {
     if (data.gram.length !== dimension * field(data.fieldSize).f) {
       throw new RangeError('Use the whole ambient space for the diagonal cocycle');
@@ -98,7 +116,7 @@ export function geometricSign(
     return { q, sign: spinDiagonalCocycle(data) };
   }
   if (kind === 'flag-spinor' || kind === 'subgroup-spinor' || kind === 'pullback-spinor') {
-    if ('actual' in data) {
+    if ('actual' in data && 'gram' in data) {
       return { q, sign: spinorNorm(spinJordanTransport(data)) };
     }
     if ('matrix' in data && 'gram' in data && !('reference' in data)) {

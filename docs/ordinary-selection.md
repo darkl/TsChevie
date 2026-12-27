@@ -883,6 +883,10 @@ the same base field throughout.
   multiplication by $a/\bar a$ has spinor norm $a\bar a$ modulo
   squares. Its quadratic sign equals the determinant character on
   the norm-one group.
+  For a pair of Jordan operators use the alternative below.
+- For `transport` give `{ fieldSize, factors }` as in
+  [regular references](#regular-references). This is the one trace on
+  the tuple, with the twist and Levi position fixed by the request.
 
 #### Constructing the local isometry
 
@@ -937,7 +941,49 @@ field basis $\beta_i$ and supply `traceGram` with entries
 $\operatorname{Tr}(\beta_i\beta_j)$. Give each vector $v$ by the $f$
 successive rows $\beta_i v$. A scalar outside the prime field is its
 multiplication matrix acting on columns in the same field basis.
-The regular trace on a transported tuple requires its own comparison.
+
+#### Even Jordan cuts
+
+`spinJordanDeterminant` accepts `{ fieldSize, reference, actual }` for GL.
+Supply two Jordan operators on the whole return block after removing
+its semisimple part. Use the reference with determinant mark one. Write
+$K_i=\ker L^i$. Lifting bases of
+$K_i/(K_{i-1}+LK_{i+1})$ and taking the successive powers of $L$
+produces two full bases. Their determinant ratio has a well-defined
+quadratic sign, since changing the top basis of length $i$ contributes
+an $i$th power and all lengths are even. Restriction to the prime
+field repeats the chain lengths and takes the norm of the determinant.
+
+For U include `gram` of the underlying quadratic space as for the
+matrix cut. Use Jordan operators of actual unitary elements in the
+same Hermitian space. All Jordan lengths are still even after restricting
+scalars. The full orthogonal centralizer is therefore spinor-trivial.
+Any proper orthogonal conjugator over the prime field gives the sign
+of the unitary conjugator. Neither cut needs a field generator.
+Linearity and the common Hermitian structure are part of the input.
+
+#### Regular references
+
+`spinRegularTraceSign({ fieldSize, factors })` compares the transported
+tuple of §17.5. Give the base field at the top level. On each factor
+give the return field $q^e$ and two Jordan operators `reference` and
+`actual`. The former is the normalized inducing origin. The latter
+is the image of the local regular representative transported back to
+the same space. Use one entry per cycle, including on a twisted return.
+
+- `kind: 'plane'` uses the determinant comparison on a regular
+  two-chain. For a Hermitian plane include its underlying `gram`.
+- `kind: 'vector'` on a quadratic four-space compares the primitive
+  signs of length three for two regular classes of partition $(3,1)$.
+  This gives the product of the two rank-one characters in §17.7.
+- `kind: 'spinor'` applies the proper Jordan comparison on a residual
+  space whose local character is the spinor sign. Give the quadratic
+  `gram` and, over an extension, `generator`.
+
+The product evaluates a quadratic trace in the specified frame. It
+requires compatible local origins and an actual Levi identification,
+including the connected-centralizer choice of twist. Use an explicit
+comparison when other local characters or primitive phases are involved.
 
 ### Half-spin images and rational quotients
 

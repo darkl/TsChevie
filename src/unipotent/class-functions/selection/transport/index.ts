@@ -2,6 +2,13 @@ import { integer } from '../Exact.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 export { spinJordanTransport, type SpinJordanPair };
 export { spinDiagonalCocycle, type SpinDiagonalInput } from './Diagonal.js';
+export {
+  spinJordanDeterminant,
+  spinRegularTraceSign,
+  type SpinLinearJordanPair,
+  type SpinRegularFactor,
+  type SpinRegularTraceInput,
+} from './Regular.js';
 export type { SpinFieldSpace } from './Field.js';
 import { returnBlock } from '../../irreducible/ordinary-return/ReturnPoint.js';
 import {

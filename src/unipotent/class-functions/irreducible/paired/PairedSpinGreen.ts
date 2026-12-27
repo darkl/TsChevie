@@ -100,11 +100,15 @@ export function pairedTargets(
       }
       const evaluate = spinTarget(block, index, vector, point, count);
       return (cycles: Bipartition, mark: PairedSpinTransport): Polynomial => {
-        let family = mark.positiveFamily;
-        if (block.eigenvalue === -1) {
-          family = mark.negativeFamily;
+        // Access only the end actually consumed by this target. These
+        // fields may trigger independent rational comparisons.
+        if (primaryBlockSize(block) % 2 !== 0) {
+          return evaluate(cycles);
         }
-        return evaluate(cycles, family);
+        if (block.eigenvalue === -1) {
+          return evaluate(cycles, mark.negativeFamily);
+        }
+        return evaluate(cycles, mark.positiveFamily);
       };
     }
     return linearTarget(block);
