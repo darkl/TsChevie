@@ -455,3 +455,17 @@ export type {
   IntermediateTypeAField,
   IntermediateTypeACatalog,
 } from './irreducible/type-a/intermediate/CatalogTypes.js';
+export { evenE7Green, type EvenE7Green } from './irreducible/e7/Green.js';
+export {
+  evenE7Catalog,
+  type EvenE7Catalog,
+  type EvenE7Character,
+  type EvenE7Class,
+} from './irreducible/e7/Catalog.js';
+export type {
+  EvenE7Field,
+  EvenE7Chart,
+  EvenE7Domain,
+  EvenE7Series,
+  EvenE7ClassFamily,
+} from './irreducible/e7/Domains.js';

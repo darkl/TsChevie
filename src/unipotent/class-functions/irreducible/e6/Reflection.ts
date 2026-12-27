@@ -34,9 +34,22 @@ function reflectionRing() {
     torusOrders.map((t) => t.coefficient(6 - i) * (-1n) ** BigInt(i)),
   );
   const graded = Array.from({ length: 37 }, (_, i) => regular.map((p) => p.coefficient(i)));
+  const characters = reflectionCharacters(51840n, classSizes, degree, b, graded, exterior);
+  return { characters, classSizes, torusOrders };
+}
+
+/** Recover irreducible traces from genuine characters by subtraction and tensor closure. */
+export function reflectionCharacters(
+  order: bigint,
+  classSizes: Trace,
+  degree: readonly number[],
+  b: readonly number[],
+  graded: readonly Trace[],
+  seeds: readonly Trace[],
+): readonly Trace[] {
   const irreducibles: Trace[] = [];
   function inner(x: Trace, y: Trace) {
-    return x.reduce((s, v, j) => s + v * y[j] * classSizes[j], 0n) / 51840n;
+    return x.reduce((s, v, j) => s + v * y[j] * classSizes[j], 0n) / order;
   }
   function decompose(input: Trace) {
     let v = input;
@@ -53,7 +66,7 @@ function reflectionRing() {
   let previous = 0;
   do {
     previous = irreducibles.length;
-    for (const v of [...exterior, ...graded]) {
+    for (const v of [...seeds, ...graded]) {
       decompose(v);
     }
     for (const v of irreducibles) {
@@ -61,7 +74,7 @@ function reflectionRing() {
         decompose(v.map((x, i) => x * u[i]));
       }
     }
-  } while (previous !== irreducibles.length && irreducibles.length < 25);
+  } while (previous !== irreducibles.length && irreducibles.length < degree.length);
 
   // The normalized regular trace is reciprocal to the coinvariant grading.
   const fake = [...graded].reverse();
@@ -70,18 +83,18 @@ function reflectionRing() {
       (v) => v[0] === BigInt(d) && fake.findIndex((g) => inner(g, v) !== 0n) === b[i],
     );
     if (row === undefined) {
-      throw new Error('Incomplete E6 reflection ring');
+      throw new Error(
+        'Incomplete reflection ring at ' + d + ',' + b[i] + ' (' + irreducibles.length + ' traces)',
+      );
     }
     return row;
   });
-  return { characters, classSizes, torusOrders };
+  return characters;
 }
 let ring: ReturnType<typeof reflectionRing> | undefined;
 
 /** Preferred extensions on tori δw. A torus polynomial identifies one ambient Weyl class. */
-export function e6ReflectionData(
-  delta: 1 | -1,
-): WeylCharacterData & {
+export function e6ReflectionData(delta: 1 | -1): WeylCharacterData & {
   readonly torusOrders: readonly Poly[];
   readonly preferredPowers: readonly number[];
 } {

@@ -87,7 +87,7 @@ export interface E6ParameterDomain {
 export function chartAt(charts: readonly E6Chart[], index: number = 0): E6Chart {
   const chart = charts[index];
   if (chart === undefined) {
-    throw new RangeError('Choose an available E6 centre chart');
+    throw new RangeError('Choose an available centre chart');
   }
   return chart;
 }
@@ -100,6 +100,7 @@ export function coordinates(
   excludedStabilizers: readonly Matrix[],
 ): Pick<E6ParameterDomain, 'point' | 'exclusions' | 'charts' | 'relations' | 'dimension'> {
   const group = centralizer.parent.W;
+  const name = 'E' + group.rank;
   const exclusions = freezeMatrix(
     group.roots.slice(0, group.N).filter((_, i) => !centralizer.rootInclusion.includes(i)),
   );
@@ -165,10 +166,10 @@ export function coordinates(
         throw new RangeError('Expected a power of two');
       }
       if (value % 3n !== BigInt(field.qMod3)) {
-        throw new RangeError('Incompatible E6 residue');
+        throw new RangeError('Incompatible ' + name + ' residue');
       }
       if (k.length !== free.length) {
-        throw new RangeError('Expected one coordinate per free E6 direction');
+        throw new RangeError('Expected one coordinate per free ' + name + ' direction');
       }
       const chart = chartAt(charts, index);
       const x = new SemisimpleElement(
@@ -176,7 +177,7 @@ export function coordinates(
         torusCoordinates(chart, value, [1n, ...k.map(integer)]),
       );
       if (exclusions.some((root) => x.evaluate(root).numerator === 0n)) {
-        throw new RangeError('Point has a larger connected E6 centralizer');
+        throw new RangeError('Point has a larger connected ' + name + ' centralizer');
       }
       if (
         excludedStabilizers.some((b) =>

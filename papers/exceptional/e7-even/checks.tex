@@ -1,0 +1,163 @@
+\section{Checks and boundary of the calculation}
+
+\paragraph{Relative inner products.}
+For the ten pure rows write \(T\) for the positive matrix of
+\cite[Table 4.9]{Th}, reordered by \eqref{perm} into slot order.
+Let \(M\) be diagonal with the total reciprocal centralizer
+order on each of its ten fibres. For the signed class \(t\)
+of Theorem~\ref{vind} let \(o_t=\det(q-t)\) on the three lines.
+The polynomial check after clearing denominators is
+\[
+   V_G^{\mathsf t} T M T^{\mathsf t} V_G
+        =\diag(z_t/o_t).
+\]
+Indeed this is Mackey for induction of \(b\) cut down to
+unipotents. The source norm squared is \(1/o_t\).
+Direct substitution with the class lengths of \cite{Lu}
+gives the same identity. For the four cubic inductions
+there are \(n_+=(q-2)/2,\ n_-=q/2\) semisimple classes
+of type \(A_2^3\) by sign, from type 12 of \cite{Lu}.
+The three centralizer orders on the rows of \eqref{values}
+are
+\[
+ 3(q-\delta_s)q^6,\qquad 3q^7,\qquad 3q^{11}(q^2-1).
+\]
+For the last one the connected reductive part from partition
+\(33\) has type \(A_1\) and the unipotent radical of the
+full centralizer has dimension ten. The two choices of
+\(\eta\) are orthogonal by summation over \(j\). For equal
+\(\eta\) the scalar product at signs \(a,b\) is
+\[
+ \mathbf1_{a=b}\frac{4n_a}{q-a}
+      +\frac1q+\frac{(1+aq)(1+bq)}{q(q^2-1)}
+       =2\mathbf1_{a=b}.
+\]
+
+\paragraph{Checks sensitive to entries.}
+On the regular fibres of \eqref{values}, put
+\(\alpha\in\{1,-1\}\) equal to \(q\bmod3\).
+Using \(Q_T^H(u)=1\), the torus average in \eqref{uniform}
+for slot 72 is \(-\alpha/3\) on both types.
+For slot 71 it is zero on \(A_5 A_2\) and
+\(-\delta_s\alpha/3\) on \(A_2^3\).
+Thus
+\[
+  \chi_{72}(su)=\frac{q^3(2\omega^j-\omega^{-j})-\alpha}{3},
+\qquad
+  \chi_{71}(su)=
+ \begin{cases}
+ 0&A_5 A_2,\\
+ \delta_s\chi_{72}(su)&A_2^3 .
+ \end{cases}
+\]
+For instance at \(q=2\) the three values of \(\chi_{72}\)
+are \(3,3+8\omega,3+8\omega^2\).
+
+A second test uses the Hecke trace for a Coxeter word \(c\)
+as in \cite[4.2.12--14]{Th}. In the sum
+\(m(g,c)=\sum_{i=1}^{60}\operatorname{Tr}(T_c,E_i)\chi_i(g)\)
+the coefficients of \(A_{61},A_{64},A_{68},A_{70}\)
+are \(-q^2,q^3,-q^4,q^5\), with all other \(D_4\)
+coefficients zero. Those of each \(E^\eta\) are
+\((-q^3,q^4)\). These follow by multiplying the Hecke
+column \(E_7\) in \cite{C} by \(S_{*,1:60}\).
+On the two regular cubic fibres the result is
+\[
+ m(su,c)=(1+\omega^j+\omega^{-j})
+ \begin{cases}q^7&A_5 A_2,\\ q^6(q-\delta_s)& A_2^3.\end{cases}
+\]
+For the torus term use the fusions of types 3 and 12 in
+\cite{Lu}, summing each fused row of \(P\) with reciprocal
+symmetric-group centralizer weights per factor cycle.
+This gives the displayed powers before the cubic multiplier.
+Similarly on the two regular \(D_4\) marks of type 34 the
+answer is \(q^4o_t(1+\sgn(\pi_t)Y)\), where \(\pi_t\)
+is the unsigned permutation. Thus the nonempty Coxeter
+intersection switches to the negative mark for an arm swap.
+These tests give a single contributing class with precisely
+the full centralizer order. In the pure case they recover
+the \(4q^7,0,0,0\) test of \cite[4.2.14]{Th} and the
+exceptional ordinary entries of \cite[5.11]{He}.
+
+\paragraph{Independent numerical and polynomial data.}
+In each even branch \(q\equiv2,4,8\bmod12\) the 356
+generically present rational centralizer types in \cite{Lu}
+give \(q^7\) semisimple classes. To check both counts,
+weight by the number of ordinary torus classes in each
+centralizer and then by the excess over this number:
+\[
+\begin{array}{c|rrrrrrr}
+ &E_7&E_6^\pm&D_6&D_5^\pm&D_4\text{ forms}& A_2^3&A_5 A_2\\\hline
+ \text{unipotent characters, excess}&16&5&5&2&1&0&0\\
+ \text{unipotent classes, excess}&12&3&5&2&1&2&4
+\end{array}
+\]
+An extra \(A_1\) doubles both counts. The excess sums
+are both \(q^3+2q^2+6q+7\). The full count is
+\[
+ k(G)=q^7+q^6+2q^5+4q^4+10q^3+15q^2+25q+21.
+\]
+For a more discriminating check group the polynomials
+\[
+  |G|_{2'}\,\psi(1)/|D|_{2'}
+\]
+by exact equality, weighting each by its semisimple
+multiplicity. For the unipotent degrees use the signed
+hook formula on linear and unitary returns. For each other
+factor use \(P_D^{\mathsf t}\) applied to the vector
+\(\epsilon_D\epsilon_T |D|_{2'}/(|T||W_D(T)^F|)\),
+since the missing almost rows vanish at one. All 1647
+degree polynomials and their multiplicity polynomials agree
+with \cite{Lu} in each branch, and the sum of their weighted
+squares is \(|G|\).
+
+At \(q=2,4,8\) the counts are \(531,24553,2447517\).
+At 2 the degree lists with multiplicities match all 57
+series types on L\"ubeck's \(E_7(2)\) page. Its 72 pure
+centralizer orders agree with the Green file. The cubic
+triples are rows \(180\)--\(182\), \(107\)--\(109\) and
+\(93\)--\(95\) there, in the order of \eqref{values},
+without an inferred ordering within a triple.
+At 2 and 4 the ordinary Green matrices give
+\(Q\diag(|C_G(u)|^{-1})Q^{\mathsf t}
+=\diag(|C_W(w)|/|T_w|)\).
+The published degree and centralizer data do not supply
+an independent ordinary table on mixed classes. No such
+table was found in CTblLib 1.3.11.
+
+\paragraph{Odd characteristic.}
+The preceding point identification fails. The simply connected
+fixed group has centre of order two and its central quotient
+has index two in the adjoint fixed group. On the simply
+connected side there are \(q^7\) semisimple classes. On the
+adjoint side the sum is \(q^7+q^4\), including \(2q^4\) with
+disconnected centralizer. Indeed on the simply connected
+Steinberg quotient the central involution negates the
+fundamental coordinates \(2,5,7\) and fixes the others,
+as follows from the Cartan matrix modulo two. The number of
+stable geometric orbits downstairs is the average of the
+fixed counts of \(F\) and \(zF\), both \(q^7\).
+Exactly \(q^4\) of them are fixed under the central translation
+upstairs, and each of those splits into two rational classes.
+Summing \cite{Lu} gives these polynomials in all six odd
+residues. The disconnected types have first indices
+\[
+ 4,5,6,12,15,17,20,23,25,27,30,33,34,36,38,39,41,42,43,44,
+\]
+omitting 12 in characteristic three.
+
+For the adjoint problem the dual centralizer stays connected.
+Geck \cite[\S6]{Ge} and \cite[4.2.3--6]{Th} fix the exceptional
+cuspidal comparison on its mixed support. The pure rows
+in characteristic three are given in \cite[4.2.17--19]{Th}.
+The next comparisons concern the involution support in the
+\(D_4\) inductions, in particular the full-rank \(D_6 A_1\)
+centralizer, and the relation of the rational marks to the
+disconnected placements. For the cover the dual group itself
+has the disconnected types above. One needs the twofold
+Clifford differences and the central phases of the regular
+embedding. In using generalized Green functions with
+nontrivial central character, \cite[5.3(5)]{LS} leaves a
+relative sign on \(D_6(a_1)+A_1\) in odd characteristic.
+That paper alone cannot justify choosing both signs positive.
+These issues lie outside the even calculation.

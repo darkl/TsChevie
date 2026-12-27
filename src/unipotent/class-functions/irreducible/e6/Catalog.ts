@@ -44,7 +44,8 @@ export interface AdjointE6Catalog {
   readonly series: readonly E6CharacterSeries[];
 }
 
-function arms(c: RootDatumSubcoset): 1 | 2 | 3 {
+/** Order of the triality or fork permutation in a connected return. */
+export function arms(c: RootDatumSubcoset): 1 | 2 | 3 {
   const p = c.phi.slice(0, c.W.semisimpleRank);
   if (p.every((i, j) => i === j) || !c.W.components.some((d) => d.type === 'D')) {
     return 1;

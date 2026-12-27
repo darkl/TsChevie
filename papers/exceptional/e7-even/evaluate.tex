@@ -1,0 +1,169 @@
+\section{Evaluation in every series}\label{evaluate}
+
+\paragraph{Inputs.}
+Take odd-order torus points modulo their full integral
+lattices, in Frobenius-stable Weyl orbits, on the group side
+\(s\) and on the dual side \(x\). Compute \(\Hh=C_\G(s)\)
+and \(\D=C_{\G^*}(x)\) from the vanishing roots and coroots.
+Keep Frobenius transported to the actual frame, including
+the action on the centre. Connectedness gives one rational
+orbit by Lang's theorem. Append a rational unipotent class of
+\(H\) and a unipotent character of \(D\), respectively.
+
+Here is the root inventory for both sides, from the extended
+diagram or the nonzero even rows of \cite{Lu}.
+Besides the whole group and the two cubic types of
+Lemma~\ref{mark}, all centralizers are Levis. Apart from type
+\(A\) products (including tori), the list is
+\[
+ D_4,\quad D_4 A_1,\quad D_5,\quad D_5 A_1,\quad D_6,\quad E_6.
+\]
+The first admits all three arm orders, the second only orders
+one and two. Both forms of \(D_5\) occur with or without the
+extra factor. In \(D_6\) the derived group is split for either
+central line. In \(E_6\) the graph action has the sign of the
+central line. For ordinary type \(A\) products use one
+partition per cycle of factors at the return field, linear
+or unitary as determined by the return. This accounts for
+all classes except the extra cubic marks already specified:
+a Levi in the adjoint group has connected centre, so the
+type \(A\) unipotent component from the simply connected
+factors is killed. The centralizers of the two cubic types
+are handled by Lemma~\ref{mark}. Ordinary Green values in
+all type \(A\) products are independent of any surviving mark,
+by central isogeny invariance.
+
+For a Levi dual centralizer \(\D\) let \(\M\) be the
+corresponding primal Levi. Use labels on \(M\) under
+unipotent duality. In type \(D\) match the columns of \(P\)
+under the transported torus permutation, keeping the two
+degenerate signs. The columns are distinct by the symbol
+formula (42 distinct in \(D_6\)). In \(E_6\) only the last
+two columns coincide, and we use the cubic order above.
+For a linear twist \(\lambda_x\) of \(M\) and for all
+torus characters, the convention on the transported torus is
+\begin{equation}\label{pair}
+ D_T=q\phi-I,\qquad
+ \theta_x(y)=\exp(2\pi\ii\, xD_T y).
+\end{equation}
+Here the normalized map on cocharacter columns is \(\phi\),
+and \(x\) is the dual row in paired bases. Both \(xD_T,D_T y\)
+are integral. This is precisely the weight \(xD_T\) modulo
+the image of the torus relation. To evaluate \(\lambda_x\)
+use any rational torus of \(\M\) containing the argument.
+
+\paragraph{Uniform contribution.}
+With \(e_x=(-1)^{7+\rank_{\F_q}\D}\), counting central
+directions, first form for label \(b\)
+\begin{equation}\label{uniform}
+ U_{x,b}(su)=e_x\sum_{T^*\subseteq\D}
+ \frac{P_D(T^*,b)}{|W_D(T^*)^{F^*}|} R_T^\G(\theta_x)(su).
+\end{equation}
+Sum over rational torus classes in \(\D\), transporting
+their dual pairs. Use the usual Green character formula
+\cite[(5)]{Ad} with the full rational normalizer sum.
+This is the torus scalar product rule of Jordan decomposition
+and torus orthogonality \cite{GM}. The type \(A\) return
+matrices are the symmetric group character matrices, with
+the unitary signs fixed by positive degrees. For all dual
+centralizers of type \(A\) products, including both cubic
+types, \eqref{uniform} is already the answer by the uniformity
+criterion \cite[Lemma 2.4.18 and (2.5.10)]{GM}.
+
+For \(x=1\) add the transposed Fourier rows times the
+corresponding almost values. Use Section~\ref{input} for
+\(75,76\) and Theorem~\ref{cub} for \(71\)--\(74\).
+For \(61\)--\(70\) use the following rule with \(M=G\)
+and trivial phase. It covers the proper series at the same time.
+
+\begin{theorem}\label{final}
+Suppose \(M\) is of a listed \(D\) or \(E\) type, possibly
+\(G\). For each column \(t\) of \(V_M\) take the corresponding
+\(D_4\) Levi \(\Lvi_t\) in \(\M\). Define
+\begin{equation}\label{transfer}
+ T_t^x(su)=\sum_{w}
+ \lambda_x(w^{-1}s)\ v_{H,t(w)}^{\mathsf t} B_H(u).
+\end{equation}
+Here \(w\) runs over the rational placements specified below
+and \(t(w)\) is the induced \(D_4\) type in \(H\). An empty
+set gives zero. Add to the column of \eqref{uniform} the vector
+\begin{equation}\label{dpart}
+       e_x C_M^{\mathsf t}(V_M^{\mathsf t})^{-1}T^x .
+\end{equation}
+This completes every proper \(D\) series. In an \(E_6\)
+series also add
+\begin{equation}\label{epart}
+ e_x \sum_{\eta=\pm1} C_{M,\eta}^{\mathsf t}\,J_{\eps,x}^\eta ,
+\end{equation}
+where \(C_{M,\eta}\) is row \(29\) or \(30\) of the
+corresponding \(E_6\) Fourier matrix. Use \(J_\eps^\eta\)
+of \eqref{values}, with just one change. In the \(A_2^3\) row
+when \(\eps=\delta_s\), replace the coefficient 2 by
+\[
+      \lambda_x(s')+\lambda_x(s')^{-1},
+\]
+where \(s'\) is \(s\) returned into \(M\) by either rational
+placement of its \(E_6\) closure.
+\end{theorem}
+
+\begin{proof}
+The noncentral rows are \(e_x R_\M^\G(\lambda_x\chi_b^M)\)
+by \cite[Theorem 3.3.22]{GM}. Transitivity from the tori
+gives \eqref{uniform}. For the remaining \(D_4\) part apply
+Theorem~\ref{vind} inside \(M\), twisting by \(\lambda_x\),
+and use transitivity. The inducing function on \(L_t\)
+requires the semisimple part to be central in \(\Lvi_t\):
+its derived \(D_4\) function is supported on the regular
+unipotent pair. Thus the transported Levi lies in \(\Hh\).
+For each returning double coset in \(H\backslash G/L_t\)
+the orbit has size \(|H|\), cancelling the denominator in
+the character formula. What remains on \(u\) is induction
+inside \(H\), exactly \eqref{transfer}. Inverting the basis
+change proves \eqref{dpart}. For \(E_6\), repeat the proof
+of Theorem~\ref{cub} retaining the central character.
+The two placements invert the central quotient of \(M\).
+On \(A_5 A_2\) the block interchange centralizing \(s\)
+acts by this inversion, so the image of the odd-order \(s\)
+in the torus quotient is trivial. This proves \eqref{epart}.
+
+\paragraph{The placements.}
+With transported normalized actions \(\phi_H,\phi_L\) in
+compatible frames, take the fixed double cosets
+\begin{equation}\label{place}
+ W_H\backslash\{w\in W:w\Phi_L\subseteq\Phi_H\}/W_L,
+ \qquad [w]\longmapsto[\phi_H w\phi_L^{-1}].
+\end{equation}
+This is the geometric torus description of the centrality
+condition. The stabilizer for the left and right action is
+a copy of \(\Lvi\), hence connected. Lang descent gives one
+rational double coset for each fixed class. The point
+\(w^{-1}s\) is unchanged by the inner adjustments. For
+\(t(w)\), take the action of the source on the transported
+\(D_4\) and its central directions \emph{within the target}.
+Indeed if \(\phi_H w\phi_L^{-1}=a w b\), with
+\(a\in W_H,b\in W_L\), then \(a^{-1}\phi_H\) preserves
+the placed subsystem, and its return through \(w\) is
+\(b\phi_L\). Weyl factors of \(L\) have no effect on
+the relative type.
+
+There is a reduction to at most 48 candidates. Every target
+admitting such a placement has just one parabolic subset
+of type \(D_4\) up to conjugacy. Fix it in both frames.
+Then \eqref{place} is the left quotient of \(N_W(W_L)/W_L\)
+by \(N_{W_H}(W_L)/W_L\), before taking fixed points.
+Use the three perpendicular root lines for \(G\).
+When returning to \(D_6\), convert the two internal lines
+\(e_5\pm e_6\) to the coordinates \(e_5,e_6\) before
+taking signed cycles. For \(D_5\) or \(E_6\) read the arm
+action itself. For a further \(A_1\) read its own root sign.
+This retains the distinct normalizer contributions.
+\end{proof}
+
+As a shortcut for \(x=1\) on proper Levi centralizers,
+\(B_G(su)=V_G[:,f]V_H^{-1}B_H(u)\) if a \(D_4\) placement
+exists, with \(f\) fusing the columns of \(V_H\) into
+\(V_G\). Indeed this is the transpose of induction on
+these rows by transitivity, and the value at \(su\) equals
+the value of restriction at \(u\) by Schewe's formula
+\cite[2.4]{GH}. The \(E_6\) columns fuse to \(1,5,9\)
+or \(4,7,10\) in the split or twisted case, respectively.

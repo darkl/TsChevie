@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Mixed character values in type E7 in characteristic two}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\title{Mixed character values in type \(E_7\)\\in characteristic two}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent
+Let \(q=2^f\), \(f\ge1\), and let \(\G\) be split of type \(E_7\).
+The ordinary Green functions and the unipotent characters on
+unipotent elements are known. Two questions remain when using
+these results at \(su=us\). Which relative inductions extend
+the ten \(D_4\) rows to mixed elements? How can one distinguish
+the four \(E_6\) rows, all of which vanish on unipotent elements?
+We determine the first extension by integrality and norms.
+For the second we use the twisting operator on rational classes.
+Throughout, induction means Lusztig induction, before the rank
+sign for a noncentral series. Bold letters denote algebraic groups,
+plain letters their fixed points.
+\input{coordinates}
+\input{induction}
+\input{cubic}
+\input{evaluate}
+\input{checks}
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Ad} \emph{Ordinary characters of the adjoint groups of type
+\(E_6\) in even characteristic}, companion note, revision
+\texttt{77f2eac4dc2b}, especially Sections 1--5.
+\bibitem{Cu} \emph{Cubic descent for the groups of type \(E_6\)
+in even characteristic}, companion note, revision
+\texttt{289a7d1dc4ba}.
+\bibitem{Th} J. Hetz, \emph{Characters and Character Sheaves of Finite
+Groups of Lie Type}, Stuttgart dissertation (2023),
+\href{https://doi.org/10.18419/opus-12932}{doi:10.18419/opus-12932}.
+\bibitem{GH} M. Geck, with an appendix by J. Hetz,
+On the character tables of the finite reductive groups
+\(E_6(q)_{\rm ad}\) and \({}^2E_6(q)_{\rm ad}\),
+\href{https://arxiv.org/abs/2403.02434}{arXiv:2403.02434}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite
+Groups of Lie Type: A Guided Tour}, Cambridge University Press, 2020.
+\bibitem{Bo} C. Bonnaf\'e, \emph{Sur les caract\`eres des groupes
+r\'eductifs finis \`a centre non connexe. Applications aux groupes
+sp\'eciaux lin\'eaires et unitaires}, Ast\'erisque 306 (2006),
+\href{https://arxiv.org/abs/math/0504078}{arXiv:math/0504078}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{Lu} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/}{Centralizers
+of semisimple elements in finite groups of Lie type},
+files \texttt{SemisimpleClassInfo} for \texttt{E7sc}, \texttt{E7ad},
+and the accompanying \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/}{Green functions},
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{degree multiplicities}
+and \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/E72.html}{data for \(E_7(2)\)}.
+\bibitem{C} M. Geck and J. Michel, \href{https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle7.jl}{CHEVIE data for \(E_7\)},
+\texttt{weyle7.jl}, class words, character parameters,
+Harish-Chandra series, families and Springer series.
+\bibitem{He} J. Hetz, On the values of unipotent characters
+of finite Chevalley groups of type \(E_7\) in characteristic 2,
+\href{https://arxiv.org/abs/2003.04757}{arXiv:2003.04757}.
+\bibitem{Ge} M. Geck, On the computation of character
+values for finite Chevalley groups of exceptional type,
+\href{https://arxiv.org/abs/2105.00722}{arXiv:2105.00722}.
+\bibitem{Gr} M. Geck, Computing Green functions in small
+characteristic, J. Algebra 561 (2020), 163--199.
+\bibitem{Ta} J. Taylor, On the Mackey formula for connected
+centre groups, \href{https://arxiv.org/abs/1707.04773}{arXiv:1707.04773}.
+\bibitem{Co} S. Cotner, Base change and the Mackey formula in
+Deligne--Lusztig theory, \href{https://arxiv.org/abs/2609.22331}{arXiv:2609.22331}.
+\bibitem{DM} F. Digne and J. Michel, Formulae for two-variable
+Green functions, \href{https://arxiv.org/abs/2102.04055}{arXiv:2102.04055}.
+\end{thebibliography}
+\end{document}

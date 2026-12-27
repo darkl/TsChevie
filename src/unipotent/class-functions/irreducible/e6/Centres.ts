@@ -55,21 +55,26 @@ function centre(flat: E6Flat, selector: number) {
       equations.push(...extra);
     }
   }
-  const { right, rank, diagonal } = smithNormalForm(equations, 6);
+  const result = smithCentre(equations, 6);
+  bucket.set(selector, result);
+  return result;
+}
+
+/** Smith frame for a fixed centre with component exponent dividing six. */
+export function smithCentre(equations: Matrix, dimension: number): E6Centre {
+  const { right, rank, diagonal } = smithNormalForm(equations, dimension);
   const basis = freezeMatrix(toNumbers(right));
   const torsion: { index: number; divisor: number }[] = [];
   for (let i = 0; i < rank; i++) {
     const divisor = Number(diagonal[i][i]);
     if (6 % divisor !== 0) {
-      throw new Error('Unexpected E6 Smith divisor ' + divisor);
+      throw new Error('Unexpected fixed centre Smith divisor ' + divisor);
     }
     if (divisor > 1) {
       torsion.push({ index: i, divisor });
     }
   }
-  const result = { rank, basis, inverse: freezeMatrix(integerInverse(basis)), torsion };
-  bucket.set(selector, result);
-  return result;
+  return { rank, basis, inverse: freezeMatrix(integerInverse(basis)), torsion };
 }
 
 /** Restrict a finite return to all Smith coordinates, retaining its translation on free directions. */

@@ -1,0 +1,121 @@
+\section{Coordinates and known values}\label{input}
+The central isogeny from the simply connected group to the
+adjoint group is a bijection on geometric points, equivariant
+for Frobenius, since its kernel is \(\mu_2\). This also applies
+to the dual isogeny. We can work in the adjoint group, using
+the simply connected group on the dual side. All semisimple
+centralizers on either side are connected by Steinberg's theorem.
+
+Write \(A=S\chi\) for the column of unipotent almost characters
+in terms of ordinary unipotent characters. Use the split numbering
+of \cite{C}, starting at one, on both axes. Here are details of
+the convention, especially the exceptional family. The first
+60 labels are the Weyl characters in the order
+\texttt{charparams}. With \(W\) the Weyl character matrix
+(characters by classes), the multiplicity matrix for induction
+from tori with trivial character is
+\[
+ P=W^{\mathsf t} S_{1:60,*}.
+\]
+The real orthogonal matrix \(S\) is the identity except on
+the following ordered sets. With \(H\) the Hadamard matrix
+of rows \(++++,++--,+-+-,+--+\), divided by two, use \(H\) on
+\[
+\begin{array}{rrrr@{\qquad}rrrr@{\qquad}rrrr@{\qquad}rrrr}
+18&15&7&70&29&6&24&63&55&44&33&65&57&21&52&69\\
+58&22&51&62&56&43&34&66&30&5&23&67&17&16&8&61 .
+\end{array}
+\]
+On \((50,47,20,46,14,68,72,74)\) and
+\((49,48,19,45,13,64,71,73)\) use the \(\mathfrak S_3\)
+matrix in \cite[\S2]{Ad}, in that order. For the exceptional family
+on
+\((60,59,76,75)\), with labels \(512'_a,512_a,\allowbreak E_7[\ii\sqrt q],\allowbreak E_7[-\ii\sqrt q]\), use \(H\diag(1,1,-1,-1)\).
+These are Lusztig's pairings with the signs on the
+\emph{ordinary} columns, as in \cite[3.4.12, 4.2.1--2]{Th}.
+Write
+\[
+ B=A_{61:70},\qquad
+ E^+=(A_{71},A_{72})^{\mathsf t},\quad
+ E^-=(A_{73},A_{74})^{\mathsf t}.
+\]
+Here \(+\) uses \(\omega=\exp(2\pi\ii/3)\) and \(-\) uses
+\(\omega^{-1}\). The slots in each pair are in the order of
+\cite{C}. Use \(C_K\) for the coefficient rows of the \(D_4\)
+block \(B_K=C_K\chi^K\) in a target \(K\), in particular
+\(C_G=S_{61:70,*}\).
+
+\paragraph{Known pure data.}
+Use the 60 ordinary Green functions of \cite{Gr,Lu} and
+\cite[4.2.9--16, 4.2.21--28]{Th}. Here is a crosswalk to
+the intrinsic marks. On \(y_1=\prod_{i=1}^7 x_{\alpha_i}(1)\)
+in increasing order and its twists by \(\bar y_1^j\), use
+\[
+ (A_{76},A_{75})=q^{7/2}(\ii^j,\ii^{-j}),\qquad
+ B_{70}=q^2(-1)^j .
+\]
+Subscripts on \(B\) here denote the original row numbers.
+The first two functions vanish everywhere else. We take positive
+\(\sqrt q\) and the Lang label of \(h y_1 h^{-1}\) to be the
+image of \(h^{-1}F(h)\). Thus \(\chi_{76}\) at \(j=1\)
+is \(-\ii q^{7/2}\), as in \cite[Table 4.6]{Th}.
+All four \(E\) rows vanish on unipotent elements.
+
+For \(B\), the rows of \cite[Table 4.9]{Th} in printed order
+are the slots
+\begin{equation}\label{perm}
+ 70,\ 63,\ 68,\ 65,\ 69,\ 62,\ 66,\ 64,\ 67,\ 61.
+\end{equation}
+This follows by matching the \(D_4\) Harish-Chandra list to
+the characteristic-two Springer list in \cite{C}, using the
+support pairs in \cite[4.2.21]{Th}. The corresponding positive
+columns are the Mizuno representatives with indices
+\(1,10,13,21,28,41,38,52,77,85\), respectively. On each of
+the last nine geometric classes the other column has opposite
+sign. All other pure columns vanish. These signs are the
+conclusion of \cite[4.2.28]{Th}, including \(q=2\).
+The ordinary Green columns agree on every one of these ten
+fibres. They separate the other pure classes, since they
+have rank 60 on 72 columns and the ten fibres already account
+for the twelve lost dimensions. Hence a remaining rational mark
+can equivalently be specified by its ordinary Green column.
+
+More explicitly, away from these ten fibres take split
+origins in the sense of \cite[Theorem 4.6 and \S5]{LS}.
+The counters in \texttt{GreenE7char2.g} of \cite{Lu} then
+mean \(1,\text{nonidentity}\) for \(C_2\), and
+\(1,(12),(123)\) for \(\mathfrak S_3\). Here is a short
+way to verify the conversion. Put \(d=\dim\mathcal B_u\).
+For each fibre multiply the Green columns by
+\(q^{-d}W\diag(|C_W(w)|^{-1})\), retaining the ordinary
+Springer rows for this geometric class. The pairs
+(first file column, row for the sign) are
+\[
+ (6,8),(9,23),(22,34),(29,51),(34,59),
+ (37,52),(43,33),(54,6),(59,24),(63,7).
+\]
+Each gives \((1,-1)\). At columns \(18\) and \(47\)
+the sign and standard rows are \((13,45)\) and \((14,46)\)
+respectively, giving \((1,-1,1)\) and \((2,0,-1)\).
+These are just the local system traces by the diagonal term
+of the Green algorithm. This calculation only uses the
+Springer pairs in \cite{C}. It does not identify any
+external numbering of element representatives.
+
+\paragraph{Smaller groups.}
+For \(D_4,{}^2D_4,{}^3D_4,D_5,{}^2D_5,E_6,{}^2E_6\) use
+\cite[\S\S1--3]{Ad}, with the central torus included. In
+particular \(B_{D_4}=q^2Y\) on the two regular classes
+(\(Y=1,-1\), positive at the pinned product) and is zero
+on all other unipotents. It is invariant under multiplication
+by a central element, as are all unipotent characters.
+On \(D_6\) take the five defect-four rows of the ordinary
+symbol Fourier transform in the order
+\[
+ (0134,-),\ (01235,1),\ (012345,12),\ (0125,-),\ (01234,2).
+\]
+On \(K\times A_1\) tensor the \(B_K\) rows with the ordinary
+unipotent rows \(1,\mathrm{St}\) in this order. This works
+unchanged through central isogenies by the invariance of the
+unipotent series \cite{GM}. Pure values in type \(D\) can be
+taken directly from the classical unipotent matrix.

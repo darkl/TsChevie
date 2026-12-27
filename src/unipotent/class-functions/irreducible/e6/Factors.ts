@@ -59,7 +59,7 @@ function principal(values: Table, green: Table, reference?: readonly (readonly n
   }
   const check = transformGreenRows(values, P);
   if (check.some((row, i) => row.some((x, j) => !rationalValue(x).equals(green[i][j])))) {
-    throw new Error('Uncertified E6 centralizer torus multiplicities');
+    throw new Error('Uncertified centralizer torus multiplicities');
   }
   return P.map((r) => r.map((x) => Number(x.toBigInt())));
 }
@@ -81,6 +81,9 @@ function datum(type: string, rank: number, order: number) {
 }
 
 function complementaryRows(rank: number, order: number) {
+  if (rank === 6) {
+    return [37, 38, 39, 40, 41];
+  }
   if (rank === 5) {
     if (order === 1) {
       return [18, 19];
@@ -194,7 +197,10 @@ function modelFor(type: string, rank: number, order: number, odd: boolean) {
   return model;
 }
 
-function frames(d: E6ParameterDomain) {
+/** Connected classical factors on the actual Frobenius cycles. */
+export function classicalFrames(
+  d: Pick<E6ParameterDomain, 'centralizer' | 'armOrder' | 'field'>,
+): E6Factor[] {
   const { W, phi } = d.centralizer;
   const seen = new Set<number>();
   const result: E6Factor[] = [];
@@ -237,7 +243,7 @@ function frames(d: E6ParameterDomain) {
 /** Local models in the transported frame. The ambient group uses its own 25 Weyl returns. */
 export function e6Factors(d: E6ParameterDomain): readonly E6Factor[] {
   if (d.type !== 'E6') {
-    return frames(d);
+    return classicalFrames(d);
   }
   const data = e6Table(d.field);
   const model: LocalModel = {
