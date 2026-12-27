@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import type { Matrix } from '../../src/algebra/Matrix.js';
 import type { RootDatum } from '../../src/rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../src/rootdata/RootDatumCoset.js';
@@ -66,8 +66,7 @@ export function torusIntersectionInput(
   c: TorusIntersectionCase,
   rootOrder?: readonly number[],
 ): TorusIntersectionFixtureInput {
-  let ambient = api.rootdatum(c.constructor, c.dimension);
-  assert(!(ambient instanceof api.ReeFrobenius));
+  let ambient = ordinaryDatum(api, c.constructor, c.dimension);
   let W: RootDatum;
   if (ambient instanceof api.RootDatumCoset) {
     W = ambient.W;

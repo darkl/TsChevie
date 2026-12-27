@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { RootDatum, RootDatumCoset } from '../../src/index.js';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
 import { datumOf } from './FixtureTypes.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
@@ -47,9 +47,7 @@ export function unitaryCharacterInput(
   >,
 ): RootDatum | RootDatumCoset {
   if (entry.family !== 'sumod') {
-    const result = api.rootdatum(entry.family, ...entry.parameters);
-    assert(!(result instanceof api.ReeFrobenius));
-    return result;
+    return ordinaryDatum(api, entry.family, ...entry.parameters);
   }
   const group = api.rootdatum('slmod', ...entry.parameters);
   return api.spets(

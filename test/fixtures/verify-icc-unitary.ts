@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { ICCTableOptions, RootDatum, RootDatumCoset } from '../../src/index.js';
 import { canonicalPolynomial } from './canonical.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
 import type { NamedDatumSpec } from './ICCReference.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
@@ -172,9 +172,7 @@ export function iccUnitaryInput(
     );
     return api.spets(H, original.F);
   }
-  const result = api.rootdatum(family, ...args);
-  assert(!(result instanceof api.ReeFrobenius));
-  return result;
+  return ordinaryDatum(api, family, ...args);
 }
 
 export function verifyICCUnitaryInventory(fixture: OracleFixtureMap['icc-unitary-a.json']) {

@@ -43,9 +43,7 @@ export function spinDClassInput(
   entry: OracleFixtureMap['spin-d-class-metadata.json']['cases'][number],
 ) {
   if (entry.family === 'spin' || entry.family === 'spin-') {
-    const result = api.rootdatum(entry.family, entry.dimension);
-    assert(!(result instanceof api.ReeFrobenius));
-    return result;
+    return api.rootdatum(entry.family, entry.dimension);
   }
   const group = halfSpinGroup(api, entry);
   if (entry.family === 'halfspin-twist') {

@@ -1,3 +1,5 @@
+import type { CyclotomicHalfPolynomial } from '../../../algebra/CyclotomicHalfPolynomial.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { CyclotomicNumber } from '../../../algebra/CyclotomicNumber.js';
 import { integer, Rational, safeNumber } from '../../../algebra/Rational.js';
 import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -62,6 +64,28 @@ export function eigenvaluePhase(
 /** Evaluate an exact reduced phase in turns. */
 export function rootOfUnity(value: Rational): CyclotomicNumber {
   return CyclotomicNumber.rootOfUnity(safeNumber(value.denominator), safeNumber(value.numerator));
+}
+
+type PhaseEntry = LaurentPolynomial | CyclotomicHalfPolynomial;
+type Residues = readonly (number | bigint)[];
+
+/** Evaluate exp(2πi kᵀNj/d) on validated torus parameters, with [1] for a fixed label. */
+export function specializeTheta(
+  theta: {
+    readonly numerator: readonly (readonly PhaseEntry[])[];
+    readonly denominator: PhaseEntry;
+  },
+  size: number | bigint,
+  k: Residues,
+  j: Residues,
+): CyclotomicNumber {
+  let sum = 0n;
+  for (const [i, line] of theta.numerator.entries()) {
+    for (const [l, entry] of line.entries()) {
+      sum += integer(k[i] ?? 1) * entry.evaluate(size).toBigInt() * integer(j[l] ?? 1);
+    }
+  }
+  return rootOfUnity(moduloOne(new Rational(sum, theta.denominator.evaluate(size).toBigInt())));
 }
 
 // Torsion phases represent nonzero elements automatically. Check exact orbit

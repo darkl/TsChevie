@@ -550,6 +550,20 @@ and [coset constructors](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da
 See [coverage.md](coverage.md) for the checked paired lattices, Frobenius
 actions, source revisions and remaining gaps.
 
+## Ree G2 isogeny
+
+`rootdatum('2G2')` returns a `ReeG2Frobenius`. In the long-first
+simple-root frame its base pullback is $J=\left(\begin{smallmatrix}0&3\\1&0\end{smallmatrix}\right)$.
+The full pullback $3^mJ$ squares to $QI$ at $Q=3^{2m+1}$, $m\geq 0$.
+The normalized root action exchanges the two lengths. The integral
+pullback retains the multiplier three on long roots.
+
+`new ReeG2Frobenius(datum)` transports this isogeny through a change of
+paired basis of a semisimple G₂ datum. The [ordinary catalog](ree-g2.md)
+accepts this transported input. Use `groupOrder(3)` for the full group
+of order 1512 and `pullback(27)` for the integral matrix with off-diagonal
+entries `9n` and `3n` in the standard frame.
+
 ## Ree F4 isogeny
 
 `rootdatum('2F4')` returns a `ReeFrobenius` with a semisimple integral F₄ datum

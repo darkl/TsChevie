@@ -5,7 +5,7 @@
 import { identity, type Matrix } from '../algebra/Matrix.js';
 import { RootDatum, type RootDatumOptions } from './RootDatum.js';
 import { spets, type RootDatumCoset } from './RootDatumCoset.js';
-import type { ReeFrobenius } from './ReeFrobenius.js';
+import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 import { splitRootData as split, splitTorus, type SplitRootDatumName } from './SplitRootData.js';
 import { twistedRootData as twisted, type TwistedRootDatumName } from './TwistedRootData.js';
 
@@ -13,7 +13,9 @@ export type { SplitRootDatumName } from './SplitRootData.js';
 export type { TwistedRootDatumName } from './TwistedRootData.js';
 
 type RootDatumArgument = number | Matrix | RootDatumOptions | undefined;
-type NamedRootDatumFactory = (...args: number[]) => RootDatum | RootDatumCoset | ReeFrobenius;
+type NamedRootDatumFactory = (
+  ...args: number[]
+) => RootDatum | RootDatumCoset | ReeFrobenius | ReeG2Frobenius;
 
 /**
  * Supported named root-datum constructors, including split and twisted forms.
@@ -54,6 +56,8 @@ export function rootdatum(name: '2A' | 'psu', parameter: number): RootDatum | Ro
  * @example rootdatum("2F4").groupOrder(2); // 35942400n
  */
 export function rootdatum(name: '2F4'): ReeFrobenius;
+/** Small Ree group ²G₂, with integral pullback for Q=3^(2m+1), including Q=3. */
+export function rootdatum(name: '2G2'): ReeG2Frobenius;
 
 /**
  * Construct a supported twisted form with its normalized finite-order Frobenius action.
@@ -62,9 +66,15 @@ export function rootdatum(name: '2F4'): ReeFrobenius;
  * @throws RangeError for unsupported names, dimensions or parameter counts.
  */
 export function rootdatum(
-  name: Exclude<TwistedRootDatumName, '2A' | 'psu' | '2F4'>,
+  name: Exclude<TwistedRootDatumName, '2A' | 'psu' | '2F4' | '2G2'>,
   ...parameters: number[]
 ): RootDatumCoset;
+
+/** Select an ordinary split or twisted datum when the name ranges over both kinds. */
+export function rootdatum(
+  name: Exclude<SplitRootDatumName | TwistedRootDatumName, '2F4' | '2G2'>,
+  ...parameters: number[]
+): RootDatum | RootDatumCoset;
 
 /**
  * Dispatch a runtime root-datum name to its split or twisted constructor.
@@ -74,7 +84,7 @@ export function rootdatum(
 export function rootdatum(
   name: string,
   ...parameters: number[]
-): RootDatum | RootDatumCoset | ReeFrobenius;
+): RootDatum | RootDatumCoset | ReeFrobenius | ReeG2Frobenius;
 
 /**
  * Construct the adjoint root datum (I,C) from an integral finite Cartan matrix C.
@@ -97,7 +107,7 @@ export function rootdatum(
 export function rootdatum(
   first: string | Matrix,
   ...args: RootDatumArgument[]
-): RootDatum | RootDatumCoset | ReeFrobenius {
+): RootDatum | RootDatumCoset | ReeFrobenius | ReeG2Frobenius {
   if (typeof first !== 'string') {
     if (args.length === 0) {
       return new RootDatum(identity(first.length), first);

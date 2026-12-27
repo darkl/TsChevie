@@ -1387,8 +1387,13 @@ point still require the nonprincipal contributions. On those columns,
 these eight rows give the [mean over the rational marks](g2-character-values.md#when-the-torus-sum-gives-the-irreducible)
 with `kind: 'uniform-projection'`.
 
-For ²G₂ the characteristic-three Ree Frobenius and its rational class
-and Green data are separate requirements. `ReeFrobenius` models ²F₄.
+[Small Ree groups](ree-g2.md) use `reeG2Catalog()` at $Q=3^{2m+1}$
+for $m\geq 0$. Choose a Ward label or a regular torus family on each
+side. The four torus domains retain their rational Weyl actions, including
+both coordinates on the torus of order $Q+1$. All ordinary rows include
+the individual rational contrasts via `expression`. The catalog also
+provides the four principal Green functions. The smallest field gives
+all eleven rows of the full group of order 1512.
 
 ## Root datum conventions and names
 
@@ -1402,8 +1407,9 @@ simply connected data use `(transpose(C), I)`.
 Supported split names are `gl, sl, pgl, sp, csp, psp, so, pso, spin, gspin, gpin, cso,
 halfspin, tgl, slmod, E6, E7, E8, E6sc, E7sc, CE6, CE7, F4, G2`. Twisted names
 are `u, su, psu, 2A, 2D, so-, pso-, spin-, gspin-, gpin-, 3gpin8, 3D4, triality,
-3D4sc, 2E6, 2E6sc, 2CE6, 2F4`. The exceptional `2F4` constructor returns a
-`ReeFrobenius`; ordinary twists retain `RootDatumCoset`. Named CHEVIE data retain their live oracle coverage;
+3D4sc, 2E6, 2E6sc, 2CE6, 2F4, 2G2`. The `2F4` and `2G2` constructors
+return integral isogenies `ReeFrobenius` and `ReeG2Frobenius`, respectively.
+Ordinary twists retain `RootDatumCoset`. Named CHEVIE data retain their live oracle coverage,
 `gspin` and `gspin-` have explicit paired-matrix oracles at the pinned revision.
 CHEVIE returns a split datum for `2A` of rank 1 and `psu` of dimension 2;
 the corresponding TypeScript overloads retain these return kinds.
@@ -1449,13 +1455,13 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                         |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Other Suzuki and Ree twists, exceptional families beyond split G₂ and F₄ and Ree F₄, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                                                       |
-| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately            |
-| Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above |
-| Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, semisimple class-type enumeration, mixed classes with uncertified rational-component actions or p-components, Suzuki/Ree semisimple descent, arbitrary finite-field specializations and downstream Frobenius dispatch                            |
-| Further computations             | Hecke character tables beyond A, B/C, D, G₂ and F₄; further character tables, cell representations and W-graphs, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                       |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                              |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Suzuki twists, generalized Green and ICC providers for ²G₂, exceptional families beyond G₂ and F₄ and their Ree forms, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                          |
+| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                 |
+| Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
+| Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, semisimple class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch            |
+| Further computations             | Hecke character tables beyond A, B/C, D, G₂ and F₄; further character tables, cell representations and W-graphs, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                            |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

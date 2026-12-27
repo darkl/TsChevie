@@ -5,10 +5,12 @@
 import { identity } from '../algebra/Matrix.js';
 import { coxgroup, type RootDatum } from './RootDatum.js';
 import { spets, type RootDatumCoset } from './RootDatumCoset.js';
-import { ReeFrobenius } from './ReeFrobenius.js';
+import { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 import { splitRootData as split, evenDimensionRank as even } from './SplitRootData.js';
 
-type TwistedFactory = (...args: number[]) => RootDatum | RootDatumCoset | ReeFrobenius;
+type TwistedFactory = (
+  ...args: number[]
+) => RootDatum | RootDatumCoset | ReeFrobenius | ReeG2Frobenius;
 
 /**
  * Names of supported root data with Frobenius actions on roots and ambient lattices.
@@ -31,7 +33,8 @@ export type TwistedRootDatumName =
   | '2E6'
   | '2E6sc'
   | '2CE6'
-  | '2F4';
+  | '2F4'
+  | '2G2';
 
 function swap(n: number, i: number, j: number): number[] {
   const p = Array.from({ length: n }, (_, i) => i);
@@ -45,6 +48,7 @@ const reverse = (n: number) => Array.from({ length: n }, (_, i) => n - 1 - i);
 const e6Twist = [5, 1, 4, 3, 2, 0];
 const twisted: Record<TwistedRootDatumName, TwistedFactory> = {
   '2F4': () => new ReeFrobenius(),
+  '2G2': () => new ReeG2Frobenius(),
   u: (n) => {
     const w = split.gl(n);
 

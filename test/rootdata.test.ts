@@ -40,6 +40,7 @@ it('retains named-constructor order and frozen registry discovery through the pu
     'CE6',
     'CE7',
     '2F4',
+    '2G2',
     'u',
     'su',
     'psu',

@@ -4,9 +4,9 @@ import {
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { LaurentPolynomial, ONE, ZERO, q } from '../../../../algebra/LaurentPolynomial.js';
 import { multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
-import { Rational, integer } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { rootOfUnity } from '../../symbolic/EigenvalueSpecialization.js';
+import { rootOfUnity, specializeTheta } from '../../symbolic/EigenvalueSpecialization.js';
 import type { Expansion, G2ClassFamily, MarkedClass } from './Jordan.js';
 import type { G2ParameterDomain, G2PolynomialMatrix } from './Parameters.js';
 
@@ -175,16 +175,6 @@ function uniformTerms(row: G2ParameterDomain, expansion: Expansion, column: Mark
     }
   }
   return [...terms.values()];
-}
-
-function specializeTheta(theta: G2Theta, size: number | bigint, k: Residues, j: Residues) {
-  let sum = 0n;
-  for (const [i, line] of theta.numerator.entries()) {
-    for (const [l, entry] of line.entries()) {
-      sum += integer(k[i] ?? 1) * entry.evaluate(size).toBigInt() * integer(j[l] ?? 1);
-    }
-  }
-  return rootOfUnity(moduloOne(new Rational(sum, theta.denominator.evaluate(size).toBigInt())));
 }
 
 /** Combine the marked Green terms, using the full native G2 block on unipotent columns. */

@@ -6,7 +6,7 @@ import type {
   RootDatumCoset,
   RootDatumProduct,
 } from '../../src/index.js';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { readFixture, requiredFixture } from './FixtureIO.ts';
 import type { CyclotomicTerms } from './FixtureTypes.ts';
 import { localValueKey } from './FixtureTypes.ts';
@@ -216,9 +216,7 @@ export function verifyProductCase(
   mode: 'ordinary' | 'explicit' = 'ordinary',
 ) {
   const inputs = entry.factors.map((f) => {
-    const input = api.rootdatum(f.family, ...f.parameters);
-    assert(!(input instanceof api.ReeFrobenius));
-    return input;
+    return ordinaryDatum(api, f.family, ...f.parameters);
   });
   let group: RootDatum | RootDatumCoset | RootDatumProduct;
   if (mode === 'explicit') {

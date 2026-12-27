@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { canonicalPolynomial } from './canonical.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { readFixture, requiredFixture } from './FixtureIO.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyICCACase } from './verify-icc-a.ts';
@@ -110,9 +110,7 @@ export function iccCenterInput(
       perm.map((i) => G.simplecoroots[i]),
     );
   }
-  const result = api.rootdatum(family, ...args);
-  assert(!(result instanceof api.ReeFrobenius));
-  return result;
+  return ordinaryDatum(api, family, ...args);
 }
 
 export function verifyICCCenterInventory(fixture: OracleFixtureMap['icc-split-a-center.json']) {

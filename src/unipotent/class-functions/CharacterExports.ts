@@ -1,3 +1,23 @@
+export { reeG2Catalog } from './irreducible/ree-g2/Catalog.js';
+export type {
+  ReeG2Catalog,
+  ReeG2CharacterFamily,
+  ReeG2ClassFamily,
+  ReeG2ClassLabel,
+} from './irreducible/ree-g2/Catalog.js';
+export type { ReeG2CharacterLabel, ReeG2UnipotentLabel } from './irreducible/ree-g2/Green.js';
+export type {
+  ReeG2Action,
+  ReeG2Matrix,
+  ReeG2Torus,
+  ReeG2TorusName,
+} from './irreducible/ree-g2/Tori.js';
+export type {
+  ReeG2CharacterExpression,
+  ReeG2CharacterTerm,
+  ReeG2Theta,
+} from './irreducible/ree-g2/Values.js';
+
 export { splitG2Catalog } from './irreducible/g2/Catalog.js';
 export type { G2CharacterFamily, SplitG2Catalog } from './irreducible/g2/Catalog.js';
 export type { G2ClassFamily } from './irreducible/g2/Jordan.js';

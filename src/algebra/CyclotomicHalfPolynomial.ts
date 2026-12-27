@@ -30,7 +30,7 @@ export class CyclotomicRadicalValue {
   /**
    * Create a+b*sqrt(radicand) from exact cyclotomic or rational coordinates.
    * Extract integer square factors into b and absorb a perfect square into a.
-   * Positive sqrt(2) also enters a when it is already in the represented cyclotomic field.
+   * Positive sqrt(2) or sqrt(3) also enters a when it is already in the represented cyclotomic field.
    * Number inputs must be safe integers; use Rational for fractional coordinates.
    * @throws RangeError for a nonpositive radicand or an unsafe number input.
    * @example new CyclotomicRadicalValue(0, 1, 12).b.toBigInt(); // 2n
@@ -47,9 +47,16 @@ export class CyclotomicRadicalValue {
     constant = constant.add(coefficient.mul(root.a));
     coefficient = coefficient.mul(root.b);
 
-    if (root.radicand === 2n && (constant.order % 8 === 0 || coefficient.order % 8 === 0)) {
-      const root2 = CyclotomicNumber.rootOfUnity(8).add(CyclotomicNumber.rootOfUnity(8, -1));
-      constant = constant.add(coefficient.mul(root2));
+    // The two Ree parameters use ζ₈ + ζ₈⁻¹ and ζ₁₂ + ζ₁₂⁻¹.
+    const conductor = 4 * Number(root.radicand);
+    if (
+      (root.radicand === 2n || root.radicand === 3n) &&
+      (constant.order % conductor === 0 || coefficient.order % conductor === 0)
+    ) {
+      const positive = CyclotomicNumber.rootOfUnity(conductor).add(
+        CyclotomicNumber.rootOfUnity(conductor, -1),
+      );
+      constant = constant.add(coefficient.mul(positive));
       coefficient = CyclotomicNumber.of(0);
     }
 

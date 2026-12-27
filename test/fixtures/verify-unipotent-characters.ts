@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { RootDatum, RootDatumCoset } from '../../src/index.js';
 import { canonicalCoefficient, canonicalPolynomial } from './canonical.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { requiredFixture } from './FixtureIO.ts';
 import type { MergedOracleRecord } from './FixtureTypes.ts';
 import { datumOf } from './FixtureTypes.ts';
@@ -60,10 +60,9 @@ export function verifyCharacterCase(
   if (expected.family === 'torus') {
     group = api.torus(expected.parameters[0]);
   } else {
-    group = api.rootdatum(expected.family, ...expected.parameters);
+    group = ordinaryDatum(api, expected.family, ...expected.parameters);
   }
 
-  assert(!(group instanceof api.ReeFrobenius));
   return verifyCharacterData(api, expected, group);
 }
 

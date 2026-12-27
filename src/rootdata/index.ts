@@ -18,7 +18,7 @@ export type { LatticeQuotient } from '../algebra/IntegerLattice.js';
 export { Rational } from '../algebra/Rational.js';
 export type { Matrix, RationalMatrix } from '../algebra/Matrix.js';
 
-export { ReeFrobenius } from './ReeFrobenius.js';
+export { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 export type { ReePullbackMatrix } from './ReeFrobenius.js';
 
 export { RootDatumProduct, directProduct } from './RootDatumProduct.js';

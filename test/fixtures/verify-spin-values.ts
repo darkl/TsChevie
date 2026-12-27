@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { FixtureAPI } from './FixtureAPI.ts';
+import { ordinaryDatum, type FixtureAPI } from './FixtureAPI.ts';
 import { requiredFixture } from './FixtureIO.ts';
 import type {
   ComponentCharacterControl,
@@ -294,10 +294,10 @@ export function verifySpinValueCase(
     entry.classSizes,
   );
   verifyRegular(api, table, entry, kind);
-  const adjointName = entry.family.replace('spin', 'pso');
+  const adjointGroup = ordinaryDatum(api, entry.family.replace('spin', 'pso'), entry.dimension);
   let adjoint;
   if (kind === 'unipotent') {
-    adjoint = api.unipotentValues(api.rootdatum(adjointName, entry.dimension));
+    adjoint = api.unipotentValues(adjointGroup);
     assert.deepEqual(adjoint.columnNames, entry.adjointColumnNames);
     assert.deepEqual(
       actual,
@@ -306,7 +306,7 @@ export function verifySpinValueCase(
       ),
     );
   } else {
-    adjoint = api.greenTable(api.rootdatum(adjointName, entry.dimension));
+    adjoint = api.greenTable(adjointGroup);
     const ordinary = entry.ordinaryDecomposition.length;
     assert.deepEqual(
       actual.slice(0, ordinary),

@@ -18,7 +18,7 @@ import {
 } from '../algebra/Matrix.js';
 import { safeNumber } from '../algebra/Rational.js';
 import { RootDatum } from './RootDatum.js';
-import type { ReeFrobenius } from './ReeFrobenius.js';
+import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 
 /**
  * A root datum and the normalized unscaled finite-order part of Frobenius.
@@ -211,7 +211,7 @@ export const reflection_coset = spets;
  * @example Frobenius(rootdatum("3D4"))(0); // 3
  */
 export function Frobenius(
-  WF: RootDatumCoset | ReeFrobenius,
+  WF: RootDatumCoset | ReeFrobenius | ReeG2Frobenius,
 ): (root: number, power?: number) => number {
   return (root, power: number = 1) => WF.frobeniusRoot(root, power);
 }
