@@ -75,8 +75,8 @@ export function readPoint(point: OrdinaryPoint, row: OrdinaryFamily, column: Ord
   if (central === undefined) {
     return { fieldSize, character, coordinates, eigenvalues };
   }
-  if (column.domain.kind !== 'determinant') {
-    throw new RangeError('Central coordinates require a type A determinant family');
+  if (column.domain.kind !== 'determinant' && column.domain.kind !== 'triality') {
+    throw new RangeError('Central coordinates require a type A determinant or triality family');
   }
   if (central.torus !== undefined && central.digits !== undefined) {
     throw new RangeError('Choose either torus turns or Smith digits');
@@ -84,13 +84,19 @@ export function readPoint(point: OrdinaryPoint, row: OrdinaryFamily, column: Ord
   const { extension } = central;
   if (
     extension !== undefined &&
-    (!Number.isSafeInteger(extension) ||
+    (column.domain.kind !== 'determinant' ||
+      !Number.isSafeInteger(extension) ||
       extension < 0 ||
       extension >= column.domain.central.extensionCount)
   ) {
     throw new RangeError('Choose an allowed scalar extension of this row');
   }
-  const rank = column.domain.central.variables.length;
+  let rank: number;
+  if (column.domain.kind === 'triality') {
+    rank = column.domain.central.basis.length;
+  } else {
+    rank = column.domain.central.variables.length;
+  }
   for (const vector of [central.torus, central.weight, central.digits]) {
     if (vector !== undefined && vector.length !== rank) {
       throw new RangeError('Supply one coordinate per central torus direction');

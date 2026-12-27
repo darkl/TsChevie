@@ -79,6 +79,7 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `ree-f4` with `mParity`                                                  | [²F₄](ree-f4.md) at $Q=2^{2m+1}$. Both branches include the signed Suzuki returns and the isolated unitary labels.                                                                                       |
 | `f4` with `qMod12`                                                       | [Split F₄](f4-semisimple.md#ordinary-character-values) on the nine prime-power residues. Select the two Smith charts independently.                                                                      |
 | `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                  |
+| `triality` with `isogeny`, `characteristic` and optional `orientation`   | [Both triality orientations and central tori](#triality-and-central-tori). Choose `adjoint`, `simply-connected`, `regular` or a based `lattice`.                                                         |
 | `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                          |
 | `e7` with `isogeny`, `characteristic: 2` and `qMod3`                     | `adjoint` or `simply-connected`. The residue modulo three is 2 for odd field exponents and 1 for even.                                                                                                   |
 | `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                              |
@@ -414,6 +415,57 @@ GO use one scalar $c$ and a character modulo $q-1$. At two the polar
 quotient supplies the symplectic coordinates. These families reuse the
 reciprocal domains and record any extra sign in `marks`.
 
+### Triality and central tori
+
+Choose `kind: 'triality'` with `characteristic: 0` for odd fields or `2`
+for even fields. The adjoint and simply connected forms have the same
+finite points. The regular embedding `3gpin8` adds a torus of order
+$q^2+q+1$. The two orientations retain the order of the three arms.
+
+```ts
+import { ordinaryCharacterSelector } from 'tschevie';
+
+const picker = ordinaryCharacterSelector({
+  kind: 'triality',
+  isogeny: 'regular',
+  characteristic: 2,
+});
+const row = picker.characters().items.find((r) => r.label === 'phi2,2')!;
+const column = picker
+  .classes()
+  .items.find((c) => c.marks.some((m) => m.kind === 'triality' && m.square?.plane === 'split'))!;
+const pair = { characterId: row.id, classId: column.id };
+const formula = picker.expression(pair);
+formula.central?.numerator.length; // 2
+```
+
+The derived coefficient here is $-q^2/2$. Multiply the whole sum by
+the phase in `formula.central`. Its chart pairs the central weight
+and the class digits as $k^T(qF-I)^{-1}j$ in turns. At specialization,
+pass `central: { weight, digits }` or `central: { weight, torus }` with
+rational turns. The two-vector inputs are independent of the four
+derived coordinates. For example, at $q=2$, weight `[1,0]` and
+digits `[1,-1]` contribute a seventh root with exponent $1/7$.
+
+- A `fixed` orbit has no free derived parameters. The square mark
+  includes the ambient centralizer order, including every central factor.
+- A `cyclic` orbit takes one residue up to inversion on each side.
+  On the class side $x$ has turn `j1 / modulus`. Omit self-inverse
+  residues and multiples of `excludedStep` when present.
+- A `regular` orbit takes four lattice digits. The chart gives
+  the turns $x_1,\ldots,x_4$ in the class conditions and phases.
+  On the dual side the chart uses the transposed pencil. Test root
+  exclusions and retain one representative per free normalizer orbit.
+  Page the matrices with `picker.normalizer(id)`.
+
+For an additional direct torus supply its finite `centralFrobenius`.
+Use `isogeny: 'lattice'` with `simpleRoots`, `simpleCoroots` and
+`frobenius` for the entire based datum. The selector applies
+[central transport](central-descent.md#triality-with-a-central-torus)
+and reports the saturated central basis. The [generic family
+marks](triality-character-values.md) retain the intrinsic parameters.
+An external generator still requires an independent anchor.
+
 ### Exceptional torus parameters
 
 For the Ree groups the polynomial variable is the field size $Q$.
@@ -616,8 +668,7 @@ The [ordinary coverage matrix](ordinary-coverage.md) lists the native
 routes beyond this selector. The following tasks concern parameter
 generation and transfer to the shared interface.
 
-- Triality with central tori and [odd E₇](e7-odd.md) use their native
-  inputs. In odd E₇, transfer the fused class, diagonal lift, relative
+- For [odd E₇](e7-odd.md), use the native fused class, diagonal lift, relative
   triple sign and half-spin comparisons when present.
 - A matrix still needs a primary decomposition.
   External table generators require a separate comparison.

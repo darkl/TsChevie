@@ -23,6 +23,15 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
       return group;
     case 'tits':
       return Object.freeze({ kind: 'fixed', fieldSize: 2 });
+    case 'triality':
+      if (group.characteristic === 2) {
+        characteristic = 2;
+      } else if (group.characteristic === 0) {
+        characteristic = 'odd';
+      } else {
+        throw new RangeError('Choose 0 (odd) or 2 (even) for triality');
+      }
+      break;
     case 'e6':
     case 'e7':
       if (group.kind === 'e6') {
@@ -212,6 +221,11 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
   add({ kind: 'so-odd', rank: 1 }, rank);
   for (const characteristic of [0, 2] as const) {
     add({ kind: 'sp', rank: 1, characteristic }, rank);
+    for (const isogeny of ['adjoint', 'simply-connected', 'regular'] as const) {
+      for (const orientation of ['forward', 'inverse'] as const) {
+        add({ kind: 'triality', characteristic, isogeny, orientation });
+      }
+    }
   }
   for (const kind of ['gsp', 'psp', 'pgsp'] as const) {
     add({ kind, rank: 1, characteristic: 2 }, rank);

@@ -1,3 +1,5 @@
+import { triality } from './triality/Catalog.js';
+export type * from './triality/Types.js';
 import { orthogonalSelector } from './orthogonal/Values.js';
 import { tits } from './exceptional/Tits.js';
 import { exceptionalCentres } from './exceptional/Centres.js';
@@ -57,6 +59,15 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   'ree-f4': ['mParity'],
   f4: ['qMod12'],
   g2: ['characteristic', 'qMod3', 'qMod4'],
+  triality: [
+    'isogeny',
+    'orientation',
+    'centralFrobenius',
+    'characteristic',
+    'simpleRoots',
+    'simpleCoroots',
+    'frobenius',
+  ],
   tits: [],
   e6: ['form', 'isogeny', 'characteristic', 'qMod3'],
   e7: ['isogeny', 'characteristic', 'qMod3'],
@@ -126,6 +137,8 @@ export function ordinaryCharacterSelector(
       return symplecticSelector(group, maximumTerms);
     case 'orthogonal':
       return orthogonalSelector(group, maximumTerms);
+    case 'triality':
+      return triality(group);
     case 'spin':
     case 'omega':
     case 'pomega':

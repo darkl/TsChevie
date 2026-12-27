@@ -31,7 +31,7 @@ export type Entry<T> = Omit<
 
 export interface Prepared
   extends Partial<
-    Pick<OrdinaryExpression, 'classConditions' | 'characterConditions' | 'determinant'>
+    Pick<OrdinaryExpression, 'classConditions' | 'characterConditions' | 'determinant' | 'central'>
   > {
   readonly degree: CyclotomicHalfInput;
   value(page: OrdinaryPageRequest): OrdinaryValue;
@@ -282,6 +282,7 @@ export function selector<R, C>(
         character,
         column,
         degree: polynomial(prepared.degree),
+        ...(prepared.central !== undefined && { central: prepared.central }),
         ...(prepared.determinant !== undefined && { determinant: prepared.determinant }),
         classConditions: prepared.classConditions ?? [],
         characterConditions: prepared.characterConditions ?? [],

@@ -1,4 +1,9 @@
 import type {
+  OrdinaryTrialityGroup,
+  OrdinaryTrialityDomain,
+  OrdinaryTrialityMark,
+} from './triality/Types.js';
+import type {
   OrdinaryOrthogonalGroup,
   OrdinaryOrthogonalDual,
   OrdinaryOrthogonalClass,
@@ -58,6 +63,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | OrdinaryTrialityGroup
   | OrdinaryE6Group
   | OrdinaryOrthogonalGroup
   | OrdinaryE7Group
@@ -161,6 +167,7 @@ export interface OrdinaryCentreDomain {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | OrdinaryTrialityDomain
   | OrdinaryExceptionalCentre
   | OrdinaryTitsDomain
   | OrdinaryOrthogonalClass
@@ -207,6 +214,7 @@ export type OrdinaryDomain =
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
+  | OrdinaryTrialityMark
   | OrdinaryE6Mark
   | { readonly kind: 'central-scalar'; readonly sign: 1 | -1 }
   | { readonly kind: 'tits-lift' | 'tits-constituent'; readonly sign: 1 | -1 }
@@ -331,6 +339,8 @@ export interface OrdinaryExpression {
   readonly degree: OrdinaryPolynomial;
   readonly classConditions: readonly SymbolicClassCondition[];
   readonly characterConditions: readonly OrdinaryCharacterCondition[];
+  /** Independent central torus factor multiplying every term in a triality expression. */
+  readonly central?: OrdinaryChart;
   /** Common central factor and comparison choices for a determinant projector. */
   readonly determinant?: OrdinaryDeterminantFactor;
   readonly value: OrdinaryValue;

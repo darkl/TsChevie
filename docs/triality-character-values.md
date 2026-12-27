@@ -1,6 +1,8 @@
 # Triality ordinary character values
 
-The triality APIs construct ordinary-character formulas from a supplied row and
+The [symbolic selector](ordinary-selection.md#triality-and-central-tori)
+generates class and character families with their parameter conditions.
+The native APIs construct ordinary-character formulas from a supplied row and
 rational class, with q and theta formal. Both `3D4` and `3D4sc` retain the
 caller's integral lattices and full Frobenius in either triality orientation.
 The nonunipotent series follow
@@ -3411,8 +3413,36 @@ cases and uncertified Green returns raise an error. The A1³ comparison
 keeps the simply connected lattices for ordinary values. It supplies no
 additional generalized Springer or ICC metadata.
 
-**Enumeration and labels.** Callers supply a row and a rational class.
-The API does not enumerate them. The [external checks](#checked-marks-and-external-labels)
+**Enumeration and labels.** The [symbolic selector](ordinary-selection.md#triality-and-central-tori)
+generates these rows and columns on the simply connected factor. It uses
+the same derived coordinates for all ambient lattices. Write $Q=q$ on the
+split return and $Q=-q$ on the nonsplit return. In diagram order the three
+fundamental weights on the arms take values $y,y^{Q^2},y^Q$. Write $c$
+for the fixed weight and $N=1+Q+Q^2$. The fixed simple root vanishes
+when $c^2=y^N$. The three cyclic families use the following charts.
+
+| Centralizer roots | Order of the parameter group for $x$ | $y$       | $c$   |
+| ----------------- | ------------------------------------ | --------- | ----- |
+| A₁³               | $q\mp 1$                             | $x$       | $x^2$ |
+| A₂                | $N$                                  | $x$       | $1$   |
+| A₁                | $q^3\mp 1$                           | $x^{1+Q}$ | $x^N$ |
+
+In the last chart the two powers are coprime, so all starts are retained.
+Omit $x^N=1$ there to exclude the A₂ locus. In each family remove the
+self-inverse elements and divide by inversion. On the A₂ locus the
+adjoint arm coordinate is $x^2$.
+
+For a rational torus $T$, each nonregular semisimple stratum contributes
+its orbit count times the number of rational transporter cosets
+$W/W(C)$ into $T$. Subtract these contributions once per stratum
+from $|T|$ and divide by the rational normalizer quotient order.
+This counts regular orbits because their stabilizers are trivial.
+Duality preserves these counts by the rational central isogeny.
+The derived totals on either side are $q^4+q^3+q^2+q+5$ in even
+characteristic and one more in odd characteristic, in agreement with
+the CTblLib counts for [q=2](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/3D4%282%29.html)
+and [q=3](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/3D4%283%29.html).
+The [external checks](#checked-marks-and-external-labels)
 identify specific ATLAS words, rational marks and relative generator choices.
 Other finite-table numberings and unmarked matrix generators still need an
 independent correspondence.

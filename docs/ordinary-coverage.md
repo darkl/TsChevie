@@ -28,7 +28,7 @@ even when there is no iterator over those inputs.
 | [Spin, GSpin, Ω and PΩ](spin-assembly.md)                                            | `vectorSpinCharacterExpression`, `faithfulGSpinCharacterExpression`, `faithfulSpinPacketExpression` and `signedSpinPacketExpression` | Odd-field [row](spin-character-catalog.md) and [class](spin-class-catalog.md) families for Spin and its images. Supply the lift, ordered spectrum and local comparisons. GSpin uses the supplied norm and twist. At two use the compatible SO frame. |
 | [Regular Spin embedding](spin-assembly.md#regular-embeddings)                        | `regularSpinExpression`                                                                                                              | Choose the vector, individual uniform or induced route. Supply full torus data on the uniform route and keep both central generators for induction.                                                                                                  |
 | [Both half-spin quotients](half-spin-classes.md)                                     | `halfSpinFamilies`, image expressions and the [quotient-torus formula](spin-character-catalog.md#symbolic-quotient-tori)             | Separate the finite Spin image from both cosets of the rational quotient. Supply the volume kernel, diagonal comparison and independent Levi obstruction. At two use the induced SO identification.                                                  |
-| [Triality](triality-character-values.md)                                             | Series expressions on `trialityJordanClass` and owned tori, `trialityCentralTransport(group).expression(row)`                        | Both graph orientations. Supply the dual series and mark. The centralizer of the square separates the exceptional pair.                                                                                                                              |
+| [Triality](triality-character-values.md)                                             | Series expressions on `trialityJordanClass` and owned tori, `trialityCentralTransport(group).expression(row)`                        | Both graph orientations and regular embeddings. The selector generates the dual series and rational labels. The centralizer of the square separates the exceptional pair.                                                                            |
 
 The [classical API reference](coverage.md#remaining-classical-ordinary-character-scope)
 lists individual constructors and the [intermediate type A example](coverage.md#select-a-row-and-class-before-choosing-the-field)
@@ -64,6 +64,7 @@ Sp, GSp, PSp, PGSp, the orthogonal planes, SO, O, GSO, GO, their finite
 projective images and rational quotients in both characteristics,
 [Spin, Ω and PΩ](ordinary-selection.md#spin-coordinates-and-comparison-marks),
 [both half-spin images and full quotients](ordinary-selection.md#half-spin-images-and-rational-quotients),
+[triality with central tori](ordinary-selection.md#triality-and-central-tori),
 Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
 ²E₆, E₇ in characteristic two and E₈.
 The routes above give the native constructors, including those
@@ -109,8 +110,7 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  are the central torus and generator comparisons in triality and the
-  fused classes and relative signs in odd E₇. Use the native expressions
+  are the fused classes and relative signs in odd E₇. Use the native expressions
   for these inputs and for general regular embeddings with extra tori.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
