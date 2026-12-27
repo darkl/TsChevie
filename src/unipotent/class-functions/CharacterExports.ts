@@ -488,3 +488,10 @@ export {
   type OddE7ComparisonMark,
   type OddE7Pair,
 } from './irreducible/e7/odd/Comparison.js';
+export {
+  oddE7Catalog,
+  type OddE7Form,
+  type OddE7Character,
+  type OddE7Catalog,
+} from './irreducible/e7/odd/Catalog.js';
+export type { OddE7Domain } from './irreducible/e7/odd/Domains.js';

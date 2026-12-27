@@ -156,8 +156,8 @@ export interface Flat {
   readonly from: Action;
 }
 
-/** All connected centralizer types in characteristic two. */
-export function strata(): { frame: Flat; returns: Return[]; above: Flat[] }[] {
+/** Connected centralizer frames. In odd characteristic include the full affine diagram. */
+export function strata(odd = false): { frame: Flat; returns: Return[]; above: Flat[] }[] {
   const flats: Flat[] = [],
     frames: Flat[] = [];
   const seen = new Set<bigint>();
@@ -178,6 +178,13 @@ export function strata(): { frame: Flat; returns: Return[]; above: Flat[] }[] {
     .map((r, i) => (r[6] === 0 ? i : -1))
     .reduce((a, b) => Math.max(a, b));
   systems.push([0, 1, 2, 4, 5, highest], [0, 1, 3, 4, 5, 6, 62]);
+  if (odd) {
+    // Every semisimple point is conjugate into the closed alcove.
+    // Keep the characteristic-two representatives on the common faces.
+    for (let mask = 0; mask < 127; mask++) {
+      systems.push([...simple.filter((i) => (mask & (1 << i)) !== 0), 62]);
+    }
+  }
   for (const input of systems) {
     const sub = rootSubsystem(W, input);
     const lines = sub.rootInclusion.slice(0, sub.W.N);

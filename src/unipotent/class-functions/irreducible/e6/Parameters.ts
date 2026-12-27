@@ -43,7 +43,7 @@ type Parameters = readonly (number | bigint)[];
 type Pencil = readonly (readonly Poly[])[];
 /** One fixed component. Evaluate the numerator on (1,k), then divide in turns. */
 export interface E6Chart {
-  /** Constrained Smith coordinates in thirds. Half-integral entries encode sixths in odd characteristic. */
+  /** Constrained Smith coordinates in thirds. Fractional entries also encode halves and quarters. */
   readonly thirds: readonly number[];
   readonly numerator: Pencil;
   readonly denominator: Poly;
@@ -98,6 +98,7 @@ export function coordinates(
   centralizer: RootDatumSubcoset,
   c: E6Centre,
   excludedStabilizers: readonly Matrix[],
+  qMod12?: number,
 ): Pick<E6ParameterDomain, 'point' | 'exclusions' | 'charts' | 'relations' | 'dimension'> {
   const group = centralizer.parent.W;
   const name = 'E' + group.rank;
@@ -111,8 +112,8 @@ export function coordinates(
     free.map((row, i) => row.map((x, j) => q.mul(x).sub(Number(i === j)))),
   );
   const forced = multiply(exclusions, basis).filter((row) => row.slice(rank).every((a) => a === 0));
-  const marks = centreMarks(c, action, residueSix(field)).filter((m) =>
-    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % 6 !== 0),
+  const marks = centreMarks(c, action, qMod12 ?? residueSix(field), 12).filter((m) =>
+    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % 12 !== 0),
   );
   const pencil = inversePencil(free);
   const linear = basis.map((row) =>
@@ -121,17 +122,20 @@ export function coordinates(
     ),
   );
   const charts = Object.freeze(
-    marks.map((sixths) => {
-      const thirds = sixths.map((x) => x / 2);
+    marks.map((twelfths) => {
+      const thirds = twelfths.map((x) => x / 4);
       let scale = 1;
-      if (sixths.some((x) => x % 2 !== 0)) {
+      if (twelfths.some((x) => x % 4 !== 0)) {
         scale = 2;
       }
-      if (sixths.some((x) => x % 3 !== 0)) {
+      if (twelfths.some((x) => x % 2 !== 0)) {
+        scale = 4;
+      }
+      if (twelfths.some((x) => x % 3 !== 0)) {
         scale *= 3;
       }
       const offset = (row: readonly number[]) =>
-        (sixths.reduce((s, x, i) => s + x * row[i], 0) * scale) / 6;
+        (twelfths.reduce((s, x, i) => s + x * row[i], 0) * scale) / 12;
       const shift = action.slice(rank).map(offset);
       // (qD-I)z = k - q B c for the free block D and torsion lift c.
       const numerator = freezePolynomialMatrix(
@@ -165,7 +169,10 @@ export function coordinates(
       } else if (value < 2n || (value & (value - 1n)) !== 0n) {
         throw new RangeError('Expected a power of two');
       }
-      if (value % 3n !== BigInt(field.qMod3)) {
+      if (
+        value % 3n !== BigInt(field.qMod3) ||
+        (qMod12 !== undefined && value % 12n !== BigInt(qMod12))
+      ) {
         throw new RangeError('Incompatible ' + name + ' residue');
       }
       if (k.length !== free.length) {
@@ -184,7 +191,7 @@ export function coordinates(
           b.every((row, i) => x.evaluate(row).equals(x.coordinates[i])),
         )
       ) {
-        throw new RangeError('Point belongs to an E6 stratum with a cubic stabilizer');
+        throw new RangeError('Point belongs to a stratum with an extra chamber stabilizer');
       }
       return x;
     },

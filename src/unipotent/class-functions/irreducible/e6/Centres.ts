@@ -10,7 +10,7 @@ import {
 } from '../../../../algebra/Matrix.js';
 import { e6Weyl, preserves, type E6Flat, type E6Return } from './Weyl.js';
 
-/** Smith coordinates of a fixed centre. The initial coordinates have order dividing six. */
+/** Smith coordinates of a fixed centre. The constrained coordinates precede the free ones. */
 export interface E6Centre {
   readonly basis: Matrix;
   readonly inverse: Matrix;
@@ -60,14 +60,14 @@ function centre(flat: E6Flat, selector: number) {
   return result;
 }
 
-/** Smith frame for a fixed centre with component exponent dividing six. */
+/** Smith frame for a fixed centre with component exponent dividing twelve. */
 export function smithCentre(equations: Matrix, dimension: number): E6Centre {
   const { right, rank, diagonal } = smithNormalForm(equations, dimension);
   const basis = freezeMatrix(toNumbers(right));
   const torsion: { index: number; divisor: number }[] = [];
   for (let i = 0; i < rank; i++) {
     const divisor = Number(diagonal[i][i]);
-    if (6 % divisor !== 0) {
+    if (12 % divisor !== 0) {
       throw new Error('Unexpected fixed centre Smith divisor ' + divisor);
     }
     if (divisor > 1) {
@@ -82,20 +82,20 @@ export function centreAction(c: E6Centre, F: Matrix): Matrix {
   return multiply(multiply(c.inverse, F), c.basis);
 }
 
-/** Sixths on the constrained coordinates fixed modulo integers by qF. */
-export function centreMarks(c: E6Centre, action: Matrix, residue: number): number[][] {
+/** Constrained coordinates fixed modulo integers by qF, in units of 1/modulus. */
+export function centreMarks(c: E6Centre, action: Matrix, residue: number, modulus = 6): number[][] {
   const result: number[][] = [];
   const count = c.torsion.reduce((n, t) => n * t.divisor, 1);
   for (let code = 0; code < count; code++) {
     const mark = Array<number>(c.rank).fill(0);
     let k = code;
     for (const { index, divisor } of c.torsion) {
-      mark[index] = (k % divisor) * (6 / divisor);
+      mark[index] = (k % divisor) * (modulus / divisor);
       k = Math.floor(k / divisor);
     }
     if (
       mark.every(
-        (a, i) => (residue * mark.reduce((s, b, j) => s + b * action[i][j], 0) - a) % 6 === 0,
+        (a, i) => (residue * mark.reduce((s, b, j) => s + b * action[i][j], 0) - a) % modulus === 0,
       )
     ) {
       result.push(mark);

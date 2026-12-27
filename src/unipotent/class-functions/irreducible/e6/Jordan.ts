@@ -105,7 +105,8 @@ export function tensor(
 
 // On split D4 the principal Green columns distinguish every rational
 // class except the regular pair. A cubic stabilizer fixes both of those.
-function triality(f: E6Factor, image: readonly number[], dual: boolean) {
+/** Transport split D₄ labels by the induced permutation of rational tori. */
+export function triality(f: E6Factor, image: readonly number[], dual: boolean): number[] {
   const { model } = f;
   const { green } = model;
   const permutation = model.tori().map((t) => model.greenIndex(t.word.map((i) => image[i])));

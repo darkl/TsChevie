@@ -69,22 +69,27 @@ export function action(p: Action, sc: boolean): Matrix {
   }
   return Object.freeze(Array.from(p.subarray(0, 7), (i) => roots[i]));
 }
-const returns = new WeakMap<EvenE7Domain, Action>();
+const returns = new WeakMap<RootDatumSubcoset, Action>();
+/** Retain the full action on the torus, including its central directions. */
+export function recordReturn(c: RootDatumSubcoset, p: Action): void {
+  returns.set(c, p);
+}
 /** Normalized Weyl permutation attached to an open family. */
-export function frobenius(d: EvenE7Domain): Action {
-  const p = returns.get(d);
+export function frobenius(d: Pick<EvenE7Domain, 'centralizer'>): Action {
+  const p = returns.get(d.centralizer);
   if (p === undefined) {
     throw new RangeError('Expected a catalogued E7 family');
   }
   return p;
 }
 const embeddings = new WeakMap<RootDatumCoset, Map<string, RootDatumSubcoset>>();
-function embed(
+/** Share the embedded datum across field branches. */
+export function embed(
   parent: RootDatumCoset,
   id: string,
   base: readonly number[],
   word: readonly number[],
-) {
+): RootDatumSubcoset {
   let cache = embeddings.get(parent);
   if (cache === undefined) {
     cache = new Map<string, RootDatumSubcoset>();
@@ -148,8 +153,8 @@ export function domains(field: Required<EvenE7Field>) {
       side: 'character' as const,
       semisimpleDegree: index.shift(column.centralizer.W.N - 63),
     });
-    returns.set(c, p);
-    returns.set(r, p);
+    recordReturn(c.centralizer, p);
+    recordReturn(r.centralizer, p);
     semisimple.push(c);
     series.push(r);
   }
