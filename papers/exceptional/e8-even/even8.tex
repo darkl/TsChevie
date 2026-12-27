@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Mixed character values in even E8}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\wt}{\widetilde}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\al}{\alpha}
+\newcommand{\bb}{\mathbb}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Ker}{\operatorname{Ker}}
+\title{Mixed character values in type \(E_8\)\\in characteristic two}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+The values on unipotent elements determine only 146 independent
+coordinates of the 166 unipotent characters. We compute the missing
+twenty by cubic induction and two phase comparisons, and
+transport the other coordinates to mixed classes. A separate
+argument orders all ninety rows in the isolated dual series
+of type \(E_6 A_2\). Throughout, \(q=2^f\), \(f\geq1\).
+The input includes the rational class in the centralizer, with
+its actual Frobenius action.
+\end{abstract}
+\input{marks}
+\input{transfer}
+\input{cubic}
+\input{order}
+\input{cusp}
+\input{series}
+\input{checks}
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Cl} \emph{Rational classes and ordered character values in finite classical groups},
+the classical manuscript in this collection,
+\texttt{manuscript/values.pdf}, especially
+\texttt{cores.tex}, \texttt{halfspin.tex},
+\texttt{halfspin-cores.tex}, revision \texttt{b40baa127b67}.
+\bibitem{Ev} \emph{Mixed character values in type \(E_7\) in
+characteristic two}, companion note, \texttt{b40baa127b67}.
+\bibitem{Ad} \emph{Ordinary characters of the adjoint groups of type
+\(E_6\) in even characteristic}, companion note, revision
+\texttt{77f2eac4dc2b}, especially Sections 1--5.
+\bibitem{Cu} \emph{Cubic descent for the groups of type \(E_6\)
+in even characteristic}, companion note, revision
+\texttt{289a7d1dc4ba}.
+\bibitem{Th} J. Hetz, \emph{Characters and Character Sheaves of Finite
+Groups of Lie Type}, Stuttgart dissertation (2023),
+\href{https://doi.org/10.18419/opus-12932}{doi:10.18419/opus-12932}.
+\bibitem{GH} M. Geck, with an appendix by J. Hetz,
+On the character tables of the finite reductive groups
+\(E_6(q)_{\rm ad}\) and \({}^2E_6(q)_{\rm ad}\),
+\href{https://arxiv.org/abs/2403.02434}{arXiv:2403.02434}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite
+Groups of Lie Type: A Guided Tour}, Cambridge University Press, 2020.
+\bibitem{Jo} F. Digne and J. Michel, On Lusztig's parametrization
+of characters of finite groups of Lie type, Ast\'erisque
+181--182 (1990), 113--156,
+\href{https://www.numdam.org/item/AST_1990__181-182__113_0/}{Theorem 7.1}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{LuG} F. L\"ubeck, Green functions in small characteristic,
+\href{https://arxiv.org/abs/2403.18190}{arXiv:2403.18190}.
+\bibitem{Ro} M. Roth, \emph{Character sheaves and modular representations
+of finite reductive groups}, dissertation, \href{https://kluedo.ub.rptu.de/frontdoor/deliver/index/docId/9040/file/DissertationMarieRoth.pdf\#page=196}{Appendix B, Table B.5}.
+\bibitem{Lu} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/}{Centralizers
+of semisimple elements in finite groups of Lie type},
+files \texttt{SemisimpleClassInfo} for \texttt{E8},
+and the accompanying \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/}{Green functions},
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{degree multiplicities}
+and \href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/E82cl.g}{data for \(E_8(2)\)}.
+\bibitem{C} M. Geck and J. Michel, \href{https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle8.jl}{CHEVIE data for \(E_8\)},
+\texttt{weyle8.jl}, class words, character parameters,
+Harish-Chandra series, families and Springer series.
+\bibitem{He} J. Hetz, The values of unipotent characters at unipotent
+elements for groups of type \(E_8\) and \({}^2 E_6\),
+\href{https://arxiv.org/abs/2309.09915}{arXiv:2309.09915v2}.
+\bibitem{Ge} M. Geck, On the computation of character
+values for finite Chevalley groups of exceptional type,
+\href{https://arxiv.org/abs/2105.00722}{arXiv:2105.00722}.
+\bibitem{Ta} J. Taylor, On the Mackey formula for connected
+centre groups, \href{https://arxiv.org/abs/1707.04773}{arXiv:1707.04773}.
+\bibitem{Co} S. Cotner, Base change and the Mackey formula in
+Deligne--Lusztig theory, \href{https://arxiv.org/abs/2609.22331}{arXiv:2609.22331}.
+\bibitem{DM} F. Digne and J. Michel, Formulae for two-variable
+Green functions, \href{https://arxiv.org/abs/2102.04055}{arXiv:2102.04055}.
+\bibitem{Dn} \emph{Characteristic-two twisted D normalization},
+\texttt{docs/even-twisted-d-normalization.md}, this collection,
+revision \texttt{e3e88dd305fe}, including the comparison with
+T. Shoji, \href{https://arxiv.org/abs/0712.2296}{arXiv:0712.2296}.
+\bibitem{GC} GenericCharacterTables.jl,
+\href{https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Greenfunctions}{Green
+functions}, \texttt{E6p2.jl} and \texttt{2E6p2.jl}, revision
+\texttt{7b4e6e01d007}.
+\bibitem{F} M. Geck and J. Michel, CHEVIE Weyl table of type
+\(F_4\), Alvis--Carter order, also in
+\texttt{src/unipotent/exceptional/F4WeylTable.ts} at
+\texttt{b40baa127b67}.
+\end{thebibliography}
+\end{document}

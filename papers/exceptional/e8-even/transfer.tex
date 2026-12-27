@@ -1,0 +1,237 @@
+\section{Transport from the regular systems}\label{ind}
+
+We first give the rule for a Levi dual centralizer. Let
+\(\M\) be its primal Levi, allowing \(\M=\G\), and identify
+unipotent labels by the transported torus multiplicities.
+Use the cubic order of \cite{Ad} for the indistinguishable
+last two \(E_6\) labels. For \(M=G\) or of type \(E_7\)
+use the named unipotent labels directly. The ordinary rows
+are \(e_x R_\M^\G(\lambda_x\chi^M)\) by
+\cite[Theorem 3.3.22]{GM}. We need only the terms beyond
+\eqref{unif}.
+
+Take a source \(\Lvi\) of derived type \(D_4\) or \(E_7\)
+in \(\M\). In \(D_4\) let \(b\) be the nonprincipal almost
+character of \cite[\S2]{Ad}, including triality. It is
+\(q^2\) times the regular sign system. For \(E_7\) take
+either \(b=A_{76},A_{75}\) of \cite[\S1]{Ev}, with values
+\(q^{7/2}\ii^{\pm j}\) on the regular twists of the pinned
+product. Extend constantly on the central torus. These
+functions are zero elsewhere. Write \(B_M=C_M\chi^M\)
+for the almost rows of this source and define
+\begin{equation}\label{defV}
+ R_{\Lvi_t}^{\M} b=v_{M,t}^{\mathsf t} B_M,\qquad
+ V_M=(v_{M,t})_t ,
+\end{equation}
+where \(t\) runs over the rational embeddings. Use one
+column \(1\) at the source itself.
+
+\begin{proposition}\label{trans}
+For each of these sources add to \eqref{unif} the column
+\[
+ e_x C_M^{\mathsf t}(V_M^{\mathsf t})^{-1}T^x,\qquad
+ T_t^x(su)=
+ \sum_{[w]}\lambda_x(w^{-1}s)\,v_{H,t(w)}^{\mathsf t}B_H(u).
+\]
+The sum is over the fixed double cosets
+\begin{equation}\label{place}
+ W_H\backslash\{w\in W:w\Phi_L\subseteq\Phi_H\}/W_L,
+ \qquad [w]\longmapsto[\phi_Hw\phi_L^{-1}].
+\end{equation}
+Here and subsequently \(\phi_H,\phi_L\) are in compatible
+frames. If \(\phi_Hw\phi_L^{-1}=awb'\), \(a\in W_H,b'\in W_L\),
+read \(t(w)\) from \(a^{-1}\phi_H\) inside \(H\).
+\end{proposition}
+\begin{proof}
+Apply transitivity to \eqref{defV} and the character formula
+for induction. Centrality of the returned semisimple element
+in \(\Lvi\) is exactly the containment in \eqref{place}.
+A geometric double coset has connected stabilizer, a copy of
+\(\Lvi\). Thus each fixed one gives one rational double coset.
+Its size \(|H|\) cancels the denominator, leaving induction on
+unipotents in \(H\). The central point is unchanged by the
+inner adjustment. These are the arguments of
+\cite[\S4]{Ev}. Inverting \eqref{defV} gives the assertion.
+All occurrences of either source within a fixed target are
+geometrically conjugate, by inspection of the parabolic
+subdiagrams. Thus one can work with the quotient of the
+ambient relative normalizer by that of the target, taking
+fixed points only after quotienting.
+\end{proof}
+
+For products tensor the columns with the ordinary torus
+multiplicity columns on the additional factors. On the class
+side this simply multiplies by the corresponding Green values.
+For the \(E_6\) factor of type 3 one may project to its
+adjoint group on unipotents. Central pullback commutes with
+the unipotent calculation \cite[\S6]{Cu}. Use the matrices
+of \cite[Theorem 2.1]{Ev} for targets through \(E_7\) covered
+there, with the following common description for \(D_n\).
+
+\begin{lemma}\label{dn}
+In \(D_n\) or \({}^2D_n\), \(5\leq n\leq7\), place \(D_4\)
+on the first four orthogonal coordinates. Write
+\(t=(\mu,\nu)\) for the positive and negative cycles on the
+last \(n-4\). For defect-four almost rows, indexed by the
+relative bipartitions \(E\) (longer beta set first before
+orienting the twisted symbol),
+\[
+       v_{M,t,E}=(-1)^{\ell(\nu)} E(t).
+\]
+Here \(E(t)\) is the ordinary signed permutation character.
+The arm sign on the source is
+\(\delta_M(-1)^{\ell(\nu)}\), where \(\delta_M=1,-1\)
+for split and twisted.
+\end{lemma}
+
+\paragraph{The ambient matrices.}
+Use \(D_4\) on nodes \(2,3,4,5\). Identify the long to short
+nodes of the relative \(F_4\) with
+\(\sigma_8,\sigma_7,\sigma_6,\sigma_1\), where
+\(\sigma_i=w_0^{J\cup\{i\}}w_0^J\). This is the convention
+of \cite[4.5.4]{Th}, with the diagram read from the other end.
+Use the Alvis--Carter matrix \(X\) of \cite{F}. Its column
+order is that of \([59,1,k]\) of \cite{Lu}. In its row order
+take the slots
+\[
+\begin{split}
+ &117,119,118,120,126,123,125,124,131,139,141,140,138,\\
+ &132,133,121,128,130,129,127,135,136,134,137,122.
+\end{split}
+\]
+For \(E_7\) use nodes \(1,\ldots,7\) and order the two
+columns by split, nonsplit central line.
+
+\begin{theorem}\label{ambient}
+The matrices in \eqref{defV} for \(G\) are
+\[
+ V_4=X\diag(X_{2,*}),\qquad
+ V_7=\begin{pmatrix}1&-1\\1&1\end{pmatrix}
+ \quad\text{on }(115,116)\text{ or }(113,114),
+\]
+respectively for \(A_{76}\) or \(A_{75}\) in the second
+formula. The second row of \(X\) is the arm sign, negative
+on columns 17 through 25.
+\end{theorem}
+\begin{proof}
+For \(D_4\) the generalized Green formula
+\cite[proof of Proposition 3]{DM} and the common scalar
+of \cite[\S3.7]{He} give the columns on unipotents up to one
+unit per twist. Indeed the normalized intersection cohomology
+functions are the same in the two formulas, with the relative
+characters as coefficients in induction. The correspondence is
+\cite[4.5.2, 4.5.4, 4.5.33]{Th} with the \(F_4\) series in
+\cite{C}. The 146 nonvanishing restrictions are independent
+by triangularity. Each predicted column already has full
+squared norm \(|C_{W(F_4)}(t)|\) by Weyl orthogonality and
+Mackey \cite{Ta,Co}. Here \(b\) is invariant by the normalizer
+and has zero restriction to every proper Levi by torus
+orthogonality. Thus no part in the kernel of pure restriction
+is possible.
+
+To compute the unit, let \(f\) fuse the torus classes of the
+source into the target and form
+\begin{equation}\label{comp}
+ D_t=P_G[f,*]^{\mathsf t}\diag(1/z_L)P_L,
+ \qquad z_L(T)=|W_L(T)^F|.
+\end{equation}
+Take target ordinary slot 117 and the source slot of
+\cite[\S2]{Ev} with coefficient \(1/2\) in \(b\). The
+nonuniform term in this entry is the unit divided by four,
+since the first relative character is trivial.
+In this entry \(-4D_t\) equals \(-3\) for arm orders one
+and three, \(-1\) for order two. To reproduce the product,
+multiply the fused \(P_G\) entries by the following nonzero
+weights \(48P_L/z_L\), then divide by \(-12\). The entries below give positions and weights.
+\[
+\begin{array}{c|l}
+ 1&3:-2,\ 9:-6,\ 11:8\\
+ 2&1:1,\ 2:-3,\ 3:3,\ 4:-6,\ 5:3,\ 6:-6,\ 8:8\\
+ 3&4:-8,\ 6:12,\ 7:-4 .
+\end{array}
+\]
+Use the one-based fusion lists of type 59. The relative
+generators 1 and 6 transpose arms, while 7 and 8 fix them.
+Integrality now proves the first formula.
+
+For \(E_7\) the two relative characters give respectively
+the regular and \(E_7\) supports, with the regular one
+\emph{first in our displayed pairs}. One can check the
+ordering directly. The Coxeter coefficients of
+\cite[\S3.2]{He} in these pairs are
+\((q^{9/2},-q^{7/2})\), and the regular term must give
+\(q^8\) on the good class by \cite[\S6.2]{He}.
+The twisting eigenvalues are \(\ii,-\ii\) respectively
+on the two pairs. The two inducing functions are cuspidal for Lusztig
+restriction: proper type \(A\) targets are uniform, the
+\(D_4\) blocks induce into their own block in \(E_7\),
+and the \(E_6\) cubic rows induce to the four cubic rows
+there \cite[\S\S2--3]{Ev}. The same norm argument gives two
+orthogonal columns of squared norm two per pair. Split
+parabolic induction on the good regular class gives
+\(q^{7/2}\) by projection to the pinned product. The two
+entries are equal for split induction by the identity
+relative character column. Hence the first column is
+\((1,1)^{\mathsf t}\).
+
+For the other column write \(c(-1,1)^{\mathsf t}\).
+The ordinary induction matrix is real and the source
+and target Fourier matrices are real, so \(c=\pm1\).
+Choose \(s\ne1\) of prime order \(l\mid q+1\) on the
+nonsplit line. Its centralizer has type \(E_7\), as the
+omitted-root coefficients are at most two. The twist can
+be represented in the perpendicular \(A_1\), so the pinned
+regular \(u\) of \(E_7\) is unchanged. Its class in \(G\)
+is good by \cite[Example 7.5]{He} (simple products for
+different Coxeter orders are conjugate by commuting and
+cyclic shifts). The second almost row of the pair at \(u\)
+is \(q^{7/2+4}\) by \cite[\S6.2]{He}, since the Springer
+fibre dimension is four. At \(su\) only the nonsplit source
+returns, twice, so inversion in \eqref{defV} gives
+\(c q^{7/2}\). Ordinary values at \(su,u\) are congruent
+modulo a prime above \(l\), by simultaneous diagonalization.
+The pair uses only halves. Since \(q^4\equiv1\bmod l\),
+\(c=1\), also when \(q=2\).
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{dn}]
+The Weyl normalizer acts by signed permutations on the
+remaining coordinates, with total sign prescribed by the
+ambient form. The classical comparison \cite{Cl,Dn} and
+\cite[proof of Proposition 3]{DM} give the signed permutation
+character columns up to a common multiplier per column.
+The split-element comparison for this source has sign \(+1\)
+also in the twisted case (source defect \(m=2\) in
+\cite{Dn}). The graph twist acts trivially on the relative
+group, using the fork interchange inside \(D_4\).
+The regular coordinate corresponds to its trivial character.
+There are no other nonprincipal blocks in these ranks, and
+the same norm argument applies.
+
+To compare the multipliers, induce once more from this
+fixed rational \(M\) to \(G\) and evaluate on the good
+regular class. Only regular arguments of \(M\) occur by
+\cite[Proposition 2]{DM}. On those arguments only the
+trivial relative coordinate contributes. Consequently the
+ratio to the identity column is the ratio of the two
+ambient regular coefficients, which by
+Theorem~\ref{ambient} is exactly \((-1)^{\ell(\nu)}\).
+For the identity column ordinary parabolic induction
+projects the pinned regular class to the positive regular
+class of the source, fixing its multiplier to one.
+
+Here the regular-support assertion at \(q=2\) follows also
+by the prime extension argument of \cite[\S6]{Cu}. For
+each nonregular rational class of the Levi apply induction
+to its indicator over \(F^\ell\), using the class of the
+same representative, for arbitrarily large primes
+\(\ell\equiv1\) modulo the component and frame orders.
+This invariant indicator agrees on small elements, since
+powering the Lang labels preserves and separates them.
+The induction coefficients at small elements are integral
+locally at \(\ell\) and constant on \(F\)-orbits. Thus
+\cite[Theorem 1.2, Lemma 2.1]{Co} gives the small value
+modulo a prime over \(\ell\), as the nonfixed terms cancel.
+It vanishes for every such prime by the large-field
+assertion, hence vanishes. The argument needs only the regular support assertion.
+\end{proof}

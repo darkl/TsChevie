@@ -1,0 +1,146 @@
+\section{Independent checks and scope}
+
+\paragraph{Pure columns.}
+Let \(Q\) be either of the characteristic-two ordinary
+Green matrices of \cite{Lu}, and \(z\) the Weyl centralizers.
+For a geometric class of Springer fibre dimension \(d\),
+the coefficient of \(q^d\) in
+\(W\diag(1/z)Q\) on its ordinary Springer rows gives
+the component traces with the stated signs. In both files
+this distinguishes 114 columns within the 74 geometric
+fibres. Within each fibre equal trace vectors give identical
+full Green columns. The only branch change in the leading
+traces is row 84 at columns \(97,98,99\). There the standard
+row 13 gives \(2,0,-1\) and row 84 gives
+\(\delta(1,-1,1)\), checking the exceptional label.
+
+The reflection label 68 is a singleton with degree
+\(q\Phi_4^2\Phi_8\Phi_{12}\Phi_{20}\Phi_{24}\).
+The weighted Green product in this row gives the following
+polynomials in both branches.
+\[
+\begin{array}{c|c|ll}
+\text{file columns}&\text{support}&\text{first}&\text{second}\\\hline
+50,51&(A_5+A_1)''&q^7+2q^5+q&q^7+q\\
+57,58&A_5+2A_1&2q^5+q&q\\
+69,70&2A_4&q^5+q&-q^5+q .
+\end{array}
+\]
+At the first two pairs the top sign rows \(96,26\) give
+\((1,-1)\). At \(66\)--\(72\) the standard row 59 and its
+sign twist 7 give
+\((4,2,0,1,-1,0,-1)\) and \((4,-2,0,1,1,0,-1)\).
+With row 56 equal to \((5,1,1,-1,1,-1,0)\), the order is
+\(1,2,22,3,32,4,5\) in cycle notation omitting fixed points.
+Thus \(69,70\) have types \(3,32\). At two the indicated
+pairs give \(194,130\), \(66,2\) and \(34,-30\).
+All 146 entries of this one row match the first 146 entries
+of \texttt{E82cl.g} in file order. On \(D_8(a_3)\) the row
+is constant \(q\). The leading traces above distinguish
+the three classes.
+
+\paragraph{Mixed columns.}
+For type 3 the six columns in Section~\ref{cube}, in order,
+give the following particularly short check. Divide the
+rows \(A_{I_\eta}\) by \(\omega^{\eta j}\). Multiplying
+the two six-dimensional transforms gives
+\[
+ \begin{pmatrix}
+ q^9&q^9&q^5&q^5&0&q^3\\
+ q^{12}&0&q^6&0&q^4&0\\
+ q^{12}&q^{12}&0&0&0&0\\
+ q^{15}&0&0&0&0&0\\
+ q^{14}+q^{10}&q^{10}&q^6&q^6&0&0\\
+ q^{13}+q^{11}&q^{11}&q^7&0&0&0
+ \end{pmatrix}.
+\]
+For example at \(21+b\), with \(d=\delta(-1)^b\), this gives
+\[
+ \chi_{159}=-{\bf1}_{b=0}\delta q^3/3+
+            (q^6+dq^7)(2\omega^j-\omega^{-j})/6,\qquad
+ \chi_{68}=q+dq^2 .
+\]
+At \(26+b\) the same two values are
+\(d(q^2-q^4(2\omega^j-\omega^{-j}))/6\) and zero.
+For both signs of \(\delta\), using \cite{GC} and the
+type 3 fusions as in Section~\ref{cusps}, substitution
+in all 166 rows on the eight columns (including partners)
+gives integral coefficients in \(1,\omega\) for each \(j\).
+One can check this without choosing a field. For
+\(B+P\omega^j+N\omega^{-j}\) test \(B+P+N,B-N,P-N\)
+after clearing denominators and reducing on
+\(q\equiv 3+\delta\bmod6\).
+At \(q=2\) the predicted degree-\(545925250\) entries
+on the two nonregular triples are \(-2,6\) with
+centralizer \(98304\). These occur at \(220\)--\(225\)
+in \cite{Lu}. The weight also occurs elsewhere, so the
+comparison alone does not establish an external fusion.
+
+\paragraph{A check on all five mixed supports.}
+Let \(o_t=\det(q-t)\) on the relative plane. At a fixed
+semisimple class and one returning placement, the norm
+squared on the unipotents of \(H\), with centralizer
+weights, is \(m_t/o_t\) for
+\(m_t=1,2,2,z_t/2,z_t\) respectively in the order of
+Proposition~\ref{fast}. This follows from the smaller
+Green Gram identities, including \(2/(q-d)\) for a torus
+of sign \(d\) on the \(A_1\) factor. Different returns
+are orthogonal. Equal returns have \(z_t/m_t\) placements
+with identical values for trivial phase. Opposite cubic
+characters are orthogonal by the three marks. Thus
+\(\|J_t^\eta\|^2=z_t\) asks for
+\[
+ o_t=1+2{\bf1}_{t\in\delta\mathfrak S'_3}
+       + z_t n_{38,t} + (z_t/2)(n_{17,t}+n_{22,t}),
+\]
+where \(n_{i,t}\) counts semisimple classes admitting
+the return. Substitution from \cite{Lu} gives the identity
+in both branches. For reproducibility, the third indices
+to sum at 38 in order \eqref{gorder} are
+\[
+\begin{array}{c|cccccc}
+ +&1,13&5,15&2&4&3,14&6\\
+ -&7&10&8,16&11,17&9&12,18 .
+\end{array}
+\]
+At 17,22 take zero outside the indicated returns and,
+for the corresponding \(h\), take
+\((q-1-h)/2,\ (q-2-(1+\delta)h)/2\), respectively.
+
+\paragraph{Number of rows and classes.}
+The sum of the semisimple counts in \cite{Lu} is \(q^8\)
+in each of the five even branches. Weight each count first
+by the number of rational torus classes of the centralizer,
+obtaining
+\[
+ q^8+q^7+2q^6+3q^5+8q^4+12q^3+25q^2+33q+37.
+\]
+The excesses over these weights are as follows, zero
+elsewhere. The labels in the top rows are the first indices
+of Section~\ref{marks}.
+\[
+\begin{array}{c|rrrrrrrrr}
+  i&1&3&5&8&10&11&12&17&22\\\hline
+ \text{rows}&54&15&0&0&16&10&6&0&0\\
+ \text{classes}&34&25&4&6&12&6&6&4&4\\\midrule
+ i&23&27&28&38&39&40&44&52&59\\\hline
+ \text{rows}&10&5&4&0&5&3&2&2&1\\
+ \text{classes}&10&3&4&2&5&3&2&2&1
+\end{array}
+\]
+For instance in type 3 one has \(30\cdot3\) rows and
+\(28\cdot3+2\cdot8\) classes versus \(25\cdot3\) tori.
+The two weighted excess sums are both
+\(q^4+2q^3+7q^2+14q+33\). Adding gives
+\[
+ k(G)=q^8+q^7+2q^6+3q^5+9q^4+14q^3+32q^2+47q+70,
+\]
+also the sum of the multiplicities in each of the three
+even degree files of \cite{Lu}, and 1156 at two.
+
+This calculation is for supplied rational marks. It does
+not identify arbitrary matrix representatives or number
+the columns of an external table. The ordinary Green files
+alone cannot recover the full marks. No assertion about
+odd characteristic follows from the characteristic-two
+normalizations here.

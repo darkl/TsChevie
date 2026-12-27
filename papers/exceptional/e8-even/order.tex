@@ -1,0 +1,145 @@
+\section{Ordering the cubic rows}\label{order}
+
+\begin{theorem}\label{jt}
+For the two signs take the ordered rows
+\[
+ I_+=(142,143,144,145,152,153),\qquad
+ I_-=(148,149,150,151,146,147).
+\]
+In the order \eqref{gorder} one has
+\[
+ (J_t^\eta)_t=V^{\mathsf t} A_{I_\eta},\qquad
+ V=\begin{pmatrix}
+ 1&1&1&1&1&1\\
+ 1&-1&1&-1&1&-1\\
+ 1&1&-1&-1&1&-1\\
+ 1&-1&-1&1&1&1\\
+ 2&0&0&1&-1&-2\\
+ 2&0&0&-1&-1&2
+ \end{pmatrix}.
+\]
+In particular \(A_{I_\eta}=V\diag(1/z_t)(J_t^\eta)_t\).
+All signs in \eqref{nine} are as printed.
+\end{theorem}
+\begin{proof}
+By the support rule these inductions vanish on unipotents.
+The twisting operator of \cite[3.4.3(c), (3.4.12.2)]{Th}
+adds one to the cubic mark. To see this, write \(su=h^{-1}F(h)\) in \(\Hh\) and conjugate by \(h\).
+The component of the unipotent part has 2-power order.
+The formulas are equal on each doubled pair, so the
+pullback eigenvalue is \(\omega^\eta\).
+
+For clarity the two cuspidal sheaves on \(E_6(a_3)\times3\)
+use the nontrivial sign of the additional \(C_2\).
+Indeed the cuspidal-pair criterion at the semisimple part
+requires the cuspidal system of the connected centralizer.
+For the nontrivial cubic character in simply connected
+\(E_6\) the system trivial on \(C_2\) occurs instead in
+the \(2A_2\) block, and the negative one is cuspidal
+\cite[\S9]{LS}, \cite[\S6]{Cu}. Thus both cuspidal
+functions are orthogonal to the inductions by cancellation
+on the doubled columns, which have equal centralizers.
+All other mixed cuspidal functions have different twisting
+eigenvalues \cite[4.5.1, 4.5.24]{Th}. The pure restriction
+kernel and twisting therefore leave exactly the indicated
+six rows for each sign.
+
+By \cite[\S3]{Ev} the two inducing functions have zero
+restriction to proper Levis and are invariant under the
+relative group. Mackey gives squared norms \(z_t\) and
+orthogonality. Their coefficients are real since induction
+on ordinary characters is integral and both Fourier matrices
+are real. The two ordered columns have equal coefficients
+by conjugation. Indeed conjugation exchanges the two cubic
+cuspidals of \(E_6\), preserving the relative Hecke label
+(the split Hecke representations are real), and the
+corresponding simultaneous permutations preserve the
+family matrices. This can also be read off from the two
+Harish-Chandra lists of \cite{C}.
+
+Let \(v_i\) be the six unknown coefficients for a twist.
+Take source ordinary columns \(29,30\) in \eqref{comp}.
+Neither sees any \(D_4\) coordinate. The two uniform
+columns are equal. At target ordinary slots
+\(142,143,144,145,152,159\), their common value multiplied
+by nine is, for the six twists,
+\begin{equation}\label{nineD}
+ \begin{pmatrix}
+ 4&4&4&4&4&4\\
+ 4&-4&4&5&-5&-4\\
+ 4&4&-4&5&-5&-4\\
+ 4&-4&-4&4&4&4\\
+ 8&0&0&-9&5&0\\
+ 0&0&0&-5&9&-8
+ \end{pmatrix}.
+\end{equation}
+Use the 25 torus entries in the order of \cite[\S2]{Ad}
+with fusions \([27,1,t]\), using the graph sign of
+\eqref{gorder}. At conjugate slots the same numbers occur.
+For example the last two tests use the columns of the
+\(\mathfrak S_5\) matrix with coefficients
+\((2,2,-1,-1)/6\) and \((2,-2,-1,1)/6\) on
+\(152,153,146,147\).
+
+Put \(b=(v_1,v_2,v_3,v_4,(v_5+v_6)/2,(v_5-v_6)/2)\).
+The ordinary entries at a selected slot and its conjugate
+with source 29 are
+\[
+       (d+5b_i)/9,\qquad (d-4b_i)/9 ,
+\]
+where \(d\) is the corresponding integer in \eqref{nineD}.
+Indeed the source block on \(29,30\) is
+\(\frac13\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)\).
+Subtraction gives \(b_i\in\Z\). Each is fixed modulo nine
+and has absolute value at most \(\sqrt{12}\) by the norm.
+The unique solutions give \(V\) above and satisfy
+\(V^{\mathsf t}V=\diag(z_t)\).
+
+\paragraph{The remaining type \(A_8\) signs.}
+On a fixed origin in type 8 take ordinary slot 142. Besides
+the uniform term it sees just the first pair of cubic rows
+with coefficient sum \(1/3\), since \(H\) admits no \(D_4\)
+and no cuspidal support occurs there. The two placements
+for each returning twist and the first row of \(V\) give
+\(\frac13\) times the trivial relative coefficient.
+For \(\lambda=9,63,333\) this correction is therefore
+\(\pm q^{3+2n(\lambda/3)}/3\), where
+\(n(\nu)=\sum_i(i-1)\nu_i\).
+
+Here is a small comparison which avoids making a split-class
+assumption for these columns. If \(f_\delta(v)\) fuses the
+\(A_8\) torus of action \(\delta v\) into \(G\), the scalar
+products in \(\mathfrak S_9\) of the integral virtual
+character \(3P_G[f_\delta,142]\) with the permutation
+characters on cosets of the three Young subgroups are
+\[
+ \begin{array}{c|rrr}
+    &9&63&333\\\hline
+  +&-1&-1&-1\\
+  -& 1& 1& 1
+ \end{array}
+\]
+For verification use \([8,1,1]\), \([8,1,2]\) of \cite{Lu},
+matching \(v\) by \(\prod_i(X^{v_i}-\delta^{v_i})/(X-\delta)\)
+for cycle lengths \(v_i\). Average the fused column over
+the product of the symmetric groups of the indicated sizes,
+weighting partitions by reciprocal centralizer orders.
+Virtual integrality also follows by restricting the three
+times principal Fourier combination to \(\mathfrak S_9\),
+using the central \(-1\) for the minus branch.
+
+The ordinary type \(A\) Green polynomials here have parameter
+\(\delta q\), and at parameter one give these permutation
+characters. To recall the unitary convention, remove the
+central minus on the permutation space to label tori.
+The ordinary Green matrix at \(-q\) has the required Gram
+matrix by the centralizer formula and torus orders (the
+two signs are both \((-1)^9\) before removing the central
+line). The support triangle in the symmetric character
+basis fixes it up to column signs, which are positive since
+averaging over the Weyl group gives the trivial character.
+Thus, using the integral Kostka expansion before reduction,
+\(3U_{1,142}\equiv-\delta\bmod3\) on each of the three
+partitions. Since \(q^{3+2n(\lambda/3)}\equiv\delta\bmod3\),
+integrality proves the positive signs in \eqref{nine}.
+\end{proof}

@@ -504,3 +504,6 @@ export {
   type OddE7Expression,
   type OddE7Term,
 } from './irreducible/e7/odd/Values.js';
+
+export { evenE8Green, type EvenE8Green, type EvenE8Field } from './irreducible/e8/Green.js';
+export type { E8Mark } from './irreducible/e8/Marks.js';

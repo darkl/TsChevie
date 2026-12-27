@@ -1,0 +1,164 @@
+\section{Marks and the uniform projection}\label{marks}
+
+Write \(G=\G^F\), where \(\G\) has type \(E_8\) with split
+Frobenius. Use the same convention for connected subgroups.
+Both root data are simply connected and adjoint. By Steinberg
+and Lang a semisimple class is a stable Weyl orbit of odd-order
+torus points, with one rational class. For the argument \(su\)
+retain \(s\), the subsystem of vanishing roots, its transported
+Frobenius and the class of \(u\) in \(H=C_\G(s)^F\).
+For the series use a dual point \(x\), the analogous data
+for \(\D=C_{\G^*}(x)\) and a unipotent character of \(D\).
+
+\paragraph{Inventory.}
+In the numbering of the first index of \cite{Lu}, the possible
+proper Levi types having a factor other than type \(A\) are
+\[
+\begin{array}{c|rrrrrr}
+i&10&11&12&23&27&28\\
+ & E_7&E_6A_1&D_5A_2&D_7&E_6&D_5A_1\\
+\midrule
+i&39&40&44&52&59\\
+ &D_6&D_4A_2&D_5&D_4A_1&D_4
+\end{array}
+\]
+The complete list of types that are not Levis is
+\[
+\begin{array}{c|rrrrrr}
+ i&3&5&8&17&22&38\\
+ &E_6A_2&A_4^2&A_8&A_2^3 A_1&A_5A_2&A_2^3 .
+\end{array}
+\]
+Indeed retain the nonzero polynomials in any of the five even
+branches \(2,4,8,16,32\bmod60\) of \cite{Lu}. There are
+47 first indices and 688 rational types before specialization.
+The six displayed diagrams contain node \(0=-\theta\), where
+\(\theta\) has coefficients \(2,3,4,6,5,4,3,2\) in Bourbaki
+order. The gcd of the omitted coefficients is three, except
+for \(i=5\) where it is five. Thus the centre has that component
+order, by taking the quotient of the root lattice by the
+subsystem lattice. The other diagrams are standard Levis.
+Discard empty types at the given \(q\). All tori in this paper
+include the central directions.
+
+\paragraph{Rational columns.}
+Use a rational reference \(u_0\) and the \(F\)-conjugacy class
+of \(h^{-1}F(h)\) in \(A_H(u_0)=\pi_0 C_\Hh(u_0)\)
+for \(u=hu_0h^{-1}\). For a product of simply connected
+factors times the connected centre, divide the product of
+component groups by the image of the central kernel \emph{before}
+taking twisted conjugacy. Indeed unipotents lift uniquely,
+hence centralizers pull back, and the identity component
+surjects onto the identity component. For factors in a cycle
+use the return Frobenius. In type \(A\) keep a partition per
+cycle. Before the quotient its component order is the odd part
+of the gcd of the parts, with scalar centre mapping onto it,
+by the determinant on Jordan multiplicity spaces. In particular
+there is no residual scalar mark for Levi centralizers. Use the
+classical marks of \cite{Cl} and the intrinsic columns of
+\cite{Ad,Cu,Ev} for the other proper factors.
+
+For \(\Hh=\G\) use \cite[Definition 2.2, Theorem 2.3(c),
+\S\S3,6]{He}. Take the unique good class as origin,
+requiring trivial Frobenius on components and incidence with
+the specified minimal Bruhat cell. In the exception
+\(D_8(a_3)\), \(q\equiv-1\bmod3\), take the unique class with
+trivial Frobenius on \(\mathfrak S_3\). In order
+\(1,(12),(123)\) the Bruhat vector divided by \(q^{28}\) is
+\[
+ (1+\delta,1-\delta,1+\delta),\qquad
+ \delta\in\{1,-1\},\quad\delta\equiv q\pmod3 .
+\]
+The sign on the ordinary sign system here is
+\(\delta\) by \cite[Theorem 6.1]{LuG}. The positive entry
+need not locate the origin.
+On \(2A_4=E_8(a_7)\) use the seven rows of
+\cite[\S4.4, Table 1 and \S6]{He}. With all signs positive,
+the vector divided by \(q^{40}\) in that table order is
+\((0,0,0,0,0,0,120)\), the regular character of
+\(\mathfrak S_5\). These conventions concern the whole
+local-system matrix, including the cuspidal row.
+
+More precisely, work in the component frame of the Springer
+pairs. For the two elementary abelian groups of order four,
+label the two axes by the two \(D_4\) local systems, retaining
+their relative characters. The product of the two systems
+is the ordinary sign. For the dihedral group use the two ordinary nontrivial
+linear systems to name the reflection classes. Thus these
+choices are part of a mark, even when the corresponding
+centralizer orders agree. For cyclic order four use powers
+of the image of the unipotent itself.
+
+For a Springer pair \(i\) from \(L\), put
+\(d_i=\dim\mathcal B_{u_i}\). In the conventions of
+\cite[\S\S3.6--3.8, Proposition 3.10]{He}, at a pure class
+\((\mathcal O,a)\) use
+\[
+ A_i(\mathcal O,a)=q^{d_i+\rank L_{\rm der}/2}
+ \sum_{k:\,\mathcal O_k=\mathcal O}p_{k,i}\,\gamma_k\,
+                                      \Tr(a,\mathcal E_k).
+\]
+Here \(p\) is the generalized Springer intersection
+cohomology matrix with diagonal one and local-system
+rows. The total scalar \(\gamma_k\) is one except for
+the ordinary sign just specified. For a cuspidal pair
+the sum consists only of its own open term. This uses the
+characteristic-two correspondence, including the extra
+geometric classes in \cite{C}.
+
+\paragraph{Conventions for rows.}
+Write \(A=S\chi\) for the almost characters in terms of
+ordinary unipotent characters. Use one-based \cite{C} indices.
+Take the family matrices in their listed orders, with the
+exceptional four by four matrix
+\(2^{-1}(++++,++--,+-+-,+--+)_{\rm rows}\diag(1,1,-1,-1)\)
+on each of \((105,62,115,113),(63,106,116,114)\).
+Thus signs multiply ordinary columns. Put
+\(\omega=\exp(2\pi\ii/3)\), \(\zeta=\exp(2\pi\ii/5)\)
+and take positive square roots. For \(W\) the ordinary Weyl
+character matrix (characters by classes),
+\(P_G=W^{\mathsf t}S_{1:112,*}\) gives the multiplicities of
+unipotent characters in torus induction. Use the analogous
+\(P_D\) with the rational forms of \cite{Cl,Ad,Ev} and
+the symmetric group matrix for each type \(A\) return, with
+unitary signs fixed by positive degrees.
+
+With \(\phi\) the normalized action on cocharacter columns,
+pair a dual row and an argument in transported torus bases by
+\[
+ \theta_x(y)=\exp(2\pi\ii\,x(q\phi-I)y).
+\]
+Use full lattices, so both \(x(q\phi-I)\) and
+\((q\phi-I)y\) are integral. For a central dual point write
+\(\lambda_x\) for the linear character given by this pairing
+on rational tori. Put \(e_x=(-1)^{\rank_{\F_q}\D}\).
+The uniform part at label \(b\) is
+\begin{equation}\label{unif}
+ U_{x,b}(su)=e_x\sum_{T^*\subset\D}
+ \frac{P_D(T^*,b)}{|W_D(T^*)^{F^*}|}\,
+ R_{\T}^{\G}(\theta_x)(su).
+\end{equation}
+Sum over rational torus classes with the transported dual
+pairs. Evaluate by the ordinary Green formula
+\cite[(5)]{Ad}, including the full rational normalizer sum.
+This follows by Jordan decomposition and torus orthogonality
+\cite[Chapter 3]{GM}. It is the complete answer for products
+of type \(A\), including the five such non-Levis. Scalar marks
+in the argument do not affect the ordinary Green functions.
+
+\paragraph{What remains.}
+On unipotents \cite[\S\S3.5--3.10,6]{He} gives the normalized
+intersection cohomology functions for the 112 principal,
+25 \(D_4\), four \(E_7\) and five cuspidal rows. The last five
+are \(165,154,164,157,166\) by \cite[4.5.1, 4.5.24]{Th}.
+They vanish outside their respective unipotent supports by
+cleanness. The other twenty rows vanish on all unipotents.
+They consist of twelve rows induced from the cubic systems
+of \(E_6\) and eight cuspidal rows. Even the 29 intermediate
+rows visible on unipotents require transport when \(s\ne1\).
+The distinction between the dual centralizer and the
+centralizer on the support is essential in reading induction
+lists such as \cite[Table B.5]{Ro}. For example its order-six
+semisimple support cannot occur here. The order-six
+\emph{component} in Section~\ref{cusps} comes from
+commuting parts of orders three and a power of two.

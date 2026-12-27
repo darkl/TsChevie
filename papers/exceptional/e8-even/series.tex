@@ -1,0 +1,185 @@
+\section{Completion in the dual series}\label{series}
+
+\paragraph{Levi centralizers.}
+In addition to Proposition~\ref{trans} there is one rule
+for \(E_6\) induction. In \(M\) let \(C_{M,\eta}\) denote
+the coefficient rows of the cubic almost block of sign
+\(\eta\). Let \(V_M\) now denote the cubic induction matrix,
+with columns \(t\) the rational \(E_6\) Levis of \(M\).
+For each sign add
+\begin{equation}\label{extra}
+ e_x C_{M,\eta}^{\mathsf t}(V_M^{\mathsf t})^{-1}
+ \bigl(J_{t_G}^\eta(\lambda_x|_{L_t})\bigr)_t .
+\end{equation}
+Here \(t_G\) is the ambient return with the actual embedding
+retained in the phase. The matrices depend on the ambient Levi.
+\begin{itemize}
+\item For \(G\) use Theorem~\ref{jt}. Add also the transposed
+Fourier rows times the thirteen cuspidal values of
+Section~\ref{marks} and Theorem~\ref{cusp}.
+\item For \(E_7\) use slots \((71,72),(73,74)\) respectively
+and \(V_M=\left(\begin{smallmatrix}1&1\\-1&1\end{smallmatrix}\right)\)
+for the split and nonsplit internal line by \cite[\S3]{Ev}.
+For the \(E_7\) source in Proposition~\ref{trans} use both
+singleton rows of this \(M\).
+\item For \(E_6\) take \(29,30\) respectively, \(V_M=(1)\).
+For \(E_6A_1\) tensor each with \(1,\mathrm{St}\) in that
+order and use the two torus columns \((1,1),(1,-1)\)
+as columns of \(V_M\).
+\end{itemize}
+There is no such term otherwise. This follows by expanding
+the remaining Fourier rows of \(M\), then applying
+transitivity, as in Proposition~\ref{trans}. Together with
+\eqref{unif} and the type \(A\) observation this leaves
+precisely type 3 on the dual side.
+
+\paragraph{The isolated dual point.}
+Take \(x\) of order three, with vanishing roots \(1,\ldots,6,8,0\)
+in the dual diagram (for example the seventh fundamental
+coweight divided by three), with return \(\delta I\).
+The two nonzero powers are conjugate. Both factors of
+\(D\) are split for \(\delta=1\) and twisted for
+\(\delta=-1\). Use the common \(E_6\) labels \(a=1,\ldots,30\)
+of \cite{Ad} and \(A_2\) labels \(b=1,\rho,\mathrm{St}\),
+where the middle label is the two-dimensional Weyl label.
+The torus multiplicity matrix of this \(A_2\), with rows
+\(v=1,r,c\) in the \(\delta v\) convention, is
+\[
+     P=\begin{pmatrix}1&2&\delta\\1&0&-\delta\\1&-1&\delta\end{pmatrix},
+       \qquad (z_v)=(6,2,3).
+\]
+This is the ordinary symmetric group matrix with degree
+signs, also obtained from the three torus degrees.
+
+For \(v\) take the Levi \(\M_v^*\) with \(E_6\) factor
+and the torus of type \(v\) in the perpendicular \(A_2\)
+of \(D\). In \(\G^*\) it is the centralizer of this torus.
+Use the ambient forms \((1,2,5)\) of \eqref{gorder} if
+split, \((6,3,4)\) if twisted. Write \(\lambda_{x,v}\)
+for the linear character of the primal Levi \(M_v\)
+and set
+\[
+       F_{v,a}=R_{\M_v}^{\G}(\lambda_{x,v}\chi_a^{M_v}).
+\]
+These are calculable even though the full dual centralizer
+is larger. Expand the \(E_6\) row in its Fourier basis.
+For the principal part induce the tori with coefficients
+\(P_{M_v}(T,a)/z_{M_v}(T)\). For its \(D_4\) part use
+Proposition~\ref{trans}, and for the cubic part use
+\eqref{extra}, in both cases omitting \(e_x\).
+
+\begin{theorem}\label{isol}
+The ordinary rows in this series, in an intrinsic order, are
+\[
+       \chi_{x,a,b}=e_x\sum_{v=1,r,c}
+                     \frac{P_{vb}}{z_v}F_{v,a},
+                \qquad e_x=\delta .
+\]
+Equivalently start with \eqref{unif} and add only the same
+weighted nonuniform parts. For the two indistinguishable
+\(E_6\) labels the order is fixed by the signed incidence
+in \(F_{c,a}\). This convention requires no comparison with
+a separately numbered Jordan bijection.
+\end{theorem}
+\begin{proof}
+By Jordan decomposition there are 90 rows, with torus
+multiplicities \(e_x P_{M_v}\otimes P\) in product notation.
+The same parameterization works through the central
+isogeny by unipotent duality. Write \(N_v\) for the
+\(90\times30\) integral matrix of \(e_x F_{v,a}\) in
+these rows. By transitivity on tori its row at \((a,b)\),
+as a column \(n\), satisfies
+\begin{equation}\label{np}
+ P_{M_v}n=P_{vb}P_{M_v}e_a.
+\end{equation}
+Here \(e_a\) is the coordinate vector. Mackey gives
+\[
+         N_v^{\mathsf t}N_{v'}=
+            {\bf1}_{v=v'}z_v I_{30}.
+\]
+Indeed in any returning intersection Levi the dual central
+parameters must agree for a nonzero inner product, by
+compatibility of Lusztig series with induction and restriction.
+Being central on the two Levis they are already central
+in the intersection. The relative Weyl element therefore
+lies in \(W_x=W(E_6)\times W(A_2)\). It normalizes the
+\(E_6\) Levi, so no smaller intersection contributes.
+The rational transporters modulo \(W(E_6)\) are precisely
+the conjugators from \(v\) to \(v'\) in \(\mathfrak S_3\).
+The perpendicular reflections act trivially on the
+\(E_6\) labels, as is also clear on root groups.
+
+The columns of \(P_{M_v}\) are nonzero and distinct even
+up to sign, with just \(29=30\) excepted. This follows
+by deleting the last five rows of the Fourier matrix of
+\cite[\S2]{Ad} and comparing columns there. For \(v=c\)
+all 90 rows in \eqref{np} are nonzero and the sum of
+their squared norms is 90. Each is therefore a signed
+coordinate vector. For \(v=r\) the analogous bound is
+60 and is attained by the 60 compulsory rows. We must still determine
+how often each of the two ambiguous labels occurs.
+
+For each of the two source indices, its column in \(N_c\)
+has three entries of absolute value one among the six
+ambiguous rows. In \(N_r\) it has two among the four
+outer rows. Orthogonality of \(N_r,N_c\) requires the
+same incidence counts for each pair of source indices
+in the two outer groups, since the products there have
+opposite signs. In particular \(N_r\) uses each label
+once in each outer group. Each \(N_c\) label occurs
+equally often in the outer groups. It must occur once in
+each, as there are only two middle rows to make its total
+three. Thus it occurs once also in the middle group.
+Name the two labels in each group by their \(N_c\)
+incidence. Then the two outer permutations
+for \(N_r\) agree. Use \(N_r^{\mathsf t}N_1=0\) and
+\(N_c^{\mathsf t}N_1=0\). The three row blocks of \(N_1\)
+are necessarily \(T,2T,\delta T\) with \(T\) integral
+orthogonal. By \eqref{np} it is the identity up to the
+one possible exchange. The same is true of the common
+outer permutation of \(N_r\).
+
+To remove an exchange take \(s\) of type 3, the regular
+column \(26\), \(j=1\). Then
+\[
+ F_{v,29}(su)-F_{v,30}(su)
+       =q^3(\omega-\omega^{-1})\,\lambda_v,\qquad
+ \lambda_v^3=1.
+\]
+Indeed the source difference is \(b^+-b^-\) and there is
+one placement for each twist. Let \(\tau_1,\tau_r\)
+be the signs of the two possible permutations, \(\tau_c=1\).
+The difference of the actual two rows with \(b=1\) is
+\[
+ e_x\,q^3(\omega-\omega^{-1})
+ (\tau_1\lambda_1+3\tau_r\lambda_r+2\lambda_c)/6 .
+\]
+At a prime above three all \(\lambda_v\) reduce to one.
+Since \(\omega-\omega^{-1}\) has only half the valuation
+of three, integrality forces \(\tau_1=1\).
+There is a separate parity test for \(r\).
+Use the intermediate Levi with \(E_6\) and the \(A_1\)
+of \(r\), with return \(\delta I\). Its dual contains
+\(x\) centrally. The two tori on the \(A_1\) factor
+give \(1+\mathrm{St}\) and \(1-\mathrm{St}\) in
+some order. The \(E_6\) character and central twist
+are the same on both sources, by restriction of the
+central twist of this intermediate Levi. Thus
+\((F_{1,a}+F_{r,a})/2\) is integral as a virtual
+character, by transitivity. In the first row block
+this requires the two permutations to coincide, so
+\(\tau_r=1\). We have proved \(N_v[(a,b),k]=
+P_{vb}{\bf1}_{a=k}\), and weighted orthogonality of
+\(P\) gives the result.
+\end{proof}
+
+The exceptional cuspidal comparison belongs to
+\cite[Theorem 7.1(v)]{Jo}. Its specified embedding is split
+in the split case, and in the twisted case uses the
+relative reflection in the \(E_7\) parabolic. In our
+coordinates these are \(v=1\) and \(v=r\), respectively.
+Indeed the latter fixes a line and acts by graph on
+\(E_6\). Our comparison gives all three torus columns
+without extrapolating that axiom. The rank sign above is
+for the convention in which Jordan labels are genuine
+irreducibles, fixed already by \eqref{unif}.
