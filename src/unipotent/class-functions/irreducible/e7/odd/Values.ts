@@ -9,12 +9,12 @@ import { uniform, type Contribution } from '../Tori.js';
 import type { EvenE7Term } from '../Values.js';
 import type { OddE7Character } from './Catalog.js';
 import { columnsOf, type OddE7Column } from './Columns.js';
-import { pureProjection } from './Folded.js';
+import type { EvenE7Chart } from '../Domains.js';
+import { primitiveDifference, type OddE7HalfSpinMarks } from './Primitive.js';
+import { foldedData, pureProjection } from './Folded.js';
 import { oddE7Comparison, slots, type OddE7ComparisonLabel } from './Comparison.js';
 import { oddE7Green } from './Green.js';
 import { mixedProjection } from './Triple.js';
-import { orderFour } from './TripleMarks.js';
-import { foldedData } from './Folded.js';
 import { quadratic } from './Quadratic.js';
 import { centralPairing, evaluation } from './Pairing.js';
 
@@ -26,14 +26,16 @@ export interface OddE7Options {
   readonly gaussSign?: 1 | -1;
   /** Relative open signs on the two active triples, in column.triples order. */
   readonly tripleComparison?: 1 | -1;
-  /** Explicitly request the parent sum or just its principal torus projection. */
-  readonly projection?: 'parent' | 'uniform';
+  /** Regular (5,1) transports for the primitive fourth-order comparison of §8. */
+  readonly halfSpin?: OddE7HalfSpinMarks;
+  /** The parent, its torus projection, or the selected constituent minus its partner. */
+  readonly projection?: 'parent' | 'uniform' | 'difference';
 }
 /** One cyclotomic half-power polynomial and its bilinear phase in turns. */
 export type OddE7Term = EvenE7Term;
 /** Formal bilinear phases in (1,b,k) and (1,m,j), in turns. */
 export interface OddE7Expression extends TorusEvaluation {
-  readonly kind: 'irreducible' | 'parent' | 'uniform-projection';
+  readonly kind: 'irreducible' | 'parent' | 'uniform-projection' | 'difference';
   readonly terms: Iterable<OddE7Term, void, void>;
   readonly characterChart: number;
   readonly classChart: number;
@@ -66,12 +68,23 @@ function* parent(
   }
 }
 
-function individual(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
+function individual(
+  r: OddE7Character,
+  c: OddE7Column,
+  options: OddE7Options,
+  x: EvenE7Chart,
+  y: EvenE7Chart,
+) {
   const lift = options.lift ?? 0;
   const sign = r.constituent;
-  if (sign === undefined || options.projection !== undefined) {
+  const differenceOnly = options.projection === 'difference';
+  if (sign === undefined && differenceOnly) {
+    throw new RangeError('A difference needs an ordered split restriction');
+  }
+  if (sign === undefined || options.projection === 'parent' || options.projection === 'uniform') {
     return undefined;
   }
+  const weight = new Rational(sign, 1 + Number(!differenceOnly));
   if (!c.split) {
     return { coefficient: new Rational(1, 2) };
   }
@@ -85,6 +98,9 @@ function individual(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
     };
     if (c.regularSix && c.cubic !== undefined) {
       const pair = oddE7Comparison(label, { fibre: 'regular-six', cubic: c.cubic, lift });
+      if (differenceOnly) {
+        return { ordered: pair.difference.scale(sign) };
+      }
       return { ordered: [pair.plus, pair.minus][Number(sign < 0)] };
     }
     if (c.domain.type === 'E7') {
@@ -95,27 +111,29 @@ function individual(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
           order: ([1, 2, 3] as const)[u.offset],
           lift,
         });
+        if (differenceOnly) {
+          return { ordered: pair.difference.scale(sign) };
+        }
         return { ordered: [pair.plus, pair.minus][Number(sign < 0)] };
       }
     }
   }
   if (c.domain.type === 'E7') {
     const difference = pureProjection(r, c, options.gaussSign ?? 1, lift);
-    return { coefficient: new Rational(1, 2), difference: difference.scale(new Rational(sign, 2)) };
+    return { coefficient: new Rational(1, 2), difference: difference.scale(weight) };
   }
   const v = foldedData(r.domain).coefficients(r.indices);
   if (v.every((x) => x === 0)) {
-    if (orderFour(c)) {
-      throw new RangeError(
-        'This individual restriction needs the order-four half-spin difference. Request the parent sum explicitly.',
-      );
+    if (c.halfSpin !== undefined) {
+      const terms = primitiveDifference(r, c, x, y, options.halfSpin, lift);
+      return { coefficient: new Rational(1, 2), primitive: terms, weight };
     }
     return { coefficient: new Rational(1, 2) };
   }
   if (c.triples.length === 2 && Math.abs(options.tripleComparison ?? 0) !== 1) {
     throw new RangeError('Supply the relative sign for the two triple origins');
   }
-  return { coefficient: new Rational(1, 2), mixed: new Rational(sign, 2) };
+  return { coefficient: new Rational(1, 2), mixed: weight };
 }
 
 /**
@@ -148,13 +166,16 @@ export function oddE7Character(
   const { characterChart = 0, classChart = 0 } = options;
   const x = chartAt(r.domain.charts, characterChart),
     y = chartAt(c.domain.charts, classChart);
-  const part = individual(r, c, options);
+  const part = individual(r, c, options, x, y);
   let kind: OddE7Expression['kind'] = 'irreducible';
   if (options.projection === 'uniform') {
     kind = 'uniform-projection';
   }
   if (options.projection === 'parent') {
     kind = 'parent';
+  }
+  if (options.projection === 'difference') {
+    kind = 'difference';
   }
   function* contributions(): Generator<EvenE7Term, void, void> {
     const phase = centralPairing(x, y);
@@ -165,10 +186,18 @@ export function oddE7Character(
     if (part?.difference !== undefined && !part.difference.isZero) {
       yield { coefficient: part.difference, theta: phase() };
     }
+    if (part?.primitive !== undefined) {
+      for (const t of part.primitive) {
+        yield { coefficient: t.coefficient.scale(part.weight), theta: t.theta };
+      }
+    }
     if (part?.mixed !== undefined) {
       for (const t of mixedProjection(r, c, options)) {
         yield { coefficient: t.coefficient.scale(part.mixed), theta: phase(t.D, t.A) };
       }
+    }
+    if (kind === 'difference') {
+      return;
     }
     for (const t of parent(r, c, options.projection === 'uniform')) {
       if (t.coefficient.isZero) {

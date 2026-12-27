@@ -1,5 +1,5 @@
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
-import { tripleSystems, orderFour } from './TripleMarks.js';
+import { tripleSystems, halfSpinSupport } from './TripleMarks.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
 import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';
@@ -16,6 +16,8 @@ export interface OddE7Column {
   readonly split: boolean;
   /** Active rational triples in lexicographic order in the local simple frame. */
   readonly triples: readonly (readonly number[])[];
+  /** Half-spin transports needed by the five primitive labels, on the lifting locus. */
+  readonly halfSpin: 'lifting' | 'nonlifting' | 'both' | undefined;
   /** Positive powers of the order-three component, starting at the inverse-stable mark. */
   readonly cubic?: 0 | 1 | 2;
   /** Power of the semisimple component from the Coxeter-cell origin in this coset. */
@@ -42,11 +44,12 @@ export function columnsOf(domain: OddE7Domain): readonly OddE7Column[] {
     const label = names.join(',') || '1';
     const base = { domain, columns };
     const triples = Object.freeze(tripleSystems(base).map((s) => s.nodes));
-    let split = triples.length !== 0 || orderFour(base);
+    const halfSpin = halfSpinSupport(base);
+    let split = triples.length !== 0 || halfSpin !== undefined;
     if (type === 'E7') {
       split = oddE7Green(field).marks[columns[0]].split;
     }
-    const item = { domain, columns, label, regularSix: false, split, triples };
+    const item = { domain, columns, label, regularSix: false, split, triples, halfSpin };
     if (three && type === 'E7') {
       const mark = oddE7Green(field).marks[indices[0]];
       if (mark.name === 'E7' || mark.name === 'E6') {

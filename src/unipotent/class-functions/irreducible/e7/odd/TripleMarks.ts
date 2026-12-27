@@ -67,17 +67,27 @@ export function tripleSystems(c: LocalColumn): readonly TripleSystem[] {
   return result;
 }
 
-/** Exact support of the primitive fourth-order correction in §8. */
-export function orderFour(c: LocalColumn): boolean {
+/** Half-spin cosets on the exact primitive fourth-order support in §8. */
+export function halfSpinSupport(c: LocalColumn): 'lifting' | 'nonlifting' | 'both' | undefined {
   const { type } = c.domain;
+  const parts = frame(c.domain);
   if (type === 'A7') {
-    const name = frame(c.domain)[0].model.classLabels[c.columns[0]];
-    return name === '8' || name === '44';
+    const name = parts[0].model.classLabels[c.columns[0]];
+    if (name === '8' || name === '44') {
+      return 'both';
+    }
+    return;
   }
   if (type !== 'A3+A3' && type !== 'A1+A3+A3') {
-    return false;
+    return;
   }
-  return frame(c.domain).every(
-    (f, i) => f.cycle[0].length !== 3 || f.model.classLabels[c.columns[i]] === '4',
-  );
+  for (const [i, f] of parts.entries()) {
+    if (f.cycle[0].length === 3 && f.model.classLabels[c.columns[i]] !== '4') {
+      return;
+    }
+  }
+  if (parts.length === 1) {
+    return 'nonlifting';
+  }
+  return 'lifting';
 }

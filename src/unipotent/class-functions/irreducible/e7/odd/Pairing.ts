@@ -31,22 +31,46 @@ export function centralPairing(x: EvenE7Chart, y: EvenE7Chart): ReturnType<typeo
     denominator: x.denominator.mul(2),
   };
   const derived = pairing(dual, y);
-  return (D, A) => {
-    const t = derived(D, A);
-    const a = t.numerator.map((r) => [
-      r[0].mul(modulus),
-      ZERO,
-      ...r.slice(1).map((p) => p.mul(modulus)),
-    ]);
-    a.splice(
-      1,
-      0,
-      a[0].map((_, i) => [ZERO, t.denominator][Number(i === 1)]),
-    );
-    return Object.freeze({
-      numerator: freezePolynomialMatrix(a),
-      denominator: t.denominator.mul(modulus),
-    });
+  return (D, A) => scalarPair(derived(D, A));
+}
+
+function scalarPair(t: EvenE7Term['theta']): EvenE7Term['theta'] {
+  const a = t.numerator.map((r) => [
+    r[0].mul(modulus),
+    ZERO,
+    ...r.slice(1).map((p) => p.mul(modulus)),
+  ]);
+  a.splice(
+    1,
+    0,
+    a[0].map((_, i) => [ZERO, t.denominator][Number(i === 1)]),
+  );
+  return Object.freeze({
+    numerator: freezePolynomialMatrix(a),
+    denominator: t.denominator.mul(modulus),
+  });
+}
+function component(chart: EvenE7Chart, root: readonly number[]) {
+  return chart.numerator[0].map((_, j) =>
+    root.reduce((s, n, i) => s.add(chart.numerator[i][j].mul(n)), ZERO),
+  );
+}
+
+/** Pair the remaining D₆ centre lines. The two signs correspond to the
+ * two orientations of the rational line, keeping the scalar twist fixed. */
+export function linePairing(
+  x: EvenE7Chart,
+  y: EvenE7Chart,
+  source: readonly number[],
+  target: readonly number[],
+  delta: 1 | -1,
+): (orientation: 1 | -1) => EvenE7Term['theta'] {
+  const a = component(x, source);
+  const b = component(y, target);
+  const denominator = x.denominator.mul(y.denominator).mul(2);
+  return (orientation) => {
+    const factor = q.mul(delta).sub(1).mul(orientation);
+    return scalarPair({ numerator: a.map((t) => b.map((u) => t.mul(u).mul(factor))), denominator });
   };
 }
 type Data = readonly (number | bigint)[];

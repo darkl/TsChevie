@@ -42,6 +42,8 @@ it('recovers both E₆ projection signs on regular A₅A₂ by the actual relati
       expect(p.polynomialValue(5, [x.defect(5)], [0]), r.label + ' ' + delta).toEqual(
         pair.projection,
       );
+      const difference = r.expression(c, { projection: 'difference' });
+      expect(difference.polynomialValue(5, [x.defect(5)], [0])).toEqual(pair.difference);
     }
   }
 }, 180000);
@@ -60,7 +62,7 @@ it('orders mixed semisimple restrictions and keeps the fourth-order comparison s
   expect(halves[0]).not.toEqual(halves[1]);
   const zero = rows.find((r) => r.domain.type === 'A5' && r.label === '321')!;
   const special = cover().columns.find((c) => c.coxeter === 0)!;
-  expect(() => zero.expression(special)).toThrow(/order-four/);
+  expect(() => zero.expression(special)).toThrow(/half-spin/);
   expect(zero.expression(c).kind).toBe('irreducible');
 }, 180000);
 

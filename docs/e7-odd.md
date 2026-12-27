@@ -140,10 +140,7 @@ same representative.
 | Torus projection       | Every connected return, including cycle products, D₄ triality and E₆ returns. Select `projection: 'uniform'` explicitly.                                   |
 | Ordinary parent values | All rows on the adjoint group and regular embedding, including the two cubic terms at three. The same formula gives the parent sum on both derived groups. |
 | Quadratic induction    | All ten targets in §5, including exchanged factors, unitary returns and both D₄ arm orders.                                                                |
-| Split restrictions     | All unipotent classes and their central translates, and the mixed returns below. Select `projection: 'parent'` for the sum on a split restriction.         |
-
-A request for an individual constituent requiring an unavailable
-difference raises a range error.
+| Split restrictions     | Both ordered values on every marked class. Use `projection: 'parent'` for their sum and `projection: 'difference'` for their signed difference.            |
 
 `coxeter` counts powers of the semisimple
 component from the class meeting the rational Coxeter cell in **each**
@@ -185,13 +182,96 @@ software does not convert the D₄ or Coxeter mark into this comparison.
 An inactive factor contributes its ordinary Green value. Each fixed
 double coset uses its own torus character and permutation sign.
 
-The remaining individual values are the zero rows of §7 **on the
-primitive order-four support**. They have A₅ partition 321, A₇
-partition 521 or 32111, or E₆ label 22 or 23. The support consists
-of A₇ partitions 8 and 44, or regular pairs of A₃ factors with either
-partition on an optional A₁. Their D₆ half-spin induction and the
-ordering by the order-four eigenspace test of §8 are still needed.
-Off this support those five labels use half the parent.
+### Primitive order-four differences
+
+The folded projection vanishes for A₅ partition 321, A₇ partitions 32111
+and 521 and the E₆ labels χ22 and χ23. On the simply connected group
+and its simple image, `projection: 'difference'` returns the chosen
+constituent minus its partner. Omit `projection` for the individual
+value. Off the following support these five differences vanish.
+
+| Connected factors and partitions       | `column.halfSpin`         | Rational positions                                                      |
+| -------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| Two regular A₃ factors (type 15)       | `lifting` or `nonlifting` | Both orientations of the perpendicular line, with the prescribed return |
+| Two regular A₃ factors and A₁ (type 4) | `lifting`                 | The same Spin reference for both tori in A₁                             |
+| A₇ with partition 8 or 44 (type 5)     | `both`                    | The two four-blocks can be fixed or exchanged                           |
+
+Supply `halfSpin` for the first diagonal lift before scalar translation.
+Use the transports of the **same** element to the finite orbits of §4.
+The [half-spin convention](half-spin.md) fixes the reference in each
+position. In `lifting`, give the common sign of the two primitive lines
+of each (5,1) space as `positive` and `negative`. In `nonlifting`, give
+the sign over the quadratic extension as `primitive`. When both occur
+the product of the two signs equals `-primitive`. In each position
+`spinor` is the proper conjugator sign and `lift` is the kernel translate
+(1 or −1). The ambient option `lift` (0 or 1) conjugates the resulting
+class diagonally. A Coxeter index alone does not supply the two transports.
+
+For example, on a regular type 4 representative with the indicated
+positive lifting marks, the difference in the simple group is 2q³.
+
+```ts
+const p = oddE7Catalog({ form: 'simple', qMod12: 3 });
+const r = p.characters.find((r) => r.label === '32111' && r.constituent === 1)!;
+const c = p.columns.find((c) => c.coxeter === 0)!;
+const d = r.expression(c, {
+  projection: 'difference',
+  halfSpin: { lifting: { positive: 1, negative: 1, lift: 1, spinor: 1 } },
+});
+d.specialize(3); // 54
+```
+
+#### The two line returns
+
+Write τ = (−1)^((q−1)/2), η for the sign of the A₅ return and δ for the
+return on the root β perpendicular to D₆. In the catalog charts all
+five selected simple roots vanish exactly. In the adapted frame of
+[§8.2](https://github.com/darkl/TsChevie/blob/e3e88dd305fe28e5d05a5f49e1f37df107e47a14/papers/exceptional/e7-odd/half.tex)
+the six coordinates thus coincide before reduction. Their common value
+is an odd quarter, so the point differs from (1/4)⁶ by a multiple of
+the half-sum in X₀. This gives quotient 0, positive end and positive
+dual lift. The vector-kernel sign ω = τη must equal the product of the
+lifting signs or the negative of the nonlifting sign.
+
+The staircase (321) has reference difference 2ξq³, with ξ = 1 for
+ω = 1 and ξ = i otherwise. The nonlifting rotation test gives the
+same sign on both lifts of the field residue modulo eight. For a
+matched target line β′ the twist in turns is
+`(δq − 1) β(x) β′(y) / 2`, in addition to the scalar pairing.
+The two primitive characters of the cyclic component have the same
+Green multiplier. Fourier inversion therefore uses the staircase
+difference at the transported mark directly. In type 4 the multiplier
+is 1 or 1 + δq for regular or trivial A₁. In type 5 it is δ on 8
+and δq³(1 + δq) on 44, including the block interchange sign.
+
+#### Eigenspace ordering
+
+Let Jδ denote this induction. The A₅ row uses the prescribed return.
+Orient the other pairs positively on J₊. The combinations (J₊ + J₋)/2
+give 32111 and χ22, and (J₊ − J₋)/2 give 521 and χ23.
+
+Here is a way to verify the assignment. Take s of order four in type 4
+and u regular in all three factors as in §8.2. In D₆ the two six-spaces
+have partition (5,1), so the doubled partition is 5511. The two
+multiplicity planes have Witt sign τω = η. The corresponding ambient
+class is A₄+A₁, from doubling (5,1) in the linear Levi and adjoining
+the regular A₁. For the parent traces at u, su, s²u and s⁻¹u one obtains
+
+| Probe | u    | su  | s²u  | s⁻¹u |
+| ----- | ---- | --- | ---- | ---- |
+| 32111 | 2q¹¹ | 0   | 2ηq⁴ | 0    |
+| χ23   | 0    | 0   | 0    | 0    |
+
+These identities can be checked by summing the torus traces over the
+72 and 56 points of the lifted dual orbits, respectively, with the
+ordinary Green columns at A₄+A₁ and at (5511,2) in D₆A₁. The opposite
+A₄+A₁ mark gives zero at 32111 and would fail divisibility by four.
+Both inductions have traces (0, 2ξq³, 0, 2ωξq³) on the common lifting
+reference. In the ξ-eigenspace of s, eight times the trace of u on a
+constituent is the parent numerator χ(u) + ωχ(s²u), plus 4q³ for the
+sum or zero for the difference. The parent numerators are 4 and 0
+modulo eight. Integrality selects the sum for 32111 and the difference
+for χ23. Orthogonality gives the partners.
 
 ### The quadratic mark
 

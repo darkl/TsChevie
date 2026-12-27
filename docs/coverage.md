@@ -1487,13 +1487,14 @@ test at `family.origin` selects the actual representative.
 
 The adjoint and regular-embedding evaluations include all ten quadratic
 targets, both cubic systems and the exceptional order-four pair.
-On the two derived groups the folded projections use the actual triple
-positions and the §7 parabolic tests. Individual values still need the
-order-four D₆ comparison for five labels on the
-[primitive support](e7-odd.md#ordering-a-split-restriction).
-For the eight exceptional
-E₆ labels, both ordered values are available on the two comparison fibres
-of Theorem 9.1. See the [scope and marking conventions](e7-odd.md#marked-inputs-and-current-scope).
+Both derived groups have individual values on marked classes. For
+[ordered restrictions](e7-odd.md#ordering-a-split-restriction) choose the
+diagonal lift and compare the two triple origins when both are active.
+The five labels with vanishing folded projection use the
+[D₆ half-spin transports](e7-odd.md#primitive-order-four-differences)
+on the primitive support. The eight exceptional E₆ labels include the
+two comparison fibres of Theorem 9.1. These are intrinsic comparisons in
+chosen frames. Identifying an external matrix with those marks is separate.
 
 ## Root datum conventions and names
 
