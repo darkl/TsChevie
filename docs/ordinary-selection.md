@@ -97,6 +97,7 @@ the memory and indexing costs of any explicit cyclotomic conductor.
 | `orthogonal` with `group`, `dimension`, `form` and field branch          | [Orthogonal frames and scalar descent](#orthogonal-frames-and-scalar-descent) for isometries, similitudes, finite images and full rational quotients in both characteristics.                            |
 | `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist. |
 | `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                           |
+| `gspin` with `dimension` and `form`                                      | [General spin](#general-spin) in both Witt forms. Use `qMod8` in odd characteristic or `characteristic: 2`.                                                                                              |
 | `spin`, `omega`, `pomega` with `dimension` and `form`                    | [Ordered restrictions and central images](#spin-coordinates-and-comparison-marks) in both Witt forms. Use `qMod8` in odd characteristic or `characteristic: 2`.                                          |
 | `half-spin-image`, `half-spin` with `quotient: 0` or `1`                 | [The two half-spin lattices](#half-spin-images-and-rational-quotients) in split dimension divisible by four, starting at eight. Use the same field options as for Spin.                                  |
 | `suzuki`                                                                 | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                |
@@ -629,6 +630,30 @@ before the scalar translation. The native evaluator checks agreement
 of their central sectors. Set `pair.e7.gaussSign` independently to
 reverse the default positive Gauss orientation. See the [comparison
 conventions](e7-odd.md#ordering-a-split-restriction).
+
+### General spin
+
+Use `ordinaryCharacterSelector({ kind: 'gspin', dimension: 6, form: 'nonsplit', qMod8: 3 })`
+for the nonsplit group on this branch. Start at dimension three and
+use the split form in odd dimension. At two the unique square root of
+a scalar identifies the group with SO times the split scalar torus.
+The selector uses the GSO coordinates in that case.
+
+In odd characteristic use the [four-set coordinates](#spin-coordinates-and-comparison-marks)
+followed by one digit. On a row, `a` twists the character by the
+$a$-th power of the Clifford norm. The scalar exponent is $m+2a$,
+where `multiplier` is $m=0$ for a vector row and $m=1$ for a faithful
+row. On a column, `jScalar` gives the scalar logarithm
+$t=(2j+e)/(2(q-1))$ in turns. The bit `generalSpin.normParity` is
+$e=0$ for square spinor norm and $e=1$ for nonsquare spinor norm.
+Keep the indicated orientation and any connected-column comparisons.
+
+Each last digit runs from zero up to $(q-1)/\mathrm{index}$ exclusively.
+The row index is two precisely on spectra fixed by the quadratic twist.
+The column index is two when both fixed eigenspaces have odd Jordan
+chains. A simultaneous determinant reversal then conjugates opposite
+lifts. In all other cases the corresponding index is one. The selector
+includes both covering signs and both spinor norms.
 
 ### Spin coordinates and comparison marks
 

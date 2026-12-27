@@ -168,17 +168,19 @@ function* projections(
   domain: SpinDomain,
   rank: number,
   spectrum: FreeSpectrum,
+  norm?: Sign,
 ): Generator<ClassLabel, void, undefined> {
   const { dimension, form, residue } = domain;
   const { minus } = quadraticSigns(BigInt(residue));
   const { spinor, free, coordinates, orderFour, reversals } = spectrum;
-  const volumes = rationalVolumes(dimension, form, residue);
+  const volumes = norm === undefined && rationalVolumes(dimension, form, residue);
   const target = projectionDeterminant(domain);
-  const positive = (target * orthogonalWittSign(free) * minus ** rank * spinor) as Sign;
+  const negative = ((norm ?? 1) * spinor) as Sign;
+  const positive = (target * orthogonalWittSign(free) * minus ** rank * negative) as Sign;
   const remaining = dimension - 2 * rank;
-  // On Ω the determinant on V− cancels the product of all free spinor signs.
+  // The determinant on V− times the free spinor signs gives the norm square class.
   for (let m = 0; m <= remaining; m += 2) {
-    for (const b of fixed(-1, m, spinor, minus)) {
+    for (const b of fixed(-1, m, negative, minus)) {
       for (const a of fixed(1, remaining - m, positive, minus)) {
         let order = compareFixed(a, b);
         if (order === 0) {
@@ -206,15 +208,19 @@ function* projections(
   }
 }
 
-/** Choose one marked vector spectrum per orbit under the rational centre. */
-export function* classLabels(domain: SpinDomain): Generator<ClassLabel, void, undefined> {
+/** Choose a spectrum modulo rational Spin centre, or every SO class
+ * of the specified spinor norm when lifting to general spin. */
+export function* classLabels(
+  domain: SpinDomain,
+  norm?: Sign,
+): Generator<ClassLabel, void, undefined> {
   const { minus } = quadraticSigns(BigInt(domain.residue));
   for (let rank = Math.floor(domain.dimension / 2); rank >= 0; rank--) {
     for (const { oppositeSize, coordinates: list, order } of orbitProfiles(rank)) {
       for (const coordinates of markOrbits(list, minus)) {
         for (const opposite of integerPartitions(oppositeSize)) {
           const spectrum = freeSpectrum(coordinates, opposite, order, domain.residue);
-          yield* projections(domain, rank, spectrum);
+          yield* projections(domain, rank, spectrum, norm);
         }
       }
     }

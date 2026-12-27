@@ -22,6 +22,12 @@ interface SpinFrame {
 
 type SpinTarget = SpinFrame & { readonly kind: 'spin' | 'omega' | 'pomega' };
 
+/** Standard general spin in a fixed Witt form. */
+export type GeneralSpinGroup = SpinFrame & { readonly kind: 'gspin' } & (
+    | { readonly qMod8: 1 | 3 | 5 | 7 }
+    | { readonly characteristic: 2 }
+  );
+
 interface HalfSpinFrame {
   readonly dimension: number;
   readonly form: 'split';
@@ -118,6 +124,16 @@ export interface ConnectedComparison {
 export interface SpinSelectionDomain {
   readonly kind: 'four-sets';
   readonly multiplier: 0 | 1;
+  /** Last digit a twists by the Clifford norm. The scalar digit j
+   * gives t=(2j+normParity)/(2(q−1)) turns. Both periods are (q−1)/index. */
+  readonly generalSpin?:
+    | { readonly kind: 'twist'; readonly index: 1 | 2 }
+    | {
+        readonly kind: 'scalar';
+        readonly index: 1 | 2;
+        readonly normParity: 0 | 1;
+        readonly orientation: 'even' | 'odd' | 'unique';
+      };
   readonly slots: readonly {
     readonly degree: number;
     readonly sign: Sign;

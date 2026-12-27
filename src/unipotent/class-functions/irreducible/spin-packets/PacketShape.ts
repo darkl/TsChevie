@@ -247,6 +247,7 @@ function projection(
 export function packetPoint(
   order: ProjectionFrame,
   point: Omit<FaithfulSpinPacketPoint, 'transportTuple'>,
+  norm: Sign = 1,
 ): {
   readonly vector: PacketVector;
   readonly ordinary: FaithfulGSpinPoint;
@@ -269,7 +270,7 @@ export function packetPoint(
       minus: order.minus,
       dimension: order.domain.dimension,
       determinant: order.determinant ?? 1,
-      spinor: 1,
+      spinor: norm,
     },
     ({ degree, sign, element, quadratic }, _index, partition) => ({
       block: Object.freeze({

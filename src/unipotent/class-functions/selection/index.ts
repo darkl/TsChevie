@@ -7,6 +7,7 @@ import { symplecticSelector } from './symplectic/Values.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { typeA } from './type-a/Catalog.js';
 import { spin } from './spin/Catalog.js';
+import { generalSpin } from './spin/GeneralSpin.js';
 import { reciprocal } from './Reciprocal.js';
 import { reeG2, reeF4, splitF4 } from './exceptional/F4AndRee.js';
 import { e8 } from './exceptional/E8.js';
@@ -51,6 +52,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   'so-odd': ['rank'],
   orthogonal: ['group', 'form', 'dimension', 'characteristic', 'qMod4'],
   spin: spinOptions,
+  gspin: ['dimension', 'form', 'qMod8', 'characteristic'],
   omega: spinOptions,
   pomega: spinOptions,
   'half-spin': [...spinOptions, 'quotient', 'volume', 'coveringSign'],
@@ -103,7 +105,7 @@ export function ordinaryCharacterSelector(
   if (maximumTerms !== undefined) {
     if (
       !('fieldIndex' in group) &&
-      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal'].includes(group.kind)
+      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal', 'gspin'].includes(group.kind)
     ) {
       throw new RangeError('maximumTerms applies to type A, symplectic and orthogonal expansions');
     }
@@ -143,6 +145,8 @@ export function ordinaryCharacterSelector(
       return orthogonalSelector(group, maximumTerms);
     case 'triality':
       return triality(group);
+    case 'gspin':
+      return generalSpin(group, maximumTerms);
     case 'spin':
     case 'omega':
     case 'pomega':

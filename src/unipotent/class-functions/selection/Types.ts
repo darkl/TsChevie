@@ -39,6 +39,7 @@ import type { IntermediateTypeAMarks } from '../irreducible/type-a/intermediate/
 import type {
   SelectionSpinGroup,
   SpinSelectionDomain,
+  GeneralSpinGroup,
   SpinSelectionPhase,
   SpinSelectionMark,
   ConnectedComparison,
@@ -67,6 +68,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | GeneralSpinGroup
   | { readonly kind: 'torus'; readonly frobenius: Matrix }
   | OrdinaryTrialityGroup
   | OrdinaryE6Group

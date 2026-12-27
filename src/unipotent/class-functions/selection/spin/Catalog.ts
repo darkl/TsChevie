@@ -32,7 +32,7 @@ import type { OrdinaryCharacterSelector } from '../Types.js';
 import { connected } from './Comparisons.js';
 import type { SelectionSpinGroup, SpinSelectionMark } from './Types.js';
 
-function shape(coords: readonly OrbitCoordinate[], multiplier: 0 | 1) {
+export function shape(coords: readonly OrbitCoordinate[], multiplier: 0 | 1) {
   const slots = coords.map(({ degree, sign, first, second, exchanged, quadratic }, i) => ({
     degree,
     sign,
@@ -45,7 +45,7 @@ function shape(coords: readonly OrbitCoordinate[], multiplier: 0 | 1) {
   return { kind: 'four-sets' as const, multiplier, slots };
 }
 
-function counts(f: Pick<SpinCharacterFamily, 'capacities' | 'multiplicity'>) {
+export function counts(f: Pick<SpinCharacterFamily, 'capacities' | 'multiplicity'>) {
   const capacities = f.capacities.map((c) => ({
     ...capacity(c),
     exchanged: c.exchanged,
@@ -54,7 +54,7 @@ function counts(f: Pick<SpinCharacterFamily, 'capacities' | 'multiplicity'>) {
   return { capacities, multiplicity: polynomial(f.multiplicity) };
 }
 
-function returns(coords: readonly OrbitCoordinate[]) {
+export function returns(coords: readonly OrbitCoordinate[]) {
   return coords
     .map((c) => {
       let kind = 'GL';
@@ -130,7 +130,11 @@ function* spectrum(g: Group): Generator<SpinRow, void, undefined> {
   }
 }
 
-function describe(f: SpinCharacterFamily, member: number, parts: string[]): SpinSelectionMark {
+export function describe(
+  f: SpinCharacterFamily,
+  member: number,
+  parts: string[],
+): SpinSelectionMark {
   const { source, coveringSign } = f;
   if (source.kind === 'paired') {
     const { label } = source;

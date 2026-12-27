@@ -115,7 +115,8 @@ export function fixedOrder(block: SignedSpinFixed, minus: Sign): LaurentPolynomi
   return order.shift(orthogonalCentralizerDimension(block.partition) - order.degree);
 }
 
-function centralizer(point: SpinFusionProjection, minus: Sign): LaurentPolynomial {
+/** Centralizer of the actual SO projection before taking covering lifts. */
+export function projectionOrder(point: SpinFusionProjection, minus: Sign): LaurentPolynomial {
   let order = ONE;
   let determinantIndex = 1;
   for (const block of point.primary) {
@@ -312,7 +313,7 @@ export function spinClassFusion(
   );
   const domain = { residue, orbits, conditions };
 
-  const soCentralizerOrder = centralizer(projection, minus);
+  const soCentralizerOrder = projectionOrder(projection, minus);
   const ratio = fibre.centralizerRatio;
   const spinCentralizerOrder = new RationalLaurentPolynomial(
     soCentralizerOrder.mul(ratio.numerator),
