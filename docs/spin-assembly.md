@@ -413,8 +413,9 @@ and $(S-\Delta)/2$. Thus reversing `spinor` exchanges the members of
 each pair. Reversing `lift` negates all four values.
 
 **Choosing the marks.** Give the primitive Cayley determinants on the
-fixed spaces as in [the marked calculation](mixed-spin.md). In B also give
-the native SO label of each occupied space in `column`. In D the signs
+fixed spaces as in [the marked calculation](mixed-spin.md). In B the
+[default SO labels](ordinary-selection.md#spin-coordinates-and-comparison-marks)
+use the primitive forms and the first negative fork. In D the signs
 determine the fixed columns up to the specified SO orientation. Keep the
 chosen dual frame and volume, and supply `conjugateLift` and
 `conjugateSpinor` when the translated reference changes them.

@@ -251,14 +251,21 @@ function projected(
     marks.push({ kind: 'image', volume: 0, diagonal: rational.diagonal });
   }
   const native = rational ?? family;
+  const { column, comparisons } = connected(family.projection.primary, family.residue);
   return {
     native,
     label: parts.join(' ').trim(),
     series: g.kind,
     marks,
-    comparisons: connected(family.projection.primary, family.residue).comparisons,
+    comparisons,
     inputs: coordinates.map(coordinate),
-    domain: { ...shape(coordinates, 0), primaries, orderFour, ...kernel(g) },
+    domain: {
+      ...shape(coordinates, 0),
+      primaries,
+      orderFour,
+      ...kernel(g),
+      ...(column.plusOne !== undefined && { connected: { ...column, plusOne: column.plusOne } }),
+    },
     ...counts(native),
     centralizerOrder: polynomial(native.centralizerOrder),
   };

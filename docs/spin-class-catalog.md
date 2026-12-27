@@ -67,8 +67,9 @@ for (const family of small.families()) {
 phases, SO end, spinor sign and covering sign for
 [packet evaluation](spin-assembly.md). On the opposite side the
 covering sign includes the reduced half-determinant comparison.
-An evaluation can also require native subgroup columns or transported
-Levi marks. Keep the supplied origins in those groups. The catalog
+The [ordinary selector](ordinary-selection.md#spin-coordinates-and-comparison-marks)
+derives native subgroup columns from the same signs. An evaluation can
+also require transported Levi marks. Keep the supplied origins in those groups. The catalog
 orders classes by intrinsic signs and makes no choice of an external
 table generator.
 

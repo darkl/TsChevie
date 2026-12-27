@@ -1,4 +1,12 @@
 import { integer } from '../Exact.js';
+import { returnBlock } from '../../irreducible/ordinary-return/ReturnPoint.js';
+import {
+  checkedResidue,
+  quadraticSigns,
+  spinPartition,
+} from '../../irreducible/signed/SignedSpinDomain.js';
+import type { SignedSpinFixed } from '../../irreducible/signed/SignedSpinTypes.js';
+import type { OrthogonalBlockOrbit } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { OrdinaryCharacterSelector, OrdinaryFamily } from '../Types.js';
 import { field, spinorNorm, type SpinIsometry } from './Forms.js';
 export {
@@ -18,6 +26,21 @@ export {
   type SpinCliffordInput,
   type SpinCliffordWord,
 } from './Clifford.js';
+
+/** Convert a Cayley partition and its primitive signs to the native
+ * connected orthogonal labels. A very-even partition has two proper
+ * orientations. The first is the default for a full isometry orbit.
+ * @throws RangeError for an incompatible partition, sign list or residue. */
+export function spinCayleyColumn(
+  input: Pick<SignedSpinFixed, 'partition' | 'signs'>,
+  qMod8: 1 | 3 | 5 | 7,
+): OrthogonalBlockOrbit {
+  const { partition } = spinPartition(input.partition);
+  return returnBlock(
+    { eigenvalue: 1, partition, signs: input.signs },
+    quadraticSigns(checkedResidue(qMod8)),
+  ).orbit;
+}
 
 /** Transport a positive split-flag Spin₉ reference over a proper isometry.
  * The reference and its image must use the same marked rational SO class.

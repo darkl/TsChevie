@@ -212,8 +212,12 @@ export function selector<R, C>(
     if (determinant !== undefined && c.family.domain.kind !== 'determinant') {
       throw new RangeError('Determinant comparisons require a type A determinant family');
     }
+    let fixed: OrdinarySelection['columns'];
+    if (c.family.domain.kind === 'four-sets') {
+      fixed = c.family.domain.connected;
+    }
     for (const { slot, choices } of c.family.comparisons) {
-      const label = columns?.[slot];
+      const label = columns?.[slot] ?? fixed?.[slot];
       if (label === undefined || !choices.includes(label)) {
         throw new RangeError(
           'Select a connected SO column for ' + slot + ' from ' + choices.join(', '),
@@ -222,7 +226,16 @@ export function selector<R, C>(
     }
     if (
       columns !== undefined &&
-      Object.keys(columns).some((key) => !c.family.comparisons.some((c) => c.slot === key))
+      Object.keys(columns).some((key) => {
+        if (
+          (key === 'plusOne' || key === 'minusOne') &&
+          fixed?.[key] !== undefined &&
+          columns[key] === fixed[key]
+        ) {
+          return false;
+        }
+        return !c.family.comparisons.some((c) => c.slot === key);
+      })
     ) {
       throw new RangeError('Unexpected connected SO comparison for this class');
     }

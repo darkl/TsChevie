@@ -20,7 +20,11 @@ import {
   type MarkedCycle,
 } from '../spin/SpinReturnTori.js';
 import { chainCounts } from '../signed/OrdinaryFlags.js';
-import { fixedDeterminant, type QuadraticSigns } from '../signed/SignedSpinDomain.js';
+import {
+  fixedDeterminant,
+  primitiveForm,
+  type QuadraticSigns,
+} from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
 
@@ -41,21 +45,38 @@ export interface ReturnTarget {
 // alternating norms. Transport from top to middle adds (j−1)/2
 // signs, and replacing the quadratic pairing by B contributes κ(2)
 // per chain. The nonsplit origin reflects the shortest odd chain.
-function component(block: SignedSpinFixed, field: QuadraticSigns, twisted: boolean): number {
+function component(
+  block: SignedSpinFixed,
+  field: QuadraticSigns,
+  form: OrthogonalBlockChoice['form'],
+): number {
   const odd = [...chainCounts(block.partition)].filter(([j]) => j % 2 !== 0).reverse();
+  // In B a common rescaling is immaterial. Normalize the product to
+  // the given determinant. The split middle lines alternate, so the
+  // unscaled antidiagonal model has determinant (−1)^rank.
+  let scale: number = field.two;
+  if (form === undefined) {
+    scale = fixedDeterminant(block) * field.minus ** Math.floor(primaryBlockSize(block) / 2);
+  }
   let prior = 0;
   const flips: number[] = [];
   for (const [index, [j, m]] of odd.entries()) {
     const exponent = m * ((j - 1) / 2 + prior) + (m * (m - 1)) / 2;
-    let b = block.signs[odd.length - 1 - index] * field.two ** m * field.minus ** exponent;
-    if (twisted && index === 0) {
+    let b = block.signs[odd.length - 1 - index] * scale ** m * field.minus ** exponent;
+    if (form === 'nonsplit' && index === 0) {
       b = -b;
     }
     flips.push(Number(b === -1));
     prior += m;
   }
-  // The last bit is determined by the determinant. For four
-  // singletons use the dual of the linear interval change in §6.
+  // The last bit is determined by the determinant. For three single
+  // odd chains in B, ClassicalSpringer changes a mask (u,v) to (u+v,u)
+  // in the D₈ quotient. The dual change of points is (a,b) → (b,a+b).
+  if (prior === 3 && odd.length === 3) {
+    const [a, b] = flips;
+    return 2 * b + (a ^ b);
+  }
+  // For four singletons use the dual of the linear interval change in §6.
   if (prior === 4 && odd.length === 4) {
     const [a, b, c] = flips;
     return 4 * c + 2 * (b ^ c) + (a ^ b);
@@ -65,13 +86,10 @@ function component(block: SignedSpinFixed, field: QuadraticSigns, twisted: boole
 
 /** Convert the quadratic Cayley determinants to a single native SO column. */
 export function returnBlock(block: SignedSpinFixed, field: QuadraticSigns): OrthogonalBlockChoice {
-  const rank = primaryBlockSize(block) / 2;
-  const twisted = fixedDeterminant(block) * field.minus ** rank === -1;
-  let form: 'split' | 'nonsplit' = 'split';
-  if (twisted) {
-    form = 'nonsplit';
-  }
-  const index = component(block, field, twisted);
+  const size = primaryBlockSize(block);
+  const rank = Math.floor(size / 2);
+  const form = primitiveForm(size, fixedDeterminant(block), field.minus);
+  const index = component(block, field, form);
   const partition = block.partition.join(',');
   const identity = block.partition[0] === 1;
   const result = orthogonalBlockChoices(rank, form, identity).find(

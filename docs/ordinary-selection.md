@@ -686,7 +686,7 @@ where `multiplier` is $m=0$ for a vector row and $m=1$ for a faithful
 row. On a column, `jScalar` gives the scalar logarithm
 $t=(2j+e)/(2(q-1))$ in turns. The bit `generalSpin.normParity` is
 $e=0$ for square spinor norm and $e=1$ for nonsquare spinor norm.
-Keep the indicated orientation and any connected-column comparisons.
+Keep the indicated orientation and the same reference for the lift.
 
 Each last digit runs from zero up to $(q-1)/\mathrm{index}$ exclusively.
 The row index is two precisely on spectra fixed by the quadratic twist.
@@ -778,11 +778,36 @@ by the optional return sign. The sign makes the signed lower terms plus
 the signed leading term divisible by the displayed modulus. The formula
 retains these polynomials even when divisibility is checked later.
 
-If a column lists `comparisons`, supply `selection.columns` with one label
-from each slot's `choices`. A type-B Cayley partition can have several
-connected SO labels. A comparison fixes the reference used by the Green
-column. The signs of a covering lift, spinor transport and the proper
-orthogonal frame remain separate.
+In type B, `domain.connected` gives the native SO columns obtained from
+the Cayley determinants. The same conversion applies in the subgroups
+used to order primitive differences. A very-even negative space has two
+proper orientations. Reversing the odd positive space compensates their
+interchange. The covering reference uses the first label in the full
+isometry orbit. To use the other reference set `selection.columns.minusOne`
+from the indicated `comparisons` and keep the lift in that same frame.
+The signs of a covering lift, spinor transport and the proper orthogonal
+frame remain separate.
+
+For an individual space use `spinCayleyColumn({ partition, signs }, qMod8)`.
+To see the conversion in odd dimension $2n+1$, let $D$ be the product
+of the given determinants, $d$ the square-class sign of $-1$ and
+$c=Dd^n$. Process the odd lengths $j$ in **increasing** order. Write
+$m$ for the multiplicity and $t$ for the number of preceding odd chains.
+The split-origin primitive sign is
+
+$$
+c^m d^{m((j-1)/2+t)+m(m-1)/2}.
+$$
+
+Indeed the middle norms alternate in the split model. Moving from the
+middle to the primitive pairing adds $(j-1)/2$ signs per chain. The
+unscaled determinant is $d^n$, so the common rescaling gives determinant
+$D$. Read disagreements with this origin as binary digits, omitting the
+last, which the determinant fixes. On three single odd chains the
+Springer character masks change from $(u,v)$ to $(u+v,u)$, so the
+point digits change from $(a,b)$ to $(b,a+b)$ modulo two. For instance
+$(-1,1,-1)$ at $531$ gives `531(11,2)` in the
+[nonuniform source calculation](classical-theory/ordinary-sources.md#exact-checks).
 
 Call `nextComparison(selection)` after choosing the connected columns.
 A request gives a local position, an ID and its choices. Write the
@@ -813,8 +838,8 @@ and gives `partition` and `signs` in descending order, one determinant
 sign per distinct odd length. At length $r$ the multiplicity space is
 the nonsingular quotient of $x^t G L^{r-1} y$ on $\ker L^r$. For a
 quotient of rank $m$ over the local field the factor $(-1)^{m(f-1)}$
-removes the discriminant of the trace pairing. Separate connected
-column choices can remain.
+removes the discriminant of the trace pairing. Pass the result directly
+to `spinCayleyColumn` with the field residue.
 
 For a request, put the appropriate data in
 `selection.spin.geometry[request.id]` in place of its explicit answer.

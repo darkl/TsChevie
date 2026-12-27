@@ -3,7 +3,6 @@ import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/Sp
 import type { SpinDualCoordinate } from '../../irreducible/spin-catalog/DualOrbits.js';
 import { ComparisonNeeded } from '../Requests.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
-import { orthogonalBlockChoices } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { quadraticSigns } from '../../irreducible/signed/SignedSpinDomain.js';
 import { returnBlock } from '../../irreducible/ordinary-return/ReturnPoint.js';
 import type { MixedSpinTest, MixedSpinTestMarks } from '../../irreducible/mixed/MixedSpinTypes.js';
@@ -20,8 +19,9 @@ import type {
   OrdinarySpinChoices,
 } from './Types.js';
 
-/** On the odd positive space a partition can admit several connected
- * origins. Keep the comparison separate from the Cayley determinants. */
+/** In B the primitive determinants determine the positive Green column.
+ * A negative very-even fork has two representatives of one vector orbit.
+ * Choose the first as the covering reference unless explicitly changed. */
 export function connected(primary: SignedSpinPacketPoint['primary'], residue: number) {
   const comparisons: ConnectedComparison[] = [];
   const column: { plusOne?: string; minusOne?: string } = {};
@@ -30,24 +30,14 @@ export function connected(primary: SignedSpinPacketPoint['primary'], residue: nu
       if (!('eigenvalue' in block)) {
         continue;
       }
-      let slot: ConnectedComparison['slot'] = 'plusOne';
-      let choices: readonly string[];
+      const { orbit } = returnBlock(block, quadraticSigns(BigInt(residue)));
       if (block.eigenvalue === -1) {
-        slot = 'minusOne';
-        choices = returnBlock(block, quadraticSigns(BigInt(residue))).orbit.labels;
+        column.minusOne = orbit.unipotentLabel;
+        if (orbit.labels.length > 1) {
+          comparisons.push({ slot: 'minusOne', choices: orbit.labels });
+        }
       } else {
-        const rank = (primaryBlockSize(block) - 1) / 2;
-        choices = orthogonalBlockChoices(rank)
-          .filter((c) => c.orbit.partition.join() === block.partition.join())
-          .flatMap((c) => c.orbit.labels);
-      }
-      if (choices.length === 0) {
-        throw new Error('Missing connected orthogonal column');
-      }
-      if (choices.length === 1) {
-        column[slot] = choices[0];
-      } else {
-        comparisons.push({ slot, choices });
+        column.plusOne = orbit.unipotentLabel;
       }
     }
   }
@@ -235,7 +225,7 @@ export class Comparisons {
   } {
     const { column, comparisons } = connected(test.primary, residue);
     for (const { slot, choices } of comparisons) {
-      column[slot] = this.#select('subgroup-column', { test, slot }, choices);
+      column[slot] = this.#select('subgroup-column', { test, slot }, choices, column[slot]);
     }
     const spinor = this.#select('subgroup-spinor', test, signs);
     return { column, spinor, comparisons: this.#mixed(test) };

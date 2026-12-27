@@ -150,7 +150,7 @@ marked domains they describe. Three distinct checks apply to the software.
    frames. Deriving the reference transporters from a raw element still
    requires its primary decomposition and compatible local origins.
    Further comparisons include the transported regular trace, diagonal
-   cocycle, connected SO labels, [relative E₇ triples](ordinary-selection.md#odd-e₇-and-fused-classes)
+   cocycle, [relative E₇ triples](ordinary-selection.md#odd-e₇-and-fused-classes)
    and the [F₄](f4-semisimple.md#ordinary-character-values) columns left
    paired by the component test. A choice of primitive root, additive
    character or external generator fixes a convention.

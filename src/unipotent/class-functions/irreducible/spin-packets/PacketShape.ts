@@ -51,8 +51,8 @@ export interface SpinPacketStart {
   readonly inverse: boolean;
 }
 
-/** Symbolic vector class in the signed Cayley frame. Type B uses the
- * native SO columns on occupied fixed spaces. Type D derives them from the signs. */
+/** Symbolic vector class in the signed Cayley frame. The primitive
+ * determinants give the connected columns in the default proper frame. */
 export interface FaithfulSpinPacketPoint<Start = SpinPacketStart>
   extends Pick<
     SpinPacketPoint,
@@ -175,14 +175,18 @@ export function packetShape(
   };
 }
 
-function fixedColumn(block: SignedSpinFixed, name: string | undefined, minus: Sign) {
+function fixedColumn(block: SignedSpinFixed, name: string | undefined, order: ProjectionFrame) {
   if (name === undefined) {
-    throw new RangeError('Supply the native connected column for each fixed space in B');
+    const {
+      orbit: { rank, unipotentLabel },
+      form,
+    } = returnBlock(block, order);
+    return { rank, unipotentLabel, form };
   }
   const {
     orbit: { rank },
     form,
-  } = quadraticColumn(block, minus, name);
+  } = quadraticColumn(block, order.minus, name);
   return { rank, unipotentLabel: name, form };
 }
 
@@ -207,7 +211,7 @@ function projection(
     if (plus === undefined || (minus === undefined && point.column?.minusOne !== undefined)) {
       throw new RangeError('Supply the occupied fixed spaces of the odd vector class');
     }
-    const { rank, unipotentLabel } = fixedColumn(plus, point.column?.plusOne, order.minus);
+    const { rank, unipotentLabel } = fixedColumn(plus, point.column?.plusOne, order);
     const odd = {
       kind: 'odd-orthogonal' as const,
       stratum,
@@ -217,7 +221,7 @@ function projection(
     if (minus === undefined) {
       return { vector: odd, lift };
     }
-    const b = fixedColumn(minus, point.column?.minusOne, order.minus);
+    const b = fixedColumn(minus, point.column?.minusOne, order);
     if (b.form === undefined) {
       throw new Error('Missing negative Witt form');
     }

@@ -127,12 +127,8 @@ it('serializes the four primitive chain tests and replays the selected subgroup 
       break;
     }
     requests.push(request.kind);
-    if (request.kind === 'subgroup-column') {
-      expect(request.choices).toContain('731(11,11)');
-      answers[request.id] = '731(11,11)';
-    } else {
-      answers[request.id] = 1;
-    }
+    expect(request.kind).not.toBe('subgroup-column');
+    answers[request.id] = 1;
   }
   expect(requests.filter((x) => x === 'subgroup-spinor')).toHaveLength(4);
   const { value } = p.expression(selection);

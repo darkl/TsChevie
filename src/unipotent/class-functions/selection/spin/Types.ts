@@ -152,6 +152,8 @@ export interface ConnectedComparison {
  * Choose the least start in its marked orbit, increasing in each repeated pool. */
 export interface SpinSelectionDomain {
   readonly kind: 'four-sets';
+  /** Native SO columns in the odd-dimensional model, before a fork change. */
+  readonly connected?: { readonly plusOne: string; readonly minusOne?: string };
   readonly multiplier: 0 | 1;
   /** Second-centre twist, induction subgroup or class coset in the regular embedding. */
   readonly regularSpin?: RegularSpinDomain;

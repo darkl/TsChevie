@@ -128,6 +128,7 @@ export function* columns(domain: SpinDomain): Generator<Entry<GeneralColumn>, vo
         parts.push(b.eigenvalue + ':[' + b.partition.join() + '](' + b.signs.join() + ')');
       }
       parts.push(orientation, 'norm ' + norm);
+      const { column, comparisons } = connected(primary, residue);
       yield {
         native: { ...domain, ...label, index, norm, multiplicity: data.multiplicity },
         label: parts.join(' ').trim(),
@@ -137,9 +138,12 @@ export function* columns(domain: SpinDomain): Generator<Entry<GeneralColumn>, vo
           ...coordinates.map(coordinate),
           coordinate({ name: 'jScalar', modulus: period(index) }),
         ],
-        comparisons: connected(primary, residue).comparisons,
+        comparisons,
         domain: {
           ...shape(coordinates, 0),
+          ...(column.plusOne !== undefined && {
+            connected: { ...column, plusOne: column.plusOne },
+          }),
           orderFour,
           primaries,
           generalSpin: { kind: 'scalar', index, normParity, orientation },

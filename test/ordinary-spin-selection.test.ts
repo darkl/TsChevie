@@ -1,10 +1,12 @@
 import { expect, it } from 'vitest';
 import {
   ordinaryCharacterSelector,
+  spinCayleyColumn,
   type OrdinaryFamily,
   type OrdinaryGroup,
   type OrdinaryPolynomial,
 } from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 
 function realCoefficients(p: OrdinaryPolynomial) {
   return p.terms.map((t) => [t.twicePower / 2, t.coefficient.coefficients[0]]);
@@ -111,17 +113,107 @@ it('pairs the native compressed four-set starts on both D forms and preserves af
   }
 });
 
-it('exposes a genuine connected comparison in B and keeps the Omega vector sector', () => {
+it('identifies the two B₂ subregular classes from the multiplicity plane and keeps the Omega vector sector', () => {
   const group: OrdinaryGroup = { ...base, kind: 'omega', dimension: 5 };
   const s = ordinaryCharacterSelector(group);
   const rows = s.characters({ limit: 200 }).items;
   expect(rows.every((r) => r.series === 'vector')).toBe(true);
   const r = rows.find((r) => r.inputs.length === 0)!;
-  const c = s.classes({ limit: 300 }).items.find((x) => x.comparisons.length !== 0)!;
-  expect(c.comparisons[0].choices.length).toBeGreaterThan(1);
-  const pair = { characterId: r.id, classId: c.id };
-  expect(() => s.expression(pair)).toThrow(/connected/);
-  const columns = { plusOne: c.comparisons[0].choices[0] };
-  expect(s.expression({ ...pair, columns }).selection.columns).toEqual(columns);
-  expect(() => s.expression({ ...pair, columns: { plusOne: '?' } })).toThrow(/connected/);
+  const classes = s.classes({ limit: 300 }).items;
+  for (const [det, name] of [
+    [-1, '311(11)'],
+    [1, '311(2)'],
+  ] as const) {
+    // The length-one plane is hyperbolic exactly at determinant −1 for q ≡ 3.
+    const c = classes.find((x) =>
+      x.marks.some(
+        (m) => m.kind === 'cayley' && m.partition.join() === '3,1,1' && m.signs[1] === det,
+      ),
+    )!;
+    expect(c.domain).toMatchObject({ connected: { plusOne: name } });
+    expect(c.comparisons).toHaveLength(0);
+    const pair = { characterId: r.id, classId: c.id };
+    expect(s.nextComparison(pair)).toBeNull();
+    expect(s.expression({ ...pair, columns: { plusOne: name } }).value).toEqual(
+      s.expression(pair).value,
+    );
+    expect(() => s.expression({ ...pair, columns: { plusOne: '?' } })).toThrow(/connected/);
+  }
+  const fork = classes.find((c) =>
+    c.marks.some((m) => m.kind === 'cayley' && m.eigenvalue === -1 && m.partition.join() === '2,2'),
+  )!;
+  expect(fork.domain).toMatchObject({ connected: { minusOne: '11,2' } });
+  expect(s.nextComparison({ characterId: r.id, classId: fork.id })).toBeNull();
+});
+
+it('recovers the nonuniform Spin₉ pair on all unequal 531 signs from the primitive data alone', () => {
+  const p = ordinaryCharacterSelector({ ...base, dimension: 9, sector: 'split' });
+  const rows = p
+    .characters({ limit: 5000 })
+    .items.filter(
+      (r) =>
+        r.inputs.length === 0 &&
+        r.marks.some(
+          (m) =>
+            m.kind === 'packet' && m.coveringSign === -1 && m.label.symbol.join('|') === '0,2|1',
+        ),
+    );
+  expect(rows).toHaveLength(2);
+  const columns = p.classes({ limit: 5000 }).items;
+  // §22.7, Table 2.O9(3), lifts 117/119/121 of CTblLib.
+  // The degree-1310400 pair sums to −36,36,−36. Its two negative
+  // entries do not order the corresponding external columns.
+  for (const [signs, label, sign] of [
+    ['1,-1,-1', '531(2,11)', -1],
+    ['-1,1,-1', '531(11,2)', 1],
+    ['-1,-1,1', '531(2,2)', -1],
+  ] as const) {
+    const c = columns.find(
+      (c) =>
+        c.marks.some(
+          (m) => m.kind === 'cayley' && m.partition.join() === '5,3,1' && m.signs.join() === signs,
+        ) && c.marks.some((m) => m.kind === 'lift' && m.lift === 1),
+    )!;
+    expect(c.domain).toMatchObject({ connected: { plusOne: label } });
+    for (const r of rows) {
+      const pair = { characterId: r.id, classId: c.id };
+      expect(p.nextComparison(pair)).toBeNull();
+      const { value } = p.expression(pair);
+      if (value.kind !== 'generic') {
+        throw new Error('Expected a single field branch');
+      }
+      const [term] = value.terms.items;
+      expect(value.terms.items).toHaveLength(1);
+      expect(realCoefficients(term.coefficient)).toEqual([
+        [2, String(-sign) + '/4'],
+        [4, String(sign) + '/4'],
+      ]);
+      expect(p.specialize(pair, { fieldSize: 3 }).a.coefficients).toEqual([String(18 * sign)]);
+    }
+  }
+}, 30000);
+
+it('checks the B₂ column orientation against the split flag count in Chevie.jl in every residue', () => {
+  const oracle = requiredFixture(
+    readFixture(
+      'classical-bc.json',
+      new URL('./fixtures/oracles/classical-bc.json', import.meta.url),
+    ).cases.find((c) => c.family === 'pso' && c.dimension === 5 && c.fieldSize === 'symbolic'),
+  );
+  // Above the bottom line there are q+1 flags. Each isotropic line
+  // of the multiplicity plane contributes q other fixed flags.
+  for (const r of [1, 3, 5, 7] as const) {
+    for (const a of [1, -1] as const) {
+      for (const b of [1, -1] as const) {
+        const { unipotentLabel } = spinCayleyColumn({ partition: [3, 1, 1], signs: [a, b] }, r);
+        const count = 2 + b * (-1) ** ((r - 1) / 2);
+        const index = oracle.columnNames.indexOf(unipotentLabel);
+        expect(oracle.green[0][index]).toEqual([
+          [0, '1', '0'],
+          [1, String(count), '0'],
+        ]);
+      }
+    }
+  }
+  expect(() => spinCayleyColumn({ partition: [3, 1, 1], signs: [1] }, 5)).toThrow(/primitive/);
 });
