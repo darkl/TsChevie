@@ -56,7 +56,8 @@ function resolve(x: HalfSpinLogarithm, tuple: OrbitTuple, primal: boolean): Rati
   }
 }
 
-function evaluate(
+/** Resolve the physical pairing on the supplied cyclic starts. */
+export function evaluate(
   terms: readonly HalfSpinTorusTerm[],
   character: OrbitTuple,
   eigenvalues: OrbitTuple,

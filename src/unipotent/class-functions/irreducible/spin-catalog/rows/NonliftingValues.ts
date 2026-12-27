@@ -35,7 +35,7 @@ export function nonliftingFormula(
   family: HalfSpinRowFamily,
   column: HalfSpinNonliftingFamily,
 ): HalfSpinNonliftingFormula {
-  const { label, dimension, sources } = family;
+  const { label, sources } = family;
   if (label.kind === 'induced') {
     return { kind: 'zero' };
   }
@@ -62,8 +62,30 @@ export function nonliftingFormula(
       },
     };
   }
-  const group = rootdatum('so', dimension);
-  const orthogonal = source.source.rows[label.member];
+  const { scalar, branches } = vectorBranches(
+    source.source.rows[label.member],
+    column,
+    possibleOrientations(column.orientation),
+  );
+  return { kind: 'vector', source, sign: label.sign, scalar, branches };
+}
+
+/** Normalize a proper nonsquare similitude on the actual vector frame.
+ * The scalar exponent retained here can be odd on a regular embedding. */
+export function vectorBranches(
+  orthogonal: Parameters<typeof orthogonalScalarDescent>[0],
+  column: Pick<
+    HalfSpinNonliftingFamily,
+    'form' | 'dimension' | 'fixed' | 'coordinates' | 'orderFourPartition' | 'residue'
+  >,
+  orientations: readonly ('even' | 'odd')[],
+  limit?: number,
+) {
+  const { dimension, form } = column;
+  let group: Parameters<typeof gsoCharacterExpression>[0] = rootdatum('so', dimension);
+  if (form === 'nonsplit') {
+    group = rootdatum('so-', dimension);
+  }
   const multiplier = symbolicElement('mu', { fieldDegree: 1 });
   const scalarRoot = symbolicElement('c', { fieldDegree: 2 });
   const cycles = negativeReturns(column).map(({ degree, sign, partition }, i) => ({
@@ -78,7 +100,7 @@ export function nonliftingFormula(
     // Both quadratic scalars are squares on the q² return.
     returnLabel = transferBlock(column.fixed).orbit.unipotentLabel;
   }
-  const branches = possibleOrientations(column.orientation).map((orientation) => {
+  const branches = orientations.map((orientation) => {
     const data = goNonsquareClass(group, {
       multiplier,
       scalarRoot,
@@ -93,16 +115,17 @@ export function nonliftingFormula(
       group,
       { orthogonal, extension: 1, multiplierCharacter: 'omega' },
       data.class,
+      limit,
     );
     return { orientation, expression };
   });
-  const { weights, offset } = orthogonalScalarDescent(orthogonal, dimension / 2, 'split');
+  const { weights, offset } = orthogonalScalarDescent(orthogonal, dimension / 2, form);
   let constant = offset;
   if (!(constant instanceof RationalLaurentPolynomial)) {
     constant = new RationalLaurentPolynomial(constant ?? 0);
   }
   const scalar = { weights: weights.slice(0, -1), offset: constant };
-  return { kind: 'vector', source, sign: label.sign, scalar, branches };
+  return { scalar, branches };
 }
 
 function vectorValue(

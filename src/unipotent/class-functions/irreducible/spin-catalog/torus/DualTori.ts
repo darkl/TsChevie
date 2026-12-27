@@ -77,7 +77,7 @@ export function dualFrame(family: SpinCharacterFamily, quotient: 0 | 1) {
   if (source.kind === 'paired' && r > 0) {
     odd = (quotient + (x.length - base) / 2) % 2 === 1;
   }
-  const rankSign = orthogonalInductionSign({ rank: x.length, form: 'split' }, factors);
+  const rankSign = orthogonalInductionSign({ rank: x.length, form: family.form }, factors);
   return { symbol, r, odd, x, rankSign, factors, coveringSign };
 }
 

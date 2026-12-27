@@ -867,6 +867,11 @@ common factor $\gamma_f^e$. Both vanish at $i=1$.
 
 ## Regular embeddings
 
+For automatic selection from the ordered symbols and Jordan data, use
+the [ordinary selector](ordinary-selection.md#two-centre-regular-spin).
+It obtains the norm twists, inducing pair and principal multiplicities
+from the spectrum. The explicit routes below also accept external data.
+
 Use `regularSpinExpression` to keep the central phase separate from the
 source polynomials. On the vector route pass the GSO expression and
 optionally `twist: { frobenius }` for the inverse twist. For induction

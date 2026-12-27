@@ -1,3 +1,4 @@
+import { evenRegular } from '../spin/EvenRegular.js';
 import { oddDimension } from './OddDimension.js';
 import { orthogonalCharacterExpression } from '../../irreducible/orthogonal/OrthogonalCharacterExpression.js';
 import type { OrthogonalCharacterTerm } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
@@ -158,6 +159,14 @@ export function orthogonalSelector(
   const f = frame(group);
   if (group.dimension % 2 === 1) {
     return oddDimension(f, limit, target);
+  }
+  if (target.kind === 'regular-spin') {
+    return evenRegular(
+      target,
+      () => rows(f),
+      () => columns(f),
+      (r, c) => prepare(f, r, c, limit),
+    );
   }
   return selector(
     target,

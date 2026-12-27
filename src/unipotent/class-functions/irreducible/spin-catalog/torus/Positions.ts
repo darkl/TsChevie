@@ -17,6 +17,11 @@ import { negativeReturns, transferBlock, transferGreen } from '../half-spin/Nega
 import type { HalfSpinNonliftingFamily } from '../half-spin/ClassTypes.js';
 import type { HalfSpinLogarithm, HalfSpinTorusPairing } from './ExpressionTypes.js';
 
+type Transfer = Pick<
+  HalfSpinNonliftingFamily,
+  'fixed' | 'coordinates' | 'residue' | 'orderFourPartition'
+>;
+
 interface Start {
   readonly variant: number;
   readonly index: number | null;
@@ -40,7 +45,7 @@ export function classLog(
   return { kind: 'orbit', coordinate: index, power, negative };
 }
 
-function linearBlocks(column: HalfSpinNonliftingFamily) {
+function linearBlocks(column: Transfer) {
   return negativeReturns(column).map((block) => {
     const { partition, degree, sign } = block;
     const phases = Array.from({ length: 2 * degree }, (_, variant) => ({ ...block, variant }));
@@ -173,7 +178,7 @@ export function weightPairing(
 
 /** Match the class once per connected transport. An odd change of
  * the dual frame complements the required parity of the class. */
-export function torusPositions(column: HalfSpinNonliftingFamily, omega: Sign) {
+export function torusPositions(column: Transfer, omega: Sign) {
   const blocks = linearBlocks(column);
   const fixed = blocks.length;
   if (column.fixed) {

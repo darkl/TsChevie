@@ -189,3 +189,181 @@ it('uses the unique scalar square root on both characteristic-two isogeny frames
     expect(r.mass.equals(order)).toBe(true);
   }
 });
+
+it('derives regular embedding degrees, both cosets and the two D2 isomorphism counts', () => {
+  for (const qMod8 of [1, 3, 5, 7] as const) {
+    for (const dimension of [4, 6, 8]) {
+      for (const form of ['split', 'nonsplit'] as const) {
+        const sign = 1 - 2 * Number(form === 'nonsplit');
+        const s = ordinaryCharacterSelector({ kind: 'regular-spin', dimension, form, qMod8 });
+        const [r, c] = inventory(s);
+        const n = dimension / 2;
+        let order = q
+          .sub(1)
+          .mul(q.sub(sign))
+          .mul(q.pow(n * (n - 1)))
+          .mul(q.pow(n).sub(sign));
+        for (let i = 1; i < n; i++) {
+          order = order.mul(q.pow(2 * i).sub(1));
+        }
+        const key = [qMod8, dimension, form].join(' ');
+        expect(r.mass.equals(order), key + ' mass').toBe(true);
+        expect(r.count.equals(c.count), key + ' ' + r.count + ' vs ' + c.count).toBe(true);
+        if (dimension === 4) {
+          // GL₂ × GL₂, or Res_(q²/q) GL₂.
+          expect(r.count.equals(q.pow(2).sub(1).mul(q.pow(2).sub(sign))), key).toBe(true);
+        }
+      }
+    }
+  }
+}, 60000);
+
+it('retains the triangular graph action on both central coordinates at two', () => {
+  for (const form of ['split', 'nonsplit'] as const) {
+    const s = ordinaryCharacterSelector({
+      kind: 'regular-spin',
+      dimension: 4,
+      form,
+      characteristic: 2,
+    });
+    const [rows, classes] = inventory(s);
+
+    expect(rows.count.equals(classes.count)).toBe(true);
+    expect(
+      rows.count.equals(
+        q
+          .pow(2)
+          .sub(1)
+          .mul(q.pow(2).sub(1 - 2 * Number(form === 'nonsplit'))),
+      ),
+    ).toBe(true);
+    const r = s
+      .characters({ limit: 100 })
+      .items.find((f) => f.degree && polynomial(f.degree).equals(1) && f.inputs.length === 2)!;
+    const c = s.classes({ limit: 500 }).items.find((f) => f.inputs.length === 2)!;
+    const pair = { characterId: r.id, classId: c.id };
+    const phase = s.expression(pair).central!;
+    if (form === 'nonsplit') {
+      expect(polynomial(phase.denominator).equals(q.pow(2).sub(1))).toBe(true);
+      expect(polynomial(phase.numerator[0][1]).equals(q.neg())).toBe(true);
+      expect(
+        s.specialize(pair, { fieldSize: 4, character: [1, 0], classCoordinates: [0, 1] }).a,
+      ).toEqual(CyclotomicNumber.rootOfUnity(15, -4).toJSON());
+    }
+  }
+});
+
+it('derives the induction subgroup, both constituents and the full second-centre phase', () => {
+  const s = ordinaryCharacterSelector({
+    kind: 'regular-spin',
+    dimension: 4,
+    form: 'split',
+    qMod8: 3,
+  });
+  const rows = s.characters({ limit: 100 }).items;
+  const cols = s.classes({ limit: 500 }).items;
+  const outer = cols.find(
+    (f) =>
+      f.domain.kind === 'four-sets' &&
+      f.domain.regularSpin?.kind === 'outer' &&
+      f.domain.regularSpin.fixed !== undefined,
+  )!;
+  const identity = cols.find((f) =>
+    f.marks.some(
+      (b) => b.kind === 'cayley' && b.eigenvalue === 1 && b.partition.join() === '1,1,1,1',
+    ),
+  )!;
+  for (const r of rows.filter(
+    (f) =>
+      f.domain.kind === 'four-sets' &&
+      f.domain.regularSpin?.kind === 'character' &&
+      f.domain.regularSpin.route === 'induced' &&
+      f.inputs.length === 2,
+  )) {
+    expect(r.marks).toHaveLength(2);
+    const pair = { characterId: r.id, classId: outer.id };
+    const point = { fieldSize: 3, character: [0, 0], classCoordinates: [0, 0] };
+    expect(s.expression(pair).value).toEqual({
+      kind: 'generic',
+      terms: { items: [], nextOffset: null },
+    });
+    expect(s.specialize(pair, point).a).toEqual(CyclotomicNumber.of(0).toJSON());
+    expect(() => s.specialize(pair, { ...point, character: [0, 1] })).toThrow(/second-centre/);
+    expect(s.specialize({ ...pair, classId: identity.id }, point).a).toEqual(
+      CyclotomicNumber.of(polynomial(r.degree!).evaluate(3).toBigInt()).toJSON(),
+    );
+  }
+  const one = rows.find(
+    (f) => f.degree && polynomial(f.degree).equals(1) && f.inputs.length === 2,
+  )!;
+  const pair = { characterId: one.id, classId: outer.id };
+  const central = s.expression(pair).central!;
+  expect(polynomial(central.denominator).equals(q.sub(1).pow(2).mul(4))).toBe(true);
+  expect(polynomial(central.numerator[1][1]).equals(q.sub(1).mul(8))).toBe(true);
+  expect(
+    s.specialize(pair, { fieldSize: 3, character: [0, 1], classCoordinates: [0, 0] }).a,
+  ).toEqual(CyclotomicNumber.of(-1).toJSON());
+});
+
+// In D₂ choose the two GL₂ centres c_R+c_B and −c_B. The averages
+// are λ and λ−t. Their differences are −z₁−z₂ and z₁−z₂. At the odd
+// order-four end the first GL₂ is scalar times the indicated unipotent.
+// Its split principal series has value q+1 on scalars and 1 on a
+// regular unipotent. The second GL₂ contributes a determinant power.
+it('recovers the GL2 product principal series on both order-four Jordan columns', () => {
+  const s = ordinaryCharacterSelector({
+    kind: 'regular-spin',
+    dimension: 4,
+    form: 'split',
+    qMod8: 3,
+  });
+  const r = s
+    .characters({ limit: 100 })
+    .items.find((f) => f.label === 'i[2] ( | ) frame 1 uniform')!;
+  expect(polynomial(r.degree!).equals(q.add(1))).toBe(true);
+  const cols = s.classes({ limit: 500 }).items;
+  for (const [name, expected] of [
+    ['1,1', q.add(1)],
+    ['2', q.pow(0)],
+  ] as const) {
+    const c = cols.find((f) => f.label === 'outer i[' + name + '] odd')!;
+    const pair = { characterId: r.id, classId: c.id };
+    const { value, central } = s.expression(pair);
+    if (value.kind !== 'generic' || !central) {
+      throw new Error('Expected an ordered uniform projection');
+    }
+    expect(value.terms.items).toHaveLength(2);
+    for (const { coefficient, phase } of value.terms.items) {
+      expect(polynomial(coefficient).equals(new Poly(expected, 2))).toBe(true);
+      if (phase.kind !== 'half-spin') {
+        throw new Error('Expected physical torus pairings');
+      }
+      let sum = new Poly(0);
+      for (const l of phase.pairing) {
+        expect(l.dual).toEqual({ kind: 'constant', turns: '1/4' });
+        expect(l.point).toEqual({ kind: 'constant', turns: '1/4' });
+        sum = addClassCounts(sum, polynomial(l.factor));
+      }
+      expect(sum.equals(0)).toBe(true);
+    }
+    // (1+2a)(1+j)/(q−1) + (4+2a+2h)(1+2b)/(2(q−1)).
+    const numerator = [
+      [8, 8, 12],
+      [0, 8, 4],
+      [4, 16, 12],
+    ];
+    for (const [i, row] of central.numerator.entries()) {
+      for (const [j, p] of row.entries()) {
+        expect(polynomial(p).equals(q.sub(1).mul(numerator[i][j]))).toBe(true);
+      }
+    }
+    const z = CyclotomicNumber.rootOfUnity(10, (1 + 2 * 2) * (1 + 3) + (2 + 2 + 4) * (1 + 2 * 1));
+    const valueAt11 = s.specialize(pair, {
+      fieldSize: 11,
+      character: [2, 4],
+      classCoordinates: [3, 1],
+    }).a;
+    const actual = new CyclotomicNumber(valueAt11.order, valueAt11.coefficients.map(turn));
+    expect(actual.equals(z.mul(expected.evaluate(11).toBigInt()))).toBe(true);
+  }
+});

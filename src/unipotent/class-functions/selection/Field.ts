@@ -96,6 +96,7 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
     case 'suzuki':
       return group;
     case 'spin':
+    case 'regular-spin':
     case 'gspin':
     case 'omega':
     case 'pomega':
@@ -289,11 +290,17 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
         add({ ...frame, characteristic: 2 }, size);
         if (kind === 'spin') {
           add({ ...frame, kind: 'gspin', characteristic: 2 }, size);
+          if (d === 4) {
+            add({ ...frame, kind: 'regular-spin', characteristic: 2 }, size);
+          }
         }
         for (const qMod8 of [1, 3, 5, 7] as const) {
           add({ ...frame, qMod8 }, size);
           if (kind === 'spin') {
             add({ ...frame, kind: 'gspin', qMod8 }, size);
+            if (d === 4) {
+              add({ ...frame, kind: 'regular-spin', qMod8 }, size);
+            }
           }
         }
       }

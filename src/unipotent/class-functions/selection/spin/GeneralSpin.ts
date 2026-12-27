@@ -16,7 +16,7 @@ import { orbitCounts } from '../../irreducible/spin-catalog/DualOrbits.js';
 import { checkedTuple } from '../../irreducible/spin-catalog/OrbitStarts.js';
 import { familySelector } from '../../irreducible/spin-catalog/rows/Selection.js';
 import { ordinaryExponents } from '../../irreducible/spin-catalog/rows/Selector.js';
-import { spinSpectra } from '../../irreducible/spin-catalog/rows/Spectra.js';
+import { spinSpectra, type SpinSpectrum } from '../../irreducible/spin-catalog/rows/Spectra.js';
 import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
 import { projectionOrder } from '../../irreducible/spin-central/SpinClassFusion.js';
 import { vectorPhaseTerms } from '../../irreducible/spin-exchange/ExchangeOrdinary.js';
@@ -39,13 +39,14 @@ import { orthogonalSelector } from '../orthogonal/Values.js';
 import { affine, encodeTerms } from './Phases.js';
 import type { GeneralSpinGroup, SpinSelectionMark } from './Types.js';
 
-interface Row {
+export interface GeneralRow {
+  readonly frame: SpinSpectrum;
   readonly family: SpinCharacterFamily;
   readonly member: number;
   readonly index: 1 | 2;
 }
 
-interface Column extends ClassLabel, SpinDomain {
+export interface GeneralColumn extends ClassLabel, SpinDomain {
   readonly norm: Sign;
   readonly index: 1 | 2;
   readonly multiplicity: Poly;
@@ -60,7 +61,7 @@ function period(index: 1 | 2): Poly {
 // Proposition 34.1. Pick one ordinary label per norm-twist orbit before
 // restricting to Spin. The stabilizer of the twist has order two precisely
 // on the paired spectra. The two relative fork frames are independent here.
-function* rows(domain: SpinDomain): Generator<Entry<Row>, void, undefined> {
+export function* rows(domain: SpinDomain): Generator<Entry<GeneralRow>, void, undefined> {
   const select = familySelector(domain, 'spin');
   for (const spectrum of spinSpectra(domain, [1, -1])) {
     const { paired, coveringSign, first, second, coordinates } = spectrum;
@@ -86,7 +87,7 @@ function* rows(domain: SpinDomain): Generator<Entry<Row>, void, undefined> {
         const parts = [returns(coordinates)];
         const label = describe(family, member, parts);
         yield {
-          native: { family, member, index },
+          native: { family, member, index, frame },
           inputs,
           marks: [label],
           label: parts.join(' ').trim() || '1',
@@ -101,7 +102,7 @@ function* rows(domain: SpinDomain): Generator<Entry<Row>, void, undefined> {
   }
 }
 
-function* columns(domain: SpinDomain): Generator<Entry<Column>, void, undefined> {
+export function* columns(domain: SpinDomain): Generator<Entry<GeneralColumn>, void, undefined> {
   const { residue } = domain;
   const { minus } = quadraticSigns(BigInt(residue));
   for (const norm of [1, -1] as const) {
@@ -153,7 +154,7 @@ function* columns(domain: SpinDomain): Generator<Entry<Column>, void, undefined>
   }
 }
 
-function last(values: readonly bigint[], field: bigint, index: 1 | 2, name: string): bigint {
+export function last(values: readonly bigint[], field: bigint, index: 1 | 2, name: string): bigint {
   const value = values[values.length - 1];
   if (value < 0n || value * BigInt(index) >= field - 1n) {
     throw new RangeError('Choose a canonical general spin ' + name + ' digit');
@@ -161,12 +162,13 @@ function last(values: readonly bigint[], field: bigint, index: 1 | 2, name: stri
   return value;
 }
 
-function prepare(
-  { family, member, index }: Row,
-  c: Column,
+export function prepare(
+  { family, member, index }: GeneralRow,
+  c: GeneralColumn,
   selection: OrdinarySelection,
   limit?: number,
-): Prepared {
+  induced: boolean = false,
+) {
   const { dimension, form, residue, source } = family;
   if (source.kind === 'paired' || selection.spin !== undefined) {
     throw new RangeError('Use the ordinary general spin row without a Spin transport');
@@ -190,25 +192,42 @@ function prepare(
     group = rootdatum('so-', dimension);
   }
   const faithful = source.kind === 'faithful';
-  let expression:
-    | ReturnType<typeof faithfulGSpinCharacterExpression>
-    | ReturnType<typeof orthogonalCharacterExpression>;
-  let terms: readonly FaithfulGSpinTerm[];
-  if (source.kind === 'faithful') {
-    expression = faithfulGSpinCharacterExpression(
-      group,
-      source.rows[member],
-      {
-        ...ordinary,
-        scalar,
-      },
-      limit,
-    );
-    terms = expression.terms;
-  } else {
-    expression = orthogonalCharacterExpression(group, source.rows[member], ordinary.vector, limit);
-    terms = vectorPhaseTerms(expression.terms, source.weights.length, signs.minus);
+  function component(member: number) {
+    if (source.kind === 'paired') {
+      throw new Error('Expected an ordinary row');
+    }
+    let expression:
+      | ReturnType<typeof faithfulGSpinCharacterExpression>
+      | ReturnType<typeof orthogonalCharacterExpression>;
+    let terms: readonly FaithfulGSpinTerm[];
+    if (source.kind === 'faithful') {
+      expression = faithfulGSpinCharacterExpression(
+        group,
+        source.rows[member],
+        {
+          ...ordinary,
+          scalar,
+        },
+        limit,
+      );
+      terms = expression.terms;
+    } else {
+      expression = orthogonalCharacterExpression(
+        group,
+        source.rows[member],
+        ordinary.vector,
+        limit,
+      );
+      terms = vectorPhaseTerms(expression.terms, source.weights.length, signs.minus);
+    }
+    return { terms, expression };
   }
+  const pieces = [component(member)];
+  if (induced) {
+    pieces.push(component(1));
+  }
+  const { expression } = pieces[0];
+  const terms = pieces.flatMap((p) => p.terms);
   const twist = {
     argument: scalar.expression,
     coordinate: family.coordinates.length,
@@ -220,7 +239,7 @@ function prepare(
   }));
   const encode = encodeTerms(family);
   return {
-    degree: family.degree,
+    degree: valueProduct([family.degree, new Poly(1 + Number(induced))]),
     classConditions: expression.conditions,
     value(page: OrdinaryPageRequest) {
       return { kind: 'generic', terms: termPage(expanded, page, encode) };
@@ -243,10 +262,14 @@ function prepare(
         exponents.push(1n);
         eigenvalues.t = t;
       }
-      const { value } = expression.specialize({ fieldSize, character: exponents, eigenvalues });
+      const input = { fieldSize, character: exponents, eigenvalues };
+      let { value } = expression.specialize(input);
+      if (induced) {
+        value = value.add(pieces[1].expression.specialize(input).value);
+      }
       return value.mul(rootOfUnity(t.mul(2n * a)));
     },
-  };
+  } satisfies Prepared;
 }
 
 /** Native ordinary rows on standard general spin in the chosen B or D frame. */

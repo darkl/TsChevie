@@ -40,6 +40,7 @@ import type {
   SelectionSpinGroup,
   SpinSelectionDomain,
   GeneralSpinGroup,
+  RegularSpinGroup,
   SpinSelectionPhase,
   SpinSelectionMark,
   ConnectedComparison,
@@ -68,6 +69,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | RegularSpinGroup
   | GeneralSpinGroup
   | { readonly kind: 'torus'; readonly frobenius: Matrix }
   | OrdinaryTrialityGroup
@@ -355,7 +357,9 @@ export interface OrdinaryExpression {
   readonly degree: OrdinaryPolynomial;
   readonly classConditions: readonly SymbolicClassCondition[];
   readonly characterConditions: readonly OrdinaryCharacterCondition[];
-  /** Independent central torus factor multiplying every term in a triality expression. */
+  /** Common central phase. Triality uses the separate central inputs.
+   * Regular Spin uses both digit lists with an appended one at odd q
+   * and only their final two digits in characteristic two. */
   readonly central?: OrdinaryChart;
   /** Common central factor and comparison choices for a determinant projector. */
   readonly determinant?: OrdinaryDeterminantFactor;

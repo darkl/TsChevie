@@ -97,6 +97,7 @@ the memory and indexing costs of any explicit cyclotomic conductor.
 | `orthogonal` with `group`, `dimension`, `form` and field branch          | [Orthogonal frames and scalar descent](#orthogonal-frames-and-scalar-descent) for isometries, similitudes, finite images and full rational quotients in both characteristics.                            |
 | `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist. |
 | `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                           |
+| `regular-spin` with `dimension` and `form`                               | [The two-centre regular embedding](#two-centre-regular-spin) in even dimension at least four. Use `qMod8` in odd characteristic or `characteristic: 2`.                                                  |
 | `gspin` with `dimension` and `form`                                      | [General spin](#general-spin) in both Witt forms. Use `qMod8` in odd characteristic or `characteristic: 2`.                                                                                              |
 | `spin`, `omega`, `pomega` with `dimension` and `form`                    | [Ordered restrictions and central images](#spin-coordinates-and-comparison-marks) in both Witt forms. Use `qMod8` in odd characteristic or `characteristic: 2`.                                          |
 | `half-spin-image`, `half-spin` with `quotient: 0` or `1`                 | [The two half-spin lattices](#half-spin-images-and-rational-quotients) in split dimension divisible by four, starting at eight. Use the same field options as for Spin.                                  |
@@ -654,6 +655,61 @@ The column index is two when both fixed eigenspaces have odd Jordan
 chains. A simultaneous determinant reversal then conjugates opposite
 lifts. In all other cases the corresponding index is one. The selector
 includes both covering signs and both spinor norms.
+
+### Two-centre regular Spin
+
+For a paired datum in the marked B or D order, use
+`ordinarySpinExtensionSelector(datum, { qMod8: 3 })` or pass
+`{ characteristic: 2 }`. It chooses `gspin` or `regular-spin` from the
+saturated central lattice and verifies the full Frobenius. The catalog
+uses model coordinates. Its `presentation` gives integral maps to and
+from the supplied bases. An optional `centralBasis` fixes which compatible
+central generators to use. For the named two-centre model, use for example
+`ordinaryCharacterSelector({ kind: 'regular-spin', dimension: 8, form: 'nonsplit', qMod8: 3 })`.
+
+Write $Q=q-1$, $g=0$ in the split case and $g=1$ in the graph case,
+$M=q-1+2g$ and $2n=$ `dimension`. At two, append two digits of periods
+$Q,M$ on each side of the SO parameters. The common phase `central` pairs
+these final two digits by $(qF-I)^{-1}$, where
+$F(\lambda,t)=(\lambda-gt,(1-2g)t)$.
+
+In odd characteristic the row starts with the GSpin digits and appends
+`h`. On the [two-centre lattice](spin-assembly.md#regular-embeddings)
+the scalar exponent is $s=m+2a$. The exponent $w$ on the second central
+coordinate is `regularSpin.secondWeight.offset` plus the dot product of
+`secondWeight.weights` with all row digits. This chooses an integral
+solution of $2w\equiv ns+v\pmod4$ and adds $2h$. The selector derives
+the route from the ordered return symbols.
+
+- An exchanged pair of GSpin rows induces from $CJ$, the product of the
+  centre and GSpin. Its degree is the sum of the two degrees. The
+  period of `h` is $M/2$ and the character vanishes outside $CJ$.
+- A stable row has period $M$. Outside $CJ$, a vector row uses the
+  proper nonsquare similitude formula with the scalar character removed.
+  A faithful row uses connected torus projection. The symbol and the
+  linear and unitary partitions determine the principal multiplicities.
+
+The column ends in `jScalar` and `jB`. Put $b=$ `jB`, with period $M/2$,
+and $t=(2b+e)/(2M)$, where $e=0$ on the inner coset and $e=1$ on the
+outer coset. The returned common phase is a matrix $N/d$ on the **full**
+character and class digit lists, each with a final 1 appended. Multiply
+every term by the root of unity at $k^tNj/d$ turns.
+
+1. On $CJ$ take the GSpin column, including its own scalar. A nonsquare
+   similitude reverses determinant signs on odd primitive lengths of odd
+   multiplicity. Keep the first changing sign positive. The extra phase
+   is $s gqt/Q+wt$.
+2. Outside $CJ$ the slots specify cyclic starts before the negative
+   Frobenius $z\mapsto qz+1/2$. The two fixed spaces are exchanged.
+   Read `fixed` over the quadratic field. Both proper orientations occur,
+   since a transferred reflection reverses both spaces. The scalar period
+   is $Q/2$ when the transferred partition has odd chains and $Q$ otherwise.
+   Use $P=$ `volume.offset` plus `volume.weights` dotted with the starts
+   and one more for the odd orientation, without reducing the sum.
+   The common phase is $s(j+gqt+n/4+P/2)/Q+wt$, with $j=$ `jScalar`.
+   For vector terms put $\mu=1/Q$, $c=\mu/2$ and add $c$ to each
+   normalized return logarithm in `returns` order. The independent
+   `half-spin` pairings on the uniform route use the normalized logarithms.
 
 ### Spin coordinates and comparison marks
 

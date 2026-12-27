@@ -28,6 +28,32 @@ export type GeneralSpinGroup = SpinFrame & { readonly kind: 'gspin' } & (
     | { readonly characteristic: 2 }
   );
 
+/** The two-centre regular embedding in even dimension, with its graph form. */
+export type RegularSpinGroup = SpinFrame & { readonly kind: 'regular-spin' } & (
+    | { readonly qMod8: 1 | 3 | 5 | 7 }
+    | { readonly characteristic: 2 }
+  );
+
+/** Physical central coordinates. The last two digits give the norm and
+ * the second-centre twist, or scalar lift and the quotient by general spin. */
+export type RegularSpinDomain =
+  | {
+      readonly kind: 'character';
+      readonly route: 'uniform' | 'induced' | 'vector';
+      readonly index: 1 | 2;
+      readonly secondWeight: { readonly offset: number; readonly weights: readonly number[] };
+    }
+  | { readonly kind: 'inner'; readonly fused: boolean }
+  | {
+      readonly kind: 'outer';
+      readonly index: 1 | 2;
+      readonly orientation: 'even' | 'odd';
+      readonly volume: HalfSpinNonliftingFamily['orientation'];
+      readonly fixed?: NonNullable<HalfSpinNonliftingFamily['fixed']>;
+      readonly orderFourPartition: readonly number[];
+      readonly returns: NonNullable<SpinSelectionDomain['nonlifting']>['returns'];
+    };
+
 interface HalfSpinFrame {
   readonly dimension: number;
   readonly form: 'split';
@@ -124,7 +150,9 @@ export interface ConnectedComparison {
 export interface SpinSelectionDomain {
   readonly kind: 'four-sets';
   readonly multiplier: 0 | 1;
-  /** Last digit a twists by the Clifford norm. The scalar digit j
+  /** Second-centre twist, induction subgroup or class coset in the regular embedding. */
+  readonly regularSpin?: RegularSpinDomain;
+  /** The GSpin digit a twists by the Clifford norm. The scalar digit j
    * gives t=(2j+normParity)/(2(q−1)) turns. Both periods are (q−1)/index. */
   readonly generalSpin?:
     | { readonly kind: 'twist'; readonly index: 1 | 2 }

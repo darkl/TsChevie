@@ -21,7 +21,7 @@ function logarithm(v: HalfSpinLogarithm): OrdinaryHalfSpinLogarithm {
   return v;
 }
 
-function pairing(t: HalfSpinTorusTerm): OrdinaryTerm {
+export function pairing(t: HalfSpinTorusTerm): OrdinaryTerm {
   const { absoluteGauss, calibration } = t;
   return {
     coefficient: polynomial(t.coefficient),

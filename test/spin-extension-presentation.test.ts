@@ -6,6 +6,7 @@ import {
   q,
   Rational,
   regularSpinExpression,
+  ordinarySpinExtensionSelector,
   RootDatum,
   rootdatum,
   spets,
@@ -159,4 +160,27 @@ it('pulls the weight of a stable restriction back along the chosen central cocha
   expect(() => stable.polynomialValues(options, { digits: [0, 1], weight: [1, 0] })).toThrow(
     /weight/,
   );
+});
+
+it('opens ordinary selectors on paired data with both norm and second-centre digits', () => {
+  for (const [g, k] of [
+    [rootdatum('gpin', 5), 'gspin'],
+    [rootdatum('gspin-', 6), 'gspin'],
+    [rootdatum('gpin', 6), 'regular-spin'],
+    [rootdatum('gpin-', 6), 'regular-spin'],
+  ] as const) {
+    const W = g instanceof RootDatum ? g : g.W;
+    const l = identity(W.rank);
+    l[W.rank - 1][0] = 3;
+    const { ambient, centralBasis } = rebase(g, l);
+    const s = ordinarySpinExtensionSelector(ambient, { qMod8: 3 });
+    const expected = ordinarySpinExtensionSelector(g, { qMod8: 3 });
+    expect(s.presentation.centralBasis).toEqual(centralBasis);
+    expect(s.group.kind).toBe(k);
+    expect(s.characters({ limit: 3 })).toEqual(expected.characters({ limit: 3 }));
+    expect(s.classes({ limit: 3 })).toEqual(expected.classes({ limit: 3 }));
+    const atTwo = ordinarySpinExtensionSelector(ambient, { characteristic: 2, centralBasis });
+    expect(atTwo.group.kind).toBe(k);
+    expect(atTwo.presentation.characterMap).toEqual(l);
+  }
 });

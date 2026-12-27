@@ -178,6 +178,20 @@ function kernelConditions(
     return centralCondition(dimension, sign, residue);
   }
 
+  return centralCondition(dimension, sign, residue, ordinaryVolume(domain, spectrum, source));
+}
+
+/** Physical exponent on the first volume, in quarters. The full central
+ * torus uses this even when Frobenius exchanges the two Spin volumes. */
+export function ordinaryVolume(
+  { dimension, form, residue }: SpinDomain,
+  spectrum: SpinSpectrum,
+  source: SpinCharacterSource,
+) {
+  if (source.kind === 'paired') {
+    throw new Error('Expected an ordinary spectrum');
+  }
+  const { coordinates } = spectrum;
   let formula: VolumeFormula;
   if (source.kind === 'vector') {
     formula = vectorVolume(dimension, form, source.rows[0], false);
@@ -203,7 +217,7 @@ function kernelConditions(
       weights[power.coordinate] += w * Number(power.slope.evaluate(residue).toBigInt() % 4n);
     }
   }
-  return centralCondition(dimension, sign, residue, { offset, weights });
+  return { offset, weights };
 }
 
 type Degree = (row: OrthogonalJordanCharacter, fixedDegree: 1 | 2) => RationalLaurentPolynomial;

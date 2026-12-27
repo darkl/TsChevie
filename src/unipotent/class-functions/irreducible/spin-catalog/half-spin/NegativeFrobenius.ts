@@ -25,14 +25,19 @@ const quarter = new Rational(1, 4);
 
 type Spectrum = Pick<HalfSpinNonliftingFamily, 'coordinates' | 'orderFourPartition' | 'residue'>;
 
-interface Return extends DecoratedTraceOrbit {
+export interface Return extends DecoratedTraceOrbit {
   readonly index: number | null;
   readonly negative: boolean;
 }
 
 /** Translate the negative Frobenius return to the ordinary cyclic start convention.
  * The four-set and its least representative are unchanged. */
-export function cyclicStarts(family: HalfSpinNonliftingFamily) {
+export function cyclicStarts(
+  family: Pick<
+    HalfSpinNonliftingFamily,
+    'dimension' | 'form' | 'residue' | 'multiplicity' | 'coordinates'
+  >,
+) {
   const { dimension, form, residue, multiplicity } = family;
   const coordinates = family.coordinates.map((c) => ({
     ...c,
@@ -144,10 +149,7 @@ export function orientationAt(
   return orientationName(weights.reduce((sum, w, i) => sum + w * Number(starts[i] % 2n), offset));
 }
 
-function resolvedFree(
-  family: HalfSpinNonliftingFamily,
-  phases: readonly Rational[],
-): SignedSpinFree[] {
+export function resolvedFree(family: Spectrum, phases: readonly Rational[]): SignedSpinFree[] {
   return negativeReturns(family).map(({ degree, sign, partition, index, negative }) => {
     let phase = quarter;
     if (index !== null) {

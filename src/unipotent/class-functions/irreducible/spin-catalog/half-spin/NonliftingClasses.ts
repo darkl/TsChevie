@@ -1,4 +1,4 @@
-import { ONE } from '../../../../../algebra/LaurentPolynomial.js';
+import { ONE, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { integerPartitions } from '../../../../classical/characters/SymmetricCharacters.js';
 import { valueQuotient } from '../../../../green/factorization/GreenPolynomials.js';
@@ -70,11 +70,28 @@ function transferFibre(
   });
 }
 
-function* spectra(domain: SpinDomain) {
+interface Transfer {
+  readonly profile: SpinDomain &
+    Pick<HalfSpinNonliftingFamily, 'coordinates' | 'orderFourPartition'>;
+  readonly counts: ReturnType<typeof orbitCounts>;
+  readonly fixedSpace: HalfSpinNonliftingFamily['fixed'];
+  readonly block: SignedSpinFixed | undefined;
+  readonly order: number;
+  readonly free: ReturnType<typeof negativeReturns>;
+  readonly oppositeSize: number;
+  readonly volume: ReturnType<typeof frobeniusVolume>;
+  readonly vectorOrder: LaurentPolynomial;
+}
+
+/** The normalized negative-Frobenius spectrum before taking a central quotient. */
+export function* transferredSpectra(
+  domain: SpinDomain,
+  quotient: boolean,
+): Generator<Transfer, void, undefined> {
   const rank = domain.dimension / 2;
   for (let m = 0; m <= rank; m += 2) {
     for (const { oppositeSize, coordinates, order } of orbitProfiles(rank - m)) {
-      if (order < 0) {
+      if (quotient && order < 0) {
         continue;
       }
       // On four-sets, −F is ordinary Frobenius after normalizing a
@@ -83,7 +100,8 @@ function* spectra(domain: SpinDomain) {
       for (const orderFourPartition of integerPartitions(oppositeSize)) {
         const profile = { ...domain, coordinates, orderFourPartition };
         const free = negativeReturns(profile);
-        const determinant = orthogonalWittSign(free);
+        const determinant = (orthogonalWittSign(free) *
+          (1 - 2 * Number(domain.form === 'nonsplit'))) as 1 | -1;
         const volume = frobeniusVolume(profile, m, determinant);
         let centralizer = ONE;
         for (const primary of free) {
@@ -97,39 +115,20 @@ function* spectra(domain: SpinDomain) {
           if (block) {
             vectorOrder = vectorOrder.mul(integralLeviPolynomialPower(fixedOrder(block, 1), 2));
           }
-          let negation: Negation = 'distinct';
-          if (order === 0) {
-            negation = 'fixed';
-            if (!block || block.signs.length === 0) {
-              negation = match(rank, coordinates, oppositeSize, volume.offset);
-            }
-          }
-          const fibre = transferFibre(block, free, negation);
-          // g and −g have either two projection classes or one. In the
-          // latter case the mark stabilizer already includes the negator.
-          let index = 2;
-          if (negation !== 'distinct') {
-            index = 4;
-          }
-          const centralizerOrder = new RationalLaurentPolynomial(
-            vectorOrder.mul(index),
-            fibre.stabilizer.length,
-          );
           let fixedSpace: HalfSpinNonliftingFamily['fixed'];
           if (block) {
             fixedSpace = { partition: block.partition, signs: block.signs };
           }
           yield {
+            profile,
+            counts,
+            fixedSpace,
+            block,
+            order,
+            free,
+            oppositeSize,
             volume,
-            representatives: fibre.representatives,
-            data: {
-              ...profile,
-              ...counts,
-              negation,
-              centralizerOrder,
-              fixed: fixedSpace,
-              stabilizer: fibre.stabilizer,
-            },
+            vectorOrder,
           };
         }
       }
@@ -137,6 +136,52 @@ function* spectra(domain: SpinDomain) {
   }
 }
 
+function* spectra(domain: SpinDomain) {
+  const rank = domain.dimension / 2;
+  for (const {
+    profile,
+    counts,
+    fixedSpace,
+    block,
+    order,
+    free,
+    oppositeSize,
+    volume,
+    vectorOrder,
+  } of transferredSpectra(domain, true)) {
+    const { coordinates } = profile;
+    let negation: Negation = 'distinct';
+    if (order === 0) {
+      negation = 'fixed';
+      if (!block || block.signs.length === 0) {
+        negation = match(rank, coordinates, oppositeSize, volume.offset);
+      }
+    }
+    const fibre = transferFibre(block, free, negation);
+    // g and −g have either two projection classes or one. In the
+    // latter case the mark stabilizer already includes the negator.
+    let index = 2;
+    if (negation !== 'distinct') {
+      index = 4;
+    }
+    const centralizerOrder = new RationalLaurentPolynomial(
+      vectorOrder.mul(index),
+      fibre.stabilizer.length,
+    );
+    yield {
+      volume,
+      representatives: fibre.representatives,
+      data: {
+        ...profile,
+        ...counts,
+        negation,
+        centralizerOrder,
+        fixed: fixedSpace,
+        stabilizer: fibre.stabilizer,
+      },
+    };
+  }
+}
 /** Enumerate the other rational coset via the unique proper end for the killed volume. */
 export function* nonliftingFamilies(
   domain: SpinDomain,

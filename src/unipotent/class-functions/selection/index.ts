@@ -1,3 +1,9 @@
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import {
+  spinExtensionPresentation,
+  type SpinExtensionPresentation,
+} from '../irreducible/spin/SpinExtension.js';
 import { triality } from './triality/Catalog.js';
 export type * from './triality/Types.js';
 import { orthogonalSelector } from './orthogonal/Values.js';
@@ -7,6 +13,7 @@ import { symplecticSelector } from './symplectic/Values.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { typeA } from './type-a/Catalog.js';
 import { spin } from './spin/Catalog.js';
+import { regularSpin } from './spin/RegularSpin.js';
 import { generalSpin } from './spin/GeneralSpin.js';
 import { reciprocal } from './Reciprocal.js';
 import { reeG2, reeF4, splitF4 } from './exceptional/F4AndRee.js';
@@ -52,6 +59,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   'so-odd': ['rank'],
   orthogonal: ['group', 'form', 'dimension', 'characteristic', 'qMod4'],
   spin: spinOptions,
+  'regular-spin': ['dimension', 'form', 'qMod8', 'characteristic'],
   gspin: ['dimension', 'form', 'qMod8', 'characteristic'],
   omega: spinOptions,
   pomega: spinOptions,
@@ -105,7 +113,9 @@ export function ordinaryCharacterSelector(
   if (maximumTerms !== undefined) {
     if (
       !('fieldIndex' in group) &&
-      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal', 'gspin'].includes(group.kind)
+      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal', 'gspin', 'regular-spin'].includes(
+        group.kind,
+      )
     ) {
       throw new RangeError('maximumTerms applies to type A, symplectic and orthogonal expansions');
     }
@@ -145,6 +155,8 @@ export function ordinaryCharacterSelector(
       return orthogonalSelector(group, maximumTerms);
     case 'triality':
       return triality(group);
+    case 'regular-spin':
+      return regularSpin(group, maximumTerms);
     case 'gspin':
       return generalSpin(group, maximumTerms);
     case 'spin':
@@ -172,4 +184,32 @@ export function ordinaryCharacterSelector(
     case 'e8':
       return e8(group);
   }
+}
+
+/** A field branch together with optional marked central cocharacters in Y. */
+export type OrdinarySpinExtensionOptions = OrdinarySelectorOptions & {
+  readonly centralBasis?: SpinExtensionPresentation['centralBasis'];
+} & ({ readonly qMod8: 1 | 3 | 5 | 7 } | { readonly characteristic: 2 });
+
+/** Recognize the paired lattice and full Frobenius in marked B or D order.
+ * The catalog uses the recognized physical coordinates. The returned maps
+ * convert weights and points between that frame and the supplied datum.
+ * @throws RangeError for an incompatible lattice, graph action or field branch.
+ * @example ordinarySpinExtensionSelector(rootdatum('gpin-',8), {qMod8:3})
+ */
+export function ordinarySpinExtensionSelector(
+  input: RootDatum | RootDatumCoset,
+  options: OrdinarySpinExtensionOptions,
+): OrdinaryCharacterSelector & { readonly presentation: SpinExtensionPresentation } {
+  const { centralBasis, maximumTerms, ...branch } = options;
+  const presentation = spinExtensionPresentation(input, centralBasis);
+  const { dimension, form } = presentation;
+  let group: OrdinaryGroup = { ...branch, kind: 'gspin', dimension, form };
+  if (presentation.centralBasis.length === 2) {
+    group = { ...branch, kind: 'regular-spin', dimension, form };
+  }
+  const catalog = ordinaryCharacterSelector(group, {
+    ...(maximumTerms !== undefined && { maximumTerms }),
+  });
+  return { ...catalog, presentation };
 }

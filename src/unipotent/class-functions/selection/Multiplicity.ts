@@ -51,9 +51,9 @@ function admits(field: OrdinaryField, q: bigint): boolean {
 
 // Read exactly the advertised polynomial, including the cyclotomic coefficients
 // of √Q in the Suzuki and Ree counts. Resolve the radical after collecting terms.
-function evaluate({ terms }: OrdinaryPolynomial, q: bigint): bigint {
+export function coefficients({ terms }: OrdinaryPolynomial): CyclotomicHalfPolynomial {
   if (terms.length === 0) {
-    return 0n;
+    return new CyclotomicHalfPolynomial([]);
   }
   const low = terms[0].twicePower;
   const values = Array<CyclotomicNumber>(terms[terms.length - 1].twicePower - low + 1).fill(
@@ -65,7 +65,11 @@ function evaluate({ terms }: OrdinaryPolynomial, q: bigint): bigint {
       coefficient.coefficients.map(turn),
     );
   }
-  return new CyclotomicHalfPolynomial(values, low / 2).evaluate(q).toBigInt();
+  return new CyclotomicHalfPolynomial(values, low / 2);
+}
+
+function evaluate(p: OrdinaryPolynomial, q: bigint): bigint {
+  return coefficients(p).evaluate(q).toBigInt();
 }
 
 /** Count complete orbits. Having enough starts is necessary but does not impose
