@@ -1,6 +1,14 @@
+import type { OddE7Character, OddE7Form } from '../../irreducible/e7/odd/Catalog.js';
+import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
+import type { OddE7Field } from '../../irreducible/e7/odd/Green.js';
 import type { E6InvolutionMark } from '../../irreducible/e6/Jordan.js';
 import type { CubicE6Group, E6Third } from '../../irreducible/e6/cubic/Fibres.js';
-import type { OrdinaryCentreDomain, OrdinaryChart, OrdinaryRationalMatrix } from '../Types.js';
+import type {
+  OrdinaryPolynomial,
+  OrdinaryCentreDomain,
+  OrdinaryChart,
+  OrdinaryRationalMatrix,
+} from '../Types.js';
 
 /** Split or twisted E₆, with 0 denoting odd characteristic. In characteristic three use qMod3 = 0. */
 export type OrdinaryE6Group = {
@@ -13,19 +21,86 @@ export type OrdinaryE6Group = {
 );
 
 /** The two E₇ lattices at q = 2^f. */
-export interface OrdinaryE7Group {
+export interface OrdinaryEvenE7Group {
   readonly kind: 'e7';
   readonly isogeny: 'adjoint' | 'simply-connected';
   readonly characteristic: 2;
   readonly qMod3: 1 | 2;
 }
 
+/** Four central forms of odd E₇. Residues 3 and 9 select characteristic three. */
+export interface OrdinaryOddE7Group extends OddE7Field {
+  readonly kind: 'e7';
+  readonly characteristic: 0;
+  readonly isogeny: OddE7Form;
+}
+
+/** Field branch and lattice of an E₇ catalog. */
+export type OrdinaryE7Group = OrdinaryEvenE7Group | OrdinaryOddE7Group;
+
+/** Leading exponent b or m, modulo 2(q−1), followed by the projected chart digits.
+ * Its parity is defectRow times the projected point in turns, modulo two. */
+export interface OrdinaryE7Scalar {
+  readonly name: 'b' | 'm';
+  readonly defectRow: readonly OrdinaryPolynomial[];
+  /** Require defect zero on the central quotient or lifting locus. */
+  readonly liftOnly: boolean;
+  /** Require the exponent to be divisible by q−1. */
+  readonly trivialSimilitude: boolean;
+  /** The class representative interval, in multiples of q−1, for the cover or regular embedding. */
+  readonly scalarPeriod?: 1 | 2;
+  /** On derived restrictions scalar twists add two to b. On a quotient class forget the scalar lift. */
+  readonly identify?: 'twists' | 'scalar';
+}
+
+/** A connected Jordan return. Triple positions are in the local simple frame. */
+export type OrdinaryE7Return = Pick<
+  OddE7Column,
+  'label' | 'columns' | 'split' | 'regularSix' | 'triples' | 'quadratic' | 'coxeter' | 'cubic'
+> & {
+  readonly halfSpin?: NonNullable<OddE7Column['halfSpin']>;
+};
+
+/** The component may transport a row or a class independently of the diagonal lift. */
+export type OrdinaryE7Mark =
+  | ({ readonly kind: 'e7-row' } & Pick<OddE7Character, 'indices' | 'transported' | 'constituent'>)
+  | {
+      readonly kind: 'e7-column';
+      readonly lift: 0 | 1;
+      readonly reference: OrdinaryE7Return;
+      /** At a fixed split fibre, supply one translation bit per origin and projected point.
+       * Choose the reference for zero, the exchanged return for one. */
+      readonly translation?: {
+        readonly origin: OrdinaryE7Return;
+        readonly exchanged: OrdinaryE7Return;
+      };
+    };
+
+/** One necessary comparison for an odd E₇ pair. Answer the ID on this selection only. */
+export interface OrdinaryE7ComparisonRequest {
+  readonly id:
+    | 'translation'
+    | 'tripleComparison'
+    | `lifting.${'positive' | 'negative' | 'spinor' | 'lift'}`
+    | `nonlifting.${'primitive' | 'spinor' | 'lift'}`;
+  readonly kind: 'e7-translation' | 'e7-triples' | 'e7-lifting' | 'e7-nonlifting';
+  readonly position: OrdinaryE7Return;
+  readonly choices: readonly number[];
+}
+
+/** Gauss orientation (positive by default) and the comparisons requested by nextComparison. */
+export interface OrdinaryE7Choices {
+  readonly gaussSign?: 1 | -1;
+  readonly answers?: Readonly<Record<string, number>>;
+}
+
 /** Affine ambient torus columns for E₆ or E₇. Normalizer actions are paged separately.
- * In E₆ remove points fixed modulo the lattice by any excluded stabilizer. */
+ * On a disconnected locus remove points fixed modulo the lattice by any excluded stabilizer. */
 export interface OrdinaryExceptionalCentre extends OrdinaryCentreDomain {
   readonly kind: 'exceptional-centre';
   readonly armOrder: 1 | 2 | 3;
-  readonly componentOrder: 1 | 3;
+  readonly componentOrder: 1 | 2 | 3;
+  readonly quadratic?: OrdinaryE7Scalar;
   readonly component?: OrdinaryRationalMatrix;
   readonly excludedStabilizers: readonly OrdinaryRationalMatrix[];
   readonly charts: readonly (OrdinaryChart & { readonly isolatedCoset?: E6Third })[];

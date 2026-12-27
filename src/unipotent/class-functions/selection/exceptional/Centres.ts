@@ -1,3 +1,4 @@
+import { oddE7, e7Centre } from './OddE7.js';
 import {
   adjointE6JordanCatalog,
   type E6Character,
@@ -119,24 +120,14 @@ function e6Families() {
   };
 }
 
-function e7Centre(d: EvenE7Domain) {
-  const data = fixedCentre(d, d.normalizerOrder, () => d.actions());
-  const domain: OrdinaryExceptionalCentre = {
-    ...data.domain,
-    kind: 'exceptional-centre',
-    armOrder: d.armOrder,
-    componentOrder: 1,
-    excludedStabilizers: [],
-    charts: d.charts.map(chart),
-  };
-  return { ...data, domain };
-}
-
 /** The affine torus sum uses the independently chosen class and character charts. */
 export function exceptionalCentres(
   group: OrdinaryE6Group | OrdinaryE7Group,
 ): OrdinaryCharacterSelector {
   if (group.kind === 'e7') {
+    if (group.characteristic === 0) {
+      return oddE7(group);
+    }
     const cache = new WeakMap<EvenE7Domain, ReturnType<typeof e7Centre>>();
     return torusCatalog(
       group,

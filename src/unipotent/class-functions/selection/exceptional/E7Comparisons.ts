@@ -1,0 +1,95 @@
+import type { OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
+import type { OddE7ClassFamily } from '../../irreducible/e7/odd/Fusion.js';
+import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
+import type { OddE7HalfSpinMarks } from '../../irreducible/e7/odd/restriction/Primitive.js';
+import { ComparisonNeeded } from '../Requests.js';
+import { torus } from '../Tori.js';
+import type { Prepared } from '../Selection.js';
+import type { OrdinarySelection } from '../Types.js';
+import type { OrdinaryE7ComparisonRequest, OrdinaryE7Return } from './Types.js';
+
+type Question = OrdinaryE7ComparisonRequest;
+
+export function markedReturn(c: OddE7Column): OrdinaryE7Return {
+  const { label, columns, regularSix, split, triples, cubic, quadratic, coxeter, halfSpin } = c;
+  return {
+    label,
+    columns,
+    regularSix,
+    split,
+    triples,
+    ...(cubic !== undefined && { cubic }),
+    ...(quadratic !== undefined && { quadratic }),
+    ...(coxeter !== undefined && { coxeter }),
+    ...(halfSpin !== undefined && { halfSpin }),
+  };
+}
+
+// The native induction reads just the comparisons in its support. Lazy access keeps
+// this test in one place, including the independent signs of the two D₆ positions.
+export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySelection): Prepared {
+  const { e7 = {}, characterChart = 0, classChart = 0 } = s;
+  const { answers = {}, gaussSign = 1 } = e7;
+  if (
+    Object.keys(e7).some((k) => k !== 'answers' && k !== 'gaussSign') ||
+    (gaussSign !== 1 && gaussSign !== -1)
+  ) {
+    throw new RangeError('Choose an E₇ Gauss sign and the requested comparisons');
+  }
+  const used = new Set<string>();
+  function ask<T extends number>(
+    position: OddE7Column,
+    kind: Question['kind'],
+    id: Question['id'],
+    choices: readonly T[],
+  ): T {
+    if (!Object.hasOwn(answers, id)) {
+      throw new ComparisonNeeded({ kind, id, position: markedReturn(position), choices });
+    }
+    const value = choices.find((v) => v === answers[id]);
+    if (value === undefined) {
+      throw new RangeError('Invalid E₇ comparison ' + id);
+    }
+    used.add(id);
+    return value;
+  }
+  let translation: 0 | 1 | undefined;
+  if (f.origin !== undefined) {
+    translation = ask(f.origin, 'e7-translation', 'translation', [0, 1] as const);
+  }
+  const c = f.column(translation);
+  const signs = [1, -1] as const;
+  const halfSpin: OddE7HalfSpinMarks = {
+    get lifting() {
+      return {
+        positive: ask(c, 'e7-lifting', 'lifting.positive', signs),
+        negative: ask(c, 'e7-lifting', 'lifting.negative', signs),
+        spinor: ask(c, 'e7-lifting', 'lifting.spinor', signs),
+        lift: ask(c, 'e7-lifting', 'lifting.lift', signs),
+      };
+    },
+    get nonlifting() {
+      return {
+        primitive: ask(c, 'e7-nonlifting', 'nonlifting.primitive', signs),
+        spinor: ask(c, 'e7-nonlifting', 'nonlifting.spinor', signs),
+        lift: ask(c, 'e7-nonlifting', 'nonlifting.lift', signs),
+      };
+    },
+  };
+  const expression = r.expression(c, {
+    characterChart,
+    classChart,
+    gaussSign,
+    halfSpin,
+    lift: f.lift,
+    get tripleComparison() {
+      return ask(c, 'e7-triples', 'tripleComparison', signs);
+    },
+  });
+  for (const id of Object.keys(answers)) {
+    if (!used.has(id)) {
+      throw new RangeError('Unused E₇ comparison ' + id);
+    }
+  }
+  return torus(r.degree, expression, 'affine');
+}

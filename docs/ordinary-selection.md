@@ -81,7 +81,7 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                  |
 | `triality` with `isogeny`, `characteristic` and optional `orientation`   | [Both triality orientations and central tori](#triality-and-central-tori). Choose `adjoint`, `simply-connected`, `regular` or a based `lattice`.                                                         |
 | `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                          |
-| `e7` with `isogeny`, `characteristic: 2` and `qMod3`                     | `adjoint` or `simply-connected`. The residue modulo three is 2 for odd field exponents and 1 for even.                                                                                                   |
+| `e7` with `isogeny` and `characteristic`                                 | At two choose `adjoint` or `simply-connected` and give `qMod3`. For [odd E₇](#odd-e₇-and-fused-classes) choose any of the four central forms and give `qMod12`.                                          |
 | `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                              |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
@@ -436,15 +436,18 @@ const column = picker
   .items.find((c) => c.marks.some((m) => m.kind === 'triality' && m.square?.plane === 'split'))!;
 const pair = { characterId: row.id, classId: column.id };
 const formula = picker.expression(pair);
-formula.central?.numerator.length; // 2
+console.log(formula.central?.numerator.length);
+```
+
+```text
+2
 ```
 
 The derived coefficient here is $-q^2/2$. Multiply the whole sum by
 the phase in `formula.central`. Its chart pairs the central weight
 and the class digits as $k^T(qF-I)^{-1}j$ in turns. At specialization,
 pass `central: { weight, digits }` or `central: { weight, torus }` with
-rational turns. The two-vector inputs are independent of the four
-derived coordinates. For example, at $q=2$, weight `[1,0]` and
+rational turns. These central inputs are independent of the derived coordinates. For example, at $q=2$, weight `[1,0]` and
 digits `[1,-1]` contribute a seventh root with exponent $1/7$.
 
 - A `fixed` orbit has no free derived parameters. The square mark
@@ -511,6 +514,54 @@ keep the involution sign or the regular Lang exponent at three.
 At two both [E₇ lattices](e7-even.md) use the same finite group with
 different ambient coordinates. A `component` mark of order three
 selects a cubic unipotent return separately from its torus chart.
+
+### Odd E₇ and fused classes
+
+Choose `characteristic: 0`, an odd `qMod12` and one of `adjoint`,
+`simply-connected`, `simple` or `regular`. The residues 3 and 9
+select powers of three. The selector uses the [fused rational
+families](e7-odd.md#rational-class-families) of that group. Each
+`e7-row` carries its connected indices, their component translate
+and the constituent sign when the restriction splits. Each
+`e7-column` retains the diagonal `lift` and a marked `reference`.
+The multiplicities already account for fusion.
+
+Prepend the scalar exponents `b` and `m` to the row and class
+digits respectively, even on a zero-dimensional projected chart.
+For $N=q-1$, both exponents are taken modulo $2N$. Apply the
+projected chart to the remaining digits. In `domain.quadratic`,
+multiply `defectRow` by that point in turns. The result modulo two
+is the required parity of the exponent. Check the following conditions.
+
+- `liftOnly` requires even parity. `trivialSimilitude` also requires
+  divisibility by $N$ on that side.
+- `scalarPeriod` bounds the class representative by `scalarPeriod`
+  times $N$, with the upper bound excluded.
+- `identify: 'twists'` identifies scalar twists adding two to `b`.
+  For `'scalar'`, forget the scalar of an admissible class lift.
+  The component action on the connected labels remains in force.
+
+Use the full phase matrix on $(1,b,k)$ and $(1,m,j)$. The scalar term
+$bm/(2N)$ can change the sign. For instance the trivial connected row
+of the regular embedding at $b=2$ takes value $-1$ on the identity
+return with $m=2$ at $q=5$.
+
+Call `nextComparison(pair)` after choosing charts. Record each answer
+as `pair.e7.answers[request.id]` and repeat until it returns `null`.
+The request gives the relevant return in `position`.
+
+| Request          | Input                                                                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e7-translation` | For this simple-image origin, does the central translator preserve (0) or exchange (1) its two diagonal lifts? Use the same bit for every family at this origin and point. The bit selects `reference` or `translation.exchanged`. |
+| `e7-triples`     | Relative sign of the two active triples in the order on that representative.                                                                                                                                                       |
+| `e7-lifting`     | Primitive signs on the two six-spaces, spinor sign and kernel translate of the lifting transport.                                                                                                                                  |
+| `e7-nonlifting`  | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport.                                                                                                                             |
+
+The two transports can both occur. Give their signs at the first lift
+before the scalar translation. The native evaluator checks agreement
+of their central sectors. Set `pair.e7.gaussSign` independently to
+reverse the default positive Gauss orientation. See the [comparison
+conventions](e7-odd.md#ordering-a-split-restriction).
 
 ### Spin coordinates and comparison marks
 
@@ -665,10 +716,15 @@ even for a one-item request.
 ## Remaining inputs
 
 The [ordinary coverage matrix](ordinary-coverage.md) lists the native
-routes beyond this selector. The following tasks concern parameter
-generation and transfer to the shared interface.
+routes for custom inputs. For a GSpin spectrum with a prescribed norm
+and twist use `vectorSpinCharacterExpression` or
+`faithfulGSpinCharacterExpression`. For a [general two-centre
+embedding](spin-assembly.md#regular-embeddings) use
+`regularSpinExpression` with the actual central lattice and marked
+subgroup when needed. These interfaces accept a chosen central
+presentation outside the selector's named Spin quotients.
 
-- For [odd E₇](e7-odd.md), use the native fused class, diagonal lift, relative
-  triple sign and half-spin comparisons when present.
-- A matrix still needs a primary decomposition.
-  External table generators require a separate comparison.
+A rational comparison is part of the input whenever different
+transports give different values. A raw matrix needs a primary
+decomposition and its rational marks. To translate an external
+table numbering, supply independent generator or class anchors.

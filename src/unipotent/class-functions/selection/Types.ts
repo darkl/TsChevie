@@ -12,6 +12,9 @@ import type {
   OrdinaryE6Group,
   OrdinaryE7Group,
   OrdinaryE6Mark,
+  OrdinaryE7Mark,
+  OrdinaryE7Choices,
+  OrdinaryE7ComparisonRequest,
   OrdinaryTitsDomain,
   OrdinaryExceptionalCentre,
 } from './exceptional/Types.js';
@@ -214,6 +217,7 @@ export type OrdinaryDomain =
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
+  | OrdinaryE7Mark
   | OrdinaryTrialityMark
   | OrdinaryE6Mark
   | { readonly kind: 'central-scalar'; readonly sign: 1 | -1 }
@@ -266,12 +270,14 @@ export interface OrdinarySelection {
   readonly determinant?: IntermediateTypeAMarks;
   /** Local Spin comparisons on this pair, in the selected rational frames. */
   readonly spin?: OrdinarySpinChoices;
+  /** Fusion and signed comparisons on an odd E₇ pair. */
+  readonly e7?: OrdinaryE7Choices;
 }
 
 /** Use decimal strings for large integers. Eigenvalues are turns n/d in the native compatible generator system. */
 export interface OrdinaryPoint {
   readonly fieldSize: number | string;
-  /** Optional type A weight, scalar extension and torus point on the selected lift. */
+  /** Central weight and point for triality or type A. Only type A has a scalar extension index. */
   readonly central?: OrdinaryCentralPoint;
   readonly character?: readonly (number | string)[];
   readonly classCoordinates?: readonly (number | string)[];
@@ -352,6 +358,9 @@ export interface OrdinarySelectorOptions {
   readonly maximumTerms?: number;
 }
 
+/** One missing rational comparison on a marked Spin or E₇ selection. */
+export type OrdinaryComparisonRequest = SpinComparisonRequest | OrdinaryE7ComparisonRequest;
+
 /** Keep this object in a worker. Send only its arguments and the returned messages. */
 export interface OrdinaryCharacterSelector {
   readonly group: OrdinaryGroup;
@@ -362,9 +371,9 @@ export interface OrdinaryCharacterSelector {
   characters(page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryFamily>;
   /** Page the normalizer action on the ambient point columns of an affine or Smith chart. */
   normalizer(id: string, page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryRationalMatrix>;
-  /** Ask for the next missing local Spin mark after selecting any connected columns.
-   * Set `spin.answers[request.id]` to one of the choices and repeat until the result is null. */
-  nextComparison(selection: OrdinarySelection): SpinComparisonRequest | null;
+  /** Ask for the next rational comparison after selecting any connected columns.
+   * Set `spin.answers[request.id]` or `e7.answers[request.id]` to one of the choices and repeat until the result is null. */
+  nextComparison(selection: OrdinarySelection): OrdinaryComparisonRequest | null;
   /** Prepare the actual value, paging the phase sum separately from the two catalogs. */
   expression(selection: OrdinarySelection, terms?: OrdinaryPageRequest): OrdinaryExpression;
   /** Validate a concrete point with the native evaluator and return the exact value. */

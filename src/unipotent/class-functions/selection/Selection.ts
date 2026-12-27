@@ -1,4 +1,4 @@
-import { ComparisonNeeded } from './spin/Comparisons.js';
+import { ComparisonNeeded } from './Requests.js';
 import { fieldDomain, groupKey } from './Field.js';
 import { exact, polynomial, readPoint, type NativePoint } from './Exact.js';
 import type {
@@ -201,7 +201,10 @@ export function selector<R, C>(
       c = classes.lookup(classId);
     chart(r.family, characterChart);
     chart(c.family, classChart);
-    const { columns, determinant, spin } = input;
+    const { columns, determinant, spin, e7 } = input;
+    if (e7 !== undefined && (group.kind !== 'e7' || group.characteristic !== 0)) {
+      throw new RangeError('E₇ comparison marks require odd E₇');
+    }
     if (spin !== undefined && r.family.domain.kind !== 'four-sets') {
       throw new RangeError('Spin comparisons require a marked Spin spectrum');
     }
@@ -224,6 +227,7 @@ export function selector<R, C>(
     }
     const selection = {
       ...(spin !== undefined && { spin: structuredClone(spin) }),
+      ...(e7 !== undefined && { e7: structuredClone(e7) }),
       ...(determinant !== undefined && { determinant: { ...determinant } }),
       ...(columns !== undefined && { columns: { ...columns } }),
       characterId,

@@ -57,6 +57,10 @@ shows how to select a field condition, a row and a marked class while
 keeping `q` free. When a restriction splits, keep the class marks that
 order the individual values. The [half-spin example](docs/ordinary-selection.md#half-spin-images-and-rational-quotients)
 selects a row and a nonlifting class before specializing the result.
+For [triality](docs/ordinary-selection.md#triality-and-central-tori) the
+selector separates the derived and central parameters. For
+[odd E₇](docs/ordinary-selection.md#odd-e₇-and-fused-classes) it
+offers fused classes and asks for the comparisons used by the selected pair.
 
 | Family                          | Calculation                                                                                                                                                                                                                                                                       | Data to keep with the class                                                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

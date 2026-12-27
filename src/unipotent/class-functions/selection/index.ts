@@ -70,7 +70,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   ],
   tits: [],
   e6: ['form', 'isogeny', 'characteristic', 'qMod3'],
-  e7: ['isogeny', 'characteristic', 'qMod3'],
+  e7: ['isogeny', 'characteristic', 'qMod3', 'qMod12'],
   e8: ['qMod15', 'qMod60'],
 };
 

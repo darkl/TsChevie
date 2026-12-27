@@ -28,6 +28,8 @@ export interface OddE7Domain extends Omit<EvenE7Domain, 'field'> {
   /** Test the lift defect on a specialization. Symbolically take entries 2,5,7 of (qF−I)x modulo two. */
   defect(size: number | bigint, k?: readonly (number | bigint)[], chart?: number): 0 | 1;
 }
+/** Nonzero coordinates of the E₇ weight lattice quotient functional, zero based. */
+export const defectNodes = [1, 4, 6] as const;
 const parent = spets(ambient);
 /** Order of the fixed adjoint group, also the order of its simply connected form. */
 export const order: Poly = connectedOrderPolynomial(parent);
@@ -100,7 +102,7 @@ function families(field: OddE7Field) {
       ): 0 | 1 {
         const x = coordinatesOf.point(size, k, chart);
         let bit = 0n;
-        for (const i of [1, 4, 6]) {
+        for (const i of defectNodes) {
           const vector = data.centralizer.F[i];
           const entry = x.coordinates.reduce(
             (s, v, j) => s.add(v.mul(vector[j]).mul(size)),

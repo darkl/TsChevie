@@ -115,8 +115,9 @@ export interface OrdinaryDeterminantPhase {
   }[];
 }
 
-/** Choices for a central fibre at specialization. The torus takes rational turns
- * or Smith digits. The default is the zero digit vector in the selected coset. */
+/** Choices for a central fibre at specialization. Type A uses Smith digits
+ * (zero by default) or turns. Triality with a central torus requires a weight
+ * and either rational turns or integral digits in the reported Frobenius chart. */
 export interface OrdinaryCentralPoint {
   readonly weight?: readonly (number | string)[];
   readonly torus?: readonly (number | string)[];

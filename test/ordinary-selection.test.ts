@@ -16,15 +16,25 @@ function real(poly: OrdinaryPolynomial) {
 }
 
 const menu = ordinarySelectionGroups();
+// Opening every field branch in a cold worker includes the initial E₇ Weyl
+// and Green computations, even though the request reads only one family.
+const openingTimeout = new Map<string, number>([
+  ['e7', 240000],
+  ['triality', 30000],
+]);
 for (const kind of new Set(menu.map((c) => c.group.kind))) {
-  it('round-trips the first pages of every ' + kind + ' branch', () => {
-    for (const choice of menu.filter((c) => c.group.kind === kind)) {
-      const selector = ordinaryCharacterSelector(reload(choice.group));
-      expect(selector.field).toEqual(choice.field);
-      expect(reload(selector.classes({ limit: 1 })).items).toHaveLength(1);
-      expect(reload(selector.characters({ limit: 1 })).items).toHaveLength(1);
-    }
-  });
+  it(
+    'round-trips the first pages of every ' + kind + ' branch',
+    () => {
+      for (const choice of menu.filter((c) => c.group.kind === kind)) {
+        const selector = ordinaryCharacterSelector(reload(choice.group));
+        expect(selector.field).toEqual(choice.field);
+        expect(reload(selector.classes({ limit: 1 })).items).toHaveLength(1);
+        expect(reload(selector.characters({ limit: 1 })).items).toHaveLength(1);
+      }
+    },
+    openingTimeout.get(kind),
+  );
 }
 
 it('discovers the group branches and rejects stale group options', () => {

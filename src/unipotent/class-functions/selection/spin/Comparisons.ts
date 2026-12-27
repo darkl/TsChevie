@@ -1,3 +1,4 @@
+import { ComparisonNeeded } from '../Requests.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { orthogonalBlockChoices } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { quadraticSigns } from '../../irreducible/signed/SignedSpinDomain.js';
@@ -53,17 +54,6 @@ export function connected(primary: SignedSpinPacketPoint['primary'], residue: nu
 type Kind = SpinComparisonRequest['kind'];
 type Sign = 1 | -1;
 const signs = [1, -1] as const;
-
-/** Interrupt preparation before using an unmarked transport. */
-export class ComparisonNeeded extends RangeError {
-  readonly request: SpinComparisonRequest;
-  constructor(request: SpinComparisonRequest) {
-    super(
-      'Select the ' + request.kind + ' comparison with nextComparison before evaluating this pair',
-    );
-    this.request = request;
-  }
-}
 
 /** Resolve only actual contributing positions. A repeated flag uses one answer.
  * The key includes its rational position, with the outer subgroup test when present. */

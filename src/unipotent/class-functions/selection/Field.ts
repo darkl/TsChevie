@@ -8,6 +8,8 @@ import { f4Characteristic } from '../irreducible/f4/Ordinary.js';
 import { f4Residues } from '../irreducible/f4/Parameters.js';
 import { oddPrime, oddResidues } from '../irreducible/e8/odd/Fields.js';
 
+const odd7Residues = [1, 3, 5, 7, 9, 11] as const;
+const centralForms = ['adjoint', 'simply-connected', 'regular', 'simple'] as const;
 export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
   if ('fieldIndex' in group) {
     return resolveTypeA(group).field;
@@ -32,21 +34,41 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
         throw new RangeError('Choose 0 (odd) or 2 (even) for triality');
       }
       break;
-    case 'e6':
-    case 'e7':
-      if (group.kind === 'e6') {
+    case 'e7': {
+      if (group.characteristic === 0) {
         if (
-          !['split', 'twisted'].includes(group.form) ||
-          !['adjoint', 'simply-connected', 'regular', 'simple'].includes(group.isogeny)
+          !centralForms.includes(group.isogeny) ||
+          'qMod3' in group ||
+          !odd7Residues.includes(group.qMod12)
         ) {
-          throw new RangeError('Choose an E₆ graph form and isogeny');
+          throw new RangeError('Select a central form and odd residue modulo 12 for E₇');
         }
-      } else if (
-        group.characteristic !== 2 ||
-        !['adjoint', 'simply-connected'].includes(group.isogeny)
-      ) {
-        throw new RangeError('Choose an E₇ isogeny in characteristic two');
+        characteristic = 'above-three';
+        if (group.qMod12 % 3 === 0) {
+          characteristic = 3;
+        }
+        residues.push({ modulus: 12, residue: group.qMod12 });
+      } else {
+        if (
+          group.characteristic !== 2 ||
+          'qMod12' in group ||
+          !['adjoint', 'simply-connected'].includes(group.isogeny) ||
+          ![1, 2].includes(group.qMod3)
+        ) {
+          throw new RangeError(
+            'Choose an E₇ isogeny and residue modulo three in characteristic two',
+          );
+        }
+        characteristic = 2;
+        residues.push({ modulus: 3, residue: group.qMod3 });
       }
+      break;
+    }
+    case 'e6':
+      if (!['split', 'twisted'].includes(group.form) || !centralForms.includes(group.isogeny)) {
+        throw new RangeError('Choose an E₆ graph form and isogeny');
+      }
+
       if (group.characteristic === 2 && (group.qMod3 === 1 || group.qMod3 === 2)) {
         characteristic = 2;
       } else if (group.characteristic === 0 && [0, 1, 2].includes(group.qMod3)) {
@@ -305,6 +327,11 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
   for (const isogeny of ['adjoint', 'simply-connected'] as const) {
     for (const qMod3 of [1, 2] as const) {
       add({ kind: 'e7', isogeny, characteristic: 2, qMod3 });
+    }
+  }
+  for (const isogeny of centralForms) {
+    for (const qMod12 of odd7Residues) {
+      add({ kind: 'e7', isogeny, characteristic: 0, qMod12 });
     }
   }
   for (const qMod15 of evenResidues) {

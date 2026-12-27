@@ -1,0 +1,272 @@
+import { chart } from '../src/unipotent/class-functions/selection/Tori.js';
+import { it, expect } from 'vitest';
+import {
+  ordinaryCharacterSelector,
+  ordinarySelectionGroups,
+  oddE7Catalog,
+  oddE7Comparison,
+  CyclotomicNumber,
+  Rational,
+  q,
+  type OrdinarySelection,
+  type OrdinaryFamily,
+  type OrdinaryCharacterSelector,
+  type OddE7Character,
+  type OddE7ClassFamily,
+} from '../src/index.js';
+import { polynomial, exact } from '../src/unipotent/class-functions/selection/Exact.js';
+
+function reload<T>(x: T) {
+  const copy: unknown = JSON.parse(JSON.stringify(x));
+  expect(copy).toStrictEqual(x);
+  return copy as T;
+}
+
+it('lists every odd E₇ residue and all four forms independently of the even branches', () => {
+  const odd = ordinarySelectionGroups().filter(
+    (c) => c.group.kind === 'e7' && c.group.characteristic === 0,
+  );
+  expect(odd).toHaveLength(24);
+  for (const entry of odd) {
+    const group = entry.group;
+    if (group.kind !== 'e7' || group.characteristic !== 0) {
+      throw new Error('Expected an odd branch');
+    }
+    const p = ordinaryCharacterSelector(reload(group));
+    if (group.qMod12 % 3 === 0) {
+      expect(p.field).toMatchObject({ characteristic: 3 });
+    }
+    expect(p.field).toMatchObject({ residues: [{ modulus: 12, residue: group.qMod12 }] });
+  }
+  const stale = { kind: 'e7', isogeny: 'simple', characteristic: 0, qMod12: 3, qMod3: 0 } as const;
+  expect(() => ordinaryCharacterSelector(stale)).toThrow(/qMod3|residue/);
+});
+
+function picker(form: OddE7Character['form'], qMod12: 3 | 5) {
+  const g = oddE7Catalog({ form, qMod12 });
+  const p = ordinaryCharacterSelector({ kind: 'e7', isogeny: form, characteristic: 0, qMod12 });
+  function row(test: (r: OddE7Character) => boolean) {
+    const offset = g.characters.findIndex(test);
+    expect(offset).toBeGreaterThanOrEqual(0);
+    const r = g.characters[offset];
+    const item = p.characters({ offset, limit: 1 }).items[0];
+    expect(item.degree).toEqual(polynomial(r.degree));
+    expect(item.multiplicity).toEqual(polynomial(r.multiplicity));
+    return { item, r };
+  }
+  function column(test: (c: OddE7ClassFamily) => boolean) {
+    const offset = g.classes.findIndex(test);
+    expect(offset).toBeGreaterThanOrEqual(0);
+    const c = g.classes[offset];
+    const item = p.classes({ offset, limit: 1 }).items[0];
+    expect(item.centralizerOrder).toEqual(polynomial(c.centralizerOrder));
+    expect(item.multiplicity).toEqual(polynomial(c.multiplicity));
+    return { item, c };
+  }
+  return { p, row, column };
+}
+
+function pair(row: OrdinaryFamily, column: OrdinaryFamily): OrdinarySelection {
+  return { characterId: row.id, classId: column.id, characterChart: 0, classChart: 0 };
+}
+
+it('retains the scalar lift and the half denominator on the regular embedding', () => {
+  const { p, row, column } = picker('regular', 5);
+  const r = row((r) => r.domain.type === 'E7' && r.label === 'χ1');
+  const c = column((c) => c.domain.type === 'E7' && c.column().columns[0] === 0);
+  const s = pair(r.item, c.item);
+  const e = reload(p.expression(s));
+  expect(e.character.inputs).toEqual([
+    { kind: 'residue', name: 'b', modulus: polynomial(q.sub(1).mul(2)) },
+  ]);
+  expect(e.column.inputs[0].name).toBe('m');
+  expect(e.column.domain).toMatchObject({
+    kind: 'exceptional-centre',
+    quadratic: { scalarPeriod: 2, liftOnly: false },
+  });
+  expect(p.specialize(s, { fieldSize: 5, character: [2], classCoordinates: [2] }).a).toEqual(
+    CyclotomicNumber.of(-1).toJSON(),
+  );
+  expect(() => p.specialize(s, { fieldSize: 5, character: [1], classCoordinates: [2] })).toThrow(
+    /defect/,
+  );
+  expect(() => p.specialize(s, { fieldSize: 3, character: [2], classCoordinates: [2] })).toThrow();
+}, 120000);
+
+// Theorem 9.1 separates the two affine scalar lifts and the diagonal bit.
+it('selects the ordered cubic and S₃ fibres including characteristic three', () => {
+  for (const qMod12 of [3, 5] as const) {
+    const { p, row, column } = picker('simply-connected', qMod12);
+    const { item, r } = row(
+      (r) =>
+        r.domain.type === 'E6' &&
+        r.constituent === 1 &&
+        r.indices[0] === 2 &&
+        r.domain.centralizer.phi[0] === 0,
+    );
+    expect(item.marks).toMatchObject([{ kind: 'e7-row', indices: [2], constituent: 1 }]);
+    const b = r.domain.defect(qMod12);
+    for (const lift of [0, 1] as const) {
+      const label = { qMod12, delta: 1, slot: 3 } as const;
+      const target = column(
+        (c) => c.lift === lift && c.column().domain.type === 'E7' && c.column().columns[0] === 44,
+      );
+      const s = pair(item, target.item);
+      const expected = oddE7Comparison(label, { fibre: 'E7(a5)', order: 2, lift });
+      expect(p.expression(s).value).toMatchObject({
+        kind: 'generic',
+        terms: { items: [{ coefficient: polynomial(expected.plus) }] },
+      });
+      expect(p.specialize(s, { fieldSize: qMod12, character: [b], classCoordinates: [0] })).toEqual(
+        exact(expected.plus.evaluate(qMod12)),
+      );
+      const inverted = { ...s, e7: { gaussSign: -1 as const } };
+      expect(p.expression(inverted).value).toMatchObject({
+        terms: { items: [{ coefficient: polynomial(expected.minus) }] },
+      });
+      const regular = column(
+        (c) => c.lift === lift && c.column().regularSix && c.column().cubic === 1,
+      );
+      const u = pair(item, regular.item);
+      expect(regular.item.marks).toMatchObject([
+        { kind: 'e7-column', lift, reference: { cubic: 1, regularSix: true } },
+      ]);
+      const pairValue = oddE7Comparison(label, { fibre: 'regular-six', cubic: 1, lift });
+      expect(p.expression(u).value).toMatchObject({
+        terms: { items: [{ coefficient: polynomial(pairValue.plus) }] },
+      });
+    }
+  }
+}, 180000);
+
+it('requests the translation at the actual simple-image origin and uses it on that family only', () => {
+  const { p, row, column } = picker('simple', 5);
+  const { item, r } = row((r) => r.domain.type === 'E7' && r.label === 'χ1');
+  const { item: target, c } = column((c) => c.origin !== undefined && c.domain.dimension === 0);
+  const s = pair(item, target);
+  expect(target.marks).toMatchObject([
+    {
+      kind: 'e7-column',
+      translation: { origin: { label: c.origin!.label }, exchanged: { label: c.column(1).label } },
+    },
+  ]);
+  const prompt = reload(p.nextComparison(s));
+  expect(prompt).toMatchObject({
+    id: 'translation',
+    kind: 'e7-translation',
+    choices: [0, 1],
+    position: { label: c.origin!.label },
+  });
+  expect(() => p.expression(s)).toThrow(/translation/);
+  for (const translation of [0, 1] as const) {
+    const marked = { ...s, e7: { answers: { translation } } };
+    expect(p.nextComparison(marked)).toBeNull();
+    const e = p.expression(reload(marked));
+    const expected = Array.from(r.expression(c.column(translation), { lift: c.lift }).terms, (t) =>
+      polynomial(t.coefficient),
+    );
+    if (e.value.kind !== 'generic') {
+      throw new Error('Expected affine terms');
+    }
+    expect(e.value.terms.items.map((t) => t.coefficient)).toEqual(expected);
+  }
+  expect(() => p.expression({ ...s, e7: { answers: { translation: 2 } } })).toThrow(/Invalid/);
+}, 120000);
+
+function collect(p: OrdinaryCharacterSelector, s: OrdinarySelection, negative: readonly string[]) {
+  const answers: Record<string, number> = {};
+  const marked = { ...s, e7: { answers } };
+  for (;;) {
+    const request = reload(p.nextComparison(reload(marked)));
+    if (request === null) {
+      break;
+    }
+    expect(Object.hasOwn(answers, request.id)).toBe(false);
+    expect(request.choices).toEqual([1, -1]);
+    let sign = 1;
+    if (negative.includes(request.id)) {
+      sign = -1;
+    }
+    answers[request.id] = sign;
+  }
+  return marked;
+}
+
+it('keeps the two primitive transports separate from the relative triple comparison', () => {
+  const { p, row, column } = picker('simply-connected', 5);
+  const primitive = row(
+    (r) =>
+      r.constituent === 1 &&
+      r.domain.type === 'E6' &&
+      r.label === 'χ22' &&
+      r.domain.centralizer.phi[0] === 0,
+  );
+  const { item, c } = column((c) => c.column().halfSpin === 'both' && c.lift === 0);
+  const selection = pair(primitive.item, item);
+  const marked = collect(p, selection, ['nonlifting.primitive']);
+  expect(Object.keys(marked.e7.answers).sort()).toEqual([
+    'lifting.lift',
+    'lifting.negative',
+    'lifting.positive',
+    'lifting.spinor',
+    'nonlifting.lift',
+    'nonlifting.primitive',
+    'nonlifting.spinor',
+  ]);
+  const value = p.expression(marked, { limit: 2 }).value;
+  if (value.kind !== 'generic') {
+    throw new Error('Expected affine terms');
+  }
+  // The two primitive terms precede the parent sum. Compare the full
+  // signed difference without expanding that sum.
+  const native = primitive.r.expression(c.column(), {
+    projection: 'difference',
+    lift: 0,
+    halfSpin: {
+      lifting: { positive: 1, negative: 1, spinor: 1, lift: 1 },
+      nonlifting: { primitive: -1, spinor: 1, lift: 1 },
+    },
+  });
+  expect(value.terms.nextOffset).toBe(2);
+  expect(value.terms.items).toEqual(
+    Array.from(native.terms, (t) => ({
+      coefficient: polynomial(t.coefficient.scale(new Rational(1, 2))),
+      phase: { kind: 'affine', ...chart(t.theta) },
+    })),
+  );
+  expect(() => p.expression(collect(p, selection, []))).toThrow(/same class/);
+
+  const folded = row(
+    (r) =>
+      r.constituent === 1 && r.domain.type === 'T' && r.domain.centralizer.twistWord.length === 0,
+  );
+  const target = column(
+    (c) => c.column().domain.type === 'A1+D6' && c.column().label === '(11,1),2+',
+  );
+  const s = pair(folded.item, target.item);
+  const prompt = p.nextComparison(s);
+  expect(prompt).toMatchObject({
+    kind: 'e7-triples',
+    id: 'tripleComparison',
+    position: { triples: target.c.column().triples },
+  });
+  expect(() => p.expression({ ...s, e7: marked.e7 })).toThrow(/comparison/);
+  const terms = (sign: 1 | -1) =>
+    p.expression({ ...s, e7: { answers: { tripleComparison: sign } } }, { limit: 15 }).value;
+  expect(terms(1)).not.toEqual(terms(-1));
+}, 120000);
+
+it('imposes the adjoint scalar kernel and checks projected coordinates even on a trivial row', () => {
+  const { p, row, column } = picker('adjoint', 5);
+  const r = row((t) => t.domain.type === 'E7' && t.label === 'χ1');
+  const c = column((t) => t.domain.type === 'E7' && t.column().columns[0] === 0);
+  const s = pair(r.item, c.item);
+  expect(r.item.domain).toMatchObject({ quadratic: { liftOnly: true, trivialSimilitude: true } });
+  expect(() => p.specialize(s, { fieldSize: 5, character: [2], classCoordinates: [0] })).toThrow(
+    /central character/,
+  );
+  expect(p.specialize(s, { fieldSize: 5, character: [0], classCoordinates: [0] }).a).toEqual(
+    CyclotomicNumber.of(1).toJSON(),
+  );
+  expect(() => p.expression({ ...s, e7: { answers: { translation: 0 } } })).toThrow(/Unused/);
+}, 120000);

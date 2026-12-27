@@ -66,7 +66,7 @@ projective images and rational quotients in both characteristics,
 [both half-spin images and full quotients](ordinary-selection.md#half-spin-images-and-rational-quotients),
 [triality with central tori](ordinary-selection.md#triality-and-central-tori),
 Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
-²E₆, E₇ in characteristic two and E₈.
+²E₆, E₇ in characteristic two, [all four odd E₇ forms](ordinary-selection.md#odd-e₇-and-fused-classes) and E₈.
 The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
 inputs. The [generic class,
@@ -109,9 +109,11 @@ For a browser client, keep the following operations separate.
 
 ## Bounded gaps
 
-- **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  are the fused classes and relative signs in odd E₇. Use the native expressions
-  for these inputs and for general regular embeddings with extra tori.
+- **Central presentations.** The [native routes](ordinary-selection.md#remaining-inputs)
+  take the GSpin norm and twist or the two-centre regular Spin lattice
+  directly. A client that also needs a menu for these inputs must
+  supply a presentation and coordinate choices. Triality includes
+  based lattices and additional central tori in the selector.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
   the chosen references. External numbering also needs generator
