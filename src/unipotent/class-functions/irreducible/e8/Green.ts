@@ -14,7 +14,7 @@ import { components } from './Fourier.js';
 import {
   marks,
   componentTrace,
-  principalDimensions,
+  springerMarks,
   relativeTrace,
   relativeSystems,
   type E8Mark,
@@ -41,7 +41,8 @@ export interface EvenE8Green {
   readonly values: readonly (readonly Value[])[];
 }
 
-function principal(delta: number) {
+function principal(delta: number, p: 2 | 3 | 5) {
+  const { marks, principalDimensions } = springerMarks(p);
   const weyl = reflectionData();
   const block = springerGreenBlock({
     rank: 8,
@@ -68,7 +69,7 @@ function principal(delta: number) {
     ),
   );
   const almost = block.X.map((r) => marks.map((m) => Value.of(expand(r, m))));
-  return { green, classSizes, almost, torusOrders: weyl.torusOrders };
+  return { marks, green, classSizes, almost, torusOrders: weyl.torusOrders };
 }
 
 // Slots in Alvis–Carter order. The common arm sign on the induction
@@ -149,22 +150,17 @@ const cuspidal: readonly [number, string, (j: number) => Cyc][] = [
   [166, 'D8(a1)', (j) => Cyc.of([1, -1, 1, -1, 1][j])],
 ];
 
-function build(delta: number): EvenE8Green {
-  const { green, classSizes, almost, torusOrders } = principal(delta);
+/** Common ordinary Fourier transform of the principal and extra local systems. */
+export function buildGreen(
+  delta: number,
+  p: 2 | 3 | 5,
+  complete: (almost: Value[][], points: readonly Point[]) => void,
+): EvenE8Green {
+  const { marks, green, classSizes, almost, torusOrders } = principal(delta, p);
   while (almost.length < 166) {
     almost.push(marks.map(() => Value.of(ZERO)));
   }
-  for (const [slot, values] of relative()) {
-    almost[slot - 1] = values;
-  }
-  for (const [slot, name, trace] of cuspidal) {
-    almost[slot - 1] = marks.map((m) => {
-      if (name !== m.name) {
-        return new Value([]);
-      }
-      return new Value([trace(m.offset)], m.dimension + 4);
-    });
-  }
+  complete(almost, marks);
   const weyl = reflectionData();
   const columns = almost.map((_, j) => components(j));
   const traces = torusOrders.map((_, k) =>
@@ -203,6 +199,19 @@ function build(delta: number): EvenE8Green {
     values: Object.freeze(values),
   });
 }
+function evenSystems(almost: Value[][]) {
+  for (const [slot, values] of relative()) {
+    almost[slot - 1] = values;
+  }
+  for (const [slot, name, trace] of cuspidal) {
+    almost[slot - 1] = marks.map((m) => {
+      if (name !== m.name) {
+        return new Value([]);
+      }
+      return new Value([trace(m.offset)], m.dimension + 4);
+    });
+  }
+}
 const cache = new Map<number, EvenE8Green>();
 /**
  * Compute the marked unipotent values of E₈ over q = 2^f.
@@ -215,7 +224,7 @@ export function evenE8Green({ qMod3 }: EvenE8Field): EvenE8Green {
   }
   let result = cache.get(qMod3);
   if (result === undefined) {
-    result = build(3 - 2 * qMod3);
+    result = buildGreen(3 - 2 * qMod3, 2, evenSystems);
     cache.set(qMod3, result);
   }
   return result;

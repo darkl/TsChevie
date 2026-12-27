@@ -1,0 +1,159 @@
+\section{Points, marks and coordinates}\label{axes}
+
+Let \(G=\G^F\) be split of type \(E_8\), \(q=p^f\), \(p=3,5\),
+\(f\ge1\). Use bold letters for algebraic groups and plain
+letters for their fixed points. Write \(\omega=\exp(2\pi\ii/3)\),
+\(\zeta=\exp(2\pi\ii/5)\), \(\ii=\sqrt{-1}\), and take
+positive real square roots. At five put \(\delta=(-1)^f\)
+so \(q\equiv\delta\bmod3\).
+Number roots as in Bourbaki, with 0 the negative highest root.
+Type numbers are the first indices of L\"ubeck \cite{Lu}.
+All Fourier positions are one-based CHEVIE indices \cite{C}.
+
+\paragraph{Two centralizers.}
+For \(g=su\) retain the torus point \(s\), the vanishing
+root system, its embedding with its rational return and
+the rational class of \(u\) in \(H\), where \(\Hh=C_\G(s)\).
+For a row retain the dual point \(x\), the corresponding
+data for \(\D=C_{\G^*}(x)\), and a unipotent character
+of \(D\). Both semisimple classifications use stable Weyl
+orbits of prime-to-\(p\) points. There is no component
+choice at this step by Steinberg and Lang.
+
+For \(u={}^{h}u_0\), the mark from the rational reference
+\(u_0\) is the \(F\)-conjugacy class of \(h^{-1}F(h)\) in
+\(\pi_0 C_\Hh(u_0)\). In a central product take the product
+of simply connected component groups modulo the image
+of the kernel, including the connected torus in the cover,
+\emph{before} taking twisted conjugacy. This follows by
+unique unipotent lifting, also for the inseparable central
+part. For type \(A\) a partition gives scalar component
+order the prime-to-\(p\) part of the gcd of its parts,
+by the determinant on multiplicity spaces. On factors in
+a cycle use the return field and graph action. Use
+\cite{Cl,Six,Seven} for the other proper factors, retaining
+the spin or central lift when required. A change of rational
+reference transports the cocycle as well as the diagram.
+Throughout, a mark includes its reference in the indicated
+rational frame. In particular two classes with the same
+centralizer order can have different values.
+
+\paragraph{Inventory.}
+In \cite{Lu} omit \(3,6,8,17,22,38\) at three and just \(5\)
+at five. For the other first indices retain the nonempty
+rational types at the given field. The non-Levi types with
+a factor outside type \(A\) are
+\[
+\begin{array}{c|cccccccc}
+ i&2&3&4&9&13&24&25&41\\\hline
+ &E_7A_1&E_6A_2&D_5A_3&D_8&D_5A_1^2&D_6A_1&D_4A_3&D_4A_1^2
+\end{array}
+\]
+Here and below omit any unavailable index. This list follows
+also by reading the extended diagrams. For a proper subsystem
+containing 0 the component order of its centre is the
+prime-to-\(p\) part of the gcd of the omitted coefficients
+in \((2,3,4,6,5,4,3,2)\), by the lattice quotient.
+The coefficient relation detects the supporting Levi
+inside \(H\) in Section~\ref{transport}.
+
+\paragraph{Uniform projection.}
+Write \(A=S\chi\), almost rows in terms of ordinary
+unipotent characters. Use the real orthogonal matrices of
+\cite[\S1]{Eight}, in particular the two negative final
+\emph{columns} in each exceptional four by four matrix.
+For a connected group \(D\) let \(P_D(T,b)\) denote the
+multiplicity of label \(b\) in torus induction of 1.
+Thus \(P_G=W^{\mathsf t}S_{1:112,*}\) with \(W\) the
+ordinary Weyl table. Use \cite{Cl,Six,Seven} for the proper
+factors with their actual returns. In paired torus bases
+with normalized action \(\phi_T\) on cocharacter columns,
+\[
+ \theta_x(y)=\exp(2\pi\ii x(q\phi_T-I)y),
+ \qquad e_x=(-1)^{\rank_{\F_q}\D}.
+\]
+Use all central directions. Denote by \(\lambda_x\) the
+corresponding linear character on a Levi in whose dual
+\(x\) is central. Start with
+\begin{equation}\label{uniform}
+ U_{x,b}(g)=e_x\sum_{T^*\subset D}
+ \frac{P_D(T^*,b)}{|W_\D(\T^*)^{F^*}|}
+ R_\T^\G(\theta_x)(g).
+\end{equation}
+Sum over rational torus classes, using the ordinary Green
+formula in \(H\) with the full transport sum. This is
+Jordan decomposition and torus orthogonality
+\cite[Chapter 3]{GM}. For products of type \(A\) on the
+dual side this finishes the calculation.
+
+\paragraph{What induction transports.}
+For a source \(\Lvi\) of type \(D_4,E_6,E_7\) with full
+centre let \(b\) be its indicated nonprincipal almost row,
+inflated from the adjoint quotient. Use one source for
+\(D_4\), two conjugate sources each for \(E_6,E_7\).
+For the ambient unipotent series write
+\begin{equation}\label{col}
+ J_t=R_{\Lvi_t}^\G(b)=v_t^{\mathsf t}A_I,\qquad V=(v_t)_t .
+\end{equation}
+The subscript \(t\) records the rational embedding.
+We use the following matrices of \cite[Theorems 2.3 and
+4.1]{Eight}, specifying the orders to avoid a graph ambiguity.
+\begin{itemize}
+\item \(D_4\), nodes \(2,3,4,5\). The source is the single
+extra row of \cite[\S2]{Six}, including triality.
+Use \(V=X\diag(X_{2,*})\), with \(X\) the \(F_4\)
+table of \cite{F}, in its row order on the 25 slots of
+\cite[\S2]{Eight}. The second row is the sign on the arms.
+\item \(E_7\), nodes \(1,\ldots,7\). For slots \(76,75\)
+in the source use \((115,116),(113,114)\), respectively.
+For split and nonsplit central line take
+\(V=\left(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\right)\).
+\item \(E_6\), nodes \(1,\ldots,6\). For common source
+slots \(29,30\) take
+\[
+ I_+=(142,143,144,145,152,153),\qquad
+ I_-=(148,149,150,151,146,147).
+\]
+On the central plane write \(r,c\) for a reflection and
+a 3-cycle of the perpendicular \(A_2\). The six columns
+are \(1,r,-r,-c,c,-1\), with the minus indicating graph
+on \(E_6\). Here
+\begin{equation}\label{V}
+ V=\begin{pmatrix}
+ 1&1&1&1&1&1\\1&-1&1&-1&1&-1\\
+ 1&1&-1&-1&1&-1\\1&-1&-1&1&1&1\\
+ 2&0&0&1&-1&-2\\2&0&0&-1&-1&2
+ \end{pmatrix}.
+\end{equation}
+\end{itemize}
+These are unipotent induction multiplicities in fixed
+Fourier bases. Their transfer follows from generic
+Deligne--Lusztig induction \cite[Theorem 1.32]{BMM}
+for the same embedded root datum and Frobenius coset.
+The generic labels use the indicated Harish-Chandra
+characters and cuspidal eigenvalues, with the same choice
+of roots of unity in source and target. Only these constant
+matrices are transferred. The characteristic functions
+of the sources, their supports and the maps on rational
+classes must be calculated in the actual characteristic.
+In particular a list of sheaves induced into the unipotent
+series, such as \cite[Table B.5]{Ro} in good characteristic,
+does not give their values at unipotent arguments.
+
+For a Levi dual centralizer use the corresponding primal
+Levi \(M\). For each available source replace \(V,I,S\)
+by the analogous matrices \(V_M,I_M,S_M\) in \(M\).
+Take a singleton matrix at the source, tensor with the
+torus columns on unused factors, and use the proper
+exceptional matrices of \cite{Six,Seven}. Add to
+\eqref{uniform} the vector
+\begin{equation}\label{transfer}
+ e_x(S_M)_{I_M,*}^{\mathsf t}(V_M^{\mathsf t})^{-1}
+ \left(R_{\Lvi_t}^{\G}((\lambda_x|_{L_t})b)(g)\right)_t.
+\end{equation}
+For \(M=G\) add also the thirteen individual cuspidal
+coordinates times their transposed Fourier rows.
+This follows by expanding signed Jordan induction from
+\(M\) in its Fourier basis and using transitivity. In
+particular a source matrix is inverted by inverse transpose.
+Section~\ref{dual} treats the non-Levi dual cases.

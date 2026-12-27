@@ -33,6 +33,12 @@ const T = [
   [q.pow(8), q.pow(8), q.pow(4), q.pow(4), ZERO, q.pow(2)],
 ];
 
+/** Open-positive IC coefficients on the six cubic supports, in increasing
+ * order of the relative E₈ slots (142,143,144,145,152,153). */
+export function cubicIC(i: number, j: number): Poly {
+  return (T[[5, 4, 1, 0, 3, 2][i]][j] ?? ZERO).shift(1);
+}
+
 /** Relative Green function on the opposition-fixed pure lift in either form. */
 export function pureGreen(
   relative: number,

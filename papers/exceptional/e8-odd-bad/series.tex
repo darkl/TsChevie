@@ -1,0 +1,318 @@
+\section{The non-Levi series}\label{dual}
+
+Type 9 was treated in Proposition~\ref{d8}. In the other
+cases of Section~\ref{axes} write \(D\) up to central
+product as a factor of type \(J=D_m,E_6,E_7\), factors
+of type \(A\), and a torus. Use indices \(a,b\) for the
+first and second unipotent labels. Denote the torus
+matrix of the second part by \(P\), with torus types
+\(v\) and Weyl centralizers \(z_v\). In the dual group
+take the full \(J\) with that torus and all central
+directions. This is an ambient Levi: the \(J\)-roots
+are all roots in their span by the extended diagram
+(or saturation in the even unimodular lattice).
+Write \(M_v\) for the primal match and form
+\[
+          F_{v,a}=R_{\M_v}^{\G}(\lambda_{x,v}\chi^{M_v}_a).
+\]
+Each is computed by the torus expansion in \(M_v\)
+and the terms of \eqref{transfer} for that group, omitting
+\(e_x\). All induction ends in \(G\). For example the
+torus part uses \(P_J(T,a)/z_J(T)\) for each returning
+torus of \(J\), with the other torus fixed at \(v\).
+
+\begin{theorem}\label{answer}
+In the intrinsic order below the ordinary answers are
+\begin{equation}\label{finish}
+       \chi_{x,a,b}=e_x\sum_v P_{vb} F_{v,a}/z_v .
+\end{equation}
+For type 2 name repeated labels by the split \(A_1\)
+induction. For type 3 use signed incidence in the
+three-cycle induction. The other inductions preserve
+these orders.
+\end{theorem}
+
+\begin{proof}
+In the irreducibles of this series write \(N_v\)
+for the integral column matrix of \(e_x F_{v,*}\).
+Transitivity and Mackey give
+\begin{equation}\label{restr}
+ P_J n=P_{vb}P_J e_a,\qquad
+ N_v^{\mathsf t}N_{v'}={\bf1}_{v=v'}z_v I ,
+\end{equation}
+where \(n\) is row \((a,b)\) of \(N_v\) written as a
+column. Indeed the torus matrix is \(e_xP_J\otimes P\)
+by Jordan decomposition. A contributing Mackey
+intersection must match the dual central parameters
+as in Proposition~\ref{d8}, so the transporter belongs
+to \(W_x=W_J\times W_A\). It preserves the entire
+first factor. The conjugators between returning tori
+on the other factors act trivially on its labels by
+orthogonality of the roots. This gives \eqref{restr},
+including a cycle of two rank-one factors.
+We use the Mackey formula for \(q>2\), see
+\cite[Introduction]{Ta} or \cite{Co}.
+
+\paragraph{Types \(4,13,24,25,41\).}
+Let \(C\) denote the defect-four Fourier rows of \(J\).
+The columns on the torus span are fixed by
+\eqref{restr}. In almost coordinates the remaining
+matrix \(Y_v\) acts from the defect-four space to
+that space tensored with the ordinary \(A\) labels.
+It has cross Gram \({\bf1}_{v=v'}z_v I\) since the
+images of the two spaces are orthogonal, by transitivity.
+Thus in ordinary coordinates the two terms are
+\[
+  (I-C^{\mathsf t}C)\otimes P_{v,*}^{\mathsf t}
+          +(C^{\mathsf t}\otimes I)Y_v C .
+\]
+Take an ordinary column isolating each defect-four row
+with coefficient \(1/2\) up to sign at both ends.
+Integrality gives \(Y_v\equiv I\otimes P_{v,*}^{\mathsf t}
+\bmod4\) entrywise as in \cite[\S5]{Seven}.
+For returning \(A_1\)'s the least residues exhaust
+the norm. For \(A_3\) order the labels by
+\(4,31,22,211,1111\). Remove the known column signs
+of \(P\) on the labels, indexing a unitary torus by
+the negative of the permutation on the reflection
+space. The signs follow also from the torus degrees.
+For cycle types \(4,31,211\) the entries \(0,\pm1\)
+exhaust the norm. For \(22\) the least absolute
+residues give \((1,-1,\pm2,-1,1)\), exhausting eight,
+and orthogonality to \(31=(1,0,-1,0,1)\) fixes \(+2\).
+The identity column is then the degree vector times
+an orthogonal matrix. At the trivial label this matrix
+is congruent to the identity modulo four, hence is
+the identity. This proves the tensor rule in all five
+cases.
+
+\paragraph{Type 3 at five.}
+Use \(e_x=\delta\), the common \(E_6\) labels and
+\[
+  P=\begin{pmatrix}1&2&\delta\\1&0&-\delta\\1&-1&\delta\end{pmatrix},
+  \qquad v=1,r,c,\qquad z=(6,2,3)
+\]
+for actions \(\delta v\) on the perpendicular plane.
+Apply the integral comparison in \cite[\S6]{Eight}.
+For clarity, the only coincident columns of \(P_J\)
+are \(29,30\). The \(c,r\) columns in \eqref{restr}
+have respectively 90 and 60 compulsory nonzero rows,
+exhausting their squared norms. Each is a signed
+coordinate row there. For the ambiguous pair,
+orthogonality between \(r,c\) equates each incidence
+count in the two outer \(b\)-groups. Each \(r\)-label
+therefore occurs once in each outer group. Each
+\(c\)-label occurs once in all three groups since its
+total is three, equal on the outer groups, and there
+are only two middle rows. Name each pair by \(c\).
+The \(r\)-permutations on the outer groups coincide.
+Orthogonality forces the three blocks at \(1\) to be
+\(T,2T,\delta T\), with \(T\) integral orthogonal.
+Only the same pair could be exchanged.
+
+Take the regular type 3 argument, column 24, \(j=1\).
+By Section~\ref{five} there is one placement for each
+\(v\) and
+\(F_{v,29}-F_{v,30}=q^3(\omega-\omega^{-1})\lambda_v\),
+\(\lambda_v^3=1\). If \(\tau_1,\tau_r\) are the permutation
+signs, the ordinary difference in the first group is
+\[
+ \delta q^3(\omega-\omega^{-1})
+  (\tau_1\lambda_1+3\tau_r\lambda_r+2\lambda_c)/6.
+\]
+At a prime above three the factors \(\lambda_v\)
+reduce to one. Integrality forces \(\tau_1=1\)
+since the valuation of \(\omega-\omega^{-1}\)
+is half that of three. Inducing through the intermediate
+\(E_6 A_1\) Levi, with \(A_1\) the root of \(r\),
+makes \((F_{1,a}+F_{r,a})/2\) virtual: the two torus
+inductions there sum to twice the trivial character
+on \(A_1\), with the same central twist. Hence the
+two permutations agree. This proves the result at five.
+
+\paragraph{Type 2.}
+Here \(e_x=1\). Use \(v=+,-\) and \(P_{v,*}=(1,v)\).
+The 152 nonzero rows of each \(N_v\) exhaust its squared
+norm. The columns of \(P_J\) are distinct up to sign
+except the equal pairs
+\[
+           (71,73),\quad(72,74),\quad(76,75)
+\]
+by \cite[\S1]{Ev} or direct comparison of the first
+60 Fourier rows. Hence the entries are the prescribed
+signed units up to incidences within each pair.
+For any two source labels, their common incidence
+count in \(N_+,N_-\) is equal at \(b=1,\St\) by
+orthogonality. Their marginal counts in each matrix
+are two, hence each label occurs once at each \(b\).
+Order by \(N_+\). The permutations for \(N_-\) now
+agree at \(1,\St\).
+
+For the cubic pairs induce the split \(E_6\) cuspidal
+character 29 to \(E_7\). It gives \(71+72\) in ordinary
+labels by Harish-Chandra induction \cite[\S3]{Ev}.
+The remaining \(A_1\) is perpendicular to \(E_7\).
+Induction through \(E_6 A_1\), with the same central
+parameter, shows that
+\[
+       (F_{+,71}+F_{+,72}+F_{-,71}+F_{-,72})/2
+\]
+is virtual. Indeed the \(E_6\) return is split for
+both tori, the \(A_1\) sum is twice the trivial
+character and \(E_6 A_1\) is an ambient Levi (its
+root lattice has square-free determinant six).
+Thus neither pair can be exchanged.
+
+\paragraph{The last two labels.}
+An interchange here cannot be seen in torus
+multiplicities. We compare with an ordinary unipotent
+row of \(G\) on a different mixed support. Let
+\(\tau=(-1)^{(q-1)/2}\), take \(g=su\) of type 7
+with \(u\) regular in both factors and set \(h=s^2u\).
+Write \(U=U_{x,76,1}\), \(U'=U_{1,115}\).
+We will use
+\begin{equation}\label{test}
+ U(g)=U'(g)=0,\qquad
+ (U(h),U'(h))\in\{(0,0),(q^4,-q^4)\}.
+\end{equation}
+
+Use the usual eight orthonormal coordinates, so the
+roots are \(\pm e_i\pm e_j\) and the half-sign vectors
+of even minus parity. Put \(\beta=\tfrac12(1,\ldots,1)\)
+and choose the additive point \(s=\beta/4-e_8\).
+It has vanishing roots of type \(A_7 A_1\) (differences
+and \(\pm\beta\)), and \(2s\equiv\beta/2\) has type
+\(E_7 A_1\). We use \(x=\beta/2\) in the dual lattice.
+In type 7 the standard \(A_3^2 A_1\) is the two blocks
+of four and the root \(\beta\). Its perpendicular
+root \(\alpha\) is the half-sign vector with opposite
+signs on the two blocks. Hence \(\alpha(s)=1/2\bmod1\).
+The internal block interchange acts by the nonidentity
+element of the external normalizer on this line.
+There is one placement for each return \(v=\pm1\),
+and its linear twist from \(\alpha/2\) takes value
+\((-1)^{(qv-1)/2}=\tau v\).
+
+Set \(J_v^i=R_{\M_v}^\G A_i^{M_v}\) without linear
+twist. By the two exceptional Fourier matrices
+\[
+ \chi_{115}-U'
+   =\tfrac12(A_{113}-A_{115})
+   =\tfrac14\big((J_+^{75}-J_+^{76})-
+                        (J_-^{75}-J_-^{76})\big).
+\]
+In \(M_v\) the nonuniform part of \(\chi_{76}\)
+is \((A_{75}-A_{76})/2\). Thus the candidate
+\(C=(F_{+,76}+F_{-,76})/2\) satisfies
+\[
+ C(g)-U(g)=\tau(\chi_{115}(g)-U'(g)),\qquad
+ C(h)=U(h),\qquad\chi_{115}(h)=U'(h)
+\]
+since there is no quartic placement at type 2.
+By \eqref{test}, \(C(g)\equiv C(h)\) at every prime
+above two, using the same congruence on \(\chi_{115}\)
+as in \eqref{square}.
+
+Changing the permutation does not affect \(h\).
+At \(g\) it changes the candidate by
+\(\pm(J_-^{75}-J_-^{76})(g)/2\).
+In \eqref{norm} on regular arguments only the regular
+term survives. It has \(d_E=0\), with one-dimensional
+relative character. Its normalized trace is a fourth
+root: one may take the regular class projecting to
+\(v\) in the standard parabolic for the split induction,
+where the regular element fixes one Borel. The relative
+group has order two with trivial Frobenius action, so
+the other column differs there by a sign. The source
+value has the same fourth-root form times \(q^{7/2}\).
+The two induced values are conjugate. As the regular
+mark advances by \(\bar s\) they acquire opposite
+primitive fourth roots, by central translation on
+the regular local system. On some mark the displayed
+change is therefore \(\pm\ii q^{7/2}\), a unit at
+two. The true character must pass the congruence
+on every mark. This excludes the exchange.
+
+\paragraph{Verification of \eqref{test}.}
+Here are details of the finite Weyl calculation to
+make explicit both the phase and the independence
+from a choice of lift. Write \(W_i^{(n)}\) for row
+\(i\) of \(W(E_n)\) in CHEVIE order. For a returning
+torus with normalized action \(y\) and point \(z=s,2s\)
+use the two coefficients
+\[
+\begin{aligned}
+ L_z(y)&=\sum_{\substack{\{\pm a\}\ {\rm root\ line}\\ya=va,\ v=\pm1}}
+   (-1)^{(qv-1)a(z)}
+   (W_{59}^{(7)}-W_{60}^{(7)})(y|_{a^\perp}),\\
+ M(y)&=(W_{105}^{(8)}-W_{62}^{(8)})(y).
+\end{aligned}
+\]
+Half their weighted Green sums give \(U,U'\).
+Indeed the 120 root lines give distinct dual points
+\(a/2\): congruence modulo twice the lattice for
+two roots forces equality up to sign by the minimum
+norm. Their stabilizers are \(W(E_7)\times W(A_1)\).
+Thus the torus transport in \eqref{uniform} is a sum
+over the invariant lines, with the indicated phase.
+The \(A_1\) label is trivial. The second formula is
+the principal projection of slot 115.
+
+At \(s\), average over \(y=\tau w r_\beta^b\)
+for \(w\in\mathfrak S_8,\ b=0,1\), with \(r_\beta\)
+reflection in \(\beta\). Both sums are zero for
+\(q=1,3,5,7\bmod8\), using Green value one. For
+a reproducible calculation take one cycle permutation
+per partition \(\nu\) of 8 with weight
+\(1/(2\prod_l l^{m_l}m_l!)\) for each \(b\).
+Identify \(y\) by cycles on the 240 roots using the
+class words of \cite{C}. For the perpendicular entry
+compare the cycles on the 126 perpendicular roots
+and all 240 roots, with the sign \(v\), against
+the \(E_7\) words on \(1,\ldots,7\) times either
+power of the perpendicular reflection. The only collisions among the 120 keys are
+the pairs \(3,5\), \(20,21\), \(40,43\) in \(E_7\)
+order, with equal character differences.
+
+At \(2s\), sum the two coefficients over the two
+\(A_1\) actions (both regular Green entries are one).
+The nonzero positions of the resulting vectors in
+\(E_7\) Weyl order are contained in
+\[
+\setlength{\arraycolsep}{3.5pt}\begin{array}{c|rrrrrrrrrrrr}
+ &2&15&19&26&31&36&37&38&44&52&55&60\\\hline
+ M&-1024&32&8&-4&-9216&-96&0&24&4&-4&0&4\\
+ L\ (\tau=-1)&1024&-32&-8&4&123904&-1184&64&-56&44&4&-8&-4
+\end{array}
+\]
+For \(\tau=1\) the \(L\) vector is \(-M\).
+One can use the root \(e_7+e_8\) instead of \(\beta\)
+by conjugation here.
+
+Only \(E_7\) columns of Springer fibre dimension at
+most four are needed. In fact under the \(A_7\)
+cover the Lie algebra of \(E_7\) is
+\(\mathfrak{sl}_8\oplus\bigwedge^4\overline{\F}_p^8\) over the
+algebraic closure, by the root spaces of the minuscule
+fourth weight. The fixed dimensions on a regular block
+are 7 and 8 in both characteristics. For the second,
+index by four-subsets \(I,J\) and reduce the matrix
+\[
+     \det((I_8+N)_{I,J})-{\bf1}_{I=J},
+          \qquad N_{i,i+1}=1
+\]
+with other entries of \(N\) zero. Its rank is 62
+modulo three and five. This bounds the centralizer
+dimension by 15 even without a smoothness assumption.
+In both \texttt{GreenE7char3} and \texttt{GreenE7good}
+of \cite{Lu}, multiply the above vectors by
+\(\diag(1/(4z_{E_7}))Q\) on columns 52 to the end.
+Both products vanish except on 54, the second
+\(E_6(a_1)\) column, where \(L,M\) give
+\(q^4,-q^4\). This proves \eqref{test}.
+\end{proof}
+
+The order in the theorem uses the indicated incidence
+in a single induction for coincident torus columns.
+It requires no separate sign choice or comparison
+with an externally numbered Jordan bijection.

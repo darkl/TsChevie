@@ -1,0 +1,181 @@
+\section{Independent checks and scope}\label{checks}
+
+\paragraph{Green columns and entries.}
+Use the three files of \cite{Lu} with prefix
+\texttt{GreenE8char} and suffixes \texttt{3},
+\texttt{5\_1mod3}, \texttt{5\_2mod3}. Their counts of geometric classes, rational
+classes and distinct ordinary Green columns are
+\((71,127,113),(70,117,113),(70,117,113)\).
+For example multiply the coefficient of \(q^d\) at the
+open degree in each column by \(W\diag(1/z_W)\).
+On \(D_8(a_3)\) one obtains exactly the rows of
+Section~\ref{pure} at positions \(90,91\) or \(87\)--\(89\),
+respectively. At three row 13 occurs instead on
+\((A_7)_3\) at 84 with \(d=12\), while \(A_7\) at 85
+has row 91 and \(d=11\). The \(2A_4\) order in all
+three files at \(61\)--\(67\) is \(1,2,22,3,32,4,5\)
+in cycle notation. On \(E_7+A_1\) at three
+\(115\)--\(120\) alternate in row 3 with leading sign
+\((-1)^j\). The ordinary entry in slot 68 is
+\(q+(-1)^j q^2\). This determines only parity.
+
+At five on the type 3 pair \(20+b\) with regular last
+factor, put \(D_b=\delta(-1)^b\). The calculation
+in Section~\ref{cusps}, now retaining the induced parts,
+gives the following checks:
+\[
+\begin{aligned}
+ \chi_{68}&=q+D_b q^2,\\
+ \chi_{159}&=-{\bf1}_{b=0}\delta q^3/3+
+   (q^6+D_b q^7)(2\omega^j-\omega^{-j})/6,\\
+ \chi_{53}&={\bf1}_{b=0}\delta q^3/3+
+   (q^6+D_b q^7)(\omega^j+\omega^{-j})/6.
+\end{aligned}
+\]
+On column 24 one gets
+\(\chi_{142}=(q^3(2\omega^j-\omega^{-j})-\delta)/3\).
+For an additional independent expression for the
+type 9 sign on \(7531\), use ordinary column 164.
+There is no \(D_4\) coefficient there, so
+\(U_{1,164}-q^{10}\sigma_9/4\in\Z\) fixes the sign
+using only the ordinary Green functions.
+
+A finite polynomial test of integrality uses
+\(120U_{1,*}\) on all pure columns and on the seven
+projected type 3 columns of Section~\ref{five} with
+regular last factor. The coefficients from \cite{Lu,GC}
+are integral after this multiplication. Add the terms
+from \(120S^{\mathsf t}\) on the given marks, replacing
+\(\sqrt5\) by \(\zeta+\zeta^{-1}-\zeta^2-\zeta^{-2}\).
+Reduce by the cubic or fifth cyclotomic polynomial.
+All 166 rows have zero residue modulo 120 for
+\(q=3,9,27,81\) at three and \(5,25\) at five, using
+the appropriate branch. These exhaust the powers
+modulo 120. This tests the consistency of the corrections.
+
+\paragraph{Induction norms.}
+In each residue branch the sums of the semisimple
+class counts on the three support lists of
+Section~\ref{transport} are \(q^4,q,q^2\) for
+\(D_4,E_7,E_6\), respectively. More finely, on the
+quartic source for line action \(d\) the numbers at
+\(4,7,20\) are \(1,1,(q-d-2)/2\), retaining only
+the compatible central line at 20. Thus the numerator
+of the norm with denominator \(q-d\) is
+\(2+2+4(q-d-2)/2=2(q-d)\).
+There are two equal placements at 20 when the phase
+is trivial, since the external reflection acts trivially
+on the adjoint source.
+
+For the cubic source put \(o_t=\det(q-t)\) as in
+Section~\ref{pure}, and use the same \(z_t\).
+For \(p=3,5\) take the four indices
+\[
+ (i_0,i_1,i_2,i_3)=(27,11,10,2),\quad(38,17,22,6)
+\]
+respectively. Let \(n_i(t)\) count semisimple classes
+at \(i\) admitting \(t\). Direct substitution gives
+\[
+ o_t=1+2{\bf1}_{p=5,\ t\in\{\delta,-\delta r,\delta c\}}
+       +z_t\left(n_{i_0}+
+          \frac{n_{i_1}+n_{i_2}}2+\frac{n_{i_3}}4\right).
+\]
+Indeed the internal orders are \(1,2,2,4\), respectively.
+At \(i_1,i_2\) take \(t=h,hr\) and \(h,-hr\),
+respectively, for central line sign \(h\).
+The counts there are \((q-2-h)/2\) except at 22
+where the count is \((q-3-(1+\delta)h)/2\).
+At \(i_3\) take one on \(1,r,-r,-1\) and zero
+elsewhere. At 27 take the six successive return
+indices, at 38 use \cite[\S7]{Eight}. As in that
+calculation, for internal order \(m\) at these four
+indices the squared norm of one placement is \(m/o_t\)
+by the smaller Green Gram identity. The \(z_t/m\)
+equal placements for trivial linear phase contribute
+\(z_t^2/(m o_t)\). The constant one is the full
+internal group at 1 or 3. The extra two at five
+come from the index-two group at 8. This checks all
+six induction norms including the extra mixed support.
+
+\paragraph{Two counts.}
+Sum the semisimple catalogue of \cite{Lu} in the
+branches \(3,9,27,21\) and \(5,25\bmod60\).
+There are respectively 833 and 849 nonzero rational
+type polynomials per branch, before specialization.
+Their sums are \(q^8\). Weight by the number of
+torus classes in the centralizer, the length of the
+fusion list. To get row and class counts add the
+following excesses per semisimple point, zero elsewhere.
+Use \(e={\bf1}_{p=3}\), \(a=2\) for two interchanged
+\(A_1\)'s and \(a=4\) for two fixed ones. Set \(b=2\)
+for two interchanged \(A_3\)'s and \(b=4\) otherwise.
+\[
+\begin{array}{c|rrrrrrrr}
+ i&1&2&3&4&5&6&7&8\\\hline
+ \text{rows}&54&32&15&10&0&0&0&0\\
+ \text{classes}&5+10e&26+10e&14&26&4&19&14&6\\\midrule
+ i&9&10&11&12&13&16&17&19\\\hline
+ \text{rows}&20&16&10&6&2a&0&0&0\\
+ \text{classes}&21&4e&4e&0&10&6&4&6\\\midrule
+ i&20&22&23&24&25&26&27&28\\\hline
+ \text{rows}&0&0&10&10&5&0&5&4\\
+ \text{classes}&2b+2&4&0&10&10&5&2e&0\\\midrule
+ i&33&35&38&39&40&41&42&43\\\hline
+ \text{rows}&0&0&0&5&3&a&0&0\\
+ \text{classes}&3&4&2&0&0&5&3&b\\\midrule
+ i&44&49&52&53&59&60\\\hline
+ \text{rows}&2&0&2&0&1&0\\
+ \text{classes}&0&2&0&2&0&1
+\end{array}
+\]
+For reproducibility, count rows by the extra Fourier
+coordinates on the factors. For classes count stable
+generalized Springer pairs beyond the principal block,
+equivalently extra twisted classes in the component
+quotient of Section~\ref{axes}. For example the
+quadratic block at 2 uses 25 relative \(F_4\) labels
+and one cuspidal pair. At three there are also two
+faithful regular labels and \(4\cdot2\) projected
+cubic labels. At 4 the quadratic part has \(10\cdot2\)
+labels, and each primitive spin character has two
+relative labels and one cuspidal label. At 9 the
+spin block has 20 labels of type \(B_4\) and there
+is one orthogonal cuspidal pair. For type 6 the
+three possible nontrivial orders \(2,3,6\) give
+\(3\cdot3,2\cdot2\cdot2,2\) by the partition gcd
+rule. At 20 the two order-four characters contribute
+one each and the order-two character contributes
+\(2b\).
+
+With \(l=1-e\), the torus sum and either weighted
+excess are respectively
+\[
+\begin{aligned}
+ &q^8+q^7+2q^6+3q^5+9q^4+14q^3+
+ (31+l)q^2+(47+2l)q+59+6l,\\
+ &q^4+2q^3+8q^2+18q+43+3l .
+\end{aligned}
+\]
+Their sum gives \(12825\) at three and \(519071\)
+at five. Independently use the five degree files
+\texttt{E8} with suffixes \texttt{3or27,9,21,5,25}
+of \cite{Lu}. The respective numbers of degree
+polynomials are \(5992,6004,6004,6326,6326\).
+Summing multiplicities gives exactly the same class
+polynomial in every case. Expanding the cyclotomic
+factors and convolving integer coefficient lists gives
+\[
+ \sum m_d d^2=q^{120}
+   \prod_{i=2,8,12,14,18,20,24,30}(q^i-1)
+\]
+in each file (clear multiplicities by \(696729600\)
+and degrees by 120). All 150 distinct degrees obtained
+from \eqref{uniform} at the identity for the 166
+unipotent rows occur in each list.
+
+The formulas concern intrinsically marked arguments.
+Numerical conversion from an arbitrary matrix, a spin
+reference implicit in an external table, or a repeated
+Jordan label in a different ordering requires additional
+transport. The counts and degree identities give no
+entrywise comparison on those domains.

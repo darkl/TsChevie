@@ -127,29 +127,99 @@ function sizes(n: number, j: number) {
   return new Rational(1, n);
 }
 
-const dimensions = Array<number>(112);
-const points = supports.flatMap(([name, dimension, size, ...slots]) => {
-  for (const slot of slots) {
-    dimensions[slot - 1] = dimension;
+// In odd characteristic the four extra classes at two merge with
+// their neighbours. The extra class at three carries Weyl row 13.
+function oddSupports(p: 3 | 5) {
+  const result: [string, number, number, ...number[]][] = [];
+  for (const [name, d, , ...r] of supports) {
+    if (name.endsWith(')2')) {
+      continue;
+    }
+    let slots = r;
+    switch (name) {
+      case 'A3+A2':
+        slots = [101, 36];
+        break;
+      case 'D4+A2':
+        slots = [108, 12];
+        break;
+
+      case 'D5+A2':
+        slots = [109, 32];
+        break;
+      case 'D7(a1)':
+        slots = [100, 37];
+        break;
+      case 'A6':
+        slots = [107];
+        break;
+      case 'D6(a1)+A1':
+        slots = [66, 27];
+        break;
+
+      case 'D8(a1)':
+        slots = [29, 18];
+        break;
+      case 'E7(a1)+A1':
+        slots = [81, 8];
+        break;
+      case 'A7':
+        if (p === 3) {
+          result.push(['(A7)3', 12, 1, 13]);
+        }
+        break;
+      case 'D8(a3)':
+        if (p === 3) {
+          slots = [51, 84];
+        }
+        break;
+    }
+    let n = slots.length;
+    if (name === '2A4') {
+      n = 7;
+    }
+    if (p === 3 && ['E6', 'E6+A1', 'E7', 'E7+A1', 'E8(a1)', 'E8'].includes(name)) {
+      n *= 3;
+    }
+    if (p === 5 && name === 'E8') {
+      n = 5;
+    }
+    result.push([name, d, n, ...slots]);
   }
-  return labels(name, size).map((component, offset) =>
-    Object.freeze({
-      name,
-      component,
-      offset,
-      dimension,
-      label: name + ':' + component,
-      weight: sizes(size, offset),
-      trivial: slots[0] - 1,
-      slots,
-    }),
-  );
-});
-/** Mizuno supports, with separate component coordinates in each geometric fibre. */
-export const marks = Object.freeze(points);
+  return result;
+}
+
+/** Principal Springer pairs and all rational lifts in the requested characteristic. */
+export function springerMarks(p: 2 | 3 | 5) {
+  const dimensions = Array<number>(112);
+  const systems = p === 2 ? supports : oddSupports(p);
+  const points = systems.flatMap(([name, dimension, size, ...slots]) => {
+    for (const slot of slots) {
+      dimensions[slot - 1] = dimension;
+    }
+    const cyclic =
+      (p === 3 && ((slots.length === 1 && size === 3) || size === 6)) || (p === 5 && size === 5);
+    let names = labels(name, size);
+    if (cyclic) {
+      names = Array.from({ length: size }, (_, i) => String(i));
+    }
+    return names.map((component, offset) =>
+      Object.freeze({
+        name,
+        component,
+        offset,
+        dimension,
+        label: name + ':' + component,
+        weight: cyclic ? new Rational(1, size) : sizes(size, offset),
+        trivial: slots[0] - 1,
+        slots,
+      }),
+    );
+  });
+  return { marks: Object.freeze(points), principalDimensions: Object.freeze(dimensions) };
+}
+export const { marks } = springerMarks(2);
 export type Point = (typeof marks)[number];
-/** Springer fibre dimensions in ordinary Weyl order. */
-export const principalDimensions = Object.freeze(dimensions);
 
 // Character values of S5 in the order of the identity block of its
 // nonabelian Fourier transform. λ is the deleted permutation character.
@@ -171,14 +241,14 @@ export function componentTrace(m: Point, i: number, delta: number): number {
   if (i === m.trivial + 1) {
     return 1;
   }
-  if (m.name === 'D8(a1)') {
+  if (m.name === 'D8(a1)' && m.slots.length === 3) {
     if (i === 8) {
       return [1, 1, -1, -1, 1][j];
     }
     return [1, -1, -1, 1, 1][j];
   }
   let a = j;
-  if (m.name === 'E7(a2)+A1') {
+  if (m.name === 'E7(a2)+A1' && m.component.length > 1) {
     a = Math.floor(j / 2);
   }
   if (m.slots.indexOf(i) === 2) {

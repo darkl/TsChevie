@@ -1,0 +1,151 @@
+\section{A signed cycle in the dual orthogonal group}\label{signed}
+
+The isolated centralizer of type 9 requires a comparison
+which does not follow by taking the full centralizer as
+a Levi. We give the details because the torus induction
+does not span the series.
+
+\begin{proposition}\label{d8}
+For dual type 9 use \eqref{transfer} as if \(M\) had
+type \(D_8\), with its symbol Fourier matrix. The source
+is \(D_4\). For all \(4\le n\le8\) in type \(D_n\)
+the relevant columns in defect four are
+\[
+       v_{E,t}=(-1)^{\ell(\nu)}X_E(t),\qquad t=(\mu,\nu).
+\]
+Here \(X\) is the ordinary signed permutation character
+table of degree \(n-4\), and \(E\) is the bipartition of
+the defect-four symbol, longer beta set first before the
+twisted orientation. The cycles \(t\) are on the remaining
+orthogonal coordinates. For ambient sign \(\alpha\)
+the \(D_4\) arm action has sign \(\alpha(-1)^{\ell(\nu)}\).
+In type 9 set \(\alpha=1\) and keep the central twist in
+every actual induction to \(G\).
+\end{proposition}
+
+\begin{proof}
+Realize \(D_8\) on eight orthogonal coordinates in the
+standard lattice model. Every \(D_m\) on the first
+\(4\le m<8\) coordinates with full torus is an ambient
+Levi. No half-root lies in its span. The dual point
+is central on this Levi. For this proof the target can
+be either the isolated series or the unipotent series
+in \(D_n\). In the isolated case use the primal Levi
+with the indicated central twist. On the dual side take
+\(m=n-k\ge4\), a single signed \(k\)-cycle \(h\) of sign
+\(d\) on the complement, and form \(\alpha d\) on
+\(D_m\). In the isolated case the global Jordan sign is
+positive. For unipotent induction inside \(D_n\)
+no Jordan sign occurs.
+
+Write \(J_t\) for the induction of the \(D_4\) source.
+It has zero restriction to smaller Levis by uniformity
+there. Its normalizer preserves it, including the graph
+action, by the singleton nonprincipal coordinate and
+its nonzero coefficient on the unique cuspidal character.
+By Mackey the \(J_t\) are orthogonal, with squared norms
+\(z_t\), the signed permutation centralizers. Indeed the
+only surviving terms normalize \(D_4\) and match the
+central parameters, so in the isolated case their Weyl
+elements belong to \(W_x=W(D_8)\). Nonzero restriction
+to a common intersection requires equal central dual
+parameters there: they are already central in that
+intersection. This is the common-torus argument of
+\cite[\S5]{Seven}. The even signed permutations on
+all coordinates induce arbitrary signed permutations
+on the last \(n-4\). The columns span the nonuniform
+complement by the symbol count. In the almost basis no higher
+defect occurs at these ranks. Moreover a family has at most
+four singles, since six require rank at least nine.
+
+Induct on rank, starting at four. By transitivity the
+induced defect-four coordinate \(E\) from \(D_m\) is
+\[
+    \sum_{t\in\Cl(B_{m-4})}
+       \frac{(-1)^{\ell(\nu_t)}X_E(t)}{z_t}\,J_{t\cup h}.
+\]
+In the proposed answer its coefficient on coordinate \(L\)
+of \(D_n\) is
+\begin{equation}\label{cycle}
+   R_{L,E}=d\sum_t X_E(t) X_L(t\cup h)/z_t .
+\end{equation}
+This is zero or a sign by the signed Murnaghan--Nakayama
+rule. Remove a border strip of length \(k\) from either
+partition of \(L\), inserting the extra sign \(d\)
+for removal in the second. At most one removal leaves \(E\).
+The proposed and actual vectors have equal norm since
+both complete systems \(J_t\) have Gram matrix \(\diag(z_t)\).
+
+It suffices to prove that every actual coefficient is
+congruent to \eqref{cycle} modulo four. Choose an ordinary
+column in each family where its one defect-four row has
+coefficient \(1/2\), allowing the entire ordinary column
+to be negated. Write \(P_L,P_E\) for their torus
+multiplicities including this sign. The uniform entry
+of induction is
+\[
+ D_{L,E}=\sum_{\substack{a\in\Cl(B_m)\\
+             (-1)^{\ell(\nu_a)}=\alpha d}}
+       2P_L(a\cup h)P_E(a)/z_a .
+\]
+This follows by torus transitivity, with index two for
+the type \(D\) subgroup. The formula combines the split
+classes when necessary since these columns see no
+degenerate symbol. All other contributions to this entry
+are exactly one fourth of the actual coefficient.
+Ordinary induction is integral.
+
+For completeness, here is a reproducible finite calculation
+of \(-4D_{L,E}\bmod4\), using the symbol pairing
+\cite{Cl,Dn}. It also fixes the orientation for a twisted
+source. Form beta sets \(A,B\) with lengths \(b+4,b\),
+\(b=\max(\ell(E_1)-4,\ell(E_2))\), by adding descending
+staircases to the padded parts. Then \(B\subset A\).
+Number the four singles from 0 in increasing order,
+put \(U=\{0,2\}\), and use subsets of indices also for
+their entries. For group sign \(+,-\) take
+\((Y,Z)=(\varnothing,\varnothing),(\{0\},\{0,1,2,3\})\),
+respectively. The second row of the actual symbol uses
+\(Y\), the oriented defect-four symbol uses \(Z\).
+With \(\triangle\) symmetric difference, set
+\(f(T)=(-1)^{|(T\triangle U)\cap(Y\triangle U)|}\).
+The following three terms compute the required signed
+torus column:
+\[
+  2P_E(a)=f(Z)\!\!\sum_{\substack{T\subset\{1,2,3\}\\ |T|=2}}
+     f(T)\, X_{(A\setminus T,\, B\cup T)}(a).
+\]
+On the right subtract staircases before reading the
+bipartition. Apply the same rule to \(L\) with sign
+\(\alpha\). For each \(E,L\) sum twice the products of
+these two integer columns divided by \(z_a\) and negate.
+The counts of nonzero least residues for increasing \(k\)
+are
+\[
+\begin{array}{c|rrrr}
+ n&1&2&3&4\\\hline
+ 5&2\\6&6&4\\7&16&8&6\\8&36&24&12&8 .
+\end{array}
+\]
+For each \(\alpha,d\) all residues are \(0,1,-1\);
+subtracting \eqref{cycle} leaves only zeros. These
+small integer checks can use just the following recurrence
+for either table \(X\). Start with value one for two
+empty pairs. Remove the first available cycle of length
+\(l\) and sign \(e\). In each beta set separately move
+each possible bead \(i\) to a vacant \(i-l\ge0\),
+padding to at least the partition length plus \(l\).
+Sum the smaller values with sign \((-1)^{\#\text{ beads crossed}}\)
+and factor \(e\) in the second set. Here
+\(z_a=\prod_{j=1,2}\prod_l(2l)^{m_{jl}}m_{jl}!\)
+for cycle multiplicities \(m_{jl}\).
+This proves the congruences by enumeration with ranks
+at most eight.
+
+The least residues exhaust the prescribed norm, so every
+coefficient is forced. For fixed \(h\) invert the
+\(B_{m-4}\) table to recover all columns containing it.
+Every nonempty cycle type contains such an \(h\).
+This proves the proposition, including the twenty
+nonprincipal coordinates in type 9.
+\end{proof}
