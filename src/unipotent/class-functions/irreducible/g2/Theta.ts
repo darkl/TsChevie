@@ -146,9 +146,28 @@ function fixedTerm(
   return { theta: residual, coefficient: coefficient.scale(rootOfUnity(moduloOne(exponent))) };
 }
 
-function uniformTerms(row: G2ParameterDomain, expansion: Expansion, column: MarkedClass) {
+function torusTerms(
+  row: G2ParameterDomain,
+  expansion: Expansion,
+  column: MarkedClass,
+  project: boolean,
+) {
   const terms = new Map<string, G2CharacterTerm>();
   const domain = column.family.domain;
+
+  // Only the trivial dual point has these nonprincipal terms. All have
+  // phase zero, so collect them with the ordinary terms before cancellation.
+  if (!project && expansion.native !== undefined && column.contrasts.length !== 0) {
+    const theta = zeroTheta(row, domain);
+    const weights = expansion.native.fourier;
+    const coefficient = column.contrasts.reduce(
+      (sum, { index, value }) => sum.add(value.scale(new Rational(weights[index], 6))),
+      Poly.of(ZERO),
+    );
+    if (!coefficient.isZero) {
+      terms.set(JSON.stringify(theta), Object.freeze({ theta, coefficient }));
+    }
+  }
 
   for (const torus of expansion.tori) {
     for (const position of column.positions(torus.action)) {
@@ -188,17 +207,15 @@ export function characterExpression(
   let kind: G2CharacterExpression['kind'] = 'irreducible';
   let terms: G2CharacterTerm[] = [];
   if (!project && expansion.native !== undefined && column.series === 'G2') {
-    const coefficient = expansion.native[marked.column];
+    const coefficient = expansion.native.values[marked.column];
     if (!coefficient.isZero) {
       terms.push(Object.freeze({ coefficient, theta: zeroTheta(row, column.domain) }));
     }
   } else {
-    // For a proper centralizer the local ordinary Green matrix on geometric
-    // supports is invertible. A singleton support has uniform class indicator.
-    if (!expansion.uniform && (project || column.rationalClassCount > 1)) {
+    if (!expansion.uniform && project) {
       kind = 'uniform-projection';
     }
-    terms = uniformTerms(row, expansion, marked);
+    terms = torusTerms(row, expansion, marked, project);
   }
 
   function polynomialValue(size: number | bigint, k: Residues = [], j: Residues = []): Poly {

@@ -1,11 +1,9 @@
 # Ordinary characters of split G₂
 
 Use `splitG2Catalog` to select a dual Jordan label and a rational Jordan
-class before choosing a field. The catalog includes every series. A row
-with `uniform === true` gives the full irreducible on every class.
-All rows give the full value on unipotent classes, semisimple classes
-and mixed classes with a unique rational mark. See the [two remaining
-marked supports](#when-the-torus-sum-gives-the-irreducible).
+class before choosing a field. Every ordinary row has an
+`expression(column)` on every marked class. For the eight nonuniform
+rows, `uniformExpression(column)` gives the torus projection separately.
 
 ## A mixed class
 
@@ -80,6 +78,70 @@ $k$ first and the class tuple $j$ second to `polynomialValue` or
 `specialize`. Use `[]` for no parameters. Both methods validate both
 domains even if the sum is empty.
 
+## Rational marks
+
+Use `g.markedClass` to select a cyclic mark directly. It returns the same
+object as the corresponding `g.classFamily` call. For example, the two
+regular classes over an involution give opposite signs on the cuspidal
+Green row of SO₄.
+
+```ts
+const phi = g.characterFamily('G2', 'phi2,1');
+const plus = g.markedClass({ kind: 'involution', productSign: 1 });
+const minus = g.markedClass({ kind: 'involution', productSign: -1 });
+
+plus.label; // '2,2(11)'
+minus.label; // '2,2(2)'
+phi.expression(plus).specialize(13).toBigInt(); // 7n
+phi.expression(minus).specialize(13).toBigInt(); // -6n
+```
+
+The two symbolic values are $(1+q)/2$ and $(1-q)/2$. The Lang mark is
+$h^{-1}F(h)$ for the conjugate $h g_0 h^{-1}$. Use the short simple root
+$\alpha$ and long $\beta$ with the signs in [the root-coordinate formulas](https://github.com/darkl/TsChevie/blob/657aa03e1b6fcfaf246ad6621e40804a78a955b1/papers/exceptional/g2/marks.tex).
+
+| Input kind   | Meaning                                                         | Native labels in increasing exponent or positive sign first |
+| ------------ | --------------------------------------------------------------- | ----------------------------------------------------------- |
+| `involution` | $p\ne2$, `productSign` is $\chi_2(AB)$ on $\beta,2\alpha+\beta$ | `2,2(11)`, `2,2(2)`                                         |
+| `subregular` | $p=3$, same sign on the unipotent support                       | `G2(a1)`, `G2(a1)_(2)`                                      |
+| `order3`     | $p\ne3$, `exponent` is $j$ in the long A₂                       | `3(1)`, `3(E3)`, `3(E3^2)`                                  |
+| `regular`    | $p=2$, `trace` is $0,1$                                         | `G2`, `G2_(2)`                                              |
+| `regular`    | $p=3$, `trace` is $0,1,2$                                       | `G2`, `G2_(zeta3^2)`, `G2_(zeta3)`                          |
+
+For the long A₂ let $\epsilon=\pm1$ satisfy $q\equiv\epsilon\pmod3$.
+With $s=\lambda I_3$, $\lambda=\alpha(s)$ and upper entries
+$A=u_{12}, B=u_{23}$, use
+$\lambda^j=(B/A)^{(\epsilon q-1)/3}$. In the unitary case $B=A^q$
+and the exponent is negative. For a generator $\delta$ of order
+$q-\epsilon$ set `scalarPower` to $r$ with
+$\lambda=\delta^{r(q-\epsilon)/3}$. The following inputs work symbolically.
+
+- `{ kind: 'ratio', power: v, scalarPower: r }` uses $B/A=\delta^v$ and
+  $j=\epsilon r v\bmod 3$.
+- `{ kind: 'determinant', power: t, scalarPower: r, origin: j0 }` uses
+  conjugation by determinant $\delta^t$ from the reference mark $j_0$.
+  Then $j=j_0-\epsilon r t\bmod 3$.
+
+With actual root entries, `g.classFromRoots(q, arithmetic, coordinates)`
+computes the same class using a `G2RootArithmetic<T>` field adapter. Supply
+`A,B` for the signs, `A,B,lambda` for order three, or `Z,P` for a regular
+trace. For the trace, scale both simple coordinates to one and factor
+as $N X_\alpha$. Read $Z,P$ on $\beta+\alpha,\beta+p\alpha$ in the
+divided-power basis. The mark is $\operatorname{Tr}_{q/p}(P-Z)$.
+This makes the characteristic-three traces **0, 2, 1** in native column order.
+
+### Comparing cubic generators
+
+`g.cubicLabels(first)` returns the three classes in order $0,f,-f$
+and the two complex unipotent characters in order $f,-f$, where $f$
+is the supplied first nonreal exponent `1` or `2`. Reversing the
+generator reverses both pairs. The intrinsic row `G2[zeta3]` uses
+$\omega=\exp(2\pi i/3)$. Use `'enomoto-yamada'` in characteristic
+two for the printed $B_2(i)$ representatives with $j=\epsilon i$.
+For Enomoto's $A_{52}$ supply $\operatorname{Tr}(\zeta)$.
+Hiss leaves the first nonreal class free, so an external comparison
+requires that choice.
+
 ## Calculation and normalization
 
 Use the long-first simple root basis of `rootdatum('G2')`. The group and
@@ -125,14 +187,11 @@ permutation. The positive degree fixes the overall sign. These are the
 type A uniform Jordan decomposition formulas. For the identity dual
 point the six principal Fourier rows give the uniform projection.
 
-## When the torus sum gives the irreducible
+## The torus projection and the individual values
 
-`uniformExpression` selects the torus sum. Use `expression` for the
-strongest available value. On the identity semisimple series of classes
-it includes the [native unipotent table](green-values.md) with all
-nonprincipal contributions. For other semisimple parts, a single
-rational class over a geometric support suffices to evaluate **any**
-ordinary irreducible by its uniform projection.
+When `row.uniform` is true, both methods agree on every class. On
+a mixed class the torus projection of any row gives the class-size
+weighted mean over rational marks on its geometric support.
 
 To see this, fix a nonidentity semisimple point $s$ and a rational
 maximal torus $T$ of its connected centralizer $C$. In the character
@@ -157,18 +216,23 @@ proper centralizers. Hence the indicator of each support in this
 semisimple series is uniform. Pairing with the indicator recovers the
 class-size weighted mean of any row over its rational marks.
 
-For a singleton this mean is the desired value. With two or three marks
-the class sizes on each support are equal, so the projection gives their
-arithmetic mean. The eight nonuniform unipotent rows still require
-the nonprincipal almost-character contributions on the following columns.
-Here `expression` returns `kind === 'uniform-projection'`.
+For a singleton this mean is the desired value. On each of the two
+remaining mixed supports the class sizes agree. The mean omits the
+quadratic contrast $D=q\chi_2(AB)$ over an involution and the cubic
+contrasts $C_i=q\omega^{ij}$ for $i=1,2$ over a long A₂ point.
+Both types of contrast vanish outside their indicated regular support.
 
-| Semisimple part | Local regular unipotent marks | Field condition |
-| --------------- | ----------------------------- | --------------- |
-| `involution`    | `2,2(11)`, `2,2(2)`           | odd $q$         |
-| `order3`        | `3(1)`, `3(E3)`, `3(E3^2)`    | $3\nmid q$      |
+For native unipotent row $a$ and the zero-based integer Fourier matrix
+$F$ of the [split provider](https://github.com/darkl/TsChevie/blob/657aa03e1b6fcfaf246ad6621e40804a78a955b1/src/unipotent/exceptional/G2Provider.ts),
+`expression` adds $(F_{a,6}D+F_{a,8}C_1+F_{a,9}C_2)/6$ on mixed classes.
+These terms come from the SO₄ and cyclic type A Green functions.
+On pure unipotent classes the [native values](green-values.md) already
+include all four nonprincipal terms, including the subregular one.
 
 ## References and checks
+
+- [_Rational Jordan classes and the four cuspidal almost characters of split G₂(q)_](https://github.com/darkl/TsChevie/blob/657aa03e1b6fcfaf246ad6621e40804a78a955b1/papers/exceptional/g2/g2.pdf),
+  §§2–5, gives the marks, Fourier normalization and [comparison conventions](https://github.com/darkl/TsChevie/blob/657aa03e1b6fcfaf246ad6621e40804a78a955b1/docs/exceptional-theory/split-g2.md).
 
 - P. Deligne and G. Lusztig, _Representations of reductive groups over
   finite fields_, Ann. of Math. 103 (1976), Theorem 4.2.
@@ -176,6 +240,9 @@ Here `expression` returns `kind === 'uniform-projection'`.
   Annals of Mathematics Studies 107 (1984), Jordan decomposition and
   Fourier transforms. See also the [Green data sources](provenance.md).
 - [GenericCharacterTables.jl, split G₂](https://oscar-system.github.io/GenericCharacterTables.jl/stable/tables_list/#table-type-g_2)
-  and the [eight reference sources](https://github.com/oscar-system/GenericCharacterTables.jl/tree/406ba0d0bc69f8738a03e81a145b96335608d47f/data/Tables/G2).
+  and the [eight reference sources](https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables/G2).
   The degree and class-length multisets, mixed coefficients and torus
   phase orbits give checks independent of absolute row numbering.
+  The eight-row Fourier transform agrees on all 234 class-type
+  columns, including all 936 nonprincipal coefficients. Full ordinary
+  Gram matrices are checked exactly at $q=2,3,4,5$.

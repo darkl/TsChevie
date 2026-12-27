@@ -130,7 +130,7 @@ function representatives(domain: G2ParameterDomain, size: number) {
   return [...chosen.values()];
 }
 
-function checkUniformGram(field: SplitG2Field, size: number) {
+function checkOrdinaryGram(field: SplitG2Field, size: number) {
   const g = splitG2Catalog(field);
   const columns = g.classes.flatMap((c) =>
     representatives(c.domain, size).map((j) => ({
@@ -139,19 +139,17 @@ function checkUniformGram(field: SplitG2Field, size: number) {
       length: c.classSize.evaluate(size).toBigInt(),
     })),
   );
-  const rows = g.characters
-    .filter((r) => r.uniform)
-    .flatMap((r) =>
-      representatives(r.domain, size).map((k) => {
-        return columns.map(({ c, j }) => {
-          const x = r.expression(c).specialize(size, k, j);
-          expect(x.b.isZero).toBe(true);
-          return x.a;
-        });
-      }),
-    );
+  const rows = g.characters.flatMap((r) =>
+    representatives(r.domain, size).map((k) => {
+      return columns.map(({ c, j }) => {
+        const x = r.expression(c).specialize(size, k, j);
+        expect(x.b.isZero).toBe(true);
+        return x.a;
+      });
+    }),
+  );
   const order = g.order.evaluate(size).toBigInt();
-  expect(rows).toHaveLength(columns.length - 8);
+  expect(rows).toHaveLength(columns.length);
   for (const [i, row] of rows.entries()) {
     for (let j = 0; j <= i; j++) {
       const product = row.reduce(
@@ -167,9 +165,11 @@ function checkUniformGram(field: SplitG2Field, size: number) {
   }
 }
 
-it('gives an exact uniform-row Gram matrix at the smallest fields', () => {
-  checkUniformGram({ characteristic: 2, qMod3: 2 }, 2);
-  checkUniformGram({ characteristic: 3 }, 3);
+it('gives the full ordinary Gram matrix including the q=2,3 boundaries', () => {
+  checkOrdinaryGram({ characteristic: 2, qMod3: 2 }, 2);
+  checkOrdinaryGram({ characteristic: 3 }, 3);
+  checkOrdinaryGram({ characteristic: 2, qMod3: 1 }, 4);
+  checkOrdinaryGram({ characteristic: 0, qMod3: 2 }, 5);
 });
 
 it('checks the actual rational orbits of both domains against the symbolic multiplicities', () => {

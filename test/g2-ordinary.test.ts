@@ -7,21 +7,11 @@ import {
   splitG2Catalog,
   type SplitG2Field,
 } from '../src/index.js';
-import { g2MixedLiteratureRows } from './fixtures/G2Literature.ts';
+import { g2Branches, g2MixedLiteratureRows } from './fixtures/G2Literature.ts';
 
-// GenericCharacterTables.jl, 406ba0d0bc69f8738a03e81a145b96335608d47f,
-// data/Tables/G2/G2.*.jl, chardegree, classlength, classsums and charsums.
-// Keep unordered degrees for the equal-degree pairs, with no generator choice.
 const branches: readonly [string, SplitG2Field, number, number][] = [
-  ['01', { characteristic: 2, qMod3: 1 }, 4, 32],
-  ['02', { characteristic: 2, qMod3: 2 }, 8, 88],
+  ...g2Branches,
   ['02 boundary', { characteristic: 2, qMod3: 2 }, 2, 16],
-  ['101', { characteristic: 3, qMod4: 1 }, 9, 107],
-  ['103', { characteristic: 3, qMod4: 3 }, 3, 23],
-  ['111', { characteristic: 0, qMod3: 1, qMod4: 1 }, 13, 204],
-  ['113', { characteristic: 0, qMod3: 1, qMod4: 3 }, 7, 72],
-  ['121', { characteristic: 0, qMod3: 2, qMod4: 1 }, 5, 44],
-  ['123', { characteristic: 0, qMod3: 2, qMod4: 3 }, 11, 152],
 ];
 
 const phi3 = q.pow(2).add(q).add(1);
@@ -361,7 +351,7 @@ for (const [branch, field] of branches) {
       for (const label of ['2,2(11)', '2,2(2)']) {
         const column = catalog.classFamily('involution', label);
         expect(column.rationalClassCount).toBe(2);
-        const projection = row.expression(column);
+        const projection = row.uniformExpression(column);
         expect(projection.kind).toBe('uniform-projection');
         expect(
           new Fraction(1, 2).equals(projection.terms[0].coefficient.toRationalPolynomial()),
@@ -381,7 +371,7 @@ for (const [branch, field] of branches) {
       for (const label of ['3(1)', '3(E3)', '3(E3^2)']) {
         const column = catalog.classFamily('order3', label);
         expect(column.rationalClassCount).toBe(3);
-        const projection = row.expression(column);
+        const projection = row.uniformExpression(column);
         expect(projection.kind).toBe('uniform-projection');
         const mean = new Fraction(residueSign(field.qMod3), 3);
         expect(mean.equals(projection.terms[0].coefficient.toRationalPolynomial())).toBe(true);

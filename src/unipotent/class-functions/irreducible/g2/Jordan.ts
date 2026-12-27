@@ -16,7 +16,7 @@ import {
   type ExactSymbolicValueTable,
   type ExactValueTableOptions,
 } from '../../../green/ValueTables.js';
-import { cyclicTypeAComponentNames } from '../../../type-a/CyclicTypeAData.js';
+import { nativeMark, type G2ClassMark } from './Marks.js';
 import { so4RootTuples } from '../../../type-d/so4/SO4Data.js';
 import {
   group,
@@ -35,6 +35,8 @@ export interface G2ClassFamily {
   readonly multiplicity: Fraction;
   /** Number of rational marks on this geometric support for one semisimple orbit. */
   readonly rationalClassCount: number;
+  /** Intrinsic cyclic mark on a quadratic or cubic support. Other classes use the native label. */
+  readonly mark: G2ClassMark | undefined;
   readonly semisimple: boolean;
   readonly classSize: Fraction;
   readonly centralizerOrder: LaurentPolynomial;
@@ -157,17 +159,62 @@ function localGreen(domain: G2ParameterDomain, data: Ambient) {
   return undefined;
 }
 
+interface Contrast {
+  /** Native Fourier column D, C₁ or C₂. U occurs only in the full unipotent table. */
+  readonly index: 6 | 8 | 9;
+  readonly value: Poly;
+}
+
+// Both SL₃ and SU₃ have all three rational components on this branch.
+// The generic unitary table has one regular column. Its two primitive
+// local systems are q times the C₃ character, exactly as for the split
+// datum (relative rank zero). Keep the unitary table for every ordinary row.
+function componentTable(domain: G2ParameterDomain, table: ExactSymbolicValueTable | undefined) {
+  if (domain.series === 'order3' && table?.columnNames.includes('3')) {
+    const uc = unipotentClasses(domain.centralizer.W, domain.field.characteristic);
+    return greenTable(uc, { exact: true });
+  }
+  return table;
+}
+
+function mixedContrasts(
+  mark: G2ClassMark | undefined,
+  table: ExactSymbolicValueTable | undefined,
+  column: number,
+): Contrast[] {
+  if (table === undefined) {
+    return [];
+  }
+  function local(green: ExactSymbolicValueTable, name: string, index: Contrast['index']): Contrast {
+    const row = green.rowNames.indexOf(name);
+    if (row < 0) {
+      throw new Error(`Missing G₂ centralizer Green row ${name}`);
+    }
+    return { index, value: green.scalar[row][column] };
+  }
+
+  if (mark?.kind === 'involution') {
+    return [local(table, 'cuspidal', 6)];
+  }
+  if (mark?.kind === 'order3') {
+    return [local(table, 'order3^1:cuspidal', 8), local(table, 'order3^2:cuspidal', 9)];
+  }
+  return [];
+}
+
 export interface MarkedClass {
   readonly family: G2ClassFamily;
   readonly column: number;
+  readonly contrasts: readonly Contrast[];
   positions(action: Matrix): readonly Position[];
 }
 
 /** Induce each local rational class size and retain the ordinary Green row in each rational position. */
 export function markedClasses(domain: G2ParameterDomain, data: Ambient): readonly MarkedClass[] {
   const table = localGreen(domain, data);
+  const components = componentTable(domain, table);
   const order = connectedOrderPolynomial(domain.centralizer);
-  const index = data.order.divExact(order);
+  const centralizerIndex = data.order.divExact(order);
   const positions = rationalPositions(localTerms(domain, data.rows, table));
   const result: MarkedClass[] = [];
   const { series, multiplicity } = domain;
@@ -182,22 +229,29 @@ export function markedClasses(domain: G2ParameterDomain, data: Ambient): readonl
       local = new Fraction(size);
     }
 
-    // The generic unitary provider combines the regular SL3 classes. Here
-    // 3 divides q+1, so they have three equal sizes and identical ordinary Green rows.
-    let marks = [name];
-    if (series === 'order3' && name === '3') {
-      marks = cyclicTypeAComponentNames(3).classes.map((mark) => '3(' + mark + ')');
-    }
-    let rationalClassCount = marks.length;
-    if (table !== undefined) {
+    // The unitary provider combines a support into one column. Match that
+    // support in the component table and divide its size equally. All other
+    // providers already give one column and one size per rational mark.
+    let componentColumns = [column];
+    let rationalClassCount = 1;
+    if (table !== undefined && components !== undefined) {
       const [support] = table.classes[column];
-      rationalClassCount *= table.classes.filter(([index]) => index === support).length;
+      const fibre = components.classes.flatMap(([id], i) => (id === support ? [i] : []));
+      rationalClassCount = fibre.length;
+      if (table !== components) {
+        componentColumns = fibre;
+      }
     }
-    const denominator = local.denominator * BigInt(marks.length);
-    const classSize = new Fraction(index.mul(local.numerator), denominator);
+    const denominator = local.denominator * BigInt(componentColumns.length);
+    const classSize = new Fraction(centralizerIndex.mul(local.numerator), denominator);
     const centralizerOrder = order.mul(denominator).divExact(local.numerator);
-    for (const label of marks) {
+
+    for (const componentColumn of componentColumns) {
+      const label = components?.columnNames[componentColumn] ?? name;
+      const index = components?.classes[componentColumn][1] ?? 0;
+      const mark = nativeMark(domain, rationalClassCount, index);
       const family = Object.freeze({
+        mark,
         series,
         label,
         domain,
@@ -210,6 +264,7 @@ export function markedClasses(domain: G2ParameterDomain, data: Ambient): readonl
       result.push({
         family,
         column,
+        contrasts: mixedContrasts(mark, components, componentColumn),
         positions(action: Matrix): readonly Position[] {
           return (positions.get(String(action)) ?? []).map(({ action, row }) => ({
             action,
@@ -275,12 +330,17 @@ function dualLabels(domain: G2ParameterDomain, data: Ambient): LocalCharacter[] 
   }));
 }
 
+interface NativeRow {
+  readonly values: readonly Poly[];
+  readonly fourier: readonly number[];
+}
+
 export interface Expansion {
   readonly label: string;
   readonly uniform: boolean;
   readonly degree: Fraction;
   readonly tori: readonly WeightedTorus[];
-  readonly native: readonly Poly[] | undefined;
+  readonly native: NativeRow | undefined;
 }
 
 /** Weyl Fourier coefficients in the rational dual centralizer, normalized at the identity. */
@@ -316,9 +376,9 @@ export function expansions(domain: G2ParameterDomain, data: Ambient): readonly E
       }
     }
 
-    let native: readonly Poly[] | undefined;
+    let native: NativeRow | undefined;
     if (unipotentIndex !== undefined) {
-      native = data.values.scalar[unipotentIndex];
+      native = { values: data.values.scalar[unipotentIndex], fourier: fourier[unipotentIndex] };
     }
     const uniform = unipotentIndex === undefined || unipotentIndex < 2;
     return { label, uniform, tori, degree: new Fraction(sum, divisor), native };

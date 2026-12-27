@@ -21,6 +21,8 @@ export type {
 export { splitG2Catalog } from './irreducible/g2/Catalog.js';
 export type { G2CharacterFamily, SplitG2Catalog } from './irreducible/g2/Catalog.js';
 export type { G2ClassFamily } from './irreducible/g2/Jordan.js';
+export type { G2ClassMark, G2CubicLabels, G2MarkInput } from './irreducible/g2/Marks.js';
+export type { G2RootArithmetic, G2RootCoordinates } from './irreducible/g2/RootCoordinates.js';
 export type {
   G2ParameterDomain,
   G2PolynomialMatrix,

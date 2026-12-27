@@ -10,6 +10,8 @@ import {
   type SplitG2Field,
 } from './Parameters.js';
 import { characterExpression, type G2CharacterExpression } from './Theta.js';
+import { cubicLabels, markedClass, type G2CubicLabels, type G2MarkInput } from './Marks.js';
+import { rootMark, type G2RootArithmetic, type G2RootCoordinates } from './RootCoordinates.js';
 
 /** One ordinary irreducible per orbit of the given dual parameter domain. */
 export interface G2CharacterFamily {
@@ -21,8 +23,7 @@ export interface G2CharacterFamily {
   readonly degree: RationalLaurentPolynomial;
   /** True when the uniform formula gives the complete irreducible on every class. */
   readonly uniform: boolean;
-  /** Full value for all uniform rows and on unipotent or singleton columns.
-   * On remaining mixed classes, kind distinguishes the average over rational marks. */
+  /** Full irreducible value, including the quadratic and cubic corrections on marked classes. */
   expression(column: G2ClassFamily): G2CharacterExpression;
   /** Retain only the ordinary torus contribution, including on unipotent columns. */
   uniformExpression(column: G2ClassFamily): G2CharacterExpression;
@@ -37,6 +38,27 @@ export interface SplitG2Catalog {
   readonly characters: readonly G2CharacterFamily[];
   /** Find the given rational unipotent mark in the indicated centralizer. */
   classFamily(series: G2Series, label: string): G2ClassFamily;
+  /**
+   * Select a class by its intrinsic product sign, trace or cyclic exponent.
+   * On long A₂ a ratio or determinant power may be supplied instead.
+   * @example g.markedClass({kind:'order3',exponent:1}); // 3(E3)
+   */
+  markedClass(input: G2MarkInput): G2ClassFamily;
+  /**
+   * Resolve normalized root entries over the supplied field, returning the same
+   * symbolic family as markedClass. Use the field size q even for entries over F_(q²).
+   */
+  classFromRoots<T>(
+    fieldSize: number | bigint,
+    arithmetic: G2RootArithmetic<T>,
+    coordinates: G2RootCoordinates<T>,
+  ): G2ClassFamily;
+  /**
+   * Order the cubic classes and characters using the specified first nonreal exponent.
+   * Use Tr(ζ) in Enomoto's characteristic-three convention. In characteristic two
+   * 'enomoto-yamada' uses q modulo three on both sides.
+   */
+  cubicLabels(first: 1 | 2 | 'enomoto-yamada'): G2CubicLabels;
   /** Find the indicated unipotent character of the dual centralizer. */
   characterFamily(series: G2Series, label: string): G2CharacterFamily;
 }
@@ -112,7 +134,7 @@ export function splitG2Catalog(branch: SplitG2Field): SplitG2Catalog {
       );
     }
   }
-  return Object.freeze({
+  const catalog: SplitG2Catalog = {
     group,
     field,
     order: data.order,
@@ -124,5 +146,19 @@ export function splitG2Catalog(branch: SplitG2Field): SplitG2Catalog {
     characterFamily(series: G2Series, label: string): G2CharacterFamily {
       return lookup(characters, series, label);
     },
-  });
+    markedClass(input: G2MarkInput): G2ClassFamily {
+      return markedClass(field, classes, input);
+    },
+    classFromRoots<T>(
+      size: number | bigint,
+      arithmetic: G2RootArithmetic<T>,
+      input: G2RootCoordinates<T>,
+    ): G2ClassFamily {
+      return catalog.markedClass(rootMark(field, size, arithmetic, input));
+    },
+    cubicLabels(first: 1 | 2 | 'enomoto-yamada'): G2CubicLabels {
+      return cubicLabels(catalog, first);
+    },
+  };
+  return Object.freeze(catalog);
 }

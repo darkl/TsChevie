@@ -1,4 +1,4 @@
-import { finiteField } from '../../../../algebra/FiniteField.js';
+import { finiteField, type FiniteField } from '../../../../algebra/FiniteField.js';
 import { LaurentPolynomial as Polynomial, ZERO, q } from '../../../../algebra/LaurentPolynomial.js';
 import {
   equalMatrices,
@@ -64,6 +64,20 @@ export interface G2ParameterDomain {
     fieldSize: number | bigint,
     residues?: readonly (number | bigint)[],
   ): readonly Rational[];
+}
+
+/** Check a concrete prime power against a symbolic split G₂ branch. */
+export function splitG2Field(field: SplitG2Field, size: number | bigint): FiniteField {
+  const actual = finiteField(size, field.characteristic);
+  if (
+    (field.characteristic === 0 && actual.characteristic <= 3) ||
+    (field.characteristic !== 3 && actual.q % 3n !== BigInt(field.qMod3)) ||
+    ('qMod4' in field && actual.q % 4n !== BigInt(field.qMod4))
+  ) {
+    throw new RangeError('Field size conflicts with the split G2 branch');
+  }
+
+  return actual;
 }
 
 export const group = rootdatum('G2');
@@ -251,14 +265,7 @@ function domain(
       size: number | bigint,
       residues: readonly (number | bigint)[] = [],
     ): readonly Rational[] {
-      const actual = finiteField(size, field.characteristic);
-      if (
-        (field.characteristic === 0 && actual.characteristic <= 3) ||
-        (field.characteristic !== 3 && actual.q % 3n !== BigInt(field.qMod3)) ||
-        ('qMod4' in field && actual.q % 4n !== BigInt(field.qMod4))
-      ) {
-        throw new RangeError('Field size conflicts with the split G2 branch');
-      }
+      const actual = splitG2Field(field, size);
       if (residues.length !== chart.moduli.length) {
         throw new RangeError('Expected one G2 residue per cyclic modulus');
       }

@@ -1378,14 +1378,14 @@ Use `splitG2Catalog` with the characteristic and residue conditions, then
 select a row and class from that catalog. The orbit multiplicities, class
 sizes, degrees, Green coefficients and torus exponents remain symbolic.
 
-`row.uniform` certifies full values on every class for the trivial and
-Steinberg characters and all proper dual centralizer series. The other
-eight unipotent rows give full values on unipotent and semisimple classes
-and on mixed classes with a unique rational mark. Only the two regular
-unipotent marks above an involution and the three above an order-three
-point still require the nonprincipal contributions. On those columns,
-these eight rows give the [mean over the rational marks](g2-character-values.md#when-the-torus-sum-gives-the-irreducible)
-with `kind: 'uniform-projection'`.
+`row.expression(column)` gives the individual irreducible on every
+marked class. For the eight nonuniform rows it includes the quadratic
+and cubic contributions over involutions and long A₂ points. Use
+[`markedClass`](g2-character-values.md#rational-marks) to select a product
+sign, cubic exponent or bad-prime trace without fixing the field size.
+`classFromRoots` takes normalized root coordinates over a supplied field.
+`cubicLabels` transports a comparison generator on both classes and rows.
+`uniformExpression` isolates the torus sum for comparison.
 
 [Small Ree groups](ree-g2.md) use `reeG2Catalog()` at $Q=3^{2m+1}$
 for $m\geq 0$. Choose a Ward label or a regular torus family on each

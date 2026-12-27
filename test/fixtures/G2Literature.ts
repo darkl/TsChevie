@@ -1,3 +1,4 @@
+import type { SplitG2Field } from '../../src/index.js';
 import type { ExactIntegerPolynomialData } from './canonical.ts';
 
 /** Public mathematical controls; reference PDFs and generic-table source stay outside Git. */
@@ -100,3 +101,17 @@ export const g2GenericRowEntry = Object.freeze({
   centralizerOrder: { valuation: 3, coefficients: ['-1', '1'] },
   degree: { valuation: 0, coefficients: ['1', '-1', '-1', '2', '-1', '-1', '1'] },
 });
+
+// GenericCharacterTables.jl, 406ba0d0bc69f8738a03e81a145b96335608d47f,
+// data/Tables/G2/G2.*.jl, chardegree, classlength, classsums and charsums.
+// Keep unordered degrees for the equal-degree pairs, with no generator choice.
+export const g2Branches: readonly [string, SplitG2Field, number, number][] = [
+  ['01', { characteristic: 2, qMod3: 1 }, 4, 32],
+  ['02', { characteristic: 2, qMod3: 2 }, 8, 88],
+  ['101', { characteristic: 3, qMod4: 1 }, 9, 107],
+  ['103', { characteristic: 3, qMod4: 3 }, 3, 23],
+  ['111', { characteristic: 0, qMod3: 1, qMod4: 1 }, 13, 204],
+  ['113', { characteristic: 0, qMod3: 1, qMod4: 3 }, 7, 72],
+  ['121', { characteristic: 0, qMod3: 2, qMod4: 1 }, 5, 44],
+  ['123', { characteristic: 0, qMod3: 2, qMod4: 3 }, 11, 152],
+];
