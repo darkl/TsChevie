@@ -2,26 +2,26 @@ import {
   adjointE6JordanCatalog,
   type E6Character,
   type E6JordanClass,
-} from '../irreducible/e6/Jordan.js';
+} from '../../irreducible/e6/Jordan.js';
 import {
   cubicE6Catalog,
   type CubicE6Character,
   type CubicE6Class,
-} from '../irreducible/e6/cubic/Catalog.js';
-import type { E6ClassFamily } from '../irreducible/e6/Catalog.js';
-import type { AdjointE6Field, E6ParameterDomain } from '../irreducible/e6/Parameters.js';
-import { evenE7Catalog } from '../irreducible/e7/Catalog.js';
-import type { EvenE7Domain } from '../irreducible/e7/Domains.js';
-import { polynomial } from './Exact.js';
-import { coordinate } from './Primary.js';
-import { chart, fixedCentre, rationalMatrix, affineValue, torusCatalog } from './Tori.js';
+} from '../../irreducible/e6/cubic/Catalog.js';
+import type { E6ClassFamily } from '../../irreducible/e6/Catalog.js';
+import type { AdjointE6Field, E6ParameterDomain } from '../../irreducible/e6/Parameters.js';
+import { evenE7Catalog } from '../../irreducible/e7/Catalog.js';
+import type { EvenE7Domain } from '../../irreducible/e7/Domains.js';
+import { polynomial } from '../Exact.js';
+import { coordinate } from '../Primary.js';
+import { chart, fixedCentre, rationalMatrix, affineValue, torusCatalog } from '../Tori.js';
 import type {
   OrdinaryE6Mark,
   OrdinaryE6Group,
   OrdinaryE7Group,
   OrdinaryExceptionalCentre,
-} from './ExceptionalTypes.js';
-import type { OrdinaryCharacterSelector, OrdinaryInput, OrdinaryMark } from './Types.js';
+} from './Types.js';
+import type { OrdinaryCharacterSelector, OrdinaryInput, OrdinaryMark } from '../Types.js';
 
 type E6Entry = E6Character | E6JordanClass | CubicE6Character | CubicE6Class;
 

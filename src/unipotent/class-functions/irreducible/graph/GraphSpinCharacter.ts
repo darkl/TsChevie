@@ -23,6 +23,10 @@ import type {
 import { rootTwo } from '../elliptic/SpinCycleExpansion.js';
 import { graphTransform, type GraphSpinWeight } from './GraphSpinWeights.js';
 
+interface PullbackMarks extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'> {
+  pullbackSpinor?(): Sign;
+}
+
 type Sums = readonly [Polynomial, Polynomial];
 
 /** Resolve both SO restrictions in the marked order, including a cyclic component of order four. */
@@ -64,7 +68,7 @@ export function resolveGraph<T extends { readonly contribution: Polynomial }>(
 
 /** Pull back by h₀. Without odd chains the SO class stays fixed but its two Ω classes need a comparison of proper conjugators. */
 export function graphPullback<
-  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'> & { pullbackSpinor?(): Sign },
+  P extends PullbackMarks,
   T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
 >(
   vector: SpinLift,
@@ -82,7 +86,7 @@ export function graphPullback<
 /** Transport each coefficient before combining determinant monomials. */
 export function graphPullbackTerms<
   V extends SpinLiftShape,
-  P extends Pick<GraphSpinPoint, 'spinor' | 'conjugateSpinor'> & { pullbackSpinor?(): Sign },
+  P extends PullbackMarks,
   T extends { readonly contribution: Polynomial; readonly induction: Polynomial },
 >(
   vector: V,

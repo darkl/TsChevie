@@ -16,8 +16,8 @@ import type {
   OrdinarySpinChoices,
 } from './Types.js';
 
-// On the odd positive space a partition can admit several connected
-// origins. Keep the comparison separate from the Cayley determinants.
+/** On the odd positive space a partition can admit several connected
+ * origins. Keep the comparison separate from the Cayley determinants. */
 export function connected(primary: SignedSpinPacketPoint['primary'], residue: number) {
   const comparisons: ConnectedComparison[] = [];
   const column: { plusOne?: string; minusOne?: string } = {};
@@ -197,15 +197,20 @@ export class Comparisons {
   diagonal(): 0 | 1 {
     return this.#select('diagonal-cocycle', {}, [0, 1] as const, this.#choices.diagonalCocycle);
   }
+
   /** Retain chain identities and the independent spinor comparison at each subgroup element. */
-  subgroup(test: MixedSpinTest, residue: number): MixedSpinTestMarks {
+  subgroup(
+    test: MixedSpinTest,
+    residue: number,
+  ): MixedSpinTestMarks & {
+    readonly comparisons: MixedComparisons<ExchangedSpinStart>;
+  } {
     const { column, comparisons } = connected(test.primary, residue);
     for (const { slot, choices } of comparisons) {
       column[slot] = this.#select('subgroup-column', { test, slot }, choices);
     }
     const spinor = this.#select('subgroup-spinor', test, signs);
-    const marked = { column, spinor, comparisons: this.#mixed(test) };
-    return marked;
+    return { column, spinor, comparisons: this.#mixed(test) };
   }
 
   /** Compare the local frames in the nonlifting quotient torus. */

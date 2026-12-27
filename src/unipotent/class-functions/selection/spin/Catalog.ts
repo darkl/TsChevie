@@ -1,5 +1,4 @@
 import { spinDomain, type SpinImage } from '../../irreducible/spin-catalog/CatalogDomain.js';
-import { connected } from './Comparisons.js';
 import {
   spinClassCatalog,
   type SpinClassFamily,
@@ -8,7 +7,11 @@ import {
   spinCharacterCatalog,
   type SpinCharacterFamily,
 } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
-import { samePool, type OrbitCoordinate } from '../../irreducible/spin-catalog/DualOrbits.js';
+import {
+  orbitCounts,
+  samePool,
+  type OrbitCoordinate,
+} from '../../irreducible/spin-catalog/DualOrbits.js';
 import { coordinate, capacity } from '../Primary.js';
 import { polynomial } from '../Exact.js';
 import { selector, type Entry } from '../Selection.js';
@@ -19,7 +22,6 @@ import {
   cyclicStarts,
   negativeReturns,
 } from '../../irreducible/spin-catalog/half-spin/NegativeFrobenius.js';
-import { orbitCounts } from '../../irreducible/spin-catalog/DualOrbits.js';
 import type { HalfSpinRowFamily } from '../../irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
 import type {
   HalfSpinClassFamily,
@@ -27,7 +29,7 @@ import type {
 } from '../../irreducible/spin-catalog/half-spin/ClassTypes.js';
 import { quotientSources } from '../../irreducible/spin-catalog/rows/Selection.js';
 import type { OrdinaryCharacterSelector } from '../Types.js';
-
+import { connected } from './Comparisons.js';
 import type { SelectionSpinGroup, SpinSelectionMark } from './Types.js';
 
 function shape(coords: readonly OrbitCoordinate[], multiplier: 0 | 1) {
@@ -68,6 +70,7 @@ function returns(coords: readonly OrbitCoordinate[]) {
     .join(' ');
 }
 
+/** One ordered restriction, with the Clifford label on the full quotient. */
 export interface SpinRow {
   readonly sources: readonly SpinCharacterFamily[];
   readonly member: number;
@@ -101,7 +104,7 @@ function kernel(g: Group) {
 function* spectrum(g: Group): Generator<SpinRow, void, undefined> {
   const catalog = spinCharacterCatalog(g.dimension, g.qMod8, g.form);
   if (g.kind === 'half-spin') {
-    for (const rational of catalog.halfSpinFamilies(g.quotient)) {
+    for (const rational of catalog.halfSpinFamilies(g.quotient, g.coveringSign)) {
       yield { sources: rational.sources, member: rational.label.member, rational };
     }
     return;
@@ -211,6 +214,7 @@ function* rows(g: Group): Generator<Entry<SpinRow>, void, undefined> {
     };
   }
 }
+
 function projected(
   g: Group,
   family: SpinClassFamily,
@@ -255,6 +259,7 @@ function projected(
     centralizerOrder: polynomial(native.centralizerOrder),
   };
 }
+
 function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
   const data = spinClassCatalog(g.dimension, g.qMod8, g.form);
   if (g.kind !== 'half-spin') {
@@ -263,7 +268,7 @@ function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
     }
     return;
   }
-  for (const f of data.halfSpinFamilies(g.quotient)) {
+  for (const f of data.halfSpinFamilies(g.quotient, g.volume)) {
     if (f.volume === 0) {
       yield projected(g, f.image, f);
       continue;
@@ -271,7 +276,10 @@ function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
     const { fixed, orientation, orderFourPartition, negation, stabilizer, marks } = f;
     const { coordinates } = cyclicStarts(f);
     const { capacities } = orbitCounts(coordinates, 1, f.residue);
-    const parts = ['nonlifting', returns(f.coordinates)];
+    const parts = ['nonlifting'];
+    if (f.coordinates.length > 0) {
+      parts.push(returns(f.coordinates));
+    }
     if (orderFourPartition.length > 0) {
       parts.push('i[' + orderFourPartition.join() + ']');
     }
@@ -320,6 +328,9 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     }
   }
   if ('characteristic' in g) {
+    if ('volume' in g || 'coveringSign' in g) {
+      throw new RangeError('At two the central isogeny is bijective on rational points');
+    }
     return orthogonalSelector(
       { kind: 'orthogonal', group: 'SO', dimension, form, characteristic: 2 },
       undefined,
@@ -327,6 +338,14 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     );
   }
   spinDomain(dimension, g.qMod8, form);
+  if (g.kind === 'half-spin') {
+    if (g.volume !== undefined && g.volume !== 0 && g.volume !== 1) {
+      throw new RangeError('Choose the fused image (0) or the nonlifting coset (1)');
+    }
+    if (g.coveringSign !== undefined && g.coveringSign !== 1 && g.coveringSign !== -1) {
+      throw new RangeError('The covering sign must be 1 or −1');
+    }
+  }
   if (g.sector !== undefined && !['unsplit', 'split', 'all'].includes(g.sector)) {
     throw new RangeError('Choose all restrictions, split packets or unsplit rows');
   }

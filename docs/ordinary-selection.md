@@ -61,26 +61,27 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 
 ## Choosing a family
 
-| Group input                                                              | Families and parameters                                                                                                                                                                                            |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gl`, `gu` with `dimension`                                              | All primary profiles on both sides. The unitary action is $x\mapsto x^{-q}$. Odd lengths $d$ use norm one over the degree-$d$ subfield.                                                                            |
-| `sl`, `su`, `psl`, `psu`, `pgl`, `pgu` with `dimension` and `fieldIndex` | Special groups, their finite projective images and the full rational adjoint groups.                                                                                                                               |
-| `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                           |
-| `sp` with `rank` and `characteristic`                                    | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                                 |
-| `gsp`, `psp`, `pgsp` with `rank` and `characteristic`                    | [Similitudes, finite images and rational adjoints](#symplectic-similitudes-and-central-quotients). For odd fields set `characteristic: 0` and `qMod4: 1` or `3`. At two use `characteristic: 2` alone.             |
-| `orthogonal` with `group`, `dimension`, `form` and field branch          | [Orthogonal frames and scalar descent](#orthogonal-frames-and-scalar-descent) for isometries, similitudes, finite images and full rational quotients in both characteristics.                                      |
-| `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist.           |
-| `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                                     |
-| `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'`   | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
-| `suzuki`                                                                 | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                          |
-| `g2`                                                                     | Split G₂. Characteristic 0 means $p>3$. Give `qMod3` except at three. In odd characteristic an omitted `qMod4` leaves the quadratic phase symbolic.                                                                |
-| `ree-g2` with `mParity`                                                  | [²G₂](ree-g2.md) at $Q=3^{2m+1}$. The parity of $m$ fixes the sign at the pinned representative $B(1)$.                                                                                                            |
-| `ree-f4` with `mParity`                                                  | [²F₄](ree-f4.md) at $Q=2^{2m+1}$. Both branches include the signed Suzuki returns and the isolated unitary labels.                                                                                                 |
-| `f4` with `qMod12`                                                       | [Split F₄](f4-semisimple.md#ordinary-character-values) on the nine prime-power residues. Select the two Smith charts independently.                                                                                |
-| `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                            |
-| `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                                    |
-| `e7` with `isogeny`, `characteristic: 2` and `qMod3`                     | `adjoint` or `simply-connected`. The residue modulo three is 2 for odd field exponents and 1 for even.                                                                                                             |
-| `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                                        |
+| Group input                                                              | Families and parameters                                                                                                                                                                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gl`, `gu` with `dimension`                                              | All primary profiles on both sides. The unitary action is $x\mapsto x^{-q}$. Odd lengths $d$ use norm one over the degree-$d$ subfield.                                                                  |
+| `sl`, `su`, `psl`, `psu`, `pgl`, `pgu` with `dimension` and `fieldIndex` | Special groups, their finite projective images and the full rational adjoint groups.                                                                                                                     |
+| `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                 |
+| `sp` with `rank` and `characteristic`                                    | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                       |
+| `gsp`, `psp`, `pgsp` with `rank` and `characteristic`                    | [Similitudes, finite images and rational adjoints](#symplectic-similitudes-and-central-quotients). For odd fields set `characteristic: 0` and `qMod4: 1` or `3`. At two use `characteristic: 2` alone.   |
+| `orthogonal` with `group`, `dimension`, `form` and field branch          | [Orthogonal frames and scalar descent](#orthogonal-frames-and-scalar-descent) for isometries, similitudes, finite images and full rational quotients in both characteristics.                            |
+| `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist. |
+| `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                           |
+| `spin`, `omega`, `pomega` with `dimension` and `form`                    | [Ordered restrictions and central images](#spin-coordinates-and-comparison-marks) in both Witt forms. Use `qMod8` in odd characteristic or `characteristic: 2`.                                          |
+| `half-spin-image`, `half-spin` with `quotient: 0` or `1`                 | [The two half-spin lattices](#half-spin-images-and-rational-quotients) in split dimension divisible by four, starting at eight. Use the same field options as for Spin.                                  |
+| `suzuki`                                                                 | Full fixed groups $q=2^{2m+1}$, including $q=2$. Optional `mParity` restricts the branch.                                                                                                                |
+| `g2`                                                                     | Split G₂. Characteristic 0 means $p>3$. Give `qMod3` except at three. In odd characteristic an omitted `qMod4` leaves the quadratic phase symbolic.                                                      |
+| `ree-g2` with `mParity`                                                  | [²G₂](ree-g2.md) at $Q=3^{2m+1}$. The parity of $m$ fixes the sign at the pinned representative $B(1)$.                                                                                                  |
+| `ree-f4` with `mParity`                                                  | [²F₄](ree-f4.md) at $Q=2^{2m+1}$. Both branches include the signed Suzuki returns and the isolated unitary labels.                                                                                       |
+| `f4` with `qMod12`                                                       | [Split F₄](f4-semisimple.md#ordinary-character-values) on the nine prime-power residues. Select the two Smith charts independently.                                                                      |
+| `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                  |
+| `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                          |
+| `e7` with `isogeny`, `characteristic: 2` and `qMod3`                     | `adjoint` or `simply-connected`. The residue modulo three is 2 for odd field exponents and 1 for even.                                                                                                   |
+| `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                              |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
 `id` as an opaque key scoped to its group, field branch and side. IDs
@@ -461,6 +462,15 @@ selects a cubic unipotent return separately from its torus chart.
 
 ### Spin coordinates and comparison marks
 
+For Spin, Ω and PΩ start at dimension three. Choose `form: 'split'` in
+odd dimension. In even dimension choose either Witt form. At two the
+central isogenies are bijections on rational points and the selector
+uses the SO parameters. In odd characteristic choose `qMod8` from
+1, 3, 5 and 7. The default includes all rows. Set `sector: 'split'` to
+browse individual members of split restrictions or `'unsplit'` to
+browse restrictions that stay irreducible. The `packet` mark records
+the ordered pair and the spinor sign within that pair.
+
 The two sides use [four-set coordinates](spin-assembly.md). For a slot
 of degree $d$ and sign $s$, let $M=q^d-s$ and
 $\mu=\text{multiplier}/(q-1)$ in turns. Its start is
@@ -483,6 +493,96 @@ from each slot's `choices`. A type-B Cayley partition can have several
 connected SO labels. A comparison fixes the reference used by the Green
 column. The signs of a covering lift, spinor transport and the proper
 orthogonal frame remain separate.
+
+Call `nextComparison(selection)` after choosing the connected columns.
+A request gives a local position, an ID and its choices. Write the
+chosen value to `selection.spin.answers[request.id]` and repeat
+until the result is `null`. Keep these answers with this pair. For
+example, a chain test can need several subgroup spinor signs, each
+with its own connected column. Use `spin.transport` only when one
+sign applies to every transported reference. Individual answers take
+precedence. The [primitive sign tests](mixed-spin.md#later-primitive-signs)
+remain polynomial until specialization. An `absoluteGauss` factor uses
+the normalized Gauss sum for the absolute trace, which can vary within
+a single residue class.
+
+### Half-spin images and rational quotients
+
+`half-spin-image` divides the finite Spin group by the specified kernel.
+`half-spin` takes all rational points of the algebraic quotient. For odd
+fields the latter fuses image classes under the diagonal action
+(`volume: 0`) and adds a nonlifting coset (`volume: 1`). Omitting `volume`
+includes both. A stable row has two extensions distinguished by their
+`clifford` sign. A pair interchanged by the action induces a single row
+that vanishes on the nonlifting coset. The optional `coveringSign`
+filters rows by their central sign. At two omit these filters.
+
+The following example selects a staircase row in dimension twelve and
+the negative lift of the $[5,1]$ return. The two filters open the
+faithful central sector and the nonlifting coset directly.
+
+```ts
+import { ordinaryCharacterSelector } from 'tschevie';
+
+const group = ordinaryCharacterSelector({
+  kind: 'half-spin',
+  dimension: 12,
+  form: 'split',
+  quotient: 0,
+  qMod8: 3,
+  sector: 'split',
+  coveringSign: -1,
+  volume: 1,
+});
+const row = group
+  .characters()
+  .items.find(
+    (r) =>
+      r.marks.some((m) => m.kind === 'packet' && m.label.exceptional?.join() === '3,2,1') &&
+      r.marks.some(
+        (m) => m.kind === 'clifford' && m.label.kind === 'extension' && m.label.sign === 1,
+      ),
+  )!;
+const column = group
+  .classes()
+  .items.find(
+    (c) =>
+      c.domain.kind === 'four-sets' &&
+      c.domain.nonlifting?.orderFourPartition.join() === '5,1' &&
+      c.domain.nonlifting.marks.lift === -1 &&
+      c.domain.nonlifting.marks.spinor === 1,
+  )!;
+const pair = { characterId: row.id, classId: column.id };
+const { value } = group.expression(pair);
+if (value.kind === 'generic') {
+  console.log(value.terms.items[0].phase.kind);
+}
+console.log(group.specialize(pair, { fieldSize: 3 }).a.coefficients.join());
+```
+
+```text
+half-spin
+-3
+```
+
+The domain records both the kernel's lattice index and its killed
+volume. For a `spin-frame` alternative test the character digits
+against the indicated affine congruence modulo four. When present,
+`orientation` tests the parity of the separate affine form on class
+digits. The class lifting bit, a local determinant cut and the diagonal
+cocycle answer different questions. Preserve all requested comparisons.
+
+In a `half-spin` phase sum the products of the two logarithms and
+`factor` in turns before exponentiating. The [quotient pairing](spin-character-catalog.md)
+uses orbit logarithms $q^j x-\mu/2$ with an extra $1/2$ on a negative
+side and $j/2$ on the class side, reduced modulo one. A `residue`
+denotes the actual digit and a `shift` denotes
+$(d\bmod 2)/(2(sq^d-1))$. Apply the indicated rotation and Gauss
+factors. For a vector extension the `spin` phase instead uses
+$\mu=1/(q-1)$, $c=\mu/2$ and `a0`, `a1`, … from
+`domain.nonlifting.returns` in order. Add $c$ to the specified class
+start, adding $1/2$ for a negative return. A null index uses $1/4$
+as its start. The power of the multiplier already cancels the scalar.
 
 ## Paging
 
@@ -516,11 +616,6 @@ The [ordinary coverage matrix](ordinary-coverage.md) lists the native
 routes beyond this selector. The following tasks concern parameter
 generation and transfer to the shared interface.
 
-- Split Spin restrictions need the ordered packet member and the
-  reference comparisons on its Levi positions. Half-spin extensions
-  also need the diagonal matching and independent lifting and Levi
-  obstructions. The native [half-spin catalogs](half-spin-classes.md)
-  distinguish the image from the full rational group.
 - Triality with central tori and [odd E₇](e7-odd.md) use their native
   inputs. In odd E₇, transfer the fused class, diagonal lift, relative
   triple sign and half-spin comparisons when present.

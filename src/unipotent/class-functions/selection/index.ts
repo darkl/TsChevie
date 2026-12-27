@@ -1,12 +1,20 @@
 import { orthogonalSelector } from './orthogonal/Values.js';
-export type * from './orthogonal/Types.js';
-import { tits } from './Tits.js';
-import { exceptionalCentres } from './ExceptionalCentres.js';
-export type * from './ExceptionalTypes.js';
+import { tits } from './exceptional/Tits.js';
+import { exceptionalCentres } from './exceptional/Centres.js';
 import { symplecticSelector } from './symplectic/Values.js';
-export type * from './symplectic/Types.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { typeA } from './type-a/Catalog.js';
+import { spin } from './spin/Catalog.js';
+import { reciprocal } from './Reciprocal.js';
+import { reeG2, reeF4, splitF4 } from './exceptional/F4AndRee.js';
+import { e8 } from './exceptional/E8.js';
+import { linear } from './Linear.js';
+import { orbital, splitG2 } from './Tori.js';
+import type { OrdinaryGroup, OrdinaryCharacterSelector, OrdinarySelectorOptions } from './Types.js';
+
+export type * from './orthogonal/Types.js';
+export type * from './exceptional/Types.js';
+export type * from './symplectic/Types.js';
 export type * from './type-a/Types.js';
 export type { OrdinaryTypeAInput } from './type-a/Branches.js';
 export {
@@ -14,14 +22,7 @@ export {
   ordinarySelectionGroups,
   type OrdinaryGroupChoice,
 } from './Field.js';
-import { spin } from './spin/Catalog.js';
 export type * from './spin/Types.js';
-import { reciprocal } from './Reciprocal.js';
-import { reeG2, reeF4, splitF4 } from './Exceptional.js';
-import { e8 } from './E8.js';
-import { linear } from './Linear.js';
-import { orbital, splitG2 } from './Tori.js';
-import type { OrdinaryGroup, OrdinaryCharacterSelector, OrdinarySelectorOptions } from './Types.js';
 export type * from './Types.js';
 
 // A worker can receive stale options when the user switches groups.
@@ -48,7 +49,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   spin: spinOptions,
   omega: spinOptions,
   pomega: spinOptions,
-  'half-spin': [...spinOptions, 'quotient'],
+  'half-spin': [...spinOptions, 'quotient', 'volume', 'coveringSign'],
   'half-spin-image': [...spinOptions, 'quotient'],
   plane: ['group', 'form', 'qMod4'],
   suzuki: ['mParity'],

@@ -20,7 +20,16 @@ import type {
   OrdinarySpinPrimitive,
   OrdinarySpinAttachment,
 } from './Types.js';
+
 type Scalar = Extract<HalfSpinNonliftingFormula, { kind: 'vector' }>['scalar'];
+
+function signedCoefficient({ coefficient, sourceSign }: SpinReturnSign['lower'][number]) {
+  return {
+    coefficient: polynomial(coefficient),
+    ...(sourceSign !== undefined && { sourceSign: signRule(sourceSign) }),
+  };
+}
+
 function signRule(rule: SpinReturnSign): OrdinaryReturnSign {
   const { height, form, modulus, leading, lower } = rule;
   return {
@@ -28,10 +37,7 @@ function signRule(rule: SpinReturnSign): OrdinaryReturnSign {
     ...(form !== undefined && { form }),
     modulus: String(modulus),
     leading: polynomial(leading),
-    lower: lower.map(({ coefficient, sourceSign }) => ({
-      coefficient: polynomial(coefficient),
-      ...(sourceSign !== undefined && { sourceSign: signRule(sourceSign) }),
-    })),
+    lower: lower.map(signedCoefficient),
   };
 }
 
@@ -39,12 +45,7 @@ function attach(rule: SpinPairAttachment): OrdinarySpinAttachment {
   return {
     modulus: String(rule.modulus),
     transport: rule.transport,
-    reference: rule.reference.map((values) =>
-      values.map(({ coefficient, sourceSign }) => ({
-        coefficient: polynomial(coefficient),
-        ...(sourceSign !== undefined && { sourceSign: signRule(sourceSign) }),
-      })),
-    ),
+    reference: rule.reference.map((values) => values.map(signedCoefficient)),
   };
 }
 
@@ -82,6 +83,7 @@ function primitive(
     })),
   };
 }
+
 // Apply the ordinary affine weights to the compressed digits. The final
 // coordinate is one for both the faithful multiplier and fixed SO powers.
 function powers(weights: readonly SpinCharacterWeight[], term: FaithfulGSpinTerm, scalar?: Scalar) {

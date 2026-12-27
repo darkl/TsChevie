@@ -55,7 +55,8 @@ choosing a field size. The [ordinary character matrix](docs/ordinary-coverage.md
 lists the inputs for each family. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)
 shows how to select a field condition, a row and a marked class while
 keeping `q` free. When a restriction splits, keep the class marks that
-order the individual values.
+order the individual values. The [half-spin example](docs/ordinary-selection.md#half-spin-images-and-rational-quotients)
+selects a row and a nonlifting class before specializing the result.
 
 | Family                          | Calculation                                                                                                                                                                                                                                                                       | Data to keep with the class                                                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

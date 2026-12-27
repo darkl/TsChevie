@@ -1,5 +1,5 @@
-import { CyclotomicHalfPolynomial } from '../../../algebra/CyclotomicHalfPolynomial.js';
-import { ONE, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
+import { ONE, LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import {
   reeF4Boundary,
   type ReeF4Boundary,
@@ -7,12 +7,12 @@ import {
   type ReeF4BoundaryClass,
   type TitsCharacter,
   type TitsClass,
-} from '../irreducible/ree-f4/Boundary.js';
-import type { DeligneLusztigExpressionSpecialization } from '../symbolic/ExpressionTypes.js';
-import { polynomial } from './Exact.js';
-import { primary } from './Primary.js';
-import { selector, type Entry } from './Selection.js';
-import type { OrdinaryCharacterSelector, OrdinaryGroup } from './Types.js';
+} from '../../irreducible/ree-f4/Boundary.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import { polynomial } from '../Exact.js';
+import { primary } from '../Primary.js';
+import { selector, type Entry } from '../Selection.js';
+import type { OrdinaryCharacterSelector, OrdinaryGroup } from '../Types.js';
 
 function parent({ family, residues }: ReeF4BoundaryClass | ReeF4BoundaryCharacter) {
   return { type: family.domain.type, label: family.label, residues: residues.map(String) };

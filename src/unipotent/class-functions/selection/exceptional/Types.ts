@@ -1,6 +1,6 @@
-import type { E6InvolutionMark } from '../irreducible/e6/Jordan.js';
-import type { CubicE6Group, E6Third } from '../irreducible/e6/cubic/Fibres.js';
-import type { OrdinaryCentreDomain, OrdinaryChart, OrdinaryRationalMatrix } from './Types.js';
+import type { E6InvolutionMark } from '../../irreducible/e6/Jordan.js';
+import type { CubicE6Group, E6Third } from '../../irreducible/e6/cubic/Fibres.js';
+import type { OrdinaryCentreDomain, OrdinaryChart, OrdinaryRationalMatrix } from '../Types.js';
 
 /** Split or twisted E₆, with 0 denoting odd characteristic. In characteristic three use qMod3 = 0. */
 export type OrdinaryE6Group = {

@@ -255,10 +255,10 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
       }
     }
   }
-  for (const kind of ['half-spin', 'half-spin-image'] as const) {
+  for (const target of [{ kind: 'half-spin' }, { kind: 'half-spin-image' }] as const) {
     const size = { key: 'dimension', minimum: 8, step: 4 } as const;
     for (const quotient of [0, 1] as const) {
-      const frame = { kind, quotient, dimension: 8, form: 'split' } as const;
+      const frame = { ...target, quotient, dimension: 8, form: 'split' } as const;
       add({ ...frame, characteristic: 2 }, size);
       for (const qMod8 of [1, 3, 5, 7] as const) {
         add({ ...frame, qMod8 }, size);

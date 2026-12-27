@@ -61,8 +61,10 @@ Start with [the symbolic selector](ordinary-selection.md). Call
 formula terms. It covers split and unitary type A, including finite projective images,
 rational adjoints and intermediate central presentations. It also covers
 Sp, GSp, PSp, PGSp, the orthogonal planes, SO, O, GSO, GO, their finite
-projective images and rational quotients in both characteristics, unsplit restrictions
-for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
+projective images and rational quotients in both characteristics,
+[Spin, Ω and PΩ](ordinary-selection.md#spin-coordinates-and-comparison-marks),
+[both half-spin images and full quotients](ordinary-selection.md#half-spin-images-and-rational-quotients),
+Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
 ²E₆, E₇ in characteristic two and E₈.
 The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
@@ -107,10 +109,9 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  include the packet ordering and reference comparisons for split Spin
-  restrictions and the obstruction marks for half-spin. Triality with a
-  central torus and the fused odd E₇ classes and comparison marks still
-  use their native selectors.
+  are the central torus and generator comparisons in triality and the
+  fused classes and relative signs in odd E₇. Use the native expressions
+  for these inputs and for general regular embeddings with extra tori.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
   the chosen references. External numbering also needs generator

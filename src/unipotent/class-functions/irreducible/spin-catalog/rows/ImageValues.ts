@@ -22,13 +22,14 @@ import type {
   HalfSpinRowFamily,
   HalfSpinRowMarks,
 } from './HalfSpinRowTypes.js';
+import { projectionDeterminant } from '../classes/ClassLabels.js';
 import { ordinaryExponents } from './Selector.js';
 import type { SpinCharacterFamily } from './SpinCharacterCatalog.js';
 
 function members(
   family: HalfSpinRowFamily,
   source: SpinCharacterFamily,
-  cocycle?: 0 | 1,
+  marks: HalfSpinRowMarks,
 ): number[] {
   const { label, quotient, residue } = family;
   if (label.kind === 'extension') {
@@ -37,6 +38,7 @@ function members(
   if (label.partner !== undefined) {
     return [label.member, label.partner];
   }
+  const cocycle = marks.diagonalCocycle;
   if (source.source.kind === 'paired' && cocycle !== undefined) {
     const centre = signedSpinCentre({ ...source.source.label, diagonalCocycle: cocycle }, residue);
     const partner = halfSpinKernel(centre, quotient)?.orbits?.find(
@@ -59,7 +61,7 @@ export function imageFormula(
   marks: HalfSpinRowMarks,
   comparisons?: Pick<HalfSpinRowMarks, 'calibrationPoint'>,
 ): HalfSpinImageFormula {
-  const { residue, dimension } = family;
+  const { residue } = family;
   const {
     projection,
     marks: { spinor, lift },
@@ -109,14 +111,35 @@ export function imageFormula(
       }
       return { kind: 'sum', source, terms };
     }
-    const indices = members(family, source, marks.diagonalCocycle);
+  }
+  return restrictionFormula(source, members(family, source, marks), point, comparisons);
+}
+
+/** Evaluate one or more ordered members on a marked Spin class before any
+ * scalar quotient. The determinant comes from the actual vector form. */
+export function restrictionFormula(
+  source: SpinCharacterFamily,
+  indices: readonly number[],
+  point: SignedSpinPacketPoint,
+  comparisons?: Pick<HalfSpinRowMarks, 'calibrationPoint'>,
+): HalfSpinImageFormula {
+  const { source: data, dimension, residue, form } = source;
+  if (data.kind === 'paired') {
     const expression = signedSpinPacketExpression(data.label, point, residue, comparisons);
     return { kind: 'packet', source, expression, members: indices };
   }
-  const frame = { odd: false, domain: { dimension }, ...quadraticSigns(BigInt(residue)) };
+  const frame = {
+    domain: { dimension },
+    odd: dimension % 2 !== 0,
+    determinant: projectionDeterminant(source),
+    ...quadraticSigns(BigInt(residue)),
+  };
   const { ordinary } = packetPoint(frame, point);
-  const group = rootdatum('so', dimension);
-  const summands = members(family, source).map((i) => {
+  let group: Parameters<typeof orthogonalCharacterExpression>[0] = rootdatum('so', dimension);
+  if (form === 'nonsplit') {
+    group = rootdatum('so-', dimension);
+  }
+  const summands = indices.map((i) => {
     if (data.kind === 'vector') {
       return vectorSpinCharacterExpression(
         orthogonalCharacterExpression(group, data.rows[i], ordinary.vector),

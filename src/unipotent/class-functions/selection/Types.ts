@@ -9,7 +9,7 @@ import type {
   OrdinaryE6Mark,
   OrdinaryTitsDomain,
   OrdinaryExceptionalCentre,
-} from './ExceptionalTypes.js';
+} from './exceptional/Types.js';
 import type {
   OrdinarySymplecticGroup,
   OrdinarySymplecticClass,
@@ -302,7 +302,7 @@ export interface OrdinaryTerm {
   readonly phase: OrdinaryPhase;
 }
 
-/** Mutually exclusive field branches. Every page is a sum, even if terms have equal phases. */
+/** Mutually exclusive field or marked-frame branches. Every page is a sum, even if terms have equal phases. */
 export type OrdinaryValue =
   | { readonly kind: 'generic'; readonly terms: OrdinaryPage<OrdinaryTerm> }
   | {
@@ -353,7 +353,7 @@ export interface OrdinaryCharacterSelector {
   /** Page the normalizer action on the ambient point columns of an affine or Smith chart. */
   normalizer(id: string, page?: OrdinaryPageRequest): OrdinaryPage<OrdinaryRationalMatrix>;
   /** Ask for the next missing local Spin mark after selecting any connected columns.
-   * Copy the chosen value to spin.answers[request.id] and repeat up to null. */
+   * Set `spin.answers[request.id]` to one of the choices and repeat until the result is null. */
   nextComparison(selection: OrdinarySelection): SpinComparisonRequest | null;
   /** Prepare the actual value, paging the phase sum separately from the two catalogs. */
   expression(selection: OrdinarySelection, terms?: OrdinaryPageRequest): OrdinaryExpression;

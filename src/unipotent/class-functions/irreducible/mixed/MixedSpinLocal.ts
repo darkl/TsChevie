@@ -36,9 +36,11 @@ const one = new Polynomial([1]);
  * reference cases have been exhausted. */
 export interface MixedComparisons<P> {
   transportTuple(tuple: MixedSpinPosition<P>): PairedSpinTransport;
-  complete: NonNullable<MixedSpinPoint['complete']>;
-  completeVacuum: NonNullable<MixedSpinPoint['completeVacuum']>;
+  readonly complete: NonNullable<MixedSpinPoint['complete']>;
+  readonly completeVacuum: NonNullable<MixedSpinPoint['completeVacuum']>;
 }
+
+/** Shared numeric and symbolic marks in the prescribed eigenvalue frame. */
 export interface MixedMarks<P>
   extends Pick<MixedSpinPoint, 'spinor' | 'transport' | 'complete' | 'completeVacuum'> {
   readonly comparisons?: MixedComparisons<P>;
@@ -153,11 +155,13 @@ function assignment<P>(
       vector,
       {
         complete(flag: PairedSpinFlag) {
-          const complete = point.completeVacuum ?? point.comparisons?.completeVacuum;
-          if (complete === undefined) {
+          if (point.completeVacuum !== undefined) {
+            return point.completeVacuum(flag);
+          }
+          if (point.comparisons === undefined) {
             throw new RangeError('Supply the proper completion and family for the empty seed');
           }
-          return complete(flag);
+          return point.comparisons.completeVacuum(flag);
         },
       },
       count,

@@ -1,29 +1,29 @@
-import { springerMarks } from '../irreducible/e8/Marks.js';
-import { oddPrime } from '../irreducible/e8/odd/Fields.js';
-import type { EvenE8Green } from '../irreducible/e8/Green.js';
+import { springerMarks } from '../../irreducible/e8/Marks.js';
+import { oddPrime } from '../../irreducible/e8/odd/Fields.js';
+import type { EvenE8Green } from '../../irreducible/e8/Green.js';
 import {
   cyclic,
   jordan,
   rows,
   type EvenE8Character,
   type EvenE8Class,
-} from '../irreducible/e8/Catalog.js';
+} from '../../irreducible/e8/Catalog.js';
 import {
   domainPairs,
   type EvenE8Branch,
   type EvenE8Domain,
   type EvenE8Series,
   type EvenE8ClassFamily,
-} from '../irreducible/e8/Domains.js';
-import { evenE8Green } from '../irreducible/e8/Green.js';
-import { evenE8Character } from '../irreducible/e8/Values.js';
-import { marks, type OddE8Class } from '../irreducible/e8/odd/Catalog.js';
-import { oddE8Green, type OddE8Field } from '../irreducible/e8/odd/Green.js';
-import { oddE8Character } from '../irreducible/e8/odd/Values.js';
-import { polynomial } from './Exact.js';
-import { selector } from './Selection.js';
-import { chart, fixedCentre, torus } from './Tori.js';
-import type { OrdinaryGroup, OrdinaryMark } from './Types.js';
+} from '../../irreducible/e8/Domains.js';
+import { evenE8Green } from '../../irreducible/e8/Green.js';
+import { evenE8Character } from '../../irreducible/e8/Values.js';
+import { marks, type OddE8Class } from '../../irreducible/e8/odd/Catalog.js';
+import { oddE8Green, type OddE8Field } from '../../irreducible/e8/odd/Green.js';
+import { oddE8Character } from '../../irreducible/e8/odd/Values.js';
+import { polynomial } from '../Exact.js';
+import { selector } from '../Selection.js';
+import { chart, fixedCentre, torus } from '../Tori.js';
+import type { OrdinaryGroup, OrdinaryMark } from '../Types.js';
 
 type Branch = EvenE8Branch | OddE8Field;
 type E8 = Extract<OrdinaryGroup, { kind: 'e8' }>;

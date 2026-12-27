@@ -1,13 +1,13 @@
-import { reeG2Catalog, type ReeG2ClassFamily } from '../irreducible/ree-g2/Catalog.js';
-import type { ReeG2ClassMark } from '../irreducible/ree-g2/Marks.js';
-import { reeF4Catalog } from '../irreducible/ree-f4/Catalog.js';
-import { reeOrbitActions } from '../irreducible/ree-f4/Parameters.js';
-import { inField } from '../irreducible/ree-f4/Tori.js';
-import { suzukiSign, unitaryExponent } from '../irreducible/ree-f4/Green.js';
-import { splitF4OrdinaryCatalog } from '../irreducible/f4/Ordinary.js';
-import type { F4JordanClass } from '../irreducible/f4/Jordan.js';
-import { polynomial } from './Exact.js';
-import type { OrdinaryGroup, OrdinaryMark, OrdinaryReeField } from './Types.js';
+import { reeG2Catalog, type ReeG2ClassFamily } from '../../irreducible/ree-g2/Catalog.js';
+import type { ReeG2ClassMark } from '../../irreducible/ree-g2/Marks.js';
+import { reeF4Catalog } from '../../irreducible/ree-f4/Catalog.js';
+import { reeOrbitActions } from '../../irreducible/ree-f4/Parameters.js';
+import { inField } from '../../irreducible/ree-f4/Tori.js';
+import { suzukiSign, unitaryExponent } from '../../irreducible/ree-f4/Green.js';
+import { splitF4OrdinaryCatalog } from '../../irreducible/f4/Ordinary.js';
+import type { F4JordanClass } from '../../irreducible/f4/Jordan.js';
+import { polynomial } from '../Exact.js';
+import type { OrdinaryGroup, OrdinaryMark, OrdinaryReeField } from '../Types.js';
 import {
   chart,
   fixedCentre,
@@ -16,7 +16,7 @@ import {
   residues,
   torus,
   torusCatalog,
-} from './Tori.js';
+} from '../Tori.js';
 
 /** Derive labels from the pinned B(1) frame on the selected parity branch. */
 export function reeG2(group: OrdinaryReeField) {

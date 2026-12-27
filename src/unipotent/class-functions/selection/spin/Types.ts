@@ -20,22 +20,38 @@ interface SpinFrame {
   readonly form: 'split' | 'nonsplit';
 }
 
-type SpinTarget =
-  | (SpinFrame & { readonly kind: 'spin' | 'omega' | 'pomega' })
-  | {
-      readonly dimension: number;
-      readonly form: 'split';
-      readonly kind: 'half-spin' | 'half-spin-image';
-      readonly quotient: 0 | 1;
-    };
+type SpinTarget = SpinFrame & { readonly kind: 'spin' | 'omega' | 'pomega' };
 
-/** A finite central image or the full rational half-spin group. The optional
- * sector filters odd-field restrictions from the regular embedding. */
-export type SelectionSpinGroup = SpinTarget &
-  (
-    | { readonly characteristic: 2 }
-    | { readonly qMod8: 1 | 3 | 5 | 7; readonly sector?: 'all' | 'split' | 'unsplit' }
-  );
+interface HalfSpinFrame {
+  readonly dimension: number;
+  readonly form: 'split';
+  /** Index of the half-spin weight lattice. The killed volume is recorded separately. */
+  readonly quotient: 0 | 1;
+}
+
+interface OddSpinBranch {
+  readonly qMod8: 1 | 3 | 5 | 7;
+  /** Filter restrictions before Clifford extension or induction. */
+  readonly sector?: 'all' | 'split' | 'unsplit';
+}
+
+/** A finite central image or the full rational half-spin group. The two
+ * optional filters on the full quotient open independent native streams. */
+export type SelectionSpinGroup =
+  | (SpinTarget & (OddSpinBranch | { readonly characteristic: 2 }))
+  | (HalfSpinFrame & {
+      readonly kind: 'half-spin' | 'half-spin-image';
+      readonly characteristic: 2;
+    })
+  | (OddSpinBranch & HalfSpinFrame & { readonly kind: 'half-spin-image' })
+  | (OddSpinBranch &
+      HalfSpinFrame & {
+        readonly kind: 'half-spin';
+        /** Zero for the fused image and one for the nonlifting coset. */
+        readonly volume?: 0 | 1;
+        /** Central sign of the row on the surviving covering involution. */
+        readonly coveringSign?: Sign;
+      });
 
 /** Marks on a comparison in a local position, with large integer and
  * rational coordinates written in decimal or fractional notation. */

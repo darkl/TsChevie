@@ -1,20 +1,15 @@
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { quadraticSigns } from '../../irreducible/signed/SignedSpinDomain.js';
-import { orthogonalCharacterExpression } from '../../irreducible/orthogonal/OrthogonalCharacterExpression.js';
-import {
-  vectorSpinCharacterExpression,
-  VectorSpinCharacterExpression,
-} from '../../irreducible/assembly/VectorSpinCharacter.js';
-import { faithfulGSpinCharacterExpression } from '../../irreducible/spin-expressions/FaithfulGSpinCharacter.js';
+import { VectorSpinCharacterExpression } from '../../irreducible/assembly/VectorSpinCharacter.js';
 import { vectorPhaseTerms } from '../../irreducible/spin-exchange/ExchangeOrdinary.js';
-import { signedSpinPacketExpression } from '../../irreducible/spin-exchange/ExchangedSpinPacket.js';
-import { packetPoint } from '../../irreducible/spin-packets/PacketShape.js';
 import type { FaithfulSpinPacketTerm } from '../../irreducible/spin-packets/PacketTerms.js';
-import { projectionDeterminant } from '../../irreducible/spin-catalog/classes/ClassLabels.js';
 import type { SpinClassFamily } from '../../irreducible/spin-catalog/classes/SpinClassCatalog.js';
 import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
 import { satisfies } from '../../irreducible/spin-catalog/rows/Selection.js';
-import { imageFormula, imagePolynomial } from '../../irreducible/spin-catalog/rows/ImageValues.js';
+import {
+  imageFormula,
+  imagePolynomial,
+  restrictionFormula,
+} from '../../irreducible/spin-catalog/rows/ImageValues.js';
 import type {
   HalfSpinImageFormula,
   HalfSpinRowMarks,
@@ -36,7 +31,7 @@ function projected(
   selection: OrdinarySelection,
 ): HalfSpinImageFormula {
   const { member, rational } = row;
-  const { dimension, residue, form } = source;
+  const { dimension, residue } = source;
   const comparisons: Pick<HalfSpinRowMarks, 'calibrationPoint'> = {
     calibrationPoint: (t) => marks.subgroup(t, residue),
   };
@@ -44,63 +39,27 @@ function projected(
     if (!rational) {
       throw new Error('Expected a rational half-spin row');
     }
-    const { label } = rational;
-    const choices: HalfSpinRowMarks = { image: marks.image() };
-    if (label.kind === 'induced' && label.partner === undefined) {
-      return imageFormula(
-        rational,
-        source,
-        column,
-        {
-          ...choices,
-          get diagonalCocycle() {
-            return marks.diagonal();
-          },
-        },
-        comparisons,
-      );
-    }
+    const choices: HalfSpinRowMarks = {
+      image: marks.image(),
+      get diagonalCocycle() {
+        return marks.diagonal();
+      },
+    };
     return imageFormula(rational, source, column, choices, comparisons);
   }
   const {
     projection,
     marks: { spinor, lift },
   } = column;
-  const data = source.source;
-  const odd = dimension % 2 !== 0;
   const { column: fixed } = connected(projection.primary, residue);
   const point = {
+    ...marks.image(),
     ...projection,
     spinor,
     lift,
-    ...(odd && { column: { ...fixed, ...selection.columns } }),
+    ...(dimension % 2 !== 0 && { column: { ...fixed, ...selection.columns } }),
   };
-  if (data.kind === 'paired') {
-    const expression = signedSpinPacketExpression(
-      data.label,
-      { ...marks.image(), ...point },
-      residue,
-      comparisons,
-    );
-    return { kind: 'packet', source, expression, members: [member] };
-  }
-  const frame = {
-    domain: { dimension },
-    odd,
-    determinant: projectionDeterminant(column),
-    ...quadraticSigns(BigInt(residue)),
-  };
-  const { ordinary } = packetPoint(frame, point);
-  let group: Parameters<typeof orthogonalCharacterExpression>[0] = rootdatum('so', dimension);
-  if (form === 'nonsplit') {
-    group = rootdatum('so-', dimension);
-  }
-  if (data.kind === 'vector') {
-    const vector = orthogonalCharacterExpression(group, data.rows[member], ordinary.vector);
-    return { kind: 'ordinary', source, summands: [vectorSpinCharacterExpression(vector)] };
-  }
-  const sum = faithfulGSpinCharacterExpression(group, data.rows[member], ordinary);
-  return { kind: 'ordinary', source, summands: [sum] };
+  return restrictionFormula(source, [member], point, comparisons);
 }
 
 function restrictions(formula: HalfSpinImageFormula): readonly FaithfulSpinPacketTerm[] {
@@ -180,6 +139,7 @@ function lifting(
   };
 }
 
+/** Prepare a marked image or nonlifting value and check all supplied position keys. */
 export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySelection): Prepared {
   const marks = new Comparisons(selection.spin);
   let value: Prepared;

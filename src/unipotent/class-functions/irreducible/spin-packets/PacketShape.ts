@@ -8,6 +8,7 @@ import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { SpinPacketPoint } from '../assembly/SpinPacket.js';
 import { mixedShape, type MixedSeries } from '../mixed/MixedSpinOrder.js';
+import type { MixedComparisons } from '../mixed/MixedSpinLocal.js';
 import type { MixedSpinPosition } from '../mixed/MixedSpinTypes.js';
 import { returnBlock } from '../ordinary-return/ReturnPoint.js';
 import {
@@ -67,7 +68,7 @@ export interface FaithfulSpinPacketPoint<Start = SpinPacketStart>
   > {
   readonly primary: readonly (SignedSpinFixed | SpinPacketOrbit)[];
   /** Use only for positions without an intrinsic reference. */
-  readonly comparisons?: import('../mixed/MixedSpinLocal.js').MixedComparisons<Start>;
+  readonly comparisons?: MixedComparisons<Start>;
   /** Resolve the proper pullback only when the two Ω classes need a choice. */
   pullbackSpinor?(): Sign;
   /** Supply tuple transport when one common sign does not specify the regular comparisons. */
