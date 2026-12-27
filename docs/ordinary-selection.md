@@ -585,11 +585,15 @@ zero. Normalizing the external transvection to the square class cancels
 the common $\kappa(2)$ and any simultaneous change of symplectic scale.
 
 On the five Spin₉ split-flag supports $9,531,522,441,22221$, use
-`ordinaryF4SpinClass(selector, partition, transport)`. Give a list of
-chain lengths and the [proper isometry](#matrix-comparisons) carrying the
-positive flag reference to the actual class in the same rational SO orbit.
-The spinor norm distinguishes the two columns labelled (1) and (z).
-This requires the positive reference in the chosen vector frame.
+`ordinaryF4SpinClass(selector, input)` with the [ordered inducing
+frame](#maximal-two-plane-flags) and one Jordan operator. The partition
+comes from the operator. The signed polynomial selects (1) or (z) by
+comparison with the entire first row of the split flag formula in
+[Proposition 8.2](../papers/exceptional/f4/local.tex), including the
+factor two at $531$. For a known positive reference one may also use
+`ordinaryF4SpinClass(selector, partition, transport)` with a proper
+isometry or a pair of operators. A vector partition alone leaves
+the split mark undetermined.
 
 The Tits subgroup uses `kind: 'tits'` and a fixed field of size two.
 Each `domain.parents` entry names its full-group torus type, label and
@@ -863,6 +867,72 @@ precedence. The [primitive sign tests](mixed-spin.md#later-primitive-signs)
 remain polynomial until specialization. An `absoluteGauss` factor uses
 the normalized Gauss sum for the absolute trace, which can vary within
 a single residue class.
+
+### Maximal two-plane flags
+
+On a fixed primary in dimension $4r$ or $4r+1$ supply a single
+`SpinSplitFlagInput` at the class reference. Use `spin.splitFlags.plusOne`
+or `spin.splitFlags.minusOne` as appropriate. On a nonlifting half-spin
+column use `plusOne` over $q^2$ for the exchanged pair. This supplies
+the flag spinors and maximal families for all the surviving maximal
+two-plane flags on that primary. A subgroup test or a nontrivial residual
+seed can have a different reference. The class's own spinor and covering
+lift still refer to the chosen representative.
+
+Use `gram`, `fieldSize` and one of `unipotent` or `cayley` in the
+[matrix convention](#matrix-comparisons) below. For $q=p^f$ with $f>1$
+supply `generator`, the self-adjoint matrix for multiplication by a field
+generator. The optional `origin` gives the ordered isotropic half of the
+inducing frame, one **row per vector over the local field**, in
+prime-field coordinates. In the standard basis it defaults to coordinate
+vectors $e_0,e_f,\ldots,e_{(m-1)f}$ with $m=\lfloor \dim V/2\rfloor$.
+The opposite end uses the image under reflection in a square line.
+For example, the following split five-space has flag value $q+1$ in
+the branch of 3.
+
+```ts
+const input = {
+  fieldSize: 3,
+  gram: [
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1],
+  ],
+  cayley: [
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, -1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+};
+const { positive } = spinSplitFlagValues(input);
+```
+
+`spinSplitFlagValues` gives separate `positive` and `negative` sums
+for the two ends in even dimension. In odd dimension `positive` holds
+the whole signed sum. Its name specifies the family, so **either sum
+can be negative**. The routine uses the surviving domain of distinct
+odd lengths with equal primitive signs. Each term uses the graded
+representatives in [the single-plane calculation](../papers/odd/spin/expansion.tex).
+On each perpendicular quotient the shift is $2(u-1)/(u+1)$. A regular
+plane contributes the ordered pair $(Lw,w)$ for that shift. The first
+line and both types of second-line graphs are retained with their signed
+polynomial weights. No enumeration of the field's flags is needed.
+
+For an already constructed ordered frame use `spinFlagCompletion`
+with `image` in the same row convention as `origin`. Align the intersection
+of the two frames and take complements of dimension $k$. Multiply the
+quadratic signs of both basis changes by the sign of the cross-pairing
+determinant on those complements and by $\kappa(-2)^k$. Indeed swapping
+a pair of isotropic vectors uses the reflection in their difference.
+In odd dimension and odd $k$, reflection in the remaining line restores
+properness and contributes $\kappa((-1)^m\det G)$. A different lift of
+the same flag through earlier planes acts by a unitriangular matrix.
+These computations fix the relative sign once the inducing pinning
+is given.
 
 ### Matrix comparisons
 

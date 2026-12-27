@@ -81,14 +81,76 @@ function change(rows: BigMatrix, scalar: BigMatrix, p: bigint): BigMatrix {
 // radical. In dimension n we have T^(p^a)=1 as soon as p^a≥n. Correct
 // X by T^((p^a−1)/2), which commutes with the source operator.
 function correct(s: Field, A: BigMatrix, B: BigMatrix): BigMatrix {
-  const { p, n, gram } = s;
+  const { p, gram } = s;
   const X = transpose(multiply(inverse(A, p), B, p));
   const T = multiply(inverse(gram, p), multiply(transpose(X), multiply(gram, X, p), p), p);
+  return multiply(X, inverseRoot(T, p), p);
+}
+
+function inverseRoot(T: BigMatrix, p: bigint): BigMatrix {
   let k = 1n;
-  while (k < BigInt(n)) {
+  while (k < BigInt(T.length)) {
     k *= p;
   }
-  return multiply(X, power(T, (k - 1n) / 2n, p), p);
+  return power(T, (k - 1n) / 2n, p);
+}
+
+/** One antidiagonal model per length in the current perpendicular
+ * quotient. Odd primitive lines must be distinct in length and have
+ * equal square class. At even lengths keep one hyperbolic pair. */
+export function standardChains(
+  s: Field,
+  L: BigMatrix,
+  partition: readonly number[],
+  excluded: BigMatrix,
+): Map<number, Chain> {
+  const { p, f, gram, alpha } = s;
+  const used = excluded.slice();
+  const result = new Map<number, Chain>();
+  let primitive: BigMatrix | undefined;
+  for (let i = 0; i < partition.length; i++) {
+    const length = partition[i];
+    const { first, second, pairing } = chain(s, L, length, used);
+    const rows = [...first, ...(second ?? [])];
+    used.push(...rows);
+    if (second) {
+      i++;
+    }
+    if (result.has(length)) {
+      continue;
+    }
+    // The antidiagonal part H and the actual Gram C agree on the
+    // primitive quotient. Thus H^−1 C is unipotent and commutes with
+    // the shift. Its inverse square root kills every lower pairing.
+    const C = multiply(multiply(rows, gram, p), transpose(rows), p);
+    const H = C.map((r, j) =>
+      r.map((x, k) => {
+        const a = Math.floor(j / f) % length;
+        const b = Math.floor(k / f) % length;
+        if (a + b === length - 1) {
+          return x;
+        }
+        return 0n;
+      }),
+    );
+    const correction = inverseRoot(multiply(inverse(H, p), C, p), p);
+    const model = multiply(transpose(correction), rows, p);
+    if (second) {
+      result.set(length, {
+        first: model.slice(0, first.length),
+        second: model.slice(first.length),
+        pairing,
+      });
+    } else {
+      primitive ??= pairing;
+      const ratio = multiply(inverse(pairing, p), primitive, p);
+      result.set(length, {
+        first: change(model, fieldRoot(ratio, alpha, p), p),
+        pairing: primitive,
+      });
+    }
+  }
+  return result;
 }
 
 /** Construct a proper rational conjugator between two orthogonal Jordan

@@ -11,7 +11,12 @@ import type { ExchangedSpinStart } from '../../irreducible/spin-packets/PacketAs
 import type { SignedSpinPacketPoint } from '../../irreducible/spin-exchange/ExchangeSpectrum.js';
 import type { HalfSpinTorusMarks } from '../../irreducible/spin-catalog/torus/ExpressionTypes.js';
 import type { HalfSpinRowMarks } from '../../irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
-import type { PairedSpinTransport } from '../../irreducible/paired/PairedSpinTypes.js';
+import type {
+  PairedSpinTransport,
+  PairedSpinFlag,
+} from '../../irreducible/paired/PairedSpinTypes.js';
+import type { SpinColumn } from './Catalog.js';
+import { splitCompletions } from './Split.js';
 import type {
   ConnectedComparison,
   SpinComparisonRequest,
@@ -77,13 +82,17 @@ export class Comparisons {
   readonly #choices: OrdinarySpinChoices;
   readonly #used = new Set<string>();
   readonly #source: SpinCharacterFamily;
-  #fieldSize?: bigint;
-  constructor(source: SpinCharacterFamily, input: OrdinarySpinChoices = {}) {
+  readonly #split: ReturnType<typeof splitCompletions>;
+  #fieldSize: bigint | undefined;
+  constructor(source: SpinCharacterFamily, column: SpinColumn, input: OrdinarySpinChoices = {}) {
     this.#source = source;
+    this.#split = splitCompletions(column, source.residue, input.splitFlags);
+    this.#fieldSize = this.#split.q;
     for (const key of Object.keys(input)) {
       if (
         ![
           'transport',
+          'splitFlags',
           'geometry',
           'answers',
           'conjugateLift',
@@ -170,6 +179,7 @@ export class Comparisons {
 
   /** Reject answers left over from a different pair or an inapplicable branch. */
   finish(): bigint | undefined {
+    this.#split.finish();
     for (const key of [
       ...Object.keys(this.#choices.answers ?? {}),
       ...Object.keys(this.#choices.geometry ?? {}),
@@ -191,7 +201,13 @@ export class Comparisons {
     );
   }
 
-  #flag(position: unknown) {
+  #flag(position: unknown, flag?: PairedSpinFlag) {
+    if (flag !== undefined) {
+      const mark = this.#split.mark(flag);
+      if (mark !== undefined) {
+        return mark;
+      }
+    }
     const sign = this.#select('flag-spinor', position, signs);
     const family = () => this.#select('flag-family', position, signs);
     return {
@@ -249,7 +265,8 @@ export class Comparisons {
           ...tuple.x.flat(),
         ]),
       complete: (flag) => this.#select('flag-spinor', { subgroup, triangular: flag }, signs),
-      completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }),
+      completeVacuum: (flag) =>
+        this.#flag({ subgroup, vacuum: flag }, subgroup === undefined ? flag : undefined),
     };
   }
 
@@ -265,10 +282,10 @@ export class Comparisons {
       free: {
         transport: (tuple) =>
           this.#regular({ free: tuple }, this.#cycles(tuple.primaries, tuple.cycles)),
-        complete: (flag) => this.#flag({ free: flag }),
+        complete: (flag) => this.#flag({ free: flag }, flag),
       },
       domino: {
-        complete: (flag) => this.#flag({ domino: flag }),
+        complete: (flag) => this.#flag({ domino: flag }, flag),
         transport: (tuple) =>
           this.#regular(
             { domino: tuple },
@@ -317,7 +334,7 @@ export class Comparisons {
   torus(): HalfSpinTorusMarks {
     return {
       complete: (flag) => this.#select('flag-spinor', { triangular: flag }, signs),
-      completeMaximal: (flag) => this.#flag({ maximal: flag }),
+      completeMaximal: (flag) => this.#flag({ maximal: flag }, flag),
       cut: (tuple) => this.#cut(tuple),
       family: (tuple) => this.#select('maximal-family', tuple, signs),
       transportTuple: (tuple) => {

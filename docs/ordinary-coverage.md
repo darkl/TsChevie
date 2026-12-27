@@ -160,8 +160,11 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    frames. The selector constructs proper transporters from compatible
    Jordan pairs with a unique spinor sign. Returned regular factors,
    diagonal comparisons and [the F₄ involution columns](ordinary-selection.md#exceptional-torus-parameters)
-   accept primary data. Deriving compatible local origins and the
-   embeddings of the inducing Levis from raw elements remains separate.
+   accept primary data. [Maximal two-plane flags](ordinary-selection.md#maximal-two-plane-flags)
+   on fixed spaces use one operator in an ordered inducing frame,
+   including the quadratic return and the Spin₉ split marks.
+   Nontrivial residual seeds and general embeddings of the inducing
+   Levis still need compatible references.
    In particular, [the two E₇ triples](e7-odd.md#two-active-triples)
    accept marked classical transports. Their normalization at the
    positive quartet origin still needs a separate comparison.

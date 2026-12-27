@@ -1,4 +1,5 @@
 import type { SpinComparisonGeometry } from '../transport/Comparisons.js';
+import type { SpinSplitFlagInput } from '../transport/SplitFlags.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { OrthogonalJordanCharacter } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
@@ -120,6 +121,13 @@ export interface SpinComparisonRequest {
 /** Supply a common transport only when the rational references agree on
  * every contributing tuple. Individual comparisons take precedence. */
 export interface OrdinarySpinChoices {
+  /** Actual local representatives at the class reference, one per
+   * fixed primary requiring a maximal two-plane flag. On a nonlifting
+   * column use plusOne over the quadratic return. */
+  readonly splitFlags?: {
+    readonly plusOne?: SpinSplitFlagInput;
+    readonly minusOne?: SpinSplitFlagInput;
+  };
   /** Isometries, Jordan operators, cuts and regular references indexed by request ID. */
   readonly geometry?: Readonly<Record<string, SpinComparisonGeometry>>;
   readonly answers?: Readonly<Record<string, string | number>>;

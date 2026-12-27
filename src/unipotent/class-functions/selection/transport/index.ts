@@ -1,4 +1,8 @@
+export { spinFlagCompletion, type SpinFlagMark, type SpinFlagSpace } from './Frames.js';
 import { integer } from '../Exact.js';
+import { positiveSpinColumn } from '../../irreducible/elliptic/SpinGreenSeries.js';
+import { spinSplitFlagValues, type SpinSplitFlagInput } from './SplitFlags.js';
+export { spinSplitFlagValues, type SpinSplitFlagInput };
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 export { spinJordanTransport, type SpinJordanPair };
 export { spinDiagonalCocycle, type SpinDiagonalInput, type SpinDiagonalPair } from './Diagonal.js';
@@ -55,6 +59,12 @@ export function spinCayleyColumn(
   ).orbit;
 }
 
+/** Recover the Spin₉ split mark from a single Jordan representative in
+ * the pinned inducing frame. No reference Jordan operator is required. */
+export function ordinaryF4SpinClass(
+  selector: OrdinaryCharacterSelector,
+  input: SpinSplitFlagInput,
+): OrdinaryFamily;
 /** Transport a positive split-flag Spin₉ reference over a proper isometry.
  * The reference and its image must use the same marked rational SO class.
  * @throws RangeError off the genuine five-partition support or on another field branch. */
@@ -62,8 +72,17 @@ export function ordinaryF4SpinClass(
   selector: OrdinaryCharacterSelector,
   partition: readonly number[],
   transport: SpinIsometry | SpinJordanPair,
+): OrdinaryFamily;
+export function ordinaryF4SpinClass(
+  selector: OrdinaryCharacterSelector,
+  source: readonly number[] | SpinSplitFlagInput,
+  pair?: SpinIsometry | SpinJordanPair,
 ): OrdinaryFamily {
   const { group } = selector;
+  const transport = pair ?? source;
+  if (!('gram' in transport)) {
+    throw new RangeError('Supply a marked Spin₉ vector space');
+  }
   const { f } = field(transport.fieldSize);
   if (
     group.kind !== 'f4' ||
@@ -72,6 +91,14 @@ export function ordinaryF4SpinClass(
   ) {
     throw new RangeError('Use the Spin₉ vector space over the selected split F₄ branch');
   }
+  let flags: ReturnType<typeof spinSplitFlagValues> | undefined;
+  let partition: readonly number[];
+  if ('gram' in source) {
+    flags = spinSplitFlagValues(source);
+    partition = flags.partition;
+  } else {
+    partition = source;
+  }
   const name = partition.join('');
   if (
     !['9', '531', '522', '441', '22221'].includes(name) ||
@@ -79,17 +106,29 @@ export function ordinaryF4SpinClass(
   ) {
     throw new RangeError('The partition is outside the split-flag support');
   }
-  let point: SpinIsometry;
-  if ('actual' in transport) {
+  let sign: 1 | -1;
+  if (flags !== undefined) {
+    // Proposition 8.2 fixes the origin by positivity. Compare every
+    // coefficient, including the degree-two local system on 531.
+    const positive = positiveSpinColumn(partition, 1)([[1, 1], []]);
+    if (flags.positive.add(positive.scale(-1)).isZero) {
+      sign = 1;
+    } else if (flags.positive.add(positive).isZero) {
+      sign = -1;
+    } else {
+      throw new Error('Inconsistent split flag polynomial for Spin₉');
+    }
+  } else if ('actual' in transport) {
     const { fieldSize, gram, actual } = transport;
     if (spinCayleyClass({ fieldSize, gram, ...actual }).partition.join() !== partition.join()) {
       throw new RangeError('Wrong partition on the Spin₉ flag support');
     }
-    point = spinJordanTransport(transport);
+    sign = spinorNorm(spinJordanTransport(transport));
+  } else if ('matrix' in transport) {
+    sign = spinorNorm(transport);
   } else {
-    point = transport;
+    throw new RangeError('Expected a Spin₉ comparison');
   }
-  const sign = spinorNorm(point);
   let offset: number | null = 0;
   while (offset !== null) {
     const page = selector.classes({ offset, limit: 128 });

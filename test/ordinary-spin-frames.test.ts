@@ -368,6 +368,30 @@ it('matches the shared B2 projection to both stored Green functions and reverses
     };
     const local = { ...pair, spin: { ...pair.spin, geometry: { [request.id]: jordan } } };
     expect(p.expression(local).value).toEqual(p.expression(marked(-1)).value);
+    // For the canonical ordered frame (e₀,e₁) the initial pair
+    // (2e₁,e₀) has determinant −2 = 1 over F₃. No initial operator,
+    // transporter or regular comparison is needed on this column.
+    const single = (scalar: number) => ({
+      ...pair,
+      spin: {
+        splitFlags: {
+          plusOne: {
+            fieldSize: 3,
+            gram: split,
+            cayley: cayley.map((row) => row.map((x) => scalar * x)),
+          },
+        },
+      },
+    });
+    for (const sign of [1, -1]) {
+      expect(p.nextComparison(single(sign))).toBeNull();
+      expect(p.expression(single(sign)).value).toEqual(p.expression(marked(sign)).value);
+      expect(p.specialize(single(sign), { fieldSize: 3 })).toEqual(
+        p.specialize(marked(sign), { fieldSize: 3 }),
+      );
+    }
+    expect(() => p.expression(single(0))).toThrow(/primary|odd lengths/);
+    expect(() => p.specialize(single(1), { fieldSize: 11 })).toThrow(/same field/);
     expect(() => p.specialize(local, { fieldSize: 11 })).toThrow(/same field/);
     expect(() => p.expression({ ...pair, spin: { ...marked(1).spin, geometry } })).toThrow(/both/);
 
