@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { evenE8Green, q, type ValuePolynomial } from '../src/index.js';
 
+import { fourier } from '../src/unipotent/class-functions/irreducible/e8/Fourier.js';
 function key(p: ValuePolynomial) {
   return Array.from({ length: p.degree + 1 }, (_, i) => p.coefficient(i)).join();
 }
@@ -65,4 +66,20 @@ it('retains the positive rational order of all pure columns at two', () => {
     10, 10, 10, 2, 2, 10, 10, 18, 2, -6, 18, 18, 2, 2, -6, -6, 2, 2, 2, 2, 2, 2, 2, 10, 10, 2, 2, 6,
     -2, 2, 2, 2, 2, 6, -2, 6, -2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0,
   ]);
+});
+
+// Independent reference: Chevie.jl tbl/weyle8.jl, Family(:S5).
+// Scale by 120, write √5 as −1−2ζ₅²−2ζ₅³ and hash the four coordinates.
+it('recovers the complete 39 by 39 S₅ Fourier block from the Mellin swap', () => {
+  const slots = [
+    53, 165, 7, 59, 56, 31, 34, 104, 154, 121, 76, 133, 99, 50, 166, 12, 42, 122, 47, 26, 152, 159,
+    146, 158, 88, 132, 153, 156, 147, 155, 83, 131, 164, 157, 17, 163, 162, 161, 160,
+  ];
+  const S = fourier();
+  const entries = slots.flatMap((i) =>
+    slots.flatMap((j) => S[i - 1][j - 1].mul(120).toCanonical(5)),
+  );
+  expect(digest(entries.join())).toBe(
+    '6a65376b17d12f6639e158e93b10665f0f5c210aae7183c649be35a1658b9573',
+  );
 });

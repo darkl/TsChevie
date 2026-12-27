@@ -155,3 +155,40 @@ export function evenE8Catalog({ qMod15 }: EvenE8Branch): EvenE8Catalog {
   }
   return result;
 }
+
+/**
+ * Locate a mixed column from the component displacement to its returned
+ * inverse. Measure the displacement in powers of the marked semisimple
+ * element. The given column fixes the projection, including any involution
+ * sign, but its current cyclic mark can be arbitrary.
+ * @throws RangeError for a fibre without a cubic or quintic mark.
+ * @example
+ * const a=evenE8Catalog({qMod15:4});
+ * evenE8FromInverse(a.classes.find(c=>c.quintic===0)!,1).quintic; // 2
+ */
+export function evenE8FromInverse(column: EvenE8Class, displacement: number | bigint): EvenE8Class {
+  if (column.cubic === undefined && column.quintic === undefined) {
+    throw new RangeError('Expected a cubic or quintic E₈ fibre');
+  }
+  let modulus = 3n;
+  if (column.quintic !== undefined) {
+    modulus = 5n;
+  }
+  if (typeof displacement === 'number' && !Number.isSafeInteger(displacement)) {
+    throw new RangeError('Expected an integral displacement');
+  }
+  // Inversion subtracts twice the original exponent.
+  const j = Number(
+    (((BigInt(displacement) * ((modulus - 1n) / 2n)) % modulus) + modulus) % modulus,
+  );
+  const result = evenE8Catalog(column.domain.field).classes.find(
+    (c) =>
+      c.domain === column.domain &&
+      (c.cubic ?? c.quintic) === j &&
+      c.columns.every((u, k) => column.columns[k] === u),
+  );
+  if (result === undefined) {
+    throw new RangeError('Expected a catalogued E₈ column');
+  }
+  return result;
+}

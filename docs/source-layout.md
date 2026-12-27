@@ -296,6 +296,12 @@ The [central forms](e6-cubic-even.md) use the same local data.
 `cubic/Induction.ts` computes the fixed double cosets. `cubic/Values.ts`
 combines both ordered Fourier terms with the parent value.
 
+[Characteristic-two E₈](e8-even.md) uses `irreducible/e8/Bases.ts` and
+`Centres.ts` for the embedded returns and open counts. `Uniform.ts`
+pairs the tori, `Regular.ts` and `Relative.ts` transport the D₄ and E₇
+systems, and `Planes.ts` and `Cubic.ts` handle the E₆ intersections and
+the mixed cuspidal terms.
+
 [Even](e7-even.md) and [odd](e7-odd.md) E₇ share `irreducible/e7/Tori.ts`
 and the phase pairing in `irreducible/e6/Values.ts`. The weight-chart
 lifts in `e6/Parameters.ts` retain the denominator three for E₆ and two

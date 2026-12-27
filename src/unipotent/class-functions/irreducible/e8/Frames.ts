@@ -43,6 +43,7 @@ export function recordReturn(H: RootDatumSubcoset, p: Action): void {
 export function frobenius(d: Embedded): Action {
   return returns.get(d.centralizer)!;
 }
+const duals = new WeakMap<RootDatumSubcoset, readonly Position[]>();
 const cache = new WeakMap<RootDatumSubcoset, readonly Position[]>();
 /** Rational tori of a proper centralizer. Invert on passage to the dual lattice. */
 export function tori(d: Embedded, dual: boolean = false): readonly Position[] {
@@ -66,7 +67,12 @@ export function tori(d: Embedded, dual: boolean = false): readonly Position[] {
     cache.set(H, list);
   }
   if (dual) {
-    return list.map((t) => ({ ...t, p: invert(t.p) }));
+    let result = duals.get(H);
+    if (result === undefined) {
+      result = list.map((t) => ({ ...t, p: invert(t.p) }));
+      duals.set(H, result);
+    }
+    return result;
   }
   return list;
 }

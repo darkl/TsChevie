@@ -69,7 +69,10 @@ export function evenE8Character(
       }
     }
   }
-  const terms = torusTerms(expand, r.record === 1 || c.record === 1);
+  const terms = torusTerms(
+    expand,
+    r.record === 1 || c.record === 1 || (r.dimension === 0 && c.dimension === 0),
+  );
   const evaluation = torusEvaluation(
     terms,
     (size, k, j) => {

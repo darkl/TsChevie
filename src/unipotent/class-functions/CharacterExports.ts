@@ -509,6 +509,7 @@ export { evenE8Green, type EvenE8Green, type EvenE8Field } from './irreducible/e
 export type { E8Mark } from './irreducible/e8/Marks.js';
 export {
   evenE8Catalog,
+  evenE8FromInverse,
   type EvenE8Catalog,
   type EvenE8Class,
   type EvenE8Character,

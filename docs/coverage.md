@@ -19,6 +19,7 @@ to find the input requirements for each group, or start with a
 - E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
 - [E₇ in characteristic two](e7-even.md) on both integral lattices
 - [Odd E₇](e7-odd.md) in four forms, including ordered comparisons
+- [E₈ in characteristic two](e8-even.md) on intrinsically marked classes
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1495,6 +1496,16 @@ The five labels with vanishing folded projection use the
 on the primitive support. The eight exceptional E₆ labels include the
 two comparison fibres of Theorem 9.1. These are intrinsic comparisons in
 chosen frames. Identifying an external matrix with those marks is separate.
+
+### E₈ in characteristic two
+
+[`evenE8Catalog({qMod15})`](e8-even.md) uses the four possible residues of
+a power of two. Each has 47 geometric systems and 688 rational return
+types. Ordinary values include the D₄ and E₇ inductions, both cubic
+series and the mixed cuspidal terms. The 90 labels over the isolated
+dual E₆A₂ use the ordered 3-cycle comparison. The [rational marks](e8-even.md#rational-marks)
+distinguish columns with equal ordinary Green values. Numerical matrix
+recognition and absolute external column numbering require additional data.
 
 ## Root datum conventions and names
 
