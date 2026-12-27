@@ -159,5 +159,8 @@ it('selects twisted D2 before the product path in both characteristics', () => {
   expect(even.coset).toBe(input);
   expect(even.rationalClassCounts(4)).toEqual([1, 1]);
   expect(even.springerSeriesAt(4).map((s) => s.localSystems.length)).toEqual([2]);
-  expect(() => api.iccTable(even)).toThrow(/odd characteristic/);
+  expect(api.iccTable(even).specialize(4).L).toEqual([
+    [1n, 0n],
+    [0n, 255n],
+  ]);
 });

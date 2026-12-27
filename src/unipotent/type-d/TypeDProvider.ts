@@ -14,7 +14,8 @@ import { centralTorusQuotient } from '../green/CentralTorusQuotient.js';
 import { TrialityUnipotentFamily } from './triality/TrialityProvider.js';
 import { preservesHalfSpinKernel } from '../classical/isogeny/HalfSpinData.js';
 import { SpinUnipotentFamily } from '../classical/isogeny/SpinProvider.js';
-import { validateTypeDTwist } from './TypeDTwist.js';
+import { orderTwoFrame, validateTypeDTwist } from './TypeDTwist.js';
+import { transportedD4 } from './TypeDArmTransport.js';
 import type { UnipotentClassMetadata, UnipotentFamily } from '../UnipotentFamily.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import { classicalMetadata } from '../classical/ClassicalMetadata.js';
@@ -64,11 +65,26 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       centralGenerators = 2;
     }
 
+    let springerData = () =>
+      typeDSpringerData(rank, characteristic, connectedCenter, coset !== undefined);
+    const roots = group.components[0].indices;
+    let frame = roots;
+    if (rank === 4 && characteristic === 2 && coset) {
+      const order = orderTwoFrame(group, coset);
+      if (order === undefined) {
+        throw new RangeError('Expected an order-two D4 root frame');
+      }
+      frame = order;
+      const permutation = frame.map((i) => roots.indexOf(i));
+      if (permutation.some((j, i) => j !== i)) {
+        springerData = () => transportedD4(permutation, connectedCenter, 2).springer;
+      }
+    }
     super(
       group,
       characteristic,
       'D',
-      () => typeDSpringerData(rank, characteristic, connectedCenter, coset !== undefined),
+      springerData,
       (springer) => typeDFamilyData(rank, characteristic, springer, coset !== undefined),
       (data) =>
         classicalMetadata(
@@ -100,6 +116,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
               }
             }),
           relativeFrobenius,
+          frame,
         ),
       {
         allowDisconnectedClasses: specialOrthogonal,
@@ -122,7 +139,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   }
 
   /**
-   * Normalize one split or odd-characteristic order-two D block using cached Green factors.
+   * Normalize one split or order-two D block using cached Green factors.
    * Principal axes retain degenerate D labels; other series use signed B axes,
    * including source A1 order. Geometric component indices and input-root Levi
    * subsets are retained. Twisted principal axes keep preferred extensions and
@@ -137,10 +154,9 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
     const twisted = metadata[0].relativeFrobenius !== undefined;
 
-    if (twisted && this.characteristic === 2) {
-      throw new RangeError('Order-two type D ICC is verified in odd characteristic');
-    }
-
+    // In characteristic two the preferred extensions index just the
+    // stable symbols. The epsilon labels are already in the Springer
+    // data. No Green shift or cuspidal almost-character sign enters P.
     const data = this.familyData();
     const series = data.springer.series[index];
 
@@ -251,7 +267,7 @@ export function typeDProvider(
     return new SpinUnipotentFamily(group, form, coset);
   }
 
-  if (coset !== undefined) {
+  if (coset !== undefined && !(characteristic === 2 && orderTwoFrame(group, coset) !== undefined)) {
     if (validateTypeDTwist(group, coset) === 3) {
       return new TrialityUnipotentFamily(group, characteristic, coset);
     }

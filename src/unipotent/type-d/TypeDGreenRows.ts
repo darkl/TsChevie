@@ -5,7 +5,7 @@ import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { bipartitions, evenSignedParameters } from '../classical/characters/ClassicalSymbols.js';
 import { signedImageCycles } from '../classical/characters/SignedWords.js';
-import { classicalDGraphFrames } from './TypeDClassFrames.js';
+import { orderTwoFrame } from './TypeDTwist.js';
 import { evenSignedImageClass, evenSignedWordImage } from './EvenSignedWords.js';
 
 /**
@@ -28,12 +28,7 @@ export function typeDOrdinaryGreenRow(
   let frame = group.components[0].indices;
   const rank = frame.length;
   if (coset !== undefined && coset.order !== 1) {
-    const found = classicalDGraphFrames(group).find(
-      (order) =>
-        coset.phi[order[0]] === order[1] &&
-        coset.phi[order[1]] === order[0] &&
-        order.slice(2).every((root) => coset.phi[root] === root),
-    );
+    const found = orderTwoFrame(group, coset);
     if (found === undefined) {
       throw new RangeError('Ordinary D Green rows require split or order-two Frobenius');
     }

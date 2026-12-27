@@ -799,9 +799,9 @@ See the [API and oracle scope](harish-chandra.md).
 | Unitary A values                    | Arbitrary-rank U, SU, PSU and intermediate central quotients, including defining-characteristic branches; exact cyclotomic half-power Green tables and rational unipotent values                                           | 68 full symbolic records through dimension 10, both column modes, paired lattices and Frobenius; SU₆ branches q=2,3,4,5 and SU₈ eighth roots of unity                                                                                                                                     |
 | Split B/C ICC matrices              | Rank-general split PSO/SO/Spin and Sp/PSp/CSp; all Springer series in odd characteristic and characteristic two, exact P/L/omega and geometric local-system indices                                                        | 70 inputs/122 series: complete matrices at ranks 2–4, all nonprincipal blocks at ranks 5–6 and selected rank-7 controls; 61,215 polynomials/172,690 coefficients, source A₁ order, paired bases, central tori and independent Spin Clifford control                                       |
 | Split D ICC matrices                | Rank-general split PSO/SO/Spin, half-spin and central-torus forms in odd characteristic and characteristic two; degenerate labels, all stable Springer series and geometric component pullbacks                            | 89 inputs/175 series: complete ranks 4–6, nonprincipal ranks 7–8; 191,502 polynomials and 763,695 coefficients; C₄ q=3/5/9 branches, both half-spin orientations, actual root/coroot lattices and certified D₄ root-frame transport                                                       |
-| Order-two D ICC matrices            | Rank-general odd-characteristic SO⁻/PSO⁻/Spin⁻ and central-torus forms; preferred extensions, stable Springer series and geometric component indices                                                                       | 44 inputs/78 series: complete ranks 4–6, nonprincipal ranks 7–8; 114,654 polynomials/487,939 coefficients; Spin⁻₁₀ q=3/9 branches, nonprincipal A₁ and cuspidal shifts, central inversion                                                                                                 |
+| Order-two D ICC matrices            | Rank-general SO⁻/PSO⁻/Spin⁻ and central-torus forms; preferred extensions, stable Springer series and geometric component indices                                                                       | At p=2 both Green tables give all P, L and omega entries at ranks 4–6. Odd characteristic has 44 inputs/78 series: complete ranks 4–6, nonprincipal ranks 7–8; 114,654 polynomials/487,939 coefficients; Spin⁻₁₀ q=3/9 branches, nonprincipal A₁ and cuspidal shifts, central inversion                                                                                                 |
 | Triality ICC matrices               | Adjoint, simply connected and ³gpin₈, both graph orientations, odd characteristic and characteristic two; preferred relative characters and full geometric component indices                                               | 24 inputs/30 series, complete P/L/omega: 3,546 polynomials/5,826 coefficients; independent odd trivial/reflection Ω entries and characteristic-two cuspidal q⁸ normalization                                                                                                              |
-| Kernel-preserving half-spin ICC     | Both D₄ half-spin orientations in odd characteristic; preferred canonical D₄/B₂ frames, caller-frame Levi and central characters, full geometric local-system indices                                                      | 10 inputs/20 series, p=0,3,5 and q=3/9 controls; 3,180 polynomials/4,270 coefficients, exact paired-root and central-coweight transport, weighted-Dynkin support alignment                                                                                                                |
+| Kernel-preserving half-spin ICC     | Both D₄ half-spin orientations in both characteristics; preferred canonical D₄/B₂ frames, caller-frame Levi and central characters, full geometric local-system indices                                                      | 10 inputs/20 series, p=0,3,5 and q=3/9 controls; 3,180 polynomials/4,270 coefficients, exact paired-root and central-coweight transport, weighted-Dynkin support alignment                                                                                                                |
 | Split B/C values                    | Rank-generic split B/C, connected center, odd characteristic; signed partitions, Springer symbols, nonprincipal series, rational classes and class sizes                                                                   | B₂–B₅, C₂–C₆ and conformal symplectic cases: 55 full symbolic/numeric cases, 748 installed comparisons, 95,465 exact entries; committed coefficient fixtures                                                                                                                              |
 | Split Sp values                     | Rank-general type C, rank ≥ 2, odd characteristic; exact half-power generalized Green functions and rational unipotent values; disconnected center retained                                                                | 15 complete oracle cases: Sp₄/Sp₆/Sp₈/Sp₁₂ with PSp/CSp controls, generic and p=3,5 records; rational-class and local-system columns, q=3,5,9,25,27,125 specializations                                                                                                                   |
 | Rank-one Sp₂/SL₂ values             | Odd-characteristic A₁ with disconnected center; exact cuspidal half-power row and type-A unipotent ordering                                                                                                                | 18 complete symbolic records for Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂ in p=0,3,5; both column modes and direct q=3,5,9,25,27,125 specializations                                                                                                                                               |
@@ -914,7 +914,7 @@ Standalone ICC support is recorded separately below and in the
 `iccTable` and `ICCTable` provide all three stored matrices P, L and omega for
 split/unitary type A and tori, including disconnected centers and intermediate
 isogenies, split B/C across PSO/SO/Spin and Sp/PSp/CSp, and split D across
-PSO/SO/Spin, half-spin and central-torus forms. Odd-characteristic order-two D
+PSO/SO/Spin, half-spin and central-torus forms. Order-two D in either characteristic
 adds SO⁻/PSO⁻/Spin⁻ and central-torus extensions with preferred Weyl extensions.
 Triality ³D₄ includes adjoint, simply connected and ³gpin₈ in both characteristic
 branches and graph orientations, retaining full geometric component indices.
@@ -936,7 +936,7 @@ Character and class metadata have their own rows in the
 
 Ordinary Sp/PSp/CSp and SO/PSO supply field-aware rational labels/counts and
 Springer series within their recorded characteristic branch, including split
-characteristic-two data and odd order-two D. The
+and order-two D in characteristic two. The
 [finite-field inventory](oracles.md#ordinary-classical-field-metadata) compares
 complete metadata across ranks, field powers, central extensions and root frames.
 
@@ -1591,7 +1591,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                              |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent value tables | Generic Suzuki ICC, generalized Green and ICC providers for ²G₂, exceptional families beyond G₂ and F₄ and their Ree forms, other coupled central quotients, uncertified factor cycles or unsupported return providers, and two-variable Green functions                                                                     |
-| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                 |
+| ICC matrices                     | Remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                 |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |
 | Further computations             | Hecke character tables beyond A, B/C, D, G₂ and F₄; further character tables, cell representations and W-graphs, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                            |
@@ -1640,8 +1640,8 @@ full-isometry orbits which split into two SO orientations. Nonsplit
 unipotent field getters share the native exact basis. Supplied classes
 support symbolic Green sums and ordinary values including the
 nonuniform D series at every even q. The nonsplit fixed-space
-table uses the same source comparison at every rank. The separate
-nonsplit ICC guard remains in force.
+table uses the same source comparison at every rank. The
+[order-two ICC blocks](icc.md#characteristic-two) use their own pairing normalization.
 See [coverage, normalization and proof](orthogonal-character-values.md#even-so-in-characteristic-two).
 
 ## Ordinary orthogonal variants with SO sources
@@ -1857,10 +1857,8 @@ The ordinary half-spin statement has an explicit regression in
 involution on `rootdatum('halfspin', 8)` and the nonsplit SO source
 label `62(11)`. The same test rejects triality in the SO-variant transport;
 its separate ordinary API uses the triality toral provider.
-The twisted-D ICC rejection is in `TypeDProvider.iccFactors`.
 The direct ordinary column route is tested with ICC and full-table
-construction disabled. Consequently an ICC failure alone is not
-evidence of a missing ordinary value.
+construction disabled.
 
 On $C_4\perp E_4$ with a split identity four-space in characteristic two,
 the [positive three-cycle proof](outer-orthogonal-traces.md#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)

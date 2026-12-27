@@ -2,7 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Faithful local systems: Lusztig, Character sheaves on disconnected groups, II, §14.
-import { typeDWeightedDynkin } from '../../type-d/TypeDClassFrames.js';
+import { transportedD4 } from '../../type-d/TypeDArmTransport.js';
 export { typeDWeightedDynkin } from '../../type-d/TypeDClassFrames.js';
 import { spinClassData } from './SpinClassMetadata.js';
 import { halfSpinTwistedConventions, spinDConventions } from '../../type-d/TypeDConventions.js';
@@ -13,7 +13,6 @@ import { cartanmat } from '../../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { cliffordComponents } from './CliffordComponents.js';
-import type { ClassicalSpringerData } from '../springer/ClassicalSpringer.js';
 import { bipartitions } from '../characters/ClassicalSymbols.js';
 import { spinSpringerSeries } from '../springer/SpinSpringer.js';
 import type { SpinPhase } from './SpinComponents.js';
@@ -80,78 +79,6 @@ export function preservesHalfSpinKernel(
   return indices.every((root, i) => coset.phi[root] === indices[action[i]]);
 }
 
-interface TransportedSpringer {
-  readonly springer: ClassicalSpringerData;
-  readonly geometricClasses: ClassicalSpringerData['classes'];
-}
-
-const transported = new Map<string, TransportedSpringer>();
-
-// Relabel canonical 2D4 as the same ambient half-spin Frobenius. Source and
-// target have identical X,Y and F; weighted diagrams recover the original
-// geometric partition labels, including which very-even orbits are stable.
-function transportedD4(form: HalfSpinForm, adjoint: boolean): TransportedSpringer {
-  const key = `${form}:${adjoint}`;
-  const prior = transported.get(key);
-
-  if (prior !== undefined) {
-    return prior;
-  }
-
-  let permutation = [3, 1, 2, 0];
-
-  if (form === 'halfspin1') {
-    permutation = [0, 3, 2, 1];
-  }
-
-  const original = typeDSpringerData(4, 0, false).classes;
-  const diagrams = original.map((c) => typeDWeightedDynkin(c.partition, c.name.endsWith('-')));
-  const source = typeDSpringerData(4, 0, adjoint, true);
-  const toOriginal = source.classes.map((c) => {
-    const diagram = typeDWeightedDynkin(c.partition, c.name.endsWith('-'));
-    const target = permutation.map((_, i) => diagram[permutation.indexOf(i)]);
-    const index = diagrams.findIndex((d) => d.every((value, i) => value === target[i]));
-
-    if (index < 0) {
-      throw new Error('Missing half-spin weighted-Dynkin transport');
-    }
-
-    return index;
-  });
-  const targetToSource = source.classes
-    .map((_, i) => i)
-    .sort((a, b) => toOriginal[a] - toOriginal[b]);
-  const sourceToTarget = Array<number>(targetToSource.length);
-  for (const [target, index] of targetToSource.entries()) {
-    sourceToTarget[index] = target;
-  }
-  const geometricClasses = Object.freeze(targetToSource.map((i) => original[toOriginal[i]]));
-  const springer: ClassicalSpringerData = Object.freeze({
-    classes: Object.freeze(
-      targetToSource.map((index, i) =>
-        Object.freeze({
-          ...source.classes[index],
-          partition: geometricClasses[i].partition,
-          name: geometricClasses[i].name,
-        }),
-      ),
-    ),
-    series: Object.freeze(
-      source.series.map((ss) =>
-        Object.freeze({
-          ...ss,
-          localSystems: Object.freeze(
-            ss.localSystems.map(([c, chi]) => Object.freeze([sourceToTarget[c], chi] as const)),
-          ),
-        }),
-      ),
-    ),
-  });
-  const result = Object.freeze({ springer, geometricClasses });
-  transported.set(key, result);
-  return result;
-}
-
 /**
  * Half-spin quotient inputs for the common Spin assembly and shared Green kernel.
  * Adjoint local systems inflate from PSO; a covered Clifford component contributes
@@ -175,13 +102,13 @@ export function halfSpinValueFamily(
     if (!preservesHalfSpinKernel(group, form, coset)) {
       throw new RangeError('Half-spin values require a kernel-preserving diagram action');
     }
-    const data = transportedD4(form, true);
-    springer = data.springer;
-    geometricClasses = data.geometricClasses;
     permutation = [3, 1, 2, 0];
     if (form === 'halfspin1') {
       permutation = [0, 3, 2, 1];
     }
+    const data = transportedD4(permutation, true, 0);
+    springer = data.springer;
+    geometricClasses = data.geometricClasses;
   }
   const covered = geometricClasses.map((c) => {
     const odd = c.partition.filter((part) => part % 2 !== 0);
@@ -218,7 +145,7 @@ export function halfSpinValueFamily(
       }
       // D4 triality changes the relative B2 generator convention. Transport the
       // canonical SO defect-two correspondence rather than guessing a runner swap.
-      return transportedD4(form, false)
+      return transportedD4(permutation, false, 0)
         .springer.series.filter((ss) => ss.defect !== 0)
         .map((ss) => ({
           phase,

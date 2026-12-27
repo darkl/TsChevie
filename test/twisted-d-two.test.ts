@@ -146,7 +146,23 @@ it('keeps actual and almost series distinct and does not flatten the root swap',
       ['q^2 + 1', '1'],
       ['-q^2 + 1', '1'],
     ]);
-    expect(() => api.iccTable(even)).toThrow(/odd characteristic/);
+    // ²D₂(q) in characteristic two is A₁(q²).
+    const t = api.iccTable(even);
+    expect(t.seriesCount).toBe(1);
+    expect(t.relativeFrobenius).toEqual([1, 0]);
+    expect(t.rowNames).toEqual(['1111', '22']);
+    expect(t.scalar.map((r) => r.map(String))).toEqual([
+      ['1', '1'],
+      ['0', '1'],
+    ]);
+    expect(t.L.map((r) => r.map(String))).toEqual([
+      ['1', '0'],
+      ['0', 'q^4 - 1'],
+    ]);
+    expect(t.omega.map((r) => r.map(String))).toEqual([
+      ['1', '1'],
+      ['1', 'q^4'],
+    ]);
   }
 });
 

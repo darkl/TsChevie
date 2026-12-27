@@ -66,8 +66,7 @@ not enumerate every field and rank.
 A supplied characteristic-two fixed-space column is evaluated directly
 through the [reciprocal Green pairing](#evaluation-of-a-supplied-unipotent-column).
 Thus the D₁₆ source comparison reaches the public ordinary evaluator.
-The separate characteristic-two nonsplit `iccTable` restriction has
-no role in this path. Tests disable both ICC and full-table construction
+Tests disable both [ICC](icc.md#characteristic-two) and full-table construction
 while evaluating the public expressions. The contribution budget
 `maximumTerms` still bounds the expansion size. Large ranks and
 unipotent supports can require substantial computation.
@@ -796,7 +795,6 @@ through its relative series. In split SO₂₀ the row
 All 36 nonuniform rank-nine coordinates have independent elliptic
 comparison checks. On support $(14,10,6,2)$ at rank sixteen,
 the ordered almost value is $-q^{20}$ on Shoji's split representative.
-The separate nonsplit ICC guard is unchanged.
 
 ### Evaluation of a supplied unipotent column
 

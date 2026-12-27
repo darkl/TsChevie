@@ -185,12 +185,74 @@ it('preserves paired ambient basis changes and a direct central torus without ch
   }
 });
 
-it('validates series, defining primes and the odd-characteristic kernel-preserving scope', () => {
+it('validates series and defining primes for kernel-preserving twists', () => {
   const input = halfSpinInput(api, fixture.cases[0]),
     uc = api.unipotentClasses(input, 3),
     t = api.iccTable(uc, 1);
   expect(() => api.iccTable(uc, 2)).toThrow(/series/);
   expect(() => api.iccTable(uc, -1)).toThrow(/index/);
   expect(() => t.specialize(5)).toThrow(/characteristic/);
-  expect(() => api.iccTable(api.unipotentClasses(input, 2))).toThrow(/odd|twist|Type D|diagram/);
+});
+
+it('transports epsilon labels and both characteristic-two ICC series to the two fixed arms', () => {
+  const base = api.unipotentClasses(api.rootdatum('so-', 8), 2);
+  for (const orientation of [0, 1]) {
+    const e = requiredFixture(fixture.cases.find((c) => c.orientation === orientation));
+    const g = halfSpinInput(api, e);
+    const uc = api.unipotentClasses(g, 2);
+    const suffix = orientation === 0 ? '+' : '-';
+    expect(uc.classes.map((x) => x.name)).toEqual([
+      '11111111',
+      '(22)1111',
+      '3311',
+      '2222',
+      '62',
+      '44',
+      '(2222)' + suffix,
+      '(44)' + suffix,
+    ]);
+    expect(uc.classes.map((c) => c.epsilonZeroParts)).toEqual([
+      [],
+      [2],
+      [],
+      [],
+      [],
+      [],
+      [2, 2],
+      [4],
+    ]);
+    const toActual = [0, 6, 1, 7, 2, 3, 4, 5];
+    for (const i of [0, 1]) {
+      const source = api.iccTable(base, i);
+      const t = api.iccTable(uc, i, { fieldSize: 4 });
+      expect(t.coset).toBe(g);
+      expect(t.localSystems).toEqual(source.localSystems.map(([c, a]) => [toActual[c], a]));
+      expect(t.dimBu).toEqual(source.dimBu);
+      expect(t.relativeFrobenius).toEqual(source.relativeFrobenius);
+      expect(t.levi).toEqual(source.levi);
+      expect(t.centralCharacter.every((x) => x.exponent === 0)).toBe(true);
+      for (const key of ['scalar', 'L', 'omega'] as const) {
+        expect(canonicalMatrix(t[key])).toEqual(canonicalMatrix(source[key]));
+      }
+    }
+    expect(api.iccTable(uc, 1).rowNames).toEqual(['62^(11)']);
+    expect(api.iccTable(uc, 1).specialize(2).L).toEqual([[256n]]);
+    // Both class and value APIs must use the transported epsilon
+    // supports. Compare each rational column in the paired frame.
+    for (const [a, b] of [
+      [api.greenTable(base), api.greenTable(uc)],
+      [api.unipotentValues(base), api.unipotentValues(uc)],
+    ] as const) {
+      expect(b.rowNames).toEqual(a.rowNames);
+      for (const [i, [c, k]] of a.classes.entries()) {
+        const j = b.classes.findIndex(([d, l]) => d === toActual[c] && l === k);
+        expect(j).toBeGreaterThanOrEqual(0);
+        expect(b.cardClass[j].toString()).toBe(a.cardClass[i].toString());
+        expect(b.scalar.map((row) => row[j].toString())).toEqual(
+          a.scalar.map((row) => row[i].toString()),
+        );
+      }
+    }
+    expect(() => api.iccTable(uc, 2)).toThrow(/series/);
+  }
 });

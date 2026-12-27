@@ -134,7 +134,9 @@ and pass the result to `greenTable` or `unipotentValues`. The type D
 Springer series gives the two columns `1111` and `22`. In that order the
 Green rows are $[q^2+1,1]$ and $[1-q^2,1]$. The trivial and Steinberg
 rows are $[1,1]$ and $[q^2,0]$. The same labels work for `pso-` and
-`spin-` in dimension four. Twisted D ICC matrices require odd characteristic.
+`spin-` in dimension four. The unique ICC block has
+$P=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$,
+$L=\operatorname{diag}(1,q^4-1)$, as for $A_1(q^2)$.
 
 ## Central extensions and identity cosets of B/C
 

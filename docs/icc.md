@@ -8,7 +8,7 @@ equivalent integral root data and central-torus extensions. Split B/C includes
 PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
 characteristic and characteristic two. Split D includes PSO/SO/Spin, both half-spin
 forms and central-torus extensions through their actual connected central quotient.
-Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus forms,
+Order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus forms in both branches,
 using preferred extensions and Frobenius-stable central series. Kernel-preserving
 D₄ half-spin involutions include their faithful B₂ series in odd characteristic. Triality ³D₄
 includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
@@ -316,7 +316,7 @@ reference-only metadata. The [root-data guide](root-data.md) describes the paire
 
 ## Order-two D series
 
-Odd-characteristic order-two D reuses the cached twisted Green factors. Its
+Order-two D reuses the cached twisted Green factors. Its
 principal axes follow preferred Weyl-character extensions, with
 `relativeFrobenius = [1,0,2,...]` on the fork roots. The first four D₄ labels are
 `1111.`, `111.1`, `211.` and `11.2`. Split degenerate constituents are exchanged
@@ -362,17 +362,64 @@ central-torus quotients select SO⁻ for standard GSpin, PSO⁻ for CSO and CHEV
 `gpin`, and Spin⁻ for Spin × Gm. The caller's paired lattice and full ambient
 Frobenius are preserved, including central inversion. The
 [exact oracle inventory](oracles.md#order-two-d-icc-matrices) separates full
-rank-4–6 fixtures from higher-rank nonprincipal checks. Characteristic-two
-order-two D, including kernel-preserving half-spin involutions, has a separate
-entry in the [coverage matrix](unipotent-data.md#coverage-matrix).
+rank-4–6 fixtures from higher-rank nonprincipal checks.
+
+### Characteristic two
+
+Choose the class record explicitly. The stable symbols retain their
+epsilon refinements. The centre has trivial prime-to-characteristic
+part. The nonprincipal cuspidal comparison used for almost characters
+does not enter the intersection-cohomology transition matrix.
+
+```js
+import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('so-', 8), 2);
+const t = iccTable(uc, 1);
+console.log(t.rowNames, t.L[0][0].toString()); // ['62^(11)'], 'q^8'
+```
+
+The [coefficient check](../test/icc-even-twisted-d.test.ts) projects
+both stored Chevie.jl Green tables in ranks 4, 5 and 6. For a series
+of relative rank $s$ in rank $n$, remove the common Green factor
+$q^{(n-s)/2}$. Strict triangularity gives the relative character
+$\chi_i(C)$ at degree $b_i$ of local-system column $i$. Projection
+against $\chi_i$ and division by $q^{b_i}$ then gives column $i$ of
+$P$ on local systems and the values of $X_i$ on rational classes.
+The odd signed class has the same size in the signed group and on
+the D coset because its centralizer meets both cosets.
+
+The class-size pairings of the component characters and the recovered
+$X_i$ give $L$ and $\Omega$ after dividing by the order ratio. It is
+one in the principal series. For a relative group of type $B_s$ it is
+
+$$
+\frac{|{}^2D_n(q)|_{p'}}{|B_s(q)|_{p'}}
+=(q^n+1)\prod_{j=s+1}^{n-1}(q^{2j}-1).
+$$
+
+This checks all three matrices against the two Green tables and their
+class sizes, independently of the ICC factorization. For the rank-two
+boundary see [the twisted four-space](green-values.md).
 
 ## Kernel-preserving half-spin involutions
 
-Both half-spin D₄ orientations support ICC in odd characteristic. A paired-root
+Both half-spin D₄ orientations support ICC in either characteristic. A paired-root
 relabeling identifies the input with the canonical order-two D₄ frame while
 keeping the full ambient Frobenius unchanged. Preferred relative-character
 labels and `relativeFrobenius = [1,0,2,3]` use that canonical frame. Levi indices,
 central characters and geometric supports refer to the caller's original datum.
+
+In characteristic two each D₄ support occurs in the principal Springer
+correspondence. Associate to it the characteristic-zero support of the
+same Weyl character. The supports agree for all characters over a single
+class, as checked in the construction. Equivariance for diagram
+automorphisms therefore transports the class by the corresponding
+characteristic-zero weighted diagram. The resulting class keeps its
+characteristic-two partition and epsilon label. In particular the two
+fixed arms distinguish `(2222)+` and `(2222)-` and likewise `(44)+` and
+`(44)-`. The relative rank-zero series on `62` replaces the odd-field
+faithful series. The rest of this section concerns odd characteristic.
 
 The faithful series has relative B₂, with Cartan `[[2,-2],[-1,2]]`, inherited
 from the transported SO defect-two correspondence. Its five character labels

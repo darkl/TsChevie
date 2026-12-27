@@ -50,7 +50,7 @@ function seriesData(uc: UnipotentClasses, series: number, options: ICCTableOptio
 
   if (create === undefined) {
     throw new RangeError(
-      'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, split/Ree F4, and tori',
+      'ICC tables support split and unitary type A, split B/C/D, order-two D, triality D4, split/Ree F4, and tori',
     );
   }
 
@@ -93,9 +93,9 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
 /**
  * Intersection-cohomology transition and pairing matrices for one Springer series.
  * Split/unitary A, split B/C/D and tori support their stable Springer series.
- * Supported D twists include odd-characteristic order-two forms (including
- * kernel-preserving D4 half-spin involutions) and triality in odd characteristic
- * and characteristic two. Split F4 supplies every characteristic-specific
+ * Order-two D in ranks at least four (including kernel-preserving D4
+ * half-spin involutions) and triality support both characteristic branches.
+ * Split F4 supplies every characteristic-specific
  * Springer series, including the S3 sign singleton and relative B2 block in p=2.
  * Ree F4 principal and singleton matrices use this rational API; iccTable with
  * exact:true retains the relative Suzuki B2 sqrt(Q) transitions and pairings.
@@ -280,7 +280,8 @@ const exactCache = new WeakMap<UnipotentClasses, Map<string, ExactSymbolicICCTab
  * B/C central-torus extensions and root-fixed Frobenius cosets reuse the integral
  * connected-central quotient while retaining the caller's full datum and coset.
  * Split D adds degenerate characters, SO/Spin/half-spin isogenies and central tori.
- * Odd-characteristic order-two D adds preferred extensions and relative Frobenius.
+ * Order-two D adds preferred extensions and relative Frobenius. At p=2
+ * use unipotentClasses(group,2) for the epsilon-refined stable supports.
  * Triality D4 includes both graph orientations and its characteristic-two
  * cuspidal series, with the simply connected geometric V4 indices retained.
  * Kernel-preserving D4 half-spin involutions include their faithful B2 series

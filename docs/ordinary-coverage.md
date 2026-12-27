@@ -177,7 +177,6 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    numbering additionally require reference representatives and anchors.
 
 The [remaining CHEVIE APIs](coverage.md#remaining-gaps) have separate
-dependencies. Examples include generic ICC for order-two D in
-characteristic two, further generalized and two-variable Green functions,
+dependencies. Examples include further generalized and two-variable Green functions,
 coupled central products, normalizers beyond bounded enumeration and
 further Hecke tables, cell representations and W-graphs.

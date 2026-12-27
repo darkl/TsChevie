@@ -197,18 +197,25 @@ it('distinguishes half-spin central kernels and the SO, PSO and Spin central-tor
   );
 });
 
-it('validates split characteristic catalogs and rejects unverified even graph-twisted ICC', () => {
+it('validates the characteristic branch on split and order-two D ICC', () => {
   const group = api.rootdatum('so', 8);
   expect(() => api.iccTable(group, 1, { fieldSize: 4 })).toThrow(/characteristic.two/);
   const even = api.iccTable(api.unipotentClasses(group, 2), 1, { fieldSize: 4 });
   expect(even.fieldBranch).toBe(4n);
   expect(() => even.specialize(3)).toThrow(/characteristic/);
-  expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('so-', 8), 2))).toThrow(
-    /odd|characteristic/i,
-  );
-  expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('spin-', 10), 2))).toThrow(
-    /odd|characteristic/i,
-  );
+  for (const family of ['so-', 'spin-'] as const) {
+    const data = api.unipotentClasses(api.rootdatum(family, 10), 2);
+    const twisted = api.iccTable(data, 1, { fieldSize: 4 });
+    expect(twisted.columnNames).toEqual(['11', '2']);
+    expect(twisted.fieldBranch).toBe(4n);
+    expect(twisted.specialize(8).scalar).toEqual([
+      [1n, 8n],
+      [0n, 1n],
+    ]);
+    expect(() => twisted.specialize(3)).toThrow(/characteristic/);
+    expect(() => api.iccTable(data, 0, { fieldSize: 3 })).toThrow(/characteristic/);
+    expect(() => api.iccTable(data, 2)).toThrow(/series/);
+  }
   expect(() => api.iccTable(group, 100)).toThrow(/series/);
   expect(() => api.iccTable(group, -1)).toThrow(/index/);
 });

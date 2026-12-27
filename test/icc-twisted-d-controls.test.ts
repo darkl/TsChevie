@@ -201,5 +201,10 @@ it('validates odd-characteristic ICC branches and keeps even order-two ICC expli
   expect(t.specialize(3).characteristic).toBe(3);
   expect(() => t.specialize(5)).toThrow(/characteristic/);
   expect(() => api.iccTable(input, 0, { fieldSize: 4 })).toThrow(/characteristic/);
-  expect(() => api.iccTable(api.unipotentClasses(input, 2))).toThrow(/odd|characteristic|split/i);
+  const even = api.iccTable(api.unipotentClasses(input, 2), 1);
+  expect(even.rowNames).toEqual(['62^(11)']);
+  expect(even.columnNames).toEqual(['Id']);
+  expect(even.L[0][0].equals(api.q.pow(8))).toBe(true);
+  expect(even.omega[0][0].equals(api.q.pow(8))).toBe(true);
+  expect(() => even.specialize(9)).toThrow(/characteristic/);
 });
