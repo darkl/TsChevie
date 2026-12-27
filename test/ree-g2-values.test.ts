@@ -25,7 +25,8 @@ function expression(row: ReeG2CharacterLabel, column: ReeG2ClassLabel) {
   return g.characterFamily(row).expression(g.classFamily(column));
 }
 
-// GenericCharacterTables.jl, 406ba0d, data/Greenfunctions/2G2/2G2.jl
+// GenericCharacterTables.jl, data/Greenfunctions/2G2/2G2.jl at 7b4e6e01.
+// SHA-256 8f31e5f1fb8e19a7ffc05a318f8da594f03d1fe6c996c370e7eb1ee5dfc670f6
 // q there is √Q. Torus order T₁,T₂,T₃,T₄ is R,S,W,V.
 it('recovers the four principal Green functions, with both irrational branches', () => {
   const names: ReeG2TorusName[] = ['R', 'S', 'W', 'V'];

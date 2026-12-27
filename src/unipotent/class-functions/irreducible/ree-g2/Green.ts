@@ -1,9 +1,9 @@
 import type { CyclotomicHalfPolynomial as Poly } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { fourier } from './Fourier.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { half, one, sqrt3Q, t, zero, type ReeG2Torus, type ReeG2TorusName } from './Tori.js';
+import { half, one, sqrt3Q, zero, type ReeG2Torus, type ReeG2TorusName } from './Tori.js';
 
-/** Ward's seven unipotent classes. Y, YT and YT⁻¹ are the three regular marks. */
+/** Ward's seven unipotent classes. Y, YT and YT⁻¹ denote Y₀, Y₁ and Y₂. */
 export type ReeG2UnipotentLabel = '1' | 'X' | 'T' | 'T^-1' | 'Y' | 'YT' | 'YT^-1';
 /** The involution and its two mixed classes use the same T orientation as the unipotent classes. */
 export type InvolutionLabel = 'J' | 'JT' | 'JT^-1';
@@ -24,24 +24,23 @@ interface Summand {
   readonly factor: Rational;
 }
 
-interface Pair {
-  /** Normalized value on regular S, and sign of the mixed correction. */
-  readonly d: 0 | 1 | -1;
-  /** Choice of conjugate, with positive sign denoting positive imaginary part at T. */
-  readonly e: 1 | -1;
-}
-
-export interface Expansion {
+export interface TorusExpansion {
   readonly label: ReeG2CharacterLabel;
   readonly domain?: ReeG2Torus;
   readonly character: 'trivial' | 'quadratic' | 'regular';
   readonly summands: readonly Summand[];
-  readonly pair?: Pair;
 }
 
+export type Expansion =
+  | TorusExpansion
+  | {
+      readonly label: ReeG2CharacterLabel;
+      readonly character: 'family';
+      readonly index: number;
+      readonly domain?: undefined;
+    };
+
 const sixth = new Rational(1, 6);
-const z = CyclotomicNumber.rootOfUnity(3);
-const imaginary = z.sub(z.conjugate());
 const Q = one.shift(1);
 
 /** Rational maximal tori with their Deligne–Lusztig degree signs. */
@@ -107,9 +106,6 @@ export function localGreen({ torus, sign }: Series, label: InvolutionLabel): Pol
   return one.add(Q.scale(sign));
 }
 
-// The two rank-one tori also carry the exceptional quadratic system.
-// Each conjugate cuspidal pair has a common projection, with the remaining
-// three contrasts given below, independently of the Weyl generators.
 function summand(series: Series, factor: Rational): Summand {
   return { series, factor };
 }
@@ -137,31 +133,9 @@ export function expansions(sources: Readonly<Record<ReeG2TorusName, Series>>): E
     );
   }
 
-  // The difference of two torus characters projects each conjugate
-  // pair. Keep Ward's order even when their degrees coincide.
-  function pair(
-    label: ReeG2CharacterLabel,
-    d: Pair['d'],
-    e: Pair['e'],
-    positive: Series,
-    negative: Series,
-  ): Expansion {
-    return {
-      label,
-      character: 'trivial',
-      summands: [summand(positive, sixth), summand(negative, sixth.neg())],
-      pair: { d, e },
-    };
+  for (const [index, label] of fourier.characters.entries()) {
+    result.push({ character: 'family', index, label });
   }
-
-  result.push(
-    pair('xi5', 1, 1, S, V),
-    pair('xi6', -1, 1, W, S),
-    pair('xi7', 1, -1, S, V),
-    pair('xi8', -1, -1, W, S),
-    pair('xi9', 0, 1, W, V),
-    pair('xi10', 0, -1, W, V),
-  );
 
   for (const x of series) {
     result.push({
@@ -172,34 +146,4 @@ export function expansions(sources: Readonly<Record<ReeG2TorusName, Series>>): E
     });
   }
   return result;
-}
-
-/** Nonuniform part of Ward's three conjugate pairs, in the T, JT, YT conventions. */
-export function contrast({ d, e }: Pair, label: ReeG2UnipotentLabel | InvolutionLabel): Poly {
-  let sign: number = e;
-  if (label === 'T^-1' || label === 'JT^-1') {
-    sign = -e;
-  }
-
-  switch (label) {
-    case 'T':
-    case 'T^-1':
-      return t.mul(t).scale(imaginary.mul(half.mul(sign * (2 - d * d))));
-    case 'JT':
-    case 'JT^-1':
-      return t.scale(imaginary.mul(half.mul(-sign * d)));
-    case 'Y':
-    case 'YT':
-    case 'YT^-1': {
-      let mark = 0;
-      if (label === 'YT') {
-        mark = 1;
-      } else if (label === 'YT^-1') {
-        mark = -1;
-      }
-      return t.scale(z.pow(-e * mark).mul(2 * d * d - 1));
-    }
-    default:
-      return zero;
-  }
 }

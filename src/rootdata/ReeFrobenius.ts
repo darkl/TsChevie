@@ -9,25 +9,28 @@ import { RootDatum, coxgroup } from './RootDatum.js';
 /** Immutable exact integer character-lattice pullback; entries have unrestricted bigint precision. */
 export type ReePullbackMatrix = readonly (readonly bigint[])[];
 
-function fieldParameter(
+/** Validate Q=p^(2m+1) and recover t=p^m and m using exact integer division. */
+export function fieldParameter(
   value: number | bigint,
   characteristic: 2 | 3,
-): { readonly q: bigint; readonly t: bigint } {
+): { readonly q: bigint; readonly t: bigint; readonly m: number } {
   const q = integer(value);
   const p = BigInt(characteristic);
   let rest = q;
   let t = 1n;
+  let m = 0;
 
   while (rest > p && rest % (p * p) === 0n) {
     rest /= p * p;
     t *= p;
+    m++;
   }
 
   if (rest !== p) {
     throw new RangeError(`Ree field size must be Q=${p}^(2m+1), with m a nonnegative integer`);
   }
 
-  return { q, t };
+  return { q, t, m };
 }
 
 /** Common geometry for the two integral Ree isogenies in paired root frames. */

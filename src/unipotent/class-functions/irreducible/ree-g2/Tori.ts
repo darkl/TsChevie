@@ -12,6 +12,7 @@ import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import type { ReeG2Frobenius } from '../../../../rootdata/ReeFrobenius.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { reeField } from './Marks.js';
 
 /** Ward's four rational torus types, in order Q−1, Q+1−√(3Q), Q+1, Q+1+√(3Q). */
 export type ReeG2TorusName = 'R' | 'V' | 'S' | 'W';
@@ -56,7 +57,7 @@ export interface ReeG2Torus {
 export const zero = new Poly([]);
 export const one = new Poly([1]);
 export const half = new Rational(1, 2);
-const root3 = CyclotomicNumber.rootOfUnity(12).add(CyclotomicNumber.rootOfUnity(12, -1));
+export const root3 = CyclotomicNumber.rootOfUnity(12).add(CyclotomicNumber.rootOfUnity(12, -1));
 export const sqrt3Q = new Poly([root3], 0.5);
 export const t = sqrt3Q.scale(new Rational(1, 3));
 
@@ -104,7 +105,12 @@ function apply(row: readonly Poly[], size: number | bigint, parameter: readonly 
   return row.reduce((sum, c, i) => sum + c.evaluate(size).toBigInt() * parameter[i], 0n);
 }
 
-function torus(group: ReeG2Frobenius, name: ReeG2TorusName, weyl: readonly Matrix[]): ReeG2Torus {
+function torus(
+  group: ReeG2Frobenius,
+  name: ReeG2TorusName,
+  weyl: readonly Matrix[],
+  mParity: 0 | 1 | undefined,
+): ReeG2Torus {
   const W = group.W;
   const indices = W.components[0].indices;
   const basis = indices.map((i) => W.simpleroots[i]);
@@ -135,7 +141,7 @@ function torus(group: ReeG2Frobenius, name: ReeG2TorusName, weyl: readonly Matri
   const multiplicity = order.add(one.scale(-excluded)).scale(new Rational(1, actions.length));
 
   function regular(size: number | bigint, coordinates: Residues) {
-    group.pullback(size);
+    reeField(size, mParity);
     const values = coordinates.map(integer);
     const bounds = moduli.map((p) => p.evaluate(size).toBigInt());
 
@@ -204,11 +210,14 @@ function torus(group: ReeG2Frobenius, name: ReeG2TorusName, weyl: readonly Matri
 }
 
 /** Construct all four returns and their rational Weyl centralizers once per catalog. */
-export function reeTori(group: ReeG2Frobenius): Readonly<Record<ReeG2TorusName, ReeG2Torus>> {
+export function reeTori(
+  group: ReeG2Frobenius,
+  mParity: 0 | 1 | undefined,
+): Readonly<Record<ReeG2TorusName, ReeG2Torus>> {
   const weyl = enumerateWeylGroup(group.W).elements.map(({ word }) =>
     freezeMatrix(wordMatrix(group.W, word)),
   );
-  const create = (name: ReeG2TorusName) => torus(group, name, weyl);
+  const create = (name: ReeG2TorusName) => torus(group, name, weyl, mParity);
 
   return { R: create('R'), V: create('V'), S: create('S'), W: create('W') };
 }

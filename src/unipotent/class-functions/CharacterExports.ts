@@ -1,10 +1,22 @@
 export { reeG2Catalog } from './irreducible/ree-g2/Catalog.js';
 export type {
   ReeG2Catalog,
+  ReeG2MarkedCatalog,
+  ReeG2Field,
   ReeG2CharacterFamily,
   ReeG2ClassFamily,
   ReeG2ClassLabel,
 } from './irreducible/ree-g2/Catalog.js';
+export type {
+  ReeG2AlmostLabel,
+  ReeG2Extension,
+  ReeG2Fourier,
+} from './irreducible/ree-g2/Fourier.js';
+export type {
+  ReeG2ClassMark,
+  ReeG2RootCoordinates,
+  ReeG2ShintaniMark,
+} from './irreducible/ree-g2/Marks.js';
 export type { ReeG2CharacterLabel, ReeG2UnipotentLabel } from './irreducible/ree-g2/Green.js';
 export type {
   ReeG2Action,

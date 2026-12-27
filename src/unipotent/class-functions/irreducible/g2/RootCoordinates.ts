@@ -26,7 +26,8 @@ export type G2RootCoordinates<T> =
   | { readonly kind: 'order3'; readonly A: T; readonly B: T; readonly lambda: T }
   | { readonly kind: 'regular'; readonly Z: T; readonly P: T };
 
-function power<T>(f: G2RootArithmetic<T>, base: T, n: bigint) {
+/** Nonnegative integer power in the supplied field, including its extension fields. */
+export function power<T>(f: G2RootArithmetic<T>, base: T, n: bigint): T {
   let value = f.one;
   while (n > 0n) {
     if (n % 2n === 1n) {
@@ -40,10 +41,8 @@ function power<T>(f: G2RootArithmetic<T>, base: T, n: bigint) {
   return value;
 }
 
-// The positive unipotent coordinates are divided powers. After normalizing
-// both simple coordinates to one, the Lang class is Tr(P−Z), including
-// the sign of the difference in characteristic three.
-function trace<T>(f: G2RootArithmetic<T>, p: 2 | 3, degree: number, Z: T, P: T): 0 | 1 | 2 {
+/** Absolute trace of P−Z in a rational field of degree f over F₂ or F₃. */
+export function trace<T>(f: G2RootArithmetic<T>, p: 2 | 3, degree: number, Z: T, P: T): 0 | 1 | 2 {
   let term = P;
   for (let i = 1; i < p; i++) {
     term = f.add(term, Z);
@@ -128,12 +127,17 @@ export function rootMark<T>(
       'Expected two rational entries on a quadratic support in odd characteristic',
     );
   }
-  const sign = power(f, f.multiply(A, B), (q - 1n) / 2n);
+  return { kind: input.kind, productSign: quadraticSign(f, q, f.multiply(A, B)) };
+}
+
+/** Quadratic sign of a nonzero base-field element in odd characteristic. */
+export function quadraticSign<T>(f: G2RootArithmetic<T>, q: bigint, value: T): 1 | -1 {
+  const sign = power(f, value, (q - 1n) / 2n);
   if (f.equal(sign, f.one)) {
-    return { kind: input.kind, productSign: 1 };
+    return 1;
   }
   if (f.equal(f.add(sign, f.one), f.zero)) {
-    return { kind: input.kind, productSign: -1 };
+    return -1;
   }
-  throw new RangeError('The product has no compatible quadratic sign');
+  throw new RangeError('The value has no compatible quadratic sign');
 }

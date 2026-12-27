@@ -1391,9 +1391,13 @@ sign, cubic exponent or bad-prime trace without fixing the field size.
 for $m\geq 0$. Choose a Ward label or a regular torus family on each
 side. The four torus domains retain their rational Weyl actions, including
 both coordinates on the torus of order $Q+1$. All ordinary rows include
-the individual rational contrasts via `expression`. The catalog also
-provides the four principal Green functions. The smallest field gives
-all eleven rows of the full group of order 1512.
+the individual rational contrasts via `expression`. Choose
+[`reeG2Catalog({ mParity: 0 })` or the odd branch](ree-g2.md#root-coordinates-and-table-labels)
+for root coordinates, the four local almost characters and the ordered
+[Shintani descents](ree-g2.md#ordered-shintani-correspondence). The regular
+trace and the two square classes determine all seven cyclic marks.
+The full groups at $Q=3,27$ give exact ordinary Gram matrices of sizes
+11 and 35. At $Q=3$ the surviving regular torus has order seven.
 
 ## Root datum conventions and names
 
