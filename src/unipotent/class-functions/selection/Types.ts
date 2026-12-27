@@ -1,4 +1,11 @@
 import type {
+  OrdinaryE6Group,
+  OrdinaryE7Group,
+  OrdinaryE6Mark,
+  OrdinaryTitsDomain,
+  OrdinaryExceptionalCentre,
+} from './ExceptionalTypes.js';
+import type {
   OrdinarySymplecticGroup,
   OrdinarySymplecticClass,
   OrdinarySymplecticDual,
@@ -42,6 +49,9 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | OrdinaryE6Group
+  | OrdinaryE7Group
+  | { readonly kind: 'tits' }
   | OrdinarySymplecticGroup
   | OrdinaryTypeAGroup
   | SelectionSpinGroup
@@ -58,6 +68,7 @@ export type OrdinaryGroup =
 /** The ambient prime powers before the two families' orbit capacities are imposed.
  * For the Suzuki group q = 2^(2m+1), with m nonnegative and the indicated optional parity. */
 export type OrdinaryField =
+  | { readonly kind: 'fixed'; readonly fieldSize: 2 }
   | OrdinaryTypeAField
   | OrdinaryReeField
   | {
@@ -140,6 +151,8 @@ export interface OrdinaryCentreDomain {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | OrdinaryExceptionalCentre
+  | OrdinaryTitsDomain
   | OrdinarySymplecticClass
   | OrdinarySymplecticDual
   | OrdinaryTypeADomain
@@ -182,6 +195,8 @@ export type OrdinaryDomain =
 
 /** Discrete data already fixed by selecting this family. Order is significant on both symbols and local systems. */
 export type OrdinaryMark =
+  | OrdinaryE6Mark
+  | { readonly kind: 'tits-lift' | 'tits-constituent'; readonly sign: 1 | -1 }
   | OrdinaryTypeAMark
   | SpinSelectionMark
   | G2ClassMark

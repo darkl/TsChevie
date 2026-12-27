@@ -61,7 +61,8 @@ Start with [the symbolic selector](ordinary-selection.md). Call
 formula terms. It covers split and unitary type A, including finite projective images,
 rational adjoints and intermediate central presentations. It also covers
 Sp, GSp, PSp, PGSp, odd SO in odd characteristic, orthogonal planes, unsplit restrictions
-for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄ and E₈.
+for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
+²E₆, E₇ in characteristic two and E₈.
 The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
 inputs. The [generic class,
@@ -106,8 +107,9 @@ For a browser client, keep the following operations separate.
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
   include orthogonal multiplier spectra, the two fork frames and the
-  reference comparisons for split Spin restrictions. E₆, ²E₆, E₇ and
-  the Tits subgroup still use their native selections.
+  reference comparisons for split Spin restrictions. Triality with a
+  central torus and the fused odd E₇ classes and comparison marks still
+  use their native selectors.
 - **Recognition.** A raw matrix needs a primary decomposition and a
   comparison of its rational forms, flags or component cocycles with
   the chosen references. External numbering also needs generator

@@ -160,7 +160,7 @@ function catalog<T>(
 }
 
 function chart(family: OrdinaryFamily, index: number | undefined) {
-  if (family.domain.kind !== 'affine' && family.domain.kind !== 'smith') {
+  if (!('charts' in family.domain)) {
     if (index !== undefined) {
       throw new RangeError('No chart choice for this ' + family.side + ' family');
     }

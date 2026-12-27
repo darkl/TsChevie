@@ -76,6 +76,9 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `ree-g2` with `mParity`                                                  | [²G₂](ree-g2.md) at $Q=3^{2m+1}$. The parity of $m$ fixes the sign at the pinned representative $B(1)$.                                                                                                            |
 | `ree-f4` with `mParity`                                                  | [²F₄](ree-f4.md) at $Q=2^{2m+1}$. Both branches include the signed Suzuki returns and the isolated unitary labels.                                                                                                 |
 | `f4` with `qMod12`                                                       | [Split F₄](f4-semisimple.md#ordinary-character-values) on the nine prime-power residues. Select the two Smith charts independently.                                                                                |
+| `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                            |
+| `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                                    |
+| `e7` with `isogeny`, `characteristic: 2` and `qMod3`                     | `adjoint` or `simply-connected`. The residue modulo three is 2 for odd field exponents and 1 for even.                                                                                                             |
 | `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                                        |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
@@ -318,6 +321,34 @@ zero-based index in `characterChart` or `classChart`. For instance,
 the two allowed marks can be 1 and 3. The column records the native
 split-flag and transposition signs wherever they occur.
 
+The Tits subgroup uses `kind: 'tits'` and a fixed field of size two.
+Each `domain.parents` entry names its full-group torus type, label and
+cyclic start. A two-parent orbit gives one restriction. The five fixed
+parents each give two rows distinguished by `tits-constituent`. The
+`tits-lift` mark on a split class fixes the independent column sign.
+Both signs use the paired inverse convention of the boundary catalog.
+
+In an `exceptional-centre` domain for E₆ or E₇, use the same affine
+coordinates as for E₈. Each chart gives a map from the integer parameters
+to the ambient point. In addition to the root exclusions, remove any
+point fixed modulo the lattice by a matrix in `excludedStabilizers`.
+The two chart indices and the indicated rational marks are independent.
+
+For the [E₆ central forms](e6-cubic-even.md), the `cubic` field gives
+a row of `congruences` for each chart. Pair it with $(1,k)$ and require
+the indicated `residue` modulo three. Use `defaultChart` as an initial
+choice. In the regular embedding, append the extra `kCentre` or
+`jCentre` digit **after** this test. Its modulus gives the number of
+consecutive representatives in this chart. The phase matrix acts on
+the complete tuples including those digits. The isolated coset on a
+chart, the determinant on its unipotent column, the central lift and
+the translation carry distinct information. In [odd characteristic](e6-odd.md)
+keep the involution sign or the regular Lang exponent at three.
+
+At two both [E₇ lattices](e7-even.md) use the same finite group with
+different ambient coordinates. A `component` mark of order three
+selects a cubic unipotent return separately from its torus chart.
+
 ### Spin coordinates and comparison marks
 
 The two sides use [four-set coordinates](spin-assembly.md). For a slot
@@ -357,6 +388,10 @@ the default limit of 100,000 terms. A larger budget preserves the family
 IDs, so a worker can retry the same selection. An insufficient budget
 raises a range error before returning any part of the sum.
 
+Load the exceptional catalogs in a worker. The first page of E₆ or E₇
+constructs the corresponding native catalog. Further pages reuse it.
+The Tits subgroup also needs the fixed parent restrictions at two.
+
 E₈ opens one chamber at a time. Browsing its identity series uses
 Springer labels and the Fourier order. Degree and centralizer fields
 can be omitted from catalog pages. Asking for a value loads the needed
@@ -380,6 +415,8 @@ generation and transfer to the shared interface.
   also need the diagonal matching and independent lifting and Levi
   obstructions. The native [half-spin catalogs](half-spin-classes.md)
   distinguish the image from the full rational group.
-- Triality with central tori, E₆, ²E₆ and E₇ use their own chart and
-  transport inputs. A matrix still needs a primary decomposition.
+- Triality with central tori and [odd E₇](e7-odd.md) use their native
+  inputs. In odd E₇, transfer the fused class, diagonal lift, relative
+  triple sign and half-spin comparisons when present.
+- A matrix still needs a primary decomposition.
   External table generators require a separate comparison.

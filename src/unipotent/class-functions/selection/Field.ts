@@ -20,6 +20,35 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
         throw new RangeError('Choose parity 0 or 1 for the Ree field exponent m');
       }
       return group;
+    case 'tits':
+      return Object.freeze({ kind: 'fixed', fieldSize: 2 });
+    case 'e6':
+    case 'e7':
+      if (group.kind === 'e6') {
+        if (
+          !['split', 'twisted'].includes(group.form) ||
+          !['adjoint', 'simply-connected', 'regular', 'simple'].includes(group.isogeny)
+        ) {
+          throw new RangeError('Choose an E₆ graph form and isogeny');
+        }
+      } else if (
+        group.characteristic !== 2 ||
+        !['adjoint', 'simply-connected'].includes(group.isogeny)
+      ) {
+        throw new RangeError('Choose an E₇ isogeny in characteristic two');
+      }
+      if (group.characteristic === 2 && (group.qMod3 === 1 || group.qMod3 === 2)) {
+        characteristic = 2;
+      } else if (group.characteristic === 0 && [0, 1, 2].includes(group.qMod3)) {
+        characteristic = 'odd';
+        if (group.qMod3 === 0) {
+          characteristic = 3;
+        }
+      } else {
+        throw new RangeError('Choose a field residue compatible with the characteristic');
+      }
+      residues.push({ modulus: 3, residue: group.qMod3 });
+      break;
     case 'f4': {
       if (!f4Residues.includes(group.qMod12)) {
         throw new RangeError('Select a prime power residue modulo 12 for F₄');
@@ -210,6 +239,21 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
   }
   for (const qMod12 of f4Residues) {
     add({ kind: 'f4', qMod12 });
+  }
+  add({ kind: 'tits' });
+  for (const form of ['split', 'twisted'] as const) {
+    for (const isogeny of ['adjoint', 'simply-connected', 'regular', 'simple'] as const) {
+      for (const qMod3 of [1, 2] as const) {
+        add({ kind: 'e6', form, isogeny, characteristic: 2, qMod3 });
+        add({ kind: 'e6', form, isogeny, characteristic: 0, qMod3 });
+      }
+      add({ kind: 'e6', form, isogeny, characteristic: 0, qMod3: 0 });
+    }
+  }
+  for (const isogeny of ['adjoint', 'simply-connected'] as const) {
+    for (const qMod3 of [1, 2] as const) {
+      add({ kind: 'e7', isogeny, characteristic: 2, qMod3 });
+    }
   }
   for (const qMod15 of evenResidues) {
     add({ kind: 'e8', qMod15 });

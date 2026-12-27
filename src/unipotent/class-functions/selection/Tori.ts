@@ -116,13 +116,31 @@ export function residues(
   }));
 }
 
-type Column = { readonly label: string; readonly centralizerOrder: CyclotomicHalfInput };
+type Column = { readonly centralizerOrder: CyclotomicHalfInput } & (
+  | { readonly label: string }
+  | { readonly projected: { readonly label: string } }
+);
 type Row<C> = {
   readonly label: string;
   readonly degree: CyclotomicHalfInput;
   expression(c: C): TorusFormula;
 };
 type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
+
+/** Pass both translate indices to a native affine torus sum. */
+export function affineValue<C>(
+  row: {
+    readonly degree: CyclotomicHalfInput;
+    expression(
+      column: C,
+      options: Pick<OrdinarySelection, 'characterChart' | 'classChart'>,
+    ): TorusFormula;
+  },
+  column: C,
+  selection: OrdinarySelection,
+): Prepared {
+  return torus(row.degree, row.expression(column, selection), 'affine');
+}
 
 /** Defer native construction until the first page. Both cursors and every
  * selected expression share the same marked catalog instance. */
@@ -148,9 +166,15 @@ export function torusCatalog<C extends Column, R extends Row<C>>(
   function* columns() {
     data ??= source();
     for (const native of data.classes) {
+      let label: string;
+      if ('label' in native) {
+        label = native.label;
+      } else {
+        label = native.projected.label;
+      }
       yield {
         native,
-        label: native.label,
+        label,
         ...family(native, 'j'),
         centralizerOrder: polynomial(native.centralizerOrder),
       };

@@ -1,3 +1,6 @@
+import { tits } from './Tits.js';
+import { exceptionalCentres } from './ExceptionalCentres.js';
+export type * from './ExceptionalTypes.js';
 import { symplecticSelector } from './symplectic/Values.js';
 export type * from './symplectic/Types.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -47,6 +50,9 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   'ree-f4': ['mParity'],
   f4: ['qMod12'],
   g2: ['characteristic', 'qMod3', 'qMod4'],
+  tits: [],
+  e6: ['form', 'isogeny', 'characteristic', 'qMod3'],
+  e7: ['isogeny', 'characteristic', 'qMod3'],
   e8: ['qMod15', 'qMod60'],
 };
 
@@ -125,6 +131,11 @@ export function ordinaryCharacterSelector(
       return reeF4(group);
     case 'f4':
       return splitF4(group);
+    case 'tits':
+      return tits(group);
+    case 'e6':
+    case 'e7':
+      return exceptionalCentres(group);
     case 'e8':
       return e8(group);
   }
