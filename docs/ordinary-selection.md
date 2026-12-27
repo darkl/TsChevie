@@ -68,6 +68,7 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                           |
 | `sp` with `rank` and `characteristic`                                    | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                                 |
 | `gsp`, `psp`, `pgsp` with `rank` and `characteristic`                    | [Similitudes, finite images and rational adjoints](#symplectic-similitudes-and-central-quotients). For odd fields set `characteristic: 0` and `qMod4: 1` or `3`. At two use `characteristic: 2` alone.             |
+| `orthogonal` with `group`, `dimension`, `form` and field branch          | [Orthogonal frames and scalar descent](#orthogonal-frames-and-scalar-descent) for isometries, similitudes, finite images and full rational quotients in both characteristics.                                      |
 | `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist.           |
 | `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                                     |
 | `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'`   | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
@@ -113,8 +114,7 @@ or signed decimal strings for integral inputs and strings such as
   add the products of each coefficient and phase. An empty sum is zero.
 - An `eigenvalues` phase evaluates the i-th character on the i-th
   argument and multiplies by the prescribed powers and any dependent
-  PGSp multiplier. The
-  expression tree keeps products, inversion, norms and Frobenius explicit.
+  multiplier in PGSp, PSO or PGO. The expression tree keeps products, inversion, norms and Frobenius explicit.
 - A `bilinear` phase is $\exp(2\pi i k^t N j/d)$. Supply integer tuples
   in `character` and `classCoordinates`, respectively. An empty tuple
   represents the constant column $[1]$. For `affine`, prepend 1 to
@@ -303,6 +303,116 @@ determinants use $g/\sqrt\mu$ and PGSp has trivial multiplier twist.
 See [the symplectic character formulas](symplectic-character-formulas.md)
 for the fixed symbol ordering and scalar normalization.
 
+### Orthogonal frames and scalar descent
+
+Use `kind: 'orthogonal'` with the natural `dimension` from three on.
+In even dimension choose `form: 'split'` or `'nonsplit'`.
+In odd dimension use `'split'`. For odd fields set `characteristic: 0`
+and choose `qMod4: 1` or `3`. At two set `characteristic: 2` alone.
+
+| Proper      | Full       | Lifts                                        |
+| ----------- | ---------- | -------------------------------------------- |
+| `SO`        | `O`        | Isometries                                   |
+| `PSO-image` | `PO-image` | Isometries modulo rational scalar isometries |
+| `GSO`       | `GO`       | Similitudes                                  |
+| `PSO`       | `PGO`      | Similitudes modulo all rational scalars      |
+
+For instance, on the split four-space each of the two tensor axes
+gives a different Steinberg factor. The nonsquare multiplier class
+with a quadratic return of rank one has two proper orientations.
+The following code evaluates the first factor on both classes before
+choosing the field size.
+
+```ts
+import { ordinaryCharacterSelector } from 'tschevie';
+
+const p = ordinaryCharacterSelector({
+  kind: 'orthogonal',
+  group: 'PSO',
+  dimension: 4,
+  form: 'split',
+  characteristic: 0,
+  qMod4: 3,
+});
+const row = p
+  .characters({ limit: 128 })
+  .items.find(
+    ({ domain: d }) =>
+      d.kind === 'orthogonal-dual' &&
+      d.positive?.rank === 2 &&
+      d.positive.degenerate &&
+      d.orientation === 'even' &&
+      d.connectedExtension === 1,
+  )!;
+
+for (const c of p.classes({ limit: 128 }).items) {
+  const d = c.domain;
+  if (d.kind === 'orthogonal-class' && d.exchanged?.rank === 1) {
+    const { value } = p.expression({ characterId: row.id, classId: c.id });
+    if (value.kind === 'generic') {
+      const [term] = value.terms.items;
+      console.log(d.orientation, term.coefficient.terms[0].coefficient.coefficients[0]);
+    }
+  }
+}
+```
+
+```text
+even 1
+odd -1
+```
+
+**Even-dimensional classes.** In `orthogonal-class`, `component` is the
+relative determinant sign at odd $q$ and the Dickson sign at even $q$.
+The selector supplies the compatible Witt forms, discriminants, local
+unipotent labels and any component coordinates. Keep each tuple of
+`representatives` together. A tuple gives simultaneous local labels,
+in positive then negative order when both occur. A square outer
+similitude tuple appends the negative discriminant. `orientation` records
+the proper frame. `fused` indicates that the two frames describe one
+class in the selected group.
+
+In an odd-field similitude chart supply turns for the multiplier
+`mu` and its marked root `c`, with $c^2=\mu$. For a square multiplier,
+$c^q=c$ and the slots are those of $g/c$. For a nonsquare multiplier,
+$c^q=-c$, the occupied roots $\pm c$ give one block `exchanged`,
+and the slots belong to $g$. Their pairs are $x,\mu/x$. A slot
+of degree $d$ returns to $x$ or its partner under $q^d$ according
+to its sign. At two the square root is unique and the slots use the
+isometry. Follow the listed inputs even on a projective lift.
+
+For odd-field quotient classes `fullScalarOrder` tests whether negation preserves
+the decorated spectrum in the full group. `scalarOrder` also accounts
+for the chosen frame. Negation can reverse a proper frame, giving
+orders two and one respectively. Require the selected order in addition
+to the orbit capacities. See [orthogonal similitudes](orthogonal-similitudes.md).
+
+**Even-dimensional rows.** In `orthogonal-dual` multiply the fixed
+Witt signs by each free sign raised to its partition size. This gives
+the ambient sign.
+Use the [free starts](#symplectic-similitudes-and-central-quotients)
+before any indicated `spinorTwist`. Keep `orientation` for the fork and
+`constituent` for an ordered SO pair. A lift has a `connectedExtension`
+when the multiplier acts, and an `extension` on the full group.
+Each can be a sign or `'induced'`. In the latter case the selector
+takes the orbit sum on restriction.
+
+At odd $q$ the free multiplier digit `omega` on GSO and GO runs
+modulo $(q-1)/2$.
+Its quadratic twist is already accounted for by the Clifford choices.
+For the finite images and rational quotients the quantity
+$E=\text{offset}+\text{weights}\cdot k$ must be even. The selector
+generates the eligible parity pools. PSO and PGO use the signed
+exponent $-E/2$ on the multiplier argument. Reducing it modulo $(q-1)/2$
+can change the extension sign. At two the free `scalar` digit on
+GSO and GO evaluates on the unique root of $\mu$.
+
+**Odd dimension.** The projective groups reduce to SO. In odd
+characteristic O has a separate central sign on each side. GSO and
+GO use one scalar $c$ and a character modulo $q-1$. At two the polar
+quotient supplies the symplectic coordinates. These families reuse the
+reciprocal domains and record any extra sign in `marks`.
+
 ### Exceptional torus parameters
 
 For the Ree groups the polynomial variable is the field size $Q$.
@@ -382,7 +492,8 @@ second argument to `expression` to continue a long sum. Each branch has
 its own end marker. Keep successive pages in order to reuse the running
 torus iterator. Seeking backwards replays the sum.
 
-Type A and the symplectic groups expand the expression before paging its terms. Use
+Type A, symplectic and orthogonal selectors expand the expression before
+paging its terms. Use
 `ordinaryCharacterSelector(group, { maximumTerms: 250000 })` to adjust
 the default limit of 100,000 terms. A larger budget preserves the family
 IDs, so a worker can retry the same selection. An insufficient budget
@@ -405,11 +516,6 @@ The [ordinary coverage matrix](ordinary-coverage.md) lists the native
 routes beyond this selector. The following tasks concern parameter
 generation and transfer to the shared interface.
 
-- Orthogonal similitudes need compatible multiplier returns, scalar twists and
-  kernel conditions. Even orthogonal variants also require the product
-  of the Witt signs, the two fork frames when distinct, and their
-  component action. Characteristic-two full isometries have separate
-  Dickson components.
 - Split Spin restrictions need the ordered packet member and the
   reference comparisons on its Levi positions. Half-spin extensions
   also need the diagonal matching and independent lifting and Levi

@@ -22,8 +22,8 @@ even when there is no iterator over those inputs.
 | PGL, PGU and [intermediate central quotients](central-descent.md)                    | Projective linear and unitary expressions, or `intermediateTypeAPresentation(datum).catalog`                                         | The latter constructs both sides from a branch and decorated orbit shapes. It includes the determinant fibre, twist orbits and nonlifting classes.                                                                                                   |
 | [Sp, GSp, PSp, PGSp](symplectic-character-formulas.md)                               | `symplecticCharacterExpression` and the involution-series selector                                                                   | [Generated spectra and scalar descent](ordinary-selection.md#symplectic-similitudes-and-central-quotients) with ordered symbols. PSp retains Sp marks modulo negation. PGSp uses both odd multiplier cosets and simultaneous similitude fusion.      |
 | [Orthogonal plane](orthogonal-plane.md)                                              | `orthogonalPlaneCatalog`                                                                                                             | Choose split or nonsplit, the group and the residue modulo four where required. Pair torus digits and retain the extension sign. Distinguish PSO and PGO from the finite images of SO and O.                                                         |
-| [SO and O](orthogonal-character-values.md), both forms                               | `orthogonalCharacterExpression`, [outer traces](outer-orthogonal-traces.md) and image descent                                        | Supply symbols, orientation, discriminant and any extension sign. Use these constructors in dimensions three and above. In even characteristic odd dimension uses the polar map from Sp.                                                             |
-| [GO, GSO, PSO and PGO](orthogonal-similitudes.md)                                    | `gsoCharacterExpression`, `goCharacterExpression`, `projectiveOrthogonalCharacterExpression`, `pgoCharacterExpression`               | `goClassTypes` and `pgoClassTypes` fuse full orbits. Keep the connected representative for GSO and PSO. `goCharacterParameters` takes an SO row.                                                                                                     |
+| [SO and O](orthogonal-character-values.md), both forms                               | `orthogonalCharacterExpression`, [outer traces](outer-orthogonal-traces.md) and image descent                                        | [Select a vector frame](ordinary-selection.md#orthogonal-frames-and-scalar-descent) from dimension three on. Choose symbols, discriminants, orientations and graph signs. Odd dimension at two uses the polar map from Sp.                           |
+| [GO, GSO, PSO and PGO](orthogonal-similitudes.md)                                    | `gsoCharacterExpression`, `goCharacterExpression`, `projectiveOrthogonalCharacterExpression`, `pgoCharacterExpression`               | In even dimension the selector generates both odd-field multiplier cosets. PSO and PGO use rational similitude lifts and solve the scalar congruence. At two the scalar root is unique.                                                              |
 | [Full even-dimensional isometries in characteristic two](even-outer-classes.md)      | `evenOrthogonalFullClassTypes` and `evenOrthogonalSimilitudeCharacterExpression`                                                     | Both Dickson components, full isometries and scalar variants. Keep the native rational labels on a twisted D return.                                                                                                                                 |
 | [Spin, GSpin, Ω and PΩ](spin-assembly.md)                                            | `vectorSpinCharacterExpression`, `faithfulGSpinCharacterExpression`, `faithfulSpinPacketExpression` and `signedSpinPacketExpression` | Odd-field [row](spin-character-catalog.md) and [class](spin-class-catalog.md) families for Spin and its images. Supply the lift, ordered spectrum and local comparisons. GSpin uses the supplied norm and twist. At two use the compatible SO frame. |
 | [Regular Spin embedding](spin-assembly.md#regular-embeddings)                        | `regularSpinExpression`                                                                                                              | Choose the vector, individual uniform or induced route. Supply full torus data on the uniform route and keep both central generators for induction.                                                                                                  |
@@ -60,7 +60,8 @@ Start with [the symbolic selector](ordinary-selection.md). Call
 `ordinaryCharacterSelector(group)` for the pages of rows, classes and
 formula terms. It covers split and unitary type A, including finite projective images,
 rational adjoints and intermediate central presentations. It also covers
-Sp, GSp, PSp, PGSp, odd SO in odd characteristic, orthogonal planes, unsplit restrictions
+Sp, GSp, PSp, PGSp, the orthogonal planes, SO, O, GSO, GO, their finite
+projective images and rational quotients in both characteristics, unsplit restrictions
 for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄, the Tits group, E₆,
 ²E₆, E₇ in characteristic two and E₈.
 The routes above give the native constructors, including those
@@ -106,8 +107,8 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  include orthogonal multiplier spectra, the two fork frames and the
-  reference comparisons for split Spin restrictions. Triality with a
+  include the packet ordering and reference comparisons for split Spin
+  restrictions and the obstruction marks for half-spin. Triality with a
   central torus and the fused odd E₇ classes and comparison marks still
   use their native selectors.
 - **Recognition.** A raw matrix needs a primary decomposition and a
