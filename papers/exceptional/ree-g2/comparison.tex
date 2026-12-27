@@ -1,0 +1,79 @@
+\section{Comparison conventions and the boundary field}
+
+The generic table \cite{GCT} uses \(q_0=d\). Its formal columns
+\(Y,YT,YT^{-1}\) in this order have marks \(0,1,2\) when its
+rows \(\xi_5,\xi_6,\xi_9\) are matched by \eqref{eig}.
+This agrees with the corrected regular values in \cite[\S2.1]{Shin}.
+The displayed \(T,JT\) columns of the generic table use the positive
+imaginary part at \(\xi_5(T)\). Thus in the root coordinates of
+Section~1 these columns represent \(T^\eps,JT^\eps\), respectively.
+The same conversion is needed when using the numerical signs of
+\cite[Table 15]{Ext} with the regular columns ordered as above.
+Formula \eqref{Y} explains why a formal column name does not by
+itself specify a product of fixed root elements. The two signs can
+also be checked without labels by requiring
+\(\xi_k(JT)\equiv \xi_k(T)\pmod{2\Z[\om]}\) and using the
+\(B\)-weight test in Theorem~\ref{orderedvalues}.
+
+\paragraph{Cyclic tori.}
+Pair a point of exponent \(i\) and character of exponent \(k\) on a
+cyclic torus of order \(n\) by \(\exp(2\pi\ii ik/n)\).
+For type \(0\) sum over the two signs. For \(n=D_\pm\) sum over
+multipliers \(Q^j\), \(0\le j<6\). Indeed \((wF)^2=wF(w)F^2\)
+fixes each point of the torus in the \(wF\) model. For the words
+\(a,acaca\), the rotation \(wF(w)\) generates the rational Weyl
+group, so its inverse acts by the \(Q\)-th power.
+
+\paragraph{The torus of order \(Q+1\).}
+One additional parity choice matters in a comparison with the generic
+exponential sums. Put \(h=(Q+1)/4\), which is odd, and \(l=(b+1)/2\).
+Use coordinates \((i,j)\in\Z/(2h)\times\Z/2\) and characters
+\((k,t)\) paired by
+\[
+ \exp\big(2\pi\ii(ik/(2h)+jt/2)\big).
+\]
+In the notation \(h(z_1,z_2,z_3)\) of \cite[Proposition 4.1]{Ext},
+where \(\alpha=z_2,\ \beta=z_1/z_2\), the triple is
+\((z,(-1)^j z^{-l},(-1)^j z^{l-1})\) with \(z\) equal to the
+\(i\)-th power of a chosen generator of order \(2h\).
+The rotation \(ca\) sends this triple to
+\((z_2^{-1},z_3^{-1},z_1^{-1})\), hence acts by
+\begin{equation}\label{rot}
+ P(i,j)=(li+hj,\ i+(l+1)j).
+\end{equation}
+Indeed \(l^2-l+1=3h\), so the sign recovered from the second
+entry is \((-1)^{i+(l+1)j}\). The same identity gives
+\(P^2=P-I\) and \(P^3=-I\). The matrix is self-adjoint under the
+displayed pairing. Sum the phases at
+\(\pm I,\pm P,\pm(P-I)\) on a regular orbit. The three positive
+representatives give exponents
+\[
+ \frac{ik}{2h}+\frac{jt}{2},\qquad
+ \frac{lik}{2h}+\frac{jk+it+(l+1)jt}{2},\qquad
+ \frac{(l-1)ik}{2h}+\frac{jk+it+l jt}{2}.
+\]
+The generic six-term expression uses odd \(l\), consistent with
+its ring condition \(d\equiv-1\bmod4\). For even \(m\) the
+\(jt/2\) term switches between the last two expressions. Equivalently
+replace \(b\) by \(\eps b\) \emph{only in this six-term sum},
+since replacing \(l\) by \(1-l\) exchanges the two last frequencies
+up to negation. The orders \(D_\pm\) always use positive \(b\).
+
+\paragraph{The full group at \(Q=3\).}
+The four torus orders are \(2,1,4,7\). Only the last has a regular
+orbit. It gives one degree-eight character, with value \(1\) on
+the regular semisimple class since the sum of the six nontrivial
+seventh roots is \(-1\) before the degree sign. The eight unipotent
+degrees in the order \(1,5,6,7,8,9,10,3\) are
+\[
+ 1,\ 7,\ 1,\ 7,\ 1,\ 8,\ 8,\ 27 .
+\]
+The two involution degrees are \(7,21\). These eleven squares sum
+to \(1512\). In particular \(\xi_6,\xi_8\) are linear. Our
+\(\xi_6(T)=\om^{-1}\) agrees with
+\(\xi_6(Y_0T)=\xi_6(Y_1)\), a check that detects the wrong orientation
+immediately. The \(D_-=1\) torus still contributes \(R_-\) to
+\eqref{uniform}. The last cyclic family uses nonzero parameters
+modulo \(D_+\). The exception denominators printed in the last
+parameter records of \cite{GCT} use \(D_-\), which would discard
+that entire family at this field.

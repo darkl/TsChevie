@@ -1,0 +1,181 @@
+\section{Frobenius eigenvalues and compatible extensions}\label{ext}
+
+Use the root of unity of \(F^2\) on Deligne--Lusztig cohomology
+as in \cite[\S1]{Shin}. These eigenvalue labels are necessary to
+match the symbols of the twisted dihedral family. Write
+\(\zeta=\exp(2\pi\ii/12)\). In our column order the answer is
+\begin{equation}\label{eig}
+\begin{array}{c|rrrrrr}
+ &5&6&7&8&9&10\\ \hline
+ \lambda&-\ii&-\ii&\ii&\ii&\zeta^5&\zeta^7\\
+ \text{symbol}&(1,9)&(3,7)&(1,3)&(3,5)&(1,5)&(1,7)
+\end{array}
+\end{equation}
+Both singletons have eigenvalue one. The first line is
+\cite[Theorem 4.1]{Shin}. The following argument checks the hypotheses
+at the small field, where \cite[\S2.1]{Shin} has stipulated a positive
+exponent \(m\). It also fixes the remaining sign in the second
+principal descent.
+
+Let \(\theta_1,\theta_2\) be the two principal series characters of
+\(K\) attached to the two-dimensional Weyl representations in order
+\(E_1,E_2\). On \(K\sigma\) use the extensions of
+\cite[\S3.3]{Shin} with
+\[
+ \widetilde\theta_1(\sigma)=d(Q^2-1),\qquad
+ \widetilde\theta_2(\eta h_0\sigma)=r.
+\]
+Let \(\Lambda\) denote the operator multiplying a unipotent character
+by its eigenvalue in \eqref{eig}, and write \(\Sh\psi=\psi\circ N\).
+Then
+\begin{equation}\label{DM}
+ \Sh\widetilde\theta_1=-\Lambda V_1,\qquad
+ \Sh\widetilde\theta_2=-\Lambda V_2=\ii D.
+\end{equation}
+Thus the principal extensions paired with the Weyl extensions of
+\eqref{uniform} have the negatives of the two specified outer
+restrictions. This assertion concerns values on the coset only.
+
+\begin{proof}
+We use the principal series descent theorem of Digne--Michel
+\cite{DM} in the convention of \cite[(2) in the proof of Theorem 4.1]{Shin}.
+It identifies each principal descent with the corresponding \(V_j\)
+multiplied constituent by constituent by the roots of unity, up to
+one common sign for each extension. Here the twist has order two on
+the Weyl group and \(F^2\) is split, including for \(m=0\).
+
+First compute the first descent without eigenvalue labels. The needed
+input is the outer row \(\widetilde\theta_1\) of
+\cite[Theorem 1.1 and Table 11]{Ext}, which includes \(m=0\).
+Using Proposition~\ref{ordered}, this gives
+\begin{align}
+ \Sh\widetilde\theta_1
+ &=\tfrac12(\xi_9+\xi_{10})+
+ \frac{\ii}{2\sqrt3}
+ (\xi_5-\xi_7+\xi_6-\xi_8-\xi_9+\xi_{10}). \label{first}
+\end{align}
+To check the comparison, the second summand vanishes outside the
+regular unipotents and takes values \(0,3d/2,-3d/2\) there.
+The sum is \((-d,2d,-d)\) on \(Y_0,Y_1,Y_2\), in agreement with
+the shift in Proposition~\ref{ordered}. On \(X,T^{\pm1}\) the
+sum is \(-d\), on \(J,JT^{\pm1}\) it is zero, and on the four
+regular semisimple types it is \(0,-1,0,1\) when present.
+For these comparisons \(N\) preserves the torus types by the
+centralizer orders and the outer class list
+\cite[Table 2]{Ext}. The value at the identity is \(d(Q^2-1)\).
+Consequently \eqref{first} and \eqref{uniform} give the first line
+of \eqref{eig} up to simultaneous negation.
+
+Here is a sign check independent of any lower bound for \(Q\).
+The Deligne--Lusztig curve \(X(a)\) of flags \(B'\) with relative
+position \(a\) to \(F(B')\) is irreducible by
+\cite[Theorem A$'$]{BR}, since \(a,c\) form one orbit.
+Its smooth projective completion is obtained by allowing relative
+position one as well. Indeed the inverse image of the minimal
+parabolic under the Lang map is smooth, and quotient by the
+standard Borel gives this closed locus in the flag variety.
+The Lang map is \'etale even here, since the square of
+\(\operatorname{Ad}(y)\,\mathrm dF\) is zero for every \(y\), by \(\mathrm d(F^2)=0\).
+The boundary consists of the \(Q^3+1\) rational flags. The curve
+\(X(a)\) itself has no \(F^2\)-fixed points since reversing the two
+flags would require \(a^{-1}=c\).
+
+By the cohomology sequence the boundary contributes \(\St\) to
+\(H_c^1\) with eigenvalue one. As \(H_c^2\) is trivial as a
+\(G\)-module and \(R_-=1-\St-\xi_5-\xi_7-\xi_9-\xi_{10}\), the
+first cohomology of the completion affords exactly these last four
+constituents. The Weil theorem for curves gives eigenvalues of
+modulus \(r\) there. The point count on the completion gives
+\[
+ r\sum_{k\in\{5,7,9,10\}}\lambda_k\xi_k(1)
+   =1+Q-(Q^3+1)=Q-Q^3<0 .
+\]
+This selects precisely \eqref{eig}, proving the first identity
+in \eqref{DM}. For the second, \(\Lambda V_2=-\ii D\)
+by \eqref{matrix}, which gives value \(-\eps r\) at \(JT\).
+Proposition~\ref{ordered} gives \(\eps r\) there for
+\(\Sh\widetilde\theta_2\), by the two opposite mixed entries in
+\cite[Table 11]{Ext}. This proves \eqref{DM}.
+
+Finally the symbols in \cite{Chevie} have eigenvalue \(\zeta^{kl}\)
+for symbol \((k,l)\). More explicitly, in row order
+\((0,1),(0,2),(1,2),(1,3),(1,4),(2,3)\), the entry at row
+\((u,v)\), column \((k,l)\) is
+\[
+ \frac{\cos((ul+vk)\pi/6)-\cos((uk+vl)\pi/6)}{3}.
+\]
+Substitution gives exactly \eqref{matrix} with columns as in
+\eqref{eig}, fixing the identifications even at equal eigenvalues.
+\end{proof}
+
+\subsection{The other extensions}
+
+Only the principal descents were needed to fix the labels. For comparison
+with the other rows of
+\cite[Proposition 3.4]{Shin}, fixing an extension at the actual root
+element \(T\sigma\) matters. Use the notation of that paper for the
+split characters, taking
+\(\theta_{12}[k](Y_1)=Q/3+Q\om^k\) for \(k=\pm1\) as in
+\cite[Table 14, \(A_{52}\)]{Ext}. Choose the extensions positive at
+\(\sigma\) whenever possible, and put
+\(\widetilde\theta_{10}(T\sigma)=\ii dr\). Then
+\begin{equation}\label{others}
+\begin{aligned}
+ \Sh\widetilde\theta_{12}[1]&=\zeta^2\Lambda C_-,&
+ \Sh\widetilde\theta_{12}[-1]&=\om\Lambda C_+,\\
+ \Sh\widetilde\theta_{11}&=\ii\Lambda D=V_2,&
+ \Sh\widetilde\theta_{10}&=-\eps\Lambda U_0.
+\end{aligned}
+\end{equation}
+The trivial and Steinberg extensions descend to \(1,\St\).
+In particular the factor \(\eps\) disappears if the normalization
+of \(\widetilde\theta_{10}\) is imposed at \(T^\eps\sigma\).
+
+\begin{proof}
+Induce a character \(\rho\) of \(G\), extended trivially across
+\(\br{\sigma}\), from \(G\times\br{\sigma}\) to \(K\rtimes\br{\sigma}\).
+For \(\rho=\xi_9,\xi_{10},\xi_5+\xi_6\), the descent of its outer
+restriction is simply
+\[
+ (\mathcal L\rho)(Y_j)=\rho(Y_{j-1}),\qquad
+ (\mathcal L\rho)(x)=\rho(x)\quad \text{elsewhere}.
+\]
+Indeed the induction formula sums over \(G\)-classes \(y\) with
+\(y\sigma\) in \(N(x)\), with weight \(|C_G(x)|/|C_G(y)|\).
+For \(y\in G\) the corresponding \(x\) is a twist of \(y^{-2}\).
+The extra preimages at \(1,T^a\) are \(J,JT^{-a}\), respectively,
+by the component groups of Section~1. They give zero for these
+three characters. At \(X\) the twist is trivial, and the regular
+unipotent shift is Proposition~\ref{ordered}. Regular semisimple
+elements stay regular of their own type, as there is no order
+four. On the two odd tori the power \(-2\) permutes regular orbits.
+On the other two types and at \(JT^{\pm1}\) the values are zero.
+This gives the indicated special case of \cite[Table 6]{Ext}.
+
+The first two induced restrictions are the two positive extensions
+of the \(\theta_{12}\) pair, and the third contains the positive
+extension of \(\theta_1\) and an extension of \(\theta_{10}\) on
+the coset, by \cite[Proposition 5.5 and \S\S5.2--5.4]{Ext}.
+One can check the multiplicities directly. The outer restrictions
+are integral combinations of extensions since characters induced
+from nonstable pairs vanish on the coset. Their squared norms are
+\(1,1,2\) since \(\mathcal L\) is an isometry. The first two are nonreal
+conjugates, positive at \(\sigma\). Subtracting \(\Sh\widetilde\theta_1\)
+from the third descent leaves a function of norm one, vanishing at
+\(1\) and nonzero at \(T\). These tests also identify the rows of
+\cite[Table 11]{Ext} without using signs at \(T\) or \(Y_1\).
+
+At \(Y_1\sigma\) the first extension has value \(-d\om^{-1}\).
+It must agree modulo two with its restriction at \(Y_1\), since
+\(Y_1\) commutes with \(\sigma\). As \(1+\om\equiv\om^{-1}\)
+modulo two this selects \(k=1\). Finally substitution into
+\eqref{matrix} and \eqref{eig} gives
+\[
+ \mathcal L\xi_9=\zeta^2\Lambda C_-,\qquad
+ \mathcal L\xi_{10}=\om\Lambda C_+,\qquad
+ \mathcal L(\xi_5+\xi_6)-\Sh\widetilde\theta_1=-\Lambda U_0.
+\]
+The last expression takes value \(-dg=\eps\ii dr\) at \(T\),
+fixing its extension sign. The remaining real descents follow
+directly from \cite[Table 11]{Ext}.
+\end{proof}

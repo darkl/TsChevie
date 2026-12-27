@@ -1,0 +1,56 @@
+
+\section{Ordering the Shintani correspondence}\label{norm}
+
+Let \(\sigma=F|_K\). In the convention of \cite[\S3.1]{Shin},
+\(N\) sends the \(G\)-class of \(xF^2(x)^{-1}\) to the outer
+class of \(z\sigma\) in \(K\rtimes\br{\sigma}\), where
+\(z=x^{-1}F(x)\in K\). In particular the element on the \(G\)-side is
+\begin{equation}\label{normeq}
+ x(zF(z))^{-1}x^{-1}.
+\end{equation}
+Put \(h_0=\alpha^\vee(-1)\), of simple-root values \((1,-1)\),
+and \(\eta=x_\mu(1)x_\nu(-1)\). The set equality in
+\cite[Proposition 3.3]{Shin} for the mixed pair is sufficient
+for an extension up to sign. The extension with a prescribed value
+at \(\eta h_0\sigma\) requires the following ordered version.
+
+\begin{proposition}\label{ordered}
+With \(a=1,-1\) and indices modulo three,
+\[
+ N(T^a)=[T^a\sigma],\qquad N(Y_j)=[Y_{j-1}\sigma],\qquad
+ N(JT^a)=[\eta^{\eps a}h_0\sigma].
+\]
+These formulas hold also for \(Q=3\).
+\end{proposition}
+
+\begin{proof}
+For \(z\in G\) the expression in \eqref{normeq} is a twist
+of \(z^{-2}\) with cocycle \(z\). If \(z=T^a\) it is the trivial
+twist, because \(z\) lies in the connected centralizer. For \(z\)
+regular unipotent we have \(z^3\in Z\) by \eqref{mult}, so \(z^{-2}\)
+is in the same class as \(z\). The centralizers agree, and \(z\)
+and \(z^{-2}\) have the same image in their component group.
+The twist adds one to the exponent. Here changing the base point
+adds exponents because the cyclic group has trivial Frobenius
+action and the generator is carried along by conjugation.
+
+Now put \(z=\eta^a h_0\). As \(F(\eta)=\eta^{-1}\),
+\(h_0\eta h_0^{-1}=\eta^{-1}\) and \(h_0 F(h_0)=J\), one has
+\((zF(z))^{-1}=J\eta^a\). Choose a torus element \(l\) with
+\(F(l)=l h_0\). We can take \(x=n l\) where \(n\in X_\mu X_\nu\),
+since the equation \(n^{-1}F(n)=l\eta^a l^{-1}\) is soluble by
+Lang's theorem. This abelian group commutes with \(J\), so \eqref{normeq}
+becomes \(J l\eta^a l^{-1}\).
+
+Write \(w=\alpha(l)\). From \eqref{F} we have
+\(\beta(l)=-w^b\) and \(w^Q=-w\). The \(\mu\)-coordinate of the
+unipotent part is
+\[
+ a\,\mu(l)=-a w^{b+1},\qquad
+ \kappa(\mu(l))=-(-1)^{(b+1)/2}=(-1)^{m+1}.
+\]
+Indeed \(Q\equiv3\bmod4\) and \(b=3^{m+1}\). This coordinate
+is a \(d\)-th power of the \(B\)-parameter, with the same square
+class. Hence \(z\sigma\) corresponds to \(JT^{\eps a}\), giving
+the stated inverse correspondence.
+\end{proof}

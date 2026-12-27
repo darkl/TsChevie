@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rational marks and ordered characters of the small Ree groups}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\G}{\mathbf G}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\om}{\omega}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\br}[1]{\langle #1\rangle}
+\DeclareMathOperator{\tr}{Tr}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Sh}{Sh}
+\title{Rational marks and ordered characters\\of the small Ree groups}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We determine the four functions that complete torus induction for
+the full group \({}^2G_2(3^{2m+1})\), including \(m=0\). We use the
+known character theory of Ward, Geck--Malle and Brunat. Our purpose
+is to pass from conjugate pairs to ordered values on specified root
+elements. An absolute trace orders the three regular classes. The
+restriction of a character to a Sylow subgroup then forces a quadratic
+Gauss sum on the subregular pair. A congruence transfers its sign
+to the mixed pair. We also order the latter pair under the Shintani
+correspondence and specify the extensions used in the Fourier transform.
+\end{abstract}
+
+\section{Rational classes and their orientation}
+
+Throughout put
+\[
+ d=3^m,\quad f=2m+1,\quad Q=3d^2,\quad
+ r=\sqrt Q=\sqrt3\,d,\quad b=\sqrt{3Q}=3d,\qquad m\ge0 .
+\]
+All real square roots are positive. Put \(\ii=\sqrt{-1}\) with
+positive imaginary part, \(\om=\exp(2\pi\ii/3)\),
+\(\tr=\tr_{\F_Q/\F_3}\), and let \(\kappa\) denote the quadratic character
+of \(\F_Q^\times\). The sign entering the answer is
+\[
+ \eps=(-1)^{m+1}.
+\]
+In particular \(r\) and \(b\) have different roles.
+
+Let \(\G\) have type \(G_2\) over \(\overline{\F}_3\) with short and
+long simple roots \(\alpha,\beta\). Use the signs of the root maps in
+\cite[\S2, (1)--(2)]{Ext}. Set
+\[
+ \mu=\alpha+\beta,\quad \nu=3\alpha+\beta,\quad
+ \delta=2\alpha+\beta,\quad \gamma=3\alpha+2\beta .
+\]
+Let \(\rho\) interchange the roots in the pairs
+\((\alpha,\beta),(\mu,\nu),(\delta,\gamma)\), and do the same on negatives.
+The Steinberg endomorphism is
+\begin{equation}\label{F}
+ F(x_\lambda(t))=x_{\rho\lambda}(t^{e_\lambda}),\qquad
+ e_\lambda=\begin{cases}b&\lambda\text{ short},\\d&\lambda\text{ long}.\end{cases}
+\end{equation}
+Thus \(F^2\) is split \(Q\)-power Frobenius. We write \(G=\G^F\)
+and \(K=\G^{F^2}\). In particular \(G\) has order
+\(Q^3(Q^3+1)(Q-1)\), also when this is \(1512\).
+
+\subsection{Root coordinates}
+
+The positive Sylow subgroup \(U\) of \(G\) has the unique factorization
+\(A(t)B(u)Z(v)\), \(t,u,v\in\F_Q\), where
+\begin{align*}
+ A(t)&=x_\alpha(t^d)x_\beta(t)x_\mu(t^{d+1})x_\delta(t^{2d+1}),\\
+ B(u)&=x_\mu(u^d)x_\nu(u),\qquad Z(v)=x_\delta(v^d)x_\gamma(v).
+\end{align*}
+Write \(Z\) also for the last root group in these coordinates.
+It is central in \(U\). The relations needed here are
+\begin{equation}\label{mult}
+ A(t)A(t')\equiv A(t+t')B(-t(t')^b)\pmod{Z},
+ \qquad B(u)A(t)=A(t)B(u)Z(-ut).
+\end{equation}
+Both \(B\) and \(Z\) are additive. A fixed torus element with
+simple-root values \((z,z^b)\), \(z\in\F_Q^\times\), scales
+\((t,u,v)\) by \((z^b,z^{b+3},z^{2b+3})\).
+These are \cite[Proposition 4.3 and Lemma 4.1]{Ext}.
+Write \(J\) for the element at \(z=-1\), \(X=Z(1)\), \(T=B(1)\).
+For \(j\in\F_3\) use \(Y_j\) for the class
+\begin{equation}\label{Y}
+ A(1)B(u)Z(v),\qquad j=\tr(u)-f\pmod3 .
+\end{equation}
+Subscripts here start with zero. A product \(Y_0T\) of the indicated
+representatives has mark \(f\bmod3\), which can even be zero.
+
+\begin{proposition}\label{marks}
+The nonidentity unipotent classes are represented by \(X,T,T^{-1}\)
+and the three \(Y_j\). Their centralizer orders are \(Q^3,2Q^2,2Q^2\)
+and \(3Q\), respectively. The only classes with both parts of the
+Jordan decomposition nontrivial are \(JT,JT^{-1}\), with centralizer
+order \(2Q\). The centralizer of \(J\) has order \(Q(Q^2-1)\).
+The marks of \(B(u)Z(v)\) and \(JB(u)\), for \(u\ne0\), are both
+\(\kappa(u)\) relative to \(T\) and \(JT\). For \(t\ne0\) the mark
+of \(A(t)B(u)Z(v)\) is
+\[
+ j=\tr(u/t^{b+1})-f.
+\]
+Inversion fixes \(X\) up to conjugacy, interchanges each pair and
+takes \(Y_j\) to \(Y_{-j}\).
+\end{proposition}
+
+\begin{proof}
+The class list and centralizer orders are in
+\cite[Propositions 4.2--4.5 and Theorem 4.1]{Ext}. We detail the
+marks since a choice between the two nonreal classes affects the
+character values. Conjugacy on nonidentity elements of \(U\)
+reduces to conjugacy by its Borel, by the two Bruhat cells and
+trivial intersection with the opposite radical. The power \(z^{2b+3}\)
+runs through the multiplicative group and \(z^{b+3}\) runs through
+the squares. Indeed \(b=3d\), \(Q-1=3d^2-1\), and the respective gcds
+are one and two. A nonzero \(B\)-coordinate permits removal of \(Z(v)\)
+by \eqref{mult} when \(t=0\). In \(C_\G(J)\) the two roots
+\(\mu,\nu\) are orthogonal and interchanged by \(F\).
+A nontrivial rational unipotent there is regular, with unique
+Borel, so the same torus test applies. The two square classes are
+interchanged by \(-1\).
+
+For \(t\ne0\) the unique torus scaling to \(t=1\) replaces \(u\) by
+\(u/t^{b+1}\), since \(b(b+1)\equiv b+3\bmod Q-1\).
+Conjugation by \(B\) now removes the last coordinate, and conjugation
+by \(A\) changes the second by the image of \(w\mapsto w^b-w\).
+This is the trace kernel since \(\gcd(m+1,f)=1\). Inversion followed
+by \(J\) takes \(u\) to \(-1-u\) modulo this kernel, by \eqref{mult}.
+This proves the asserted origin and inversion.
+\end{proof}
+
+\subsection{Local systems and Lang parameters}
+
+Use the class of \(h^{-1}F(h)\) in
+\(\mathcal A(g_0)=C_\G(g_0)/C_\G(g_0)^\circ\) for the conjugate
+\(h g_0 h^{-1}\). On \(T,JT,Y_0\) the component groups have orders
+\(2,2,3\) respectively, with generators the images of \(J,J,Y_0\).
+This is the geometric information in \cite[\S4.3.3]{Hetz};
+for \(T\) the connected centralizer is the product of the four
+nonsimple positive root groups, so \(J\) is outside it. All generators
+are fixed. In the first two cases a torus conjugator has root values
+\(\mu(h)=u^d,\nu(h)=u\). The cocycle lies in the common kernel
+\(\{1,J\}\) of these two roots. The identity occurs exactly when
+the conjugator can be taken rational, giving \(\kappa(u)\).
+
+For the cubic generator, the Lang exponent is exactly \(j\) in
+\eqref{Y}. To verify the direction, write a normalized unipotent as
+\(x_\alpha(1)x_\beta(1)x_\mu(c)x_\nu(e)\) modulo the last two root
+groups. In \(K\) its exponent from the origin \(c=e=0\) is
+\(\tr(c+e)\). Indeed a conjugator in the positive unipotent group
+with simple coordinates \(z,w\) changes \(c,e\) by \(w-z,z^3-w\),
+by the commutation formula of \cite[\S2]{Ext}. The unique Borel and
+the two normalized simple coordinates force a geometric conjugator
+into this group. On the centralizer the coordinate \(z\) lies in
+\(\F_3\) and takes value one on the element, so it realizes the
+component group. Its value on the split cocycle is \(z^Q-z\).
+This also proves the trace test of \cite[Lemma 2.1]{Shin}.
+Passage from \(F\) to \(F^2\) doubles the exponent, since \(F\)
+fixes the generator. At \eqref{Y} the split trace is
+\(\tr(1+u^d+u)=f+2\tr(u)=2j\), as claimed.
+Thus Brunat's \(Y_1,Y_2,Y_3\) in \cite[\S2]{Shin} are our
+\(Y_0,Y_1,Y_2\) in that order, since his \(\tr(\xi)=-1\).
+\input{uniform}
+\input{ordered}
+\input{descent}
+\input{extensions}
+\input{comparison}
+
+\begin{thebibliography}{99}
+\bibitem{Ext}
+O. Brunat, \href{https://doi.org/10.18910/11746}{\emph{On the extension of
+\(G_2(3^{2n+1})\) by the exceptional graph automorphism}}, Osaka J. Math.
+\textbf{44} (2007), 973--1023. See \S\S2, 4, 5.6 and 7.2.
+\bibitem{Shin}
+O. Brunat, \emph{On the unipotent characters of the Ree groups of type
+\(G_2\)}, Manuscripta Math. \textbf{129} (2009), 483--497.
+\href{https://arxiv.org/abs/0807.3766}{arXiv:0807.3766}.
+\bibitem{Carter}
+R. W. Carter, \emph{Finite Groups of Lie Type. Conjugacy Classes
+and Complex Characters}, Wiley, 1985.
+\bibitem{GM}
+M. Geck and G. Malle,
+\href{https://doi.org/10.1016/S0021-8693(02)00631-2}{\emph{Fourier transforms
+and Frobenius eigenvalues for finite Coxeter groups}}, J. Algebra
+\textbf{260} (2003), 162--193.
+\bibitem{Chevie}
+J. Michel and contributors, \emph{Chevie.jl},
+\href{https://github.com/jmichel7/Chevie.jl/blob/dfbb4cef4f148d6c271613a22cc807833ea45f34/src/tbl/cox2i.jl}{\texttt{src/tbl/cox2i.jl}}
+(M. Geck and J. Michel), in particular the twisted Hecke table and
+dihedral Fourier matrix.
+\bibitem{Hetz}
+J. D. Hetz, \emph{Characters and Character Sheaves of Finite Groups of Lie
+Type}, doctoral thesis, Stuttgart, 2023.
+\href{https://elib.uni-stuttgart.de/server/api/core/bitstreams/757274df-091e-4217-b376-5cb3b846416f/content#page=226}{Section 4.3.3}.
+\bibitem{BR}
+C. Bonnaf\'e and R. Rouquier, \emph{On the irreducibility of
+Deligne--Lusztig varieties}, C. R. Math. Acad. Sci. Paris
+\textbf{343} (2006), 37--39.
+\href{https://arxiv.org/abs/math/0601373}{arXiv:math/0601373}.
+\bibitem{DM}
+F. Digne and J. Michel,
+\href{https://doi.org/10.24033/msmf.321}{\emph{Fonctions \(L\)
+des vari\'et\'es de Deligne--Lusztig et descente de Shintani}},
+M\'em. Soc. Math. France (N.S.) \textbf{20} (1985).
+\bibitem{Ward}
+H. N. Ward, \emph{On Ree's series of simple groups}, Trans.
+Amer. Math. Soc. \textbf{121} (1966), 62--89.
+\bibitem{GCT}
+The OSCAR authors, \emph{GenericCharacterTables.jl},
+\href{https://github.com/oscar-system/GenericCharacterTables.jl/blob/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables/2G2/2G2.jl}{\texttt{data/Tables/2G2/2G2.jl}}.
+The table credits \cite{Ward} and F. L\"ubeck.
+\end{thebibliography}
+\end{document}

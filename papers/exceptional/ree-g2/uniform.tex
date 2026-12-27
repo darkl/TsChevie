@@ -1,0 +1,177 @@
+\section{The uniform projection}
+
+We give the short calculation of the uniform part that is needed to
+prove the phases. In particular it explains why the six rows to be
+ordered are exactly three conjugate pairs, even at \(Q=3\).
+
+Let \(a,c\) be the simple reflections for \(\alpha,\beta\), respectively.
+Write \(D_\pm=Q+1\pm b\) and \(L=D_-D_+=Q^2-Q+1\).
+The four torus types, in increasing length of a representative of
+the twisted Weyl class, are as follows. The last column is the order
+of the rational Weyl group.
+\begin{center}
+\begin{tabular}{@{}ccccr@{}}
+\toprule
+type \(k\)&word&finite torus \(\mathcal T_k\)&regular orbits&\(\lvert W_k\rvert\)\\
+\midrule
+\(0\)&\(1\)&\(C_{Q-1}\)&\((Q-3)/2\)&2\\
+\(-\)&\(a\)&\(C_{D_-}\)&\((Q-b)/6\)&6\\
+\(*\)&\(aca\)&\(C_{(Q+1)/2}\times C_2\)&\((Q-3)/6\)&6\\
+\(+\)&\(acaca\)&\(C_{D_+}\)&\((Q+b)/6\)&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+In types \(0,*\) omit the elements killed by two to obtain regular
+parameters. In types \(-,+\) omit just the identity. Use the same tests
+on torus characters. See \cite[Propositions 4.1--4.2]{Ext}. Indeed
+the dual datum interchanges root lengths, the same twisted classes
+are obtained by interchanging \(a,c\), and the only nontrivial singular
+semisimple class on either side is the involution. The order-six
+groups are the rotation subgroup, transitive on the three nonzero
+points of order two when these exist. The long element acts by inversion
+in every case. The regular counts sum to \(Q-2\).
+
+Write \(R_k(\vartheta)\) for Deligne--Lusztig induction with its
+alternating sign and \(R_k=R_k(1)\). We use the character formula,
+degree and scalar product formulas, integrality of Green functions
+and their value one at regular unipotents
+\cite[Chapters 7--8, especially 7.2.8, 7.5.1 and 8.4.1]{Carter}.
+For clarity the evaluation rules are these.
+\begin{itemize}
+\item At a regular semisimple element of matching type, sum \(\vartheta\)
+over its rational Weyl orbit in \(\mathcal T_k\). At other regular
+semisimple elements the value is zero.
+\item At \(Ju\) sum \(\vartheta\) over the involutions of \(\mathcal T_k\).
+For \(u=1\) multiply the sum by \(1+Q\) in type \(0\) and \(1-Q\)
+in type \(*\). For nontrivial unipotent \(u\in C_G(J)\) the multiplier
+is one. Indeed the geometric centralizer has two interchanged
+\(A_1\)'s, hence relative rank one and Steinberg degree \(Q\).
+The two ordinary torus characters of this centralizer induced from
+the trivial character are \(1\pm\St\), by the scalar product formula.
+Connectedness cancels the transporter denominator for each distinct
+point.
+\item At a unipotent the value is \(R_k(u)\), independently of
+\(\vartheta\). In particular
+\[
+ R_0(1)=Q^3+1,\quad R_*(1)=-(Q-1)L,\quad
+ R_\pm(1)=-(Q^2-1)D_\mp .
+\]
+\end{itemize}
+
+\subsection{Extensions on the Weyl group and Green functions}
+
+The two invariant two-dimensional Weyl characters have traces
+\(1,-1\) on \(ac\). Choose the extensions with coset values
+\[
+\begin{array}{c|rrrr}
+ &0&-&*&+\\ \hline
+ E_1&0&-\sqrt3&0&\sqrt3\\
+ E_2&0&-1&2&-1
+\end{array}
+\]
+in the displayed torus order. Indeed on an odd alternating word
+of length \(l\) followed by the twist the trace for \(E_j\) is
+\(-2\cos(jl\pi/6)\). This follows by taking the two reflections
+with angle \(j\pi/6\) between their axes and using minus the
+reflection in their bisector for the twist. This is the convention of
+\cite{Chevie}. The trivial and sign representations extend by \(+1\)
+on the twist. Their almost characters are \(1,\St\).
+The coset averages \(V_j=\sum_k E_j(k)R_k/|W_k|\) are
+\begin{equation}\label{uniform}
+ V_1=\frac{R_+-R_-}{2\sqrt3},\qquad
+ V_2=\frac{2R_*-R_+-R_-}{6}.
+\end{equation}
+Thus \(R_0=1+\St,\ R_*=1-\St+2V_2\) and
+\(R_\pm=1-\St\pm\sqrt3 V_1-V_2\), by orthogonality.
+The fake degrees are \(r(Q^2-1),Q(Q-1)\).
+
+\begin{lemma}\label{green}
+At \(X,T\), respectively, the two rows \(V_1,V_2\) are
+\((-r,-r)\) and \((-Q,0)\). At all \(Y_j\) they vanish.
+\end{lemma}
+\begin{proof}
+The regular Green value gives the last assertion. Integrality of
+Green functions implies equality on \(T,T^{-1}\). Write \(x,t\)
+for the two unknown values of either row. For verification, the
+values at \(J,JT\) are \(0,0\) for \(V_1\), and \(1-Q,1\) for \(V_2\).
+At regular semisimple elements in torus order the two rows are
+\((0,-\sqrt3,0,\sqrt3)\) and \((0,-1,2,-1)\) on nonempty types.
+Using the class counts above, the equations
+\(\br{V_j,R_0}=0,\ \br{V_j,V_j}=1\), after multiplication by
+\(Q^3\), reduce respectively to
+\[
+\begin{array}{c|rr}
+ &x+Qt & x^2+Qt^2\\ \hline
+ V_1&-r(Q+1)&Q(Q+1)\\
+ V_2&-Q&Q^2 .
+\end{array}
+\]
+The two weights are \(1,Q\) because the inverse classes together
+have weight \(1/Q^2\). The first line forces \(x=t=-r\).
+The second gives \(t=0\) or \(-2Q/(Q+1)\). The latter makes
+\(R_+(T)=1-b-t\) nonintegral. This proves the lemma.
+\end{proof}
+
+\subsection{Irreducibility and multiplicities}
+
+A regular torus-character orbit yields the irreducible \(R_0(\vartheta)\)
+or \(-R_k(\vartheta)\) for \(k\ne0\), by its norm and degree.
+Write \(H_0,H_*\) for induction of a nontrivial quadratic character
+in the respective types. Each has squared norm two. Their series is
+the dual involution series. All torus inductions are real by inversion
+in the rational Weyl groups.
+
+\begin{proposition}\label{proj}
+The two characters of the dual involution series are
+\begin{equation}\label{invol}
+ \xi_2=(H_0+H_*)/2,\qquad \xi_4=(H_0-H_*)/2,
+\end{equation}
+of degrees \(L,QL\). Besides \(1=\xi_1,\St=\xi_3\), there are
+three conjugate pairs of unipotent characters. Their degrees and
+orthogonal projections onto torus induction are
+\begin{equation}\label{pairs}
+\begin{array}{c|cc}
+\text{pair}&\text{degree}&\text{projection of either member}\\ \hline
+ 5,7& d(Q-1)D_+/2 & V_1/(2\sqrt3)+V_2/2\\
+ 6,8& d(Q-1)D_-/2 & V_1/(2\sqrt3)-V_2/2\\
+ 9,10& d(Q^2-1)   & V_1/\sqrt3 .
+\end{array}
+\end{equation}
+Every difference from the projection is supported on
+\(\{T,T^{-1}\},\{JT,JT^{-1}\},\{Y_0,Y_1,Y_2\}\), with sum zero
+on each set.
+\end{proposition}
+
+\begin{proof}
+There are \(Q+8\) classes. The orthogonal basis of torus inductions
+up to conjugacy has size \((Q-2)+2+4=Q+4\). The three sets just
+listed have equal centralizer orders within each set. All torus
+inductions are constant there, so the four independent differences
+span the entire orthogonal complement. This proves the support
+statement before identifying any rows.
+
+Precisely three inverse pairs of classes are nonreal. Hence there
+are three conjugate pairs of nonreal characters, by comparing the
+trace of inversion on class indicators and irreducible characters.
+A nonreal constituent of \(H_0\) or \(H_*\) would occur with its
+conjugate and equal coefficient \(1\) or \(-1\), exhausting the norm.
+They would agree at \(X\), by the support statement, and have half
+an odd integer there since \(H_0(X)=1,\ H_*(X)=1-2Q\). This contradicts
+algebraic integrality. Thus all six nonreal characters occur in
+the identity series. Counting leaves exactly two places for the
+involution series. The character \(H_0\) is induced from a Borel,
+so both multiplicities are positive. Orthogonality and the degrees
+give \eqref{invol}.
+
+For \(k=-,*,+\) remove \(1-\St\) from \(R_k\). The three residual
+vectors have squared norms four and mutual inner products \(-2\).
+In the basis of sums of conjugate pairs this means exactly two
+coefficients \(\pm1\) per vector, with distinct omitted pairs and
+opposite signs at each overlap. Name the pairs by their omitted
+rows \(+, -, *\), in the order of \eqref{pairs}. Up to an independent
+sign for each pair the coefficient columns in row order \(-,*,+\)
+are \((-1,1,0)^t,(0,-1,1)^t,(-1,0,1)^t\).
+Equation \eqref{uniform} now gives the projections up to these
+same signs. They agree with the actual characters at the identity,
+where all three displayed degrees are positive. This fixes the signs.
+\end{proof}

@@ -1,0 +1,163 @@
+\section{Determining the ordered values}\label{order}
+
+A degree and a uniform projection do not distinguish an irreducible
+from its complex conjugate. We order the rows using a regular
+unipotent and then force their values on the two inverse pairs.
+The final section identifies this order with Frobenius eigenvalues.
+
+\begin{theorem}\label{orderedvalues}
+The three pairs admit a unique ordering for which
+\[
+ \xi_5(Y_j)=\xi_6(Y_j)=d\om^{-j},\qquad
+ \xi_9(Y_j)=-d\om^{-j}.
+\]
+Put
+\[
+ g=\sum_{u\in\F_Q^\times}\kappa(u)\om^{\tr(u)}
+   =(-1)^m\ii r=-\eps\ii r .
+\]
+At \(T\) and \(JT\), the values are
+\begin{equation}\label{values}
+\begin{array}{c|cc}
+ &T&JT\\ \hline
+ \xi_5&-d(1+g)/2&(1+g)/2\\
+ \xi_6&-d(1+g)/2&-(1+g)/2\\
+ \xi_9&-d(1+g)&0 .
+\end{array}
+\end{equation}
+Inversion or exchanging the two members of a pair conjugates the
+values. At every other class the projections in \eqref{pairs}
+give the answer.
+\end{theorem}
+
+\begin{proof}
+For a member \(\chi\) of any pair, the squared norms of its real
+and imaginary parts are both \(1/2\) by character orthogonality.
+Its projection has squared norm \(1/3\). The remaining real part
+must be proportional to \((2,-1,-1)\) on the three \(Y_j\), zero
+elsewhere. Since their centralizers have order \(3Q\), its values
+are \(\pm d(1,-1/2,-1/2)\). The first two pairs have the same
+sign and the third the opposite sign. Indeed the inner products
+of the first two projections and of either with the third are
+\(-1/6\) and \(1/6\), respectively.
+
+\paragraph{Restriction to \(U\).}
+Take a representation of either of the first two pairs and let
+\(W\) be its \(Z\)-fixed space. For fixed \(u\ne0\), the \(B(u)Z(v)\)
+are conjugate. The same independence of \(v\) holds at
+\(A(1)B(u)Z(v)\). Thus on these elements the trace on \(W\) is the
+full character value, by averaging over \(Z\). Lemma~\ref{green}
+and \eqref{pairs} give
+\[
+ \dim W=\frac{\chi(1)+(Q-1)\chi(X)}{Q}
+        =\frac{d(Q-1)}2,\qquad
+ \tr_W B(u)=-d/2+\ii x\kappa(u)\quad (u\ne0),
+\]
+where \(x\) is real. Decompose \(W\) into \(B\)-weight spaces
+\(W_a\) of characters \(u\mapsto\om^{\tr(au)}\). The trivial
+weight has multiplicity zero by summing the displayed trace.
+The torus is transitive on each square class of nonzero weights.
+Writing \(m_\pm=\dim W_{\pm1}\), we obtain \(m_++m_-=d\).
+
+Each \(m_\pm\) is a multiple of \(d\). Indeed \(B\) is central
+modulo \(Z\), and the commutator of the \(A(t)\) on \(W_{\pm1}\)
+is measured up to sign by the alternating form
+\[
+ (t,v)\longmapsto\tr(vt^b-tv^b)=\tr\big(v(t^b-t^d)\big).
+\]
+Its radical is \(\F_3\), as \(bd=Q\) and \(b=3d\).
+On a symplectic complement choose two complementary maximal
+isotropic subspaces. Lifts of the first act by commuting operators,
+and lifts of the second translate any simultaneous eigencharacter
+through \(3^m=d\) distinct weights of equal multiplicity, by the
+perfect commutator pairing. This proves divisibility, including
+the zero-dimensional complement at \(m=0\).
+
+Only \(W_1,W_{-1}\) can contribute to the trace of \(A(1)B(u)\).
+For a general \(a\) the commutator with \(A(v)\) has phase
+\(\tr((a-a^d)v)\), so the trace vanishes unless \(a^d=a\).
+Here \(\gcd(m,f)=1\), also when \(m=0,f=1\).
+Consequently exactly one of \(W_1,W_{-1}\) contributes and it has
+dimension \(d\). At \(Y_0\) the trace is \(\pm d\), and on \(W\)
+the element has cube one by \eqref{mult}. Equality in the triangle
+inequality forces all eigenvalues on this space to be \(+1\),
+since \(-1\) is not a cube root of unity. The positive sign is
+therefore forced for both pairs. Choose the member with \(W_{-1}\)
+of dimension \(d\). Varying \(u\) in \eqref{Y} gives \(d\om^{-j}\)
+as claimed.
+
+\paragraph{The square class.}
+The chosen member has every nonsquare weight with multiplicity \(d\).
+Its trace at \(T\) is
+\[
+ d\sum_{\kappa(a)=-1}\om^{\tr(a)}=-d(1+g)/2.
+\]
+For the sign of \(g\), count square roots to write
+\(g=\sum_t\om^{\tr(t^2)}\). The trace form has square discriminant.
+Indeed for a basis \(e_i\) the matrix of the form is \(M^t M\)
+with \(M_{ji}=e_i^{3^j}\), \(0\le j<f\). Cubing permutes the rows
+by a cycle of odd length, so \(\det M\in\F_3^\times\).
+Diagonalization over \(\F_3\) now gives
+\(g=(1+2\om)^f=(-1)^m\ii r\).
+
+\paragraph{The mixed class.}
+The contributions to the squared norm of the imaginary part from
+\(T^{\pm1}\) and the regular triple are \(1/12\) and \(1/6\).
+The remaining \(1/4\) gives \(|\operatorname{Im}\chi(JT)|=r/2\).
+The real part is \(1/2\) or \(-1/2\) by \eqref{pairs}.
+Since \(J\) commutes with \(T\), the difference
+\(\chi(T)-\chi(JT)\) is twice the trace of \(T\) on the negative
+eigenspace of \(J\). Hence the values are congruent modulo
+\(2\Z[\om]\). The two possible signs differ by \(g\), a unit
+modulo two since \(g\overline g=Q\). As \(d\) is odd and
+\((1+g)/2\in\Z[\om]\), exactly the signs in \eqref{values} work.
+
+\paragraph{The final pair.}
+The imaginary parts form the three-dimensional space of real
+functions antisymmetric under inversion. For the first two chosen
+members they agree on \(T,Y_1\) and are opposite on \(JT\).
+The function with values \(-d(1+g),0,-d\om^{-j}\) on
+\(T,JT,Y_j\) has imaginary part orthogonal to both of them,
+of squared norm \(1/2\), by the same class weights. This leaves
+just its two possible signs. The real part was already fixed,
+so choosing the stated value on \(Y_1\) finishes the proof.
+\end{proof}
+
+\subsection{Fourier normalization}\label{four}
+
+Equivalently use the four rows below, extended by zero off the
+indicated support. They are in the order of the last four almost
+characters in \cite[\texttt{cox2i.jl}, \(e=6\)]{Chevie}.
+\begin{equation}\label{local}
+ C_-(Y_j)=r\om^{-j},\qquad
+ D(JT^a)=a g,\qquad
+ C_+(Y_j)=-r\om^j,\qquad
+ U_0(T^a)=-a r g\qquad(a=\pm1).
+\end{equation}
+In particular the quadratic rows have imaginary scalars, and the
+two cubic rows have opposite base signs. The standard local systems
+here have cyclic characters \(\om^{-1},-1,\om, -1\) on the
+generators specified in Section~1. Equation \eqref{local} specifies
+their extensions as trace functions, including the scale in \(Q\).
+The Asai twist \(g_0\mapsto h g_0 h^{-1}\), \(h^{-1}F(h)=g_0\),
+has eigenvalues \(\om^{-1},-1,\om,1\) on these four rows, since it
+multiplies the mark by the image of the element itself.
+
+Let \(\boldsymbol\xi=(\xi_5,\xi_6,\xi_7,\xi_8,\xi_9,\xi_{10})^t\).
+With \(s=\sqrt3\) one has
+\begin{equation}\label{matrix}
+ \begin{pmatrix}V_1\\V_2\\C_-\\D\\C_+\\U_0\end{pmatrix}
+ =M\boldsymbol\xi,\qquad
+ M=\frac{1}{6}\begin{pmatrix}
+ s&s&s&s&2s&2s\\
+ 3&-3&3&-3&0&0\\
+ 2s&2s&0&0&-2s&0\\
+ 3&-3&-3&3&0&0\\
+ 0&0&-2s&-2s&0&2s\\
+ s&s&-s&-s&2s&-2s
+ \end{pmatrix}.
+\end{equation}
+Indeed substitution of \eqref{pairs} and Theorem~\ref{orderedvalues}
+gives \eqref{matrix} on each support, and \(M M^t=I\).
+Use \(M^t\) for the inverse. This fixes the row signs in the
+Geck--Malle transform \cite[\S5.4]{GM}.
