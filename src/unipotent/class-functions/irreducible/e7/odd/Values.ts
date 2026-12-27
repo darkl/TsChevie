@@ -3,13 +3,12 @@ import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber
 import { Rational } from '../../../../../algebra/Rational.js';
 import { TorusSum, type TorusEvaluation } from '../../../symbolic/TorusPhase.js';
 import { chartAt } from '../../e6/Parameters.js';
-import { frame } from '../Factors.js';
 import { fourier } from '../Green.js';
 import { cubic } from '../Signed.js';
 import { uniform, type Contribution } from '../Tori.js';
 import type { EvenE7Term } from '../Values.js';
 import type { OddE7Character } from './Catalog.js';
-import { columnsOf, quartet, type OddE7Column } from './Columns.js';
+import { columnsOf, type OddE7Column } from './Columns.js';
 import { oddE7Comparison, type OddE7ComparisonLabel } from './Comparison.js';
 import { oddE7Green } from './Green.js';
 import { quadratic } from './Quadratic.js';
@@ -32,39 +31,6 @@ export interface OddE7Expression extends TorusEvaluation {
   readonly terms: Iterable<OddE7Term, void, void>;
   readonly characterChart: number;
   readonly classChart: number;
-}
-
-function needsQuadratic(r: OddE7Character, c: OddE7Column) {
-  if (!r.domain.type.includes('D') && !r.domain.type.startsWith('E')) {
-    return false;
-  }
-  const z = frame(r.domain).findIndex((f) => f.model.complementary.length !== 0);
-  if (
-    z === -1 ||
-    frame(r.domain)[z].model.complementary.every((row) => row[r.indices[z]].numerator === 0n)
-  ) {
-    return false;
-  }
-  if (c.domain.type === 'A2+A2+A2' || c.domain.type === 'A2+A5' || c.domain.type.startsWith('E')) {
-    return false;
-  }
-  const nodes = quartet(c.domain);
-  if (nodes === undefined) {
-    return false;
-  }
-  // A quartet must meet each active linear factor in a perfect matching.
-  // Such an induction vanishes unless all Jordan parts there are even.
-  return frame(c.domain).every((f, i) => {
-    const simple = f.cycle[0];
-    if (!nodes.some((n) => simple.includes(n))) {
-      return true;
-    }
-    const name = f.model.classLabels[c.columns[i]];
-    if (c.domain.type.includes('D') && simple.length >= 4) {
-      return c.columns[i] !== 0;
-    }
-    return !/[1357]/.test(name);
-  });
 }
 
 function* parent(
@@ -163,9 +129,6 @@ export function oddE7Character(
   const x = chartAt(r.domain.charts, characterChart),
     y = chartAt(c.domain.charts, classChart);
   const part = individual(r, c, options);
-  if (options.projection !== 'uniform' && c.quadratic === undefined && needsQuadratic(r, c)) {
-    throw new RangeError('This return needs signed 4A₁ induction in the connected centralizer');
-  }
   let kind: OddE7Expression['kind'] = 'irreducible';
   if (options.projection === 'uniform') {
     kind = 'uniform-projection';

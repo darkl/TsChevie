@@ -100,22 +100,17 @@ and the form conditions.
 class after scalar fusion, and choices on the cover can refine one input.
 Use `columns` to select an argument. Counting quotient classes also requires fusion of these labels.
 
-| Calculation            | Scope                                                                                                                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Torus projection       | Every connected return, including cycle products, D₄ triality and E₆ returns. Select `projection: 'uniform'` explicitly.                                                                                                           |
-| Ordinary parent values | All dual products of type A on all columns. All parent rows on unipotent columns, with the extra cubic terms at three. The cubic inductions on A₂³ and A₅A₂, and the order-four pair on regular A₃²A₁, use the native marks below. |
-| Quadratic induction    | The regular orthogonal quartet in its D₄ closure, including a perpendicular A₁. Other active quadratics require the local relative Green calculation in §4.                                                                        |
-| Split restrictions     | Both §9 comparisons and halving on diagonal-fixed pure unipotent columns. `projection: 'parent'` asks for the sum on a split restriction. General folded and residual differences in §§6–8 remain to be integrated.                |
+| Calculation            | Scope                                                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Torus projection       | Every connected return, including cycle products, D₄ triality and E₆ returns. Select `projection: 'uniform'` explicitly.                                                                                            |
+| Ordinary parent values | All rows on the adjoint group and regular embedding, including the two cubic terms at three. The same formula gives the parent sum on both derived groups.                                                          |
+| Quadratic induction    | All ten targets in §5, including exchanged factors, unitary returns and both D₄ arm orders.                                                                                                                         |
+| Split restrictions     | Both §9 comparisons and halving on diagonal-fixed pure unipotent columns. `projection: 'parent'` asks for the sum on a split restriction. General folded and residual differences in §§6–8 remain to be integrated. |
 
-The evaluator raises a range error when the requested ordinary value
-needs an unimplemented difference or quadratic induction. For quadratic
-induction the remaining connected types are D₆A₁, A₃²A₁, A₇, A₃A₁³,
-A₅A₁, A₃², D₄A₁² and A₃A₁². These are specific local calculations,
-independent of the separate tasks of fusing all class representatives,
-recognizing matrices and comparing external table names.
+A request for an individual constituent requiring an unavailable
+difference raises a range error.
 
-`quadratic` records the sign of the D₄ almost value divided by q² at
-the transported regular product. `coxeter` counts powers of the semisimple
+`coxeter` counts powers of the semisimple
 component from the class meeting the rational Coxeter cell in **each**
 adjoint coset. For the cubic systems use the element's own component
 and the indicated inverse-stable origin. Ordinary unipotent marks follow
@@ -123,6 +118,98 @@ Lübeck's column order. `oddE7Green` includes both positive-rank Springer
 blocks. Its faithful rows 18 and 7 on E₇(a₄) use ε′ and
 (−1)^((q−1)/2) ε″ respectively. The common Gauss cube and the external
 permutation sign are outside the displayed relative Green matrix.
+
+### The quadratic mark
+
+The embedded simple roots select the four mutually orthogonal nodes
+whose half-sum belongs to the E₇ root lattice. Their saturation is D₄.
+On the three perpendicular root lines the stabilizer of the oriented
+frame is precisely its Weyl group. Thus the 48 signed permutations
+of the lines account for the positions in §5. Divide on the target
+side by the relative reflections. Each omitted node either commutes
+with the quartet or exchanges two nodes through an A₃. The latter
+reflections give Bonnafé’s minus sign. This procedure retains the
+transporter in the weight pairing, even for two equal torus types.
+
+The column sign `quadratic` includes the sign of the D₄ almost
+character at the transported regular product, divided by q².
+Use the finite orbit in §4 of the paper to compare inducing origins.
+On 3311 in D₄ its positive mark is (11), as in the
+[odd E₆ calculations](https://github.com/darkl/TsChevie/blob/e3e88dd305fe28e5d05a5f49e1f37df107e47a14/papers/exceptional/e6-odd/checks.tex).
+On the target multiply by the open local-system mark in the following
+coordinates. Changing the rational class by the nontrivial component
+negates the product.
+
+- On a cycle of length a with partition 2λ use the compressed column
+  `q^{a n(λ)} Q_w^λ(τqᵃ)`, with n(λ) = Σ (i−1)λᵢ. Here w permutes the
+  blocks on first return, including reversal for a unitary chain, and
+  τ is −1 on a unitary return. This defines the positive column by
+  the Ennola substitution. Conversion from a pinned representative
+  includes the unitary comparison of Lübeck–Shoji, Theorem 2.19.
+  An extra perpendicular A₁ uses the ordinary Green function.
+- The split D₄ and D₆ factors use the faithful half-spin Springer
+  series with active nodes (1,3) and (0,3,5) respectively, with the
+  forks numbered 0 and 1. In twisted D₄ the two active arms are
+  exchanged. Use the vector series of SO₈⁻ on (0,1). In each case
+  take the first local mark and remove the inducing half-power for
+  every active node. The common q² enters once, in the D₄ value.
+
+### Comparing the inducing origins
+
+Here is why one sign suffices for all the returns in a fixed target.
+Consider the action of automorphisms of D₄ fixing the product v
+on the torus of the reductive quotient of its centralizer.
+In the orthogonal model 3311 this torus has dimension two and the
+nonidentity inner component acts by simultaneous inversion, from
+S(O₂ × O₂). The component group of the automorphism stabilizer is
+a central extension of S₃ by this involution. It splits. The lifts
+of a three-cycle contain a unique element of order three. A diagram
+transposition has a lift of order two fixing a regular product in
+the A₂ on the two fixed nodes. This product also has partition 3311
+on the eight-space, so one can conjugate to v. The involution
+inverts the order-three lift.
+
+Take v split on 3311. The torus just described is split. The
+order-three lift acts with eigenvalues the primitive cube roots,
+as is also seen from the two triality centralizer factors
+q² + q + 1 and q² − q + 1. Hence this action of S₃ × C₂ on the
+torus is faithful and split Frobenius acts trivially on components.
+The (11) mark selects the first of those two factors in triality,
+so its sign is positive on the order-three lift. Above a transposition
+the two signs are opposite. Consequently the sign on a twisted
+product is a character of S₃ × C₂. Indeed its restriction to the
+inner C₂ is nontrivial and its remaining choice is a sign on S₃.
+Lang’s theorem on the identity component makes the sign depend
+only on that component conjugacy class.
+
+For an orthogonal relative generator a lift centralizes D₄. For a
+block exchange choose the lift centralizing v in the connected
+centralizer on the A₃ enlargement. Its action on D₄ has positive
+sign as well. To see this, saturate the enlargement in the ambient
+group, giving a split D₅. At the regular partition the two D₅
+induction values have opposite signs by the odd E₆ involution
+theorem and its D₅ check (index 1). The normalized regular Green
+factors already have opposite signs by §4. Thus the two transported
+D₄ scalars agree. This tests the lift in the split frame, where
+the pair of rational positions has returns 1 and the transposition.
+By the character property the same comparison holds after any
+based return. Products of these lifts therefore preserve the
+scalar. They give precisely the finite-orbit origins of §4.
+
+Finally on the order-four fibre the Coxeter cell determines the
+remaining common sign. In the Hecke sum of §3 the coefficients
+of almost rows 61, 64, 68, 70 are −q², q³, −q⁴, q⁵, respectively.
+These follow by applying the Fourier matrix to the Coxeter traces
+`χ(c) q^{7(1+χ(s)/χ(1))/2}`, with s a simple reflection (take the
+eighteenth power, the full twist, and specialize at one).
+The other six quadratic coefficients vanish. Averaging over the
+three relative reflections with the block sign leaves only row
+70 among these four. Its character is the permutation sign on
+the three lines, equivalently on the quartet since S₄ → S₃ has
+even kernel. The contribution is therefore q⁷ times the based
+permutation sign times `quadratic`. The Fourier coefficient of
+(−1)ʲ in the Coxeter sum is q⁷ by §3. This fixes `quadratic` as
+the based sign times (−1)ʲ in both cosets.
 
 ## Sources and checks
 

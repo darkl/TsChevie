@@ -1,13 +1,14 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { action, frobenius } from '../Domains.js';
-import { frame } from '../Factors.js';
 import { lines, relativeGroup } from '../Placements.js';
 import { ambient as W, permutation } from '../Reflection.js';
 import { signedSources } from '../Signed.js';
 import type { Contribution, ParentRow } from '../Tori.js';
-import { compose, type Action } from '../Weyl.js';
-import { quartet, type OddE7Column } from './Columns.js';
+import { compose, invert, key, type Action } from '../Weyl.js';
+import type { OddE7Column } from './Columns.js';
+import type { OddE7Domain } from './Domains.js';
+import { quartet, neighbors, quadraticSystem } from './QuadraticGreen.js';
 
 // The three root lines perpendicular to a D₄ frame determine its
 // saturation. On their oriented roots the kernel in the normalizer is
@@ -51,44 +52,75 @@ function transporter(indices: readonly number[]) {
 
 interface Position {
   readonly A: Action;
-  readonly green: Value;
+  readonly word: readonly number[];
 }
-/** Return positions when the connected centralizer consists of 4A₁ and at most one perpendicular A₁. */
-function positions(c: OddE7Column, D: Action): Position[] {
-  const d = c.domain;
-  const K = quartet(d)!;
-  const roots = d.centralizer.simpleRootIndices;
-  const a = transporter(K.map((i) => roots[i]));
-  const F = frobenius(d);
-  const extra = frame(d).findIndex((f) => !K.includes(f.cycle[0][0]));
-  let single: number | undefined;
-  let coset = [{ p: F, green: new Value([1]) }];
-  if (extra >= 0) {
-    const { cycle, model } = frame(d)[extra];
-    single = roots[cycle[0][0]];
-    const s = Uint8Array.from(permutation(reflectionWord(W, single)));
-    coset = [F, compose(s, F)].map((p, i) => {
-      const row = model.greenIndex([[], [0]][i]);
-      return { p, green: Value.of(model.green[row][c.columns[extra]]) };
-    });
+
+// The simple generator for j is the opposition on K+j followed by
+// opposition on K. Only a commuting root or the middle of A3 occurs.
+function relativeCoset(d: OddE7Domain, K: readonly number[]) {
+  const simple = d.centralizer.simpleRootIndices;
+  const generators = simple.flatMap((_, j) => {
+    if (K.includes(j)) {
+      return [];
+    }
+    const active = neighbors(d, K, j);
+    const word = [j, ...active];
+    if (active.length !== 0) {
+      word.push(j);
+    }
+    const p = permutation(word.flatMap((i) => reflectionWord(W, simple[i])));
+    return [{ j, p: Uint8Array.from(p) }];
+  });
+  const unit = Uint8Array.from(permutation([]));
+  const group = new Map<number, { p: Action; word: number[] }>([
+    [key(unit), { p: unit, word: [] }],
+  ]);
+  for (const { p, word } of group.values()) {
+    for (const g of generators) {
+      const a = compose(p, g.p);
+      if (!group.has(key(a))) {
+        group.set(key(a), { p: a, word: [...word, g.j] });
+      }
+    }
   }
-  const result: Position[] = [];
-  for (const n of relativeGroup()) {
-    const A = compose(n, a);
-    // Quotient by the target reflection if there is one. Its two
-    // rational returns retain their individual torus Green factors.
-    if (single !== undefined && lines.some((i) => A[i] === single + 63)) {
+  const F = frobenius(d);
+  return Array.from(group.values(), ({ p, word }) => ({ p, word, returning: compose(p, F) }));
+}
+
+function orientation(A: Action) {
+  return lines.reduce((n, i) => 126 * n + A[i], 0);
+}
+
+// The kernel of the action on the oriented perpendicular triple in
+// W_H is W_K. Thus the relative group acts freely, including on the
+// two non-Levi D targets. Keep one representative for each orbit.
+function positions(d: OddE7Domain) {
+  const K = quartet(d)!;
+  const a = transporter(K.map((i) => d.centralizer.simpleRootIndices[i]));
+  const group = relativeCoset(d, K);
+  const seen = new Set<number>();
+  const result = new Map<number, Position[]>();
+  const frames = relativeGroup().map((n) => compose(n, a));
+  for (const A of frames) {
+    if (seen.has(orientation(A))) {
       continue;
     }
-    for (const { p, green } of coset) {
-      if (lines.every((i) => A[D[i]] === p[A[i]])) {
-        result.push({ A, green });
+    const inverse = invert(A);
+    for (const { p, word, returning } of group) {
+      seen.add(orientation(compose(A, p)));
+      const D = orientation(compose(compose(A, returning), inverse));
+      let entries = result.get(D);
+      if (entries === undefined) {
+        entries = [];
+        result.set(D, entries);
       }
+      entries.push({ A, word });
     }
   }
   return result;
 }
 
+const cache = new WeakMap<OddE7Domain, ReturnType<typeof positions>>();
 /** Induce the transported regular product, including the character of the full central line. */
 export function* quadratic(
   r: ParentRow,
@@ -99,9 +131,16 @@ export function* quadratic(
     return;
   }
   const b = new Value([c.quadratic], 2);
+  let target = cache.get(c.domain);
+  if (target === undefined) {
+    target = positions(c.domain);
+    cache.set(c.domain, target);
+  }
+  const system = quadraticSystem(c.domain, c.columns)!;
   for (const { D, weight } of signedSources(r, sign)) {
     const linear = action(D, false);
-    for (const { A, green } of positions(c, D)) {
+    for (const { A, word } of target.get(orientation(D)) ?? []) {
+      const green = system(word);
       const coefficient = green.mul(b).scale(weight);
       if (r.domain.type === 'E7') {
         yield { coefficient };

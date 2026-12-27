@@ -1484,11 +1484,10 @@ The class side supplies connected Jordan coordinates and scalar lift
 conditions. Full fusion of the marked inputs into quotient classes is
 separate.
 
-The torus projection covers all returns. Ordinary parent values include
-all type A dual products, both cubic systems, the exceptional order-four
-pair and the regular 4A₁ calculation with an optional perpendicular A₁.
-The larger quadratic targets and the general folded restriction
-differences remain open in the evaluator. For the eight exceptional
+The adjoint and regular-embedding evaluations include all ten quadratic
+targets, both cubic systems and the exceptional order-four pair.
+Use the same parent values on the two derived groups. General folded
+restriction differences remain to be integrated. For the eight exceptional
 E₆ labels, both ordered values are available on the two comparison fibres
 of Theorem 9.1. See the [scope and marking conventions](e7-odd.md#marked-inputs-and-current-scope).
 

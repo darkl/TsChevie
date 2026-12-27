@@ -1,6 +1,7 @@
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
+import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';
 import { oddE7Green } from './Green.js';
 
 /** Coordinates on the connected return. A column can admit more than one scalar lift. */
@@ -14,26 +15,8 @@ export interface OddE7Column {
   readonly cubic?: 0 | 1 | 2;
   /** Power of the semisimple component from the Coxeter-cell origin in this coset. */
   readonly coxeter?: 0 | 1 | 2 | 3;
-  /** Sign at the transported regular product of four A₁ factors in its D₄ closure. */
+  /** Transported D₄ sign times the normalized local-system mark on the active support. */
   readonly quadratic?: 1 | -1;
-}
-
-/** The selected orthogonal quartet has half-sum in the ambient root lattice. */
-export function quartet(d: OddE7Domain): readonly number[] | undefined {
-  const roots = d.centralizer.W.simpleroots;
-  for (let mask = 0; mask < 1 << roots.length; mask++) {
-    const nodes = roots.flatMap((_, i) => ((mask & (1 << i)) !== 0 ? [i] : []));
-    if (nodes.length !== 4) {
-      continue;
-    }
-    if (!nodes.every((i) => nodes.every((j) => i === j || d.centralizer.W.cartan[i][j] === 0))) {
-      continue;
-    }
-    if (roots[0].every((_, k) => nodes.reduce((s, i) => s + roots[i][k], 0) % 2 === 0)) {
-      return nodes;
-    }
-  }
-  return undefined;
 }
 
 const cache = new WeakMap<OddE7Domain, readonly OddE7Column[]>();
@@ -88,16 +71,12 @@ export function columnsOf(domain: OddE7Domain): readonly OddE7Column[] {
     }
     if (type === 'A1+A3+A3' && names.every((x) => x === '4' || x === '2')) {
       for (const coxeter of [0, 1, 2, 3] as const) {
-        result.push(Object.freeze({ ...item, label: label + '@' + coxeter, coxeter }));
+        const quadratic = (blockSign(domain, roots!) * (-1) ** coxeter) as 1 | -1;
+        result.push(Object.freeze({ ...item, label: label + '@' + coxeter, coxeter, quadratic }));
       }
       continue;
     }
-    if (
-      roots !== undefined &&
-      parts.every(
-        (f, i) => f.cycle[0].length === 1 && (!roots.includes(f.cycle[0][0]) || names[i] === '2'),
-      )
-    ) {
+    if (quadraticSystem(domain, columns) !== undefined) {
       for (const quadratic of [1, -1] as const) {
         result.push(
           Object.freeze({ ...item, label: label + ['+', '-'][Number(quadratic < 0)], quadratic }),

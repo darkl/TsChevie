@@ -161,7 +161,7 @@ it('recovers eighteen distinct integral transporters from the projected weight p
   }
   expect(hits.size).toBe(18);
 }, 180000);
-it('requires the missing difference or induction on unsupported returns', () => {
+it('keeps the general difference distinct from the parent and its projection', () => {
   const g = oddE7Catalog({ form: 'simple', qMod12: 5 });
   const row = g.characters.find(
     (r) => r.domain.type === 'E6' && r.constituent === 1 && r.label === 'χ1',
@@ -170,7 +170,7 @@ it('requires the missing difference or induction on unsupported returns', () => 
   expect(() => row.expression(c)).toThrow(/folded/);
   const d = g.characters.find((r) => r.domain.type === 'E7' && r.label === 'χ61')!;
   const m = g.columns.find((c) => c.coxeter === 0)!;
-  expect(() => d.expression(m)).toThrow(/signed/);
+  expect(d.expression(m).kind).toBe('irreducible');
   expect(d.expression(m, { projection: 'uniform' }).kind).toBe('uniform-projection');
 }, 180000);
 
