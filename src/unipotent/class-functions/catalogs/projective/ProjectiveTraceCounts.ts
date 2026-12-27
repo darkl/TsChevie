@@ -73,7 +73,7 @@ export function traceClassCount(
  * Its discriminant lies in F_(q^e), so the quadratic splits over F_(q^(2e)).
  * Remove y²-4mu at degree two for a nonsquare multiplier: it is self-dual.
  */
-function fixedTracePool(
+export function fixedTracePool(
   degree: number,
   sign: 1 | -1,
   branch: MultiplierSquareClass,

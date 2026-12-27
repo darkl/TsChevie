@@ -67,6 +67,7 @@ console.log(value.a.coefficients[0], value.b.coefficients[0]);
 | `sl`, `su`, `psl`, `psu`, `pgl`, `pgu` with `dimension` and `fieldIndex` | Special groups, their finite projective images and the full rational adjoint groups.                                                                                                                               |
 | `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                           |
 | `sp` with `rank` and `characteristic`                                    | Use 0 for odd fields or 2 for even. The reciprocal spectrum carries the two summands of each trace, $x$ and $x^{-1}$. The ordered negative symbol distinguishes the diagonal pair.                                 |
+| `gsp`, `psp`, `pgsp` with `rank` and `characteristic`                    | [Similitudes, finite images and rational adjoints](#symplectic-similitudes-and-central-quotients). For odd fields set `characteristic: 0` and `qMod4: 1` or `3`. At two use `characteristic: 2` alone.             |
 | `so-odd` with `rank`                                                     | SO of dimension $2r+1$ over odd fields. Keep the discriminant on the positive space and the form of the negative space. A lone negative dual block uses the native free coordinates before spinor twist.           |
 | `plane` with `form`, `group` and applicable `qMod4`                      | Both forms and the [plane isogenies](orthogonal-plane.md), including both extensions and the inversion orbits.                                                                                                     |
 | `spin`, `omega` with `dimension`, `form`, `qMod8`, `sector: 'unsplit'`   | All marked image classes and the irreducible restrictions of ordinary vector and applicable faithful rows. The sector excludes restrictions that split further. Ω uses only trivial action of the covering kernel. |
@@ -108,7 +109,8 @@ or signed decimal strings for integral inputs and strings such as
   by its typed condition. These branches are alternatives. Within a sum,
   add the products of each coefficient and phase. An empty sum is zero.
 - An `eigenvalues` phase evaluates the i-th character on the i-th
-  argument and multiplies by the additional prescribed powers. The
+  argument and multiplies by the prescribed powers and any dependent
+  PGSp multiplier. The
   expression tree keeps products, inversion, norms and Frobenius explicit.
 - A `bilinear` phase is $\exp(2\pi i k^t N j/d)$. Supply integer tuples
   in `character` and `classCoordinates`, respectively. An empty tuple
@@ -205,6 +207,99 @@ generic generic generic
   `central.digits` in Smith coordinates. The defaults are zero weight,
   zero digits in this coset and the first compatible extension.
 
+### Symplectic similitudes and central quotients
+
+Use `psp` for the image of Sp modulo its rational centre. In odd
+characteristic this retains the ordered Sp constituents. Use `pgsp`
+for GSp modulo all rational scalars. This includes a second multiplier
+coset and allows simultaneous similitude conjugacy of the rational
+unipotent labels. The two quotient groups coincide at even q.
+
+```ts
+import { ordinaryCharacterSelector } from 'tschevie';
+
+const p = ordinaryCharacterSelector({ kind: 'pgsp', rank: 1, characteristic: 0, qMod4: 3 });
+const row = p
+  .characters()
+  .items.find(
+    (x) =>
+      x.domain.kind === 'symplectic-dual' &&
+      x.domain.slots[0]?.sign === -1 &&
+      x.domain.multiplier?.solution === 0,
+  )!;
+const column = p
+  .classes()
+  .items.find(
+    (x) =>
+      x.domain.kind === 'symplectic-class' &&
+      x.domain.multiplierSquareClass === 'nonsquare' &&
+      x.domain.slots[0]?.sign === -1,
+  )!;
+const pair = { characterId: row.id, classId: column.id };
+const result = p.expression(pair);
+console.log(row.inputs.map((x) => x.name).join(','), column.inputs.map((x) => x.name).join(','));
+if (result.value.kind === 'generic') {
+  console.log(result.value.terms.items.length);
+}
+```
+
+```text
+k1 mu,x1
+2
+```
+
+Here $x_1^{q+1}=\mu$. The two terms use $x_1$ and $\mu/x_1$.
+The available dual orbits number $(q-3)/4$, so this choice first
+occurs at seven. One compatible point has turns `mu: '1/6'`,
+`x1: '1/48'` and `character: [2]` at seven. The selector supplies
+the multiplier exponent $-1$.
+
+**Classes.** Use one `mu` for the whole lift to GSp. For each trace
+pair, sign $+1$ gives $x^{q^d}=x$ and sign $-1$ gives
+$x^{q^d}=\mu/x$. In PSp the multiplier is one. For occupied roots
+of $x^2=\mu$ the odd similitude chart names one root `rho`. Fix it
+consistently for that multiplier. Its opposite exchanges the labels
+on the two roots. Over a nonsquare multiplier the roots form one
+degree-two orbit. In characteristic two the root is automatic.
+Each tuple in `representatives` is a simultaneous placement of the
+labels in `selfDual` order. In a projective family `scalarOrder`
+tests whether negation preserves the decorated spectrum, including
+the rational tuple and the free partitions. Require positive
+multiplicity as well as the separate capacity inequalities.
+
+**Rows.** A free digit $k$ on a slot of degree $d$ and sign $s$
+uses modulus $q^d-s$. Choose one representative modulo Frobenius
+and inversion, for instance the least nonnegative residue in the
+orbit. Use distinct orbits and sort equal decorations by their
+chosen starts. In odd characteristic `quadratic`, when present,
+is $(-1)^k$. If $A$ is the supply of primitive reciprocal orbits
+and $F$ the supply fixed by negation, the even and odd pools have
+sizes $(A-F)/2$ and $(A+F)/2$. Indeed squaring two opposite orbits
+in the signed torus gives one primitive even orbit. The square
+loses orbit length exactly when negation fixes the source orbit.
+
+GSp appends one digit `omega` modulo $(q-1)/h$, where `twistStabilizer`
+is $h$. For a unitary slot in odd characteristic, raising its generator
+to $q^d+1$ gives the multiplier character to `multiplierPower`. Thus
+changing a start can require changing the multiplier digit as well.
+The fixed negative plane contributes a prescribed power in the phase.
+For a negative space of rank $j$ and Witt sign $\epsilon$, put
+$E_D=(j(q-1)+1-\epsilon)/2$, with zero for the empty space.
+The odd quotient rows satisfy $E_D+\sum m_i k_i\equiv0\pmod 2$,
+where $m_i$ are the free partition sizes. In PGSp each `multiplier`
+in the phase contributes its argument raised to
+
+$
+b=(\text{constant}-\text{weights}\cdot k)/2,\qquad
+\text{constant}=\text{solution}\,(q-1)-E_D.
+$
+
+There are two choices when $h=1$ and one when $h=2$. In the latter
+case all nonsquare class values vanish. In characteristic two free
+determinants use $g/\sqrt\mu$ and PGSp has trivial multiplier twist.
+See [the symplectic character formulas](symplectic-character-formulas.md)
+for the fixed symbol ordering and scalar normalization.
+
 ### Exceptional torus parameters
 
 For the Ree groups the polynomial variable is the field size $Q$.
@@ -256,7 +351,7 @@ second argument to `expression` to continue a long sum. Each branch has
 its own end marker. Keep successive pages in order to reuse the running
 torus iterator. Seeking backwards replays the sum.
 
-Type A expands the native expression before paging its terms. Use
+Type A and the symplectic groups expand the expression before paging its terms. Use
 `ordinaryCharacterSelector(group, { maximumTerms: 250000 })` to adjust
 the default limit of 100,000 terms. A larger budget preserves the family
 IDs, so a worker can retry the same selection. An insufficient budget
@@ -275,7 +370,7 @@ The [ordinary coverage matrix](ordinary-coverage.md) lists the native
 routes beyond this selector. The following tasks concern parameter
 generation and transfer to the shared interface.
 
-- Similitudes need compatible multiplier returns, scalar twists and
+- Orthogonal similitudes need compatible multiplier returns, scalar twists and
   kernel conditions. Even orthogonal variants also require the product
   of the Witt signs, the two fork frames when distinct, and their
   component action. Characteristic-two full isometries have separate

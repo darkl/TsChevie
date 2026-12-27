@@ -42,7 +42,21 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
     case 'so-odd':
       characteristic = 'odd';
       break;
+    case 'gsp':
+    case 'psp':
+    case 'pgsp':
     case 'sp':
+      if (group.characteristic === 2 && 'qMod4' in group) {
+        throw new RangeError('Only odd symplectic fields use a residue modulo four');
+      }
+      if (
+        group.kind !== 'sp' &&
+        group.characteristic === 0 &&
+        group.qMod4 !== 1 &&
+        group.qMod4 !== 3
+      ) {
+        throw new RangeError('Choose odd residue 1 or 3 modulo four');
+      }
       if (group.characteristic === 2) {
         characteristic = 2;
       } else if (group.characteristic === 0) {
@@ -157,6 +171,12 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
   add({ kind: 'so-odd', rank: 1 }, rank);
   for (const characteristic of [0, 2] as const) {
     add({ kind: 'sp', rank: 1, characteristic }, rank);
+  }
+  for (const kind of ['gsp', 'psp', 'pgsp'] as const) {
+    add({ kind, rank: 1, characteristic: 2 }, rank);
+    for (const qMod4 of [1, 3] as const) {
+      add({ kind, rank: 1, characteristic: 0, qMod4 }, rank);
+    }
   }
   for (const form of ['split', 'nonsplit'] as const) {
     for (const group of ['SO', 'PSO', 'Spin', 'GSO', 'GSpin', 'GO'] as const) {

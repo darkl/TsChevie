@@ -1,3 +1,6 @@
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
+import type { OrdinarySymplecticGroup } from './symplectic/Types.js';
 import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
 import { ClassicalSymbol, type SymbolRows } from '../../classical/characters/ClassicalSymbols.js';
 import { primaryProfiles } from '../catalogs/PrimaryProfiles.js';
@@ -20,13 +23,13 @@ import { selector, type Entry } from './Selection.js';
 import type { OrdinaryGroup, OrdinaryMark } from './Types.js';
 
 type Group = Extract<OrdinaryGroup, { kind: 'sp' | 'so-odd' }>;
-interface Dual {
+export interface Dual {
   readonly positive: FixedLabel;
   readonly negative?: FixedLabel;
   readonly factors: readonly OrthogonalCharacterFactor[];
 }
 
-function shapes(slots: readonly DecoratedTraceOrbit[]) {
+export function shapes(slots: readonly DecoratedTraceOrbit[]) {
   return slots
     .map((p) => [p.sign === 1 ? '+' : '−', p.degree, '[', p.partition.join(), ']'].join(''))
     .join(' ');
@@ -39,9 +42,12 @@ function symbol(rows: SymbolRows) {
 // The negative symplectic-dual centralizer in SO(odd) is connected.
 // In the dual of Sp the graph automorphism restores a second ordering
 // precisely for a nondegenerate symbol. Even characteristic has no −1 slot.
-function* labels(group: Group, rank: number): Generator<Omit<Dual, 'factors'>, void, undefined> {
+function* labels(
+  group: Group | OrdinarySymplecticGroup,
+  rank: number,
+): Generator<Omit<Dual, 'factors'>, void, undefined> {
   let maximum = rank;
-  if (group.kind === 'sp' && group.characteristic === 2) {
+  if (group.kind !== 'so-odd' && group.characteristic === 2) {
     maximum = 0;
   }
   for (let b = 0; b <= maximum; b++) {
@@ -52,10 +58,10 @@ function* labels(group: Group, rank: number): Generator<Omit<Dual, 'factors'>, v
       }
       continue;
     }
-    for (const negative of fixedLabels(b, group.kind === 'sp')) {
+    for (const negative of fixedLabels(b, group.kind !== 'so-odd')) {
       for (const first of positive) {
         yield { positive: first, negative };
-        if (group.kind === 'sp' && !negative.degenerate) {
+        if ((group.kind === 'sp' || group.kind === 'psp') && !negative.degenerate) {
           const [top, bottom] = negative.rows;
           yield { positive: first, negative: { ...negative, rows: [bottom, top] } };
         }
@@ -64,45 +70,88 @@ function* labels(group: Group, rank: number): Generator<Omit<Dual, 'factors'>, v
   }
 }
 
+/** The signed GL/U primaries and the fixed symbols together determine the rank. */
+export function* reciprocalProfiles(group: Group | OrdinarySymplecticGroup) {
+  for (let rank = 0; rank <= group.rank; rank++) {
+    for (const slots of primaryProfiles(group.rank - rank)) {
+      const factors = slots.map((d, i) => ({ ...d, character: 'k' + (i + 1) }));
+      yield { slots, factors, labels: () => labels(group, rank) };
+    }
+  }
+}
+
+/** Retain the full symbol rows, including their order, alongside the short family label. */
+export function dualDescription(
+  { positive, negative }: Omit<Dual, 'factors'>,
+  slots: readonly DecoratedTraceOrbit[],
+) {
+  const parts = [symbol(positive.rows)];
+  if (negative !== undefined) {
+    parts.push('−1 ' + symbol(negative.rows));
+  }
+  if (slots.length > 0) {
+    parts.push(shapes(slots));
+  }
+  return {
+    label: parts.join(' '),
+    marks: [{ kind: 'symbol' as const, positive: positive.rows, negative: negative?.rows ?? [] }],
+  };
+}
+
 function* rows(group: Group): Generator<Entry<Dual>, void, undefined> {
   let characteristic: 0 | 2 = 0;
   if (group.kind === 'sp') {
     characteristic = group.characteristic;
   }
-  for (let rank = 0; rank <= group.rank; rank++) {
-    for (const slots of primaryProfiles(group.rank - rank)) {
-      const factors = slots.map((d, i) => ({ ...d, character: 'k' + (i + 1) }));
-      const { multiplicity, conditions } = traceOrbitMultiplicity(slots, (d, s) =>
-        traceOrbitCount(d, s, 'square', characteristic),
-      );
-      const { coordinates } = orthogonalCharacterCoordinates({ factors });
-      const common = {
-        multiplicity: polynomial(multiplicity),
-        capacities: conditions.map(capacity),
-        inputs: coordinates.map(coordinate),
-        domain: { kind: 'primary', action: 'reciprocal', slots } as const,
+  for (const { slots, factors, labels } of reciprocalProfiles(group)) {
+    const { multiplicity, conditions } = traceOrbitMultiplicity(slots, (d, s) =>
+      traceOrbitCount(d, s, 'square', characteristic),
+    );
+    const { coordinates } = orthogonalCharacterCoordinates({ factors });
+    const common = {
+      multiplicity: polynomial(multiplicity),
+      capacities: conditions.map(capacity),
+      inputs: coordinates.map(coordinate),
+      domain: { kind: 'primary', action: 'reciprocal', slots } as const,
+    };
+    for (const fixed of labels()) {
+      yield {
+        ...common,
+        series: group.kind,
+        ...dualDescription(fixed, slots),
+        native: { ...fixed, factors },
       };
-      for (const { positive, negative } of labels(group, rank)) {
-        const parts = [symbol(positive.rows)];
-        if (negative !== undefined) {
-          parts.push('−1 ' + symbol(negative.rows));
-        }
-        if (slots.length > 0) {
-          parts.push(shapes(slots));
-        }
-        yield {
-          ...common,
-          series: group.kind,
-          label: parts.join(' '),
-          marks: [{ kind: 'symbol', positive: positive.rows, negative: negative?.rows ?? [] }],
-          native: { positive, ...(negative !== undefined && { negative }), factors },
-        };
-      }
     }
   }
 }
 
-function symplectic(group: Extract<Group, { kind: 'sp' }>) {
+/** Use the individual ordered involution formula also on the finite central quotient. */
+export function isometryValue(
+  datum: RootDatum,
+  characteristic: 0 | 2,
+  { factors, positive, negative }: Dual,
+  column: SymplecticSemisimpleCycleParameter,
+  maximumTerms?: number,
+  descent?: 'psp',
+) {
+  const shared = { factors, ...(descent !== undefined && { descent }) };
+  if (negative !== undefined) {
+    return symplecticInvolutionSeriesExpression(
+      datum,
+      { ...shared, positive: new ClassicalSymbol(positive.rows), negative: negative.rows },
+      column,
+      maximumTerms,
+    );
+  }
+  return symplecticCharacterExpression(
+    datum,
+    { characteristic, ...shared, ...(positive.core !== undefined && { residual: positive.core }) },
+    column,
+    maximumTerms,
+  );
+}
+
+function symplectic(group: Extract<Group, { kind: 'sp' }>, maximumTerms?: number) {
   const { rank, characteristic } = group;
   const datum = rootdatum('sp', 2 * rank);
   const classes = symplecticClassTypes(datum, { characteristic });
@@ -141,28 +190,7 @@ function symplectic(group: Extract<Group, { kind: 'sp' }>) {
     group,
     () => rows(group),
     columns,
-    ({ factors, positive, negative }, column) => {
-      if (negative !== undefined) {
-        return primary(
-          symplecticInvolutionSeriesExpression(
-            datum,
-            { factors, positive: new ClassicalSymbol(positive.rows), negative: negative.rows },
-            column,
-          ),
-        );
-      }
-      return primary(
-        symplecticCharacterExpression(
-          datum,
-          {
-            characteristic,
-            factors,
-            ...(positive.core !== undefined && { residual: positive.core }),
-          },
-          column,
-        ),
-      );
-    },
+    (row, column) => primary(isometryValue(datum, characteristic, row, column, maximumTerms)),
   );
 }
 
@@ -236,9 +264,9 @@ function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>) {
   );
 }
 
-export function reciprocal(group: Group) {
+export function reciprocal(group: Group, maximumTerms?: number) {
   if (group.kind === 'sp') {
-    return symplectic(group);
+    return symplectic(group, maximumTerms);
   }
   return oddOrthogonal(group);
 }

@@ -10,19 +10,16 @@ import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { MultiplierSquareClass, SymplecticClassInfo } from '../SymplecticClassTypes.js';
 import { rationalClassSize, realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
-import { traceOrbitMultiplicity } from '../TraceOrbits.js';
+
 import type {
   ProjectiveSymplecticCatalogOptions,
   ProjectiveSymplecticSpecialization,
   ProjectiveSymplecticCount,
 } from './ProjectiveSymplecticTypes.js';
 import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
+import { traceClassField, sumTraceClassCounts } from './ProjectiveTraceCounts.js';
 import {
-  traceClassField,
-  projectiveTraceMultiplicity,
-  sumTraceClassCounts,
-} from './ProjectiveTraceCounts.js';
-import {
+  symplecticJordanMultiplicity,
   projectiveSymplecticJordanLift,
   projectiveSymplecticJordanCentralizer,
 } from './ProjectiveSymplecticJordanData.js';
@@ -104,17 +101,12 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     const branch = input.multiplierSquareClass;
     const scalarOrder = input.scalarOrder;
     const profile = Object.freeze({ ...lift.profile, multiplierSquareClass: branch, scalarOrder });
-    const cover = this.liftCatalog(branch);
-    const supply = traceOrbitMultiplicity(lift.profile.primary, (degree, sign) =>
-      cover.orbitCount(degree, sign),
-    );
-    const multiplicity = projectiveTraceMultiplicity(
-      supply.multiplicity,
-      supply.conditions,
-      branch,
+    const characteristic = this.characteristic;
+    const multiplicity = symplecticJordanMultiplicity(
+      lift,
+      characteristic,
       scalarOrder,
-      this.characteristic,
-      { primary: lift.profile.primary, selfDualFixed: action.selfDualFixed },
+      action.selfDualFixed,
     );
     const isSemisimple =
       lift.profile.primary.every((block) => block.partition.every((part) => part === 1)) &&
@@ -153,7 +145,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
           kind: 'projective-symplectic',
           stratum: 'semisimple-cycles',
           profile,
-          characteristic: cover.characteristic,
+          characteristic,
           lift: lift.parameter,
         });
         return parameter;

@@ -20,7 +20,7 @@ even when there is no iterator over those inputs.
 | [GL and GU](type-a-character-values.md)                                              | `generalLinearCharacterExpression`, `unitaryCharacterExpression`                                                                     | Primary orbits and partitions. Use the split or unitary class types and supply the dual spectrum.                                                                                                                                                    |
 | [SL, SU and their projective images](type-a-character-values.md)                     | `specialLinearCharacterExpression`, `specialUnitaryCharacterExpression`                                                              | Retain the determinant or Hermitian reference, self-twist order and constituent. Apply central descent for PSL or PSU.                                                                                                                               |
 | PGL, PGU and [intermediate central quotients](central-descent.md)                    | Projective linear and unitary expressions, or `intermediateTypeAPresentation(datum).catalog`                                         | The latter constructs both sides from a branch and decorated orbit shapes. It includes the determinant fibre, twist orbits and nonlifting classes.                                                                                                   |
-| [Sp, GSp, PSp, PGSp](symplectic-character-formulas.md)                               | `symplecticCharacterExpression` and the involution-series selector                                                                   | Class types with multiplier and fixed-space data. Supply the dual symbols and their order. PSp is the finite image, PGSp the rational adjoint group.                                                                                                 |
+| [Sp, GSp, PSp, PGSp](symplectic-character-formulas.md)                               | `symplecticCharacterExpression` and the involution-series selector                                                                   | [Generated spectra and scalar descent](ordinary-selection.md#symplectic-similitudes-and-central-quotients) with ordered symbols. PSp retains Sp marks modulo negation. PGSp uses both odd multiplier cosets and simultaneous similitude fusion.      |
 | [Orthogonal plane](orthogonal-plane.md)                                              | `orthogonalPlaneCatalog`                                                                                                             | Choose split or nonsplit, the group and the residue modulo four where required. Pair torus digits and retain the extension sign. Distinguish PSO and PGO from the finite images of SO and O.                                                         |
 | [SO and O](orthogonal-character-values.md), both forms                               | `orthogonalCharacterExpression`, [outer traces](outer-orthogonal-traces.md) and image descent                                        | Supply symbols, orientation, discriminant and any extension sign. Use these constructors in dimensions three and above. In even characteristic odd dimension uses the polar map from Sp.                                                             |
 | [GO, GSO, PSO and PGO](orthogonal-similitudes.md)                                    | `gsoCharacterExpression`, `goCharacterExpression`, `projectiveOrthogonalCharacterExpression`, `pgoCharacterExpression`               | `goClassTypes` and `pgoClassTypes` fuse full orbits. Keep the connected representative for GSO and PSO. `goCharacterParameters` takes an SO row.                                                                                                     |
@@ -60,7 +60,7 @@ Start with [the symbolic selector](ordinary-selection.md). Call
 `ordinaryCharacterSelector(group)` for the pages of rows, classes and
 formula terms. It covers split and unitary type A, including finite projective images,
 rational adjoints and intermediate central presentations. It also covers
-Sp, odd SO in odd characteristic, orthogonal planes, unsplit restrictions
+Sp, GSp, PSp, PGSp, odd SO in odd characteristic, orthogonal planes, unsplit restrictions
 for Spin and Ω, Suzuki, G₂, ²G₂, F₄, ²F₄ and E₈.
 The routes above give the native constructors, including those
 for groups outside this menu. `unipotentCharacterValues` takes symplectic
@@ -105,7 +105,7 @@ For a browser client, keep the following operations separate.
 ## Bounded gaps
 
 - **Selection.** The [remaining inputs](ordinary-selection.md#remaining-inputs)
-  include compatible multiplier spectra, orthogonal frames and the
+  include orthogonal multiplier spectra, the two fork frames and the
   reference comparisons for split Spin restrictions. E₆, ²E₆, E₇ and
   the Tits subgroup still use their native selections.
 - **Recognition.** A raw matrix needs a primary decomposition and a

@@ -1,3 +1,5 @@
+import { symplecticSelector } from './symplectic/Values.js';
+export type * from './symplectic/Types.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { typeA } from './type-a/Catalog.js';
 export type * from './type-a/Types.js';
@@ -20,6 +22,7 @@ export type * from './Types.js';
 // A worker can receive stale options when the user switches groups.
 // Reject them before deriving either a field condition or a replay key.
 const determinantOptions = ['dimension', 'fieldIndex'];
+const symplecticOptions = ['rank', 'characteristic', 'qMod4'];
 const spinOptions = ['dimension', 'form', 'sector', 'qMod8'];
 const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   sl: determinantOptions,
@@ -31,6 +34,9 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
   'type-a': [...determinantOptions, 'form', 'kernelOrder', 'kernelCoordinates', 'frobenius'],
   gl: ['dimension'],
   gu: ['dimension'],
+  gsp: symplecticOptions,
+  psp: symplecticOptions,
+  pgsp: symplecticOptions,
   sp: ['rank', 'characteristic'],
   'so-odd': ['rank'],
   spin: spinOptions,
@@ -47,7 +53,7 @@ const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
 /**
  * Open a symbolic catalog on a field branch, retaining its native parameter order.
  * Pass the returned IDs to expression before choosing q. The result can be sent from a worker as JSON.
- * For type A, maximumTerms controls the native expansion separately from message paging.
+ * For type A and symplectic groups, maximumTerms controls the native expansion separately from message paging.
  * @throws RangeError for incompatible group, size or field options.
  * @example
  * const picker=ordinaryCharacterSelector({kind:'gl',dimension:3});
@@ -69,8 +75,11 @@ export function ordinaryCharacterSelector(
 
   const { maximumTerms } = limits;
   if (maximumTerms !== undefined) {
-    if (!('fieldIndex' in group) && group.kind !== 'gl' && group.kind !== 'gu') {
-      throw new RangeError('maximumTerms applies to type A expansions');
+    if (
+      !('fieldIndex' in group) &&
+      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp'].includes(group.kind)
+    ) {
+      throw new RangeError('maximumTerms applies to type A and symplectic expansions');
     }
     enumerationBudget(maximumTerms, 'maximumTerms');
   }
@@ -90,12 +99,18 @@ export function ordinaryCharacterSelector(
         throw new RangeError('Choose a positive dimension');
       }
       return linear(group, maximumTerms);
+    case 'gsp':
+    case 'psp':
+    case 'pgsp':
     case 'sp':
     case 'so-odd':
       if (!Number.isSafeInteger(group.rank) || group.rank < 1) {
         throw new RangeError('Choose a positive rank');
       }
-      return reciprocal(group);
+      if (group.kind === 'sp' || group.kind === 'so-odd') {
+        return reciprocal(group, maximumTerms);
+      }
+      return symplecticSelector(group, maximumTerms);
     case 'spin':
     case 'omega':
       return spin(group);

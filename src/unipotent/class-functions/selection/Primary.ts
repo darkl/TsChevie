@@ -21,6 +21,9 @@ import { polynomial } from './Exact.js';
 import { termPage, type Prepared } from './Selection.js';
 
 export function eigenvalue(element: SymbolicElement): OrdinaryInput {
+  if (element.expression.kind === 'eigenvalue') {
+    return { kind: 'eigenvalue', name: element.expression.name, element };
+  }
   if (element.variables.length !== 1) {
     throw new Error('A primary requires one independent variable');
   }
@@ -55,6 +58,7 @@ export function capacity(condition: {
 interface Term {
   readonly coefficient: CyclotomicHalfInput;
   readonly theta: { readonly argument: readonly EigenvalueExpression[] };
+  readonly multiplier?: Extract<OrdinaryTerm['phase'], { kind: 'eigenvalues' }>['multiplier'];
   readonly orthogonalPhase?: readonly OrthogonalCharacterPower[];
   readonly quadraticMinusOne?: true;
   readonly qMod4?: 1 | 3;
@@ -82,6 +86,7 @@ function contribution(term: Term): OrdinaryTerm {
     phase: {
       kind: 'eigenvalues',
       arguments: term.theta.argument,
+      ...(term.multiplier !== undefined && { multiplier: term.multiplier }),
       powers: (term.orthogonalPhase ?? []).map(({ argument, exponent }) => ({
         argument,
         exponent: polynomial(exponent),

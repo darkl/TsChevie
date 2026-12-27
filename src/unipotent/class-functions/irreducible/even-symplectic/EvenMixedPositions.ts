@@ -81,6 +81,11 @@ export function evenClassBlocks(data: SymplecticSemisimpleClassData): readonly E
   return Object.freeze(result.map((block) => Object.freeze(block)));
 }
 
+/** The inverse of squaring on the rational multiplier torus in characteristic two. */
+export function evenMultiplierRoot(mu: SymbolicElement): SymbolicElement {
+  return elementRecord(Object.freeze({ kind: 'even-square-root', value: mu.expression }), 1, [mu]);
+}
+
 /**
  * For even q, g maps to (g/c, mu) in Sp x F_q^*, where c^2 = mu.
  * Rescaling preserves the rational centralizers and all their unipotent labels.
@@ -101,9 +106,7 @@ export function ordinaryClassChart({ form, characteristic, data }: PreparedSympl
   if (mu.expression.kind === 'constant' && mu.expression.value === 1) {
     root = one;
   }
-  root ??= elementRecord(Object.freeze({ kind: 'even-square-root', value: mu.expression }), 1, [
-    mu,
-  ]);
+  root ??= evenMultiplierRoot(mu);
   const inverse = elementPower(root, -1);
   const normalized = blocks.map((block) => {
     let phases: readonly SymbolicElement[] = [one];

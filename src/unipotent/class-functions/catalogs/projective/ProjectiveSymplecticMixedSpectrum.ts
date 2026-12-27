@@ -80,6 +80,54 @@ interface MarkedJordanEigenvalue {
   readonly selfDualIndex?: number;
 }
 
+/** Validate negation on decorated eigenvalues, after resolving the joint rooted marks
+ * in the selected cover (Sp for PSp, GSp for the rational adjoint group). */
+export function markedSymplecticSpectrum(
+  parameter: SymplecticSemisimpleCycleParameter,
+  selfDualClasses: ProjectiveSymplecticJordanInfo['lift']['selfDualClasses'],
+  selfDualFixed: boolean,
+  scalarOrder: 1 | 2,
+  multiplier: Rational,
+  q: bigint,
+  values: ReadonlyMap<string, Rational>,
+) {
+  const points: MarkedJordanEigenvalue[] = [];
+  const half: Rational[] = [];
+  for (const cycle of parameter.cycles) {
+    const partition = cycle.unipotentPartition ?? Array<number>(cycle.multiplicity).fill(1);
+    const phase = eigenvaluePhase(cycle.element.expression, q, values);
+    for (let j = 0; j < cycle.length; j++) {
+      const first = moduloOne(phase.mul(q ** BigInt(j)));
+      half.push(...Array<Rational>(cycle.multiplicity).fill(first));
+      points.push({ phase: first, partition });
+      points.push({ phase: moduloOne(multiplier.sub(first)), partition });
+    }
+  }
+  for (const [index, block] of (parameter.selfDualBlocks ?? []).entries()) {
+    const phase = eigenvaluePhase(block.element.expression, q, values);
+    const partition = selfDualClasses[index].partition;
+    for (let j = 0; j < block.element.field.degree; j++) {
+      const value = moduloOne(phase.mul(q ** BigInt(j)));
+      half.push(...Array<Rational>(block.rank).fill(value));
+      points.push({ phase: value, partition, selfDualIndex: index });
+    }
+  }
+  const phases = points.map((point) => point.phase);
+  const geometricLabels = points.map((point) => point.partition.join(','));
+  const partitionStabilizer = scalarStabilizer(phases, q, geometricLabels, 1, [2]);
+  let order = partitionStabilizer.rationalOrder;
+  if (!selfDualFixed) {
+    order = 1;
+  }
+  if (order !== scalarOrder) {
+    throw new RangeError(
+      'The marked mixed class has a different Jordan-preserving scalar stabilizer',
+    );
+  }
+
+  return { points, half, phases, order };
+}
+
 /**
  * Scalar symmetries act on distinct eigenvalues decorated by full partitions.
  * For self-dual factors, negation must also preserve the joint rational Sp-label
@@ -116,30 +164,15 @@ export function projectiveSymplecticMixedSpectrum(
       throw new RangeError('The marked multiplier has a different square class');
     }
   }
-  const points: MarkedJordanEigenvalue[] = [];
-  const half: Rational[] = [];
-  for (const cycle of lifted.parameter.cycles) {
-    const partition = cycle.unipotentPartition ?? Array<number>(cycle.multiplicity).fill(1);
-    const phase = eigenvaluePhase(cycle.element.expression, q, values);
-    for (let j = 0; j < cycle.length; j++) {
-      const first = moduloOne(phase.mul(q ** BigInt(j)));
-      half.push(...Array<Rational>(cycle.multiplicity).fill(first));
-      points.push({ phase: first, partition });
-      points.push({ phase: moduloOne(multiplier.sub(first)), partition });
-    }
-  }
-  for (const [index, block] of (lifted.parameter.selfDualBlocks ?? []).entries()) {
-    const phase = eigenvaluePhase(block.element.expression, q, values);
-    const partition = info.lift.selfDualClasses[index].partition;
-    for (let j = 0; j < block.element.field.degree; j++) {
-      const value = moduloOne(phase.mul(q ** BigInt(j)));
-      half.push(...Array<Rational>(block.rank).fill(value));
-      points.push({ phase: value, partition, selfDualIndex: index });
-    }
-  }
-  const phases = points.map((point) => point.phase);
-  const geometricLabels = points.map((point) => point.partition.join(','));
-  const partitionStabilizer = scalarStabilizer(phases, q, geometricLabels, 1, [2]);
+  const { points, half, phases, order } = markedSymplecticSpectrum(
+    lifted.parameter,
+    info.lift.selfDualClasses,
+    info.rationalScalarAction.selfDualFixed,
+    parameter.profile.scalarOrder,
+    multiplier,
+    q,
+    values,
+  );
   const semisimpleStabilizer = scalarStabilizer(
     phases,
     q,
@@ -147,15 +180,6 @@ export function projectiveSymplecticMixedSpectrum(
     1,
     [2],
   );
-  let order = partitionStabilizer.rationalOrder;
-  if (!info.rationalScalarAction.selfDualFixed) {
-    order = 1;
-  }
-  if (order !== parameter.profile.scalarOrder) {
-    throw new RangeError(
-      'The marked mixed class has a different Jordan-preserving scalar stabilizer',
-    );
-  }
   const positions = new Map(phases.map((phase, index) => [phase.toString(), index]));
   const generator = new Rational(1, order);
   const generatorPermutation = phases.map((phase) => {

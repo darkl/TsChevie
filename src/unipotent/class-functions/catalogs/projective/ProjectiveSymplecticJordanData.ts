@@ -1,13 +1,11 @@
 import { ONE, q, LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { projectiveTraceMultiplicity, type TraceClassCount } from './ProjectiveTraceCounts.js';
 import { linearCentralizerOrder } from '../../GeneralLinearClasses.js';
 import { symplecticBlockClass } from '../../symbolic/symplectic/SymplecticBlockClasses.js';
 import type { SymplecticClassCatalog } from '../SymplecticClassCatalog.js';
-import type { SymplecticClassInfo } from '../SymplecticClassTypes.js';
-import type {
-  ProjectiveSymplecticJordanProfile,
-  ProjectiveSymplecticJordanScalarAction,
-} from './ProjectiveSymplecticJordanTypes.js';
+import type { SymplecticClassInfo, SymplecticClassProfile } from '../SymplecticClassTypes.js';
+import type { ProjectiveSymplecticJordanScalarAction } from './ProjectiveSymplecticJordanTypes.js';
 
 function rootedKey(info: SymplecticClassInfo): string {
   const roots = ['plus', 'minus', 'exchanged', 'unique'];
@@ -28,7 +26,7 @@ function rootedKey(info: SymplecticClassInfo): string {
  */
 export function projectiveSymplecticJordanLift(
   cover: SymplecticClassCatalog,
-  input: ProjectiveSymplecticJordanProfile,
+  input: SymplecticClassProfile,
 ): {
   readonly lift: SymplecticClassInfo;
   readonly canonical: boolean;
@@ -65,6 +63,33 @@ export function projectiveSymplecticJordanLift(
     canonical: key <= partner,
     action: Object.freeze({ selfDualFixed: key === partner, similitudeOrbitSize: size }),
   };
+}
+
+/** The multiplier and root are common to all signed trace pools of a class. */
+export function symplecticMultiplierCondition(lift: SymplecticClassInfo) {
+  const condition = lift.conditions.find((c) => c.kind === 'multiplier-square-class');
+  if (condition === undefined) {
+    throw new Error('Missing symplectic multiplier condition');
+  }
+  return condition;
+}
+
+/** Projective Jordan count at one multiplier, using precisely the orbit pools of the lift. */
+export function symplecticJordanMultiplicity(
+  lift: SymplecticClassInfo,
+  characteristic: 0 | 2,
+  scalarOrder: 1 | 2,
+  selfDualFixed: boolean,
+): TraceClassCount {
+  const condition = symplecticMultiplierCondition(lift);
+  return projectiveTraceMultiplicity(
+    lift.classMultiplicity,
+    lift.conditions.filter((c) => c.kind === 'orbit-capacity'),
+    condition.squareClass,
+    scalarOrder,
+    characteristic,
+    { primary: lift.profile.primary, selfDualFixed },
+  );
 }
 
 function symplecticOrder(rank: number): LaurentPolynomial {

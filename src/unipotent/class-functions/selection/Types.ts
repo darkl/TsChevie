@@ -1,4 +1,10 @@
 import type {
+  OrdinarySymplecticGroup,
+  OrdinarySymplecticClass,
+  OrdinarySymplecticDual,
+  OrdinaryMultiplierSolution,
+} from './symplectic/Types.js';
+import type {
   OrdinaryTypeAGroup,
   OrdinaryTypeAField,
   OrdinaryTypeADomain,
@@ -36,6 +42,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | OrdinarySymplecticGroup
   | OrdinaryTypeAGroup
   | SelectionSpinGroup
   | OrdinaryReeField
@@ -133,6 +140,8 @@ export interface OrdinaryCentreDomain {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | OrdinarySymplecticClass
+  | OrdinarySymplecticDual
   | OrdinaryTypeADomain
   | SpinSelectionDomain
   | {
@@ -245,6 +254,10 @@ export type OrdinaryPhase =
   | {
       readonly kind: 'eigenvalues';
       readonly arguments: readonly EigenvalueExpression[];
+      /** Dependent multiplier character for an odd PGSp lift, in addition to the free arguments. */
+      readonly multiplier?: OrdinaryMultiplierSolution & {
+        readonly argument: EigenvalueExpression;
+      };
       readonly powers: readonly {
         readonly argument: EigenvalueExpression;
         readonly exponent: OrdinaryPolynomial;
@@ -293,7 +306,7 @@ export interface OrdinaryExpression {
 
 /** Worker limits are independent of the mathematical family and its replay key. */
 export interface OrdinarySelectorOptions {
-  /** Positive safe integer bound on the native type A expansion, including divisor traces. */
+  /** Positive safe integer bound on the native type A or symplectic expansion, including divisor traces. */
   readonly maximumTerms?: number;
 }
 
