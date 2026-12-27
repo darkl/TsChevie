@@ -22,7 +22,11 @@ const origin = g.classes.find((c) => c.domain.record === 3 && c.label === 'u21,3
 const column = evenE8FromInverse(origin, 1);
 const expression = row.expression(column);
 const terms = [...expression.terms]; // one term with coefficient q − q²
-const value = expression.specialize(2); // −2
+console.log(expression.specialize(2).toBigInt().toString());
+```
+
+```text
+-2
 ```
 
 On the partner the answer is $q+q^2$. Character 159 distinguishes

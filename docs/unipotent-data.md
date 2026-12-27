@@ -442,13 +442,11 @@ Near-term oracle entries remain separate for each nonsplit family and API:
 | ²F₄ (Ree)      | Ten stable geometric records, induced closures, nineteen rational classes and seven stable Springer blocks; full geometric D₈ | All 21 exact cyclotomic records; actual 7+2+2+ten singleton and distinct almost series | All seven stable Springer-series transitions and pairings implemented with exact half-powers | Five paired frames and four Ree fields; integral bigint isogenies, full geometric D₈, parabolic fusion and the full Q=2 group. All nineteen generalized Green rows and 35 ICC blocks compare exact coefficients in both column conventions, with independent fake-degree Ω and PᵀLP=Ω. The eleven ordinary rows retain their prior determinant/flag and GAP parabolic controls. Standalone characters have five complete exact catalogs and GAP Q=2 degree multiplicities, including both linear characters. All 21 actual-value rows are verified symbolically in both column conventions, with Himstedt phase and full Q=2 GAP restriction controls. |
 | ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained                 | Exact records, actual/almost series and Fourier families implemented                   | All Springer-series transitions and pairings implemented                                     | ICC: 24 complete inputs/30 series, all three forms, both graph orientations and p=0,2,3,5; geometric V₄ pullbacks, independent principal Ω and cuspidal q⁸ controls; 19 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately; six standalone character fixtures cover all three forms and both graph orientations, with q=2,3,4,5,8,9 controls                                                                                                                                                                                            |
 
-Each twisted family has its own oracle coverage. Completing the classical milestone
-requires verification of every requested isogeny, disconnected form, characteristic
-and Frobenius branch across all three APIs. Split F₄ metadata, Green and ICC
-coverage is recorded separately above, together with its standalone character
-records and actual values in all characteristics. Ree class, Springer, generalized Green, ICC, standalone character and
-actual-value coverage have separate entries. E₆, E₇, E₈ and
-their twists remain long-term backlog after the classical milestone.
+The matrix tracks the generic class, character and ICC interfaces.
+The [ordinary catalogs](ordinary-coverage.md) also expose family-specific
+providers. For E₆, ²E₆, E₇ and E₈ use those catalogs and their named
+Green functions. They retain the field residue and the ordered component
+marks required for individual values.
 
 The existing `gpin` constructor follows CHEVIE's paired matrices. In even
 dimension it has two central directions (ambient rank 6 in dimension 8). The

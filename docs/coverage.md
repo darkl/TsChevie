@@ -6,8 +6,9 @@ tracks geometric classes, character records and ICC data separately by form.
 See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
-Use the [ordinary value matrix](#remaining-classical-ordinary-character-scope)
-to find the input requirements for each group, or start with a
+Use the [ordinary value matrix](ordinary-coverage.md) to compare public
+entry points and the [classical reference](#remaining-classical-ordinary-character-scope)
+to identify the input marks for each group, or start with a
 [symbolic row and class](#select-a-row-and-class-before-choosing-the-field).
 
 - [Linear and unitary groups](type-a-character-values.md#coverage) and [intermediate central quotients](central-descent.md#intermediate-type-a-groups)
@@ -19,7 +20,7 @@ to find the input requirements for each group, or start with a
 - E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
 - [E₇ in characteristic two](e7-even.md) on both integral lattices
 - [Odd E₇](e7-odd.md) in four forms, including ordered comparisons
-- E₈ on intrinsically marked classes in [characteristic two](e8-even.md) and [characteristics three and five](e8-odd.md)
+- E₈ on intrinsically marked classes in [characteristic two](e8-even.md) and [odd characteristic](e8-odd.md)
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1507,17 +1508,18 @@ dual E₆A₂ use the ordered 3-cycle comparison. The [rational marks](e8-even.m
 distinguish columns with equal ordinary Green values. Numerical matrix
 recognition and absolute external column numbering require additional data.
 
-### E₈ in characteristics three and five
+### E₈ in odd characteristic
 
 [`oddE8Catalog({qMod60})`](e8-odd.md) gives 833 semisimple types at
-three and 849 at five, with separate marked class and ordinary row
-parameters. The [rational marks](e8-odd.md#rational-marks) retain the
+three, 849 at five and 850 on each of the sixteen unit residues
+modulo sixty. The [rational marks](e8-odd.md#rational-marks) retain the
 D₄ lift, ordered E₇ trace and cyclic component generators. The twenty
 dual D₈ coordinates use signed cycles. `oddE8QuarticClass` identifies
-the D₅(73) × A₃(4) origin from two marked partial squares. The tests
-cover the three Green files and five degree catalogues, together with
-individual mixed character identities. Fields of characteristic at
-least seven lie outside these branches.
+the D₅(73) × A₃(4) origin from two marked partial squares.
+`oddE8FromInverse` resolves the cubic or quintic exponent on a
+semisimple cyclic quotient. See the [fifth-root example](e8-odd.md#a-mixed-fifth-root-value).
+Tests compare five Green branches and seventeen degree files in odd
+characteristic. Separate mixed entries check the ordered corrections.
 
 ## Root datum conventions and names
 
@@ -1740,8 +1742,12 @@ const row = Array.from(rows).find((r) => r.index === 1);
 const column = Array.from(classes).find((c) => c.obstruction === 1 && c.labelPower === 0);
 if (row && column) {
   const value = row.expression(column);
-  console.log(value.formula.components.map((term) => term.order)); // [1, 3]
+  console.log(value.formula.components.map((term) => term.order).join(', '));
 }
+```
+
+```text
+1, 3
 ```
 
 Keep `value.row.coordinates` and `value.column.coordinates` with the

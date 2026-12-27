@@ -296,7 +296,7 @@ The [central forms](e6-cubic-even.md) use the same local data.
 `cubic/Induction.ts` computes the fixed double cosets. `cubic/Values.ts`
 combines both ordered Fourier terms with the parent value.
 
-E₈ in [characteristic two](e8-even.md) and [characteristics three and five](e8-odd.md)
+E₈ in [characteristic two](e8-even.md) and [odd characteristic](e8-odd.md)
 uses `irreducible/e8/Bases.ts` and
 `Centres.ts` for the embedded returns and open counts. `Uniform.ts`
 pairs the tori, `Regular.ts` and `Relative.ts` transport the D₄ and E₇

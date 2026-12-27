@@ -50,7 +50,7 @@ q^3; q^2 + q; 1
 ## Find a character value
 
 Choose a character and a rational class in the same group. Start with
-the [coverage matrix](docs/coverage.md#remaining-classical-ordinary-character-scope)
+the [ordinary character matrix](docs/ordinary-coverage.md)
 to see which data each formula needs. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)
 shows how to select a field condition, a row and a marked class while
 keeping `q` free. When a restriction splits, keep the class marks that
@@ -72,9 +72,9 @@ order the individual values.
 | E₆ and ²E₆                      | [Odd characteristic](docs/e6-odd.md) and characteristic two ([adjoint](docs/e6-adjoint-even.md), [central forms](docs/e6-cubic-even.md)).                                                                                                                                         | Graph form, characteristic, residue modulo three, torus charts and rational marks.                |
 | E₇ in characteristic two        | [Ordinary characters in both lattices](docs/e7-even.md)                                                                                                                                                                                                                           | Field residue modulo three, isogeny, torus coordinates and rational marks.                        |
 | E₇ in odd characteristic        | [Ordinary characters in four forms and ordered restrictions](docs/e7-odd.md)                                                                                                                                                                                                      | Residue modulo twelve, scalar lifts and relative marks for split restrictions.                    |
-| E₈ in characteristics 2, 3, 5   | Ordinary characters and marked Jordan classes for [powers of two](docs/e8-even.md) and [powers of three and five](docs/e8-odd.md)                                                                                                                                                 | Field residue modulo 15 or 60, torus coordinates and component marks.                             |
+| E₈ in all characteristics       | Ordinary characters and marked Jordan classes for [powers of two](docs/e8-even.md) and [odd characteristic](docs/e8-odd.md)                                                                                                                                                       | Field residue modulo 15 or 60, torus coordinates and component marks.                             |
 
-For G₂, F₄, their Ree forms, the E₆ groups, E₇ and E₈ at the bad primes, select a character family
+For G₂, F₄, their Ree forms, the E₆ groups, E₇ and E₈, select a character family
 and a class family, then call `row.expression(column)`. For [ordered E₇
 restrictions](docs/e7-odd.md#ordering-a-split-restriction) pass the transport
 marks for that representative as a second argument. The result keeps the torus phases and
@@ -84,6 +84,25 @@ the phases or `specialize` for the exact character value. For split F₄,
 includes the signed middle Levi and cuspidal terms on marked Jordan
 classes in every characteristic. Use `row.uniformProjection(column)` to
 isolate the torus sum.
+
+For a [mixed E₈ class](docs/e8-odd.md#a-mixed-fifth-root-value), take any
+odd prime power congruent to 7 modulo 60. The following selects the
+regular pair in A₄ × A₄ at its second translate from the real class.
+Its ordinary value is $(q^4-1)/5+q^4\zeta^3$, where $\zeta=\exp(2\pi i/5)$.
+
+```ts
+import { oddE8Catalog } from 'tschevie';
+
+const catalog = oddE8Catalog({ qMod60: 7 });
+const row = catalog.characters.find((r) => r.domain.record === 1 && r.label === 'χ163')!;
+const column = catalog.classes.find((c) => c.quintic === 2)!;
+const terms = Array.from(row.expression(column).terms);
+console.log(column.quintic, terms.length);
+```
+
+```text
+2 1
+```
 
 As a classical example, take the following dual point of Spin₅(3). The two rational
 classes above the same Jordan partition (3, 1, 1) give different values.
