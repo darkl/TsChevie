@@ -412,6 +412,13 @@ export type {
   E6Phase,
   E6Chart,
 } from './irreducible/e6/Parameters.js';
+export { adjointE6Green, type AdjointE6Green } from './irreducible/e6/Green.js';
+export {
+  adjointE6JordanCatalog,
+  type AdjointE6JordanCatalog,
+  type E6Character,
+  type E6JordanClass,
+} from './irreducible/e6/Jordan.js';
 export type {
   IntermediateTypeAForm,
   IntermediateTypeAPrimary,

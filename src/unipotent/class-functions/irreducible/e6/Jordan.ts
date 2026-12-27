@@ -1,0 +1,192 @@
+import { rowTimes } from '../../../../algebra/Matrix.js';
+import {
+  RationalLaurentPolynomial as Fraction,
+  type ValuePolynomial,
+} from '../../../../algebra/RationalLaurentPolynomial.js';
+import { rationalValue, valueProduct } from '../../../green/factorization/GreenPolynomials.js';
+import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
+import { cartesian } from '../f4/Factors.js';
+import {
+  adjointE6Catalog,
+  type AdjointE6Catalog,
+  type E6CharacterSeries,
+  type E6ClassFamily,
+} from './Catalog.js';
+import { e6Factors, type E6Factor } from './Factors.js';
+import type { AdjointE6Field } from './Parameters.js';
+
+/** A marked unipotent orbit in a rational semisimple class family. */
+export interface E6JordanClass {
+  readonly domain: E6ClassFamily;
+  /** Names in order of first return, with @j for an isolated determinant comparison. */
+  readonly label: string;
+  /** Connected unipotent columns on the Frobenius cycles. */
+  readonly columns: readonly number[];
+  /** Size of the orbit of the unipotent part under the fixed component. */
+  readonly orbitSize: number;
+  /** Intrinsic cubic exponent at the isolated regular support, independent of the rational torus mark. */
+  readonly determinant: 0 | 1 | 2 | undefined;
+  readonly classSize: Fraction;
+  readonly centralizerOrder: ValuePolynomial;
+}
+
+/** One ordinary row per marked parameter in the indicated dual series. */
+export interface E6Character {
+  readonly domain: E6CharacterSeries;
+  /** One-based χ for the common E6 order, native D labels or type A partitions elsewhere. */
+  readonly label: string;
+  readonly indices: readonly number[];
+  readonly degree: Fraction;
+}
+
+/** Character and Jordan families with the multiplicity of each carried by its domain. */
+export interface AdjointE6JordanCatalog extends Omit<AdjointE6Catalog, 'classes'> {
+  readonly classes: readonly E6JordanClass[];
+  readonly characters: readonly E6Character[];
+}
+
+const factors = new WeakMap<E6Character | E6JordanClass, readonly E6Factor[]>();
+/** Resolve the embedded local factors belonging to a public row or class. */
+export function e6Frame(label: E6Character | E6JordanClass): readonly E6Factor[] {
+  const result = factors.get(label);
+  if (result === undefined) {
+    throw new RangeError('Expected an E6 label from adjointE6JordanCatalog');
+  }
+  return result;
+}
+
+/** Tensor local polynomials after substitution at the true component cycle lengths. */
+export function tensor(
+  frame: readonly E6Factor[],
+  entry: (factor: E6Factor, i: number) => ValuePolynomial,
+): ValuePolynomial {
+  return valueProduct(
+    frame.map((f, i) => rationalLeviPolynomialPower(entry(f, i), f.cycle.length)),
+  );
+}
+
+// On split D4 the principal Green columns distinguish every rational
+// class except the regular pair. A cubic stabilizer fixes both of those.
+function triality(f: E6Factor, image: readonly number[]) {
+  const { model } = f;
+  const { green } = model;
+  const permutation = model.tori().map((t) => model.greenIndex(t.word.map((i) => image[i])));
+  return model.classLabels.map((label, i) => {
+    if (label.startsWith('62(')) {
+      return i;
+    }
+    const j = model.classLabels.findIndex((_, k) =>
+      permutation.every((r, h) => rationalValue(green[r][k]).equals(green[h][i])),
+    );
+    if (j < 0) {
+      throw new Error('Triality did not preserve the D4 Green columns');
+    }
+    return j;
+  });
+}
+
+function rotation(domain: E6ClassFamily, frame: readonly E6Factor[]) {
+  const { component, centralizer } = domain;
+  if (component === undefined || domain.armOrder === 3) {
+    return (indices: readonly number[]) => indices;
+  }
+  const roots = centralizer.W.simpleroots;
+  const image = roots.map((r) => {
+    const v = rowTimes(r, component);
+    return roots.findIndex((t) => t.every((a, j) => v[j] === a));
+  });
+  if (domain.type === 'D4') {
+    const permutation = triality(frame[0], image);
+    return (indices: readonly number[]) => [permutation[indices[0]]];
+  }
+  const targets = frame.map((f) =>
+    frame.findIndex((t) => t.cycle.some((c) => c.includes(image[f.cycle[0][0]]))),
+  );
+  return (indices: readonly number[]) => targets.map((j) => indices[j]);
+}
+
+function jordan(domain: E6ClassFamily) {
+  const frame = e6Factors(domain);
+  const rotate = rotation(domain, frame);
+  const classes: E6JordanClass[] = [];
+  const seen = new Set<string>();
+  for (const columns of cartesian(frame.map((f) => f.model.classLabels.length))) {
+    if (seen.has(columns.join())) {
+      continue;
+    }
+    const image = rotate(columns);
+    const orbit = new Set([columns.join(), image.join(), rotate(image).join()]);
+    for (const k of orbit) {
+      seen.add(k);
+    }
+    const names = frame.map((f, i) => f.model.classLabels[columns[i]]);
+    const split = domain.type === 'A2+A2+A2' && names.every((n) => n === '3');
+    let marks: readonly (0 | 1 | 2 | undefined)[] = [undefined];
+    if (split) {
+      marks = [0, 1, 2];
+    }
+    const size = rationalValue(tensor(frame, (f, i) => f.model.sizes[columns[i]]));
+    const classSize = new Fraction(
+      domain.classSize.numerator.mul(size.numerator).mul(orbit.size),
+      domain.classSize.denominator * size.denominator * BigInt(marks.length),
+    );
+    const centralizerOrder = domain.centralizerOrder
+      .mul(size.denominator)
+      .mul(marks.length)
+      .divExact(size.numerator.mul(orbit.size));
+    for (const determinant of marks) {
+      let label = names.join(',') || '1';
+      if (determinant !== undefined) {
+        label += '@' + determinant;
+      }
+      const item: E6JordanClass = Object.freeze({
+        domain,
+        label,
+        columns: Object.freeze(columns),
+        classSize,
+        centralizerOrder,
+        orbitSize: orbit.size,
+        determinant,
+      });
+      factors.set(item, frame);
+      classes.push(item);
+    }
+  }
+  return classes;
+}
+
+function ordinary(domain: E6CharacterSeries) {
+  const frame = e6Factors(domain);
+  return cartesian(frame.map((f) => f.model.rowLabels.length)).map((indices) => {
+    const label = frame.map((f, i) => f.model.rowLabels[indices[i]]).join(',') || '1';
+    const degree = rationalValue(
+      valueProduct([
+        domain.semisimpleDegree,
+        tensor(frame, (f, i) => f.model.values[indices[i]][0]),
+      ]),
+    );
+    const item = Object.freeze({ domain, label, indices: Object.freeze(indices), degree });
+    factors.set(item, frame);
+    return item;
+  });
+}
+
+const catalogs = new WeakMap<AdjointE6Catalog, AdjointE6JordanCatalog>();
+/**
+ * Attach ordinary and rational unipotent labels to the paired semisimple catalog.
+ * For each entry sum domain.multiplicity once, including on a cubic fibre.
+ * @example adjointE6JordanCatalog({form:'split',qMod3:2}).classes.filter(c=>c.determinant===1)
+ */
+export function adjointE6JordanCatalog(field: AdjointE6Field): AdjointE6JordanCatalog {
+  const catalog = adjointE6Catalog(field);
+  let result = catalogs.get(catalog);
+  if (result === undefined) {
+    result = Object.freeze({
+      ...catalog,
+      classes: Object.freeze(catalog.classes.flatMap(jordan)),
+      characters: Object.freeze(catalog.series.flatMap(ordinary)),
+    });
+    catalogs.set(catalog, result);
+  }
+  return result;
+}
