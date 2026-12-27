@@ -6,6 +6,7 @@ import {
 } from '../../../../classical/characters/SignedWords.js';
 import { partitionStatistic } from '../../../../classical/characters/SymmetricCharacters.js';
 import { greenTable, unipotentClasses } from '../../../../green/ValueTables.js';
+import { rationalLeviPolynomialPower } from '../../../../levi/shared/LeviCharacters.js';
 import { typeAGreenValue } from '../../../../type-a/TypeAGreenValues.js';
 import type { E6Factor } from '../../e6/Factors.js';
 import { frame } from '../Factors.js';
@@ -96,65 +97,89 @@ function linear(d: OddE7Domain, f: E6Factor, name: string): Green | undefined {
   };
 }
 
-// In the embedded split frames the active fork is [1,3] in D4 and
-// [0,3,5] in D6. In the graph return the two active arms are the
-// exchanged forks of SO8-. Their relative B2 generators are reversed.
-function orthogonalData(rank: number, graph: boolean) {
+// The selected nodes choose the vector series on two forks, or one
+// of the two half-spin series on alternating nodes. In the latter case
+// the graph involution interchanges precisely the very-even supports.
+function orthogonalData(rank: number, graph: boolean, vector: boolean) {
   let group;
   if (graph) {
     group = rootdatum('so-', 2 * rank);
+  } else if (vector) {
+    group = rootdatum('so', 2 * rank);
   } else {
     group = rootdatum('halfspin', 2 * rank);
   }
   const uc = unipotentClasses(group, 3);
   const table = greenTable(uc, { exact: true });
   const [principal, series] = uc.springerSeries;
-  const rows = table.scalar.slice(principal.localSystems.length);
-  const columns = new Map<string, number>();
-  for (const [k] of series.localSystems) {
-    const index = table.classes.findIndex(([c, a]) => c === k && a === 0);
-    if (index < 0) {
-      throw new Error('Missing open representative in the quadratic Spin block');
-    }
-    columns.set(uc.classes[k].name, index);
+  const n = principal.localSystems.length;
+  const columns = new Map<string, number[]>();
+  for (const k of new Set(series.localSystems.map(([c]) => c))) {
+    const matches = table.classes.flatMap(([c], j) => (c === k ? [j] : []));
+    columns.set(uc.classes[k].name, matches);
   }
-  return { columns, rows, levi: series.levi };
+  return {
+    columns,
+    principal: table.scalar.slice(0, n),
+    rows: table.scalar.slice(n),
+    levi: series.levi,
+  };
 }
-const blocks = new Map<number, ReturnType<typeof orthogonalData>>();
+const blocks = new Map<string, ReturnType<typeof orthogonalData>>();
 function orthogonal(
   d: OddE7Domain,
   nodes: readonly number[],
   f: E6Factor,
-  name: string,
+  index: number,
 ): Green | undefined {
   const simple = f.cycle[0],
     rank = simple.length;
   const graph = d.armOrder === 2;
-  const key = rank * d.armOrder;
+  const vector = nodes.includes(simple[0]) && nodes.includes(simple[1]);
+  const key = [rank, graph, vector].join();
   let data = blocks.get(key);
   if (data === undefined) {
-    data = orthogonalData(rank, graph);
+    data = orthogonalData(rank, graph, vector);
     blocks.set(key, data);
   }
-  const { rows, columns, levi } = data;
-  if (levi.some((i) => !nodes.includes(simple[i]))) {
+  const { rows, columns, levi, principal } = data;
+  const otherFork = !vector && !nodes.includes(simple[levi[0]]);
+  const support = levi.map((i) => (otherFork && i < 2 ? 1 - i : i));
+  if (!support.every((i) => nodes.includes(simple[i]))) {
     throw new Error('The local central character does not match the embedded fork');
   }
-  const column = columns.get(name);
-  if (column === undefined) {
+  let name = f.model.classLabels[index];
+  if (otherFork) {
+    name = name.replace(/[+-]$/, (s) => (s === '+' ? '-' : '+'));
+  }
+  const choices = columns.get(name.replace(/\((?:11|2)(?:,(?:11|2))*\)$/, ''));
+  if (choices === undefined) {
     return undefined;
   }
+  let column = choices[0];
+  // When several adjoint columns have the same support, select the
+  // first lift of this particular ordinary Green column.
+  if (choices.length > 2) {
+    const match = choices.find((c) =>
+      principal.every((r, i) => r[c].add(Value.of(f.model.green[i][index]).scale(-1)).isZero),
+    );
+    if (match === undefined) {
+      throw new Error('Missing orthogonal lift for ' + name);
+    }
+    column = match;
+  }
   const chain = simple.filter((i) => !nodes.includes(i));
-  return (word) => {
-    const i = signedOrdinaryGreenRow(chain, word);
-    return rows[i][column].shift(-levi.length / 2);
-  };
+  return (word) => rows[signedOrdinaryGreenRow(chain, word)][column].shift(-levi.length / 2);
 }
 
 function perpendicular(f: E6Factor, column: number): Green {
-  const node = f.cycle[0][0];
-  const rows = [[], [0]].map((word) => Value.of(f.model.green[f.model.greenIndex(word)][column]));
-  return (word) => rows[word.filter((i) => i === node).length % 2];
+  return (word) => {
+    const local = f.cycle.flatMap((copy) =>
+      word.flatMap((i) => (copy.includes(i) ? [copy.indexOf(i)] : [])),
+    );
+    const row = f.model.greenIndex(local);
+    return Value.of(rationalLeviPolynomialPower(f.model.green[row][column], f.cycle.length));
+  };
 }
 
 /**
@@ -167,6 +192,15 @@ export function quadraticSystem(d: OddE7Domain, columns: readonly number[]): Gre
   if (nodes === undefined) {
     return undefined;
   }
+  return signedSystem(d, columns, nodes);
+}
+
+/** Generalized Green product for a specified quadratic matching in a proper centralizer. */
+export function signedSystem(
+  d: OddE7Domain,
+  columns: readonly number[],
+  nodes: readonly number[],
+): Green | undefined {
   const factors: Green[] = [];
   for (const [i, f] of frame(d).entries()) {
     const simple = f.cycle[0];
@@ -175,7 +209,7 @@ export function quadraticSystem(d: OddE7Domain, columns: readonly number[]): Gre
     if (!simple.some((j) => nodes.includes(j))) {
       local = perpendicular(f, columns[i]);
     } else if (f.model.complementary.length !== 0) {
-      local = orthogonal(d, nodes, f, name);
+      local = orthogonal(d, nodes, f, columns[i]);
     } else {
       local = linear(d, f, name);
     }

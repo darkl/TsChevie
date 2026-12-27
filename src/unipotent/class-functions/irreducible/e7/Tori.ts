@@ -36,7 +36,8 @@ const cache = new WeakMap<FrameDomain, readonly Torus[]>();
 // A single component carries the whole word of a first return.
 // In the dual datum transpose on the paired lattice means inverting
 // the permutation. Retain this inverse also on an arm three-cycle.
-function tori(d: FrameDomain) {
+/** Rational torus positions including the action on the orthogonal complement. */
+export function tori(d: FrameDomain): readonly Torus[] {
   const existing = cache.get(d);
   if (existing !== undefined) {
     return existing;

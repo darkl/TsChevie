@@ -100,12 +100,12 @@ and the form conditions.
 class after scalar fusion, and choices on the cover can refine one input.
 Use `columns` to select an argument. Counting quotient classes also requires fusion of these labels.
 
-| Calculation            | Scope                                                                                                                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Torus projection       | Every connected return, including cycle products, D₄ triality and E₆ returns. Select `projection: 'uniform'` explicitly.                                                                                            |
-| Ordinary parent values | All rows on the adjoint group and regular embedding, including the two cubic terms at three. The same formula gives the parent sum on both derived groups.                                                          |
-| Quadratic induction    | All ten targets in §5, including exchanged factors, unitary returns and both D₄ arm orders.                                                                                                                         |
-| Split restrictions     | Both §9 comparisons and halving on diagonal-fixed pure unipotent columns. `projection: 'parent'` asks for the sum on a split restriction. General folded and residual differences in §§6–8 remain to be integrated. |
+| Calculation            | Scope                                                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Torus projection       | Every connected return, including cycle products, D₄ triality and E₆ returns. Select `projection: 'uniform'` explicitly.                                   |
+| Ordinary parent values | All rows on the adjoint group and regular embedding, including the two cubic terms at three. The same formula gives the parent sum on both derived groups. |
+| Quadratic induction    | All ten targets in §5, including exchanged factors, unitary returns and both D₄ arm orders.                                                                |
+| Split restrictions     | All unipotent classes and their central translates, and the mixed returns below. Select `projection: 'parent'` for the sum on a split restriction.         |
 
 A request for an individual constituent requiring an unavailable
 difference raises a range error.
@@ -118,6 +118,45 @@ Lübeck's column order. `oddE7Green` includes both positive-rank Springer
 blocks. Its faithful rows 18 and 7 on E₇(a₄) use ε′ and
 (−1)^((q−1)/2) ε″ respectively. The common Gauss cube and the external
 permutation sign are outside the displayed relative Green matrix.
+
+### Ordering a split restriction
+
+On the lifting locus `column.split` says whether the two diagonal
+lifts are distinct. Use `lift: 0` for the positive one, `lift: 1`
+for its diagonal conjugate. Changing m by q − 1 multiplies the value
+by (−1)ᵇ. These two operations are independent. The default Gauss
+choice is √q or i√q according to q modulo four. `gaussSign: -1`
+reverses this choice throughout.
+
+The translating dual involution singles out three orthogonal roots.
+Fold the stabilizer along its action on the base. For each parabolic
+average in §7 we divide by the subgroup order before reducing modulo
+two. The calculation minimizes the row norm using integer units of
+1/|B|, and verifies the column Gram matrix. The first nonzero entry is
+positive in increasing order of folded centralizer size, breaking ties
+by breadth-first traversal of the folded simple generators in local
+node order. The eight E₆ labels instead use the projector and Coxeter
+sign in (19). On the two comparison fibres `oddE7Comparison` includes
+both terms of the difference.
+
+For mixed classes `column.triples` lists the rational inducing Levis
+with active quadratic local systems, in lexicographic node order.
+The positive lift uses the positive local coordinates below on the
+first triple, with inducing origin in the ambient positive finite orbit
+of §6. For **two** active triples supply `tripleComparison: 1` for
+equal signs or `-1` for opposite signs. This compares two transports
+of the same element. It stays fixed under diagonal conjugation. The
+software does not convert the D₄ or Coxeter mark into this comparison.
+An inactive factor contributes its ordinary Green value. Each fixed
+double coset uses its own torus character and permutation sign.
+
+The remaining individual values are the zero rows of §7 **on the
+primitive order-four support**. They have A₅ partition 321, A₇
+partition 521 or 32111, or E₆ label 22 or 23. The support consists
+of A₇ partitions 8 and 44, or regular pairs of A₃ factors with either
+partition on an optional A₁. Their D₆ half-spin induction and the
+ordering by the order-four eigenspace test of §8 are still needed.
+Off this support those five labels use half the parent.
 
 ### The quadratic mark
 

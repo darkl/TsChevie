@@ -41,7 +41,11 @@ export interface OddE7Catalog {
 
 // The component commutes with Frobenius. Permute entire returning factors.
 // A nontrivial diagram action on an individual label occurs only on split D₄.
-function transport(d: OddE7Domain) {
+/** Connected-label action of the scalar translating component. */
+export function transport(
+  d: OddE7Domain,
+  dual: boolean = true,
+): (indices: readonly number[]) => readonly number[] {
   const parts = frame(d);
   if (d.component === undefined) {
     return (v: readonly number[]) => v;
@@ -63,7 +67,7 @@ function transport(d: OddE7Domain) {
       const map = triality(
         f,
         simple.map((i) => simple.indexOf(image[i])),
-        true,
+        dual,
       );
       return (v: readonly number[]) => map[v[j]];
     }

@@ -161,13 +161,18 @@ it('recovers eighteen distinct integral transporters from the projected weight p
   }
   expect(hits.size).toBe(18);
 }, 180000);
-it('keeps the general difference distinct from the parent and its projection', () => {
+it('keeps the two ordered halves distinct from the parent and its projection', () => {
   const g = oddE7Catalog({ form: 'simple', qMod12: 5 });
   const row = g.characters.find(
     (r) => r.domain.type === 'E6' && r.constituent === 1 && r.label === 'χ1',
   )!;
   const c = g.columns.find((c) => c.domain.type === 'E7' && c.label === 'E7:0')!;
-  expect(() => row.expression(c)).toThrow(/folded/);
+  const plus = coefficients(row, c);
+  const minus = Array.from(row.expression(c, { lift: 1 }).terms).reduce(
+    (s, t) => s.add(t.coefficient),
+    new Value([]),
+  );
+  expect(plus.add(minus.scale(-1))).toEqual(new Value([1], 1.5));
   const d = g.characters.find((r) => r.domain.type === 'E7' && r.label === 'χ61')!;
   const m = g.columns.find((c) => c.coxeter === 0)!;
   expect(d.expression(m).kind).toBe('irreducible');

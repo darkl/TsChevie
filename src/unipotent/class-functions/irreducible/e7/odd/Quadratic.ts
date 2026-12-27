@@ -57,7 +57,11 @@ interface Position {
 
 // The simple generator for j is the opposition on K+j followed by
 // opposition on K. Only a commuting root or the middle of A3 occurs.
-function relativeCoset(d: OddE7Domain, K: readonly number[]) {
+/** Relative word and its rational action for either one of the two quadratic inducing systems. */
+export function relativeCoset(
+  d: OddE7Domain,
+  K: readonly number[],
+): readonly { readonly p: Action; readonly word: readonly number[]; readonly returning: Action }[] {
   const simple = d.centralizer.simpleRootIndices;
   const generators = simple.flatMap((_, j) => {
     if (K.includes(j)) {

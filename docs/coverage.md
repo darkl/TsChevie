@@ -1486,8 +1486,11 @@ separate.
 
 The adjoint and regular-embedding evaluations include all ten quadratic
 targets, both cubic systems and the exceptional order-four pair.
-Use the same parent values on the two derived groups. General folded
-restriction differences remain to be integrated. For the eight exceptional
+On the two derived groups the folded projections use the actual triple
+positions and the §7 parabolic tests. Individual values still need the
+order-four D₆ comparison for five labels on the
+[primitive support](e7-odd.md#ordering-a-split-restriction).
+For the eight exceptional
 E₆ labels, both ordered values are available on the two comparison fibres
 of Theorem 9.1. See the [scope and marking conventions](e7-odd.md#marked-inputs-and-current-scope).
 

@@ -3,7 +3,8 @@ import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber
 import { Rational } from '../../../../../algebra/Rational.js';
 import type { OddE7Field } from './Green.js';
 
-const slots = [3, 6, 17, 18, 19, 28, 29, 30] as const;
+/** E₆ labels with nonzero projection and a residual correction. */
+export const slots = [3, 6, 17, 18, 19, 28, 29, 30] as const;
 /** Type 6, in the common one-based E₆ order of Theorem 9.1. */
 export interface OddE7ComparisonLabel extends OddE7Field {
   readonly slot: (typeof slots)[number];
@@ -37,6 +38,11 @@ export interface OddE7Pair {
   readonly difference: Value;
   readonly plus: Value;
   readonly minus: Value;
+}
+/** The fixed additive-character cube on the first or the diagonally translated lift. */
+export function gaussCube(field: OddE7Field, sign: 1 | -1, lift: 0 | 1): Value {
+  const phase = Cyc.rootOfUnity(4, 3 * Number(field.qMod12 % 4 === 3)).mul(sign * (-1) ** lift);
+  return new Value([phase], 1.5);
 }
 const sixth = new Rational(1, 6);
 const half = new Rational(1, 2);
@@ -106,10 +112,7 @@ export function oddE7Comparison(label: OddE7ComparisonLabel, mark: OddE7Comparis
   if (mark.central === true) {
     central = (-1) ** ((delta * q - 1) / 2);
   }
-  const phase = Cyc.rootOfUnity(4, 3 * Number(q % 4 === 3)).mul(
-    central * gaussSign * (-1) ** mark.lift,
-  );
-  const cube = new Value([phase], 1.5);
+  const cube = gaussCube(label, gaussSign, mark.lift).scale(central);
   const parent = data.parent.scale(central);
   const projection = cube.mul(data.projection),
     correction = cube.mul(data.correction);

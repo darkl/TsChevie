@@ -1,4 +1,5 @@
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
+import { tripleSystems, orderFour } from './TripleMarks.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
 import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';
@@ -11,6 +12,10 @@ export interface OddE7Column {
   readonly label: string;
   /** The order-six fibre of §9, including regular unipotents in characteristic three. */
   readonly regularSix: boolean;
+  /** On the lifting locus, diagonal conjugation gives two distinct simply connected classes. */
+  readonly split: boolean;
+  /** Active rational triples in lexicographic order in the local simple frame. */
+  readonly triples: readonly (readonly number[])[];
   /** Positive powers of the order-three component, starting at the inverse-stable mark. */
   readonly cubic?: 0 | 1 | 2;
   /** Power of the semisimple component from the Coxeter-cell origin in this coset. */
@@ -35,7 +40,13 @@ export function columnsOf(domain: OddE7Domain): readonly OddE7Column[] {
     const columns = Object.freeze(indices);
     const names = parts.map((f, i) => f.model.classLabels[indices[i]]);
     const label = names.join(',') || '1';
-    const item = { domain, columns, label, regularSix: false };
+    const base = { domain, columns };
+    const triples = Object.freeze(tripleSystems(base).map((s) => s.nodes));
+    let split = triples.length !== 0 || orderFour(base);
+    if (type === 'E7') {
+      split = oddE7Green(field).marks[columns[0]].split;
+    }
+    const item = { domain, columns, label, regularSix: false, split, triples };
     if (three && type === 'E7') {
       const mark = oddE7Green(field).marks[indices[0]];
       if (mark.name === 'E7' || mark.name === 'E6') {

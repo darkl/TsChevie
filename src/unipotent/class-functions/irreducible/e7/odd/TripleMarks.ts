@@ -1,0 +1,83 @@
+import type { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { rowTimes } from '../../../../../algebra/Matrix.js';
+import { frame } from '../Factors.js';
+import { ambient } from '../Reflection.js';
+import type { OddE7Domain } from './Domains.js';
+import { signedSystem } from './QuadraticGreen.js';
+
+interface LocalColumn {
+  readonly domain: OddE7Domain;
+  readonly columns: readonly number[];
+}
+interface TripleSystem {
+  readonly nodes: readonly number[];
+  readonly green: (word: readonly number[]) => Value;
+}
+const matching = new WeakMap<OddE7Domain, readonly (readonly number[])[]>();
+// A triple is a Levi with the distinguished half-sum in the weight
+// lattice. Only rational geometric positions survive on a mixed class.
+function triples(d: OddE7Domain) {
+  const known = matching.get(d);
+  if (known !== undefined) {
+    return known;
+  }
+  const { W, phi } = d.centralizer;
+  const weights = W.simpleroots.map((r) => rowTimes(r, ambient.cartan));
+  const result = [];
+  for (let i = 0; i < weights.length; i++) {
+    for (let j = i + 1; j < weights.length; j++) {
+      if (W.cartan[i][j] !== 0) {
+        continue;
+      }
+      for (let k = j + 1; k < weights.length; k++) {
+        if (W.cartan[i][k] !== 0 || W.cartan[j][k] !== 0) {
+          continue;
+        }
+        const nodes = [i, j, k];
+        if (
+          nodes.every((n) => nodes.includes(phi[n])) &&
+          weights[i].every((x, l) => (x + weights[j][l] + weights[k][l]) % 2 === 0)
+        ) {
+          result.push(Object.freeze(nodes));
+        }
+      }
+    }
+  }
+  matching.set(d, result);
+  return result;
+}
+
+const cache = new WeakMap<readonly number[], readonly TripleSystem[]>();
+/** The relative Green systems with nonempty support at this ordinary mark. */
+export function tripleSystems(c: LocalColumn): readonly TripleSystem[] {
+  const known = cache.get(c.columns);
+  if (known !== undefined) {
+    return known;
+  }
+  const result: TripleSystem[] = [];
+  if (c.domain.type !== 'E7') {
+    for (const nodes of triples(c.domain)) {
+      const green = signedSystem(c.domain, c.columns, nodes);
+      if (green !== undefined) {
+        result.push({ nodes, green });
+      }
+    }
+  }
+  cache.set(c.columns, result);
+  return result;
+}
+
+/** Exact support of the primitive fourth-order correction in §8. */
+export function orderFour(c: LocalColumn): boolean {
+  const { type } = c.domain;
+  if (type === 'A7') {
+    const name = frame(c.domain)[0].model.classLabels[c.columns[0]];
+    return name === '8' || name === '44';
+  }
+  if (type !== 'A3+A3' && type !== 'A1+A3+A3') {
+    return false;
+  }
+  return frame(c.domain).every(
+    (f, i) => f.cycle[0].length !== 3 || f.model.classLabels[c.columns[i]] === '4',
+  );
+}

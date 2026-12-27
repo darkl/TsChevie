@@ -12,11 +12,10 @@ import { splitF4Geometry } from './Strata.js';
 // Its sign and reflection trace separate the ambiguities of the determinant
 // polynomial. The latter is the group order prime to p divided by the
 // graded regular trace. Compare Geck, On the labelling of characters of W(F4).
-function ambientWeyl() {
-  const { elements, matrices } = splitF4Geometry();
+function returnLabels() {
   const data = f4CharacterData();
   const primeToP = data.gradedRegular[0].mul(q.sub(1).pow(4));
-  const labels = new Map(
+  return new Map(
     data.gradedRegular.map((regular, i) => [
       [
         primeToP.divExact(regular).coefficients,
@@ -26,6 +25,25 @@ function ambientWeyl() {
       i,
     ]),
   );
+}
+
+let classes: ReturnType<typeof returnLabels> | undefined;
+/** Identify the Carter column by the reflection polynomial and the action on three short-root frames. */
+export function f4ReturnIndex(
+  polynomial: ReturnType<typeof characteristicPolynomial>,
+  sign: number,
+  trace: number,
+): number {
+  classes ??= returnLabels();
+  const index = classes.get([polynomial.coefficients, sign, trace].join());
+  if (index === undefined) {
+    throw new Error('Unidentified F4 Weyl action');
+  }
+  return index;
+}
+
+function ambientWeyl() {
+  const { elements, matrices } = splitF4Geometry();
   const index = new Map(matrices.map((m, i) => [m.join(), i]));
   const group = elements.map(({ word, permutation }, i) => {
     const p = [0, 1, 2];
@@ -38,11 +56,7 @@ function ambientWeyl() {
     }
     const trace = p.filter((x, k) => x === k).length - 1;
     const matrix = matrices[i];
-    const key = [characteristicPolynomial(matrix).coefficients, sign, trace].join();
-    const column = labels.get(key);
-    if (column === undefined) {
-      throw new Error('Unidentified F4 Weyl action');
-    }
+    const column = f4ReturnIndex(characteristicPolynomial(matrix), sign, trace);
     return { matrix, permutation, inverse: inversePermutation(permutation), column };
   });
   function lookup(matrix: Matrix) {

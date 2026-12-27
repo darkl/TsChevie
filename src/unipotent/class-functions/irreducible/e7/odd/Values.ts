@@ -9,8 +9,12 @@ import { uniform, type Contribution } from '../Tori.js';
 import type { EvenE7Term } from '../Values.js';
 import type { OddE7Character } from './Catalog.js';
 import { columnsOf, type OddE7Column } from './Columns.js';
-import { oddE7Comparison, type OddE7ComparisonLabel } from './Comparison.js';
+import { pureProjection } from './Folded.js';
+import { oddE7Comparison, slots, type OddE7ComparisonLabel } from './Comparison.js';
 import { oddE7Green } from './Green.js';
+import { mixedProjection } from './Triple.js';
+import { orderFour } from './TripleMarks.js';
+import { foldedData } from './Folded.js';
 import { quadratic } from './Quadratic.js';
 import { centralPairing, evaluation } from './Pairing.js';
 
@@ -20,6 +24,8 @@ export interface OddE7Options {
   readonly classChart?: number;
   readonly lift?: 0 | 1;
   readonly gaussSign?: 1 | -1;
+  /** Relative open signs on the two active triples, in column.triples order. */
+  readonly tripleComparison?: 1 | -1;
   /** Explicitly request the parent sum or just its principal torus projection. */
   readonly projection?: 'parent' | 'uniform';
 }
@@ -66,11 +72,11 @@ function individual(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
   if (sign === undefined || options.projection !== undefined) {
     return undefined;
   }
-  if (c.domain.type === 'E7' && !oddE7Green(c.domain.field).marks[c.columns[0]].split) {
+  if (!c.split) {
     return { coefficient: new Rational(1, 2) };
   }
   const slot = r.indices[0] + 1;
-  if (r.domain.type === 'E6' && [3, 6, 17, 18, 19, 28, 29, 30].includes(slot)) {
+  if (r.domain.type === 'E6' && slots.some((i) => i === slot)) {
     const label: OddE7ComparisonLabel = {
       ...r.domain.field,
       delta: ([1, -1] as const)[Number(r.domain.centralizer.phi[0] !== 0)],
@@ -93,9 +99,23 @@ function individual(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
       }
     }
   }
-  throw new RangeError(
-    'This individual restriction needs the folded 3A₁ or residual difference. Request the parent sum explicitly.',
-  );
+  if (c.domain.type === 'E7') {
+    const difference = pureProjection(r, c, options.gaussSign ?? 1, lift);
+    return { coefficient: new Rational(1, 2), difference: difference.scale(new Rational(sign, 2)) };
+  }
+  const v = foldedData(r.domain).coefficients(r.indices);
+  if (v.every((x) => x === 0)) {
+    if (orderFour(c)) {
+      throw new RangeError(
+        'This individual restriction needs the order-four half-spin difference. Request the parent sum explicitly.',
+      );
+    }
+    return { coefficient: new Rational(1, 2) };
+  }
+  if (c.triples.length === 2 && Math.abs(options.tripleComparison ?? 0) !== 1) {
+    throw new RangeError('Supply the relative sign for the two triple origins');
+  }
+  return { coefficient: new Rational(1, 2), mixed: new Rational(sign, 2) };
 }
 
 /**
@@ -141,6 +161,14 @@ export function oddE7Character(
     if (part?.ordered !== undefined) {
       yield { coefficient: part.ordered, theta: phase() };
       return;
+    }
+    if (part?.difference !== undefined && !part.difference.isZero) {
+      yield { coefficient: part.difference, theta: phase() };
+    }
+    if (part?.mixed !== undefined) {
+      for (const t of mixedProjection(r, c, options)) {
+        yield { coefficient: t.coefficient.scale(part.mixed), theta: phase(t.D, t.A) };
+      }
     }
     for (const t of parent(r, c, options.projection === 'uniform')) {
       if (t.coefficient.isZero) {
