@@ -16,7 +16,7 @@ to find the input requirements for each group, or start with a
 - [Spin row](spin-character-catalog.md) and [class catalogs](spin-class-catalog.md), [packets and regular embeddings](spin-assembly.md) and [half-spin extensions](half-spin.md)
 - [Triality Jordan series](triality-character-values.md) and [central transport](central-descent.md#triality-with-a-central-torus)
 - [Split G₂](g2-character-values.md), [Ree ²G₂](ree-g2.md), [split F₄ ordinary families](f4-semisimple.md#ordinary-character-values) and [Ree ²F₄](ree-f4.md)
-- [E₆ and ²E₆ in characteristic two](e6-adjoint-even.md) and [central forms](e6-cubic-even.md)
+- E₆ and ²E₆ in [odd characteristic](e6-odd.md) and characteristic two ([adjoint](e6-adjoint-even.md), [central forms](e6-cubic-even.md))
 
 The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) compares
 ten complete exact tables across split and unitary A, B/C and split and twisted D.
@@ -1432,16 +1432,19 @@ value, including the signed Suzuki pair or cubic mark where applicable.
 [`reeF4Boundary()`](ree-f4.md#the-boundary-at-q--2) resolves all 29 full-group
 and 22 Tits characters at $Q=2$, with ordered lifts on the five split classes.
 
-### E₆ and ²E₆ in characteristic two
+### E₆ and ²E₆
 
-[`adjointE6JordanCatalog({ form, qMod3 })`](e6-adjoint-even.md) gives
+[`adjointE6JordanCatalog(field)`](e6-odd.md) gives
 ordinary and rational Jordan families of the full adjoint fixed points.
-Choose `'split'` or `'twisted'` and the residue of the power of two.
+Choose `form` (`'split'` or `'twisted'`), `qMod3` and `characteristic`
+(`'odd'` or the default `'even'`). These determine all residue conditions.
 `row.expression(column)` includes the intermediate D₄ and D₅ contributions,
-triality and the isolated cubic comparison. The two chart indices select
-the character and class independently. The quotient coset on the isolated
-support and the determinant mark of its regular factors are distinct.
-At two the groups are E₆(2) and ²E₆(2).3, with 180 and 266 classes.
+including triality. Choose the character and class charts independently.
+At odd primes the signed D contributions use involution marks in the
+Levi closure. At three the regular triple carries the cubic comparison.
+At other primes the isolated determinant mark and the quotient coset are
+distinct. In [characteristic two](e6-adjoint-even.md) the smallest groups
+are E₆(2) and ²E₆(2).3, with 180 and 266 classes.
 
 Use `adjointE6Catalog` for the two semisimple catalogs alone and
 `adjointE6Green` for the ambient principal Green matrix, signed
@@ -1451,7 +1454,8 @@ For the simple image, simply connected group and regular embedding,
 [`cubicE6Catalog(field, group)`](e6-cubic-even.md) resolves the cubic
 congruences, central twists and ordered constituents. The central lift
 and translation of the rational unipotent part are independent inputs
-on the cover. `translateE6Class` returns a central translate in the same
+on the cover. At odd primes the quadratic sign at 6,2 is also independent.
+`translateE6Class` returns a central translate in the same
 frame, accounting for changes of the unipotent label.
 
 ## Root datum conventions and names

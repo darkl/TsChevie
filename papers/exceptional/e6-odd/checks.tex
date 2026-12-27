@@ -1,0 +1,108 @@
+\section{Explicit marks and checks}
+
+Here are short evaluations of the parity rule. In \(D_4\)
+take the last ordinary slot for split and triality, and the
+first for the order-two twist, in the respective orders of
+\cite{Ad}. The uniform part there on the all-regular fibre
+is \(-1/2\). Indeed average the corresponding \(P\)-column
+over the signs of the factors \(q^j\pm1\), using the cycle
+lengths on the four nodes. They are \(1111,22\) for split,
+\(211,4\) for the order-two twist and \(31\) for triality.
+In the coincident torus polynomials the selected entries
+agree. The ambient pure values on \(3311\) are \(0,q^3\)
+in the order of the two Green columns \((11),(2)\).
+Hence the first has sign plus. For triality this agrees with
+the involution difference in \cite[Table 2]{Sp} and
+\cite[Table A.35]{Hi}: in the convention there the sign
+is \(\kappa_3(-b_3)\kappa_1(b_1)\) for the quadratic
+characters on the two return fields.
+
+In \(D_5,{}^2D_5\) select zero-based ordinary slots
+\((18,19),(5,0)\), respectively. Twice the uniform
+projections on the two active partitions are
+\[
+        (-1,0),\qquad (-q^2+q-1,-q^2).
+\]
+In particular the index in Theorem~\ref{odd} is always
+\(i=1\). For verification, average over the signed cycles
+of the \(D_3,D_2\) blocks of respective signs
+\(\tau,\delta\tau\). Fuse by concatenation. The nonregular
+Green factor for \(22\) at permutation \(x\) of four letters
+is
+\(1+\tau q\chi_{31}(x)+q^2\chi_{22}(x)\);
+the \(D_3\) torus is identified by
+\(\prod_{j\in x}(q^j-\tau^j)/(q-\tau)\).
+In the natural orthogonal representation the two active
+partitions map to \(5311,331111\), by exterior square on
+the four-space and tensor product of the two remaining
+two-spaces. For the regular four-block in characteristic
+three the exterior square still has type \(51\), as seen
+by substituting a single Jordan block. The pure values of
+the first test character at \(5311\) are \(0,q^3\), and
+of the second at \(331111\) are \(0,q^7\), again giving
+positive sign on \((11)\).
+
+In \(E_6\), on \(6,42,222\) twice the uniform part of
+slot 26 is respectively
+\[
+          -\delta,\qquad -\delta q^2+q-\delta,\qquad
+          -\delta q^4+q-\delta .
+\]
+These follow from the same symmetric-group average as in
+Section~\ref{mixed}, inserting the ordinary six-letter Green
+column. For a reproducible polynomial calculation let \(X\)
+be the symmetric-group character table in dominance order.
+Recover \(Q=X^{\mathsf t}T\) using \(T\) upper triangular
+with partitions in decreasing dominance,
+diagonal \(x^{n(\mu)}\), and
+\[
+ T\diag(|C_{\GL_6}(u_\mu)|^{-1})T^{\mathsf t}
+    =X\diag\left((z_\lambda\prod_{j\in\lambda}
+                    (x^j-1))^{-1}\right)X^{\mathsf t},
+\]
+where the centralizer orders are taken at \(x\) and
+\(z_\lambda\) is the symmetric-group centralizer order.
+Use \(x=\delta q\). Thus if \(m\) is the parity of the
+pure value of slot 26, the signs in order are
+\(\delta(-1)^m,(-1)^m,(-1)^m\).
+All these computations concern the Levi closure of the
+actual connected centralizer. They give an intrinsic mark
+without an assignment of signs to arbitrary Chevalley
+matrix representatives.
+
+\paragraph{Class and degree checks.}
+Put \(b=q^6+q^5+2q^4\). Summing over the semisimple lists
+of \cite{Lu} gives the following class counts.
+\[
+\begin{array}{c|cc}
+ &\text{split}&\text{twisted}\\\hline
+ k(A)-b,\ p=3&2q^3+7q^2+5q+3&4q^3+11q^2+11q+15\\
+ k(A)-b,\ p>3,\ d=1&2q^3+7q^2+5q+4&4q^3+11q^2+11q+16\\
+ k(A)-b,\ d=3&2q^3+9q^2+9q+22&4q^3+13q^2+15q+34\\
+ k(S)-b,\ d=3&2q^3+15q^2+21q+60&4q^3+19q^2+27q+72
+\end{array}
+\]
+For instance above the ordinary partition counts add
+\(1,2,3\) on the three involution types. In the simply
+connected case with \(d=3\) the last type contributes
+another ten for cubic splitting. At a central point use
+39 classes in that case. For a fixed component acting on a
+connected class list use its orbits; in particular the extra
+twofold mark on \(A_1^4\) is preserved. Weighting the
+disconnected dual types by their invariant rows gives
+\(3(q^2+2q+7)\) split parent orbits in all. As in
+\cite[\S8]{Cu} they are equidistributed by central character,
+so \(3k(P)=k(A)+8(q^2+2q+7)\).
+These polynomial counts agree with the sums in \cite{Deg}.
+At three the split and twisted groups have
+1269 and 1389 classes respectively. At split seven the counts for
+\(P,A,S\) are \(47010,140470,140886\); at twisted five
+they are \(7090,20934,21182\).
+The eight divided degrees in each of the \(D_4\) and
+triality series have multiplicities \(3,6\) in the cover,
+\(3,0\) in the simple group, as polynomials in both
+\(d=3\) branches. These checks concern degrees and counts.
+The value comparisons above use Green functions, the
+characteristic-three regular table and the triality
+involution table. No ordinary table at any of these three
+field sizes is assumed.

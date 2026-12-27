@@ -1,3 +1,4 @@
+import { finiteField } from '../../../../algebra/FiniteField.js';
 import { q, ZERO, type LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import { freezeMatrix, multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
 import { integer, type Rational } from '../../../../algebra/Rational.js';
@@ -14,17 +15,35 @@ import {
 } from '../../symbolic/TorusPhase.js';
 import { centreAction, centreMarks, type E6Centre } from './Centres.js';
 
-/** Characteristic two, q = 2^f. The residue is 1 for even f and 2 for odd f. */
+/** Field branch of E₆ or ²E₆. Characteristic two is the default.
+ * Use characteristic: 'odd' and qMod3: 0 for all powers of three. */
 export interface AdjointE6Field {
   readonly form: 'split' | 'twisted';
-  readonly qMod3: 1 | 2;
+  readonly qMod3: 0 | 1 | 2;
+  readonly characteristic?: 'odd' | 'even';
+}
+
+/** Sign of the return on the quotient torus of the regular embedding. */
+export function e6Sign(form: AdjointE6Field['form']): 1 | -1 {
+  if (form === 'twisted') {
+    return -1;
+  }
+  return 1;
+}
+
+/** Canonical residue selecting the fixed components of the torus. */
+export function residueSix(field: AdjointE6Field): number {
+  if (field.qMod3 % 2 === Number(field.characteristic === 'odd')) {
+    return field.qMod3;
+  }
+  return field.qMod3 + 3;
 }
 
 type Parameters = readonly (number | bigint)[];
 type Pencil = readonly (readonly Poly[])[];
 /** One fixed component. Evaluate the numerator on (1,k), then divide in turns. */
 export interface E6Chart {
-  /** Thirds of the constrained Smith coordinates. The free coordinates can have a nonzero translation. */
+  /** Constrained Smith coordinates in thirds. Half-integral entries encode sixths in odd characteristic. */
   readonly thirds: readonly number[];
   readonly numerator: Pencil;
   readonly denominator: Poly;
@@ -91,8 +110,8 @@ export function coordinates(
     free.map((row, i) => row.map((x, j) => q.mul(x).sub(Number(i === j)))),
   );
   const forced = multiply(exclusions, basis).filter((row) => row.slice(rank).every((a) => a === 0));
-  const marks = centreMarks(c, action, field.qMod3).filter((m) =>
-    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % 3 !== 0),
+  const marks = centreMarks(c, action, residueSix(field)).filter((m) =>
+    forced.every((r) => m.reduce((s, x, i) => s + x * r[i], 0) % 6 !== 0),
   );
   const pencil = inversePencil(free);
   const linear = basis.map((row) =>
@@ -101,12 +120,17 @@ export function coordinates(
     ),
   );
   const charts = Object.freeze(
-    marks.map((thirds) => {
+    marks.map((sixths) => {
+      const thirds = sixths.map((x) => x / 2);
       let scale = 1;
-      if (thirds.some((x) => x !== 0)) {
-        scale = 3;
+      if (sixths.some((x) => x % 2 !== 0)) {
+        scale = 2;
       }
-      const offset = (row: readonly number[]) => thirds.reduce((s, x, i) => s + x * row[i], 0);
+      if (sixths.some((x) => x % 3 !== 0)) {
+        scale *= 3;
+      }
+      const offset = (row: readonly number[]) =>
+        (sixths.reduce((s, x, i) => s + x * row[i], 0) * scale) / 6;
       const shift = action.slice(rank).map(offset);
       // (qD-I)z = k - q B c for the free block D and torsion lift c.
       const numerator = freezePolynomialMatrix(
@@ -132,11 +156,16 @@ export function coordinates(
     exclusions,
     point(size: number | bigint, k: Parameters = [], index: number = 0): SemisimpleElement {
       const value = integer(size);
-      if (value < 2n || (value & (value - 1n)) !== 0n) {
+      if (field.characteristic === 'odd') {
+        if (value % 2n === 0n) {
+          throw new RangeError('Expected an odd prime power');
+        }
+        finiteField(value, 0);
+      } else if (value < 2n || (value & (value - 1n)) !== 0n) {
         throw new RangeError('Expected a power of two');
       }
       if (value % 3n !== BigInt(field.qMod3)) {
-        throw new RangeError('Incompatible even E6 residue');
+        throw new RangeError('Incompatible E6 residue');
       }
       if (k.length !== free.length) {
         throw new RangeError('Expected one coordinate per free E6 direction');
@@ -185,7 +214,10 @@ export function exponent(
   column: E6ParameterDomain,
   options: E6PhaseOptions,
 ): E6Phase {
-  if (column.field.form !== series.field.form || column.field.qMod3 !== series.field.qMod3) {
+  if (
+    column.field.form !== series.field.form ||
+    residueSix(column.field) !== residueSix(series.field)
+  ) {
     throw new RangeError('E6 point and character require the same field branch');
   }
   const { characterChart, classChart } = options;

@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Involution marks in the odd E6 groups}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\title{Involution marks and cubic descent for the groups\\of type \(E_6\) in odd characteristic}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent
+Let \(q=p^f\) be odd, with \(\delta=1,-1\) for split and
+twisted groups. The two earlier calculations \cite{Ad,Cu}
+fix our lattices, torus pairing, row numbers and Fourier
+matrices. We give the changes needed for odd characteristic.
+The principal new difficulty is a sign at a commuting product
+\(su\). We recover it by comparing one character at \(su\)
+with its value at \(u\), which is already given by ordinary
+Green functions.
+\input{parent}
+\input{marks}
+\input{transport}
+\input{descent}
+\input{checks}
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Ad} \emph{Ordinary characters of the adjoint groups of type
+\(E_6\) in even characteristic}, companion note, revision
+\texttt{77f2eac4dc2b}, especially Sections 1--5.
+\bibitem{Cu} \emph{Cubic descent for the groups of type \(E_6\)
+in even characteristic}, companion note, revision
+\texttt{289a7d1dc4ba}.
+\bibitem{Th} J. Hetz, \emph{Characters and Character Sheaves of Finite
+Groups of Lie Type}, Stuttgart dissertation (2023),
+\href{https://doi.org/10.18419/opus-12932}{doi:10.18419/opus-12932}.
+\bibitem{GH} M. Geck, with an appendix by J. Hetz,
+On the character tables of the finite reductive groups
+\(E_6(q)_{\rm ad}\) and \({}^2E_6(q)_{\rm ad}\),
+\href{https://arxiv.org/abs/2403.02434}{arXiv:2403.02434}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite
+Groups of Lie Type: A Guided Tour}, Cambridge University Press, 2020.
+\bibitem{Bo} C. Bonnaf\'e, \emph{Sur les caract\`eres des groupes
+r\'eductifs finis \`a centre non connexe. Applications aux groupes
+sp\'eciaux lin\'eaires et unitaires}, Ast\'erisque 306 (2006),
+\href{https://arxiv.org/abs/math/0504078}{arXiv:math/0504078}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{Lu} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/}{Centralizers
+of semisimple elements in finite groups of Lie type},
+files \texttt{SemisimpleClassInfo} for \texttt{E6ad}, \texttt{E6sc},
+\texttt{2E6ad}, \texttt{2E6sc}.
+\bibitem{Po} U. Porsch, \emph{Die Greenfunktionen der endlichen Gruppen
+\(E_6(q),\ q=3^n\)}, Diplomarbeit, Universit\"at Heidelberg (1993).
+\bibitem{GC} GenericCharacterTables.jl,
+\href{https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Greenfunctions}{Green
+functions}, \texttt{E6n23.jl}, \texttt{2E6n23.jl} and \texttt{E6p3.jl}, revision
+\texttt{7b4e6e01d007}.
+\bibitem{Co} S. Cotner, Base change and the Mackey formula in
+Deligne--Lusztig theory, \href{https://arxiv.org/abs/2609.22331}{arXiv:2609.22331}.
+\bibitem{DM} F. Digne and J. Michel, Formulae for two-variable
+Green functions, \href{https://arxiv.org/abs/2102.04055}{arXiv:2102.04055}.
+\bibitem{L} G. Lusztig, On the generalized Springer correspondence,
+\href{https://arxiv.org/abs/1608.02223}{arXiv:1608.02223}.
+\bibitem{Sp} N. Spaltenstein, Caract\`eres unipotents de
+\({}^3D_4(\F_q)\), Comment. Math. Helv. 57 (1982).
+\bibitem{Hi} F. Himstedt, RWTH Aachen dissertation (2003), tables of
+\({}^3D_4(q)\), \href{https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf}{Tables A.9, A.11, A.12, A.35}.
+\bibitem{Deg} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{Character
+degrees and multiplicities}, \texttt{PhiDegreesAndMultiplicities}
+for the two adjoint groups in all odd branches and the
+simply connected and simple groups when \(d=3\).
+\end{thebibliography}
+\end{document}

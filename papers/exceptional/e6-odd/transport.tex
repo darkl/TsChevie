@@ -1,0 +1,85 @@
+\section{Transport for arbitrary semisimple parts}\label{ambient}
+
+We describe the full rule in \(G=C\). Keep the ambient
+torus projection for every series and add the separate
+cuspidal terms in Section 1 for central series.
+The following replaces the central-support sum for the
+\(D\)-coordinates in \cite[(7)--(8)]{Ad}. Take an inducing
+\(D_4\) Levi \(L_t\), with a linear twist \(\lambda\) inherited
+from the dual series. Put \(H=C_G(s)\).
+
+\begin{proposition}
+The value of \(R_{L_t}^G(\lambda B_{L_t})\) at \(su\) is zero
+unless \(H\) has one of the three types in Section~\ref{mixed}.
+For these types put \(\M=C_\G(\Zer(\Hh))\); its type is the
+corresponding upper entry of that table. Form \(B_M(su)\)
+by Theorem~\ref{odd}. The required value is
+\begin{equation}\label{transport}
+ \sum_{\substack{g\in H\backslash G/L_t,\ s\in{}^gL_t\\
+    C_{{}^g\Lvi_t}(s)\text{ of type }A_1^4}}
+       \lambda(g^{-1}sg)\,v_{M,t}^{\mathsf t}B_M(su).
+\end{equation}
+When \(M\) itself has type \(D_4\) the last factor simply
+means \(B_M(su)\) in its actual form.
+\end{proposition}
+\begin{proof}
+By the first case of Theorem~\ref{odd} a contributing term
+of the character formula has \(\K=C_{{}^g\Lvi_t}(s)\) of
+type \(A_1^4\). It is a Levi of \(\Hh\) and has the same
+connected centre as \({}^g\Lvi_t\). In particular
+\(\Zer(\Hh)\subseteq\Zer(\K)\), so \({}^g\Lvi_t\subseteq\M\).
+An ordinary Levi centralizer \(H\) would imply \(M=H\),
+making \(s\) central in the inducing group. The isolated
+three-factor system cannot contain four orthogonal roots.
+The remaining centralizers are just those of the proposition.
+Their Levi closures are obtained by saturating the root
+systems in their rational spans. For \(A_1^4\) this is the
+half-sum calculation above. For \(A_3A_1^2\) the rank-five
+Levi contains that \(D_4\), hence is \(D_5\). The remaining
+case has full rank. The image of \(s\) in \(M_{\rm ad}\)
+has order two since \(Z(\Hh)/Z(\M)\) has order two.
+
+The inner term of the character formula is induction of the
+regular sign function on \(K\) to \(H\), scaled by the
+linear character at the semisimple part. The \(M\)-calculation
+of Section~\ref{mixed} has exactly one double coset for the
+given inducing form. It identifies the inner term before the
+twist with \(v_{M,t}^{\mathsf t}B_M(su)\). The centralizer
+denominators cancel as in that calculation. The use of
+\(B_{L_t}\) is invariant under normalizer transport: the
+diagram action permutes unipotent characters, and preserves
+the lone nonprincipal Fourier row. This can also be checked
+by permuting the torus rows of \(P_{L_t}\) and applying the
+resulting column permutation to the coefficients in \cite{Ad}.
+\end{proof}
+
+In a common geometric torus take
+\(W_H\backslash W_G/W_{L_t}\), retaining precisely the double
+cosets for which
+\(\Phi_H\cap w\Phi_{L_t}\) has type \(A_1^4\) and which are
+fixed under \(w\mapsto\phi_Hw\phi_{L_t}^{-1}\). This works
+because the stabilizer of a geometric representative is
+connected of type \(A_1^4\). For the phase use the full
+transported pairing on any rational torus of \(L_t\) containing
+the argument. It is important that \(w^{-1}s\) need only be
+central in the intersection. Equivalently the inner actions
+in the two frames can be taken from the linear character
+lattice of the inducing Levi.
+
+For unipotent rows of \(C\), take \(\lambda=1\) and multiply
+the column of sums by \((V_G^{\mathsf t})^{-1}\) to obtain
+\(B_G\). For a proper dual \(D\) series let \(J\) denote the
+corresponding inducing Levi, take its \(D_4\) inducing forms,
+and use its central dual character restricted to each. If
+\(T\) is the column of sums, the correction to the ordinary
+uniform projection is
+\[
+           \eps_C\eps_J C_J^{\mathsf t}
+                (V_J^{\mathsf t})^{-1}T .
+\]
+For type \(D_4\) take \(V_J=1\).
+This follows by transitivity and the Fourier decomposition
+inside \(J\), exactly as for \cite[(8)]{Ad}. No conversion
+through a disconnected adjoint centralizer is needed. For
+\(A\) take the rows with trivial central weight and project
+the columns modulo the connected central torus on fixed points.

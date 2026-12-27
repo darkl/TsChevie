@@ -14,7 +14,7 @@ import { rationalValue } from '../../../green/factorization/GreenPolynomials.js'
 import { transformGreenRows } from '../../../green/GreenKernel.js';
 import { greenTable, unipotentClasses, unipotentValues } from '../../../green/ValueTables.js';
 import { trialityCharacterData } from '../../../type-d/triality/TrialityCharacters.js';
-import { adjointE6Green } from './Green.js';
+import { e6Table } from './Green.js';
 import type { E6ParameterDomain } from './Parameters.js';
 
 type Table = readonly (readonly ValuePolynomial[])[];
@@ -46,9 +46,17 @@ export interface E6Factor {
 
 // The evaluation at two proposes a constant matrix only. Check PU=Q
 // over Q[q] before using any coefficient, including the unitary signs.
-function principal(values: Table, green: Table) {
+function principal(values: Table, green: Table, reference?: readonly (readonly number[])[]) {
   const atTwo = (m: Table) => m.map((r) => r.map((x) => x.evaluate(2)));
-  const P = rationalMultiply(atTwo(green), inverse(atTwo(values)));
+  let P: RationalMatrix;
+  if (reference !== undefined) {
+    // In odd characteristic the complementary D rows vanish on unipotents.
+    // Recover the same torus multiplicities in characteristic two, where
+    // the extra columns make the restriction matrix invertible.
+    P = reference.map((row) => row.map((x) => new Rational(x)));
+  } else {
+    P = rationalMultiply(atTwo(green), inverse(atTwo(values)));
+  }
   const check = transformGreenRows(values, P);
   if (check.some((row, i) => row.some((x, j) => !rationalValue(x).equals(green[i][j])))) {
     throw new Error('Uncertified E6 centralizer torus multiplicities');
@@ -95,7 +103,7 @@ function complementary(K: RootDatum | RootDatumCoset, indices: readonly number[]
   });
 }
 
-function classical(type: string, rank: number, order: number): LocalModel {
+function classical(type: string, rank: number, order: number, odd: boolean): LocalModel {
   const K = datum(type, rank, order);
   let W: RootDatum;
   if (K instanceof RootDatumCoset) {
@@ -103,7 +111,11 @@ function classical(type: string, rank: number, order: number): LocalModel {
   } else {
     W = K;
   }
-  const uc = unipotentClasses(K, 2);
+  let p = 2;
+  if (odd) {
+    p = 3;
+  }
+  const uc = unipotentClasses(K, p);
   const table = greenTable(uc);
   const ordinary = unipotentValues(uc);
   let extra: number[] = [];
@@ -153,13 +165,17 @@ function classical(type: string, rank: number, order: number): LocalModel {
     }));
     return tori;
   }
+  let reference: LocalModel['traces'] | undefined;
+  if (odd) {
+    reference = modelFor(type, rank, order, false).traces;
+  }
   return {
     classLabels: table.columnNames,
     rowLabels: labels,
     sizes: table.cardClass,
     values: ordinary.scalar,
     green,
-    traces: principal(ordinary.scalar, green),
+    traces: principal(ordinary.scalar, green, reference),
     complementary: complementary(K, extra),
     tori: enumerate,
     greenIndex,
@@ -167,6 +183,16 @@ function classical(type: string, rank: number, order: number): LocalModel {
 }
 
 const models = new Map<string, LocalModel>();
+
+function modelFor(type: string, rank: number, order: number, odd: boolean) {
+  const key = [type, rank, order, odd].join();
+  let model = models.get(key);
+  if (model === undefined) {
+    model = classical(type, rank, order, odd);
+    models.set(key, model);
+  }
+  return model;
+}
 
 function frames(d: E6ParameterDomain) {
   const { W, phi } = d.centralizer;
@@ -197,12 +223,12 @@ function frames(d: E6ParameterDomain) {
     } else if (roots[0] !== indices[0]) {
       order = 2;
     }
-    const key = [type, indices.length, order].join();
-    let model = models.get(key);
-    if (model === undefined) {
-      model = classical(type, indices.length, order);
-      models.set(key, model);
-    }
+    const model = modelFor(
+      type,
+      indices.length,
+      order,
+      type === 'D' && d.field.characteristic === 'odd',
+    );
     result.push({ cycle, model });
   }
   return result;
@@ -213,13 +239,13 @@ export function e6Factors(d: E6ParameterDomain): readonly E6Factor[] {
   if (d.type !== 'E6') {
     return frames(d);
   }
-  const data = adjointE6Green(d.field.form);
+  const data = e6Table(d.field);
   const model: LocalModel = {
     classLabels: data.classSizes.map((_, i) => 'u' + i),
-    rowLabels: data.values.map((_, i) => 'χ' + (i + 1)),
+    rowLabels: data.principal.map((_, i) => 'χ' + (i + 1)),
     sizes: data.classSizes,
     green: data.green,
-    values: data.values,
+    values: data.principal,
     traces: data.traces,
     complementary: [],
     tori() {

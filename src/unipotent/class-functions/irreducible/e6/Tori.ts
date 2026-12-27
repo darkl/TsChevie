@@ -4,7 +4,7 @@ import { multiply, transpose, integerInverse, type Matrix } from '../../../../al
 import { Rational } from '../../../../algebra/Rational.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { productIndices } from '../../../products/ProductCombinatorics.js';
-import { adjointE6Green } from './Green.js';
+import { e6Table } from './Green.js';
 import { e6Frame, tensor, type E6Weight, type E6JordanClass } from './Jordan.js';
 import type { E6ParameterDomain } from './Parameters.js';
 import { e6Weyl } from './Weyl.js';
@@ -35,7 +35,7 @@ export function tori(label: E6Weight | E6JordanClass): readonly Torus[] {
   const { W, F } = domain.centralizer;
   const factors = e6Frame(label);
   const local = factors.map((f) => f.model.tori());
-  const { torusOrders } = adjointE6Green(domain.field.form);
+  const { torusOrders } = e6Table(domain.field);
   const result = productIndices(local.map((t) => t.length)).map((indices) => {
     const chosen = local.map((t, i) => t[indices[i]]);
     const word = chosen.flatMap((t, i) => t.word.map((j) => factors[i].cycle[0][j]));
@@ -164,7 +164,7 @@ export type E6Sink = (value: Value, D?: Matrix, A?: Matrix) => void;
 
 /** Uniform projection of an ambient unipotent character on a proper mixed class. */
 export function ambientProjection(slot: number, c: E6JordanClass): Value {
-  const data = adjointE6Green(c.domain.field.form);
+  const data = e6Table(c.domain.field);
   return columns(c).reduce(
     (s, { torus, value }) => s.add(value.scale(data.traces[torus.ambient][slot])),
     new Value([]),
@@ -173,7 +173,7 @@ export function ambientProjection(slot: number, c: E6JordanClass): Value {
 
 /** Jordan torus sum with the two connected Weyl denominators retained. */
 export function properProjection(row: E6Weight, column: E6JordanClass, add: E6Sink): void {
-  const { green } = adjointE6Green(row.domain.field.form);
+  const { green } = e6Table(row.domain.field);
   const { matrix } = e6Weyl();
   for (const { torus: t, weight } of expansion(row)) {
     if (column.domain.type === 'E6') {

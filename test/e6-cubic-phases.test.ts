@@ -8,40 +8,52 @@ import {
 } from '../src/index.js';
 import { active, pureGreen } from '../src/unipotent/class-functions/irreducible/e6/cubic/Green.js';
 
-it('uses the rational weights of both doubled pure supports in the cubic Green Gram matrix', () => {
-  const q2 = q.pow(2).sub(1);
-  const orders = [
-    q22(),
-    q.pow(22).mul(q2),
-    q.pow(12).mul(q2),
-    q.pow(12).mul(2),
-    q.pow(12).mul(2),
-    q.pow(8),
-    q.pow(6).mul(2),
-    q.pow(6).mul(2),
-  ];
-  function q22() {
-    return q.pow(22).mul(q2).mul(q.pow(6).sub(1));
-  }
-  const common = q22().mul(2);
-  const plane = [
-    q.sub(1).pow(2),
-    q.add(1).pow(2),
-    q2,
-    q2,
-    q.pow(2).add(q).add(1),
-    q.pow(2).sub(q).add(1),
-  ];
-  for (const [i, Z] of plane.entries()) {
-    for (let j = 0; j <= i; j++) {
-      const inner = active.reduce(
-        (s, u, k) => s.add(common.divExact(orders[k]).mul(pureGreen(i, u)).mul(pureGreen(j, u))),
-        q.mul(0),
-      );
-      expect(inner.mul(Z)).toEqual(common.mul([12, 12, 4, 4, 6, 6][i] * Number(i === j)));
+it.each(['odd', 'even'] as const)(
+  'uses the rational weights of %s pure supports in the cubic Green Gram matrix',
+  (characteristic) => {
+    const q2 = q.pow(2).sub(1);
+    const orders = [
+      q22(),
+      q.pow(22).mul(q2),
+      q.pow(12).mul(q2),
+      q.pow(12).mul(2),
+      q.pow(12).mul(2),
+      q.pow(8),
+      q.pow(6).mul(2),
+      q.pow(6).mul(2),
+    ];
+    if (characteristic === 'odd') {
+      orders.splice(6, 2, q.pow(6));
     }
-  }
-});
+    function q22() {
+      return q.pow(22).mul(q2).mul(q.pow(6).sub(1));
+    }
+    const common = q22().mul(2);
+    const plane = [
+      q.sub(1).pow(2),
+      q.add(1).pow(2),
+      q2,
+      q2,
+      q.pow(2).add(q).add(1),
+      q.pow(2).sub(q).add(1),
+    ];
+    for (const [i, Z] of plane.entries()) {
+      for (let j = 0; j <= i; j++) {
+        const inner = active(characteristic).reduce(
+          (s, u, k) =>
+            s.add(
+              common
+                .divExact(orders[k])
+                .mul(pureGreen(i, u, characteristic))
+                .mul(pureGreen(j, u, characteristic)),
+            ),
+          q.mul(0),
+        );
+        expect(inner.mul(Z)).toEqual(common.mul([12, 12, 4, 4, 6, 6][i] * Number(i === j)));
+      }
+    }
+  },
+);
 
 it.each([
   ['split', 1, 1],

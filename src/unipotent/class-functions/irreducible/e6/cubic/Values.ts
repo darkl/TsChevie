@@ -10,14 +10,14 @@ import {
   torusEvaluation,
 } from '../../../symbolic/TorusPhase.js';
 import type { E6Weight, E6Character } from '../Jordan.js';
-import { chartAt, type E6Chart } from '../Parameters.js';
+import { e6Sign, chartAt, type E6Chart } from '../Parameters.js';
 import { properCorrection } from '../Signed.js';
 import { properProjection, type E6Sink } from '../Tori.js';
 import { central, pairing, type E6CharacterExpression, type E6CharacterTerm } from '../Values.js';
 import { e6Weyl } from '../Weyl.js';
 import type { CubicE6Class, CubicE6Character, CubicE6Options } from './Catalog.js';
-import { sign, third } from './Fibres.js';
-import { pureGreen, pureDifference } from './Green.js';
+import { third } from './Fibres.js';
+import { pureGreen, residualDifference } from './Green.js';
 import { seeds } from './Seeds.js';
 import { mixed } from './Induction.js';
 
@@ -99,15 +99,19 @@ function differences(row: E6Weight, c: CubicE6Class, j: number, y: E6Chart, add:
     }
     return -1;
   }
+  let total = Value.of(residualDifference(row, col)).scale(new Rational(1, 2));
   if (col.domain.type === 'E6') {
-    const u = col.columns[0];
-    let total = Value.of(pureDifference(row, u)).scale(new Rational(1, 2));
     for (const { seed, weight } of seeds(row)) {
-      total = total.add(Value.of(pureGreen(seed.relative, u)).scale(weight));
+      total = total.add(
+        Value.of(pureGreen(seed.relative, col.columns[0], col.domain.field.characteristic)).scale(
+          weight,
+        ),
+      );
     }
     add(total.scale(trace()));
     return;
   }
+  add(total.scale(trace()));
   for (const { seed, weight } of seeds(row)) {
     for (const { A, value, offset } of mixed(seed, col, y)) {
       add(value.scale(weight.mul(trace(offset))), seed.D, A);
@@ -150,7 +154,7 @@ export function cubicValue(
     y = o.classChart ?? c.defaultChart;
   const X = chartAt(r.domain.charts, x),
     Y = chartAt(c.domain.charts, y);
-  const delta = sign(r.domain.field);
+  const delta = e6Sign(r.domain.field.form);
   const regular = r.group === 'regular';
   const col = c.projected;
   if ('expression' in w) {

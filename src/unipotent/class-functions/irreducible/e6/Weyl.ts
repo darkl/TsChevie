@@ -29,8 +29,7 @@ export function preserves(flat: E6Flat, p: readonly number[]): boolean {
   return flat.base.every((i) => (flat.mask & bits[p[i]]) !== 0n);
 }
 
-// With odd-order torsion only the parabolic faces and the vertex
-// opposite alpha_4 survive. A2^3 uses the positive system of the ambient datum.
+// Extended diagram faces, including the three order-two centralizers.
 function faces(elements: readonly EnumeratedWeylElement[], group: RootDatum) {
   const flats = new Map<bigint, E6Flat>();
   const representatives: E6Flat[] = [];
@@ -38,6 +37,9 @@ function faces(elements: readonly EnumeratedWeylElement[], group: RootDatum) {
   // Choose the D5 line with free coordinate 1 as in the paper.
   systems.unshift([1, 2, 3, 4, 5]);
   systems.push([0, 1, 2, 4, 5, 35]);
+  // Delete the central node in D4 and D5, and node 2 in E6.
+  // The final index in each frame is the highest root of its Levi closure.
+  systems.push([1, 2, 4, 23], [1, 2, 4, 5, 30], [0, 2, 3, 4, 5, 35]);
   for (const nodes of systems) {
     const sub = rootSubsystem(group, nodes);
     const positive = sub.rootInclusion.slice(0, sub.W.N);

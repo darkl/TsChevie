@@ -20,6 +20,18 @@ import {
 } from './Values.js';
 import type { AdjointE6Field } from './Parameters.js';
 
+/** Sign on a mixed involution fibre in its Levi closure. */
+export interface E6InvolutionMark {
+  /** Partition on the longest chain. All other factors must be regular. */
+  readonly partition: '2' | '4' | '22' | '6' | '42' | '222';
+  /** Sign of the first local almost character. */
+  readonly sign: 1 | -1;
+  /** In D₄ or D₅, the pure unipotent label in the Levi closure. */
+  readonly pureLabel?: string;
+  /** In E₆, the parity of the pure value of ordinary slot 26. */
+  readonly parity?: 0 | 1;
+}
+
 /** A marked unipotent orbit in a rational semisimple class family. */
 export interface E6JordanClass {
   readonly domain: E6ClassFamily;
@@ -31,6 +43,10 @@ export interface E6JordanClass {
   readonly orbitSize: number;
   /** Intrinsic cubic exponent at the isolated regular support, independent of the rational torus mark. */
   readonly determinant: 0 | 1 | 2 | undefined;
+  /** At p = 3, Lang exponent of the regular class from the unique real origin. */
+  readonly regular?: 0 | 1 | 2;
+  /** Quadratic comparison, independent of any cubic translation. */
+  readonly involution?: E6InvolutionMark;
   readonly classSize: Fraction;
   readonly centralizerOrder: ValuePolynomial;
 }
@@ -139,6 +155,58 @@ export function rotation(domain: E6ClassFamily, frame: readonly E6Factor[], dual
   return (indices: readonly number[]) => targets.map((j) => indices[j]);
 }
 
+type Mark = Pick<E6JordanClass, 'determinant' | 'regular' | 'involution'>;
+function comparisons(
+  domain: E6ClassFamily,
+  names: readonly string[],
+  columns: readonly number[],
+): Mark[] {
+  const unique: Mark[] = [{ determinant: undefined }];
+  const thirds = [0, 1, 2] as const;
+  if (domain.type === 'A2+A2+A2' && names.every((n) => n === '3')) {
+    return thirds.map((determinant) => ({ determinant }));
+  }
+  if (domain.type === 'E6' && domain.field.qMod3 === 0 && columns[0] >= 24) {
+    return [{ determinant: undefined, regular: thirds[columns[0] - 24] }];
+  }
+  const others = names.filter((n) => n !== '2');
+  const signs = [1, -1] as const;
+  function pair(partition: E6InvolutionMark['partition'], pure?: string): Mark[] {
+    return signs.map((sign) => {
+      if (pure !== undefined) {
+        const pureLabel = pure + ['(11)', '(2)'][Number(sign < 0)];
+        return {
+          determinant: undefined,
+          involution: Object.freeze({ partition, sign, pureLabel }),
+        };
+      }
+      const reverse = partition === '6' && domain.field.form === 'twisted';
+      let parity: 0 | 1 = 0;
+      const negative = sign < 0;
+      if (negative !== reverse) {
+        parity = 1;
+      }
+      return { determinant: undefined, involution: Object.freeze({ partition, sign, parity }) };
+    });
+  }
+  if (domain.type === 'A1+A1+A1+A1' && others.length === 0) {
+    return pair('2', '3311');
+  }
+  if (others.length === 1) {
+    const [p] = others;
+    if (domain.type === 'A1+A1+A3' && (p === '4' || p === '22')) {
+      if (p === '4') {
+        return pair(p, '5311');
+      }
+      return pair(p, '331111');
+    }
+    if (domain.type === 'A1+A5' && (p === '6' || p === '42' || p === '222')) {
+      return pair(p);
+    }
+  }
+  return unique;
+}
+
 /** Choose connected columns with their component orbit, optionally retaining every transported label. */
 export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
   const frame = e6Factors(domain);
@@ -155,11 +223,7 @@ export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
       seen.add(k);
     }
     const names = frame.map((f, i) => f.model.classLabels[columns[i]]);
-    const split = domain.type === 'A2+A2+A2' && names.every((n) => n === '3');
-    let marks: readonly (0 | 1 | 2 | undefined)[] = [undefined];
-    if (split) {
-      marks = [0, 1, 2];
-    }
+    const marks = comparisons(domain, names, columns);
     const size = rationalValue(tensor(frame, (f, i) => f.model.sizes[columns[i]]));
     const classSize = new Fraction(
       domain.classSize.numerator.mul(size.numerator).mul(orbit.size),
@@ -169,10 +233,12 @@ export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
       .mul(size.denominator)
       .mul(marks.length)
       .divExact(size.numerator.mul(orbit.size));
-    for (const determinant of marks) {
+    for (const mark of marks) {
       let label = names.join(',') || '1';
-      if (determinant !== undefined) {
-        label += '@' + determinant;
+      if (mark.determinant !== undefined) {
+        label += '@' + mark.determinant;
+      } else if (mark.involution !== undefined) {
+        label += ['+', '-'][Number(mark.involution.sign < 0)];
       }
       const item: E6JordanClass = Object.freeze({
         domain,
@@ -181,7 +247,7 @@ export function jordan(domain: E6ClassFamily, unfold: boolean = false) {
         classSize,
         centralizerOrder,
         orbitSize: orbit.size,
-        determinant,
+        ...mark,
       });
       factors.set(item, frame);
       classes.push(item);

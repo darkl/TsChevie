@@ -1,0 +1,191 @@
+\section{Cubic descent in good characteristic}\label{cubic}
+
+Suppose \(d=3\), so \(p>3\). Retain the two quotients,
+the phases, twist orbits, Fourier formula (2) and
+\(\Delta\)-direction of \cite{Cu}. The changes are as follows.
+
+\begin{theorem}
+For split rows and columns use the following modifications
+of \cite[Sections 3--7]{Cu}.
+\begin{enumerate}
+\item The active pure columns in the order of
+\texttt{E6n23} or \texttt{2E6n23} are
+\(7,10,19,(20,21),23,24\). Only \(E_6(a_3)\) is paired.
+Keep the proper and isolated supports of that note and add
+\(A_5A_1\) with partition \(6\) or \(33\) on \(A_5\).
+Keep either \(A_1\) partition. There is an additional twofold
+mark precisely at \(6,2\), read by Theorem~\ref{odd} in
+the regular embedding.
+\item Add a disconnected dual type with four \(A_1\)'s,
+one fixed and three rotated. There are four invariant labels
+and four inducing forms. The folded group is \(C_2^2\);
+on invariant slots use the four sign columns of the ordinary
+torus multiplicities, with the same rank signs as in
+\cite[(3)]{Cu}.
+\item For induction from \(2A_2\) the matrices and all
+proper-centralizer formulas of \cite[(4)--(6)]{Cu} still
+apply, repeating just the indicated pure pair. For \(A_5A_1\)
+use the \(A_5\) rule multiplied by the ordinary Green value
+of the \(A_1\) torus. These induced differences are equal
+at both twofold marks of \(6,2\).
+\item In the residual formula \cite[(9)]{Cu}, keep the
+two matrices \(M_D\). Put \(V_3=\pm q^6\) on the fixed lifts
+of \(20,21\) in that order. Move \(V_0\) to the isolated
+involution \(s_2\) with centralizer \(A_5A_1\) and both
+factors regular. At the fixed cubic lifts put
+\[
+             V_0(s_2u)=\delta q^3\, B_{G,1}(s_2u)/q^2 .
+\]
+Extend each by the same central character and cubic mark
+phases as in \cite{Cu}, with zero elsewhere.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The torus lattice and Clifford arguments are independent of
+characteristic. There is one precaution concerning transport.
+The pinned Weyl lifts now have discrepancies in torus
+2-torsion. In a transported frame, to make a Weyl transporter
+rational when its Weyl class intertwines Frobenius, the Lang
+equation for this discrepancy can be solved in the 2-primary
+torus: the integral Lang matrix of nonzero determinant is
+surjective on the divisible group of 2-primary turns. Equally,
+root signs in a based identification can be removed by
+2-primary diagonal conjugation. Neither operation moves a
+cubic component, since its image under a connecting map to
+a group of order three is trivial. This applies also to
+opposition on the inducing \(2A_2\), where the centre has
+no component of order two. Thus the origin and normalizer
+arguments for the Fourier rows and their integer coefficients
+are unchanged. On a paired column use the twofold mark first.
+On the pure pair it is preserved by graph after inversion
+since ordinary torus rows separate the two columns. At the
+involution it is preserved by \eqref{parity}, since both
+uniform projections used there are invariant. In particular
+each of the two triples has its own fixed cubic lift.
+At pure unipotents the parent columns are rational and fixed
+by powers prime to \(p\). At \(s_2u\) the same holds for odd
+powers prime to \(p\) by the partition rule and
+\eqref{parity}. Powering commutes with the diagonal and
+opposition actions, so the individual lifts are also fixed.
+This proves the integrality at the fixed lifts used in the
+congruence and residual arguments. The same reasoning for
+the inducing Levi uses its unique parent regular class.
+
+For the pure component groups use \cite[\S9]{LS}.
+For proper Levi centralizers the weight test in \cite{Cu}
+is unchanged. The added pseudo-Levi types with root systems
+\(A_1^4,A_3A_1^2\) have no component carrying the cubic
+centre: their Levi closures already have connected centres
+containing it. For \(A_5A_1\) the simply connected product
+maps onto the centralizer in \(\Sg\) with kernel of order two
+by the extended diagram index. The cubic scalar in \(\SL_6\)
+survives precisely at the two partitions displayed. The
+quadratic component was computed in Section~\ref{mixed}.
+This also proves the extra product rule for induction, by
+the central pullback argument of \cite[\S6]{Cu}. The
+extra dual type follows from the odd residues \(1,5\bmod6\)
+of \cite{Lu}. The rotation has a single order-three lift
+up to conjugation on these four factors, as in the
+three-factor argument of \cite{Cu}. The two fixed Weyl
+directions give the stated folded group and all four columns
+are already of minimum norm.
+
+For clarity, the pure generalized Green calculation in
+\cite[(6)]{Cu} has the same Gram weights. At the regular
+class a single column of weight \(q^{-6}\) replaces the
+paired columns with that total weight. The Springer order is
+\cite[Theorem 5.5]{L}. The signs can be checked by the same
+residues: fuse the six \(D_4\) tori into the principal rows
+of \cite{GC} by multiplying by \((q-\delta)^2\). At
+\(q=\delta\bmod3\) the columns listed in part 1 give exactly
+the six-column residue matrix of \cite[\S6]{Cu} with the
+fourth column repeated. For the first column the weighted
+average of all thirteen rows for the trivial \(D_4\) label
+again gives one modulo three. The \(A_5\) check with
+three-subsets works unchanged. All signs refer to fixed
+cubic lifts.
+
+It remains to verify the residual formula. There are still
+two missing dimensions per central character by the folded
+counts. The functions in part 4 are orthogonal to the
+induced rows by equality on each paired fibre. At the
+involution the centralizer of \(s_2u\) in \(S\) has order
+\(6q^6\); on the pure pair it has order \(6q^{12}\).
+Thus both functions have squared norm three and span the
+complement. The matrix of pair differences has rational
+entries with denominators powers of \(p\) and satisfies
+\(MM^{\mathsf t}=2I\). If \(p\equiv1\bmod4\), this norm
+condition permits nonintegral rational rotations. The
+following restriction to a unipotent radical rules them out.
+
+Fix one row difference \(D\), write \(a\) for its first
+coefficient, and take a rational maximal unipotent subgroup
+\(U\) of \(C_S(s_2)\). For every linear character \(\xi\)
+of \(U\) one has
+\[
+        |U|^{-1}\sum_{u\in U}D(s_2u)\overline{\xi(u)}
+               \quad\text{an algebraic integer}.
+\]
+Indeed \(D\) is a combination of characters with coefficients
+in \(\Z[\omega]\) and the sum takes traces of \(s_2\) on
+multiplicity spaces. On \(U\) only the regular elements
+contribute, precisely those having all simple entries
+nonzero. Modulo an overall root of unity the value there is
+\(a q^3\) times the character of the six simple entries
+which detects the faithful character of the regular component
+\(C_6\). To see this, conjugate by the adjoint torus with
+these simple values. The Lang boundary in the centre
+changes the sign on the quadratic mark and acts primitively
+on the cubic one. Higher entries can be removed by the
+radical since its regular stabilizer is connected in type
+\(A\). On the five simple nodes of \(\SL_6\) the scalar
+exponents are \(1,2,3,4,5\bmod6\) up to a common unit,
+by the fundamental coweights modulo coroots. The last
+\(\SL_2\) has exponent \(3\), since its negative scalar
+equals the image of \(-I_6\) in the central product.
+In particular each simple orbit carries a nontrivial
+multiplicative character, also in the unitary case. Indeed
+varying one orbit of length \(d'\) uses a coordinate
+\(x\in\F_{q^{d'}}^\times\); in the boundary map a generator
+gives the coweight of one node of that orbit modulo the
+cocharacter lattice, by telescoping along the orbit.
+
+Choose \(\xi\) nontrivial additive on every simple orbit
+and trivial on the higher roots. After the latter cancel
+in the average, the sum is \(a q^{-3}\) times a product of
+Gauss sums, up to a root of unity. Their product is \(q^3\)
+times a root of unity: in the split case pair inverse
+characters and use the quadratic square formula. In the
+unitary case the two length-two characters are inverse on
+\(\F_{q^2}^\times\) after a choice of orbit representatives,
+and the two remaining characters are quadratic. This proves
+\(a\) integral. The other entry is rational, so the norm
+forces both to be signs.
+
+Finally use the fixed-origin congruence modulo three on the
+ordered pairs of \cite[\S5]{Cu}. At the involution with
+\(B_{G,1}=+q^2\) the two parent differences are
+\[
+            (q^2,-q^2),\qquad (-q^2,-q^2)
+\]
+for \(D_4,{}^3D_4\) respectively. Indeed the inducing linear
+twist is trivial there: the involution lies in the derived
+\(\Spin_8\) of the contributing Levi, by the central
+four-node construction. Equivalently the four orthogonal
+roots have their half-sum in that coroot lattice and their
+rank-one scalar images give involutions with this centralizer.
+The uniform differences vanish by averaging \(P_D\) over
+the \(A_1^4\) tori, and the correction is the difference of
+the two Fourier coefficients times \(q^2\), by
+\eqref{transport}. To reproduce the average use the cycle
+lengths \((1,1,1,1)\) or \((1,3)\), with equal weights on
+all signs in \(\prod(q^j\pm1)\). The repeated split
+determinants have equal entries on invariant slots.
+At pure column 20 the differences are
+\((\delta q^3,\delta q^3)\) and
+\((-\delta q^3,\delta q^3)\) respectively, by the ordinary
+torus fusion of \cite[Theorem 7.1]{Cu} with no nonprincipal
+pure term. Dividing by \(\delta q^3,q^6\) and reducing
+at \(q=\delta\bmod3\) gives exactly the two matrices asserted.
+\end{proof}

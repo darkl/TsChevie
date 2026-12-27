@@ -7,6 +7,7 @@ import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/ration
 import { e6Strata, type E6Centre } from './Centres.js';
 import {
   coordinates,
+  residueSix,
   exponent,
   type AdjointE6Field,
   type E6ParameterDomain,
@@ -27,7 +28,7 @@ export interface E6ClassFamily extends E6ParameterDomain {
 /** Rational Lusztig series in the simply connected dual. */
 export interface E6CharacterSeries extends E6ParameterDomain {
   readonly side: 'character';
-  /** Prime-to-two index of the connected centralizer. */
+  /** Prime-to-p index of the connected centralizer. */
   readonly semisimpleDegree: Poly;
   /** Pair the marked torus weight with a transported point before choosing q. */
   phase(column: E6ClassFamily, options?: E6PhaseOptions): E6Phase;
@@ -109,7 +110,7 @@ function build(field: AdjointE6Field): AdjointE6Catalog {
   const classes: E6ClassFamily[] = [],
     series: E6CharacterSeries[] = [];
   const cubic = field.qMod3 === 1 + Number(twisted);
-  const branch = 2 * Number(twisted) + Number(!cubic);
+  const branch = 5 * Number(twisted) + residueSix(field) - 1;
   function add(r: E6Return, orbit: Orbit, isDual: boolean, excluded: readonly number[] = []) {
     const points = orbit.counts[branch];
     if (points.isZero) {
@@ -209,20 +210,28 @@ function build(field: AdjointE6Field): AdjointE6Catalog {
 const catalogs = new Map<string, AdjointE6Catalog>();
 
 /**
- * Semisimple class and series families for E₆(q)ad or ²E₆(q)ad at q = 2^f.
+ * Semisimple class and series families for E₆(q)ad or ²E₆(q)ad at any prime power.
  * A family can have zero multiplicity at a particular field size.
  * @example adjointE6Catalog({form:'twisted', qMod3:2}).series.filter(s=>s.type==='D4')
  * @throws RangeError for an invalid graph form or residue.
  */
 export function adjointE6Catalog(input: AdjointE6Field): AdjointE6Catalog {
-  const { form, qMod3 } = input;
-  if ((form !== 'split' && form !== 'twisted') || (qMod3 !== 1 && qMod3 !== 2)) {
-    throw new RangeError('Select an E6 graph form and a nonzero residue modulo three');
+  const { form, qMod3, characteristic = 'even' } = input;
+  if (
+    (form !== 'split' && form !== 'twisted') ||
+    (qMod3 !== 1 && qMod3 !== 2 && (qMod3 !== 0 || characteristic !== 'odd')) ||
+    (characteristic !== 'odd' && characteristic !== 'even')
+  ) {
+    throw new RangeError('Select an E6 graph form and a compatible field residue');
   }
-  const key = form + qMod3;
+  const key = form + residueSix(input);
   let catalog = catalogs.get(key);
   if (catalog === undefined) {
-    catalog = build(Object.freeze({ form, qMod3 }));
+    if (characteristic === 'odd') {
+      catalog = build(Object.freeze({ form, qMod3, characteristic }));
+    } else {
+      catalog = build(Object.freeze({ form, qMod3 }));
+    }
     catalogs.set(key, catalog);
   }
   return catalog;

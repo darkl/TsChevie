@@ -1,5 +1,5 @@
 import { rowTimes } from '../../../../../algebra/Matrix.js';
-import { chartAt } from '../Parameters.js';
+import { chartAt, e6Sign } from '../Parameters.js';
 import { q, ONE } from '../../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial as Count } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { rootdatum } from '../../../../../rootdata/RootDatumConstructors.js';
@@ -23,7 +23,6 @@ import type { E6CharacterExpression } from '../Values.js';
 import {
   directParameter,
   fibres,
-  sign,
   thirds,
   third,
   v,
@@ -67,7 +66,7 @@ export interface CubicE6Class extends CubicE6Parameter {
   readonly translation?: E6Third;
 }
 
-/** Classes and rows of one finite central form at q a power of two. */
+/** Classes and rows of one finite central form at a prime power q. */
 export interface CubicE6Catalog {
   readonly field: AdjointE6Field;
   readonly group: CubicE6Group;
@@ -160,9 +159,13 @@ const siblings = new WeakMap<CubicE6Class, readonly CubicE6Class[]>();
 function isSplit(c: E6JordanClass) {
   switch (c.domain.type) {
     case 'E6':
-      return active.includes(c.columns[0]);
+      return active(c.domain.field.characteristic).includes(c.columns[0]);
     case 'A5':
-      return c.label === '6' || c.label === '33';
+    case 'A1+A5':
+      return e6Frame(c).some(
+        (f, i) =>
+          f.cycle[0].length === 5 && ['6', '33'].includes(f.model.classLabels[c.columns[i]]),
+      );
     case 'A1+A2+A2':
     case 'A2+A2':
       return e6Frame(c).every(
@@ -181,7 +184,7 @@ function columns(d: E6ClassFamily, group: CubicE6Group, parts: CubicE6Parameter[
     simple = group === 'simple';
   let N = ONE;
   if (regular) {
-    N = q.sub(sign(d.field));
+    N = q.sub(e6Sign(d.field.form));
   }
   const labels = jordan(d, !simple);
   for (const p of parts) {
@@ -242,7 +245,7 @@ function build(a: AdjointE6Catalog, group: CubicE6Group): CubicE6Catalog {
   }
   let N = ONE;
   if (group === 'regular') {
-    N = q.sub(sign(field));
+    N = q.sub(e6Sign(field.form));
   }
   const order = new Count(a.order.mul(N), cubicIndex(group === 'simple' && cubic));
   const classes: CubicE6Class[] = [],
@@ -291,7 +294,7 @@ function build(a: AdjointE6Catalog, group: CubicE6Group): CubicE6Catalog {
 const cache = new WeakMap<AdjointE6Catalog, Map<CubicE6Group, CubicE6Catalog>>();
 /**
  * Symbolic ordinary characters and rational classes of the simple image,
- * simply connected group or regular embedding in even characteristic.
+ * simply connected group or regular embedding in the given field branch.
  * Use each label once per admissible parameter orbit. In the regular group
  * add one cyclic coordinate on each side.
  * @example cubicE6Catalog({form:'twisted',qMod3:2},'simply-connected').characters.filter(r=>r.centralExponent===1)
@@ -361,7 +364,7 @@ export function translateE6Class(
   }
   const j = c.projected.determinant;
   if (j !== undefined && c.translation !== undefined) {
-    const delta = third(c.translation - sign(d.field) * k * j);
+    const delta = third(c.translation - e6Sign(d.field.form) * k * j);
     return family.find((t) => t.projected === c.projected && t.translation === delta)!;
   }
   const move = rotation(d, e6Frame(c.projected));
@@ -376,6 +379,9 @@ export function translateE6Class(
     cols = move(cols);
   }
   return family.find(
-    (t) => t.projected.columns.join() === cols.join() && t.translation === c.translation,
+    (t) =>
+      t.projected.columns.join() === cols.join() &&
+      t.translation === c.translation &&
+      t.projected.involution?.sign === c.projected.involution?.sign,
   )!;
 }

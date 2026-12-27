@@ -3,7 +3,7 @@ import { rowTimes } from '../../../../../algebra/Matrix.js';
 import { integer } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Count } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { imageCount, type E6ClassFamily } from '../Catalog.js';
-import type { E6ParameterDomain, AdjointE6Field } from '../Parameters.js';
+import { e6Sign, type E6ParameterDomain } from '../Parameters.js';
 
 /** Finite group obtained from the regular embedding or its derived subgroup. */
 export type CubicE6Group = 'regular' | 'simply-connected' | 'simple';
@@ -15,14 +15,6 @@ export const v = [1, 0, -1, 0, 1, -1];
 /** Reduce an exponent modulo three. */
 export function third(n: number): E6Third {
   return thirds[((n % 3) + 3) % 3];
-}
-
-/** Sign of the action on the quotient torus. */
-export function sign(field: AdjointE6Field): 1 | -1 {
-  if (field.form === 'twisted') {
-    return -1;
-  }
-  return 1;
 }
 
 /** Semisimple coordinates and the central congruence in one fibre. */
@@ -44,10 +36,10 @@ export interface CubicE6Parameter {
 }
 
 // Since 3K⁻¹ ≡ vvᵗ mod 3, rational lifting requires vᵗ(qF−I)x ≡ 0.
-// Verify that q → q+3 preserves every coefficient, including the translation.
+// Verify that q → q+6 preserves every coefficient, including the translation.
 function congruences(domain: E6ParameterDomain, cubic: boolean) {
   const w = rowTimes(v, domain.centralizer.F);
-  const delta = sign(domain.field);
+  const delta = e6Sign(domain.field.form);
   return Object.freeze(
     domain.charts.map(({ numerator, denominator }) => {
       const scale = denominator.coefficient(denominator.degree);
@@ -62,7 +54,7 @@ function congruences(domain: E6ParameterDomain, cubic: boolean) {
             .divExact(cancel);
           const a = p.evaluate(delta).toBigInt();
           const slope = p.sub(a).divExact(q.sub(delta));
-          if (a % scale !== 0n || slope.evaluate(delta).toBigInt() % scale !== 0n) {
+          if (a % scale !== 0n || (2n * slope.evaluate(delta).toBigInt()) % scale !== 0n) {
             throw new Error('E6 obstruction needs a finer residue');
           }
           return third(Number((a / scale) % 3n));
@@ -122,7 +114,7 @@ function parameter(
 export function directParameter(d: E6ParameterDomain, group: CubicE6Group): CubicE6Parameter {
   let period: Count | undefined;
   if (group === 'regular') {
-    period = new Count(q.sub(sign(d.field)));
+    period = new Count(q.sub(e6Sign(d.field.form)));
   }
   return parameter(d, 0, congruences(d, false), d.multiplicity, period);
 }
@@ -137,7 +129,7 @@ export function fibres(d: E6ClassFamily, group: CubicE6Group): CubicE6Parameter[
   );
   let period: Count | undefined;
   if (group === 'regular') {
-    period = new Count(q.sub(sign(d.field)), d.componentOrder);
+    period = new Count(q.sub(e6Sign(d.field.form)), d.componentOrder);
   }
   const rows = congruences(d, true);
   return thirds.flatMap((e) => {

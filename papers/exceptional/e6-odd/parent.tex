@@ -1,0 +1,91 @@
+\section{The connected calculation}
+
+Take the regular embedding \(\Cg\) of \cite[\S1]{Cu}, with
+finite groups \(C,S,A,P\) as there. Use prime-to-\(p\)
+turns throughout. The lattice argument for the central phase,
+quotient twists and the test \(d=(3,q-\delta)=1\) is unchanged.
+In particular when \(p=3\) the central isogeny is bijective on
+geometric points and on fixed points. The regular embedding
+keeps semisimple centralizers connected on both sides, even
+over an adjoint orbit with a nontrivial component.
+
+Use the torus and Jordan formulas of \cite[(5)--(6)]{Ad}
+on the full lattice. Proper dual centralizers with root system
+a product of type \(A\)'s are uniform by \cite[Lemma 2.4.18]{GM}, including the extra
+types \(A_1^4,A_3A_1^2,A_5A_1\) in \cite{Lu}. Proper
+\(D_4,D_5\) series still come by signed induction of a linear
+twist of a unipotent row of the dual Levi on the class side.
+We treat their nonuniform parts below.
+
+\paragraph{The two cuspidal coordinates.}
+For \(p>3\) use the two cubic rows of \cite[\S5]{GH}, with
+the mark of \cite[\S1]{Ad}, on the adjoint projection. They
+are supported on the isolated three-factor class with all
+factors regular. For \(p=3\) use instead
+\begin{equation}\label{three}
+             q^3\omega^j,\qquad q^3\omega^{-j}
+\end{equation}
+on regular unipotents of \(A\), zero elsewhere. Here
+\(\omega=\exp(2\pi\ii/3)\), the origin is the unique real
+regular class, and the Lang class is the \(j\)-th power of
+the image of its representative in the component group.
+This is \cite[4.1.12--4.1.14, Proposition 4.1.19,
+Table 4.3 and Remark 4.1.22]{Th} for both forms. The order
+is the common almost-character order \(29,30\) of \cite{Ad}.
+Inflate via \(C\to A\), then apply the central series twist.
+For example at \(q=3\) the first ordinary cuspidal has values
+\(9,9(2\omega-\omega^2),9(2\omega^2-\omega)\) on that triple.
+
+The other three nonprincipal coordinates vanish on unipotents
+by \cite[4.1.23]{Th}. Use the ordinary Green algorithm
+\cite[\S\S1,4,9]{LS} in all cases. As checks, in the torus
+order \(\det(qI-\delta w)\), the two good-prime files of
+\cite{GC} agree column by column under \(q\mapsto-q\).
+The split characteristic-three file agrees with the split
+good-prime one after interchanging zero-based columns 18,19
+and repeating the last column three times. The repetitions
+have identical ordinary Green values. For the twisted group
+in characteristic three one may likewise substitute \(-q\)
+in this split principal matrix with compatible split marks.
+Indeed in the principal block the preferred extension factor
+is \(\delta^{a_E}\) and the local multiplier for the twist
+at a split mark is \((-1)^{a_E-d_u}\) by
+\cite[(1.7.4), Theorem 4.6(ii) and 9.10--9.14]{LS}, where
+\(d_u=\dim\mathcal B_u\). Equivalently use the triangular
+Green calculation: after removing the preferred factors the
+torus kernel changes by \(q\mapsto-q\) in rank six, the
+diagonal \(q^{d_u}\) changes by \((-1)^{d_u}\), and the
+centralizer weights undergo the same substitution. In the
+ordinary component tables the two order-two marks and the
+three symmetric-group marks use the same component characters
+at the transported split origins. The extra threefold
+regular fibre contributes once with total weight \(q^{-6}\).
+This gives the asserted substitution by uniqueness of the
+block triangular factorization. The separate correction
+\eqref{three} is essential.
+
+\paragraph{The four-node induction matrices.}
+Write \(B_L\) for the single nonprincipal coordinate on a
+\(D_4\) Levi, \(B_M\) for the two on \(D_5\), and
+\(B_G=(A_{26},A_{28},A_{27})^{\mathsf t}\) on \(E_6\).
+In the precise Fourier conventions of \cite[\S2]{Ad} one has
+\[
+ R_{L_t}^G B_{L_t}=v_{G,t}^{\mathsf t}B_G,\qquad
+ R_{L_t}^M B_{L_t}=v_{M,t}^{\mathsf t}B_M,\qquad
+ V_G=\begin{pmatrix}1&-1&1\\2&0&-1\\1&1&1\end{pmatrix},
+ \quad V_M=\begin{pmatrix}\delta&-\delta\\1&1\end{pmatrix}.
+\]
+Here \(t=1,2,3\) is the actual order on the arms and the
+\(v\)'s are successive columns. Only \(1,2\) occur inside
+\(M\). To apply the proof in \cite[\S3]{Ad}, one needs
+cuspidality of \(B_L\) and orthogonality of the induction
+to the two extra cubic rows. The former follows by adjunction
+since every proper Levi of \(L\) has uniform unipotent rows.
+For the latter use the character formula. For \(p=3\) the
+inducing row vanishes on unipotents as verified below. For
+\(p>3\) its semisimple projection is an involution in
+\(L_{\rm ad}\), impossible for the order-three supporting
+class, even up to central factors. Indeed the isolated
+semisimple cube is central. The Mackey norms, torus fusion
+and integrality calculations in that proof are independent
+of \(p\). This proves the same matrices, including triality.

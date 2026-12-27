@@ -10,13 +10,14 @@ import {
 import { Rational } from '../../../../../algebra/Rational.js';
 import { enumerateWeylGroup } from '../../../../../coxeter/WeylEnumeration.js';
 import { wordMatrix } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
+import type { E6LeviPlane } from '../LeviTransport.js';
 import { e6Frame, type E6Weight } from '../Jordan.js';
 import type { E6ParameterDomain } from '../Parameters.js';
 import { tori } from '../Tori.js';
 import { e6Weyl } from '../Weyl.js';
 
 /** Coordinates of the two moving A₂'s and the six roots of the perpendicular plane. */
-export interface CubicLevi {
+export interface CubicLevi extends E6LeviPlane {
   readonly moving: readonly number[];
   readonly fixed: readonly number[];
 }
@@ -30,7 +31,7 @@ export interface CubicSeed {
   readonly rows: readonly number[];
 }
 
-function levi(r: Matrix) {
+function levi(r: Matrix): CubicLevi {
   const { roots, N } = e6Weyl().group;
   const moving: number[] = [],
     fixed: number[] = [];
@@ -49,7 +50,14 @@ function levi(r: Matrix) {
   if (fixed.length !== 6 || moving.length !== 6) {
     throw new Error('Expected a translating E6 component with moving type 2A2');
   }
-  return { fixed, moving };
+  return {
+    fixed,
+    moving,
+    plane: fixed.map((i) => roots[i]),
+    accepts(p: readonly number[], positive: ReadonlySet<number>): boolean {
+      return moving.every((i) => positive.has(p[i]));
+    },
+  };
 }
 
 function relativeType(D: Matrix, L: CubicLevi) {
@@ -127,6 +135,7 @@ function matching(row: E6Weight) {
     ['T', 1],
     ['A1', 2],
     ['A1+A1+A1', 2],
+    ['A1+A1+A1+A1', 4],
     ['A2+A2+A2', 6],
     ['D4', 12],
   ]);

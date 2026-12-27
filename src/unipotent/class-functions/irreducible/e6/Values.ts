@@ -11,9 +11,9 @@ import {
   torusPhaseNumerator,
   type TorusEvaluation,
 } from '../../symbolic/TorusPhase.js';
-import { adjointE6Green } from './Green.js';
+import { e6Table } from './Green.js';
 import { e6Frame, type E6Character, type E6JordanClass } from './Jordan.js';
-import { chartAt, type E6Chart, type E6Phase } from './Parameters.js';
+import { e6Sign, chartAt, type E6Chart, type E6Phase } from './Parameters.js';
 import { ambientCorrection, properCorrection } from './Signed.js';
 import { ambientProjection, properProjection, type E6Sink } from './Tori.js';
 
@@ -113,15 +113,12 @@ export function central(
   project: boolean,
 ) {
   const slot = row.indices[0];
+  let uniform: Value;
   if (column.domain.type === 'E6') {
-    const data = adjointE6Green(column.domain.field.form);
-    const value = Value.of(data.values[slot][column.columns[0]]);
-    if (!project) {
-      return value;
-    }
-    return value.add(ambientCorrection(slot, column, delta).scale(-1));
+    uniform = Value.of(e6Table(column.domain.field).principal[slot][column.columns[0]]);
+  } else {
+    uniform = ambientProjection(slot, column);
   }
-  const uniform = ambientProjection(slot, column);
   if (project) {
     return uniform;
   }
@@ -129,7 +126,7 @@ export function central(
 }
 
 /**
- * Evaluate an ordinary character of the full adjoint E6 or ²E6 in characteristic two.
+ * Evaluate an ordinary character of the full adjoint E6 or ²E6 at the selected prime powers.
  * The coefficient of each exponential stays formal in q. Entries from different
  * Frobenius or residue branches cannot be paired. Even a zero expression checks
  * both open parameter domains on specialization.
@@ -146,17 +143,14 @@ export function adjointE6Character(
 ): E6CharacterExpression {
   const r = row.domain,
     c = column.domain;
-  if (r.field.form !== c.field.form || r.field.qMod3 !== c.field.qMod3) {
+  if (r.field !== c.field) {
     throw new RangeError('E6 row and class require the same field branch');
   }
   e6Frame(row);
   e6Frame(column);
   const { characterChart = 0, classChart = 0 } = options;
   const phase = pairing(chartAt(r.charts, characterChart), chartAt(c.charts, classChart));
-  let delta: 1 | -1 = 1;
-  if (r.field.form === 'twisted') {
-    delta = -1;
-  }
+  const delta = e6Sign(r.field.form);
   const project = options.projection === 'uniform';
   const terms = new TorusSum();
   const add: E6Sink = (value, D, A) => {
