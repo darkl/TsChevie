@@ -1,3 +1,4 @@
+import type { Matrix } from '../../../algebra/Matrix.js';
 import type {
   OrdinaryTrialityGroup,
   OrdinaryTrialityDomain,
@@ -66,6 +67,7 @@ export type OrdinaryReeField = { readonly kind: 'ree-g2' | 'ree-f4'; readonly mP
 /** Field branch and isogeny. Sp uses rank, GL and GU use the natural dimension.
  * Characteristic 0 means odd for Sp and greater than three for G₂. */
 export type OrdinaryGroup =
+  | { readonly kind: 'torus'; readonly frobenius: Matrix }
   | OrdinaryTrialityGroup
   | OrdinaryE6Group
   | OrdinaryOrthogonalGroup
@@ -170,6 +172,12 @@ export interface OrdinaryCentreDomain {
 
 /** Data for choosing a representative modulo the indicated orbit action. */
 export type OrdinaryDomain =
+  | {
+      readonly kind: 'torus';
+      /** Both tuples are columns, with the transposed relations on the character side. */
+      readonly relations: OrdinaryMatrix;
+      readonly chart: OrdinaryChart;
+    }
   | OrdinaryTrialityDomain
   | OrdinaryExceptionalCentre
   | OrdinaryTitsDomain

@@ -12,6 +12,7 @@ import { reeG2, reeF4, splitF4 } from './exceptional/F4AndRee.js';
 import { e8 } from './exceptional/E8.js';
 import { linear } from './Linear.js';
 import { orbital, splitG2 } from './Tori.js';
+import { rationalTorus } from './RationalTorus.js';
 import type { OrdinaryGroup, OrdinaryCharacterSelector, OrdinarySelectorOptions } from './Types.js';
 
 export type * from './orthogonal/Types.js';
@@ -33,6 +34,7 @@ const determinantOptions = ['dimension', 'fieldIndex'];
 const symplecticOptions = ['rank', 'characteristic', 'qMod4'];
 const spinOptions = ['dimension', 'form', 'sector', 'qMod8', 'characteristic'];
 const options: Record<OrdinaryGroup['kind'], readonly string[]> = {
+  torus: ['frobenius'],
   sl: determinantOptions,
   su: determinantOptions,
   psl: determinantOptions,
@@ -109,6 +111,8 @@ export function ordinaryCharacterSelector(
   }
 
   switch (group.kind) {
+    case 'torus':
+      return rationalTorus(group);
     case 'sl':
     case 'su':
     case 'psl':

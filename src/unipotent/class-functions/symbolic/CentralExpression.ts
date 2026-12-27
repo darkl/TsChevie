@@ -3,7 +3,7 @@ import type {
   CyclotomicRadicalValue,
 } from '../../../algebra/CyclotomicHalfPolynomial.js';
 import type { CyclotomicNumber } from '../../../algebra/CyclotomicNumber.js';
-import { finiteField } from '../../../algebra/FiniteField.js';
+import { primePower } from '../../../algebra/FiniteField.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import { integer, type Rational } from '../../../algebra/Rational.js';
@@ -19,6 +19,13 @@ import {
 } from './TorusPhase.js';
 
 type Integral = readonly (number | bigint)[];
+
+// The torus pairing needs the field size only, even for a large prime.
+function validatedSize(size: number | bigint): bigint {
+  const q = integer(size);
+  primePower(q);
+  return q;
+}
 
 /** Integral representatives of a central weight and a rational point in the same paired bases. */
 export interface CentralTorusCoordinates {
@@ -79,7 +86,7 @@ export function centralTorusExpression(action: Matrix): CentralTorusExpression {
       if (phases.length !== n) {
         throw new RangeError('Supply one point coordinate per central direction');
       }
-      const error = torusDiscrepancy(finiteField(size, 0).q, frobenius, phases);
+      const error = torusDiscrepancy(validatedSize(size), frobenius, phases);
       if (error.some((x) => x.denominator !== 1n)) {
         throw new RangeError('Expected a rational point of this central torus');
       }
@@ -87,14 +94,14 @@ export function centralTorusExpression(action: Matrix): CentralTorusExpression {
     },
     point(size: number | bigint, digits: Integral): readonly Rational[] {
       return Object.freeze(
-        torusCoordinates(theta, finiteField(size, 0).q, check(digits)).map(moduloOne),
+        torusCoordinates(theta, validatedSize(size), check(digits)).map(moduloOne),
       );
     },
     specialize(
       size: number | bigint,
       { weight, digits }: CentralTorusCoordinates,
     ): CyclotomicNumber {
-      return rootOfUnity(torusTurns(theta, finiteField(size, 0).q, check(weight), check(digits)));
+      return rootOfUnity(torusTurns(theta, validatedSize(size), check(weight), check(digits)));
     },
   });
 }

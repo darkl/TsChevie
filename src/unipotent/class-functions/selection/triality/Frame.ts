@@ -1,11 +1,10 @@
 import { blockDiagonal, integerInverse, type Matrix } from '../../../../algebra/Matrix.js';
-import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { spets } from '../../../../rootdata/RootDatumCoset.js';
 import { trialityCentralTransport } from '../../irreducible/triality/TrialityCentral.js';
 import { centralTorusExpression } from '../../symbolic/CentralExpression.js';
 import { centralFrobenius } from '../../symbolic/CentralTorus.js';
-import { chart, matrix, rationalMatrix } from '../Tori.js';
+import { chart, torusRelations, rationalMatrix } from '../Tori.js';
 import { polynomial } from '../Exact.js';
 import type { OrdinaryTrialityGroup, OrdinaryTrialityCentre } from './Types.js';
 
@@ -51,7 +50,7 @@ export function trialityFrame(group: OrdinaryTrialityGroup) {
   const description: OrdinaryTrialityCentre = {
     basis: rationalMatrix(centralBasis),
     frobenius: rationalMatrix(action),
-    relations: matrix(action.map((row, i) => row.map((a, j) => q.mul(a).sub(Number(i === j))))),
+    relations: torusRelations(action),
     order: polynomial(order),
     theta: chart(central.theta),
   };

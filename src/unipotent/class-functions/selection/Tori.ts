@@ -2,6 +2,7 @@ import type { NativePoint } from './Exact.js';
 import type { OrdinaryPageRequest } from './Types.js';
 import type { CyclotomicHalfInput } from '../../../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
+import { q } from '../../../algebra/LaurentPolynomial.js';
 import type { TorusEvaluation } from '../symbolic/TorusPhase.js';
 import { splitG2Catalog } from '../irreducible/g2/Catalog.js';
 import { orthogonalPlaneCatalog } from '../irreducible/torus-families/OrthogonalPlane.js';
@@ -33,6 +34,11 @@ interface TorusFormula extends TorusEvaluation {
 
 export function matrix(m: Pencil): OrdinaryMatrix {
   return m.map((row) => row.map(polynomial));
+}
+
+/** Columns of qF−I in the given digit basis. */
+export function torusRelations(action: Matrix): OrdinaryMatrix {
+  return matrix(action.map((row, i) => row.map((a, j) => q.mul(a).sub(Number(i === j)))));
 }
 
 export function rationalMatrix(m: Matrix): OrdinaryRationalMatrix {

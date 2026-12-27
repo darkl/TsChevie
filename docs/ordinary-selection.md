@@ -79,14 +79,16 @@ Family counts use bigint sizes and primes. The prime test uses the first
 twelve bases in the range proved by
 [Sorenson and Webster, Theorem 1.1](https://arxiv.org/abs/1509.00864).
 Larger candidate primes can be slow because the exact fallback uses
-trial division. Native specializations store the characteristic as a
-safe integer. They can use much larger extension fields, subject to
+trial division. The standalone torus pairing also accepts bigint primes.
+Native routines that store the characteristic as a safe integer can use
+much larger extension fields, subject to
 the memory and indexing costs of any explicit cyclotomic conductor.
 
 ## Choosing a family
 
 | Group input                                                              | Families and parameters                                                                                                                                                                                  |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `torus` with `frobenius`                                                 | [Paired torus digits](#rational-tori) in any supported integral basis, including rank zero.                                                                                                              |
 | `gl`, `gu` with `dimension`                                              | All primary profiles on both sides. The unitary action is $x\mapsto x^{-q}$. Odd lengths $d$ use norm one over the degree-$d$ subfield.                                                                  |
 | `sl`, `su`, `psl`, `psu`, `pgl`, `pgu` with `dimension` and `fieldIndex` | Special groups, their finite projective images and the full rational adjoint groups.                                                                                                                     |
 | `type-a` with `dimension`, `form`, `kernelOrder` and `fieldIndex`        | Intermediate quotients and central tori. Supply the attachment vector and central Frobenius for a torus.                                                                                                 |
@@ -151,6 +153,47 @@ or signed decimal strings for integral inputs and strings such as
   denominator in turns. Every exclusion root must evaluate nonintegrally.
   Affine coordinates are modulo the column lattice of `relations`.
   Page the ambient actions with `normalizer(family.id, page)`.
+
+### Rational tori
+
+Give the finite-order integral matrix $F$ acting on point columns.
+The [torus constructor](symbolic-deligne-lusztig.md#select-a-torus-and-character-parameters)
+accepts actions of order at most 1024. This is a bound on the matrix
+order, independent of $q$. Use `[]` in rank zero. The single row family
+and single class family each have multiplicity $\det(qI-F)$. The two
+domains give the following relation matrices and their inverse charts.
+
+| Input column           | Relation columns |
+| ---------------------- | ---------------- |
+| `character` $k$        | $qF^t-I$         |
+| `classCoordinates` $j$ | $qF-I$           |
+
+Every integral tuple is admissible and represents a coset modulo the
+displayed column lattice. There is no further normalizer quotient.
+The coefficient is one and the exponent in turns is $k^t(qF-I)^{-1}j$.
+The two tuples need the same choice of paired bases. For example, the
+cubic norm-one torus has $q^2+q+1$ points. On the first coordinate of
+both sides the pairing is $-(q+1)/(q^2+q+1)$ turns.
+
+```ts
+import { ordinaryCharacterSelector } from 'tschevie';
+
+const s = ordinaryCharacterSelector({
+  kind: 'torus',
+  frobenius: [
+    [0, -1],
+    [1, -1],
+  ],
+});
+const characterId = s.characters().items[0].id;
+const classId = s.classes().items[0].id;
+const expression = s.expression({ characterId, classId });
+console.log(expression.value.kind, s.multiplicity(classId, 2));
+```
+
+```text
+generic 7
+```
 
 ### Special, projective and intermediate type A
 

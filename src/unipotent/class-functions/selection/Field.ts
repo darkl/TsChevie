@@ -225,6 +225,7 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
     });
   }
   const dimension = { key: 'dimension', minimum: 1, step: 1 } as const;
+  add({ kind: 'torus', frobenius: [[1]] });
   for (const kind of ['gl', 'gu'] as const) {
     add({ kind, dimension: 1 }, dimension);
   }

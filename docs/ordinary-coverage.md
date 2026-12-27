@@ -58,7 +58,8 @@ expression. A uniform projection alone can omit whole character differences.
 Start with [the symbolic selector](ordinary-selection.md). Call
 `ordinarySelectionGroups()` for the menu and
 `ordinaryCharacterSelector(group)` for the pages of rows, classes and
-formula terms. It covers split and unitary type A, including finite projective images,
+formula terms. It covers [rational tori](ordinary-selection.md#rational-tori)
+and split and unitary type A, including finite projective images,
 rational adjoints and intermediate central presentations. It also covers
 Sp, GSp, PSp, PGSp, the orthogonal planes, SO, O, GSO, GO, their finite
 projective images and rational quotients in both characteristics,
@@ -107,22 +108,63 @@ For a browser client, keep the following operations separate.
   or algebraic integrality at the selected field. Keep each chain in its
   original position, including chains of equal length.
 
-## Bounded gaps
+## What the formulas and checks establish
 
-- **Central presentations.** The [native routes](ordinary-selection.md#remaining-inputs)
-  take the GSpin norm and twist or the two-centre regular Spin lattice
-  directly. A client that also needs a menu for these inputs must
-  supply a presentation and coordinate choices. Triality includes
-  based lattices and additional central tori in the selector.
-- **Recognition.** A raw matrix needs a primary decomposition and a
-  comparison of its rational forms, flags or component cocycles with
-  the chosen references. External numbering also needs generator
-  anchors. A simultaneous permutation can preserve degrees, lengths
-  and orthogonality.
+The [classical scope](classical-theory/scope.md) and the scope review in
+`papers/exceptional/e8-good/scope.md` treat ordinary values at **specified
+rational labels**. They identify no unknown ordinary coefficient on the
+marked domains they describe. Three distinct checks apply to the software.
 
-The mathematical scope review in `papers/exceptional/e8-good/scope.md`
-in the source tree identifies no unknown ordinary coefficient on its
-specified marked domains. The gaps above concern software and input
-conversion. The tests compare symbolic polynomials, published entries
-and selected finite tables. A degree or mass check alone does not verify
-the individual ordinary entries.
+1. **Existence.** In `src/unipotent/class-functions/selection`, `Field.ts`
+   fixes the branch and `Multiplicity.ts` evaluates the orbit capacities and
+   complete family count. The count is over the whole family. Individual
+   digits still have to satisfy the chart exclusions, stabilizer conditions,
+   congruences and identifications in the domain. In particular, an empty
+   chart and a positive total count are compatible. The small-field cases
+   in `ordinary-field-counts.test.ts` check selected boundaries, including
+   the smallest Suzuki and Ree groups, PSU₃(2) and G₂(2).
+2. **Selection and evaluation.** `Selection.ts` binds the two families to
+   their native expression. For Spin, `spin/Catalog.ts` separates packets,
+   covering sectors and quotient cosets. `exceptional/OddE7.ts` keeps the
+   fused column and lift separate. A missing relative position can change
+   an individual value. `nextComparison` reports the required data for a
+   selected pair. Supplying a uniform projection or summing over a packet
+   loses the ordered difference.
+3. **Independent entries.** The following tests check more than counts,
+   degrees or orthogonality. A comparison after choosing generators only
+   fixes the labels relative to those generators.
+
+| Family                                                     | Checks and limits                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [E₆(2)](e6-adjoint-even.md#the-split-coxeter-torus-at-two) | `e6-coxeter-periods.test.ts` checks the twelve symbolic matrices, the triality coefficient, all 36 periods of the six order-91 classes against CTblLib 1.3.11 and all eight stored prime power maps. The thirteenth power needs a change of centralizer.                                                                                                                                              |
+| [E₈(2)](e8-even.md)                                        | `e8-green.test.ts` compares a 39 by 39 Fourier block to Chevie.jl and the 146 pure entries of Lübeck's smallest nontrivial character in order. `e8-catalog.test.ts` checks mixed centralizer and value pairs, including multisets for ambiguous labels. `ordinary-selection.test.ts` checks individual anchors and Steinberg polynomials. The available external character comparison covers one row. |
+| [Triality](triality-character-values.md)                   | `triality-labels.test.ts` and `triality-ordinary-toral.test.ts` combine generic coefficients, marked ATLAS words, power maps and selected CTblLib rows at elements of orders 13 and 28. Arbitrary torus generators still need a pairing convention.                                                                                                                                                   |
+| [Central covers](e6-cubic-even.md)                         | `e6-cubic-values.test.ts` compares ordered pure triples and mixed differences with the projective sectors of ²E₆(2). `ordinary-spin-frames.test.ts` checks four graph rows against O₈⁺(3). Quotient mass tests alone cannot determine Clifford extension signs on nonlifting classes.                                                                                                                 |
+
+## Remaining work in evaluation order
+
+1. Extend automatic family selection to the [native GSpin and regular
+   embedding routes](ordinary-selection.md#remaining-inputs). The
+   [paired lattice recognition](faithful-spin.md#integral-changes-of-basis)
+   recovers compatible coordinates for the marked B or D diagram.
+   It does not enumerate all norm twists, induction subgroups or
+   principal multiplicities. Keep the full Frobenius and both central
+   axes when present.
+2. Derive more comparison data from richer Jordan input. Examples include
+   the [F₄ flag and order-four marks](f4-semisimple.md#ordinary-character-values),
+   [odd E₇ lifting transports](ordinary-selection.md#odd-e₇-and-fused-classes)
+   and [Spin subgroup comparisons](ordinary-selection.md#spin-coordinates-and-comparison-marks).
+   A fixed conjugator or a marked form can determine a displacement.
+   A partition alone can omit it. A choice of primitive root, additive
+   character or external generator fixes a convention.
+3. Check small-field orbit representatives in each residue branch and
+   compare further individual nonuniform and nonlifting entries with
+   independent tables. Equal row and class totals leave room for missing
+   or duplicated labels. A full matrix recognizer and external row
+   numbering additionally require reference representatives and anchors.
+
+The [remaining CHEVIE APIs](coverage.md#remaining-gaps) have separate
+dependencies. Examples include generic ICC for order-two D in
+characteristic two, further generalized and two-variable Green functions,
+coupled central products, normalizers beyond bounded enumeration and
+further Hecke tables, cell representations and W-graphs.
