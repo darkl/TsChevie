@@ -1,7 +1,6 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
 import { q, ZERO } from '../../../../../algebra/LaurentPolynomial.js';
-import { fractions, inverse } from '../../../../../algebra/Matrix.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import {
   affineColumn,
@@ -10,7 +9,7 @@ import {
   torusEvaluation,
 } from '../../../symbolic/TorusPhase.js';
 import type { E6Weight, E6Character } from '../Jordan.js';
-import { e6Sign, chartAt, type E6Chart } from '../Parameters.js';
+import { e6Sign, chartAt, weightCharts, type E6Chart } from '../Parameters.js';
 import { properCorrection } from '../Signed.js';
 import { properProjection, type E6Sink } from '../Tori.js';
 import { central, pairing, type E6CharacterExpression, type E6CharacterTerm } from '../Values.js';
@@ -25,21 +24,7 @@ type Theta = E6CharacterTerm['theta'];
 
 // The first six coordinates of a dual CE6 point x are adjoint.
 // The contravariant pairing uses K⁻¹x, with its full denominator three.
-const lifts = new WeakMap<E6Chart, E6Chart>();
-function lift(chart: E6Chart) {
-  let result = lifts.get(chart);
-  if (result === undefined) {
-    const K = inverse(fractions(e6Weyl().group.cartan));
-    const numerator = K.map((row) =>
-      chart.numerator[0].map((_, j) =>
-        row.reduce((s, a, i) => s.add(chart.numerator[i][j].mul(a.mul(3).toBigInt())), ZERO),
-      ),
-    );
-    result = { thirds: chart.thirds, numerator, denominator: chart.denominator.mul(3) };
-    lifts.set(chart, result);
-  }
-  return result;
-}
+const lift = weightCharts(3, () => e6Weyl().group.cartan);
 
 // Substitute y_sc=K⁻¹(y−νv) and 3r=xv+δb/N into the rank-seven
 // pairing. The remaining term bν/3 couples both cyclic coordinates.

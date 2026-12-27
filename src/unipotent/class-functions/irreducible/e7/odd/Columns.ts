@@ -1,5 +1,5 @@
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
-import { tripleSystems, halfSpinSupport } from './TripleMarks.js';
+import { tripleSystems, halfSpinSupport } from './restriction/TripleMarks.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
 import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';

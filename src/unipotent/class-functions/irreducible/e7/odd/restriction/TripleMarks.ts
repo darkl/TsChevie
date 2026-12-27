@@ -1,9 +1,9 @@
-import type { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
-import { rowTimes } from '../../../../../algebra/Matrix.js';
-import { frame } from '../Factors.js';
-import { ambient } from '../Reflection.js';
-import type { OddE7Domain } from './Domains.js';
-import { signedSystem } from './QuadraticGreen.js';
+import type { CyclotomicHalfPolynomial as Value } from '../../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { rowTimes } from '../../../../../../algebra/Matrix.js';
+import { frame } from '../../Factors.js';
+import { ambient } from '../../Reflection.js';
+import type { OddE7Domain } from '../Domains.js';
+import { signedSystem } from '../QuadraticGreen.js';
 
 interface LocalColumn {
   readonly domain: OddE7Domain;

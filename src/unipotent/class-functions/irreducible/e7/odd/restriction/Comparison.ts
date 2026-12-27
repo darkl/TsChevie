@@ -1,7 +1,7 @@
-import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
-import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
-import { Rational } from '../../../../../algebra/Rational.js';
-import type { OddE7Field } from './Green.js';
+import { CyclotomicHalfPolynomial as Value } from '../../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicNumber as Cyc } from '../../../../../../algebra/CyclotomicNumber.js';
+import { Rational } from '../../../../../../algebra/Rational.js';
+import type { OddE7Field } from '../Green.js';
 
 /** E₆ labels with nonzero projection and a residual correction. */
 export const slots = [3, 6, 17, 18, 19, 28, 29, 30] as const;

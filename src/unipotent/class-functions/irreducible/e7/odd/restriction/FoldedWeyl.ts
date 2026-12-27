@@ -1,13 +1,13 @@
-import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
-import { rowTimes } from '../../../../../algebra/Matrix.js';
-import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { f4ReturnIndex } from '../../f4/Weyl.js';
-import { action, frobenius } from '../Domains.js';
-import { frame } from '../Factors.js';
-import { ambient, permutation } from '../Reflection.js';
-import { tori } from '../Tori.js';
-import { compose, invert, key, type Action } from '../Weyl.js';
-import type { OddE7Domain } from './Domains.js';
+import { characteristicPolynomial } from '../../../../../../algebra/CharacteristicPolynomial.js';
+import { rowTimes } from '../../../../../../algebra/Matrix.js';
+import { reflectionWord } from '../../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
+import { f4ReturnIndex } from '../../../f4/Weyl.js';
+import { action, frobenius } from '../../Domains.js';
+import { frame } from '../../Factors.js';
+import { ambient, permutation } from '../../Reflection.js';
+import { tori } from '../../Tori.js';
+import { compose, invert, key, type Action } from '../../Weyl.js';
+import type { OddE7Domain } from '../Domains.js';
 
 /** An element of Bφ in the dual frame, its F₄ column and its rational denominator. */
 export interface FoldedReturn {

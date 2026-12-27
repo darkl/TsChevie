@@ -13,7 +13,7 @@ import {
 } from '../../symbolic/TorusPhase.js';
 import { e6Table } from './Green.js';
 import { e6Frame, type E6Character, type E6JordanClass } from './Jordan.js';
-import { e6Sign, chartAt, type E6Chart, type E6Phase } from './Parameters.js';
+import { e6Sign, chartAt, chartRow, type E6Chart, type E6Phase } from './Parameters.js';
 import { ambientCorrection, properCorrection } from './Signed.js';
 import { ambientProjection, properProjection, type E6Sink } from './Tori.js';
 
@@ -55,9 +55,7 @@ export function pairing(x: E6Chart, y: E6Chart) {
     const key = r.join();
     let result = positions.get(key);
     if (result === undefined) {
-      result = y.numerator[0].map((_, j) =>
-        r.reduce((s, a, i) => s.add(y.numerator[i][j].mul(a)), ZERO),
-      );
+      result = chartRow(y, r);
       positions.set(key, result);
     }
     return result;

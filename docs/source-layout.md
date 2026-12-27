@@ -285,7 +285,8 @@ digits and root exclusions on both sides. `Green.ts` and `Values.ts`
 combine the Fourier blocks, local Green functions and torus phases for
 `Catalog.ts`. `Boundary.ts` resolves the restrictions to the Tits group.
 
-In characteristic two, [adjoint E₆ and ²E₆](e6-adjoint-even.md) use
+The adjoint E₆ and ²E₆ groups in [characteristic two](e6-adjoint-even.md)
+and [odd characteristic](e6-odd.md) use
 `irreducible/e6/Centres.ts` for both integral lattices. `Factors.ts` and
 `Jordan.ts` attach connected labels and degrees. `Tori.ts` enumerates
 rational positions and `Signed.ts` supplies the nonprincipal corrections.
@@ -294,6 +295,15 @@ The [central forms](e6-cubic-even.md) use the same local data.
 `cubic/Seeds.ts` matches translating components to inducing tori, and
 `cubic/Induction.ts` computes the fixed double cosets. `cubic/Values.ts`
 combines both ordered Fourier terms with the parent value.
+
+[Even](e7-even.md) and [odd](e7-odd.md) E₇ share `irreducible/e7/Tori.ts`
+and the phase pairing in `irreducible/e6/Values.ts`. The weight-chart
+lifts in `e6/Parameters.ts` retain the denominator three for E₆ and two
+for E₇. The scalar pairings belong to their respective central forms.
+In `e7/odd`, `Fusion.ts` gives the rational families and `Induction.ts`
+transports the active root frames and enumerates fixed double cosets.
+The `restriction` directory contains the folded projections, ordered
+D₆ inductions and the two E₆ comparison fibres for split rows.
 
 Split F₄ and both E₆ forms enumerate local tensor factors using
 `products/ProductCombinatorics.ts` in last-factor-fastest order.

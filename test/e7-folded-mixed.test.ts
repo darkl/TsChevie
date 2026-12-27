@@ -5,7 +5,7 @@ import {
   CyclotomicHalfPolynomial as Value,
   q,
 } from '../src/index.js';
-import { mixedProjection } from '../src/unipotent/class-functions/irreducible/e7/odd/Triple.js';
+import { mixedProjection } from '../src/unipotent/class-functions/irreducible/e7/odd/restriction/Triple.js';
 import {
   centralPairing,
   evaluation,

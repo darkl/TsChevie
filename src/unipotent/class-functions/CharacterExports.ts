@@ -487,7 +487,7 @@ export {
   type OddE7ComparisonLabel,
   type OddE7ComparisonMark,
   type OddE7Pair,
-} from './irreducible/e7/odd/Comparison.js';
+} from './irreducible/e7/odd/restriction/Comparison.js';
 export {
   oddE7Catalog,
   type OddE7Form,
@@ -496,7 +496,7 @@ export {
 } from './irreducible/e7/odd/Catalog.js';
 export type { OddE7Domain } from './irreducible/e7/odd/Domains.js';
 export type { OddE7ClassFamily } from './irreducible/e7/odd/Fusion.js';
-export type { OddE7HalfSpinMarks } from './irreducible/e7/odd/Primitive.js';
+export type { OddE7HalfSpinMarks } from './irreducible/e7/odd/restriction/Primitive.js';
 export type { OddE7Column } from './irreducible/e7/odd/Columns.js';
 export {
   oddE7Character,

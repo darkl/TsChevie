@@ -1,20 +1,21 @@
-import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational } from '../../../../../algebra/Rational.js';
-import { twoRunnerData } from '../../../../type-a/UnitaryPartitions.js';
-import { typeAGreenValue } from '../../../../type-a/TypeAGreenValues.js';
-import { rotationPolynomial, rotationSign } from '../../half-spin/HalfSpinCalibration.js';
-import { checkedSign, spinWeight } from '../../signed/SignedSpinDomain.js';
-import type { Sign } from '../../signed/SignedSpinTypes.js';
-import { staircaseShape } from '../../staircase/StaircaseOrder.js';
-import { frobenius, type EvenE7Chart } from '../Domains.js';
-import { frame } from '../Factors.js';
-import { ambient } from '../Reflection.js';
-import type { OddE7Character } from './Catalog.js';
-import type { OddE7Column } from './Columns.js';
+import { CyclotomicHalfPolynomial as Value } from '../../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { Rational } from '../../../../../../algebra/Rational.js';
+import { twoRunnerData } from '../../../../../type-a/UnitaryPartitions.js';
+import { typeAGreenValue } from '../../../../../type-a/TypeAGreenValues.js';
+import { rotationPolynomial, rotationSign } from '../../../half-spin/HalfSpinCalibration.js';
+import { checkedSign, spinWeight } from '../../../signed/SignedSpinDomain.js';
+import type { Sign } from '../../../signed/SignedSpinTypes.js';
+import { staircaseShape } from '../../../staircase/StaircaseOrder.js';
+import { frobenius, type EvenE7Chart } from '../../Domains.js';
+import { frame } from '../../Factors.js';
+import { ambient } from '../../Reflection.js';
+import type { OddE7Character } from '../Catalog.js';
+import type { OddE7Column } from '../Columns.js';
+import { perpendicularRoots } from '../Induction.js';
 import { axes } from './FoldedWeyl.js';
-import type { OddE7Domain } from './Domains.js';
-import { linePairing } from './Pairing.js';
-import type { OddE7Term } from './Values.js';
+import type { OddE7Domain } from '../Domains.js';
+import { linePairing } from '../Pairing.js';
+import type { OddE7Term } from '../Values.js';
 
 interface Transport {
   /** Proper conjugator sign in the staircase frame. */
@@ -133,7 +134,7 @@ function local(c: OddE7Column, delta: Sign, tau: Sign) {
 // difference gives zero there. Taking their sum adds 4q³ modulo eight.
 function combination(r: OddE7Character, eta: Sign, tau: Sign): Sign {
   const linear = r.domain.type === 'A7';
-  const probe = r.label === '32111' || (r.indices[0] === 22 && !linear);
+  const probe = r.label === '32111' || r.label === 'χ23';
   const omega = tau * eta;
   let numerator = 0;
   if (linear) {
@@ -149,12 +150,7 @@ function combination(r: OddE7Character, eta: Sign, tau: Sign): Sign {
 // before reduction. An odd quarter differs from 1/4 by a multiple
 // of h in X₀. Thus the end and the dual lift are both positive.
 function perpendicular(lines: readonly number[]) {
-  const beta = ambient.coroots.slice(0, 63).flatMap((r, i) => {
-    if (lines.every((j) => ambient.roots[j].reduce((v, a, k) => v + a * r[k], 0) === 0)) {
-      return [i];
-    }
-    return [];
-  });
+  const beta = perpendicularRoots(lines);
   if (beta.length !== 1) {
     throw new Error('Expected a unique D₆ centre line');
   }

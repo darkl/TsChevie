@@ -33,6 +33,22 @@ export interface EvenE7Expression extends TorusEvaluation {
   readonly terms: Iterable<EvenE7Term, void, void>;
 }
 
+/** Stream the transporter sum unless one side is central, when equal
+ * phases can be collected before the first specialization. */
+export function torusTerms(
+  terms: () => Generator<EvenE7Term, void, void>,
+  collect: boolean,
+): Iterable<EvenE7Term, void, void> {
+  if (!collect) {
+    return Object.freeze({ [Symbol.iterator]: terms });
+  }
+  const sum = new TorusSum();
+  for (const t of terms()) {
+    sum.add(t.coefficient, t.theta);
+  }
+  return sum.terms();
+}
+
 function termsFor(
   row: EvenE7Character,
   column: EvenE7Class,
@@ -57,14 +73,7 @@ function termsFor(
       }
     }
   }
-  if (row.domain.type === 'E7' || column.domain.type === 'E7') {
-    const sum = new TorusSum();
-    for (const t of terms()) {
-      sum.add(t.coefficient, t.theta);
-    }
-    return sum.terms();
-  }
-  return Object.freeze({ [Symbol.iterator]: terms });
+  return torusTerms(terms, row.domain.type === 'E7' || column.domain.type === 'E7');
 }
 
 /**

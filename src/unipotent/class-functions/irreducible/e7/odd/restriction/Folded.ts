@@ -1,14 +1,14 @@
-import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
-import { Rational } from '../../../../../algebra/Rational.js';
-import { productIndices } from '../../../../products/ProductCombinatorics.js';
-import { frame } from '../Factors.js';
-import type { OddE7Character } from './Catalog.js';
-import { transport } from './Fusion.js';
-import type { OddE7Column } from './Columns.js';
+import { CyclotomicHalfPolynomial as Value } from '../../../../../../algebra/CyclotomicHalfPolynomial.js';
+import { Rational } from '../../../../../../algebra/Rational.js';
+import { productIndices } from '../../../../../products/ProductCombinatorics.js';
+import { frame } from '../../Factors.js';
+import type { OddE7Character } from '../Catalog.js';
+import { transport } from '../Fusion.js';
+import type { OddE7Column } from '../Columns.js';
 import { gaussCube, slots } from './Comparison.js';
-import type { OddE7Domain } from './Domains.js';
+import type { OddE7Domain } from '../Domains.js';
 import { constraints, type FoldedReturn, type ParabolicTest } from './FoldedWeyl.js';
-import { oddE7Green } from './Green.js';
+import { oddE7Green } from '../Green.js';
 
 type Data = ReturnType<typeof constraints>;
 // Measure norms in units of 1/|B|. All intermediate quantities are

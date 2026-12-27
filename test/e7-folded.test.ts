@@ -11,7 +11,7 @@ import {
 import {
   foldedData,
   pureProjection,
-} from '../src/unipotent/class-functions/irreducible/e7/odd/Folded.js';
+} from '../src/unipotent/class-functions/irreducible/e7/odd/restriction/Folded.js';
 
 function cover() {
   return oddE7Catalog({ form: 'simply-connected', qMod12: 3 });

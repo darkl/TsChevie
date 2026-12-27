@@ -209,16 +209,19 @@ class diagonally. A Coxeter index alone does not supply the two transports.
 
 For example, on a regular type 4 representative with the indicated
 positive lifting marks, the difference in the simple group is 2q³.
+Here `c` is the column of that representative in `p`. The supplied
+transport fixes its comparison with the staircase reference.
 
 ```ts
 const p = oddE7Catalog({ form: 'simple', qMod12: 3 });
 const r = p.characters.find((r) => r.label === '32111' && r.constituent === 1)!;
-const c = p.columns.find((c) => c.coxeter === 0)!;
-const d = r.expression(c, {
-  projection: 'difference',
-  halfSpin: { lifting: { positive: 1, negative: 1, lift: 1, spinor: 1 } },
-});
-d.specialize(3); // 54
+function positiveDifference(c: (typeof p.columns)[number]) {
+  return r.expression(c, {
+    projection: 'difference',
+    halfSpin: { lifting: { positive: 1, negative: 1, lift: 1, spinor: 1 } },
+  });
+}
+// positiveDifference(c).specialize(3) gives 54.
 ```
 
 #### The two line returns

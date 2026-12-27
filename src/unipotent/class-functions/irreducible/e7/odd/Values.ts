@@ -1,20 +1,20 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../../algebra/Rational.js';
-import { TorusSum, type TorusEvaluation } from '../../../symbolic/TorusPhase.js';
+import type { TorusEvaluation } from '../../../symbolic/TorusPhase.js';
 import { chartAt } from '../../e6/Parameters.js';
 import { fourier } from '../Green.js';
 import { cubic } from '../Signed.js';
 import { uniform, type Contribution } from '../Tori.js';
-import type { EvenE7Term } from '../Values.js';
+import { torusTerms, type EvenE7Term } from '../Values.js';
 import type { OddE7Character } from './Catalog.js';
 import { columnsOf, type OddE7Column } from './Columns.js';
 import type { EvenE7Chart } from '../Domains.js';
-import { primitiveDifference, type OddE7HalfSpinMarks } from './Primitive.js';
-import { foldedData, pureProjection } from './Folded.js';
-import { oddE7Comparison, slots, type OddE7ComparisonLabel } from './Comparison.js';
+import { primitiveDifference, type OddE7HalfSpinMarks } from './restriction/Primitive.js';
+import { foldedData, pureProjection } from './restriction/Folded.js';
+import { oddE7Comparison, slots, type OddE7ComparisonLabel } from './restriction/Comparison.js';
 import { oddE7Green } from './Green.js';
-import { mixedProjection } from './Triple.js';
+import { mixedProjection } from './restriction/Triple.js';
 import { quadratic } from './Quadratic.js';
 import { centralPairing, evaluation } from './Pairing.js';
 
@@ -68,6 +68,38 @@ function* parent(
   }
 }
 
+const half = new Rational(1, 2);
+
+function comparison(r: OddE7Character, c: OddE7Column, options: OddE7Options) {
+  if (r.domain.type !== 'E6') {
+    return;
+  }
+  const slot = slots.find((i) => i === r.indices[0] + 1);
+  if (slot === undefined) {
+    return;
+  }
+  const label: OddE7ComparisonLabel = {
+    ...r.domain.field,
+    delta: ([1, -1] as const)[Number(r.domain.centralizer.phi[0] !== 0)],
+    slot,
+    gaussSign: options.gaussSign ?? 1,
+  };
+  const lift = options.lift ?? 0;
+  if (c.regularSix && c.cubic !== undefined) {
+    return oddE7Comparison(label, { fibre: 'regular-six', cubic: c.cubic, lift });
+  }
+  if (c.domain.type === 'E7') {
+    const u = oddE7Green(c.domain.field).marks[c.columns[0]];
+    if (u.name === 'E7(a5)') {
+      return oddE7Comparison(label, {
+        fibre: 'E7(a5)',
+        order: ([1, 2, 3] as const)[u.offset],
+        lift,
+      });
+    }
+  }
+}
+
 function individual(
   r: OddE7Character,
   c: OddE7Column,
@@ -84,56 +116,37 @@ function individual(
   if (sign === undefined || options.projection === 'parent' || options.projection === 'uniform') {
     return undefined;
   }
-  const weight = new Rational(sign, 1 + Number(!differenceOnly));
   if (!c.split) {
-    return { coefficient: new Rational(1, 2) };
+    return { coefficient: half };
   }
-  const slot = r.indices[0] + 1;
-  if (r.domain.type === 'E6' && slots.some((i) => i === slot)) {
-    const label: OddE7ComparisonLabel = {
-      ...r.domain.field,
-      delta: ([1, -1] as const)[Number(r.domain.centralizer.phi[0] !== 0)],
-      slot: slot as OddE7ComparisonLabel['slot'],
-      gaussSign: options.gaussSign ?? 1,
-    };
-    if (c.regularSix && c.cubic !== undefined) {
-      const pair = oddE7Comparison(label, { fibre: 'regular-six', cubic: c.cubic, lift });
-      if (differenceOnly) {
-        return { ordered: pair.difference.scale(sign) };
-      }
-      return { ordered: [pair.plus, pair.minus][Number(sign < 0)] };
+  const pair = comparison(r, c, options);
+  if (pair !== undefined) {
+    if (differenceOnly) {
+      return { ordered: pair.difference.scale(sign) };
     }
-    if (c.domain.type === 'E7') {
-      const u = oddE7Green(c.domain.field).marks[c.columns[0]];
-      if (u.name === 'E7(a5)') {
-        const pair = oddE7Comparison(label, {
-          fibre: 'E7(a5)',
-          order: ([1, 2, 3] as const)[u.offset],
-          lift,
-        });
-        if (differenceOnly) {
-          return { ordered: pair.difference.scale(sign) };
-        }
-        return { ordered: [pair.plus, pair.minus][Number(sign < 0)] };
-      }
-    }
+    return { ordered: [pair.plus, pair.minus][Number(sign < 0)] };
+  }
+
+  let weight = new Rational(sign, 2);
+  if (differenceOnly) {
+    weight = new Rational(sign);
   }
   if (c.domain.type === 'E7') {
     const difference = pureProjection(r, c, options.gaussSign ?? 1, lift);
-    return { coefficient: new Rational(1, 2), difference: difference.scale(weight) };
+    return { coefficient: half, difference: difference.scale(weight) };
   }
   const v = foldedData(r.domain).coefficients(r.indices);
   if (v.every((x) => x === 0)) {
     if (c.halfSpin !== undefined) {
       const terms = primitiveDifference(r, c, x, y, options.halfSpin, lift);
-      return { coefficient: new Rational(1, 2), primitive: terms, weight };
+      return { coefficient: half, primitive: terms, weight };
     }
-    return { coefficient: new Rational(1, 2) };
+    return { coefficient: half };
   }
   if (c.triples.length === 2 && Math.abs(options.tripleComparison ?? 0) !== 1) {
     throw new RangeError('Supply the relative sign for the two triple origins');
   }
-  return { coefficient: new Rational(1, 2), mixed: weight };
+  return { coefficient: half, mixed: weight };
 }
 
 /**
@@ -210,14 +223,10 @@ export function oddE7Character(
       yield { coefficient, theta: phase(t.D, t.A) };
     }
   }
-  let terms: Iterable<OddE7Term, void, void> = Object.freeze({ [Symbol.iterator]: contributions });
-  if (r.domain.type === 'E7' || c.domain.type === 'E7' || part?.ordered !== undefined) {
-    const sum = new TorusSum();
-    for (const t of terms) {
-      sum.add(t.coefficient, t.theta);
-    }
-    terms = sum.terms();
-  }
+  const terms = torusTerms(
+    contributions,
+    r.domain.type === 'E7' || c.domain.type === 'E7' || part?.ordered !== undefined,
+  );
   return Object.freeze({
     kind,
     terms,

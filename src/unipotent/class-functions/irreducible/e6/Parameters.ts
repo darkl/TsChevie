@@ -1,6 +1,13 @@
 import { finiteField } from '../../../../algebra/FiniteField.js';
 import { q, ZERO, type LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
-import { freezeMatrix, multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
+import {
+  fractions,
+  inverse,
+  freezeMatrix,
+  multiply,
+  transpose,
+  type Matrix,
+} from '../../../../algebra/Matrix.js';
 import { integer, type Rational } from '../../../../algebra/Rational.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -81,6 +88,38 @@ export interface E6ParameterDomain {
   readonly charts: readonly E6Chart[];
   /** Verify an admissible prime power, chart index and all exclusions, returning a point in the ambient lattice. */
   point(size: number | bigint, k?: Parameters, chart?: number): SemisimpleElement;
+}
+
+/** Contract a root or weight with every affine column of a centre chart. */
+export function chartRow(chart: E6Chart, row: readonly number[]): Poly[] {
+  return chart.numerator[0].map((_, j) =>
+    row.reduce((s, n, i) => s.add(chart.numerator[i][j].mul(n)), ZERO),
+  );
+}
+
+/**
+ * Lift adjoint coordinates by K⁻¹, clearing the lattice index just once.
+ * The scalar coordinate of the regular embedding is paired separately.
+ * Keep a cache per root datum so unrelated charts cannot share a lift.
+ */
+export function weightCharts(index: 2 | 3, cartan: () => Matrix): (chart: E6Chart) => E6Chart {
+  let rows: Matrix | undefined;
+  const lifts = new WeakMap<E6Chart, E6Chart>();
+  return (chart) => {
+    let result = lifts.get(chart);
+    if (result === undefined) {
+      rows ??= inverse(fractions(cartan())).map((r) =>
+        r.map((x) => Number(x.mul(index).toBigInt())),
+      );
+      result = {
+        thirds: chart.thirds,
+        numerator: rows.map((r) => chartRow(chart, r)),
+        denominator: chart.denominator.mul(index),
+      };
+      lifts.set(chart, result);
+    }
+    return result;
+  };
 }
 
 /** Resolve a fixed translate in the declared order, using its first chart by default. */

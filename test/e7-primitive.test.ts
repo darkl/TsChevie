@@ -134,7 +134,7 @@ it.each([3, 5, 7, 9] as const)(
   180000,
 );
 
-it.each([3, 5] as const)(
+it.each(branches)(
   'matches both line returns in the linear and unitary A₅ series, residue %i',
   (qMod12) => {
     const g = oddE7Catalog({ form: 'simply-connected', qMod12 });
@@ -164,6 +164,13 @@ it.each([3, 5] as const)(
         }
         active.push(c.halfSpin);
         expect(terms.map((t) => t.coefficient)).toEqual([core(omega), core(omega)]);
+        const translated = ordered(r, c, {
+          lifting: { positive: 1, negative: omega, lift: -1, spinor: 1 },
+          nonlifting: { primitive: -omega as Sign, lift: -1, spinor: 1 },
+        });
+        expect(Array.from(translated.terms)).toEqual(
+          terms.map(({ coefficient, theta }) => ({ coefficient: coefficient.scale(omega), theta })),
+        );
         const [a, b] = terms.map((t) => t.theta.numerator[2][2]);
         expect(a.isZero).toBe(false);
         expect(a.add(b).isZero).toBe(true);
@@ -230,7 +237,8 @@ it('evaluates both individual constituents through the simple-group entry point 
   const rows = g.characters.filter((r) => zero(r) && r.label === '32111');
   expect(rows).toHaveLength(2);
   for (const r of rows) {
-    // The independent eigenspace sum on the regular product is zero.
+    // The parent vanishes on all four regular products. Use this
+    // chart to test assembly conditional on the supplied Spin transport.
     const value = r.expression(c, { halfSpin: marks(1) });
     expect(value.kind).toBe('irreducible');
     expect(value.polynomialValue(3)).toEqual(new Value([r.constituent!], 3));

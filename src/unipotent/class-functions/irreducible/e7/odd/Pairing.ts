@@ -1,11 +1,11 @@
 import { q, ZERO } from '../../../../../algebra/LaurentPolynomial.js';
-import { inverse } from '../../../../../algebra/Matrix.js';
-import { integer, Rational } from '../../../../../algebra/Rational.js';
+import { integer } from '../../../../../algebra/Rational.js';
 import {
   freezePolynomialMatrix,
   torusEvaluation,
   type TorusEvaluation,
 } from '../../../symbolic/TorusPhase.js';
+import { chartRow, weightCharts } from '../../e6/Parameters.js';
 import { pairing } from '../../e6/Values.js';
 import { ambient } from '../Reflection.js';
 import type { EvenE7Chart } from '../Domains.js';
@@ -16,21 +16,12 @@ import type { OddE7Domain } from './Domains.js';
 // The inverse Cartan form on weight coordinates has denominator two.
 // Preserve that denominator until both contributions belong to the
 // same regular-embedding pairing. Neither summand alone descends.
-const twice = inverse(ambient.cartan.map((r) => r.map((n) => new Rational(n)))).map((r) =>
-  r.map((x) => Number(x.mul(2).toBigInt())),
-);
+const lift = weightCharts(2, () => ambient.cartan);
 const modulus = q.sub(1).mul(2);
 
 /** Lift projected charts to the pairing of §2, including the b·m/(2N) term. */
 export function centralPairing(x: EvenE7Chart, y: EvenE7Chart): ReturnType<typeof pairing> {
-  const dual: EvenE7Chart = {
-    thirds: x.thirds,
-    numerator: twice.map((r) =>
-      x.numerator[0].map((_, j) => r.reduce((s, n, i) => s.add(x.numerator[i][j].mul(n)), ZERO)),
-    ),
-    denominator: x.denominator.mul(2),
-  };
-  const derived = pairing(dual, y);
+  const derived = pairing(lift(x), y);
   return (D, A) => scalarPair(derived(D, A));
 }
 
@@ -50,11 +41,6 @@ function scalarPair(t: EvenE7Term['theta']): EvenE7Term['theta'] {
     denominator: t.denominator.mul(modulus),
   });
 }
-function component(chart: EvenE7Chart, root: readonly number[]) {
-  return chart.numerator[0].map((_, j) =>
-    root.reduce((s, n, i) => s.add(chart.numerator[i][j].mul(n)), ZERO),
-  );
-}
 
 /** Pair the remaining D₆ centre lines. The two signs correspond to the
  * two orientations of the rational line, keeping the scalar twist fixed. */
@@ -65,8 +51,8 @@ export function linePairing(
   target: readonly number[],
   delta: 1 | -1,
 ): (orientation: 1 | -1) => EvenE7Term['theta'] {
-  const a = component(x, source);
-  const b = component(y, target);
+  const a = chartRow(x, source);
+  const b = chartRow(y, target);
   const denominator = x.denominator.mul(y.denominator).mul(2);
   return (orientation) => {
     const factor = q.mul(delta).sub(1).mul(orientation);
