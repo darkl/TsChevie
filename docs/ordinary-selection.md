@@ -1004,6 +1004,11 @@ give the return field $q^e$ and two Jordan operators `reference` and
 `actual`. The former is the normalized inducing origin. The latter
 is the image of the local regular representative transported back to
 the same space. Use one entry per cycle, including on a twisted return.
+For a tuple consisting entirely of planes, `nextComparison` reports
+`regularDegrees` in the order expected by the evaluator. A cycle of
+length $k$ on a primary of degree $d$ in a block of degree $e$ uses
+$q^{edk}$. A signed cycle of the word already records its full length.
+Thus two exchanged planes require one pair over $q^2$.
 
 - `kind: 'plane'` uses the determinant comparison on a regular
   two-chain. For a Hermitian plane include its underlying `gram`.

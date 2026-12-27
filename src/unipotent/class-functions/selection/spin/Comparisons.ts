@@ -115,6 +115,7 @@ export class Comparisons {
     choices: readonly T[],
     preset?: T,
     block?: SpinDualCoordinate,
+    regularDegrees?: readonly number[],
   ): T {
     const encoded = JSON.stringify(data, (_key: string, value: unknown) => {
       if (typeof value === 'bigint') {
@@ -140,6 +141,7 @@ export class Comparisons {
         this.#source.residue,
         this.#source.dimension,
         block,
+        regularDegrees,
       );
       if (this.#fieldSize !== undefined && this.#fieldSize !== q) {
         throw new RangeError('Supply all Spin comparisons over the same base field');
@@ -151,7 +153,13 @@ export class Comparisons {
       // Reuse the key's exact wire representation, including rational and bigint conversions.
       const value: unknown = JSON.parse(encoded);
       const position = value as SpinPositionData;
-      throw new ComparisonNeeded({ id, kind, position, choices });
+      throw new ComparisonNeeded({
+        id,
+        kind,
+        position,
+        choices,
+        ...(regularDegrees && { regularDegrees }),
+      });
     }
     const result = choices.find((x) => x === pick);
     if (result === undefined) {
@@ -194,14 +202,35 @@ export class Comparisons {
     };
   }
 
-  #transport(data: unknown) {
-    return this.#select('transport', data, signs, this.#choices.transport);
+  // A cycle of length k on a degree-d primary of a degree-e Levi
+  // factor returns on one plane over q^(edk). The signed letters
+  // already record their full degrees in the word.
+  #cycles(
+    primaries: readonly ExchangedSpinStart[],
+    cycles: readonly (readonly number[])[],
+  ): number[] {
+    return primaries.flatMap(({ degree, block }, i) => {
+      const coordinate = this.#source.coordinates[block];
+      if (coordinate === undefined) {
+        return [];
+      }
+      return cycles[i].map((k) => coordinate.degree * degree * k);
+    });
   }
 
-  #regular(data: unknown): PairedSpinTransport {
+  #transport(data: unknown, degrees: readonly number[]) {
+    const residual = this.#source.dimension - 4 * degrees.reduce((sum, k) => sum + k, 0);
+    let planes: readonly number[] | undefined;
+    if (residual === 0 || residual === 1) {
+      planes = degrees;
+    }
+    return this.#select('transport', data, signs, this.#choices.transport, undefined, planes);
+  }
+
+  #regular(data: unknown, degrees: readonly number[]): PairedSpinTransport {
     const select = (kind: Kind) => this.#select(kind, data, signs);
     return {
-      sign: this.#transport(data),
+      sign: this.#transport(data, degrees),
       get positiveFamily() {
         return select('positive-family');
       },
@@ -213,7 +242,12 @@ export class Comparisons {
 
   #mixed(subgroup?: MixedSpinTest): MixedComparisons<ExchangedSpinStart> {
     return {
-      transportTuple: (tuple) => this.#regular({ subgroup, mixed: tuple }),
+      transportTuple: (tuple) =>
+        this.#regular({ subgroup, mixed: tuple }, [
+          ...this.#cycles(tuple.primaries, tuple.sourceCycles),
+          ...tuple.c.flat(),
+          ...tuple.x.flat(),
+        ]),
       complete: (flag) => this.#select('flag-spinor', { subgroup, triangular: flag }, signs),
       completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }),
     };
@@ -229,14 +263,23 @@ export class Comparisons {
       cut: (tuple) => this.#cut(tuple),
       comparisons: this.#mixed(),
       free: {
-        transport: (tuple) => this.#regular({ free: tuple }),
+        transport: (tuple) =>
+          this.#regular({ free: tuple }, this.#cycles(tuple.primaries, tuple.cycles)),
         complete: (flag) => this.#flag({ free: flag }),
       },
       domino: {
         complete: (flag) => this.#flag({ domino: flag }),
-        transport: (tuple) => this.#regular({ domino: tuple }),
+        transport: (tuple) =>
+          this.#regular(
+            { domino: tuple },
+            tuple.twist.cycles.map((c) => c.degree),
+          ),
       },
-      staircaseTransport: (tuple) => this.#transport({ staircase: tuple }),
+      staircaseTransport: (tuple) =>
+        this.#transport({ staircase: tuple }, [
+          ...this.#cycles(tuple.primaries, tuple.sourceCycles),
+          ...tuple.cycles.flat(),
+        ]),
     };
   }
 
@@ -277,7 +320,19 @@ export class Comparisons {
       completeMaximal: (flag) => this.#flag({ maximal: flag }),
       cut: (tuple) => this.#cut(tuple),
       family: (tuple) => this.#select('maximal-family', tuple, signs),
-      transportTuple: (tuple) => this.#transport({ torus: tuple }),
+      transportTuple: (tuple) => {
+        if (tuple.twist) {
+          return this.#transport(
+            { torus: tuple },
+            tuple.twist.cycles.map((c) => c.degree),
+          );
+        }
+        const degrees = [...(tuple.refinement ?? []), ...tuple.cycles.flat()];
+        if (tuple.paired) {
+          degrees.push(...this.#cycles(tuple.paired.primaries, tuple.paired.cycles));
+        }
+        return this.#transport({ torus: tuple }, degrees);
+      },
     };
   }
 }

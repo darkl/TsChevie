@@ -142,6 +142,16 @@ marked domains they describe. Three distinct checks apply to the software.
 | [Triality](triality-character-values.md)                                          | `triality-labels.test.ts` and `triality-ordinary-toral.test.ts` combine generic coefficients, marked ATLAS words, power maps and selected CTblLib rows at elements of orders 13 and 28. Arbitrary torus generators still need a pairing convention.                                                                                                                                                   |
 | [Central covers](e6-cubic-even.md)                                                | `e6-cubic-values.test.ts` compares ordered pure triples and mixed differences with the projective sectors of ²E₆(2). `ordinary-spin-frames.test.ts` checks four graph rows against O₈⁺(3). `ordinary-gspin.test.ts` checks GL₂ and GL₂ product principal series including the mixed order-four column. Degree totals alone do not determine extension signs.                                          |
 
+For marked transports, `ordinary-regular-trace.test.ts` compares the
+degree-ten pair of Ω₅(3) with rows 5 and 6 of CTblLib 1.3.11,
+`U4(2)`, on the two order-twelve classes with centralizer 12.
+`ordinary-half-spin.test.ts` computes the nonlifting degree-40950
+extensions from the two-cycle over the quadratic field. The positive
+extensions at 3 give the pair $7,-11$ on columns 96 and 97 of
+`O8+(3).2_1`. The values swap between the two columns. The checks retain
+the external row and column swaps. The test also checks the symbolic
+sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
+
 ## Remaining work in evaluation order
 
 1. The [matrix comparisons](ordinary-selection.md#matrix-comparisons)

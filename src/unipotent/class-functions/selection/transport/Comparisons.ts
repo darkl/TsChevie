@@ -82,6 +82,7 @@ export function geometricSign(
   residue: number,
   dimension: number,
   block?: SpinDualCoordinate,
+  regularDegrees?: readonly number[],
 ): { q: bigint; sign: Sign | 0 } {
   if (kind === 'determinant-cut' && ('matrix' in data || 'actual' in data) && block !== undefined) {
     const { p, f } = field(data.fieldSize);
@@ -112,6 +113,16 @@ export function geometricSign(
     throw new RangeError('The transporter must be on the selected field branch');
   }
   if (kind === 'transport' && 'factors' in data) {
+    if (
+      regularDegrees &&
+      (regularDegrees.length !== data.factors.length ||
+        data.factors.some(
+          (factor, i) =>
+            factor.kind !== 'plane' || integer(factor.fieldSize) !== q ** BigInt(regularDegrees[i]),
+        ))
+    ) {
+      throw new RangeError('Use the regular planes over their indicated cycle fields');
+    }
     return { q, sign: spinRegularTraceSign(data) };
   }
   if (

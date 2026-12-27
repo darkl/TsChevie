@@ -7,6 +7,7 @@ import {
   type OrdinaryCharacterSelector,
   type OrdinaryExpression,
   type OrdinarySelection,
+  type SpinComparisonGeometry,
 } from '../src/index.js';
 
 function open(quotient: 0 | 1, qMod8: 1 | 3 | 5 | 7 = 3, dimension: number = 8) {
@@ -179,27 +180,106 @@ it('retains the two domino corrections before choosing q on the nonlifting order
     expect(twice(e)).toEqual([-label.sign, -label.sign * (-1) ** label.member]);
   }
 });
-function twice(e: OrdinaryExpression) {
+// CTblLib 1.3.11 ctoorth2.tbl O8+(3).2_1 rows 51/55, columns 96/97.
+// The two orientations and two extensions give the values up to a
+// simultaneous swap. Here the sole prefix is a positive two-cycle.
+it('evaluates the nonlifting 22 column from the F₉ regular reference', () => {
+  const p = ordinaryCharacterSelector({
+    kind: 'half-spin',
+    quotient: 0,
+    dimension: 8,
+    form: 'split',
+    qMod8: 3,
+    coveringSign: 1,
+    volume: 1,
+  });
+  const c = p
+    .classes({ limit: 5000 })
+    .items.find(
+      (c) =>
+        c.domain.kind === 'four-sets' &&
+        c.domain.nonlifting?.orderFourPartition.join() === '2,2' &&
+        c.domain.nonlifting.marks.lift === 1 &&
+        c.domain.nonlifting.marks.spinor === 1,
+    )!;
+  const rows = p
+    .characters({ limit: 5000 })
+    .items.filter(
+      (r) =>
+        r.marks.some(
+          (m) => m.kind === 'packet' && m.coveringSign === 1 && m.label.symbol.join('|') === '1|1',
+        ) && r.marks.some((m) => m.kind === 'clifford' && m.label.kind === 'extension'),
+    );
+  const reference = {
+    cayley: [
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ],
+  };
+  const factor = { kind: 'plane' as const, fieldSize: 9, reference, actual: reference };
+  const actual = rows.map((r) => {
+    const geometry: Record<string, SpinComparisonGeometry> = {};
+    const pair = { characterId: r.id, classId: c.id, spin: { geometry } };
+    for (let j = 0; j < 2; j++) {
+      const request = p.nextComparison(pair)!;
+      expect(request).toMatchObject({ kind: 'transport', regularDegrees: [2] });
+      const wrong = {
+        cayley: [
+          [0, 1],
+          [0, 0],
+        ],
+      };
+      geometry[request.id] = {
+        fieldSize: 3,
+        factors: [{ kind: 'plane', fieldSize: 3, reference: wrong, actual: wrong }],
+      };
+      expect(() => p.expression(pair)).toThrow(/cycle/);
+      geometry[request.id] = { fieldSize: 3, factors: [factor] };
+    }
+    const mark = r.marks.find((m) => m.kind === 'clifford')!;
+    if (mark.kind !== 'clifford' || mark.label.kind !== 'extension') {
+      throw new Error('Expected an extension');
+    }
+    const { sign, member } = mark.label;
+    // The sum is −(1+q), the signed half difference is q²(q−1)/2.
+    expect(twice(p.expression(pair, { limit: 128 }), 2)).toEqual([
+      -sign,
+      -sign,
+      -sign * (-1) ** member,
+      sign * (-1) ** member,
+    ]);
+    return p.specialize(pair, { fieldSize: 3 }).a.coefficients[0];
+  });
+  expect(actual).toEqual(['7', '-7', '-11', '11']);
+});
+
+function twice(e: OrdinaryExpression, dual: 1 | 2 = 1) {
   if (e.value.kind !== 'generic') {
     throw new Error('Expected one position');
   }
   const totals = [Rational.of(0), Rational.of(0)];
+  if (dual === 2) {
+    totals.push(Rational.of(0), Rational.of(0));
+  }
+  expect(e.value.terms.nextOffset).toBeNull();
   for (const t of e.value.terms.items) {
     if (t.phase.kind !== 'half-spin') {
       throw new Error('Expected the quotient torus');
     }
-    // Both logarithms are fourths. The q coefficient is even, so
+    // Logarithms are dual/4 and 1/4. The q coefficient is even, so
     // q ≡ 3 mod 8 determines the entire numerator modulo 16.
     const factor = [0, 0];
     for (const pair of t.phase.pairing) {
-      expect(pair.dual).toEqual({ kind: 'constant', turns: '1/4' });
-      expect(pair.point).toEqual(pair.dual);
+      expect(pair.dual).toEqual({ kind: 'constant', turns: '1/' + 4 / dual });
+      expect(pair.point).toEqual({ kind: 'constant', turns: '1/4' });
       for (const part of pair.factor.terms) {
         factor[part.twicePower / 2] += Number(part.coefficient.coefficients[0]);
       }
     }
     expect(Math.abs(factor[1]) % 2).toBe(0);
-    const turns = factor[0] + 3 * factor[1];
+    const turns = dual * (factor[0] + 3 * factor[1]);
     expect(Math.abs(turns) % 8).toBe(0);
     const multiplier = 2 * (-1) ** (turns / 8);
     for (const term of t.coefficient.terms) {

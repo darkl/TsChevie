@@ -113,12 +113,14 @@ export interface SpinComparisonRequest {
     | 'subgroup-spinor';
   readonly position: SpinPositionData;
   readonly choices: readonly (string | number)[];
+  /** Ordered first-return degrees when the source consists of regular planes. */
+  readonly regularDegrees?: readonly number[];
 }
 
 /** Supply a common transport only when the rational references agree on
  * every contributing tuple. Individual comparisons take precedence. */
 export interface OrdinarySpinChoices {
-  /** Isometries, maximal isotropic bases and linear or Hermitian cuts indexed by request ID. */
+  /** Isometries, Jordan operators, cuts and regular references indexed by request ID. */
   readonly geometry?: Readonly<Record<string, SpinComparisonGeometry>>;
   readonly answers?: Readonly<Record<string, string | number>>;
   readonly transport?: Sign;
