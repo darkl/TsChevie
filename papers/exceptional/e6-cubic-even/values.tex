@@ -1,0 +1,231 @@
+\section{Values of the induced differences}\label{values}
+For \(H=C_S(s)\) the character formula gives
+\begin{equation}\label{transport}
+ F_\lambda(su)=e_L
+ \sum_{\substack{g\in H\backslash S/L\\g^{-1}sg\in\Zc(\Lvi)}}
+       \theta(g^{-1}sg)\,Q_{H,{}^gL}(u),\qquad
+ Q_{H,L}=R_{\Lvi}^{\Hh}(q^2Y)\big|_{\U}.
+\end{equation}
+Here \(\U\) denotes unipotent elements. As in \cite[(7)]{Ad},
+each surviving conjugate Levi lies in \(\Hh\), cancelling the
+denominator. Take fixed double cosets in
+\(W_H\backslash\{w:w\Phi_L\subseteq\Phi_H\}/W_L\) under
+\(w\mapsto\phi_Hw\phi_L^{-1}\) in compatible frames. Each
+gives one rational double coset since its geometric stabilizer
+is a copy of \(\Lvi\). Evaluate the central phase at \(w^{-1}s\).
+The regular origin of the transported seed is intrinsic by
+pinned opposition and the direction is always \(z^\delta\).
+
+\paragraph{Proper centralizers.}
+For \(H\) of type \(2A_2\) take \(q^2Y\). For \(2A_2+A_1\) or
+\(A_2^3\), use the two factors of the embedding. Require both
+regular and multiply \(q^2\omega^k\) by the ordinary Green value
+on the remaining factor at its transported torus. In the isolated
+case project the mark further by killing the remaining axis and
+read \(k\) in powers of \(z^\delta\). For clarity, pull back by the central isogeny
+\(\widehat\Hh\to\Hh\) from the simply connected factors
+times the connected centre. On unipotents lifts are unique.
+Induction commutes here with pullback: the induction variety
+below is a union of right translates of the image of the
+upstairs variety, indexed by
+\(L/\operatorname{im}(\widehat L)\). Indeed lifting the Lang
+condition gives a central defect modulo Lang coboundaries in
+the kernel, represented by a Levi translate by Lang's theorem.
+The image is the quotient by the fixed kernel. Taking its
+invariants averages the trace over that kernel. In the
+induction sum the translates contribute equally by Levi
+conjugacy, cancelling the index in the denominator, and the
+kernel average gives precisely the sum over all lifts with
+denominator \(|\widehat L|\). Only unipotent lifts contribute
+at unipotent arguments. Upstairs the last factor now gives
+ordinary induction from a torus with trivial character.
+The other factors give the indicated cocycle character, since
+the omitted scalar lies in the connected torus of the Levi.
+
+For \(H\) of type \(A_5\) let \(t=1,-1\) be the normalized
+action on the centre of the inducing Levi modulo \(\Zer(\Hh)\).
+With fixed origins the two values are
+\begin{equation}\label{A5}
+ Q_{H,L}(6)=q^2,\qquad Q_{H,L}(3,3)=q^4+tq^5.
+\end{equation}
+Multiply by \(\omega^k\) on the other lifts. This uses the
+actual action on the line even for a unitary factor.
+
+\paragraph{Ambient centralizer.}
+At \(H=S\) let \(w\) be the normalized action on
+\(\Zer(\Lvi)\) in the six-class order of Section~\ref{fold}.
+Use the following matrix of characters \(X\) with columns in
+that order. Its rows correspond to the six orbits of
+Proposition~\ref{classes} in the order given there. Put
+\begin{equation}\label{green}
+\begin{split}
+ X&=\begin{pmatrix}
+ 1&1&-1&-1&1&1\\
+ 1&-1&1&-1&1&-1\\
+ 2&2&0&0&-1&-1\\
+ 2&-2&0&0&-1&1\\
+ 1&-1&-1&1&1&-1\\
+ 1&1&1&1&1&1
+ \end{pmatrix},\\
+ T&=\begin{pmatrix}
+ q^{14}&0&0&0&0&0\\
+ q^{11}&q^{11}&0&0&0&0\\
+ q^{10}(q^2+1)&q^{10}&q^6&0&0&0\\
+ q^9(q^4+1)&q^9&q^5&q^5&0&0\\
+ q^{11}&0&q^5&0&q^3&0\\
+ q^8&q^8&q^4&q^4&0&q^2
+ \end{pmatrix}.
+\end{split}
+\end{equation}
+Then \(Q_{S,L}(u)=(X^{\mathsf t}T)_{w,u}\) on fixed origins,
+repeating each paired column twice. Multiply by \(\omega^k\)
+on the other lifts. The same matrix works for both signs
+of \(\delta\).
+
+\begin{proof}[Derivation of \eqref{A5} and \eqref{green}]
+First suppose the field sufficiently large for
+\cite[Propositions 2 and 3 and their proofs]{DM}. The regular
+cuspidal system in the inducing Levi has normalized function
+\(q^2Y\) since the difference of the regular centralizer
+dimension and the centre dimension is four. There are no
+boundary values by the cubic central action. The generalized
+Green functions are therefore the relative Weyl character
+combinations of normalized intersection cohomology functions.
+A possible scalar on a twisted inducing system is fixed by
+the regular value: the only contributing relative character
+on the regular class is trivial. By Proposition 2 there is just
+one contributing regular class downstairs, necessarily the
+fixed origin by opposition. The value is \(q^2\) for every
+twist. This normalizes the trivial coordinate and rules out
+a twist-dependent scalar. The relative Frobenius acts trivially
+on the Coxeter diagram.
+
+For \(S\) the generalized Springer block and its order are
+\cite[5.1, 5.5--5.6]{L}, with the two simple reflections
+\(\sigma_0,\sigma_3\) corresponding to \(a,b\).
+See also \cite[\S9]{LS}; in particular the nontrivial cubic
+systems with extra negative sign at \(E_6(a_3)\) are cuspidal.
+The block uses trivial sign on the two paired columns.
+Thus the matrix of the six normalized functions is lower
+triangular by support, with the paired columns repeated, by
+the block decomposition of the Green algorithm. Its entries
+are real at the fixed origins by opposition and complex
+conjugation applied to \(Y\). The following computation checks
+both the diagonal normalization and the ordering without
+assuming that a chosen external representative is split in
+the sense of \cite{LS}.
+
+Write \(M\) for the diagonal matrix of reciprocals of the six
+adjoint centralizer orders in Proposition~\ref{classes}, with
+the entries for paired columns doubled. Indeed each lift has
+centralizer three times as large, and there are three equal
+absolute values per triple. Mackey on \(q^2Y\) gives squared
+norm \(n_w/|\Zer(\Lvi)^{wF}|\) after induction and mutual
+orthogonality. The squared norm before induction is just
+\(1/|\Zer(\Lvi)^{wF}|\). Consequently the triangular matrix
+satisfies
+\[
+ T M T^{\mathsf t}
+  =X\diag\left(\frac{1}{n_w\det(q-w)}\right)X^{\mathsf t}.
+\]
+Here \(\det(q-w)\) on the plane is respectively
+\((q-1)^2,(q+1)^2,q^2-1,q^2-1,q^2+q+1,q^2-q+1\).
+Substitution gives \eqref{green} up to column signs, uniquely
+by triangular factorization. For \(A_5\), cancelling the
+common central torus, the same calculation has
+\[
+ X'=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\quad
+ M'=\diag\left(\frac1{q^9(q^2-1)},\frac1{q^5}\right),\quad
+ T'=\begin{pmatrix}q^5&0\\q^4&q^2\end{pmatrix}.
+\]
+The denominators on the right are \(2(q-1),2(q+1)\).
+Here the two partitions are \(33,6\), the usual relative
+type \(A_1\) correspondence.
+
+\paragraph{Fixing the signs.}
+For a regular torus seed, induction on a unipotent argument
+at the fixed origin gives
+\begin{equation}\label{res}
+             Q_{H,L}(u)\equiv R_T^H(1)(u)\pmod3 .
+\end{equation}
+Indeed the two nonfixed source rows give equal values at the
+origin, and induction of the sum gives the signed torus
+value. The sign \(e_L\) cancels. The congruence holds in the
+ring of algebraic integers and both sides are rational integers.
+In \(A_5\) take the two triples of distinct cubic eigenvalues
+in the dual, choosing scalar multiples if necessary. Equivalently
+use any self-twist seed of the given Levi. The normalized torus
+action on the six letters, after removing a scalar \(-1\) in
+the unitary case, acts by 3-cycles or identity on each
+returning block. Indeed it commutes with the translating
+pair of 3-cycles. At the partition \(33\) the ordinary type
+\(A\) Green polynomial at parameter one counts invariant
+three-subsets (the Young permutation character). For a unitary
+torus use the ordinary type \(A\) substitution \(-q\), whose
+sign here is positive since \(15-3\) is even. The parameter
+is one modulo three in either case since the ambient twist on
+an \(A_5\) Levi is the diagram sign on that factor. For the
+block-preserving permutation the count is two modulo three,
+for the block-exchanging permutation it is zero. On the relative
+line \(t\) is the block sign times the diagram sign. This
+selects \(q^4+tq^5\).
+
+For \(S\) use the six matched tori of a split \(D_4\) series.
+To reproduce the comparison with \cite{Ma,GC}, take the six
+four-space torus rows in Section~\ref{fold}, multiplying their
+order polynomials by \((q-\delta)^2\) to select the ambient
+Green rows. At \(q=1\bmod3\) their residues at the six
+columns are
+\[
+ \begin{pmatrix}
+ 0&0&0&0&1&1\\0&0&0&2&2&1\\0&2&0&1&2&1\\
+ 0&0&2&1&1&1\\0&0&0&0&1&1\\0&0&0&2&2&1
+ \end{pmatrix}.
+\]
+At \(q=-1\bmod3\) interchange rows \(1,2\), \(3,4\), \(5,6\)
+in this display. These are exactly \(X^{\mathsf t}T\bmod3\).
+They fix every sign except the first. They also distinguish
+the two-dimensional Springer labels: exchanging them in the
+triangular calculation fails in column four even allowing
+a sign. For the first column use the trivial \(D_4\) label
+(slot 12). Its row of \(U\) is constant one and is perpendicular
+to both repeated-row differences. By Proposition~\ref{coeff}
+its Fourier row is the projection onto the six induced rows,
+so its first value is \(\pm\sum_w (X^{\mathsf t}T)_{w,1}/n_w
+=\pm q^8\). Its parent value modulo three is \(1\): explicitly
+take the ordinary Green rows fused from \emph{all} thirteen
+\(D_4\) tori as above and sum with weights \(1/|C_{W_D}(w)|\).
+This is the trivial-label parent by Jordan decomposition;
+the rank sign is positive. Substituting \(q=\delta\bmod3\)
+after summation gives \(1\) for both signs. The fixed-origin
+congruence of this constituent with its parent forces \(+q^8\).
+This last comparison matters because every individual torus
+entry in that column vanishes modulo three.
+
+\paragraph{Removal of the field bound.}
+We give details since the large-field hypothesis for a
+disconnected centre in \cite{DM} affects both groups.
+For arbitrarily large primes \(\ell\equiv1\) modulo a common
+multiple of the frame and component orders, replace \(F\)
+by \(F^\ell\). The signed base change of \cite[\S2]{Co}
+agrees on small-group elements modulo a prime above \(\ell\)
+with the original function. Indeed the extension value at
+\(g\sigma\) equals the original value at \(g\), and inserting
+the commuting order-\(\ell\) operator changes a trace by zero
+modulo that prime. Extend linearly on class functions, clearing
+fixed denominators. Theorem 1.2 there commutes this operation
+with induction. On the large Levi we may replace base change
+by the function \(q^{2\ell}Y_\ell\): it is \(F\)-invariant
+and agrees modulo the prime on small elements. Regular origins
+remain origins by opposition, and Lang marks are raised to
+the power \(\ell\). To justify the replacement, in the matrix
+of induction at a small element the coefficients are constant
+on \(F\)-orbits by parabolic independence, and integral locally
+at \(\ell\) by character expansion and \cite[Lemma 2.1]{Co}.
+Sum over elements of the large Levi. Nonfixed orbits have
+length \(\ell\) and fixed terms give the asserted congruence.
+Applying the large-field formulas now gives the displayed
+polynomials at \(q\) modulo every such prime, since
+\(q^\ell\equiv q\). The values are therefore equal in
+characteristic zero.
+\end{proof}

@@ -1,0 +1,111 @@
+\section{Inducing the cubic differences}\label{induction}
+
+Only a small induction problem remains after \eqref{four}.
+Let \(\Lvi\) be the Levi on \(J=\{1,3,5,6\}\), allowing any
+rational conjugate. Its relative Weyl group is \(W(G_2)\),
+with generators \(a\) from adjoining node 2 and \(b\) from
+adjoining node 4, the respective longest elements times the
+longest element on \(J\). Graph acts trivially on this group.
+Write \(\widetilde\Lvi=\Lvi\Zc(\Cg)\). Write \(Y\) for the
+function on \(L\) supported on regular unipotents with value
+\(\omega^k\) at mark \(\Delta^k\) from the fixed origin.
+The direction is the same in all Levi subgroups, by \(z^\delta\).
+We have \(\Zc(\Lvi)=\Zer(\Lvi)\times\br z\).
+
+\begin{lemma}\label{seed}
+Each split row sum for \(L\) comes from a signed single torus
+row \(e_L R_{\T}^{\widetilde\Lvi}(\lambda)\), with
+\(e_L=\eps_L\eps_T\), where \(\eps\) denotes split-rank parity.
+There is one such sum per character \(\theta\) of \(\Zc(\Lvi)^F\).
+Its Fourier row is
+\[
+             D_{L,\theta}(cu)=e_L\theta(c)q^2Y(u)
+             \qquad(c\in\Zc(\Lvi)^F,\ u\text{ unipotent}),
+\]
+zero elsewhere. It has zero Lusztig restriction to every proper
+rational Levi in \(\Lvi\).
+\end{lemma}
+\begin{proof}
+In the dual regular embedding the order-three translation
+fixing the series must be realized by a Weyl element in both
+\(A_2\)'s. Indeed the component of the Levi centre is detected
+on either scalar axis, so that the central kernel of the dual
+derived cover projects nontrivially to both factors. Equivalently
+the two pairs of entries of \(v\) on \(J\) each give a
+nonzero relation modulo three on the corresponding Cartan
+matrix. Lifting the dual point to scalar times a pair of
+\(\SL_3\)'s, the two eigenvalue multisets must therefore each
+be invariant under multiplication by a primitive cube root.
+Each consists of three distinct entries, so the dual point is
+regular. Jordan decomposition gives the indicated signed row.
+
+By Proposition~\ref{classes} applied in \(L\) the eigenspace
+is supported on central multiples of the regular triple,
+hence has dimension one for each \(\theta\). The Clifford
+basis gives the asserted bijection. The centralizer has size
+\(|\Zc(\Lvi)^F|q^4\), so the norm gives absolute value \(q^2\).
+At the fixed regular origin the two nonfixed constituents have
+equal values, all integral by the odd-power argument. Hence
+the Fourier value agrees modulo three with the sum, which is
+\(e_L\) since the regular Green value is one. This gives the
+sign. Finally every proper Levi loses the cubic component.
+Lusztig restriction intertwines the diagonal actions, by
+choosing representatives in the smaller regular embedding
+and using functoriality. Its target eigenspace is zero.
+\end{proof}
+
+For a rational embedding and seed, modulo \(S\)-conjugacy, set
+\[
+       F_\lambda=R_{\Lvi}^{\Sg}D_{L,\theta}
+          =\sum_\chi c_{\chi\lambda} D_\chi .
+\]
+The subscript remembers the seed modulo quotient twists.
+The following procedure computes precisely the terms needed
+for each \(\chi\). It avoids any arbitrary choice of extension
+of a cuspidal local system to its normalizer.
+
+\begin{proposition}\label{coeff}
+Let \(K_\lambda\) be the rational normalizer of the seed
+modulo \(L\). The coefficient columns are orthogonal, with
+squared lengths \(|K_\lambda|\). Their entries are integers.
+They vanish outside the ambient series of the inducing dual
+point, taken modulo quotient twists. Within that series,
+write \(P_D(T,i)\) for the multiplicity of label \(i\) in the
+ordinary unipotent torus row of the dual centralizer, using
+the dual torus of the given embedding. Then
+\begin{equation}\label{congr}
+   c_{i\lambda}\equiv e_L\eps_C\eps_D P_D(T,i)\pmod3 .
+\end{equation}
+Here \(D\) includes the full central torus in \(\Cg^*\).
+\end{proposition}
+\begin{proof}
+By Mackey and Lemma~\ref{seed} the scalar products are zero
+between distinct seeds and \(3|K_\lambda|\) on the diagonal.
+A normalizer stabilizing the central character fixes the
+regular origin, since it can be represented on root subgroups
+by a based permutation and rational inner conjugation.
+We use \cite[Theorems 1.1 and 1.2]{Co}, including at \(q=2\).
+
+The multiplicity of the zeroth ambient constituent in the
+induced Fourier row belongs to \(\Z[\omega]\). Pinned opposition
+after inversion intertwines induction: inversion acts on
+characters by conjugation, which commutes with Lusztig
+induction by the rational two-variable trace formula. The
+ambient Chevalley involution restricts in a transported frame
+to the Levi Chevalley involution, up to rational inner
+conjugacy. The parabolic choice is immaterial. Thus the two
+nonfixed source constituents have equal multiplicity at this
+ambient constituent. This proves integrality and gives agreement
+modulo three with induction of the sum.
+
+Induction of the sum is restriction of the corresponding
+induction in the regular embedding \cite[Proposition 10.10]{Bo}. The latter
+is a single signed torus row by transitivity. Only one twist
+of a split parent can occur in that series: twists preserving
+the semisimple label form exactly the order-three group already
+fixing the parent. Jordan decomposition gives \eqref{congr}.
+For the support assertion one also needs exclusion of nonzero
+multiplicities cancelling in the sum. This follows by preservation
+of rational series under Lusztig induction \cite[Proposition 11.7 and Theorem 11.10]{Bo},
+since each source constituent belongs to the projected series.
+\end{proof}

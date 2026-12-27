@@ -43,7 +43,8 @@ const coordinate = I.map((r) => r.map((a) => Poly.of(a)));
 // Compute xᵗ(qD-I) once for an entire rational normalizer orbit. Clear
 // the geometric-series denominator but keep the cubic lattice factor.
 // Contract against just the 72 possible root rows of transported points.
-function pairing(x: E6Chart, y: E6Chart) {
+/** Pair integral torus weights with a chart, retaining fixed lattice denominators. */
+export function pairing(x: E6Chart, y: E6Chart) {
   const scale = x.denominator.coefficient(x.denominator.degree);
   const cancel = x.denominator.divExact(scale);
   const denominator = y.denominator.mul(scale);
@@ -105,10 +106,16 @@ function pairing(x: E6Chart, y: E6Chart) {
   };
 }
 
-function central(row: E6Character, column: E6JordanClass, delta: 1 | -1, project: boolean) {
+/** Ambient parent before applying its central linear character. */
+export function central(
+  row: Pick<E6Character, 'indices'>,
+  column: E6JordanClass,
+  delta: 1 | -1,
+  project: boolean,
+) {
   const slot = row.indices[0];
   if (column.domain.type === 'E6') {
-    const data = adjointE6Green(row.domain.field.form);
+    const data = adjointE6Green(column.domain.field.form);
     const value = Value.of(data.values[slot][column.columns[0]]);
     if (!project) {
       return value;

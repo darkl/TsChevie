@@ -1,11 +1,11 @@
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
+import { multiply, transpose, integerInverse, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { cartesian } from '../f4/Factors.js';
 import { adjointE6Green } from './Green.js';
-import { e6Frame, tensor, type E6Character, type E6JordanClass } from './Jordan.js';
+import { e6Frame, tensor, type E6Weight, type E6JordanClass } from './Jordan.js';
 import type { E6ParameterDomain } from './Parameters.js';
 import { e6Weyl } from './Weyl.js';
 
@@ -15,13 +15,19 @@ interface Torus {
   readonly rows: readonly number[];
   readonly denominator: number;
 }
-const cache = new WeakMap<E6ParameterDomain, readonly Torus[]>();
+const dualCache = new WeakMap<E6ParameterDomain, readonly Torus[]>();
+const primalCache = new WeakMap<E6ParameterDomain, readonly Torus[]>();
 
 // One word in the first component of each cycle represents the
 // corresponding return class. Its rational Weyl group is the centralizer
 // of the return, regardless of the number of components in that cycle.
-function tori(label: E6Character | E6JordanClass) {
+/** Embedded torus actions, local rows and rational Weyl denominators. */
+export function tori(label: E6Weight | E6JordanClass): readonly Torus[] {
   const { domain } = label;
+  let cache = primalCache;
+  if ('indices' in label) {
+    cache = dualCache;
+  }
   const known = cache.get(domain);
   if (known !== undefined) {
     return known;
@@ -36,6 +42,9 @@ function tori(label: E6Character | E6JordanClass) {
     let action: Matrix = multiply(wordMatrix(W, word), F);
     if (domain.side === 'character') {
       action = transpose(action);
+    } else if ('indices' in label) {
+      // In the projected adjoint coordinates the invariant pairing is K⁻¹.
+      action = integerInverse(action);
     }
     const order = characteristicPolynomial(action);
     const ambient = torusOrders.findIndex((t) => t.equals(order));
@@ -129,8 +138,8 @@ function columns(c: E6JordanClass) {
   return result;
 }
 
-const rowTerms = new WeakMap<E6Character, readonly { torus: Torus; weight: Rational }[]>();
-function expansion(r: E6Character) {
+const rowTerms = new WeakMap<E6Weight, readonly { torus: Torus; weight: Rational }[]>();
+function expansion(r: E6Weight) {
   const cached = rowTerms.get(r);
   if (cached !== undefined) {
     return cached;
@@ -163,7 +172,7 @@ export function ambientProjection(slot: number, c: E6JordanClass): Value {
 }
 
 /** Jordan torus sum with the two connected Weyl denominators retained. */
-export function properProjection(row: E6Character, column: E6JordanClass, add: E6Sink): void {
+export function properProjection(row: E6Weight, column: E6JordanClass, add: E6Sink): void {
   const { green } = adjointE6Green(row.domain.field.form);
   const { matrix } = e6Weyl();
   for (const { torus: t, weight } of expansion(row)) {

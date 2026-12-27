@@ -57,6 +57,7 @@ function arms(c: RootDatumSubcoset): 1 | 2 | 3 {
 interface Orbit {
   readonly centre: E6Centre;
   readonly counts: readonly Poly[];
+  readonly lifted?: readonly Poly[];
   readonly generator?: number;
   readonly normalizer?: readonly number[];
 }
@@ -81,6 +82,16 @@ function isolatedCosets(domain: E6ParameterDomain, cubic: boolean): readonly (0 
       return ([0, 1, 2] as const)[((exponent % 3) + 3) % 3];
     }),
   );
+}
+
+const liftable = new WeakMap<E6ClassFamily, Count>();
+/** Count projected parameters with trivial central obstruction, before adding Jordan labels. */
+export function imageCount(c: E6ClassFamily): Count {
+  const count = liftable.get(c);
+  if (count === undefined) {
+    throw new RangeError('Expected a catalogued adjoint E6 parameter');
+  }
+  return count;
 }
 
 function build(field: AdjointE6Field): AdjointE6Catalog {
@@ -155,14 +166,18 @@ function build(field: AdjointE6Field): AdjointE6Catalog {
         }),
       );
     } else {
-      classes.push(
-        Object.freeze({
-          ...domain,
-          side: 'class',
-          isolatedCosets: isolatedCosets(domain, cubic),
-          classSize: new Count(index, componentOrder),
-        }),
-      );
+      const family: E6ClassFamily = Object.freeze({
+        ...domain,
+        side: 'class',
+        isolatedCosets: isolatedCosets(domain, cubic),
+        classSize: new Count(index, componentOrder),
+      });
+      let count = multiplicity;
+      if (cubic) {
+        count = new Count(orbit.lifted![branch], (3 * normalizer.length) / componentOrder);
+      }
+      liftable.set(family, count);
+      classes.push(family);
     }
   }
   for (const { face, column, row, exceptional } of e6Strata()) {

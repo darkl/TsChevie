@@ -38,8 +38,22 @@ function centre(flat: E6Flat, selector: number) {
     roots = group.coroots;
   }
   const equations = flat.base.map((i) => roots[i]);
-  if (selector > 0) {
-    equations.push(...matrix(selector).map((row, i) => row.map((a, j) => a - Number(i === j))));
+  if (selector > 0 || selector < -1) {
+    // Negative selectors below -1 pull the adjoint fixed locus back
+    // along the Cartan isogeny. A translating Weyl element may move
+    // the lift by a central point, so impose (g-I)K, not g_sc-I.
+    let action: Matrix;
+    if (selector < -1) {
+      action = matrix(-selector - 1);
+    } else {
+      action = matrix(selector);
+    }
+    const extra = action.map((row, i) => row.map((a, j) => a - Number(i === j)));
+    if (selector < -1) {
+      equations.push(...multiply(extra, group.cartan));
+    } else {
+      equations.push(...extra);
+    }
   }
   const { right, rank, diagonal } = smithNormalForm(equations, 6);
   const basis = freezeMatrix(toNumbers(right));
@@ -135,23 +149,25 @@ function stratify(face: E6Return) {
   // each point. Distinct fixed loci on the open stratum are disjoint.
   const exceptional = cyclicStabilizers(face.rational).flatMap((group) => {
     const p = elements[group.generator].permutation;
-    const fixed = open(
-      face,
-      stable.filter((f) => preserves(f, p)),
-      group.generator,
-    );
+    const invariant = stable.filter((f) => preserves(f, p));
+    const fixed = open(face, invariant, group.generator);
     if (fixed.counts[0].isZero && fixed.counts[2].isZero) {
       return [];
     }
-    return [{ ...group, ...fixed }];
+    const pulled = open(face, invariant, -1 - group.generator);
+    return [{ ...group, ...fixed, lifted: pulled.counts }];
   });
   const generic = (i: number) =>
     exceptional.reduce((s, f) => s.sub(f.counts[i].mul(f.conjugates.length)), column.counts[i]);
+  const lifted = row.counts.map((p, i) =>
+    exceptional.reduce((s, f) => s.sub(f.lifted[i].mul(f.conjugates.length)), p),
+  );
   return {
     face,
     row,
     column: {
       ...column,
+      lifted,
       counts: [generic(0), column.counts[1], generic(2), column.counts[3]] as Counts,
     },
     exceptional,

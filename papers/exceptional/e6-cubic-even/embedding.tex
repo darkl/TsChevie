@@ -1,0 +1,153 @@
+\section{The two quotients of the regular embedding}
+
+Let \(\Sg,\Ag\) be simply connected and adjoint respectively,
+and let \(\Cg\) be the regular embedding with the following
+root datum. Plain letters denote fixed points. In Bourbaki
+order set \(K\) equal to the Cartan matrix and put
+\(v=(1,0,-1,0,1,-1)^{\mathsf t}\).
+The root and coroot matrices are \([K\ v]\) and \([I\ 0]\).
+The normalized Frobenius on the first six coordinates is the
+identity or graph involution, with sign \(\delta\) on the last.
+Use character rows, cocharacter columns and additive turns of
+odd order. Define
+\[
+ j(a)=(-av,3a),\qquad \nu(y,b)=b,\qquad
+ \pi(y,b)=Ky+bv,\qquad z=(v/3,0).
+\]
+Here \(\nu\) is the quotient by the derived group and \(\pi\)
+the map to the adjoint group. Indeed \(Kv=3v\), \(j\) is
+primitive and the six simple roots span a saturated lattice
+(the determinants include \(3\) and a unit). Thus \(j\) is the
+connected centre, \(\Sg=\ker\nu\), and \(j(-1/3)=z\) generates
+\(\Zc(\Sg)\). Write \(B=\frac1N\Z/\Z\). Lang's theorem gives
+\[
+ C/S=B,\qquad C/j(B)=A,\qquad
+ P:=\pi(S)=S/\Zc(\Sg)^F,\qquad A/P=B/3B.
+\]
+For \(d=1\), \(S\to A\) is an isomorphism and \(C=S\times j(B)\).
+Henceforth \(d=3\). Then \(P\) is the simple image. At \(q=2\)
+in the twisted case the three groups \(P,A,S\) are respectively
+\({}^2E_6(2),{}^2E_6(2).3,3.{}^2E_6(2)\). The algebraic
+cover does not include the exceptional multiplier of 2-power order.
+
+\paragraph{Weights and phases.}
+The dual root matrices are interchanged. The projection
+\(\Cg^*\to\Sg^*\) drops the last coordinate, with
+\(\Sg^*\) adjoint. Lift a rational dual semisimple orbit to
+\(\tilde x=(x,r)\) in the dual torus of \(\Cg\). In matched
+frames let \(D=qF_T-I\) on the full lattice, so that
+\(\tilde xD\) and \(Dy\) are integral. An ambient torus term
+has phase \(\e(\tilde x D y)\). In particular the central weight
+and the character of the covering kernel are
+\begin{equation}\label{wt}
+ b_{\tilde x}=\delta N(3r-xv)\pmod N,\quad
+ \chi(j(a))/\chi(1)=\e(b_{\tilde x}a),\quad
+ \chi(z)/\chi(1)=\omega^{-b_{\tilde x}} .
+\end{equation}
+This follows by pairing with \(j(a)\) in any torus of the
+series. The \(N\) quotient twists \(\e(k\nu)\) translate \(r\)
+by \(\delta k/N\) and \(b_{\tilde x}\) by \(3k\). Only the
+order-three subgroup can stabilize a row. Keep the root
+transporter on its unipotent label in this test.
+
+\paragraph{Parent rows.}
+Use a rational semisimple class of \(\Cg^*\) and a unipotent
+label of its connected centralizer. Equations (5)--(8) of
+\cite{Ad} apply with the seven-dimensional frames. Here are
+the reasons for this transfer.
+\begin{itemize}
+\item Both centres in the regular dual pair are connected. Semisimple
+centralizers are connected as both derived groups are simply
+connected. The ordinary Green factors and torus multiplicities
+are invariant under central isogenies and adjoining central tori.
+Keep the central dimensions in the ranks and phases.
+\item Central series are linear twists of unipotent characters,
+which inflate from \(A\) by \(\pi\). In particular the isolated
+cubic term uses the mark of the projected element.
+Type \(A\) products, including the isolated dual centralizer,
+have uniform rows by \cite[Lemma 2.4.18 and (2.5.10)]{GM}.
+\item For proper dual \(D_4,D_5\) use the same signed
+Lusztig induction from the corresponding Levi, twisting by its
+central dual point on the full lattice. The unipotent characters
+of each Levi inflate from the corresponding Levi in \(\Ag\).
+The relative induction matrices are unchanged since Lusztig
+induction commutes with this inflation. Equivalently, apply
+the character formula to the regular embedding as in
+\cite[\S\S10--11]{Bo}. The proof by central support of
+\cite[Proposition 4.1]{Ad} now gives the same sum over
+embeddings. The only possible connected centralizers containing
+this Levi are again \(D_4,D_5,E_6\).
+\end{itemize}
+Thus all parent values are available including those with
+\(b_{\tilde x}\ne0\bmod3\). The shorter two-coordinate phases
+of the adjoint group alone do not encode these rows.
+
+\section{Restriction and rational orbits}
+
+Use one representative of each quotient-twist orbit in
+\(\Irr C\). Cyclic Clifford theory makes restriction to \(S\)
+multiplicity free, with one constituent or three according
+as the stabilizer has order one or three. Indeed invariant
+irreducibles extend to their inertia group since its quotient
+is cyclic. Frobenius reciprocity gives the restriction norm
+as the twist stabilizer size and distinguishes different
+orbits. For \(P\) retain exactly \(b_{\tilde x}=0\bmod 3\).
+Equivalently take orbits of the three linear twists of \(A\)
+and restrict to \(P\). To see this, translate \(b_{\tilde x}\)
+to zero modulo \(N\) and observe that the three choices differ
+by characters of \(A/P\).
+
+\paragraph{Class fusion.}
+For \(g\in S\), its \(C\)-class gives one or three \(S\)-classes
+according as \(\nu(C_C(g))\) is \(B\) or \(3B\). In the second
+case label the three classes by conjugating an origin by
+\(t^k\), \(k\bmod3\), where \(\nu(t)=1/N\). Denote this
+permutation by \(\Delta^k\). One may choose \(t\) in a rational
+maximal torus. The Lang defect of \(t j(-1/(3N))\in\Sg\) is
+\(z^\delta\). This specifies the direction in every centralizer.
+To pass to \(P\) quotient \(S\)-classes by multiplication by
+\(z\), transporting their unipotent labels as well. To pass from
+\(C\) to \(A\) quotient by multiplication by \(j(B)\).
+In the reverse direction an \(A\)-class lifts to \(S\) precisely
+if the value of \(\nu\) on any \(C\)-lift belongs to \(3B\).
+Subtract the corresponding central lift of that value and
+keep all three possible translates before fusing. These rules
+follow by taking preimages under the quotient maps.
+
+\paragraph{Canonical origins.}
+Let \(\iota(g)=\gamma(g^{-1})\), where \(\gamma\) is the pinned
+graph involution acting by inversion on the extra torus.
+It commutes with \(F\) and reverses \(\Delta\).
+It fixes every split \emph{row sum}. Indeed the longest
+element times graph acts as \(-1\) on the full torus.
+In transported coordinates its Weyl representative commutes
+with Frobenius (the pinned lifts obey the Weyl relations in
+characteristic two). Thus graph followed by inversion preserves
+all torus characters under transport, and all Deligne--Lusztig
+rows. This also follows from functoriality and conjugation of
+the inducing character. In the series admitting splitting,
+listed below, the columns of multiplicities in those rows
+are distinct. For type \(A\) this is uniformity, and for
+\(D_4,{}^3D_4\) it follows directly from the torus matrices
+of \cite{Ad}. Hence each corresponding parent character is
+fixed. The same argument applies to a regular torus series
+of a Levi with its own opposition involution.
+
+On each constituent triple take the unique \(\iota\)-fixed
+member as origin. The same convention works on a split class
+triple whenever its parent is fixed. There is an exception
+for the isolated three-factor centralizer where we use
+coordinates below. Label constituents by
+\(\chi_j(g)=\chi_0(t^{-j}gt^j)\), and put
+\begin{equation}\label{four}
+ D_\chi=\sum_{j=0}^2\omega^j\chi_j,\quad
+ D_\chi(\Delta^k g)=\omega^kD_\chi(g),\quad
+ \chi_j(g)=\frac{\chi(g)+\omega^{-j}D_\chi(g)+
+                 \omega^j D_\chi(\iota g)}{3}.
+\end{equation}
+The last term uses the opposite Fourier row, with the
+semisimple character unchanged. Complex conjugation of the
+entire value would generally invert the central character.
+The functions \(D_\chi\) vanish off split triples and are
+orthogonal of squared norm three. Their span is the indicated
+eigenspace of class functions by Clifford theory.

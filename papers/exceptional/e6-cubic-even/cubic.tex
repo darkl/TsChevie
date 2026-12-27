@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cubic descent for the E6 groups in even characteristic}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{\mathbf G}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\U}{\mathcal U}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\om}{\omega}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathbf D}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\reg}{\mathrm{reg}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\e}{\mathrm e}
+\title{Cubic descent for the groups of type \(E_6\)\\in even characteristic}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent
+Put \(q=2^f\), \(f\ge1\), and \(\delta=1,-1\) for the split
+and twisted groups respectively. Write \(N=q-\delta\),
+\(d=(3,N)\), \(\e(a)=\exp(2\pi\ii a)\) and \(\omega=\e(1/3)\).
+We use the adjoint calculation of \cite{GH,Ad}. A regular
+embedding gives the sums of the constituents and supplies
+the missing central characters. The main issue is to separate
+the constituents on rational classes, with coherent origins on
+both sides of the table. Equations \eqref{wt}, \eqref{four},
+\eqref{transport}, \eqref{projection} and \eqref{difference}
+give the evaluation in that order.
+\input{embedding}
+\input{classes}
+\input{induce}
+\input{fold}
+\input{values}
+\input{finish}
+\input{checks}
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Ad} \emph{Ordinary characters of the adjoint groups of type
+\(E_6\) in even characteristic}, companion note, revision
+\texttt{77f2eac4dc2b}, especially Sections 1--5.
+\bibitem{GH} M. Geck, with an appendix by J. Hetz,
+On the character tables of the finite reductive groups
+\(E_6(q)_{\rm ad}\) and \({}^2E_6(q)_{\rm ad}\),
+\href{https://arxiv.org/abs/2403.02434}{arXiv:2403.02434}.
+\bibitem{GM} M. Geck and G. Malle, \emph{The Character Theory of Finite
+Groups of Lie Type: A Guided Tour}, Cambridge University Press, 2020.
+\bibitem{Bo} C. Bonnaf\'e, \emph{Sur les caract\`eres des groupes
+r\'eductifs finis \`a centre non connexe. Applications aux groupes
+sp\'eciaux lin\'eaires et unitaires}, Ast\'erisque 306 (2006),
+\href{https://arxiv.org/abs/math/0504078}{arXiv:math/0504078}.
+\bibitem{LS} F. L\"ubeck and T. Shoji, Generalized Green functions
+and unipotent classes for finite reductive groups, IV,
+\href{https://arxiv.org/abs/2408.16960}{arXiv:2408.16960}.
+\bibitem{Lu} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/CentSSClasses/}{Centralizers
+of semisimple elements in finite groups of Lie type},
+files \texttt{SemisimpleClassInfo} for \texttt{E6ad}, \texttt{E6sc},
+\texttt{2E6ad}, \texttt{2E6sc}.
+\bibitem{Ma} G. Malle, Green functions for groups of type \(F_4\) and
+\(E_6\) in characteristic 2, Comm. Algebra 21 (1993), 747--798.
+\bibitem{GC} GenericCharacterTables.jl,
+\href{https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Greenfunctions}{Green
+functions}, \texttt{E6p2.jl} and \texttt{2E6p2.jl}, revision
+\texttt{7b4e6e01d007}.
+\bibitem{Co} S. Cotner, Base change and the Mackey formula in
+Deligne--Lusztig theory, \href{https://arxiv.org/abs/2609.22331}{arXiv:2609.22331}.
+\bibitem{DM} F. Digne and J. Michel, Formulae for two-variable
+Green functions, \href{https://arxiv.org/abs/2102.04055}{arXiv:2102.04055}.
+\bibitem{L} G. Lusztig, On the generalized Springer correspondence,
+\href{https://arxiv.org/abs/1608.02223}{arXiv:1608.02223}.
+\bibitem{Deg} F. L\"ubeck,
+\href{https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/DegMult/}{Character
+degrees and multiplicities}, \texttt{PhiDegreesAndMultiplicities}
+for adjoint, simply connected and simple \(E_6\) at \(4\bmod6\)
+and \({}^2E_6\) at \(2\bmod6\).
+\bibitem{CT} GAP Character Table Library 1.3.11,
+\texttt{ctotwis2.tbl}, \texttt{2E6(2)} (ATLAS), projective
+characters for \texttt{3.2E6(2)} (F. L\"ubeck, 2005).
+\end{thebibliography}
+\end{document}

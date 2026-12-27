@@ -52,9 +52,24 @@ export interface AdjointE6JordanCatalog extends Omit<AdjointE6Catalog, 'classes'
   readonly characters: readonly E6Character[];
 }
 
-const factors = new WeakMap<E6Character | E6JordanClass, readonly E6Factor[]>();
+/** A Jordan label in the dual frame before restriction to a central kernel. */
+export interface E6Weight {
+  readonly domain: E6ClassFamily | E6CharacterSeries;
+  readonly indices: readonly number[];
+}
+const factors = new WeakMap<E6Weight | E6JordanClass, readonly E6Factor[]>();
+/** Attach the connected unipotent factors before taking a quotient by twists. */
+export function connectedWeight(
+  domain: E6ClassFamily,
+  indices: readonly number[],
+  frame: readonly E6Factor[],
+): E6Weight {
+  const label = Object.freeze({ domain, indices: Object.freeze(indices) });
+  factors.set(label, frame);
+  return label;
+}
 /** Resolve the embedded local factors belonging to a public row or class. */
-export function e6Frame(label: E6Character | E6JordanClass): readonly E6Factor[] {
+export function e6Frame(label: E6Weight | E6JordanClass): readonly E6Factor[] {
   const result = factors.get(label);
   if (result === undefined) {
     throw new RangeError('Expected an E6 label from adjointE6JordanCatalog');
@@ -74,10 +89,21 @@ export function tensor(
 
 // On split D4 the principal Green columns distinguish every rational
 // class except the regular pair. A cubic stabilizer fixes both of those.
-function triality(f: E6Factor, image: readonly number[]) {
+function triality(f: E6Factor, image: readonly number[], dual: boolean) {
   const { model } = f;
   const { green } = model;
   const permutation = model.tori().map((t) => model.greenIndex(t.word.map((i) => image[i])));
+  if (dual) {
+    return model.rowLabels.map((_, i) => {
+      const target = model.rowLabels.findIndex((_, k) =>
+        permutation.every((r, h) => model.traces[r][k] === model.traces[h][i]),
+      );
+      if (target < 0) {
+        throw new Error('Triality did not preserve the D4 torus multiplicities');
+      }
+      return target;
+    });
+  }
   return model.classLabels.map((label, i) => {
     if (label.startsWith('62(')) {
       return i;
@@ -92,7 +118,8 @@ function triality(f: E6Factor, image: readonly number[]) {
   });
 }
 
-function rotation(domain: E6ClassFamily, frame: readonly E6Factor[]) {
+/** Component action on connected unipotent classes or partition labels. */
+export function rotation(domain: E6ClassFamily, frame: readonly E6Factor[], dual = false) {
   const { component, centralizer } = domain;
   if (component === undefined || domain.armOrder === 3) {
     return (indices: readonly number[]) => indices;
@@ -103,7 +130,7 @@ function rotation(domain: E6ClassFamily, frame: readonly E6Factor[]) {
     return roots.findIndex((t) => t.every((a, j) => v[j] === a));
   });
   if (domain.type === 'D4') {
-    const permutation = triality(frame[0], image);
+    const permutation = triality(frame[0], image, dual);
     return (indices: readonly number[]) => [permutation[indices[0]]];
   }
   const targets = frame.map((f) =>
@@ -112,13 +139,14 @@ function rotation(domain: E6ClassFamily, frame: readonly E6Factor[]) {
   return (indices: readonly number[]) => targets.map((j) => indices[j]);
 }
 
-function jordan(domain: E6ClassFamily) {
+/** Choose connected columns with their component orbit, optionally retaining every transported label. */
+export function jordan(domain: E6ClassFamily, unfold = false) {
   const frame = e6Factors(domain);
   const rotate = rotation(domain, frame);
   const classes: E6JordanClass[] = [];
   const seen = new Set<string>();
   for (const columns of cartesian(frame.map((f) => f.model.classLabels.length))) {
-    if (seen.has(columns.join())) {
+    if (!unfold && seen.has(columns.join())) {
       continue;
     }
     const image = rotate(columns);
@@ -198,7 +226,7 @@ export function adjointE6JordanCatalog(field: AdjointE6Field): AdjointE6JordanCa
   if (result === undefined) {
     result = Object.freeze({
       ...catalog,
-      classes: Object.freeze(catalog.classes.flatMap(jordan)),
+      classes: Object.freeze(catalog.classes.flatMap((c) => jordan(c))),
       characters: Object.freeze(catalog.series.flatMap(ordinary)),
     });
     catalogs.set(catalog, result);

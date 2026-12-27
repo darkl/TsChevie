@@ -1,0 +1,177 @@
+\section{Matching the seeds within a dual series}\label{fold}
+Here is a small Weyl calculation implementing
+Proposition~\ref{coeff}. Let \(x\) be the projected rational
+dual point and \(W_D\) the Weyl group of its connected
+centralizer. Use a common based frame. The quotient
+\(\Omega=W_x/W_D\) embeds in the cubic kernel of the simply
+connected dual cover by lifting the point and comparing
+translates. Equivalently in \(\Cg^*\) the difference is
+a translation in the last coordinate by a third. The kernel
+is exactly \(W_D\) by connectedness upstairs. Frobenius is
+trivial on this quotient as \(q\delta=1\bmod3\). Every fixed
+component has a rational representative by Lang's theorem.
+Thus splitting requires \(|\Omega|=3\) and precisely the
+\(\Omega\)-invariant unipotent labels split. The action on
+labels is diagram transport, by equivariance of the torus
+multiplicities which distinguish them.
+
+\begin{theorem}\label{folded}
+The possibilities in even characteristic, omitting tori,
+and the numbers of split labels and inducing seeds over each
+rational dual class are
+\[
+ \begin{array}{c|ccccc}
+  D_{\rm der}\text{ type}&\varnothing&A_1&A_1^3&A_2^3&D_4\\\hline
+  B_r&1&C_2&C_2&\mathfrak S_3&W(G_2)\\
+  \text{labels}&1&2&2&3&8\\
+  \text{seeds}&1&2&2&3&6
+ \end{array}
+\]
+A seed is obtained from
+a pair \((r,h)\) as follows.
+\begin{enumerate}
+\item Choose an order-three Weyl element \(r\) taking the
+lift to its translate by \(+\delta/3\), with moved space of
+dimension four. The roots in that space form the inducing
+dual Levi. Set \(B_r=C_{W_D}(r)\).
+\item In the coset \(W_D\phi_D\) giving the rational torus
+actions for the dual point, take \(h\) commuting with \(r\),
+up to \(B_r\)-conjugacy. Then \(K_\lambda=C_{B_r}(h)\).
+Use the matching primal torus and Levi, transporting the
+character by the full pairing of Section 1. Its restriction
+to the Levi centre is \(\theta\).
+\end{enumerate}
+The choices of \(r\) are conjugate under \(W_D\).
+\end{theorem}
+
+\begin{proof}
+The five types follow from the nonzero disconnected entries
+of \cite{Lu} in residues \(4,2\bmod6\) for the split and
+twisted adjoint duals. On three factors the generator rotates
+them, on \(D_4\) it is triality. One can see these actions
+by putting the point in the fundamental alcove. The stabilizer
+modulo the walls through the point is the subgroup of the
+extended affine alcove stabilizer preserving the coordinates.
+The order-three generator cycles \(1,6,0\) and \(3,5,2\),
+fixing 4, where 0 is the negative highest root. Its linear
+part or inverse is a choice of \(r\). It has a two-dimensional
+fixed space. The positive roots killed by \(1+r+r^2\) are the
+four roots with simple coefficients
+\[
+       111100,\quad010111,\quad001111,\quad101110
+\]
+and the two sums \(112211,111221\), as follows by applying
+the permutation to the simple roots. This gives a Levi of
+type \(2A_2\), necessarily conjugate to \(J\). No root of
+\(D\) lies in the moved space, since \(r\) preserves a positive
+system of \(D\). The order-three action there is Coxeter on
+each \(A_2\). In particular the dual point is regular in that
+Levi.
+
+For three factors any other order-three element of this coset
+has product one around the cycle, so is conjugate by \(W_D\)
+to the same rotation. The cases of zero or one factor of
+rank one are immediate. For \(D_4\) the action on the
+perpendicular plane is a rotation through a third of a turn.
+On the four-space one therefore needs characteristic polynomial
+\((X-1)^2(X^2+X+1)\). There is a single such class in the
+triality coset, by the seven torus polynomials of
+\({}^3D_4\). This proves conjugacy. The centralizers are the
+ones displayed, by taking the diagonal subgroup on permuted
+factors and folding triality on \(D_4\).
+
+Conversely an inducing seed has a unique rational dual torus
+in its Levi at the specified regular point. The translation is
+realized there by a unique Weyl element, a pair of 3-cycles
+by Lemma~\ref{seed}. It commutes with the rational torus action
+by uniqueness. The Levi can be recovered from its moved space.
+This is inverse to the construction, since a commuting action
+preserves that Levi and the translating element realizes the
+self-twist there. More explicitly, after fixing the ambient
+lift, rational tori containing it are described by
+\(h\in W_D\phi_D\) modulo conjugation by \(W_D\), by Lang's
+theorem for the connected centralizer. Recording the Levi
+adds the translating element to this conjugacy problem.
+Changing the lift by a quotient twist does not change the
+pair. If a normalizer takes the seed to a twist, the latter
+is a cubic twist by the central weight, hence fixes the
+seed already. In the common frame such a normalizer can be
+made to fix the lifted point by its Levi Weyl group, uniquely
+by regularity. This leaves exactly \(C_{B_r}(h)\). This argument
+uses the usual duality of rational torus pairs, so applies
+to conjugacy of the primal seeds as well.
+
+One can choose a based action commuting with \(r\). Conjugacy
+of the translating elements allows left correction of the rational
+action by \(W_D\). The invariant positive system can then be
+restored using \(B_r\), since that group acts simply transitively
+on \(r\)-stable chambers. The based action on \(B_r\) is inner: permutations and common diagram twists on three
+factors act trivially or by an inner automorphism on the
+diagonal Weyl group, and only powers of triality commute
+with triality on the \(D_4\) diagram. Absorb any inner twist
+into the coset representative. Thus one takes ordinary classes
+of \(B_r\). The invariant labels on products are equal partitions
+around each cycle, or one partition on the return group.
+In split \(D_4\) one reads the fixed columns under triality
+in \(P_D\), and for \({}^3D_4\) all eight are fixed.
+\end{proof}
+
+\paragraph{Integer lift.}
+Divide a column of \(c\) by \(e_L\eps_C\eps_D\). Start with
+the balanced residues \(0,\pm1\) of \(P_D\) on invariant
+labels. For \(B_r=1,C_2\) these already have the required norms.
+For \(\mathfrak S_3\) use the ordinary three-row Weyl table
+with its middle row sign as prescribed modulo three. Indeed
+on three factors the torus multiplicities are cubes, or on
+a return group they use the cube of a Weyl element. Reduction
+modulo three gives the same character values, with the
+unitary extension sign retained. The transposition and 3-cycle
+columns have minimum squared norms 2 and 3, and orthogonality
+and norm 6 force the identity column. Thus no sign convention
+beyond the ordinary \(P_D\) is needed.
+
+For clarity use zero-based indices of the smaller providers
+of \cite{Ad}. In \(W(G_2)\) use the order
+\[
+       1,\ -1,\ a,\ b,\ (ab)^2,\ ab,\qquad
+       n=(12,12,4,4,6,6)
+\]
+with \(n\) the centralizer sizes. The single central reflection
+of \(D_4\) represents \(a\), the product of the three arm
+reflections represents \(b\). Indeed on the fixed plane the
+former is reflection in an ambient root and the latter is
+the other simple reflection of the folding. The roots there
+form \(A_2\), as also seen in the perpendicular plane of
+\(J\). Hence these are the classes in the relative group of
+the inducing Levi. The normalized action on that plane is
+the same in the twisted case, since the based ambient graph
+fixes the centre plane of \(J\). The following table specifies
+the six torus rows in this order and two ordered pairs of
+ordinary slots.
+\[
+\begin{array}{c|l|l|cc}
+ &\text{invariant slots}&\text{torus rows}&I&II\\\hline
+ D_4&2,3,4,5,9,10,12,13&0,2,3,5,9,10&(5,9)&(4,13)\\
+ {}^3D_4&0,1,2,3,4,5,6,7&1,2,3,0,5,6&(2,6)&(3,7)
+\end{array}
+\]
+For example the two reflection polynomials on the triality
+four-space are \((X^2-1)(X^2+X+1)\) and
+\((X^2-1)(X^2-X+1)\) respectively, by the action on the
+moving plane. The other rows follow by taking the indicated
+products. Replace the balanced residues in pair \(I\) in the
+first column by \(2,2\), and those in pair \(II\) in the
+second by \(-2,-2\). Call the resulting matrix \(U\).
+Here is an arithmetic verification of uniqueness. Columns
+three through six already have the prescribed norms. Each
+remaining column has six units and two zeros. To reach twelve
+one must replace two of its six units \(x\) by \(-2x\).
+Taking dot products with columns three through six leaves
+just the indicated pair in each case, and the resulting
+columns are mutually perpendicular. Equivalently the rows
+on the two pairs are respectively
+\[
+ (2,0,0,0,-1,0),\qquad(0,-2,0,0,0,1)
+\]
+and the four single rows are the four linear characters of
+\(W(G_2)\). This also checks \(U^{\mathsf t}U=\diag(n)\).

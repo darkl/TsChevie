@@ -1,10 +1,10 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
-import { multiply, transpose, type Matrix } from '../../../../algebra/Matrix.js';
+import { multiply, transpose, integerInverse, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { adjointE6Green, e6Pairing } from './Green.js';
-import { e6Frame, type E6Character, type E6JordanClass } from './Jordan.js';
+import { e6Frame, type E6Weight, type E6JordanClass } from './Jordan.js';
 import type { E6Sink } from './Tori.js';
 import { e6Weyl } from './Weyl.js';
 
@@ -134,12 +134,7 @@ function restriction(c: E6JordanClass, t: number, delta: number) {
 }
 
 /** Equations (7)–(9), normalized on the connected inducing Levi. */
-export function properCorrection(
-  r: E6Character,
-  c: E6JordanClass,
-  delta: 1 | -1,
-  add: E6Sink,
-): void {
+export function properCorrection(r: E6Weight, c: E6JordanClass, delta: 1 | -1, add: E6Sink): void {
   if (r.domain.type !== 'D4' && r.domain.type !== 'D5') {
     return;
   }
@@ -161,7 +156,11 @@ export function properCorrection(
     }
   }
   if (r.domain.type === 'D4') {
-    insert(r.domain.armOrder, transpose(r.domain.centralizer.F), entries[0]);
+    let D = transpose(r.domain.centralizer.F);
+    if (r.domain.side === 'class') {
+      D = integerInverse(r.domain.centralizer.F);
+    }
+    insert(r.domain.armOrder, D, entries[0]);
   } else {
     // C_M^t (V_M^t)^-1 uses the two rows in order 82,6211.
     for (const t of [1, 2]) {
