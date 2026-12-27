@@ -129,7 +129,7 @@ export interface SpinCharacterCatalog extends SpinDomain {
    * @param coveringSign Optional character of the remaining central involution.
    * @example
    * const [family] = spinCharacterCatalog(8,3).halfSpinFamilies(0);
-   * family.degree.evaluate(3); */
+   * family.degree.evaluate(3).toString(); // '189540' */
   halfSpinFamilies(
     quotient: 0 | 1,
     coveringSign?: Sign,

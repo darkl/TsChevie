@@ -297,7 +297,8 @@ const cache = new WeakMap<AdjointE6Catalog, Map<CubicE6Group, CubicE6Catalog>>()
  * simply connected group or regular embedding in the given field branch.
  * Use each label once per admissible parameter orbit. In the regular group
  * add one cyclic coordinate on each side.
- * @example cubicE6Catalog({form:'twisted',qMod3:2},'simply-connected').characters.filter(r=>r.centralExponent===1)
+ * @example const g = cubicE6Catalog({ form: 'twisted', qMod3: 2 }, 'simply-connected');
+ * g.characters.filter((r) => r.centralExponent === 1).length; // 383
  */
 export function cubicE6Catalog(field: AdjointE6Field, group: CubicE6Group): CubicE6Catalog {
   if (group !== 'regular' && group !== 'simple' && group !== 'simply-connected') {

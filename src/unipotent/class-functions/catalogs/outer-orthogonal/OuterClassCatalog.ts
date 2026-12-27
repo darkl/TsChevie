@@ -103,7 +103,8 @@ export abstract class OuterFamilies<P extends OuterParameter> extends EvenClassC
    * to fix the geometric support. Each result has its own marked ordinary input.
    * @example
    * const families = evenOrthogonalOuterClassTypes(rootdatum('so', 8));
-   * const pair = [...families.refinements({primary: [], fixed: {partition: [6, 1, 1]}})];
+   * const pair = [...families.refinements({ primary: [], fixed: { partition: [6, 1, 1] } })];
+   * pair.length; // 2
    */
   *refinements(
     shape: EvenOrthogonalOuterShape,
@@ -246,6 +247,7 @@ export class EvenGOOuterClassCatalog extends OuterFamilies<EvenGOOuterParameter>
  * @example
  * const classes = evenOrthogonalOuterClassTypes(rootdatum('so-', 8));
  * const symmetry = classes.classInfo({ primary: [], fixed: 'reflection' });
+ * symmetry.fixedRank; // 4
  */
 export function evenOrthogonalOuterClassTypes(
   input: Datum,

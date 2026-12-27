@@ -290,7 +290,8 @@ const catalogs = new WeakMap<AdjointE6Catalog, AdjointE6JordanCatalog>();
 /**
  * Attach ordinary and rational unipotent labels to the paired semisimple catalog.
  * For each entry sum domain.multiplicity once, including on a cubic fibre.
- * @example adjointE6JordanCatalog({form:'split',qMod3:2}).classes.filter(c=>c.determinant===1)
+ * @example const g = adjointE6JordanCatalog({ form: 'split', qMod3: 2 });
+ * g.classes.filter((c) => c.determinant === 1).length; // 1
  */
 export function adjointE6JordanCatalog(field: AdjointE6Field): AdjointE6JordanCatalog {
   const catalog = adjointE6Catalog(field);

@@ -14,8 +14,13 @@ const g = adjointE6JordanCatalog({ form: 'twisted', qMod3: 2 });
 const row = g.characters.find((r) => r.label === 'χ29')!;
 const column = g.classes.find((c) => c.determinant === 1)!;
 const entry = row.expression(column);
-entry.terms[0].coefficient; // (q³ + 1)/3 + q³ζ₃
-entry.specialize(2).a; // 3 + 8ζ₃
+console.log(entry.terms[0].coefficient.toCanonical(3));
+console.log(entry.specialize(2).a.toString());
+```
+
+```text
+[ [ 0, [ '1/3', '0' ] ], [ 6, [ '1/3', '1' ] ] ]
+Cyclotomic(3; 3, 8)
 ```
 
 Each entry of `characters` or `classes` stands for one label per
@@ -57,7 +62,11 @@ const g = adjointE6Catalog({ form: 'split', qMod3: 2 });
 const line = g.classes.find((c) => c.type === 'D5')!;
 const series = g.series.find((r) => r.type === 'D5')!;
 const phase = series.phase(line);
-phase.evaluate(8, [1], [1]).toString(); // '4/7'
+console.log(phase.evaluate(8, [1], [1]).toString());
+```
+
+```text
+4/7
 ```
 
 Here the dual point has period three on the fundamental-weight line,

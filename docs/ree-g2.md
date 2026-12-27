@@ -17,9 +17,15 @@ const row = g.characterFamily('etaS');
 const atJ = row.expression(g.classFamily('J'));
 const atS = row.expression(g.classFamily('S'));
 
-console.log(atJ.terms.length, atS.terms.length); // 3 6
-console.log(atJ.specialize(27, [1, 0]).toBigInt()); // -26n
-console.log(atJ.specialize(27, [2, 0]).toBigInt()); // 78n
+console.log(atJ.terms.length, atS.terms.length);
+console.log(atJ.specialize(27, [1, 0]).toBigInt());
+console.log(atJ.specialize(27, [2, 0]).toBigInt());
+```
+
+```text
+3 6
+-26n
+78n
 ```
 
 Each term gives a coefficient and an exponent in turns
@@ -59,15 +65,27 @@ Use `0` for even $m$ and `1` for odd $m$. This selects a symbolic branch,
 including its field condition at specialization.
 
 ```ts
+import { CyclotomicNumber, reeG2Catalog } from 'tschevie';
+
 const even = reeG2Catalog({ mParity: 0 });
 const square = even.markedClass({ kind: 'T', sign: 1 });
 const xi6 = even.characterFamily('xi6');
 const value = xi6.expression(square);
 
-square.label; // 'T'
-even.tableClass('T').label; // 'T^-1'
-value.terms[0].coefficient.toCanonical(12); // coefficients in √Q over ℚ(ζ₁₂)
-value.specialize(3).a.equals(CyclotomicNumber.rootOfUnity(3, -1)); // true
+console.log(square.label);
+console.log(even.tableClass('T').label);
+console.log(value.terms[0].coefficient.toCanonical(12));
+console.log(value.specialize(3).a.equals(CyclotomicNumber.rootOfUnity(3, -1)));
+```
+
+```text
+T
+T^-1
+[
+  [ 1, [ '0', '-1/3', '0', '1/6' ] ],
+  [ 2, [ '1/6', '0', '-1/3', '0' ] ]
+]
+true
 ```
 
 Write $r=\sqrt Q$, $\epsilon=(-1)^{m+1}$ and
@@ -200,9 +218,17 @@ JT^a\mapsto\eta^{\epsilon a}h_0\sigma.
 $$
 
 ```ts
+import { reeG2Catalog } from 'tschevie';
+
+const even = reeG2Catalog({ mParity: 0 });
 const mixed = even.markedClass({ kind: 'JT', sign: 1 });
-even.shintaniMark({ kind: 'JT', sign: 1 }); // { kind: 'eta-h0', sign: -1 }
-even.shintaniValue('theta2', mixed); // −√Q
+console.log(even.shintaniMark({ kind: 'JT', sign: 1 }));
+console.log(even.shintaniValue('theta2', mixed).toCanonical(1));
+```
+
+```text
+{ kind: 'eta-h0', sign: -1 }
+[ [ 1, [ '-1' ] ] ]
 ```
 
 Use `shintaniValue(extension, column)` for the extension at the outer class

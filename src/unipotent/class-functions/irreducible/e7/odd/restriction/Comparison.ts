@@ -86,7 +86,11 @@ function second(i: number, j: number, delta: number, q: number) {
  * The two exceptional fibres of the split E₆-label restrictions, including q = 3.
  * Equations (27) and (28) give the projection and parent. Add the three
  * residual lines once, before dividing into the two irreducible values.
- * @example oddE7Comparison({qMod12:5,delta:1,slot:3},{fibre:'regular-six',cubic:0,lift:0}).plus.evaluate(5)
+ * @example const pair = oddE7Comparison(
+ *   { qMod12: 5, delta: 1, slot: 3 },
+ *   { fibre: 'regular-six', cubic: 0, lift: 0 },
+ * );
+ * pair.plus.evaluate(5).toString(); // '(-42) + (40)*sqrt(5)'
  */
 export function oddE7Comparison(label: OddE7ComparisonLabel, mark: OddE7ComparisonMark): OddE7Pair {
   const { delta, qMod12: q, slot, gaussSign = 1 } = label;

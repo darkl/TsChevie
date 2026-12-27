@@ -120,7 +120,8 @@ const cache = new Map<string, OddE7Catalog>();
 /**
  * Symbolic odd E₇ character and rational class families. The adjoint and simple forms use
  * defect-zero dual points. The two component signs give separate rows.
- * @example oddE7Catalog({form:'simple',qMod12:3}).characters.filter(r=>r.constituent===1)
+ * @example const g = oddE7Catalog({ form: 'simple', qMod12: 3 });
+ * g.characters.filter((r) => r.constituent === 1).length; // 563
  */
 export function oddE7Catalog({
   form,

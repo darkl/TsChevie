@@ -299,11 +299,11 @@ export function e6Table(field: AdjointE6Field): E6Projection {
 /**
  * Principal Green functions and thirty ordinary unipotent restrictions.
  * The default is characteristic two. Matrix indices start at zero.
- * @example adjointE6Green('twisted').values[1][0] // q^36
+ * @example adjointE6Green('twisted').values[1][0].toString(); // 'q^36'
  */
 export function adjointE6Green(form: AdjointE6Field['form'], branch?: 2): AdjointE6Green;
 /** Use 3 for the three regular marks or 'good' for characteristic above three.
- * @example adjointE6Green('split',3).values[28].slice(24) */
+ * @example adjointE6Green('split', 3).values[28].slice(24).length; // 3 */
 export function adjointE6Green(form: AdjointE6Field['form'], branch: 3 | 'good'): OddE6Green;
 export function adjointE6Green(
   form: AdjointE6Field['form'],

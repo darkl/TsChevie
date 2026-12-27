@@ -26,8 +26,13 @@ const A = adjointE6JordanCatalog(field);
 const row = A.characters.find((r) => r.label === 'χ29')!;
 const column = A.classes.find((c) => c.regular === 1)!;
 const value = row.expression(column);
-value.terms[0].coefficient; // q³(2ζ₃ − ζ₃²)/3
-value.specialize(3).a; // 9(2ζ₃ − ζ₃²)
+console.log(value.terms[0].coefficient.toCanonical(3));
+console.log(value.specialize(3).a.toString());
+```
+
+```text
+[ [ 6, [ '1/3', '1' ] ] ]
+Cyclotomic(3; 9, 27)
 ```
 
 Each row and column represents one label per admissible parameter orbit.
@@ -95,6 +100,11 @@ const column = S.classes.find(
     c.lift === 1,
 )!;
 const value = row.expression(column);
+console.log(value.kind, value.terms.length);
+```
+
+```text
+irreducible 1
 ```
 
 Use `'simple'` for the image or `'regular'` for CE₆ or ²CE₆. The

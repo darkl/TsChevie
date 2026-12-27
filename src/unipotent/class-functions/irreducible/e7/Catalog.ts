@@ -85,7 +85,7 @@ const catalogs = new Map<string, EvenE7Catalog>();
 /**
  * Enumerate E₇ ordinary row and rational class families at q = 2^f.
  * Choose qMod3 = 2 for odd f or 1 for even f. No field size is needed.
- * @example evenE7Catalog({qMod3:2}).classes.filter(c=>c.cubic===1)
+ * @example evenE7Catalog({ qMod3: 2 }).classes.filter((c) => c.cubic === 1).length; // 5
  */
 export function evenE7Catalog(field: EvenE7Field): EvenE7Catalog {
   const { qMod3, isogeny = 'adjoint' } = field;

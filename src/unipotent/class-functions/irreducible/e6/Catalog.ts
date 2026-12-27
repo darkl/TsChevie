@@ -213,7 +213,8 @@ const catalogs = new Map<string, AdjointE6Catalog>();
 /**
  * Semisimple class and series families for E₆(q)ad or ²E₆(q)ad at any prime power.
  * A family can have zero multiplicity at a particular field size.
- * @example adjointE6Catalog({form:'twisted', qMod3:2}).series.filter(s=>s.type==='D4')
+ * @example const series = adjointE6Catalog({ form: 'twisted', qMod3: 2 }).series;
+ * series.filter((s) => s.type === 'D4').length; // 3
  * @throws RangeError for an invalid graph form or residue.
  */
 export function adjointE6Catalog(input: AdjointE6Field): AdjointE6Catalog {

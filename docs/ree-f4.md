@@ -21,8 +21,13 @@ const mean = row.uniformExpression(column);
 
 const polynomial = value.polynomialValue(8, [1], [1]);
 const z = value.specialize(8, [1], [1]);
-z.a.equals(CyclotomicNumber.rootOfUnity(4).mul(-2)); // true
-mean.specialize(8, [1], [1]).toBigInt(); // 0n
+console.log(z.a.equals(CyclotomicNumber.rootOfUnity(4).mul(-2)));
+console.log(mean.specialize(8, [1], [1]).toBigInt());
+```
+
+```text
+true
+0n
 ```
 
 The first tuple gives the character digits, the second the class digits.
@@ -140,11 +145,17 @@ A fourth-root convention also needs the class fusion above.
 import { reeF4Boundary } from 'tschevie';
 
 const { full, tits } = reeF4Boundary();
-full.characters.length; // 29
-tits.characters.length; // 22
+console.log(full.characters.length);
+console.log(tits.characters.length);
 const pair = tits.characters.filter((row) => row.parents[0].degree === 52n);
 const lifts = tits.classes.filter((c) => c.full.family.label === 'F4_(-1)');
-pair[0].value(lifts[0]); // exact cyclotomic value
+console.log(pair[0].value(lifts[0]).toString());
+```
+
+```text
+29
+22
+Cyclotomic(8; 0, -1, 0, -1)
 ```
 
 Only types 1, 5, 10 and 18 survive. The full group has order 35,942,400.

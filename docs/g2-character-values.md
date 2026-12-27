@@ -19,12 +19,21 @@ const row = g.characterFamily('T:A2', '1');
 const column = g.classFamily('order3', '21');
 const value = row.expression(column);
 
-row.domain.moduli.map(String); // ['q^2 + q + 1']
-column.centralizerOrder.toString(); // 'q^4 - q^3'
-value.kind; // 'irreducible'
-value.terms.map((t) => t.coefficient.toRationalPolynomial().toString()); // ['-q + 1', '-q + 1']
-value.polynomialValue(13, [1]).toRationalPolynomial().toString(); // 'q - 1'
-value.specialize(13, [1]).toBigInt(); // 12n
+console.log(row.domain.moduli.map(String));
+console.log(column.centralizerOrder.toString());
+console.log(value.kind);
+console.log(value.terms.map((t) => t.coefficient.toRationalPolynomial().toString()));
+console.log(value.polynomialValue(13, [1]).toRationalPolynomial().toString());
+console.log(value.specialize(13, [1]).toBigInt());
+```
+
+```text
+[ 'q^2 + q + 1' ]
+q^4 - q^3
+irreducible
+[ '-q + 1', '-q + 1' ]
+q - 1
+12n
 ```
 
 Writing $e(t)=\exp(2\pi i t)$, the two terms give
@@ -86,14 +95,24 @@ regular classes over an involution give opposite signs on the cuspidal
 Green row of SO₄.
 
 ```ts
+import { splitG2Catalog } from 'tschevie';
+
+const g = splitG2Catalog({ characteristic: 0, qMod3: 1 });
 const phi = g.characterFamily('G2', 'phi2,1');
 const plus = g.markedClass({ kind: 'involution', productSign: 1 });
 const minus = g.markedClass({ kind: 'involution', productSign: -1 });
 
-plus.label; // '2,2(11)'
-minus.label; // '2,2(2)'
-phi.expression(plus).specialize(13).toBigInt(); // 7n
-phi.expression(minus).specialize(13).toBigInt(); // -6n
+console.log(plus.label);
+console.log(minus.label);
+console.log(phi.expression(plus).specialize(13).toBigInt());
+console.log(phi.expression(minus).specialize(13).toBigInt());
+```
+
+```text
+2,2(11)
+2,2(2)
+7n
+-6n
 ```
 
 The two symbolic values are $(1+q)/2$ and $(1-q)/2$. The Lang mark is

@@ -10,13 +10,19 @@ import { spinCharacterCatalog, spinPacket } from 'tschevie';
 
 const catalog = spinCharacterCatalog(8, 3);
 const image = Array.from(catalog.rows(3, { quotient: 0 }));
-image.length; // 194
-image.filter((row) => row.centre.projectiveOmega).length; // 114
+console.log(image.length);
+console.log(image.filter((row) => row.centre.projectiveOmega).length);
 
 // Evaluate a row on a compatible marked point.
 const row = image[0];
 const packet = spinPacket(row.fieldSize, row.parameter);
-// packet.values(point)[row.member]
+console.log(row.member, packet.rowCount);
+```
+
+```text
+194
+114
+0 2
 ```
 
 | Target of `families`, `packets` or `rows` | Rows retained                                                                                   |
@@ -43,16 +49,23 @@ The index `row.index` distinguishes its rows, even when their degrees
 and some values coincide.
 
 ```ts
+import { spinCharacterCatalog } from 'tschevie';
+
 const split = spinCharacterCatalog(8, 1);
 for (const family of split.families('projectiveOmega')) {
   const [c] = family.coordinates;
   if (c?.degree === 4 && c.sign === 1) {
-    family.eligibility; // { modulus: 4, offset: 0, weights: [2] }
+    console.log(family.eligibility);
     const packet = family.specialize(9, [2]);
-    packet.rows[0].centre.projectiveOmega; // true
+    console.log(packet.rows[0].centre.projectiveOmega);
     break;
   }
 }
+```
+
+```text
+{ modulus: 4, offset: 0, weights: [ 2 ] }
+true
 ```
 
 A pool with `required` starts requires `available(q) >= required`.
@@ -115,12 +128,19 @@ const characters = spinCharacterCatalog(8, 3);
 const classes = spinClassCatalog(8, 3);
 const rows = Array.from(characters.halfSpinRows(3, 0));
 const columns = Array.from(classes.halfSpinClasses(3, 0));
-rows.length; // 250
-columns.length; // 250
+console.log(rows.length);
+console.log(columns.length);
 const [positive, negative] = rows.filter((r) => r.family.degree.equals(1));
 const outside = columns.find((c) => c.volume === 1)!;
-positive.value(outside).evaluate(3).toBigInt(); // 1n
-negative.value(outside).evaluate(3).toBigInt(); // -1n
+console.log(positive.value(outside).evaluate(3).toBigInt());
+console.log(negative.value(outside).evaluate(3).toBigInt());
+```
+
+```text
+250
+250
+1n
+-1n
 ```
 
 Each `characters.halfSpinFamilies(quotient)` entry describes **one**
@@ -208,11 +228,17 @@ if (column.volume === 1) {
   const formula = row.nonliftingFormula(column);
   if (formula.kind === 'torus') {
     const value = formula.expression();
-    value.character.coordinates[0].modulus; // q⁴ − 1
-    value.branches.map((b) => b.terms.length); // eight rotations and inverses or zero
-    value.polynomialValue(3, [1], [1]); // specialize the two starts independently
+    console.log(value.character.coordinates[0].modulus.toString());
+    console.log(value.branches.map((b) => b.terms.length));
+    console.log(value.polynomialValue(3, [1], [1]).toCanonical(80).length);
   }
 }
+```
+
+```text
+q^4 - 1
+[ 8, 0, 0, 8 ]
+1
 ```
 
 Choose an odd prime power in `residue` modulo eight. Both `character`

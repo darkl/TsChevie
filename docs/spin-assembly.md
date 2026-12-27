@@ -170,13 +170,18 @@ const row = faithfulGSpinCharacterExpression(
     lift: 1,
   },
 );
-row.terms; // Two coefficients 1 with phases t^(m+2a) x^(±(k−m/2))
+console.log(row.terms.length);
 const result = row.specialize({
   fieldSize: 5,
   eigenvalues: { x: new Rational(1, 4), t: new Rational(1, 8) },
   character: [1, 1, 0],
 });
-result.value; // 1 + i
+console.log(result.value.toString());
+```
+
+```text
+2
+Cyclotomic(4; 1, 1)
 ```
 
 The entries of `characterCoordinates` are the primary residues $k_i$, the
@@ -261,10 +266,16 @@ const row = faithfulGSpinCharacterExpression(
     lift: 1,
   },
 );
-row.terms[0].coefficient; // (−1−q)/2
+console.log(row.terms[0].coefficient.toString());
 const result = row.specialize({ fieldSize: 3, character: [1, 1], eigenvalues: {} });
-result.value.toBigInt(); // −2n
-result.splits; // true
+console.log(result.value.toBigInt());
+console.log(result.splits);
+```
+
+```text
+(-q - 1)/2
+-2n
+true
 ```
 
 Use the native connected labels for the fixed spaces. The vector class
@@ -325,10 +336,15 @@ const pair = signedSpinPacketExpression(
   },
   3,
 );
-pair.differences[0][0].theta.absoluteGauss; // true
-pair.differences[0][0].coefficient.toCanonical(1); // [[1, ['1']]]
-pair.specialize({ fieldSize: 27, eigenvalues: {} }).differences[0].toCanonical(4);
-// [[1, ['0', '-1']]] represents −i√q
+console.log(pair.differences[0][0].theta.absoluteGauss);
+console.log(pair.differences[0][0].coefficient.toCanonical(1));
+console.log(pair.specialize({ fieldSize: 27, eigenvalues: {} }).differences[0].toCanonical(4));
+```
+
+```text
+true
+[ [ 1, [ '1' ] ] ]
+[ [ 1, [ '0', '-1' ] ] ]
 ```
 
 **Choosing a spectrum.** The default covering sign is $-1$.
@@ -379,10 +395,16 @@ const packet = faithfulSpinPacketExpression(
   { primary: [{ eigenvalue: 1, partition: [7, 1], signs: [1, 1] }], lift: 1, spinor: 1 },
   3, // q ≡ 3 (mod 8)
 );
-packet.differences[0].toCanonical(1); // [[2, ['-1']]] represents −q
-packet.rows[0].terms[0].coefficient.toCanonical(1); // [[0, ['1/4']], [2, ['-3/4']]]
+console.log(packet.differences[0].toCanonical(1));
+console.log(packet.rows[0].terms[0].coefficient.toCanonical(1));
 const values = packet.specialize({ fieldSize: 27, eigenvalues: {} }).values;
-values.map((v) => v.toBigInt()); // [−20n, 7n, 7n, 7n]
+console.log(values.map((v) => v.toBigInt()));
+```
+
+```text
+[ [ 2, [ '-1' ] ] ]
+[ [ 0, [ '1/4' ] ], [ 2, [ '-3/4' ] ] ]
+[ -20n, 7n, 7n, 7n ]
 ```
 
 Here the differences are $(-q,0)$ and the attached sums are
@@ -445,8 +467,13 @@ const pair = exchangedSpinPacketExpression(
   },
   3,
 );
-pair.differences[0][0].theta.absoluteGauss; // true
-pair.specialize({ fieldSize: 3, character: [0], eigenvalues: {} }).degree; // 20n
+console.log(pair.differences[0][0].theta.absoluteGauss);
+console.log(pair.specialize({ fieldSize: 3, character: [0], eigenvalues: {} }).degree);
+```
+
+```text
+true
+20n
 ```
 
 **Dual coordinates.** Write $Q=q^e$, $\epsilon=\texttt{sign}$ and
@@ -603,8 +630,13 @@ const fibre = spinClassFibre(
   3,
 );
 
-fibre.classIndex({ spinor: -1, lift: -1 }); // 0
-fibre.classIndex({ spinor: 1, lift: -1 }); // 1
+console.log(fibre.classIndex({ spinor: -1, lift: -1 }));
+console.log(fibre.classIndex({ spinor: 1, lift: -1 }));
+```
+
+```text
+0
+1
 ```
 
 Choose a lift $x$ of a representative $g$ of the vector class.
@@ -646,9 +678,15 @@ Both signed and faithful packet expressions expose the same result as
 import { signedSpinCentre } from 'tschevie';
 
 const centre = signedSpinCentre({ symbol: [[1], [1]], coveringSign: 1 }, 3);
-centre.projectiveOmega; // true
-centre.halfSpin[0]; // { quotient: 0, volumeIndex: 0, orbits: [[0], [1], [2, 3]] }
-centre.halfSpin[1]; // { quotient: 1, volumeIndex: 1, orbits: [[0, 1], [2], [3]] }
+console.log(centre.projectiveOmega);
+console.log(centre.halfSpin[0]);
+console.log(centre.halfSpin[1]);
+```
+
+```text
+true
+{ quotient: 0, volumeIndex: 0, orbits: [ [ 0 ], [ 1 ], [ 2, 3 ] ] }
+{ quotient: 1, volumeIndex: 1, orbits: [ [ 0, 1 ], [ 2 ], [ 3 ] ] }
 ```
 
 Here the first two rows each extend twice for the first quotient and
@@ -788,9 +826,15 @@ const element = symbolicElement('x', { fieldDegree: 1 });
 const block = { degree: 1, sign: 1, partition: [6], quadratic: -1, element } as const;
 const marks = { lift: 1, spinor: 1, transport: 1 } as const;
 const point = { ...marks, primary: [block], orientation: 'even' } as const;
-const diagonalCocycle = signedSpinDiagonalCocycle(label, point, marks, 5); // 1
+const diagonalCocycle = signedSpinDiagonalCocycle(label, point, marks, 5);
+console.log(diagonalCocycle);
 const centre = signedSpinCentre({ ...label, diagonalCocycle }, 5);
-centre.halfSpin[0]; // { quotient: 1, volumeIndex: 0, orbits: [[0, 2], [1, 3]] }
+console.log(centre.halfSpin[0]);
+```
+
+```text
+1
+{ quotient: 1, volumeIndex: 0, orbits: [ [ 0, 2 ], [ 1, 3 ] ] }
 ```
 
 The comparison requires one sign across all coefficients and

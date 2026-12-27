@@ -17,10 +17,17 @@ import { spinClassCatalog } from 'tschevie';
 const catalog = spinClassCatalog(8, 3);
 const quotient = 0;
 const image = catalog.classes(3, { quotient });
-Array.from(image).length; // 194 classes under conjugation by I
-Array.from(catalog.halfSpinClasses(3, quotient, 0)).length; // 148 under M
-Array.from(catalog.halfSpinClasses(3, quotient, 1)).length; // 102 outside I
-catalog.halfSpinCounts(quotient).total.evaluate(3).toBigInt(); // 250n
+console.log(Array.from(image).length);
+console.log(Array.from(catalog.halfSpinClasses(3, quotient, 0)).length);
+console.log(Array.from(catalog.halfSpinClasses(3, quotient, 1)).length);
+console.log(catalog.halfSpinCounts(quotient).total.evaluate(3).toBigInt());
+```
+
+```text
+194
+148
+102
+250n
 ```
 
 ## Choosing a representative
@@ -53,6 +60,13 @@ for (const family of classes.halfSpinFamilies(0, 1)) {
   // In this family the sign spaces fill the rank. There are no free starts.
   console.log(column.point.fixed?.signs, column.point.spinor, column.point.lift);
 }
+```
+
+```text
+[ 1, 1 ] 1 1
+[ 1, 1 ] 1 -1
+[ -1, -1 ] 1 1
+[ -1, -1 ] -1 1
 ```
 
 Use `family.specialize(q, residues)` to resolve one tuple directly.

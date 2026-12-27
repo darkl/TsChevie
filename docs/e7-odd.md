@@ -103,10 +103,17 @@ arm action. Sum `multiplicity` once per family, including each diagonal
 lift. The product of `centralizerOrder` and `classSize` is the group order.
 
 ```ts
+import { oddE7Catalog } from 'tschevie';
+
 const a = oddE7Catalog({ form: 'adjoint', qMod12: 5 });
 const family = a.classes.find((c) => c.column().coxeter === 1)!;
 const row = a.characters.find((r) => r.domain.type === 'E7' && r.label === 'χ1')!;
 const value = row.expression(family.column(), { lift: family.lift });
+console.log(value.kind);
+```
+
+```text
+irreducible
 ```
 
 For C and G take admissible m in the interval from zero inclusive to
@@ -213,6 +220,8 @@ Here `c` is the column of that representative in `p`. The supplied
 transport fixes its comparison with the staircase reference.
 
 ```ts
+import { oddE7Catalog } from 'tschevie';
+
 const p = oddE7Catalog({ form: 'simple', qMod12: 3 });
 const r = p.characters.find((r) => r.label === '32111' && r.constituent === 1)!;
 function positiveDifference(c: (typeof p.columns)[number]) {
@@ -221,7 +230,12 @@ function positiveDifference(c: (typeof p.columns)[number]) {
     halfSpin: { lifting: { positive: 1, negative: 1, lift: 1, spinor: 1 } },
   });
 }
-// positiveDifference(c).specialize(3) gives 54.
+const column = p.columns.find((c) => c.coxeter === 0)!;
+console.log(positiveDifference(column).specialize(3).toBigInt());
+```
+
+```text
+54n
 ```
 
 #### The two line returns

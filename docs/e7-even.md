@@ -13,6 +13,11 @@ const column = g.classes.find((c) => c.domain.type === 'A2+A5' && c.label === '3
 const value = row.expression(column);
 const polynomial = value.polynomialValue(2);
 const entry = value.specialize(2); // 3 + 8ζ₃
+console.log(polynomial.toCanonical(3), entry.a.toString());
+```
+
+```text
+[ [ 0, [ '1/3', '0' ] ], [ 6, [ '1/3', '1' ] ] ] Cyclotomic(3; 3, 8)
 ```
 
 On this branch the three regular marks of this centralizer have values

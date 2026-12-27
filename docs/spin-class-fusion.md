@@ -20,13 +20,22 @@ const a = { eigenvalue: 1, partition: [2, 2], signs: [] } as const;
 const primary = [a, { ...a, eigenvalue: -1 }] as const;
 const f = spinClassFusion({ primary, orientation: 'even' }, 5);
 const [b] = f.branches;
-b.kind; // 'fixed'
-b.projectiveOmega.stabilizer; // ['1', 'V0']
-b.halfSpin[0].orbits; // [[0], [1], [2], [3]]
-b.halfSpin[1].orbits; // [[0, 1], [2, 3]]
+console.log(b.kind);
+console.log(b.projectiveOmega.stabilizer);
+console.log(b.halfSpin[0].orbits);
+console.log(b.halfSpin[1].orbits);
 const x = { side: 0, spinor: 1, lift: 1 } as const;
-b.classIndex(f.translate(x, 'V0')); // 0
-b.classIndex(f.translate(x, 'V1')); // 1
+console.log(b.classIndex(f.translate(x, 'V0')));
+console.log(b.classIndex(f.translate(x, 'V1')));
+```
+
+```text
+fixed
+[ '1', 'V0' ]
+[ [ 0 ], [ 1 ], [ 2 ], [ 3 ] ]
+[ [ 0, 1 ], [ 2, 3 ] ]
+0
+1
 ```
 
 Changing `orientation` to `'odd'` interchanges the two stabilizers.

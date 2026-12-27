@@ -10,10 +10,16 @@ quadratic space has square determinant.
 import { spinClassCatalog } from 'tschevie';
 
 const catalog = spinClassCatalog(8, 3);
-catalog.classNumber('projectiveOmega').evaluate(3).toBigInt(); // 114n
+console.log(catalog.classNumber('projectiveOmega').evaluate(3).toBigInt());
 const target = { quotient: 0 } as const;
-catalog.classNumber(target).evaluate(3).toBigInt(); // 194n
-Array.from(catalog.classes(3, target)).length; // 194
+console.log(catalog.classNumber(target).evaluate(3).toBigInt());
+console.log(Array.from(catalog.classes(3, target)).length);
+```
+
+```text
+114n
+194n
+194
 ```
 
 `families(target)`, `order(target)` and `classNumber(target)` work before
@@ -39,14 +45,20 @@ For example, the following linear families in dimension three require
 one square four-set. Their multiplicity is $(q-9)/8$ on this branch.
 
 ```ts
+import { spinClassCatalog } from 'tschevie';
+
 const small = spinClassCatalog(3, 1);
 for (const family of small.families()) {
   if (family.coordinates[0]?.sign === 1) {
     const column = family.specialize(17, [2]);
-    column.eigenvalues.x1.toString(); // "1/8"
+    console.log(column.eigenvalues.x1.toString());
     break;
   }
 }
+```
+
+```text
+1/8
 ```
 
 `column.eigenvalues` gives the phases in the reference frame of
@@ -127,11 +139,19 @@ joins 46 pairs of image classes.
 import { spinClassCatalog } from 'tschevie';
 
 const counts = spinClassCatalog(8, 3).halfSpinCounts(0);
-counts.image.evaluate(3).toBigInt(); // 194n
-counts.exchangedPairs.evaluate(3).toBigInt(); // 46n
-counts.fusedImage.evaluate(3).toBigInt(); // 148n
-counts.nonlifting.evaluate(3).toBigInt(); // 102n
-counts.total.evaluate(3).toBigInt(); // 250n
+console.log(counts.image.evaluate(3).toBigInt());
+console.log(counts.exchangedPairs.evaluate(3).toBigInt());
+console.log(counts.fusedImage.evaluate(3).toBigInt());
+console.log(counts.nonlifting.evaluate(3).toBigInt());
+console.log(counts.total.evaluate(3).toBigInt());
+```
+
+```text
+194n
+46n
+148n
+102n
+250n
 ```
 
 | Conjugacy classes            | Count        | Representatives                   |

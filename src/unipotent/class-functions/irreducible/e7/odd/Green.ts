@@ -178,7 +178,7 @@ const cache = new Map<number, OddE7Green>();
  * Evaluate the two positive-rank Springer blocks in odd characteristic.
  * The ordinary columns use Lübeck's order. Negate only the faithful
  * block and its transform on the other lift.
- * @example oddE7Green({qMod12:3}).triples[8][49] // q⁴ − q⁵
+ * @example oddE7Green({ qMod12: 3 }).triples[8][49].toString(); // '-q^5 + q^4'
  */
 export function oddE7Green({ qMod12 }: OddE7Field): OddE7Green {
   if (![1, 3, 5, 7, 9, 11].includes(qMod12)) {

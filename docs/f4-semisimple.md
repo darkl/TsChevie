@@ -18,9 +18,15 @@ const c = g.classFamily('T:1');
 const s = g.characterSeries('T:1');
 const theta = s.phase(c);
 
-c.multiplicity.evaluate(13).toBigInt(); // 1n
-c.moduli(13); // [12n, 12n, 12n, 12n]
-theta.evaluate(13, [1, 1, 1, 1], [1, 1, 1, 1]).toString(); // '7/12'
+console.log(c.multiplicity.evaluate(13).toBigInt());
+console.log(c.moduli(13));
+console.log(theta.evaluate(13, [1, 1, 1, 1], [1, 1, 1, 1]).toString());
+```
+
+```text
+1n
+[ 12n, 12n, 12n, 12n ]
+7/12
 ```
 
 Here `T:1` is the regular semisimple family with split torus centralizer.
@@ -88,7 +94,11 @@ const s = g.characterSeries('1:1');
 const c = g.classFamily('T:s0');
 const torus = twistings(s.centralizer, []).find((t) => t.order === 2)!;
 const theta = s.phase(c, { torus, transporter: [0, 1] });
-theta.evaluate(13, [1, 1, 1], [1, 1, 1, 1]).toString(); // '2/3'
+console.log(theta.evaluate(13, [1, 1, 1], [1, 1, 1, 1]).toString());
+```
+
+```text
+2/3
 ```
 
 Let $H$ be the transpose of the chosen dual torus return, defaulting to
@@ -116,6 +126,11 @@ const row = g.characterFamily('2.1:1', '11.');
 const column = g.classFamily('1.2:1', '4(11)');
 const value = row.expression(column);
 const projection = row.uniformProjection(column);
+console.log(value.terms.length, projection.terms.length);
+```
+
+```text
+25 17
 ```
 
 Select a family from `g.characters` or `g.classes` using its `domain.id` and
@@ -159,10 +174,17 @@ const g = splitF4OrdinaryCatalog({ qMod12: 3 });
 const c = g.classFamily('0.1.2.15:1', '531(z)');
 const row = g.characterFamily('1.2.3.13:1', 'B2:1.1');
 const value = row.expression(c);
-c.splitFlag; // -1
-g.almostValue(26, c).toRationalPolynomial().toString(); // '-2q^3'
-value.specialize(3).a.toBigInt(); // -36n
-row.uniformProjection(c).specialize(3).a.toBigInt(); // -9n
+console.log(c.splitFlag);
+console.log(g.almostValue(26, c).toRationalPolynomial().toString());
+console.log(value.specialize(3).a.toBigInt());
+console.log(row.uniformProjection(c).specialize(3).a.toBigInt());
+```
+
+```text
+-1
+-2q^3
+-36n
+-9n
 ```
 
 Here both semisimple points are isolated. The phases on the odd

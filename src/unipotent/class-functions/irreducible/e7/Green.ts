@@ -308,7 +308,7 @@ let data: EvenE7Green | undefined;
 /**
  * Compute the two Springer blocks of split E₇ over every field of characteristic two.
  * Indices are zero based. The four regular marks use positive Lang powers of y₁.
- * @example evenE7Green().intermediate[9][68] // q²
+ * @example evenE7Green().intermediate[9][68].toString(); // 'q^2'
  */
 export function evenE7Green(): EvenE7Green {
   data ??= Object.freeze({

@@ -32,10 +32,16 @@ const row = S.characters.find(
 )!;
 const column = S.classes.find((c) => c.projected.determinant === 1 && c.translation === 2)!;
 const entry = row.expression(column, { classChart: 1 });
-entry.polynomialValue(2); // q² ζ₃²
-entry.specialize(2).a; // 4 ζ₃²
+console.log(entry.polynomialValue(2).toCanonical(3));
+console.log(entry.specialize(2).a.toString());
 const next = translateE6Class(column, 1, 1);
-row.expression(next, { classChart: 1 }).specialize(2).a; // 4
+console.log(row.expression(next, { classChart: 1 }).specialize(2).a.toString());
+```
+
+```text
+[ [ 4, [ '-1', '-1' ] ] ]
+Cyclotomic(3; -4, -4)
+4
 ```
 
 Use `multiplicity` on each row or class for the number of admissible
