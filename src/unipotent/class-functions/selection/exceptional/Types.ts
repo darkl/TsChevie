@@ -59,7 +59,15 @@ export interface OrdinaryE7Scalar {
 /** A connected Jordan return. Triple positions are in the local simple frame. */
 export type OrdinaryE7Return = Pick<
   OddE7Column,
-  'label' | 'columns' | 'split' | 'regularSix' | 'triples' | 'quadratic' | 'coxeter' | 'cubic'
+  | 'label'
+  | 'columns'
+  | 'split'
+  | 'regularSix'
+  | 'triples'
+  | 'quadratic'
+  | 'tripleComparison'
+  | 'coxeter'
+  | 'cubic'
 > & {
   readonly halfSpin?: NonNullable<OddE7Column['halfSpin']>;
   /** Active components in each of the two positions, in local transport order. */
@@ -87,17 +95,16 @@ export type OrdinaryE7Mark =
 export interface OrdinaryE7ComparisonRequest {
   readonly id:
     | 'translation'
-    | 'tripleComparison'
     | `lifting.${'positive' | 'negative' | 'spinor' | 'lift'}`
     | `nonlifting.${'primitive' | 'spinor' | 'lift'}`;
-  readonly kind: 'e7-translation' | 'e7-triples' | 'e7-lifting' | 'e7-nonlifting';
+  readonly kind: 'e7-translation' | 'e7-lifting' | 'e7-nonlifting';
   readonly position: OrdinaryE7Return;
   readonly choices: readonly number[];
 }
 
 /** Gauss orientation (positive by default) and the comparisons requested by nextComparison. */
 export interface OrdinaryE7Choices {
-  /** Classical factor transports on two triples or the D₆ primitive positions. */
+  /** Check the derived comparison of two triples or supply the D₆ primitive positions. */
   readonly transports?: OddE7Transports;
   /** Compute the simple-image translation on the two actual Lang classes. */
   readonly lang?: OddE7LangTransport;

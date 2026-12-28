@@ -672,7 +672,6 @@ roots alone can lose the translation of the origin.
 | Request          | Input                                                                                                                                                                                                                              |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `e7-translation` | For this simple-image origin, does the central translator preserve (0) or exchange (1) its two diagonal lifts? Use the same bit for every family at this origin and point. The bit selects `reference` or `translation.exchanged`. |
-| `e7-triples`     | Relative sign of the two active triples in the order on that representative.                                                                                                                                                       |
 | `e7-lifting`     | Primitive signs on the two six-spaces, spinor sign and kernel translate of the lifting transport.                                                                                                                                  |
 | `e7-nonlifting`  | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport.                                                                                                                             |
 
@@ -693,9 +692,16 @@ twelve-space over $q$. Include the two Clifford words there to compute
 the kernel translate as well. Supply just the positions that contribute
 and use `nextComparison` to obtain any outstanding requests.
 
-For `e7-triples`, `position.tripleFactors` describes two ordered lists of
-active components. Supply the corresponding pair of lists in
-`pair.e7.transports.triples`. Each entry compares the positive open
+For two active triples the selector derives `tripleComparison` from the
+full quadratic mark. Read it on `reference` or on `translation.exchanged`
+according to the translation bit. Neither an answer nor transport data
+is required. When the folded sum uses both triples, an explicit
+`pair.e7.answers.tripleComparison` is checked against the derived sign.
+
+For an independent geometric check, use the two ordered lists of
+active components in `tripleFactors` on that same return. Supply the
+corresponding lists in `pair.e7.transports.triples` in place of an explicit
+sign. Each entry compares the positive open
 reference **of that system** to the actual class, with `fieldSize`
 $q^e$ for the indicated component degree $e$.
 
@@ -711,7 +717,7 @@ $q^e$ for the indicated component degree $e$.
 If every active component in a list is regular, that list can instead
 be `{ planes }`. Project onto each simple rank-one group of the triple
 and use one linear `{ fieldSize, reference, actual }` Jordan pair per
-Frobenius cycle in `position.tripleCycles`. For a cycle of
+Frobenius cycle in `tripleCycles`. For a cycle of
 length $a$ the plane is defined over $q^a$. The reference is the
 inducing regular element in the positive finite orbit. The actual
 element is the parabolic projection in that same frame.

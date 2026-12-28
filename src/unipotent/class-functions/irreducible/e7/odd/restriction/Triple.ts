@@ -64,10 +64,10 @@ export function* mixedProjection(
     const positions = target(c.domain, nodes);
     let compare = 1;
     if (k !== 0) {
-      if (options.tripleComparison === undefined) {
-        throw new RangeError('Supply the relative sign for the two triple origins');
+      if (c.tripleComparison === undefined) {
+        throw new Error('Missing comparison for two active E₇ triples');
       }
-      compare = options.tripleComparison;
+      compare = c.tripleComparison;
     }
     for (const [j, h] of data.columns.entries()) {
       if (v[j] === 0) {

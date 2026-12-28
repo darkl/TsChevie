@@ -1,5 +1,6 @@
 import { frame } from '../../irreducible/e7/Factors.js';
 import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
+import { triplePartition } from '../../irreducible/e7/odd/restriction/TripleMarks.js';
 import { integer } from '../Exact.js';
 import { spinDiagonalCocycle, type SpinDiagonalInput, type SpinDiagonalPair } from './Diagonal.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
@@ -50,13 +51,6 @@ export type OddE7TriplePosition =
 /** Relative open comparison, in the two systems' lexicographic node order. */
 export type OddE7TripleTransports = readonly [OddE7TriplePosition, OddE7TriplePosition];
 
-function parts(name: string): readonly number[] {
-  if (name.startsWith('(')) {
-    return name.slice(1, name.indexOf(')')).split(',').map(Number);
-  }
-  return Array.from(name.replace(/\(.*\)$/, ''), Number);
-}
-
 /** Return the component order used by the two signed Green products. */
 export function tripleFactors(c: OddE7Column): readonly (readonly OddE7TripleFactor[])[] {
   const factors = frame(c.domain);
@@ -68,7 +62,7 @@ export function tripleFactors(c: OddE7Column): readonly (readonly OddE7TripleFac
         continue;
       }
       const degree = cycle.length;
-      const partition = parts(model.classLabels[c.columns[i]]);
+      const partition = triplePartition(model.classLabels[c.columns[i]]);
       const base = { simple, degree, partition };
       if (model.complementary.length !== 0) {
         const dimension = 2 * simple.length;

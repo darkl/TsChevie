@@ -24,7 +24,7 @@ export interface OddE7Options {
   readonly classChart?: number;
   readonly lift?: 0 | 1;
   readonly gaussSign?: 1 | -1;
-  /** Relative open signs on the two active triples, in column.triples order. */
+  /** Optional consistency check against the relative sign derived from the column. */
   readonly tripleComparison?: 1 | -1;
   /** Regular (5,1) transports for the primitive fourth-order comparison of §8. */
   readonly halfSpin?: OddE7HalfSpinMarks;
@@ -143,8 +143,11 @@ function individual(
     }
     return { coefficient: half };
   }
-  if (c.triples.length === 2 && Math.abs(options.tripleComparison ?? 0) !== 1) {
-    throw new RangeError('Supply the relative sign for the two triple origins');
+  if (c.triples.length === 2) {
+    const supplied = options.tripleComparison;
+    if (supplied !== undefined && supplied !== c.tripleComparison) {
+      throw new RangeError('The E₇ triple comparison disagrees with the quadratic mark');
+    }
   }
   return { coefficient: half, mixed: weight };
 }

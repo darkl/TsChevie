@@ -13,6 +13,40 @@ interface TripleSystem {
   readonly nodes: readonly number[];
   readonly green: (word: readonly number[]) => Value;
 }
+
+/** Read a classical partition on a support with two active triples. */
+export function triplePartition(name: string): readonly number[] {
+  if (name.startsWith('(')) {
+    return name.slice(1, name.indexOf(')')).split(',').map(Number);
+  }
+  return Array.from(name.replace(/\(.*\)$/, ''), Number);
+}
+
+/**
+ * Relative sign of two active triples (§6). At a regular element the
+ * three-chain plane in the inducing D₄ contributes κ(−1). On a split D
+ * target the vector and two half-spin ratios together contribute a further
+ * κ(−1)^((e−1)/2) for the shorter odd chain e. The A ratios cancel in pairs.
+ * Use the full parent mark, including the transported inducing scalar.
+ */
+export function relativeTripleSign(c: LocalColumn, quadratic: 1 | -1): 1 | -1 {
+  if (c.domain.field.qMod12 % 4 === 1) {
+    return quadratic;
+  }
+  for (const [i, { model }] of frame(c.domain).entries()) {
+    if (model.complementary.length === 0) {
+      continue;
+    }
+    const odd = triplePartition(model.classLabels[c.columns[i]]).filter((h) => h % 2 !== 0);
+    if (odd.length !== 2 || odd[0] === odd[1]) {
+      throw new Error('Two active E₇ triples require two distinct odd orthogonal parts');
+    }
+    if (Math.min(...odd) % 4 === 3) {
+      return quadratic;
+    }
+  }
+  return -quadratic as 1 | -1;
+}
 const matching = new WeakMap<OddE7Domain, readonly (readonly number[])[]>();
 // A triple is a Levi with the distinguished half-sum in the weight
 // lattice. Only rational geometric positions survive on a mixed class.

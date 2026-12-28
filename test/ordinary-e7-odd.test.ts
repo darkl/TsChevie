@@ -231,6 +231,12 @@ it('keeps the two primitive transports separate from the relative triple compari
     'nonlifting.spinor',
   ]);
   const value = p.expression(marked, { limit: 2 }).value;
+  expect(() =>
+    p.expression({
+      ...selection,
+      e7: { answers: { ...marked.e7.answers, tripleComparison: 1 } },
+    }),
+  ).toThrow(/Unused E₇ comparison tripleComparison/);
   // Two (5,1) Cayley bases, with unit primitive forms. Compare the
   // two Clifford products in the same proper frame on each D₆ return.
   const six = Array.from({ length: 6 }, (_, i) => i);
@@ -304,25 +310,37 @@ it('keeps the two primitive transports separate from the relative triple compari
     (c) => c.column().domain.type === 'A1+D6' && c.column().label === '(11,1),2+',
   );
   const s = pair(folded.item, target.item);
-  const prompt = p.nextComparison(s);
-  expect(prompt).toMatchObject({
-    kind: 'e7-triples',
-    id: 'tripleComparison',
-    position: { triples: target.c.column().triples },
-  });
+  const opposite = column(
+    (c) => c.column().domain === target.c.column().domain && c.column().label === '(11,1),2-',
+  );
+  const minus = pair(folded.item, opposite.item);
+  expect(p.nextComparison(s)).toBeNull();
+  expect(p.nextComparison(minus)).toBeNull();
   expect(() => p.expression({ ...s, e7: marked.e7 })).toThrow(/comparison/);
-  const terms = (sign: 1 | -1) =>
-    p.expression({ ...s, e7: { answers: { tripleComparison: sign } } }, { limit: 15 }).value;
+  const terms = (sign: 1 | -1) => p.expression(sign === 1 ? s : minus, { limit: 15 }).value;
+  expect(
+    p.expression({ ...s, e7: { answers: { tripleComparison: 1 } } }, { limit: 15 }).value,
+  ).toEqual(terms(1));
+  expect(() => p.expression({ ...s, e7: { answers: { tripleComparison: -1 } } })).toThrow(
+    /quadratic mark/,
+  );
   expect(terms(1)).not.toEqual(terms(-1));
-  expect(prompt?.position).toMatchObject({
-    tripleFactors: [
-      [
-        { kind: 'vector', dimension: 12 },
-        { kind: 'linear', dimension: 2 },
-      ],
-      [{ kind: 'half-spin', dimension: 12, sumFork: false }],
-    ],
-  });
+  expect(reload(target.item.marks)).toMatchObject([
+    {
+      kind: 'e7-column',
+      reference: {
+        triples: target.c.column().triples,
+        tripleComparison: 1,
+        tripleFactors: [
+          [
+            { kind: 'vector', dimension: 12 },
+            { kind: 'linear', dimension: 2 },
+          ],
+          [{ kind: 'half-spin', dimension: 12, sumFork: false }],
+        ],
+      },
+    },
+  ]);
   const hyperbolic = identity.slice().reverse();
   const plane = (x: number) => ({
     fieldSize: 5,
@@ -337,10 +355,11 @@ it('keeps the two primitive transports separate from the relative triple compari
   // An SO transporter acts trivially on the vector system, by its
   // spinor norm on either half-spin system.
   const local = (x: number) => ({
-    ...s,
+    ...(x === 1 ? minus : s),
     e7: { transports: { fieldSize: 5, triples: [[moved, plane(x)], [moved]] as const } },
   });
   expect(p.nextComparison(local(1))).toBeNull();
+  expect(() => p.expression({ ...s, e7: local(1).e7 })).toThrow(/quadratic mark/);
   expect(p.expression(local(1), { limit: 15 }).value).toEqual(terms(-1));
   expect(p.expression(local(2), { limit: 15 }).value).toEqual(terms(1));
   // F₄ has order 1152. The two stabilizers B₄ and B₃ × A₁ give
@@ -366,7 +385,7 @@ it('keeps the two primitive transports separate from the relative triple compari
   const origin = (t: number) => ({ fieldSize: 5, reference: u(1), actual: u(t) });
   const one = { planes: [origin(1), origin(1), origin(1)] };
   const two = { planes: [origin(2), origin(1), origin(1)] };
-  const regular = { ...s, e7: { transports: { fieldSize: 5, triples: [one, two] as const } } };
+  const regular = { ...minus, e7: { transports: { fieldSize: 5, triples: [one, two] as const } } };
   expect(p.expression(regular, { limit: 15 }).value).toEqual(terms(-1));
   const scale = [2, ...Array<number>(9).fill(1), 3, 1];
   const eleven = identity.map((row, i) => row.map((_, j) => Number(i === j + 1 && i <= 10)));
@@ -381,11 +400,11 @@ it('keeps the two primitive transports separate from the relative triple compari
     },
   };
   const matrices = {
-    ...s,
+    ...minus,
     e7: { transports: { fieldSize: 5, triples: [[jordan, origin(1)], [jordan]] as const } },
   };
   expect(p.expression(matrices, { limit: 15 }).value).toEqual(terms(-1));
-  const shorter = column((x) => x.column().domain.type === 'A1+D6' && x.column().label === '75,2+');
+  const shorter = column((x) => x.column().domain.type === 'A1+D6' && x.column().label === '75,2-');
   expect(() => p.expression({ ...regular, classId: shorter.item.id })).toThrow(/regular/);
   expect(() => p.expression({ ...matrices, classId: shorter.item.id })).toThrow(/partition/);
   expect(p.expression({ ...local(1), classId: shorter.item.id }, { limit: 1 }).value.kind).toBe(

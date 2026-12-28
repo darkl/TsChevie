@@ -165,9 +165,10 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    including the quadratic return and the Spin₉ split marks.
    Nontrivial residual seeds and general embeddings of the inducing
    Levis still need compatible references.
-   In particular, [the two E₇ triples](e7-odd.md#two-active-triples)
-   accept marked classical transports. Their normalization at the
-   positive quartet origin still needs a separate comparison.
+   For [two active E₇ triples](e7-odd.md#two-active-triples) the
+   full quadratic mark determines the comparison. The independent
+   fourth-order transports and simple-image translation can still
+   require marked inputs.
    A choice of primitive root, additive character or external generator
    fixes a convention.
 2. Check small-field orbit representatives in each residue branch and

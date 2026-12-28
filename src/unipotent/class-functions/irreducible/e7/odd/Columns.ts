@@ -1,5 +1,5 @@
 import { productIndices } from '../../../../products/ProductCombinatorics.js';
-import { tripleSystems, halfSpinSupport } from './restriction/TripleMarks.js';
+import { tripleSystems, halfSpinSupport, relativeTripleSign } from './restriction/TripleMarks.js';
 import { frame } from '../Factors.js';
 import type { OddE7Domain } from './Domains.js';
 import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';
@@ -24,6 +24,16 @@ export interface OddE7Column {
   readonly coxeter?: 0 | 1 | 2 | 3;
   /** Transported D₄ sign times the normalized local-system mark on the active support. */
   readonly quadratic?: 1 | -1;
+  /** Product of the two open signs on the same lift, before relative Weyl signs. */
+  readonly tripleComparison?: 1 | -1;
+}
+
+function marked(item: OddE7Column, quadratic: 1 | -1): OddE7Column {
+  return Object.freeze({
+    ...item,
+    quadratic,
+    ...(item.triples.length === 2 && { tripleComparison: relativeTripleSign(item, quadratic) }),
+  });
 }
 
 const cache = new WeakMap<OddE7Domain, readonly OddE7Column[]>();
@@ -86,17 +96,20 @@ export function columnsOf(domain: OddE7Domain): readonly OddE7Column[] {
     if (type === 'A1+A3+A3' && names.every((x) => x === '4' || x === '2')) {
       for (const coxeter of [0, 1, 2, 3] as const) {
         const quadratic = (blockSign(domain, roots!) * (-1) ** coxeter) as 1 | -1;
-        result.push(Object.freeze({ ...item, label: label + '@' + coxeter, coxeter, quadratic }));
+        result.push(marked({ ...item, label: label + '@' + coxeter, coxeter }, quadratic));
       }
       continue;
     }
     if (quadraticSystem(domain, columns) !== undefined) {
       for (const quadratic of [1, -1] as const) {
         result.push(
-          Object.freeze({ ...item, label: label + ['+', '-'][Number(quadratic < 0)], quadratic }),
+          marked({ ...item, label: label + ['+', '-'][Number(quadratic < 0)] }, quadratic),
         );
       }
       continue;
+    }
+    if (triples.length === 2) {
+      throw new Error('Missing quadratic system for two active E₇ triples');
     }
     result.push(Object.freeze(item));
   }

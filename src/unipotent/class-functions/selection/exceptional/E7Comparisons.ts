@@ -25,6 +25,7 @@ export function markedReturn(c: OddE7Column): OrdinaryE7Return {
     ...(triples.length === 2 && { tripleFactors: tripleFactors(c), tripleCycles: tripleCycles(c) }),
     ...(cubic !== undefined && { cubic }),
     ...(quadratic !== undefined && { quadratic }),
+    ...(c.tripleComparison !== undefined && { tripleComparison: c.tripleComparison }),
     ...(coxeter !== undefined && { coxeter }),
     ...(halfSpin !== undefined && { halfSpin }),
   };
@@ -54,6 +55,9 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     if (!Object.hasOwn(answers, id)) {
       throw new ComparisonNeeded({ kind, id, position: markedReturn(position), choices });
     }
+    return consume(id, choices);
+  }
+  function consume<T extends number>(id: string, choices: readonly T[]): T {
     const value = choices.find((v) => v === answers[id]);
     if (value === undefined) {
       throw new RangeError('Invalid E₇ comparison ' + id);
@@ -116,7 +120,10 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     halfSpin,
     lift: f.lift,
     get tripleComparison() {
-      return ask(c, 'e7-triples', 'tripleComparison', signs);
+      if (c.tripleComparison !== undefined && !Object.hasOwn(answers, 'tripleComparison')) {
+        return c.tripleComparison;
+      }
+      return consume('tripleComparison', signs);
     },
   });
   for (const id of Object.keys(answers)) {

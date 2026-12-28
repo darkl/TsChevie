@@ -137,8 +137,8 @@ n conjugates s to zs. This changes the quadratic sign or advances the
 Coxeter mark by one. Thus one member of each adjacent pair contributes
 two lifts and the other one. Counts, class sizes and centralizer orders
 are independent of the bit. The bit selects the actual column for each
-family. Any comparison between two active triples must refer to that
-same representative.
+family. The relative sign for two active triples is read on that
+representative after translation.
 
 ## Marked inputs and current scope
 
@@ -182,17 +182,45 @@ For mixed classes `column.triples` lists the rational inducing Levis
 with active quadratic local systems, in lexicographic node order.
 The positive lift uses the positive local coordinates below on the
 first triple, with inducing origin in the ambient positive finite orbit
-of §6. For **two** active triples supply `tripleComparison: 1` for
-equal signs or `-1` for opposite signs. This compares two transports
-of the same element. It stays fixed under diagonal conjugation. The
-software does not convert the D₄ or Coxeter mark into this comparison.
+of §6. For **two** active triples the column gives `tripleComparison`,
+equal to 1 for equal signs and −1 for opposite signs. This compares
+two transports of the same element. It stays fixed under diagonal
+conjugation.
 An inactive factor contributes its ordinary Green value. Each fixed
 double coset uses its own torus character and permutation sign.
 
 ### Two active triples
 
+Let $k$ be `column.quadratic`, the [full quadratic mark](#the-quadratic-mark)
+including the transported D₄ scalar. Write $\tau=(-1)^{(q-1)/2}$. For
+two individually stable active triples the relative sign is
+
+| Target and vector partition | `column.tripleComparison` |
+| --------------------------- | ------------------------- |
+| D₄ on 53, D₆ on 93 or 5322  | $k$                       |
+| All other double supports   | $\tau k$                  |
+
+In particular the Coxeter exponent enters through $k$, which also
+includes the based permutation sign. No further input is needed for
+the folded sum. This rule leaves the [primitive fourth-order
+transports](#primitive-order-four-differences) separate.
+
+To see the sign, the two triples share one root. The other two pairs
+act on orthogonal four-spaces in the split Spin₁₂ perpendicular to it.
+At a regular projection their three-chain determinant signs multiply
+to the relative triple sign. The primitive plane of the quartet in D₄
+has Witt sign $\tau$ times that product. For other unipotent arguments
+compare each open system with its regular value. The A factors cancel
+in pairs, including unitary returns. On D₄ or D₆ the two half-spin
+ratios multiply to the change of determinant sign on the shorter odd
+chain of length $e$. The vector ratio cancels this change and leaves
+$\tau^{(e-1)/2}$. Thus the prefactor there is $\tau^{(e+1)/2}$.
+See [Theorem 6.3 of the odd E₇ manuscript](https://github.com/darkl/TsChevie/blob/414ad5b3804ab4b3cffce2e0e83b31b3f145a466/papers/exceptional/e7-odd/two-triples.tex)
+for the proof and the comparison
+under relative Weyl twists.
+
 The [ordinary selector](ordinary-selection.md#odd-e₇-and-fused-classes)
-can compute the relative sign from two classical transports. The
+can check this sign against two supplied classical transports. The
 reference for each system is the positive open column in its own
 Green product, with the inducing regular element in the positive
 finite orbit of §6. Both images must represent the same element.
@@ -211,10 +239,10 @@ one evaluates the character on the product of the conjugate factors
 over a cycle. The Weyl permutation sign is already in the Green
 formula. This gives the following matrix tests.
 
-* On the even type A blocks the central character is the quadratic
+- On the even type A blocks the central character is the quadratic
   determinant, on the norm-one determinant group for a unitary
   return. It kills scalar changes because the dimension is even.
-* On a split D component use fork-first simple nodes. On the first
+- On a split D component use fork-first simple nodes. On the first
   maximal space let the torus entries be $t_1,\ldots,t_n$, with
   complementary entries $\mu/t_i$. The first fork has root
   $t_{n-1}t_n/\mu$, the second $t_{n-1}/t_n$. The vector system uses
@@ -224,23 +252,11 @@ formula. This gives the following matrix tests.
   first fork is present (`sumFork`). Since $n$ is even the first
   factor is the spinor sign after dividing out the similitude that
   scales the first maximal space by $\mu$.
-* On regular active factors one may use the actual rank-one
+- On regular active factors one may use the actual rank-one
   projections. The split parabolic projection is the inducing trace
   of [§6](https://github.com/darkl/TsChevie/blob/e3e88dd305fe28e5d05a5f49e1f37df107e47a14/papers/exceptional/e7-odd/differences.tex). Each plane
   contributes the determinant sign of its two-chain comparison. On
   a nonregular active factor use the open reference itself.
-
-An unmarked conversion would require an additional identity. For
-two active triples $I,J$, their half-sums represent the same nonzero
-weight class. The squared norm of their difference is
-$3-|I\cap J|$ in the even root lattice, so they meet at one node.
-The four remaining nodes form the quadratic quartet. This gives the
-transformation law of the product of the two signs. It leaves the
-value of that product at the positive quartet origin to be determined
-on each return and support. In particular, the transported D₄ scalar
-and the normalizations of the two classical open columns enter that
-comparison. The selector makes no identification of these origins
-from a Coxeter exponent or a quartet sign alone.
 
 ### Primitive order-four differences
 
@@ -437,11 +453,15 @@ the based sign times (−1)ʲ in both cosets.
 
 ## Sources and checks
 
-See the [odd E₇ paper and handoff](https://github.com/darkl/TsChevie/tree/e3e88dd305fe28e5d05a5f49e1f37df107e47a14/papers/exceptional/e7-odd)
+See the [odd E₇ paper and handoff](https://github.com/darkl/TsChevie/tree/414ad5b3804ab4b3cffce2e0e83b31b3f145a466/papers/exceptional/e7-odd)
 for the normalization, the Coxeter convention of Geck and Hetz and the
 Lübeck–Shoji comparison. The implementation uses Springer correspondence
 data from [CHEVIE](https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle7.jl)
-and calculates the Green matrices by factorization.
+and calculates the Green matrices by factorization. At the order-four
+Coxeter marks the four ordered ordinary rows on the cover are checked
+against [Geck, Table 7 and Proposition 6.5](https://pnp.mathematik.uni-stuttgart.de/idsr/idsr1/geckmf/PAMQ-21-1-a6-GECK.pdf#page=34).
+The [characteristic-two comparison](https://arxiv.org/pdf/2003.04757#page=17)
+uses Hetz §5.11 on regular unipotents.
 
 The tests compare every coefficient and class length in Lübeck's
 [good characteristic](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenE7good.g)
