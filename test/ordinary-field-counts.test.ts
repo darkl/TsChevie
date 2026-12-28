@@ -1,10 +1,15 @@
 import { expect, it } from 'vitest';
 import {
   ordinaryCharacterSelector,
+  type OrdinaryFamily,
+  type OrdinaryPage,
   type OrdinaryGroup,
   type OrdinaryCharacterSelector,
 } from '../src/index.js';
 import { finiteField } from '../src/algebra/FiniteField.js';
+import { Rational } from '../src/algebra/Rational.js';
+import { CyclotomicHalfPolynomial as Polynomial } from '../src/algebra/CyclotomicHalfPolynomial.js';
+import { coefficients } from '../src/unipotent/class-functions/selection/Multiplicity.js';
 
 function inventory(picker: OrdinaryCharacterSelector, q: number | string): bigint[] {
   return [picker.characters, picker.classes].map((page) => {
@@ -91,3 +96,68 @@ it.each(small)(
   },
   20000,
 );
+
+// Spin₄⁺ = SL₂(q)², Spin₄⁻ = SL₂(q²). Multiplication by −I on the
+// SL₂ classes fixes precisely trace zero at odd q, so the diagonal
+// central quotient has ((q+4)²+1)/2 classes. Check whole polynomials
+// before using the least field in a residue for the existence filters.
+it('recovers both D₂ inventories and the central quotient orders on every field branch', () => {
+  const one = new Polynomial([1]);
+  const x = new Polynomial([1], 1);
+  const x2 = x.mul(x);
+  const sl2 = x.mul(x2.add(one.scale(-1)));
+  const fields = [
+    [2, { characteristic: 2 }],
+    [3, { qMod8: 3 }],
+    [5, { qMod8: 5 }],
+    [7, { qMod8: 7 }],
+    [9, { qMod8: 1 }],
+  ] as const;
+  for (const [q, field] of fields) {
+    const even = q === 2;
+    const k = x.add(one.scale(even ? 1 : 4));
+    const simple = even ? k : x.add(one.scale(5)).scale(new Rational(1, 2));
+    for (const form of ['split', 'nonsplit'] as const) {
+      const split = form === 'split';
+      const order = split ? sl2.mul(sl2) : x2.mul(x2.mul(x2).add(one.scale(-1)));
+      const count = split ? k.mul(k) : x2.add(one.scale(even ? 1 : 4));
+      for (const kind of ['spin', 'omega', 'pomega'] as const) {
+        const p = ordinaryCharacterSelector({ kind, dimension: 4, form, ...field });
+        let index = 1;
+        let expected = count;
+        if (!even && kind !== 'spin') {
+          index = 2;
+          expected = count.add(one).scale(new Rational(1, 2));
+          if (split && kind === 'pomega') {
+            index = 4;
+            expected = simple.mul(simple);
+          }
+        }
+        for (const side of ['characters', 'classes'] as const) {
+          let offset: number | null = 0;
+          let total = new Polynomial([]);
+          let squares = new Polynomial([]);
+          let present = 0n;
+          while (offset !== null) {
+            const batch: OrdinaryPage<OrdinaryFamily> = p[side]({ offset, limit: 100 });
+            for (const f of batch.items) {
+              const m = coefficients(f.multiplicity);
+              total = total.add(m);
+              present += BigInt(p.multiplicity(f.id, q));
+              if (side === 'characters') {
+                const d = coefficients(f.degree!);
+                squares = squares.add(m.mul(d).mul(d));
+              }
+            }
+            offset = batch.nextOffset;
+          }
+          expect(total.toCanonical(1)).toEqual(expected.toCanonical(1));
+          expect(present).toBe(expected.evaluate(q).toBigInt());
+          if (side === 'characters') {
+            expect(squares.scale(index).toCanonical(1)).toEqual(order.toCanonical(1));
+          }
+        }
+      }
+    }
+  }
+}, 20000);

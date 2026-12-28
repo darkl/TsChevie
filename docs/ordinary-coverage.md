@@ -12,6 +12,75 @@ mean that the caller provides some of the spectrum, local labels or
 rational comparisons. A value formula can cover every permitted input
 even when there is no iterator over those inputs.
 
+## Scope of the symbolic evaluator
+
+**Verdict.** For the named groups below, the public selector has routes
+to the ordinary irreducibles and rational classes, including the
+nonuniform terms and the cosets outside central images. On the specified
+marked domains the family and formula review found no outstanding
+ordinary coefficient or missing field branch. This is a conclusion about
+the coverage of the constructions. It does not certify every implementation
+entry against a second character table.
+
+A pair of family IDs selects a formula with a domain. Free exponents,
+rational splittings and the comparisons reported for that pair belong to
+the parameters. They need not be determined by a geometric partition.
+The [selection guide](ordinary-selection.md) describes how to supply
+them. The statements here concern the named presentations and the
+central lattices accepted by their constructors. Arbitrary amalgamations
+of several simple factors are outside this scope.
+
+### Field branches
+
+Use `ordinarySelectionGroups()` to obtain the group templates. In this
+list residues refer to the full prime power $q$. Both graph directions
+of triality and both choices of a half-spin kernel are retained.
+
+- **Tori and type A.** An integral torus with finite-order Frobenius,
+  GL and GU work in every characteristic. For SL, SU, PSL, PSU, PGL,
+  PGU and intermediate central quotients recompute `ordinaryTypeABranches`
+  in dimension $n$ with the chosen attachment. The index is
+  $\gcd(2n,q-\epsilon)$, with $\epsilon=1$ for the linear and $-1$
+  for the unitary form. A forced characteristic uses the finite orbit
+  of its powers modulo $2n$, including the initial nonunit residues.
+- **Symplectic and vector groups.** Sp in positive rank has even and
+  odd branches. GSp, PSp, PGSp and the orthogonal families in dimension
+  at least three refine odd fields modulo four. The latter are SO, O,
+  GSO, GO, PSO, PGO, PSO-image and PO-image in both even-dimensional
+  forms and the single odd-dimensional frame. The `so-odd` shortcut
+  uses odd fields. In dimension two, use the separate plane formulas
+  for SO, PSO, Spin, GSO, GSpin and GO, and all four residues modulo
+  four for O, PGO, PSO-image, PO-image, Ω and PΩ.
+- **Spin and central forms.** Spin, GSpin, Ω and PΩ start in dimension
+  three. Regular Spin starts in even dimension four. The full half-spin
+  groups and their images use split dimensions divisible by four from
+  eight onwards. Each has the even branch and all four odd residues
+  modulo eight. The odd-dimensional frame is split.
+- **Triality, Suzuki and Ree.** Triality admits adjoint, simply connected
+  and regular presentations in both parities. For ²B₂, ²G₂ and ²F₄
+  use $q=p^{2m+1}$ with $p=2,3,2$ respectively and $m\geq0$. The two
+  parities of $m$ are available. The full group ²F₄(2) and its derived
+  subgroup (the Tits group) have distinct selectors.
+- **G₂ and F₄.** Separate $p=2,3,>3$ for G₂. Away from three choose
+  $q\bmod 3$ and in odd characteristic one can refine modulo four.
+  The F₄ residues modulo 12 are $1,2,3,4,5,7,8,9,11$.
+- **E₆, ²E₆ and E₇.** Adjoint, simply connected, simple image and
+  regular forms are available throughout. Both E₆ forms use $q\bmod3$
+  in each parity, including zero at three. E₇ uses $1,2\bmod3$ at
+  two and all six odd residues modulo 12 otherwise.
+- **E₈.** At two use $1,2,4,8\bmod15$. The odd branches modulo 60
+  are all units, $3,9,27,21$ at three and $5,25$ at five.
+
+There is no field-size cutoff in these symbolic branches. For a fixed
+field use `multiplicity` on **each** family and check the chosen digits
+against the domain. Zero is a valid count, including in the first field
+on a branch. A page boundary carries no mathematical significance.
+Integer inputs beyond safe number precision use strings. Actual
+expansion still costs time and memory. Classical term budgets can be
+raised where the [selector](ordinary-selection.md) exposes
+`maximumTerms`. Specialization can also require large cyclotomic fields
+and prime-power verification.
+
 ## Choosing the group and the inputs
 
 | Group                                                                                | Route before choosing the field                                                                                                      | Families and remaining inputs                                                                                                                                                                                                                                                                                       |
@@ -123,6 +192,11 @@ marked domains they describe. Three distinct checks apply to the software.
    chart and a positive total count are compatible. The small-field cases
    in `ordinary-field-counts.test.ts` check selected boundaries, including
    the smallest Suzuki and Ree groups, PSU₃(2) and G₂(2).
+   The same tests compare the complete D₂ count and degree-square
+   polynomials with $\mathrm{SL}_2(q)^2$ and $\mathrm{SL}_2(q^2)$
+   and their central images. At odd $q$, negation fixes exactly the
+   trace-zero class of each factor. Burnside's lemma therefore gives
+   $((q+4)^2+1)/2$ classes for the diagonal quotient in the split case.
 2. **Selection and evaluation.** `Selection.ts` binds the two families to
    their native expression. For Spin, `spin/Catalog.ts` separates packets,
    covering sectors and quotient cosets. `exceptional/OddE7.ts` keeps the
@@ -199,7 +273,7 @@ translates symbolically in every odd residue modulo eight.
 split-cycle entries in both faithful Chevie.jl systems on $(3,2,2,1)$,
 $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
 
-## Remaining work in evaluation order
+## Intrinsic labels, external comparisons and validation limits
 
 1. The [matrix comparisons](ordinary-selection.md#matrix-comparisons)
    compute primitive forms, spinor norms, maximal families, linear and
@@ -228,9 +302,10 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
    external frame still requires its sign at the designated reference.
    A choice of primitive root, additive character or external generator
    fixes a convention.
-2. Check small-field orbit representatives in each residue branch and
-   compare further individual nonuniform and nonlifting entries with
-   independent tables. Equal row and class totals leave room for missing
+2. The independent entry checks above cover selected small fields,
+   nonuniform terms and nonlifting entries. There is no independent
+   table comparison for every orbit, field and extension convention.
+   Equal row and class totals leave room for missing
    or duplicated labels. A full matrix recognizer and external row
    numbering additionally require reference representatives and anchors.
 
