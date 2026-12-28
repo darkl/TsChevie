@@ -165,6 +165,17 @@ coefficients in both branches and verify homogeneity, reflection traces,
 Weyl orthogonality, exterior powers, actual word lengths and element
 orders, and the focused installed-package API.
 
+### E₈ Hecke provider
+
+The [E₈ provider](hecke-e8.md) supplies all 12,544 generic traces on the
+ordered native class lifts and all 112 standard-trace Schur elements.
+The four degree-4096 rows have 96 entries requiring r²=−ab. Exact tests
+cover both signs in independent Laurent variables and both zero-root
+boundaries. The ordered specialization agrees with an independent
+reflection-ring construction of the Weyl characters. Tests verify the
+reflection and longest-element formulas row by row and the symbolic
+standard-trace identity on every class word.
+
 ## Full unitary class catalog
 
 [`unitaryClassTypes`](mixed-classes.md#full-unitary-jordan-families) covers the full

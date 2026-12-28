@@ -852,9 +852,13 @@ Import the class catalog factories from `tschevie` or `tschevie/unipotent`.
 
 ## Shared exceptional Hecke evaluation
 
-E₆ and E₇ reuse the homogeneous ordered-root evaluator and the standard-trace
-cyclotomic Schur evaluator under `src/hecke/characters/`. G₂ and E₇ share
-exact monomial-root extraction while retaining their separate native
-root conventions. E₇ source coefficients are pooled in separate data modules
-under `src/hecke/characters/e7/data/`. Runtime modules import no fixture,
-filesystem or Julia tooling.
+E₆, E₇ and E₈ share homogeneous ordered-root traces and cyclotomic Schur
+products under `src/hecke/characters/`. G₂, E₇ and E₈ reuse exact monomial
+square-root extraction with their own native conventions.
+`SplitExceptionalProvider.ts` handles E₇ and E₈ root choices, frame
+transport, individual entries and immutable matrices. The two coefficient
+pools live in `e7/data/` and `e8/data/`.
+
+The source readers in `scripts/oracles/` interpret the different E₇ and
+E₈ tuple rules before separating even and odd powers. Runtime modules
+import no fixtures, filesystem or Julia tooling.

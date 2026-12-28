@@ -4571,3 +4571,24 @@ entries requiring a splitting root and check both zero-root boundaries.
 
 The [E₇ guide](hecke-e7.md) gives regeneration and the focused installed
 runtime/declaration check.
+
+## E₈ Hecke source coefficients and checks
+
+The fixture `test/fixtures/hecke-e8-source.json` preserves 7,280 original
+tuples in 65 literal rows, the 47 sign-twist positions, the original word
+abbreviations and all 112 Schur models. The generator checks the Chevie.jl
+revision and the digests of `weyle8.jl`, `util.jl` and `exceptio.jl`.
+Extraction reads source arrays without running Julia.
+
+Tests apply Horner evaluation and reciprocal substitution to those tuples
+for both signs of r with a=x²/y, b=−y and r=±x. The independent Laurent
+variables test every coefficient and the word-length scale. Tests also
+check all Schur products, root requirements, both zero-root boundaries
+and recovery of the standard trace on all 112 lifts.
+
+The separate Weyl calculation in
+`src/unipotent/class-functions/irreducible/e8/Reflection.ts` uses the same
+labels and class words. It derives the ordinary characters using the
+reflection ring and induction from W(E₇). Tests check the entire ordered
+specialization, orthogonality, class orders, reduced lengths and both
+[determinant formulas](hecke-e8.md#independent-checks).

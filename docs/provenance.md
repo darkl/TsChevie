@@ -1380,3 +1380,16 @@ while runtime evaluation uses homogeneous polynomials and the explicit
 r²=−ab choice. The generator checks the source revision and file digests.
 See the [E₇ guide](hecke-e7.md#source-and-checks) for the coefficient domain
 and independent structural checks.
+
+## E₈ Hecke table and Schur elements
+
+The E₈ provider follows Jean Michel's March 1995 table in MIT Chevie.jl
+[weyle8.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl).
+The generated modules retain the notices for The Chevie Team and Jean
+Michel and contributors. The package includes `LICENSES/Chevie.jl.txt`.
+
+The [E₈ source guide](hecke-e8.md#source-and-regeneration) identifies
+the metadata, trace tuples, sign-twist rule, column scaling and Schur
+products. The raw fixture and runtime tables share these sources. The
+ordinary specialization has a separate check using Weyl characters
+constructed from the reflection representation and root stabilizer.

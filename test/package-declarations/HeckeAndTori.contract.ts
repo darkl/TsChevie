@@ -264,3 +264,28 @@ const e7Class: import('tschevie').HeckeE7ClassParameter = e7Column;
 const e7Order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 30 = e7Class.order;
 // @ts-expect-error E7 native labels are immutable.
 e7Character.bInvariant = 0;
+const e8Options: import('tschevie').HeckeCharacterTableOptions = { rootParameter: heckeParameter };
+const e8HeckeTable = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new Coxeter('E', 8), heckeParameter.pow(2)),
+  e8Options,
+);
+const e8Row = e8HeckeTable.rowParameters[61];
+if (e8Row.family !== 'E8' || e8Row.kind !== 'character') {
+  throw new Error('Expected E8 character metadata');
+}
+const e8Character: import('tschevie/hecke').HeckeE8CharacterParameter = e8Row;
+const e8Degree: import('tschevie').HeckeE8CharacterParameter['degree'] = e8Character.degree;
+const e8Column = e8HeckeTable.columnParameters[64];
+if (e8Column.family !== 'E8' || e8Column.kind !== 'class') {
+  throw new Error('Expected E8 class metadata');
+}
+const e8Class: import('tschevie').HeckeE8ClassParameter = e8Column;
+const e8Order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 20 | 24 | 30 =
+  e8Class.order;
+const e8Trace: import('tschevie/hecke').MultivariateLaurentPolynomial = e8HeckeTable.value(61, 64);
+// @ts-expect-error Native labels are immutable.
+e8Character.bInvariant = 1;
+// @ts-expect-error E8 Weyl degrees are restricted to the source list.
+const absentE8Degree: typeof e8Degree = 512;
+// @ts-expect-error E8 class names are immutable.
+e8Class.name = 'A_0';

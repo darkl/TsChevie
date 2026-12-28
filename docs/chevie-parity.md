@@ -10,7 +10,7 @@ The reference implementations are in `HeckeAlgebras.jl`, `KL.jl`,
 
 | Calculation                                    | Public entry                                              | Scope                                                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Ordinary characters of a Weyl group            | `heckeCharacterTable(new HeckeAlgebra(W, 1))`             | A, B/C, irreducible D, G₂, F₄, E₆, E₇ and the trivial group, in the same labels as the Hecke provider         |
+| Ordinary characters of a Weyl group            | `heckeCharacterTable(new HeckeAlgebra(W, 1))`             | A, B/C, irreducible D, G₂, F₄, E₆, E₇, E₈ and the trivial group, in the same labels as the Hecke provider     |
 | Generic Iwahori–Hecke traces                   | `HeckeCharacterTable`, `heckeCharacterTable`              | Those families on the supplied T-word lifts, with ordered roots and the stated splitting conditions           |
 | Ordinary characters of finite reductive groups | [Symbolic selectors and evaluator](ordinary-selection.md) | The documented [intrinsic input domains](ordinary-coverage.md), retaining rational marks and field conditions |
 
@@ -45,15 +45,16 @@ Representation interfaces can reuse the existing cell actions.
 | D                                                | Irreducible Dₙ for n≥4; D₃ uses A₃                                               | B restriction with split correction | Reducible D₂ needs a product provider                 |
 | G₂                                               | Six rows in the specified splitting Laurent ring                                 | Same root-product convention        | Implemented                                           |
 | F₄                                               | 25 rows in independent long/short pairs                                          | Native cyclotomic models            | Implemented                                           |
-| E₆                                               | 25 rows in a common ordered pair                                                 | 25 aligned cyclotomic products      | [Implemented in this slice](hecke-e6.md)              |
+| E₆                                               | 25 rows in a common ordered pair                                                 | 25 aligned cyclotomic products      | [Implemented](hecke-e6.md)                            |
 | E₇                                               | 60 rows in the specified splitting Laurent ring, with entrywise base-ring access | 60 aligned cyclotomic products      | [Implemented with explicit root choices](hecke-e7.md) |
-| E₈                                               | No provider                                                                      | No provider                         | Trace and Schur data remain to be adapted             |
+| E₈                                               | 112 rows in the splitting Laurent ring, with 12,448 base-ring entries            | 112 aligned cyclotomic products     | [Implemented with explicit root choices](hecke-e8.md) |
 | Reducible products                               | Standard-basis algebra exists                                                    | No general table product            | Tensor labels, component words and product Schurs     |
 | Noncrystallographic and complex reflection types | Outside current `Coxeter` inputs                                                 | No providers                        | Group and coefficient domains precede tables          |
 
-The pinned `weyle7.jl` Hecke table forms v from a square root of −a/b
-and retains its sign when evaluating the stored polynomials. This requirement
-is separate from a W-graph API. E₆ needs no splitting root.
+The pinned E₇ and E₈ Hecke tables use v²=−a/b and retain its sign. The
+explicit choice `rootParameter` supplies r=(−b)v. Changing the choice
+exchanges the E₇ degree-512 pair or both E₈ degree-4096 pairs. E₆ needs
+no splitting root. These trace algorithms are independent of W-graphs.
 
 All implemented Schur providers retain the nonzero Laurent-monomial-root
 contract. Trace polynomials support wider specializations. Neither operation
@@ -71,13 +72,12 @@ a general character-table API.
 
 ## Ordered remaining work
 
-1. Add the E₈ trace and Schur provider with its source and specialization checks.
-2. Add reducible table products, including D₂.
-3. Expose cell quotient matrices and characters, then W-graphs and
+1. Add reducible table products, including D₂.
+2. Expose cell quotient matrices and characters, then W-graphs and
    representations using the existing actions.
-4. Add the KL polynomial facade, bases, conversions and general table
+3. Add the KL polynomial facade, bases, conversions and general table
    operations as separate tested interfaces.
-5. Assess a/A functions, asymptotic algebras and wider reflection-group
+4. Assess a/A functions, asymptotic algebras and wider reflection-group
    domains with their dependencies.
 
 The finite reductive ordinary milestone retains its
