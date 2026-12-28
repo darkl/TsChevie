@@ -1,4 +1,4 @@
-import type { HeckeRepresentation } from '../representation/Types.js';
+import type { IndexedHeckeRepresentation } from '../representation/Types.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { KazhdanLusztigTerm } from '../KazhdanLusztigTypes.js';
 
@@ -28,7 +28,7 @@ export type KazhdanLusztigCellConvention = 'cprime' | 'sign-dual';
 export type { HeckeRepresentationCharacter as KazhdanLusztigCellCharacter } from '../representation/Types.js';
 
 /** A left-cell quotient representation in the parent algebra's generator normalization. */
-export interface KazhdanLusztigCellRepresentation extends HeckeRepresentation {
+export interface KazhdanLusztigCellRepresentation extends IndexedHeckeRepresentation {
   /** Canonical words of the quotient basis in the original left-cell order. */
   readonly cell: KazhdanLusztigCell;
   /** The C-prime quotient or the representation obtained by twisting its generators. */

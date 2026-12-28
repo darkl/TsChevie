@@ -1,4 +1,10 @@
 import type { Word } from '../../coxeter/Coxeter.js';
+import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
+import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
+import type { HeckeAlgebra } from '../HeckeAlgebra.js';
+import type { HeckeElement } from '../HeckeElement.js';
+import type { HeckeNormalization, KazhdanLusztigConvention } from '../KazhdanLusztigTypes.js';
+import type { AsymptoticLaurentElement } from './LaurentElement.js';
 import type { Rational } from '../../algebra/Rational.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import type { WeylCharacterRow, WeylCharacterTable, WeylTableIndex } from '../weyl/Types.js';
@@ -70,4 +76,45 @@ export interface HeckeCharacterAsymptotics {
 /** Budget inherited by the existing sparse generic trace reduction. */
 export interface HeckeCharacterAsymptoticsOptions {
   readonly maxTraceStates?: number | bigint;
+}
+
+/** Inputs to arithmetic in the Laurent extension; integral elements are lifted. */
+export type AsymptoticLaurentInput =
+  | AsymptoticLaurentElement
+  | AsymptoticHeckeElement
+  | MultivariateInput;
+/** One coordinate of Q[v,v^-1]⊗J, in the weighted parent's fixed variable. */
+export interface AsymptoticLaurentTerm {
+  readonly word: Word;
+  readonly coefficient: MultivariateLaurentPolynomial;
+}
+/** Input coordinates combine duplicate group labels and accept exact rational scalars. */
+export interface AsymptoticLaurentTermInput {
+  readonly word: Word;
+  readonly coefficient: MultivariateInput;
+}
+/** Source basis labels; cprime-dagger denotes (C'_w)^dagger, not native C_w. */
+export type LusztigSourceBasis = HeckeNormalization | KazhdanLusztigConvention | 'cprime-dagger';
+/** The full parent cell data is required, even for images of simple generators. */
+export interface LusztigHomomorphismOptions {
+  /** Maximum enumerated parent order before requesting any cells. Default 100.
+   * This is a computational bound, not a restriction on q or a theorem hypothesis. */
+  readonly maximumElements?: number | bigint;
+}
+/** Revised Lusztig (2014), Theorem 18.9: phi((C'_x)^dagger)
+ * =sum_(d,z:a(d)=a(z)) h'_(x,d,z) n_d t_z. Coefficients remain Laurent polynomials. */
+export interface LusztigHomomorphism {
+  readonly source: HeckeAlgebra;
+  readonly basis: KazhdanLusztigBasis;
+  readonly target: AsymptoticHeckeAlgebra;
+  readonly zero: AsymptoticLaurentElement;
+  /** Full signed unit in the Laurent extension; computed only on access. */
+  readonly one: AsymptoticLaurentElement;
+  /** Image of a written T-product or a same-parent Hecke element. Word order is retained. */
+  apply(input: Word | HeckeElement): AsymptoticLaurentElement;
+  /** Image of a basis label at a group element (the word is reduced first).
+   * Default standard is the ambient T_w; normalized denotes v^-L(w)T_w in standard mode. */
+  basisImage(word: Word, convention?: LusztigSourceBasis): AsymptoticLaurentElement;
+  /** Image of one ambient generator, with the original ordered quadratic roots. */
+  generatorImage(s: number): AsymptoticLaurentElement;
 }

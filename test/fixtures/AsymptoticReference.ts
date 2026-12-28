@@ -150,5 +150,38 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'B2' | 'G2', chamber: st
       .filter(([, c]) => c !== 0n)
       .sort(([a], [b]) => a - b);
   }
-  return { W, words, a, position, alvis, leading, sourceRevision: kl.source.revision };
+  const distinguished = cp.flatMap((expansion, i) => {
+    const p = expansion.get(0);
+    if (p === undefined || p.isZero) {
+      return [];
+    }
+    const degree = Math.max(...p.terms.map((t) => t.powers[0]?.[1] ?? 0));
+    if (a[i] !== -degree) {
+      return [];
+    }
+    return [[i, p.coefficient([['v', degree]]).toBigInt()] as const];
+  });
+  function lusztigDagger(x: number): ReadonlyMap<number, P> {
+    const result: Vector = new Map();
+    for (const [d, sign] of distinguished) {
+      for (const [z, p] of products[x * n + d]) {
+        if (a[z] === a[d]) {
+          add(result, z, p.mul(sign));
+        }
+      }
+    }
+    return result;
+  }
+  const fullProduct = (x: number, y: number): ReadonlyMap<number, P> => products[x * n + y];
+  return {
+    W,
+    words,
+    a,
+    position,
+    alvis,
+    leading,
+    lusztigDagger,
+    fullProduct,
+    sourceRevision: kl.source.revision,
+  };
 }

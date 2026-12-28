@@ -62,6 +62,8 @@ provides finite asymptotic rings, a/A invariants and leading-character vectors,
 including signed units and certified positive B₂/G₂/F₄ factors. Cell minima
 and requested-product caching avoid a full Cartesian multiplication scan;
 the guide distinguishes fast parabolic entries from costly global cell queries.
+The [Lusztig map](docs/hecke-lusztig-map.md) sends H into the Laurent extension
+of J using sparse cell columns, with a separate full-parent order allowance.
 
 ## Find a character value
 

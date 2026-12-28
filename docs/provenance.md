@@ -1813,6 +1813,39 @@ This does not identify their cells or units with ambient cells or units.
 No all-pairs multiplication table or full F₄ cell computation is used
 to obtain the documented small-support entries.
 
+## Lusztig's homomorphism
+
+The [H→J map](hecke-lusztig-map.md) implements the established definition in
+Lusztig, [_Hecke algebras with unequal parameters_, revised 2014 version](https://arxiv.org/abs/math/0208154v2),
+§3.5 and Theorem 18.9. The source basis is `c_w=C′_w`; dagger is the
+A-linear involution `t_s→−t_s^(-1)`, fixing v. In this normalization
+`phi(c_x^dagger)=sum_(d,z:a(d)=a(z)) h_(x,d,z) n_d t_z`.
+The signed distinguished coefficient is n_d, including negative values.
+
+Geck, [_On Iwahori–Hecke algebras with unequal parameters and Lusztig's
+isomorphism theorem_](https://arxiv.org/abs/0711.2522v4), Theorem 2.9 and
+Remark 2.10, gives this normalization and explains its relation to the
+earlier output-dependent hat-n convention. Those maps differ by a
+diagonal sign involution of J. Geck's `C_w=(C′_w)^dagger` differs from
+the existing native `c` label here by `(−1)^length(w)`.
+The explicit `cprime-dagger` label preserves that distinction.
+
+P4 and P9 show that the defining a-filter retains precisely the left
+cell of d among the possible targets of `c_x c_d`. The implementation
+therefore takes the signed distinguished source column of each existing
+sign-dual cell quotient. This reuses exact KL actions; it is not a new
+KL recursion or an appeal to stability of the cell span.
+The [guide](hecke-lusztig-map.md#sparse-computation-from-cell-quotients)
+gives the projection argument, parameter conversion and rank-one anchor.
+
+The tests independently assemble the full h-coefficients from previously
+exported literal pinned Chevie.jl KL expansions and regular generator actions.
+They apply the published n_d/a formula, independently of the sparse
+cell-column implementation. This is a mathematical extension of the existing
+asymptotic facade, not a claim that a direct pinned Chevie.jl phi API was
+ported. The [oracle inventory](oracles.md#lusztig-homomorphism-checks) states
+the exact comparisons and the unverified global F₄ scope.
+
 ## Preferred ordinary Weyl extensions
 
 The [coset interface](weyl-cosets.md) follows MIT Chevie.jl at

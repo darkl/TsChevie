@@ -269,6 +269,13 @@ P8 discards separate blocks; P12 permits smaller certified standard parabolics.
 `Algebra.ts`
 exposes the asymptotic ring, distinguished unit and two-sided blocks;
 `Element.ts` keeps sparse integral coordinates and parent checks.
+`LaurentElement.ts` extends those coordinates to the fixed weighted Laurent
+ring; `SparseTerms.ts` shares normalization and bilinear multiplication with
+the integral elements. `LusztigHomomorphism.ts` uses signed distinguished
+columns of the existing sign-dual cell quotients. It imports no character
+catalogs and has a separate full-parent order allowance.
+Cell columns and tableau models share `representation/TableauAction.ts`;
+dense matrices are constructed only on request.
 
 `Characters.ts` obtains native a/A endpoints from the existing
 single-row Schur formulas in `Schur.ts`. Its named virtual-character
@@ -280,7 +287,9 @@ Signed distinguished coefficients are retained in full and cell-block units.
 `KazhdanLusztigCells.parabolic` supplies the reusable restricted weighted
 engine and its ordered generator embedding; local cells do not replace global cells.
 The [guide](hecke-asymptotic.md) distinguishes element a-values,
-character endpoints and virtual-character vectors.
+character endpoints and virtual-character vectors. The
+[H→J guide](hecke-lusztig-map.md) fixes the dagger convention and explains
+why local parabolic products do not supply the full homomorphism.
 
 ## Unipotent computation
 

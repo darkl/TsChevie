@@ -342,8 +342,10 @@ does not assume P1–P15 or a conjectural equality with a representation-based
 replacement ring. P4/P8 justify its cell blocks, and P2/P3/P5/P6 justify
 the signed distinguished unit. These properties need a valid certificate
 before that domain is admitted. The exact Schur endpoints remain available.
-J character tables, representations, the Lusztig homomorphism and
-large-rank specialized multiplication algorithms remain separate work.
+The [Lusztig homomorphism](hecke-lusztig-map.md) is available as a sparse
+map into the Laurent extension of J, with a separate full-parent order guard.
+J character tables, representations and large-rank specialized multiplication
+algorithms remain separate work.
 
 The [source notes](provenance.md#asymptotic-algebra-and-leading-characters)
 give precise conventions and citations.

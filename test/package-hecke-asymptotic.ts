@@ -7,6 +7,8 @@ import { HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie/hecke
 assert.equal(root.AsymptoticHeckeAlgebra, asymptotic.AsymptoticHeckeAlgebra);
 assert.equal(hecke.heckeCharacterAsymptotics, asymptotic.heckeCharacterAsymptotics);
 assert.equal(hecke.KazhdanLusztigBasis, asymptotic.KazhdanLusztigBasis);
+assert.equal(root.lusztigHomomorphism, asymptotic.lusztigHomomorphism);
+assert.equal(hecke.AsymptoticLaurentElement, asymptotic.AsymptoticLaurentElement);
 const W = new Coxeter('A', 2),
   H = new HeckeAlgebra(W, P.variable('v').pow(2));
 const B = new asymptotic.KazhdanLusztigBasis(H, [1, 1]);
@@ -75,6 +77,15 @@ assert.deepEqual(f4.structureConstants([2, 1, 2], [2, 1, 2]), [
 assert.deepEqual(f4.structureConstants([1], [2]), []);
 const fx = await asymptotic.heckeCharacterAsymptotics(F4);
 assert.deepEqual([fx.row(1).a, fx.row(1).leadingSchurCoefficient.toString()], [15, '2']);
-console.log(
-  'Installed asymptotic products, units, cell blocks, a/A invariants and native virtual vectors passed',
-);
+const phi: asymptotic.LusztigHomomorphism = asymptotic.lusztigHomomorphism(J);
+const generator: asymptotic.AsymptoticLaurentElement = phi.generatorImage(0);
+const [a, b] = H.parameters[0];
+assert(generator.sub(a).mul(generator.sub(b)).isZero);
+assert(phi.apply([0, 1]).equals(phi.generatorImage(0).mul(phi.generatorImage(1))));
+assert(phi.apply([0, 0]).equals(generator.mul(generator)));
+assert(phi.basisImage([0, 0]).equals(phi.one));
+const lifted: readonly asymptotic.AsymptoticLaurentTerm[] = phi.one.terms;
+assert(new asymptotic.AsymptoticLaurentElement(J, lifted).equals(phi.one));
+assert(J.cells.leftCellRepresentation([0], 'sign-dual').column([0], 0).length > 0);
+assert.throws(() => asymptotic.lusztigHomomorphism(f4), /maximumElements/);
+console.log('Installed asymptotic products, units, a/A vectors and sparse Lusztig images passed');

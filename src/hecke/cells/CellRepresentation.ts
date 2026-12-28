@@ -1,7 +1,8 @@
 // Equal-weight sign convention compared with MIT Chevie.jl KL.jl and Chars.jl.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
-import { diagonal, representation } from '../representation/MatrixAction.js';
+import { representation } from '../representation/MatrixAction.js';
+import { cachedGenerator, generatorAction, type Column } from '../representation/TableauAction.js';
 import type {
   KazhdanLusztigCell,
   KazhdanLusztigCellConvention,
@@ -24,7 +25,7 @@ export function leftCellRepresentation(
   const dimension = cell.length;
   const positions = new Map(cell.map((word, i) => [word.join(','), i]));
   const v = Polynomial.variable(variable);
-  function build(s: number): Polynomial[][] {
+  const column = cachedGenerator(algebra.group.rank.length, (s: number, j: number): Column => {
     // For roots (a,b) the generator is b I + scale C'_s. Its sign dual
     // is (a+b) I - M_s, so the same quotient action serves both conventions.
     const [a, b] = algebra.parameters[s];
@@ -37,16 +38,21 @@ export function leftCellRepresentation(
       shift = a;
       scale = scale.neg();
     }
-    const rows = diagonal(dimension, shift);
-    for (const [j, source] of cell.entries()) {
-      for (const term of cells.action('left', s, source)) {
-        const i = positions.get(term.word.join(','));
-        if (i !== undefined) {
-          rows[i][j] = rows[i][j].add(scale.mul(term.coefficient));
-        }
+    const rows = new Map<number, Polynomial>([[j, shift]]);
+    for (const term of cells.action('left', s, cell[j])) {
+      const i = positions.get(term.word.join(','));
+      if (i !== undefined) {
+        rows.set(i, (rows.get(i) ?? Polynomial.of(0)).add(scale.mul(term.coefficient)));
       }
     }
     return rows;
-  }
-  return representation(algebra, dimension, { cell, convention }, build, variable);
+  });
+  const action = generatorAction(algebra, algebra.group.rank, dimension, column);
+  return representation(
+    algebra,
+    dimension,
+    { cell, convention, column: action.column },
+    action,
+    variable,
+  );
 }

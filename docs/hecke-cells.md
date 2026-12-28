@@ -178,3 +178,16 @@ restriction.
 A local cell need not be a global cell. The [asymptotic facade](hecke-asymptotic.md#certified-proper-parabolics)
 uses P12 to preserve a-values and leading products on certified restrictions;
 it retains the parent's partition for global cell membership and units.
+
+## Sparse columns
+
+Every left-cell quotient also provides `column(input, source)`, with
+the same row-target/column-source convention as its matrices. A word is
+a written T-product; a same-parent Hecke element supplies a linear
+combination. Generator columns reuse the exact projected C′ actions and
+retain unequal-weight Laurent coefficients. Dense matrices are assembled
+only when requested by `generator` or `matrix`.
+
+The [Lusztig map](hecke-lusztig-map.md) uses the distinguished column of
+each sign-dual quotient. The quotient is still an H-representation;
+it is distinct from a representation or character table of J.

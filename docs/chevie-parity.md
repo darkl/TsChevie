@@ -28,9 +28,10 @@ Jordan class of a finite reductive group.
 | `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients                                                       |
 | `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                        | Implemented on the positive one-variable weight domain                                                       |
 | `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                                                                          |
-| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                               | Same finite enumeration and weight domain as the cells                                                       |
+| `character(LeftCell)` and representations        | [Left-cell quotient columns, matrices, traces and exact decompositions](hecke-cells.md)                      | Same finite enumeration and weight domain as the cells                                                       |
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges                                                              |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)     | J and weighted vectors: equal-weight, positive rank-two/F₄ factors; full F₄ cell construction remains costly |
+| Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                              | Same certified J domain; full parent cells and a separate computational order allowance                      |
 
 The source comparisons and focused checks linked from the guides verify the
 stated operations and normalizations. This inventory does not infer coverage
@@ -105,7 +106,9 @@ They provide native class power maps, exact rational scalar products,
 internal tensor products and integral or rational decompositions.
 Classical labels and entries are selected on demand; factored operations
 avoid full Cartesian enumeration. The generic Hecke tables keep their
-separate trace semantics and existing synchronous API. The additive\n[Hecke coset facade](hecke-cosets.md) uses the same native ordinary axes\nwith generic T-word traces and explicit preferred intertwiners.
+separate trace semantics and existing synchronous API. The additive
+[Hecke coset facade](hecke-cosets.md) uses the same native ordinary axes
+with generic T-word traces and explicit preferred intertwiners.
 
 | Pinned operation                              | Current facade                                                                                | Domain or remaining work                                                              |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -122,7 +125,9 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 ## Ordered remaining work
 
 1. Continue the [asymptotic facade](hecke-asymptotic.md) with J character
-   tables/representations and the Lusztig homomorphism. The finite core now
+   tables and representations. The [Lusztig homomorphism](hecke-lusztig-map.md)
+   supplies sparse forward images; its inverse and right-hand variant remain
+   separate work. The finite core now
    includes positive B₂/G₂/F₄ factors and tensor products. Certified cell
    minima give a(z) and signed units; P8 and P12 reduce on-demand products.
    Full F₄ cell construction remains costly and has not been independently

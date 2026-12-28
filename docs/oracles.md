@@ -5073,6 +5073,51 @@ narrow entry and type-A/G₂ character requests leave unrelated family data
 and matrix providers unloaded. The [guide](hecke-asymptotic.md) supplies
 executable package examples and precise parameter/resource domains.
 
+## Lusztig homomorphism checks
+
+`test/hecke-lusztig-homomorphism.test.ts` checks the revised Lusztig
+Theorem 18.9 normalization against full independent h-coefficients,
+not only against the homomorphism law. The reference adapter uses the
+same committed pinned `hecke-kl-basis.json`, `hecke-cells.json` and
+`hecke-standard-basis.json` data described above. Their revision,
+digests and exact coefficient schemas are unchanged.
+
+The adapter multiplies literal C′ expansions in the literal regular
+generator actions. It scans all those products to derive a-values and
+uses the literal identity coordinates for the signed distinguished
+involutions. It then applies the published n_d/a-filtered formula.
+Production images instead use distinguished columns in sign-dual cell
+quotients, with a-values and units from cell minima. Thus the image
+comparison does not reuse the production projection or its a-value algorithm.
+
+Every dagger-basis image is checked in A₂, unequal B₂ at (1,2) and (2,1),
+and unequal G₂ at (1,2) and (1,3): 46 ordered images in total.
+All 452 ordered products in these cases compare the multiplication of
+target images with the independent full source h-coefficients.
+All 24 A₃ dagger images and four nontrivial standard-basis products
+add rank-three checks. These are exact Laurent coefficient equalities,
+without new Julia execution or sampled numerical parameters.
+
+The ordered rank-one anchors separately fix the dagger convention in
+standard and normalized realizations. Other checks retain negative B₂
+unit coefficients, all native C/C′/D/D′ conversions, rational Laurent
+linearity, the bar involution, a renamed variable, transported generators,
+tensor products with independent component weights and rank zero.
+Written T-products are distinguished from reduced group labels.
+The tests reject a foreign parent or coefficient variable and check
+the full-parent order allowance independently of J's leading-product budget.
+An A₂ simple-generator image has a nonzero full-support coefficient,
+so a proper-parabolic map cannot replace it.
+
+The cell representation checks retain the existing matrix and character
+comparisons while testing the additive sparse column API. The installed
+`test:hecke-asymptotic-package` consumer checks public types and images
+through root, Hecke and narrow entries; its load-hook consumer verifies
+that importing the new factory does not load cell engines or catalogs.
+Full F₄ cell construction or a full F₄ map was not verified here.
+The [guide](hecke-lusztig-map.md) gives the certified domain and the separate
+computational bounds.
+
 ## Generic Hecke coset checks
 
 `test/hecke-coset-source.test.ts` compares every one of the 625

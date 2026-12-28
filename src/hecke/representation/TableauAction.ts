@@ -53,7 +53,7 @@ export function applyGenerator(
 
 /** Multiply on the left in the supplied ambient frame. Every diagonal entry
  * used for a trace comes from the sparse action itself. */
-function tableauAction(
+export function generatorAction(
   algebra: HeckeAlgebra,
   frame: Word,
   dimension: number,
@@ -101,7 +101,7 @@ export function generatorModel<T extends { readonly label: string }>(
   axisSize: () => bigint,
   selectTable: () => HeckeCharacterTable = () => defaultTable(algebra),
 ): T & IndexedHeckeRepresentation {
-  const action = tableauAction(algebra, frame, dimension, generator);
+  const action = generatorAction(algebra, frame, dimension, generator);
   let ordered: HeckeCharacterTable | undefined;
   function tableFor(): HeckeCharacterTable {
     if (ordered === undefined) {

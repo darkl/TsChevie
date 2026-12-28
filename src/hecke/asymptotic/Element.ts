@@ -1,5 +1,6 @@
 import { integer } from '../../algebra/Rational.js';
 import type { Word } from '../../coxeter/Coxeter.js';
+import { normalizeAsymptoticTerms, multiplyAsymptoticTerms } from './SparseTerms.js';
 import type { AsymptoticHeckeAlgebra } from './Algebra.js';
 import type { AsymptoticTerm, AsymptoticTermInput, AsymptoticScalar } from './Types.js';
 
@@ -18,20 +19,12 @@ export class AsymptoticHeckeElement {
   /** Reduce group labels, combine duplicates and validate every integer. */
   constructor(algebra: AsymptoticHeckeAlgebra, terms: readonly AsymptoticTermInput[]) {
     this.algebra = algebra;
-    const values = new Map<number, bigint>();
-    for (const term of terms) {
-      const i = algebra.wordIndex(term.word),
-        n = integer(term.coefficient) + (values.get(i) ?? 0n);
-      if (n === 0n) {
-        values.delete(i);
-      } else {
-        values.set(i, n);
-      }
-    }
-    this.terms = Object.freeze(
-      [...values]
-        .sort(([i], [j]) => i - j)
-        .map(([i, coefficient]) => Object.freeze({ word: algebra.words[i], coefficient })),
+    this.terms = normalizeAsymptoticTerms(
+      algebra,
+      terms,
+      integer,
+      (a, b) => a + b,
+      (n) => n === 0n,
     );
     Object.freeze(this);
   }
@@ -72,17 +65,18 @@ export class AsymptoticHeckeElement {
     if (!(other instanceof AsymptoticHeckeElement)) {
       return this.scale(other);
     }
-    const right = this.#coerce(other),
-      terms: AsymptoticTermInput[] = [];
-    for (const x of this.terms) {
-      for (const y of right.terms) {
-        for (const z of this.algebra.structureConstants(x.word, y.word)) {
-          terms.push({ word: z.word, coefficient: x.coefficient * y.coefficient * z.coefficient });
-        }
-      }
-    }
-    return this.algebra.element(terms);
+    const right = this.#coerce(other);
+    return this.algebra.element(
+      multiplyAsymptoticTerms(
+        this.algebra,
+        this.terms,
+        right.terms,
+        (a, b) => a * b,
+        (a, n) => a * n,
+      ),
+    );
   }
+
   /** Coefficient of the canonical group element represented by word. */
   coefficient(word: Word): bigint {
     const canonical = this.algebra.words[this.algebra.wordIndex(word)];

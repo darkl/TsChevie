@@ -10,6 +10,8 @@ const hooks = registerHooks({
 const api = await import('tschevie/hecke/asymptotic');
 assert.equal(typeof api.AsymptoticHeckeAlgebra, 'function');
 assert.equal(typeof api.heckeCharacterAsymptotics, 'function');
+assert.equal(typeof api.lusztigHomomorphism, 'function');
+assert.equal(typeof api.AsymptoticLaurentElement, 'function');
 assert(
   ![...loaded].some((p) =>
     /\/dist\/(?:unipotent|hecke\/(?:characters\/(?!products\/TableIndex)|representation|cells|wgraphs))\//.test(
