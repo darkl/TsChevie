@@ -113,27 +113,38 @@ The following cold loads include the picker. The measurements use the
 installed package, esbuild 0.28.2, ESM, ES2022, minification and tree
 shaking. Each row starts with an empty browser cache.
 
-| Selection          | JS requests |   Bytes |    gzip |  Brotli |
-| ------------------ | ----------: | ------: | ------: | ------: |
-| Picker only        |           2 |  15,970 |   5,494 |   5,270 |
-| Orthogonal plane   |           8 |  57,236 |  19,268 |  18,442 |
-| Suzuki             |          12 |  69,871 |  24,607 |  23,494 |
-| Rational torus     |          12 |  74,511 |  26,217 |  25,066 |
-| GL or GU           |          19 | 135,755 |  49,334 |  47,241 |
-| Ree F₄             |          18 | 153,997 |  51,858 |  49,738 |
-| Determinant family |          27 | 191,859 |  71,840 |  69,128 |
-| E₈                 |          33 | 432,035 | 145,778 | 138,999 |
-| Spin               |          47 | 966,324 | 323,426 | 305,961 |
+| Selection                                | JS requests |   Bytes |    gzip |  Brotli |
+| ---------------------------------------- | ----------: | ------: | ------: | ------: |
+| Picker only                              |           2 |  16,043 |   5,511 |   5,288 |
+| Orthogonal plane                         |           8 |  57,484 |  19,335 |  18,520 |
+| Suzuki                                   |          12 |  70,119 |  24,673 |  23,568 |
+| Rational torus                           |          12 |  74,759 |  26,286 |  25,141 |
+| GL or GU                                 |          19 | 136,003 |  49,405 |  47,317 |
+| Ree F₄                                   |          18 | 154,245 |  51,928 |  49,816 |
+| Determinant family                       |          27 | 192,112 |  71,911 |  69,207 |
+| E₈                                       |          31 | 431,273 | 144,190 | 137,593 |
+| E₇                                       |          39 | 543,928 | 185,699 | 177,975 |
+| Orthogonal or Spin in characteristic two |          41 | 649,923 | 211,566 | 200,760 |
+| Spin, odd q                              |          40 | 840,534 | 280,866 | 265,574 |
+| GSpin, odd q                             |          41 | 844,823 | 283,027 | 267,631 |
+| Regular Spin embedding, odd q            |          43 | 854,563 | 287,640 | 272,085 |
 
-The split points separate ordinary group providers. A selector still
-loads the mathematics needed for its whole family. Several families
-share a general Green or unipotent-character dispatcher, which includes
-additional lower-level tables. Spin restrictions also reuse orthogonal
-and reciprocal selectors. Switching between related groups can reuse
-many files. Opening every provider eventually costs more than a single
+In characteristic two, Spin, Ω, PΩ, half-spin and its image use the
+rational SO classes. GSpin uses GSO, and the regular Spin embedding
+retains its central torus coordinates. All seven choices load the
+orthogonal provider directly and keep their original group and replay
+IDs. In odd characteristic the Spin providers load their restriction
+formulas independently of the orthogonal selector and the E₇ transport
+calculations.
+
+Each selection loads the mathematics for its whole family. For example,
+Spin restrictions use Green functions on Levi subgroups. The shared
+Green and unipotent character dispatchers still include tables for
+several root systems. Switching between related groups can reuse many
+files. Opening every provider eventually costs more than a single
 synchronous bundle.
 
 After `npm run build`, run `npm run test:bundle` for installed-package size
 limits and import checks. Use `npm run test:browser:bundle` for a separate
 [Chromium check](testing.md#packed-browser-check) of actual module requests,
-exact GL₂ and torus values, and cache reuse.
+exact GL₂, torus and Spin₃ values, and cache reuse.

@@ -31,8 +31,11 @@ build. Neither runs the exhaustive suite.
   no browser.
 - `npm run test:browser:bundle` serves the split output to Chromium over
   loopback. The server compares the requested JavaScript files with the
-  bundler's dependency graph after listing the groups, evaluating an
-  exact GL₂ principal series and opening a split torus.
+  bundler's dependency graph after each selection, counting shared files
+  only once. The page lists the groups, evaluates a GL₂ principal series
+  and a split torus character, then checks the Steinberg degree of
+  Spin₃(2) and a faithful character of Spin₃(3) at −I. The order checks
+  that the odd Spin catalog stays unloaded on the first Spin request.
 
 The hosted `exhaustive` job runs the packed-browser smoke test after
 `npm run check:full`. It uses the pinned Node version from `.node-version`
