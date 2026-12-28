@@ -1,3 +1,6 @@
+import type { HeckeAlgebra } from '../HeckeAlgebra.js';
+import type { HeckeElement } from '../HeckeElement.js';
+import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 
@@ -24,4 +27,51 @@ export interface KazhdanLusztigCellTerm {
 export interface KazhdanLusztigCellsOptions {
   /** Maximum group order accepted before any C-prime arithmetic; defaults to 100000. */
   readonly maximumElements?: number;
+}
+
+/** Left ideal quotient in the C-prime basis, or its explicit Hecke sign twist. */
+export type KazhdanLusztigCellConvention = 'cprime' | 'sign-dual';
+
+/** Immutable square matrix of Laurent polynomials. Rows are targets, columns are sources. */
+export type HeckeRepresentationMatrix = readonly (readonly MultivariateLaurentPolynomial[])[];
+
+/** Exact class-lift traces with a certified expansion in a specified ordered table. */
+export interface KazhdanLusztigCellCharacter {
+  /** Ordered table on the same Hecke algebra, including its splitting choices. */
+  readonly table: HeckeCharacterTable;
+  /** Generic traces in table.classWords order. */
+  readonly values: readonly MultivariateLaurentPolynomial[];
+  /** Nonnegative integral multiplicities in table.rowParameters order. */
+  readonly multiplicities: readonly number[];
+  /** Zero-based ordered rows, each repeated according to its multiplicity. */
+  readonly constituents: readonly number[];
+}
+
+/** A left-cell quotient representation in the parent algebra's generator normalization. */
+export interface KazhdanLusztigCellRepresentation {
+  /** Same parent as the original weighted basis, with the original generator frame. */
+  readonly algebra: HeckeAlgebra;
+  /** Canonical words of the quotient basis in the original left-cell order. */
+  readonly cell: KazhdanLusztigCell;
+  /** Number of basis vectors in the quotient. */
+  readonly dimension: number;
+  /** The C-prime quotient or the representation obtained by twisting its generators. */
+  readonly convention: KazhdanLusztigCellConvention;
+  /** All simple-generator matrices in the ambient Coxeter order, computed on request. */
+  readonly generators: readonly HeckeRepresentationMatrix[];
+  /** Matrix of one simple generator in the parent normalization. */
+  generator(s: number): HeckeRepresentationMatrix;
+  /**
+   * Matrix of a written generator product, or a linear combination from this parent.
+   * For a group word w use matrix(algebra.basis(w)) to reduce it first.
+   */
+  matrix(input: Word | HeckeElement): HeckeRepresentationMatrix;
+  /** Trace of the same written product or algebra element accepted by matrix. */
+  trace(input: Word | HeckeElement): MultivariateLaurentPolynomial;
+  /**
+   * Decompose the generic traces in a table for this exact parent. By default
+   * use heckeCharacterTable(algebra). Supply a table to select other splitting
+   * choices. Each expansion is checked on all class lifts over the Laurent ring.
+   */
+  character(table?: HeckeCharacterTable): KazhdanLusztigCellCharacter;
 }

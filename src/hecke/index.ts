@@ -21,8 +21,12 @@ export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';
 export type {
+  HeckeRepresentationMatrix,
   KazhdanLusztigActionSide,
   KazhdanLusztigCell,
+  KazhdanLusztigCellCharacter,
+  KazhdanLusztigCellConvention,
+  KazhdanLusztigCellRepresentation,
   KazhdanLusztigCellPartition,
   KazhdanLusztigCellSide,
   KazhdanLusztigCellsOptions,

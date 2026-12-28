@@ -2,10 +2,13 @@ import { allwords, type Word } from '../../coxeter/Coxeter.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import { standardBasisWord } from '../StandardBasis.js';
 import { cprimeCoordinates } from './CellActions.js';
+import { leftCellRepresentation } from './CellRepresentation.js';
 import { CellPreorder } from './CellPreorder.js';
 import type {
   KazhdanLusztigActionSide,
   KazhdanLusztigCell,
+  KazhdanLusztigCellConvention,
+  KazhdanLusztigCellRepresentation,
   KazhdanLusztigCellPartition,
   KazhdanLusztigCellSide,
   KazhdanLusztigCellsOptions,
@@ -30,6 +33,7 @@ export class KazhdanLusztigCells {
   readonly #left = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #right = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #relations = new Map<KazhdanLusztigCellSide, CellPreorder>();
+  readonly #representations = new Map<string, KazhdanLusztigCellRepresentation>();
   readonly #partitions = new Map<KazhdanLusztigCellSide, KazhdanLusztigCellPartition>();
 
   /**
@@ -167,6 +171,35 @@ export class KazhdanLusztigCells {
   /** Left cells, with members in words order and cells sorted by their least member. */
   get leftCells(): KazhdanLusztigCellPartition {
     return this.#partition('left');
+  }
+
+  /**
+   * Return the left-cell quotient containing the supplied group word. Basis
+   * vectors follow cell('left', word). The optional 'sign-dual' convention
+   * replaces M_s by (a_s+b_s)I-M_s for each ordered quadratic pair (a_s,b_s).
+   * Generator matrices, class traces and character decompositions are lazy.
+   * @throws RangeError for an invalid representative or convention.
+   * @example
+   * const v = MultivariateLaurentPolynomial.variable('v');
+   * const H = new HeckeAlgebra(new Coxeter('A',2), v.pow(2));
+   * const cells = new KazhdanLusztigCells(new KazhdanLusztigBasis(H,[1,1]));
+   * cells.leftCellRepresentation([0]).character().constituents; // [1]
+   */
+  leftCellRepresentation(
+    word: Word,
+    convention: KazhdanLusztigCellConvention = 'cprime',
+  ): KazhdanLusztigCellRepresentation {
+    if (convention !== 'cprime' && convention !== 'sign-dual') {
+      throw new RangeError('Expected the cprime or sign-dual left-cell convention');
+    }
+    const cell = this.cell('left', word);
+    const key = convention + ':' + cell[0].join(',');
+    let result = this.#representations.get(key);
+    if (result === undefined) {
+      result = leftCellRepresentation(this, cell, convention);
+      this.#representations.set(key, result);
+    }
+    return result;
   }
 
   /** Right cells in words order; inversion carries each left cell to a right cell. */

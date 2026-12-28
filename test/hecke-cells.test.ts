@@ -1,27 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import type { HeckeNormalization, KazhdanLusztigCellSide } from '../src/hecke/index.js';
-
-function example(
-  W: api.Coxeter,
-  weights: readonly number[],
-  normalization: HeckeNormalization = 'standard',
-  variable: string = 'v',
-) {
-  const v = api.MultivariateLaurentPolynomial.variable(variable);
-  const H = new api.HeckeAlgebra(
-    W,
-    weights.map((a) => {
-      if (normalization === 'normalized') {
-        return [v.pow(a), v.pow(-a).neg()] as const;
-      }
-      return [v.pow(2 * a), -1] as const;
-    }),
-  );
-  return new api.KazhdanLusztigCells(
-    new api.KazhdanLusztigBasis(H, weights, { normalization, variable }),
-  );
-}
+import type { KazhdanLusztigCellSide } from '../src/hecke/index.js';
+import { cellExample as example } from './hecke/CellExample.js';
 
 const sides: readonly KazhdanLusztigCellSide[] = ['left', 'right', 'two-sided'];
 
