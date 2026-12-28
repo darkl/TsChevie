@@ -159,7 +159,7 @@ it('identifies exactly the action-derived product columns in an E8 character', a
   expect(() => R.character(heckeCharacterTable(H))).toThrow(/expansion|splitting/);
 }, 20000);
 
-it('rejects missing models and unsupported graph parameters before returning a module', async () => {
+it('selects direct unsquared F4 models and rejects inconsistent graph roots', async () => {
   expect((await heckeRepresentation(new HeckeAlgebra(new Coxeter('G', 2), q), 0)).kind).toBe(
     'explicit',
   );
@@ -174,8 +174,8 @@ it('rejects missing models and unsupported graph parameters before returning a m
       ]),
       0,
     ),
-  ).rejects.toThrow(/equal ordered/);
-  await expect(heckeRepresentation(new HeckeAlgebra(W), 0)).rejects.toThrow(/rootParameter/);
+  ).resolves.toMatchObject({ kind: 'explicit' });
+  expect((await heckeRepresentation(new HeckeAlgebra(W), 0)).kind).toBe('explicit');
   await expect(
     heckeRepresentation(new HeckeAlgebra(W, q), 0, { rootParameter: 1 }),
   ).rejects.toThrow(/square/);

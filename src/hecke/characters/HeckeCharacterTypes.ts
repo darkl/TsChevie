@@ -219,7 +219,8 @@ export interface HeckeFactorOptions {
    * G2 cases use this hint, or extract an exact Laurent-monomial square root.
    * Choosing the other sign exchanges the two-dimensional rows while their
    * native labels stay fixed. Explicit hints are snapshotted at construction
-   * and validated on the first trace or two-dimensional Schur request.
+   * and validated on the first trace, two-dimensional Schur request or
+   * selection of a direct matrix model.
    * Without a hint only the two-dimensional rows on rotation powers 1
    * and 3 and their Schur elements require a square root.
    * All other families ignore this hint.
@@ -232,7 +233,8 @@ export interface HeckeFactorOptions {
    * The normalized root in the native source is r/(-b). The hint is snapshotted
    * with the metadata and validated when a trace is requested. The full matrix
    * and the root-dependent entries (18 in E7, 96 in E8) require this root.
-   * E7 and E8 Schur elements are independent of it. Other families ignore it.
+   * E7 and E8 Schur elements are independent of it. F4 and E6 trace tables
+   * ignore it, while their W-graph models use it for generator coefficients.
    */
   readonly rootParameter?: MultivariateInput;
 }

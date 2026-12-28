@@ -3465,6 +3465,38 @@ opposite and coincident roots, products and the low-rank identifications.
 The D₃₆ opposite-root case checks sparse columns and the relations at
 both ends of a 4,537,567,650-dimensional basis for each sign.
 
+## Indexed G₂ and F₄ formulas
+
+`test/hecke-g2-representations.test.ts` compares every direct G₂ model
+with the [pinned character fixture](#g₂-hecke-character-tables).
+The 14 parameter cases give 504 class entries and 1,008 traces of all
+12 standard basis elements, including both root signs, equal/cubic
+preferences, four roots, rational, polynomial, zero and repeated cases.
+Sparse products check the quadratics and six-braid. Explicit matrix
+entries fix orientation, and a table-value spy proves that action traces
+use no character lookup. On all 12 basis elements, the degree-weighted
+sum also agrees with the diagonal trace of standard left multiplication.
+Other checks include reversed frames and independent root choices in
+products.
+
+`test/hecke-f4-representations.test.ts` compares all 625 unequal-parameter
+class entries with the [native character fixture](#f₄-hecke-character-tables).
+Every basis vector of every model is checked on quadratic and braid
+relations with independent normalized parameters. Further exact checks
+use four roots, transported frames, the equal-ratio direct formulas,
+zero and repeated roots, and polynomial inputs on the supported domains.
+The scaled Weyl specialization matches all 625 independent ordinary
+entries and satisfies row orthogonality. Explicit entries of the
+four-dimensional source row fix source-column orientation.
+
+The source comparison command
+`npm run test:hecke-f4-matrices-source -- /path/to/Chevie.jl`
+reproduces all nine normalized coefficient models from the pinned Git
+revision and source digests. It requires no Julia process. This is a
+source-extraction check. The character fixture uses the separate table
+routine, and the [lattice proof](hecke-explicit.md#transporting-the-f₄-lattice)
+explains the polynomial extensions and remaining domains.
+
 ## W-graph checks
 
 The stored F₄, E₆, E₇ and E₈ graphs and the class traces have distinct sources

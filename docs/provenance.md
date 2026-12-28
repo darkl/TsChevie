@@ -841,6 +841,28 @@ matrices and avoids divisions by specialized parameters. The
 [validation](oracles.md#indexed-d-models) compares characters in
 their native order. Matrix bases can differ from Chevie.jl.
 
+## Direct G₂ and F₄ matrices
+
+The [G₂ source](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L84-L98)
+of Meinolf Geck and Jean Michel gives four scalar and two triangular
+models. The runtime reuses the table's determinant-product root
+convention, including the equal and cubic preferences.
+
+The [F₄ source header](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L1-L7)
+credits Meinolf Geck's August 1997 two-parameter representations.
+The [nine models and substitutions](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L305-L400)
+give all 25 rows. The checked extractor reads their exact Laurent
+coefficients. The [linear-position convention](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/util.jl#L21-L28)
+puts the generator index first in the column-major array.
+The MIT notices remain in the data, generator and runtime modules.
+
+TsChevie [transports the diagonal lattice](hecke-explicit.md#transporting-the-f₄-lattice)
+to remove every denominator clearable by a monomial basis scaling.
+The guide proves this extension and lists the remaining five unit
+conditions. Its [validation](oracles.md#indexed-g₂-and-f₄-formulas) separates
+source-coefficient reproduction, independent character-table results and
+direct generator identities.
+
 ## W-graph sources
 
 The [catalog and converter](hecke-wgraphs.md) follow MIT Chevie.jl

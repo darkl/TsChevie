@@ -141,6 +141,9 @@ and couples two Specht actions through the [special generator](hecke-bipartition
 `EvenSigned.ts` handles fork labels and the opposite-root fold.
 `SplitBasis.ts` constructs the [polynomial lattice](hecke-even-signed.md#polynomial-columns-at-arbitrary-roots)
 for two equal shapes.
+`representation/exceptional` contains the lazy G₂ and F₄ direct formulas.
+`F4Data.ts` stores the nine source models. `F4.ts` applies the row
+substitutions and transports the diagonal lattice before specialization.
 `Character.ts` evaluates class lifts, identifies single E₈ rows with a
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
 Weyl scalar products for general decompositions. Models with known

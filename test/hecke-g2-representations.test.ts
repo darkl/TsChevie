@@ -157,3 +157,21 @@ it('supports independent G2 factors and their entire matrix-derived tensor chara
   expect(R.character().constituents).toEqual([28]);
   expect(R.character().matrixColumns).toBeUndefined();
 });
+
+it('matches the regular representation trace independently on every G2 standard basis element', async () => {
+  const H = new HeckeAlgebra(new Coxeter('G', 2), [
+    [u.pow(2), -1],
+    [v.pow(2), -1],
+  ]);
+  const models = await Promise.all(Array.from({ length: 6 }, (_, i) => heckeRepresentation(H, i)));
+  const words = api.allwords(H.group);
+  const standard = words.map((w) => H.basis(w));
+  for (const w of words) {
+    const regular = standard.reduce(
+      (sum, T) => sum.add(H.T(w).mul(T).coefficient(T.terms[0].word)),
+      P.of(0),
+    );
+    const irreducibles = models.reduce((sum, R) => sum.add(R.trace(w).mul(R.dimension)), P.of(0));
+    expect(irreducibles).toEqual(regular);
+  }
+});

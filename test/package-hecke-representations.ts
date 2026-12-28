@@ -93,6 +93,19 @@ assert.equal(formulas.parameter.family, 'G2');
 assert(formulas.trace([0, 1]).equals(a.mul(b)));
 assert.deepEqual(formulas.character().constituents, [4]);
 
+const unequalF4 = new core.HeckeAlgebra(new Coxeter('F', 4), [
+  [a, -1],
+  [a, -1],
+  [b, -1],
+  [b, -1],
+]);
+const geck = await models.heckeRepresentation(unequalF4, 24);
+assert.equal(geck.kind, 'explicit');
+assert.equal(geck.parameter.family, 'F4');
+assert.equal(geck.dimension, 16);
+assert.deepEqual(geck.character().constituents, [24]);
+assert.equal(geck.character().matrixColumns, undefined);
+
 const E = new core.HeckeAlgebra(new Coxeter('E', 8), a.pow(2));
 const exceptional = await models.heckeRepresentation(E, 61n, { rootParameter: a.neg() });
 assert.equal(exceptional.kind, 'wgraph');
@@ -100,5 +113,5 @@ assert.equal(exceptional.graph.family, 'E8');
 const col = core.heckeCharacterTable(E).column(105);
 assert(exceptional.trace(col.word).equals(a.pow(7)));
 console.log(
-  'Installed Specht, bipartition, split D, G2 formulas, unit, product and on-demand E8 models passed',
+  'Installed Specht, bipartition, split D, G2 and F4 formulas, unit, product and on-demand E8 models passed',
 );

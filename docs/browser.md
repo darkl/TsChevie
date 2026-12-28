@@ -165,15 +165,19 @@ The same installed-package check retains only `heckeRepresentation` from
 `tschevie/hecke/representation` in a separate consumer. These figures
 exclude application code and the ordinary picker. The dispatcher includes
 the character-table providers used by synchronous `character()` calls.
-A, B/C and D selection needs no stored graphs. Loading an exceptional graph
+A, B/C and D selection needs no stored graphs. Direct G₂ and F₄ formulas
+load independently, without either formula family loading the other.
+Loading an exceptional graph
 adds the catalog module, which includes the small F₄ and E₆ graphs,
 then at most one E₇ or E₈ block.
 
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
-| Dispatcher                          |           2 | 509,030 | 149,171 | 134,391 |
-| Dispatcher and largest E₇ selection |           4 | 551,541 | 163,660 | 148,058 |
-| Dispatcher and largest E₈ selection |           4 | 724,963 | 283,637 | 268,286 |
+| Dispatcher                          |           4 | 510,052 | 150,086 | 135,665 |
+| Dispatcher and direct G₂ formulas   |           5 | 510,952 | 150,629 | 136,157 |
+| Dispatcher and direct F₄ formulas   |           5 | 518,589 | 153,148 | 138,552 |
+| Dispatcher and largest E₇ selection |           6 | 552,596 | 164,585 | 149,346 |
+| Dispatcher and largest E₈ selection |           6 | 726,018 | 284,562 | 269,574 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block

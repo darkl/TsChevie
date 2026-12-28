@@ -110,6 +110,7 @@
     "docs/hecke-cells.md",
     "docs/hecke-wgraphs.md",
     "docs/hecke-representations.md",
+    "docs/hecke-explicit.md",
     "docs/hecke-bipartitions.md",
     "docs/hecke-even-signed.md",
     "docs/hecke-f4.md",
@@ -305,6 +306,7 @@
     "fixtures:mixed-classes": "node scripts/generate-mixed-class-fixtures.ts",
     "fixtures:coupled-green": "node scripts/generate-coupled-green-fixtures.ts",
     "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts",
+    "test:hecke-f4-matrices-source": "node scripts/generate-hecke-f4-matrix-data.ts",
     "test:bundle": "node scripts/test-bundle.ts",
     "test:browser:bundle": "node scripts/test-browser.ts --picker",
     "test:browser": "node scripts/test-browser.ts"

@@ -231,7 +231,8 @@ async function checkGraphEntry(
       contributors(output).filter(
         (file) =>
           block.test(file) ||
-          (dispatcher && /\/wgraphs\/(F4Data|E6Data|Catalog|LazyCatalog|e7\/|e8\/)/.test(file)),
+          (dispatcher && /\/wgraphs\/(F4Data|E6Data|Catalog|LazyCatalog|e7\/|e8\/)/.test(file)) ||
+          (dispatcher && /\/representation\/exceptional\/(G2|F4|F4Data)\.js$/.test(file)),
       ),
       [],
     );
@@ -265,6 +266,23 @@ async function checkGraphEntry(
     const start = { raw, gzip, brotli };
     budget('Indexed dispatcher', start, { raw: 525000, gzip: 153000, brotli: 138000 });
     console.log('Indexed dispatcher', start);
+    for (const family of ['G2', 'F4']) {
+      const formula = outputs.find(([, out]) =>
+        out.entryPoint?.endsWith('/representation/exceptional/' + family + '.js'),
+      );
+      assert(formula, 'Missing independent formula entry for ' + family);
+      const paths = new Set([...initial, ...closure(formula[0], imports)]);
+      const inputs = [...paths].flatMap((path) => contributors(metafile.outputs[path]));
+      const other = family === 'G2' ? 'F4' : 'G2';
+      assert(!inputs.some((file) => file.includes('/representation/exceptional/' + other)));
+      assert(
+        !inputs.some((file) =>
+          /\/wgraphs\/(Catalog|LazyCatalog|F4Data|E6Data|e7\/|e8\/)/.test(file),
+        ),
+      );
+      const { files, ...total } = transfer(paths, chunks);
+      console.log(family + ' direct formulas, cold load', files.length, 'requests', total);
+    }
     const catalog = outputs.find(([, out]) => out.entryPoint?.endsWith('/wgraphs/LazyCatalog.js'));
     assert(catalog);
     const cold = new Set([...initial, ...closure(catalog[0], imports)]);

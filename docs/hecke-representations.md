@@ -5,25 +5,28 @@ model by its zero-based [character row](hecke.md). For type A, the synchronous
 `spechtRepresentation(H, partition)` accepts a shape directly. For B/C use
 [`bipartitionRepresentation(H, [lambda, mu])`](hecke-bipartitions.md).
 For D use [`evenSignedRepresentation(H, [lambda, mu], degeneracy)`](hecke-even-signed.md),
-with the last argument only for equal shapes. These functions are exported by `tschevie/hecke/representation`, `tschevie/hecke`
+with the last argument only for equal shapes. For G₂ and unequal F₄ use the indexed dispatcher and its
+[direct generator formulas](hecke-explicit.md). These functions are exported by `tschevie/hecke/representation`, `tschevie/hecke`
 and `tschevie`. With browser code splitting, the focused entry keeps all
 stored graph data out of the initial dependency tree. The
 [transfer measurements](browser.md#indexed-hecke-transfer-costs) include the
 trace tables used by synchronous `character()` calls.
 
-| Diagram              | Model                                                     | Ordered roots                                    |
-| -------------------- | --------------------------------------------------------- | ------------------------------------------------ |
-| A of rank $n-1$      | Standard tableaux of a partition of $n$                   | Any common pair $(a,b)$                          |
-| B/C of rank $n\ge 2$ | [Shuffles of two Specht modules](hecke-bipartitions.md)   | Independent special and chain pairs              |
-| D of rank $n\ge 4$   | [B restriction and both split rows](hecke-even-signed.md) | Any common pair $(a,b)$                          |
-| Empty                | Shape $(1)$, dimension one                                | No generators                                    |
-| F₄, E₆, E₇, E₈       | [Stored W-graph](hecke-wgraphs.md) in native order        | Common pair within the component, with $r^2=-ab$ |
-| Products of these    | Tensor product                                            | Independent factor choices                       |
+| Diagram               | Model                                                                          | Ordered roots                                                       |
+| --------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| A of rank $n-1$       | Standard tableaux of a partition of $n$                                        | Any common pair $(a,b)$                                             |
+| B/C of rank $n\ge 2$  | [Shuffles of two Specht modules](hecke-bipartitions.md)                        | Independent special and chain pairs                                 |
+| D of rank $n\ge 4$    | [B restriction and both split rows](hecke-even-signed.md)                      | Any common pair $(a,b)$                                             |
+| G₂                    | [Direct polynomial matrices](hecke-explicit.md#g₂-with-independent-parameters) | Independent pairs, with the determinant-product root for degree two |
+| F₄ with unequal roots | [Geck formulas](hecke-explicit.md#all-25-f₄-rows)                              | Independent pairs, with the documented five row domains             |
+| Empty                 | Shape $(1)$, dimension one                                                     | No generators                                                       |
+| F₄, E₆, E₇, E₈        | [Stored W-graph](hecke-wgraphs.md) in native order                             | Common pair within the component, with $r^2=-ab$                    |
+| Products of these     | Tensor product                                                                 | Independent factor choices                                          |
 
 The row is a generic label. Specialization preserves the generator
 relations, even at zero or repeated roots. The resulting module may be
-reducible. G₂ and unequal F₄ have trace tables but no indexed
-matrix provider here. The identified Cartan components determine the
+reducible. The [direct formulas](hecke-explicit.md) retain explicit
+coefficient domains for the G₂ splitting root and five F₄ rows. The identified Cartan components determine the
 provider. D₂ uses two A₁ factors, D₃ uses A₃ and B₁ or C₁ uses the A₁ order.
 
 ## A two-dimensional example
@@ -108,7 +111,9 @@ preserving the local order, therefore gives its Kronecker factors. The
 trace of the word is the product of their traces. Linear combinations
 are expanded **before** this product rule is applied.
 
-For a graph, use `rootParameter` to specify $r$. Without a hint the
+For G₂ the option `rootProduct` chooses the determinant-product root.
+This choice is independent in each factor and has its native equal/cubic
+preferences. For a graph, use `rootParameter` to specify $r$. Without a hint the
 [graph conversion rule](hecke-wgraphs.md) works for $(v^2,-1)$ with
 $r=v$, for example. A bare indeterminate $q$ in $(q,-1)$ has no square
 root in that Laurent ring. For products, `factors` overrides the common
@@ -128,6 +133,9 @@ orientation. Types A, B, C and D need no splitting root.
   [type B](hecke.md#polynomial-hook-recursion) or [type D](hecke.md#restriction-and-split-correction)
   character formula.
   The same check applies to the product of local characters.
+- The direct G₂ and F₄ models trace every class lift and check its exact
+  coefficient array against the table. F₄ can use different matrix bases
+  in the direct formulas and the stored graphs.
 - E₈ uses [eight separating lifts](hecke-wgraphs.md#certifying-an-e₈-character).
   When `matrixColumns` is present, only those positions were computed
   entirely by matrix actions. In a product these are exactly the columns

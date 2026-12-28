@@ -5,6 +5,8 @@
 parameters. The table retains CHEVIE's degree/b-invariant/prime labels and the
 caller's paired root frame. For the generator matrices of all 25
 rows at equal parameters, use the [stored W-graphs](hecke-wgraphs.md).
+The [indexed dispatcher](hecke-explicit.md#all-25-f₄-rows) also supplies
+Geck’s direct formulas for independent pairs, with explicit row domains.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';

@@ -1,5 +1,6 @@
 // Ordered models and products as in MIT Chevie.jl HeckeAlgebras.jl:622–658.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+import { commonRootParameter } from '../characters/SplittingRoot.js';
 import type { ExplicitHeckeRepresentation } from './Explicit.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
@@ -123,12 +124,30 @@ function provider({ algebra, options }: HeckeFactor): Provider {
       },
     };
   }
-  if (family === 'G') {
+  let directF4 = false;
+  if (family === 'F') {
+    const pair = algebra.parameters[0];
+    directF4 = algebra.parameters.some(([a, b]) => !a.equals(pair[0]) || !b.equals(pair[1]));
+    if (!directF4 && options.rootParameter === undefined) {
+      directF4 = commonRootParameter(pair, undefined) === undefined;
+    }
+  }
+  if (family === 'G' || directF4) {
+    let size = 25n;
+    if (family === 'G') {
+      size = 6n;
+    }
     return {
-      size: 6n,
+      size,
       async select(row: bigint): Promise<ConnectedHeckeModel> {
-        const { g2Representation } = await import('./exceptional/G2.js');
-        const action = g2Representation(algebra, Number(row), options);
+        let action: ExplicitHeckeRepresentation;
+        if (family === 'G') {
+          const { g2Representation } = await import('./exceptional/G2.js');
+          action = g2Representation(algebra, Number(row), options);
+        } else {
+          const { f4Representation } = await import('./exceptional/F4.js');
+          action = f4Representation(algebra, Number(row));
+        }
         return indexed(action, row, {
           kind: 'explicit' as const,
           rootProduct: action.rootProduct,
@@ -165,7 +184,8 @@ function provider({ algebra, options }: HeckeFactor): Provider {
  * Type A uses polynomial Specht modules. B and C use shuffles of two such
  * modules with independent special and chain roots. D uses their restriction,
  * retaining both labels for equal diagrams. G2 uses direct polynomial
- * matrices with the table rootProduct convention. F4 and E6–E8 use stored graphs,
+ * matrices with the table rootProduct convention. F4 uses direct unequal-root
+ * formulas or equal-root graphs. E6–E8 use stored graphs,
  * requiring equal ordered parameters within each graph and an exact square
  * root r of −ab (rootParameter). Factors may choose independently. The empty
  * diagram accepts 0 or []. Selection never requests a dense generator matrix.
