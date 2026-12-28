@@ -65,6 +65,17 @@ polynomial.coefficients[0] = 1;
 coordinates.push({ word: [], coefficient: heckeParameter });
 // @ts-expect-error Inversion is an operation on this element without an argument.
 klElement.inverse(1);
+const dualConvention: import('tschevie').KazhdanLusztigConvention = 'dprime';
+const nativeDual: import('tschevie/hecke').HeckeElement = klBasis.basis([0], dualConvention);
+const traceDual: typeof nativeDual = klBasis.dualBasis([0], 'cprime');
+const pairing: typeof heckeParameter = klParent.tracePairing(klElement, traceDual);
+const standardTrace: typeof heckeParameter = klParent.trace(nativeDual);
+// @ts-expect-error The canonical trace requires an element of the algebra.
+klParent.trace([0]);
+// @ts-expect-error Both slots of the trace form take algebra elements.
+klParent.tracePairing(klElement, 1);
+// @ts-expect-error Dual bases retain explicit named conventions.
+klBasis.dualBasis([0], 'dual');
 const cellOptions: import('tschevie').KazhdanLusztigCellsOptions = { maximumElements: 8 };
 const cellData: import('tschevie/hecke').KazhdanLusztigCells = new (
   await import('tschevie')

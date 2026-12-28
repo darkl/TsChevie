@@ -13,8 +13,13 @@ import {
 } from './WeightedParameters.js';
 
 export function klConvention(convention: KazhdanLusztigConvention): void {
-  if (convention !== 'c' && convention !== 'cprime') {
-    throw new RangeError('A KL basis convention is c or cprime');
+  if (
+    convention !== 'c' &&
+    convention !== 'cprime' &&
+    convention !== 'd' &&
+    convention !== 'dprime'
+  ) {
+    throw new RangeError('A KL basis convention is c, cprime, d or dprime');
   }
 }
 
@@ -40,7 +45,12 @@ export function cBasis(
   );
 }
 
-/** Both diagonals are v^-L(w) in standard mode and one in normalized mode. */
+/** Dual supports increase in Bruhat order. */
+export function klUpper(convention: KazhdanLusztigConvention): boolean {
+  return convention === 'd' || convention === 'dprime';
+}
+
+/** Every diagonal is v^-L(w) in standard mode and one in normalized mode. */
 export function klCoordinates(
   basis: KazhdanLusztigBasis,
   element: HeckeElement,
@@ -54,7 +64,10 @@ export function klCoordinates(
   const v = P.variable(basis.variable);
   let remaining = element;
   while (!remaining.isZero) {
-    const term = remaining.terms[remaining.terms.length - 1];
+    let term = remaining.terms[remaining.terms.length - 1];
+    if (klUpper(convention)) {
+      term = remaining.terms[0];
+    }
     let coefficient = term.coefficient;
     if (basis.normalization === 'standard') {
       coefficient = coefficient.mul(v.pow(basis.weight(term.word)));

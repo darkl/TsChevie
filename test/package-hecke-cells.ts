@@ -54,6 +54,21 @@ const inverse = H.T([0, 1]).scale(v.pow(3)).inverse();
 assert(inverse.mul(H.T([0, 1]).scale(v.pow(3))).equals(H.one));
 assert(weighted.basis.normalizedCoefficient([1], [0, 1, 0]).variables.every((x) => x === 'v'));
 assert.throws(() => weighted.basis.polynomial([], [0, 1]), /equal weights/);
+for (const family of ['cprime', 'c', 'd', 'dprime'] as const) {
+  const element = basis.basis([0, 1], family);
+  const canonicalDual = basis.dualBasis([0, 1], family);
+  assert(H.tracePairing(element, canonicalDual).equals(1));
+  const expanded = basis.expand(basis.coordinates(H.T([0, 1]), family), family);
+  assert(expanded.equals(H.T([0, 1])));
+}
+assert(H.trace(basis.basis([0, 1], 'c').mul(basis.basis([0, 1], 'd'))).isZero);
+assert(H.tracePairing(basis.basis([0, 1], 'c'), basis.basis([1, 0], 'd')).equals(1));
+assert.deepEqual(
+  weighted.basis
+    .coordinates(weighted.basis.basis([0], 'd'), 'd')
+    .map((t) => t.coefficient.toString()),
+  ['1'],
+);
 console.log(
   'Installed left-cell matrices, written products, weighted characters and both imports passed',
 );

@@ -14,8 +14,8 @@ export interface KazhdanLusztigOptions {
   readonly normalization?: HeckeNormalization;
 }
 
-/** Bar-invariant KL basis, with C-prime as the established default. */
-export type KazhdanLusztigConvention = 'cprime' | 'c';
+/** Native KL basis label, with C-prime as the established default. */
+export type KazhdanLusztigConvention = 'cprime' | 'c' | 'd' | 'dprime';
 
-/** A coordinate in C or C-prime, labeled by a canonical reduced group word. */
+/** A coordinate in one of the four KL bases, labeled by a canonical reduced group word. */
 export type KazhdanLusztigTerm = HeckeTerm;

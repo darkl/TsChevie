@@ -8,7 +8,7 @@ import type {
   HeckeParameters,
   HeckeTermInput,
 } from './HeckeTypes.js';
-import { heckeWord } from './StandardBasis.js';
+import { heckeWord, standardBasisWord } from './StandardBasis.js';
 
 function parameterList(value: HeckeAlgebraInput): value is readonly HeckeParameterPair[] {
   return Array.isArray(value);
@@ -26,6 +26,7 @@ export class HeckeAlgebra {
   readonly group: Coxeter;
   /** Immutable ordered quadratic roots, parallel to group.rank. */
   readonly parameters: HeckeParameters;
+  readonly #traceMass = new Map<string, Polynomial>();
 
   /**
    * Construct with a uniform q parameter, meaning (q,-1), or one pair of
@@ -65,6 +66,50 @@ export class HeckeAlgebra {
       }
     }
     Object.freeze(this);
+  }
+
+  /**
+   * Canonical symmetrizing trace, the coefficient of the identity T_1.
+   * @throws RangeError for an element from another parent algebra.
+   */
+  trace(element: HeckeElement): Polynomial {
+    if (element.algebra !== this) {
+      throw new RangeError('Canonical trace requires the same parent Hecke algebra');
+    }
+    return element.coefficient([]);
+  }
+
+  /**
+   * Canonical bilinear form tau(left*right), computed sparsely:
+   * tau(T_x*T_y) is zero unless y=x^-1, and then is the product
+   * of -a_s b_s along x. Coefficients are kept linear in both slots.
+   * The form may degenerate at singular parameters.
+   * @throws RangeError for an element from another parent algebra.
+   */
+  tracePairing(left: HeckeElement, right: HeckeElement): Polynomial {
+    if (left.algebra !== this || right.algebra !== this) {
+      throw new RangeError('Canonical trace pairing requires the same parent Hecke algebra');
+    }
+    const terms = new Map(right.terms.map((t) => [t.word.join(','), t.coefficient]));
+    let result = Polynomial.of(0);
+    for (const { word, coefficient } of left.terms) {
+      const inverse = standardBasisWord(this.group, [...word].reverse());
+      const other = terms.get(inverse.join(','));
+      if (other === undefined) {
+        continue;
+      }
+      const key = word.join(',');
+      let mass = this.#traceMass.get(key);
+      if (mass === undefined) {
+        mass = Polynomial.of(1);
+        for (const s of word) {
+          mass = mass.mul(this.parameters[s][0].mul(this.parameters[s][1]).neg());
+        }
+        this.#traceMass.set(key, mass);
+      }
+      result = result.add(coefficient.mul(other).mul(mass));
+    }
+    return result;
   }
 
   /** Zero in this algebra, with empty standard-basis support. */

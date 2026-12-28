@@ -5,7 +5,14 @@ import { HeckeAlgebra } from './HeckeAlgebra.js';
 import { bruhat, type Coxeter, type Word } from '../coxeter/Coxeter.js';
 import type { HeckeTermInput } from './HeckeTypes.js';
 import type { HeckeElement } from './HeckeElement.js';
-import { cBasis, klCoordinates, klExpand, klConvention } from './KazhdanLusztigConversions.js';
+import {
+  cBasis,
+  klCoordinates,
+  klExpand,
+  klConvention,
+  klUpper,
+} from './KazhdanLusztigConversions.js';
+import { LongestTransform, dualConvention } from './KazhdanLusztigDual.js';
 import { HeckeBar } from './HeckeBar.js';
 import type {
   HeckeNormalization,
@@ -25,7 +32,7 @@ import {
 import type { WeightedHeckeContext } from './WeightedParameters.js';
 
 /**
- * One-variable bar involution and Kazhdan--Lusztig C/C-prime bases, with an
+ * One-variable bar involution and the four finite Kazhdan–Lusztig bases, with an
  * explicit positive integral weight function L on the simple reflections.
  * Write t_w=v^(-L(w))T_w in standard normalization. C'_w is bar invariant,
  * has leading term t_w, and has coefficients in v^(-1)Z[v^(-1)] below it
@@ -45,6 +52,8 @@ export class KazhdanLusztigBasis {
   readonly #bar: HeckeBar;
   readonly #basis = new Map<string, HeckeElement>();
   readonly #c = new Map<string, HeckeElement>();
+  readonly #dual = new Map<string, HeckeElement>();
+  #longest: LongestTransform | undefined;
 
   /**
    * Require roots (v^(2L(s)),-1) in 'standard' mode (the default), or
@@ -107,7 +116,9 @@ export class KazhdanLusztigBasis {
   }
 
   /**
-   * Return C'_w by default, or C_w for convention 'c', in standard coordinates.
+   * Return C'_w by default, or native C, D and D' for c, d and dprime.
+   * All results use the original standard basis. D and D' have upper
+   * Bruhat support. Native D labels are trace-dual after word inversion.
    * The word is reduced in W first. Multiplication of simple C-prime elements
    * is available through HeckeElement.mul and generally includes lower terms.
    * @throws RangeError for invalid simple-generator indices or unsafe weights.
@@ -116,6 +127,21 @@ export class KazhdanLusztigBasis {
     klConvention(convention);
     const reduced = reducedWord(this.#context, word);
     const key = reduced.join(',');
+    if (klUpper(convention)) {
+      const label = convention + ':' + key;
+      let result = this.#dual.get(label);
+      if (result === undefined) {
+        this.#longest ??= new LongestTransform(this.#context);
+        const complement = this.#longest.complement(reduced);
+        let lower: KazhdanLusztigConvention = 'cprime';
+        if (convention === 'dprime') {
+          lower = 'c';
+        }
+        result = this.#longest.beta(this.basis(complement, lower));
+        this.#dual.set(label, result);
+      }
+      return result;
+    }
     if (convention === 'c') {
       let result = this.#c.get(key);
       if (result === undefined) {
@@ -160,9 +186,23 @@ export class KazhdanLusztigBasis {
     return candidate;
   }
   /**
+   * Return the canonical trace-dual to the specified native basis label.
+   * For each family, tracePairing(basis(x,family), dualBasis(y,family))
+   * is delta(x,y). This inverts y before selecting the native partner:
+   * C pairs with D, and C-prime with D-prime, in either direction.
+   * @throws RangeError for invalid words, conventions or unsafe weights.
+   */
+  dualBasis(word: Word, convention: KazhdanLusztigConvention = 'cprime'): HeckeElement {
+    klConvention(convention);
+    const reduced = reducedWord(this.#context, word);
+    return this.basis([...reduced].reverse(), dualConvention(convention));
+  }
+
+  /**
    * Coefficient of t_y in the chosen KL basis element at w. Equal weights
    * give v^(d(length(y)-length(w)))P_{y,w}(v^(2d)) for C-prime.
    * Unequal weights retain the actual Laurent powers in this.variable.
+   * D and D-prime use upper support instead of lower support.
    * Words denote group elements and are reduced first.
    * @throws RangeError for invalid words, conventions or unsafe weight sums.
    */
@@ -178,7 +218,16 @@ export class KazhdanLusztigBasis {
       return Polynomial.of(1);
     }
     const group = this.algebra.group;
-    if (y.length > w.length || !bruhat(group, group.wordtocoxelm(y), group.wordtocoxelm(w))) {
+    let small = y,
+      large = w;
+    if (klUpper(convention)) {
+      small = w;
+      large = y;
+    }
+    if (
+      small.length > large.length ||
+      !bruhat(group, group.wordtocoxelm(small), group.wordtocoxelm(large))
+    ) {
       return Polynomial.of(0);
     }
     return normalizedCoefficient(this.#context, this.basis(w, convention).coefficient(y), y);
@@ -224,8 +273,8 @@ export class KazhdanLusztigBasis {
   }
 
   /**
-   * Invert the sparse triangular transition to C-prime or C coordinates.
-   * Terms are ordered by decreasing leading support. Coefficients may use
+   * Invert the sparse triangular transition to any of the four KL bases.
+   * Terms decrease in length for C/C-prime and increase for D/D-prime. Coefficients may use
    * additional central Laurent variables. The array and terms are immutable.
    * @throws RangeError for a different parent or invalid convention.
    */
@@ -237,7 +286,7 @@ export class KazhdanLusztigBasis {
   }
 
   /**
-   * Expand sparse C-prime or C coordinates into the original standard basis.
+   * Expand sparse coordinates in any KL basis into the original standard basis.
    * Canonicalize group-word labels, combine duplicates and omit zero terms.
    * @throws RangeError for invalid words, coefficients or convention.
    */
