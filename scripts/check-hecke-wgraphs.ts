@@ -4,29 +4,38 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { e6Graph } from '../src/hecke/wgraphs/E6Data.ts';
 import { f4Graphs } from '../src/hecke/wgraphs/F4Data.ts';
 import { parseJson, type JsonValue } from '../test/fixtures/JsonValues.ts';
+import { checkE8Graphs } from './CheckE8Graphs.ts';
 import { run } from './package-consumer.ts';
 
 const checkout = process.argv[2];
 const write = process.argv[3] === '--write-e7';
-if (!checkout || process.argv.length !== 3 + Number(write)) {
-  throw new RangeError('Supply a pinned Chevie.jl checkout, optionally followed by --write-e7');
+const writeE8 = process.argv[3] === '--write-e8';
+if (!checkout || process.argv.length !== 3 + Number(write || writeE8)) {
+  throw new RangeError(
+    'Supply a pinned Chevie.jl checkout, optionally followed by --write-e7 or --write-e8',
+  );
 }
 const revision = 'a0a6890387c924be4e12cf6857c9ede87456be10';
 
-/** All three catalogs have literal integer arrays with integer dual references.
- * The E7 array additionally contains explicit Julia vector type annotations. */
+function gitObject(path: string): string {
+  return run('git', ['-C', checkout, 'show', revision + ':' + path]);
+}
+
+/** E8 also uses filenames and nothing for a dual of the preceding graph. */
 function literal(family: string): JsonValue[] {
   const path = 'src/tbl/weyl' + family.toLowerCase() + '.jl';
-  const source = run('git', ['-C', checkout, 'show', revision + ':' + path]);
+  const source = gitObject(path);
   const start = new RegExp('chevieset\\(:' + family + ',\\s*:WGraphs,').exec(source);
   const end = source.indexOf('chevieset(:' + family + ', :WGraph,');
   assert(start !== null && end > start.index);
   const body = source.slice(start.index + start[0].length, end).trim();
   assert(body.endsWith(')'));
-  const array = body
+  let array = body
     .slice(0, -1)
     .replace(/(?:Vector\{Vector\{Any\}\}|Vector\{Any\}|Any|Int)(?=\[)/g, '');
-  assert(/^[\d,\s[\]-]+$/.test(array));
+  if (family === 'E8') {
+    array = array.replaceAll('nothing', 'null');
+  }
   const rows = parseJson(array);
   assert(Array.isArray(rows));
   return rows;
@@ -120,3 +129,5 @@ for (const [i, start] of limits.slice(0, -1).entries()) {
   assert.equal(await readFile(file, 'utf8'), expected);
 }
 console.log('Matched all 30 E7 graphs and 30 ordered dual references at', revision);
+
+await checkE8Graphs(literal('E8'), gitObject, revision, writeE8);

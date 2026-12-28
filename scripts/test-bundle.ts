@@ -119,12 +119,12 @@ function checkPicker({ report, inputs }: PickerBuild): void {
   }
 }
 
-/** The synchronous catalog must shake out every E7 graph. With splitting
+/** The synchronous catalog must shake out every E7 and E8 graph. With splitting
  * enabled, each literal and its dual must live in one lazy entry only. */
 async function checkGraphSplit(consumer: string): Promise<void> {
-  const family = '/wgraphs/e7/';
+  const block = /\/wgraphs\/(e7|e8)\/(?:data\d+\/)?Block(\d+)\.js$/;
   const sync = await namedBundle(consumer, 'tschevie/hecke', 'irreducibleWGraph');
-  assert(!sync.files.some((path) => path.includes(family)));
+  assert(!sync.files.some((path) => block.test(path)));
   const { metafile } = await build({
     ...production,
     absWorkingDir: consumer,
@@ -142,19 +142,22 @@ async function checkGraphSplit(consumer: string): Promise<void> {
   );
   const blocks: string[] = [];
   for (const [path, output] of outputs) {
-    const files = contributors(output).filter((file) => file.includes(family));
+    const files = contributors(output).filter((file) => block.test(file));
     if (files.length !== 0) {
       assert(lazy.includes(path));
       assert.deepEqual(files, [output.entryPoint]);
       assert.equal(output.imports.length, 0);
-      blocks.push(files[0].split(family)[1]);
+      const match = block.exec(files[0]);
+      assert(match);
+      blocks.push(match[1] + '/' + match[2]);
     }
   }
-  assert.deepEqual(
-    blocks.sort(),
-    Array.from({ length: 6 }, (_, i) => 'Block' + i + '.js'),
-  );
-  console.log('E7 W-graph data isolated in six independent lazy entries');
+  const expected = [
+    ...Array.from({ length: 6 }, (_, i) => 'e7/' + i),
+    ...Array.from({ length: 42 }, (_, i) => 'e8/' + i),
+  ];
+  assert.deepEqual(blocks.sort(), expected.sort());
+  console.log('E7 and E8 W-graph data isolated in 6 and 42 independent lazy entries');
 }
 
 const limits: readonly [string, string, Sizes, RegExp][] = [

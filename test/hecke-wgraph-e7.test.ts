@@ -66,7 +66,7 @@ it('uses the ambient E7 generator frame and also serves the synchronous catalogs
   for (const i of [NaN, 60, -1, 0.5]) {
     await expect(loadIrreducibleWGraph(W, i)).rejects.toThrow(/E7/);
   }
-  await expect(loadIrreducibleWGraph(new Coxeter('E', 8), 0)).rejects.toThrow(/catalog/);
+  await expect(loadIrreducibleWGraph(new Coxeter('A', 3), 0)).rejects.toThrow(/catalog/);
 });
 
 it('satisfies all quadratic and braid relations on the 512-dimensional generator columns', async () => {

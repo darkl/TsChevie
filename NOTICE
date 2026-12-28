@@ -150,6 +150,11 @@ Copyright (c) 2025 Jean Michel and contributors. The column adjustment and Schur
 interpretation follow src/tbl/util.jl and src/tbl/exceptio.jl. The original
 notices are retained under LICENSES/Chevie.jl.txt.
 
+The E8 W-graph list, dual references and compact literals follow MIT
+Chevie.jl src/tbl/weyle8.jl and src/tbl/e8wgraph/rep*.jl. Copyright (C)
+1994- The Chevie Team. Copyright (c) 2025 Jean Michel and contributors.
+The original license is retained under LICENSES/Chevie.jl.txt.
+
 E8 Hecke trace tuples, sign twists, class words, character labels and Schur
 models follow MIT Chevie.jl src/tbl/weyle8.jl by Jean Michel. The table
 credits Jean Michel, March 1995. Copyright (C) 1994- The Chevie Team.
