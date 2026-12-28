@@ -1,5 +1,7 @@
 # Preferred ordinary Weyl coset extensions
 
+For inclusions of embedded cosets, see [fusion and signed induction](weyl-coset-fusion.md).
+
 `weylCosetCharacters(coset)` selects Lusztig's preferred extensions of
 diagram-invariant ordinary Weyl characters. It uses the normalized based
 action of a `RootDatumCoset`, exact bigint traces and the native ordinary

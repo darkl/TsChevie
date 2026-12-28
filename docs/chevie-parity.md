@@ -173,13 +173,18 @@ The synchronous `twistings` retains its previous enumeration contract.
 Large nonempty quotients are still listed within a separate quotient bound.
 A Levi interpretation requires a parabolic subsystem; formal reflection
 subcosets do not assert reductive realizability in every characteristic.
-General relative reflection-group presentations, compatible subcoset fusion
-and larger diagram-extension normalizers remain distinct operations.
+
+[`weylCosetFusion` and `weylSubcosetFusion`](weyl-coset-fusion.md)
+certify paired inclusions with the normalized full Frobenius shift. The
+native class map commutes with powers into the actual target cosets.
+Preferred restriction and induction give signed coefficients. Arbitrary
+nonreflection coset homomorphisms and larger diagram-extension normalizers
+remain outside this domain.
 
 ## Ordered remaining work
 
-1. Extend compatible coset fusion and relative-group/subspet operations
-   beyond fixed embedded-subgroup twistings. General table-only fusion searches and non-Weyl
+1. Extend relative-group and subspet operations beyond fixed embedded-subgroup
+   twistings. General table-only fusion searches and non-Weyl
    finite-group/table frontends remain separate operations; compatible
    class powers alone do not certify a homomorphism.
 2. Extend coefficient fields and, where possible, the five direct F₄ models

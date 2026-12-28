@@ -24,6 +24,9 @@ export type {
   WeylWordFusionCertificate,
 } from './fusion/Types.js';
 
+export { weylCosetFusion, weylSubcosetFusion } from './fusion/CosetFactory.js';
+export type { WeylCosetFusion } from './fusion/CosetTypes.js';
+
 export { weylCosetCharacters, weylCosetTable } from './cosets/Factory.js';
 export type {
   WeylCosetCharacters,
