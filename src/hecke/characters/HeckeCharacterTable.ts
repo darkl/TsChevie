@@ -120,7 +120,7 @@ export class HeckeCharacterTable {
    * Prepare native class metadata and character labels without enumerating group elements.
    * Product metadata is generated on demand. Accessing values computes and
    * caches the complete exact trace matrix. Prefer value for large products.
-   * E7 and E8 also evaluate entries over the base ring before a splitting root is supplied.
+   * G2, E7 and E8 can evaluate root-independent entries over the base ring.
    * Schur arithmetic starts on first access to schurElement/schurElements.
    * @param algebra Algebra supplying the ordered roots and original generator indices.
    * @param options Common splitting choices and overrides in cartantype order.
@@ -250,8 +250,8 @@ export class HeckeCharacterTable {
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
  * Type A uses partitions; B/C and D use bipartitions with D split indices.
- * G2, F4, E6, E7 and E8 use native exceptional labels. G2 needs its exact root-product
- * choice, and E7 and E8 retain the common rootParameter where needed. F4 and E6 traces
+ * G2, F4, E6, E7 and E8 use native exceptional labels. Root-dependent entries
+ * use rootProduct in G2 and rootParameter in E7 and E8. F4 and E6 traces
  * are polynomials in the ordered roots. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;

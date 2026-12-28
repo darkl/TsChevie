@@ -5,12 +5,12 @@ import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type {
   HeckeCharacterProvider,
   HeckeCharacterTableOptions,
-  HeckeCharacterValues,
   HeckeG2CharacterParameter,
   HeckeG2ClassParameter,
 } from './HeckeCharacterTypes.js';
-import { g2CharacterValues } from './G2CharacterValues.js';
+import { g2CharacterEvaluator } from './G2CharacterValues.js';
 import { g2SchurElement } from './G2SchurElements.js';
+import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 
 const characters = Object.freeze(
@@ -67,7 +67,6 @@ export function g2CharacterProvider(
   if (options.rootProduct !== undefined) {
     chosen = Polynomial.of(options.rootProduct);
   }
-  let values: HeckeCharacterValues | undefined;
 
   return Object.freeze({
     family: 'G2',
@@ -83,12 +82,6 @@ export function g2CharacterProvider(
     ...cachedSchurElements(characters.length, (row: number) =>
       g2SchurElement(characters[row], parameters, chosen),
     ),
-    values(): HeckeCharacterValues {
-      if (values === undefined) {
-        values = g2CharacterValues(parameters, chosen);
-      }
-
-      return values;
-    },
+    ...cachedCharacterValues(characters.length, () => g2CharacterEvaluator(parameters, chosen)),
   });
 }

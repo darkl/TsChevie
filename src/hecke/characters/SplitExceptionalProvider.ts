@@ -5,9 +5,9 @@ import type {
   HeckeCharacterProvider,
   HeckeCharacterProviderFactory,
   HeckeCharacterTableOptions,
-  HeckeCharacterValues,
 } from './HeckeCharacterTypes.js';
 import { homogeneousTraceEvaluator, type HeckeTracePolynomial } from './HomogeneousTraces.js';
+import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 import { commonRootParameter } from './SplittingRoot.js';
 
@@ -62,31 +62,19 @@ export function splitExceptionalProvider(data: SplitTable): HeckeCharacterProvid
       }
       return root;
     }
-    const entries: Polynomial[][] = data.indices.map(() => []);
-    let matrix: HeckeCharacterValues | undefined;
-    function value(i: number, j: number): Polynomial {
-      const trace = data.polynomials[data.indices[i][j]];
-      return (entries[i][j] ??= evaluate(trace, data.classWords[j].length, splittingRoot()));
-    }
-    function values(): HeckeCharacterValues {
-      if (matrix !== undefined) {
-        return matrix;
-      }
-      if (splittingRoot() === undefined) {
-        throw new RangeError(
-          data.family +
-            ' traces need a splitting root. Supply rootParameter with r^2=-ab or use squared parameters',
-        );
-      }
-      for (let i = 0; i < entries.length; i++) {
-        for (let j = 0; j < data.classWords.length; j++) {
-          value(i, j);
+    const traces = cachedCharacterValues(
+      data.indices.length,
+      () => (i, j) =>
+        evaluate(data.polynomials[data.indices[i][j]], data.classWords[j].length, splittingRoot()),
+      () => {
+        if (splittingRoot() === undefined) {
+          throw new RangeError(
+            data.family +
+              ' traces need a splitting root. Supply rootParameter with r^2=-ab or use squared parameters',
+          );
         }
-        Object.freeze(entries[i]);
-      }
-      matrix = Object.freeze(entries);
-      return matrix;
-    }
+      },
+    );
     return Object.freeze({
       family: data.family,
       rowParameters: data.rowParameters,
@@ -99,8 +87,7 @@ export function splitExceptionalProvider(data: SplitTable): HeckeCharacterProvid
       centralizers: Object.freeze(data.classSizes.map((size) => algebra.group.orderBigInt / size)),
       classSizes: data.classSizes,
       ...schurs,
-      value,
-      values,
+      ...traces,
     });
   };
 }

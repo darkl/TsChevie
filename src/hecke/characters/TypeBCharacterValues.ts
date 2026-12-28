@@ -5,7 +5,6 @@ import type { Bipartition } from '../../unipotent/classical/characters/Classical
 import { rimHooks } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { brokenStrips, brokenStripWeights } from './BrokenStrips.js';
 import type { BrokenStripStatistics } from './BrokenStrips.js';
-import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
 
 interface PairStrip extends BrokenStripStatistics {
   readonly inner: Bipartition;
@@ -127,16 +126,4 @@ export function typeBCharacterEvaluator(
   };
 
   return entry;
-}
-
-/** Fill a complete B/C table with a single shared cache of hook contributions. */
-export function typeBCharacterValues(
-  pairs: readonly Bipartition[],
-  special: readonly [Polynomial, Polynomial],
-  chain: readonly [Polynomial, Polynomial],
-): HeckeCharacterValues {
-  const entry = typeBCharacterEvaluator(special, chain);
-  return Object.freeze(
-    pairs.map((row) => Object.freeze(pairs.map((column) => entry(row, column)))),
-  );
 }

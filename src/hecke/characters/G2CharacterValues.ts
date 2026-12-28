@@ -3,7 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeParameters } from '../HeckeTypes.js';
-import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
+import type { HeckeTraceEntry } from './CharacterValueCache.js';
 import { g2RootProduct } from './G2Parameters.js';
 
 /**
@@ -13,35 +13,50 @@ import { g2RootProduct } from './G2Parameters.js';
  * squared/cubed rotation traces -r^2 and 2r^3. Replacing r by -r gives
  * the other row. This calculation uses no parameter division.
  */
-export function g2CharacterValues(
+export function g2CharacterEvaluator(
   parameters: HeckeParameters,
   chosen: Polynomial | undefined,
-): HeckeCharacterValues {
+): HeckeTraceEntry {
   const [x, y] = parameters[0];
   const [z, t] = parameters[1];
-  const r = g2RootProduct(x.mul(y), z.mul(t), chosen);
+  const u = x.mul(y);
+  const v = z.mul(t);
+  let root: Polynomial | undefined;
+  if (chosen !== undefined) {
+    root = g2RootProduct(u, v, chosen);
+  }
+  const linear = [
+    [x, z],
+    [y, t],
+    [y, z],
+    [x, t],
+  ];
+  const invariant = [Polynomial.of(2), z.add(t), x.add(y)];
 
-  const linear = (a: Polynomial, b: Polynomial): readonly Polynomial[] => {
-    const rotation = a.mul(b);
-    return Object.freeze([Polynomial.of(1), b, a, rotation, rotation.pow(2), rotation.pow(3)]);
+  return (i, j) => {
+    if (i < linear.length) {
+      const [a, b] = linear[i];
+      if (j < 3) {
+        return [Polynomial.of(1), b, a][j];
+      }
+      return a.mul(b).pow(j - 2);
+    }
+
+    if (j < 3) {
+      return invariant[j];
+    }
+    if (j === 4) {
+      return u.mul(v).neg();
+    }
+    // Only the first and third powers of the rotation distinguish the two rows.
+    root ??= g2RootProduct(u, v, chosen);
+    let trace = root.neg();
+    if (j === 5) {
+      trace = root.pow(3).mul(2);
+    }
+    if (i === 5) {
+      return trace.neg();
+    }
+    return trace;
   };
-
-  const twoDimensional = (root: Polynomial): readonly Polynomial[] =>
-    Object.freeze([
-      Polynomial.of(2),
-      z.add(t),
-      x.add(y),
-      root.neg(),
-      x.mul(y).mul(z).mul(t).neg(),
-      root.pow(3).mul(2),
-    ]);
-
-  return Object.freeze([
-    linear(x, z),
-    linear(y, t),
-    linear(y, z),
-    linear(x, t),
-    twoDimensional(r),
-    twoDimensional(r.neg()),
-  ]);
 }

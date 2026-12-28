@@ -5,13 +5,10 @@ import {
 } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { partitionName } from '../../unipotent/classical/characters/PartitionNames.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
-import type {
-  HeckeCharacterProvider,
-  HeckeCharacterValues,
-  HeckePartitionParameter,
-} from './HeckeCharacterTypes.js';
+import type { HeckeCharacterProvider, HeckePartitionParameter } from './HeckeCharacterTypes.js';
+import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
-import { typeACharacterValues } from './TypeACharacterValues.js';
+import { typeACharacterEvaluator } from './TypeACharacterValues.js';
 import { typeASchurElement } from './TypeASchurElements.js';
 
 /** CHEVIE's minimal representative: even, then odd zero-based offsets inside cycle blocks. */
@@ -47,7 +44,6 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
   );
   const labels = Object.freeze(partitions.map(partitionName));
   const centralizers = Object.freeze(partitions.map(partitionCentralizer));
-  let values: HeckeCharacterValues | undefined;
 
   return Object.freeze({
     family: 'A' as const,
@@ -61,12 +57,10 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     classWords: Object.freeze(partitions.map((partition) => classWord(partition, frame))),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
-    values(): HeckeCharacterValues {
-      if (values === undefined) {
-        const [a, b] = algebra.parameters[0] ?? [Polynomial.of(1), Polynomial.of(-1)];
-        values = typeACharacterValues(partitions, a, b);
-      }
-      return values;
-    },
+    ...cachedCharacterValues(partitions.length, () => {
+      const [a, b] = algebra.parameters[0] ?? [Polynomial.of(1), Polynomial.of(-1)];
+      const entry = typeACharacterEvaluator(a, b);
+      return (i, j) => entry(partitions[i], partitions[j]);
+    }),
   });
 }

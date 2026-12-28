@@ -1,6 +1,5 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import { brokenStrips, brokenStripWeights } from './BrokenStrips.js';
-import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
 
 /**
  * Homogeneous q-Murnaghan--Nakayama traces in the ordered roots (a,b).
@@ -8,11 +7,10 @@ import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
  * a positive cycle uses polynomial broken-strip weights, so substitution also
  * handles zero and repeated roots without dividing by either parameter.
  */
-export function typeACharacterValues(
-  partitions: readonly (readonly number[])[],
+export function typeACharacterEvaluator(
   a: Polynomial,
   b: Polynomial,
-): HeckeCharacterValues {
+): (outer: readonly number[], cycles: readonly number[]) => Polynomial {
   const cache = new Map<string, Polynomial>();
   const weight = brokenStripWeights(a, b);
 
@@ -42,7 +40,5 @@ export function typeACharacterValues(
     return result;
   };
 
-  return Object.freeze(
-    partitions.map((row) => Object.freeze(partitions.map((column) => entry(row, column)))),
-  );
+  return entry;
 }

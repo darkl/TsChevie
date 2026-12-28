@@ -5,13 +5,10 @@ import {
 } from '../../unipotent/classical/characters/ClassicalSymbols.js';
 import { partitionCentralizer } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { partitionName } from '../../unipotent/classical/characters/PartitionNames.js';
-import type {
-  HeckeBipartitionParameter,
-  HeckeCharacterProvider,
-  HeckeCharacterValues,
-} from './HeckeCharacterTypes.js';
+import type { HeckeBipartitionParameter, HeckeCharacterProvider } from './HeckeCharacterTypes.js';
+import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
-import { typeBCharacterValues } from './TypeBCharacterValues.js';
+import { typeBCharacterEvaluator } from './TypeBCharacterValues.js';
 import { typeBSchurElement } from './TypeBSchurElements.js';
 
 /** Native B lifts: negative cycles in ascending size, then positive cycles. */
@@ -63,7 +60,6 @@ export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
         partitionCentralizer(pair[1]),
     ),
   );
-  let values: HeckeCharacterValues | undefined;
 
   return Object.freeze({
     family: 'B' as const,
@@ -77,16 +73,12 @@ export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     ...cachedSchurElements(pairs.length, (row: number) =>
       typeBSchurElement(pairs[row], algebra.parameters[frame[0]], algebra.parameters[frame[1]]),
     ),
-    values(): HeckeCharacterValues {
-      if (values === undefined) {
-        values = typeBCharacterValues(
-          pairs,
-          algebra.parameters[frame[0]],
-          algebra.parameters[frame[1]],
-        );
-      }
-
-      return values;
-    },
+    ...cachedCharacterValues(pairs.length, () => {
+      const entry = typeBCharacterEvaluator(
+        algebra.parameters[frame[0]],
+        algebra.parameters[frame[1]],
+      );
+      return (i, j) => entry(pairs[i], pairs[j]);
+    }),
   });
 }

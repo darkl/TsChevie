@@ -218,8 +218,10 @@ export interface HeckeFactorOptions {
    * Native equal/cubic determinant-product conventions take precedence. Other
    * G2 cases use this hint, or extract an exact Laurent-monomial square root.
    * Choosing the other sign exchanges the two-dimensional rows while their
-   * native labels stay fixed. The hint is snapshotted at construction and
-   * validated when a two-dimensional trace or Schur element needs it.
+   * native labels stay fixed. Explicit hints are snapshotted at construction
+   * and validated on the first trace or two-dimensional Schur request.
+   * Without a hint only the two-dimensional rows on rotation powers 1
+   * and 3 and their Schur elements require a square root.
    * All other families ignore this hint.
    */
   readonly rootProduct?: MultivariateInput;
@@ -313,7 +315,7 @@ export interface HeckeCharacterProvider extends HeckeSchurProvider {
   readonly classWords: readonly Word[];
   readonly centralizers: readonly bigint[];
   readonly classSizes: readonly bigint[];
-  /** Optional entrywise access when a complete matrix needs a larger splitting ring. */
+  /** Entrywise access for large tables and traces over a smaller coefficient ring. */
   value?(row: number, column: number): MultivariateLaurentPolynomial;
   values(): HeckeCharacterValues;
 }

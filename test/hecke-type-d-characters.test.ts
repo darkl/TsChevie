@@ -185,7 +185,7 @@ it('preserves the caller D6 frame and both general ordered roots', () => {
 });
 
 it('prepares rank-ten metadata without traces, group enumeration or Green factors', () => {
-  const traces = vi.spyOn(typeB, 'typeBCharacterValues');
+  const traces = vi.spyOn(typeB, 'typeBCharacterEvaluator');
   const basis = vi.spyOn(api.HeckeAlgebra.prototype, 'basis');
   try {
     const table = api.heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter('D', 10)));

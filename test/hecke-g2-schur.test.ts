@@ -154,7 +154,7 @@ it('keeps exact zero Schurs cached at the nonsemisimple q=-1 specialization', ()
 });
 
 it('computes selected and full Schur data independently of the character matrix', () => {
-  const values = vi.spyOn(G2Values, 'g2CharacterValues');
+  const values = vi.spyOn(G2Values, 'g2CharacterEvaluator');
   const vector = vi.spyOn(api.HeckeCharacterTable.prototype, 'schurElements', 'get');
   try {
     const table = api.heckeCharacterTable(unequal());
