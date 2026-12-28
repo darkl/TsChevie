@@ -122,16 +122,19 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 ## Ordered remaining work
 
 1. Assess a/A functions and asymptotic multiplication over the documented KL
-   weight domain. These need structure constants and resource limits beyond
-   the current cell and basis interfaces.
-2. Assess a general Weyl subgroup normalizer facade. Existing relative
+   weight domain. These need exact leading structure constants and resource
+   limits beyond the current cell and basis interfaces.
+2. Assess arbitrary-sum inversion with explicit coefficient-ring, unit and
+   resource contracts. The current single-term inverse remains available;
+   the general operation would extend the pinned source.
+3. Assess a general Weyl subgroup normalizer facade. Existing relative
    Weyl computations inside finite reductive algorithms are narrower.
-3. Assess general table-fusion searches and nonreflection subgroup embeddings
-   beyond the certified [root-reflection interface](weyl-fusion.md). These
-   require additional constraints or an explicit faithfulness certificate.
-4. Extend coefficient fields and, where possible, the five direct F₄ models
-   beyond their current unit domains. General arbitrary-sum inversion would
-   extend the pinned source; it needs explicit ring/unit and resource contracts.
+4. Assess general table-fusion searches, nonreflection subgroup embeddings
+   and compatible coset fusion/twistings beyond the certified ordinary
+   [root-reflection interface](weyl-fusion.md). These need additional
+   constraints or explicit faithfulness and action certificates.
+5. Extend coefficient fields and, where possible, the five direct F₄ models
+   beyond their current unit domains.
 
 Wider reflection-group domains require their own group and coefficient
 providers. None of these entries asserts noncrystallographic table coverage.

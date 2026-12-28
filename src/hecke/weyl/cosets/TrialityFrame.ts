@@ -2,7 +2,9 @@ import type { Coxeter, Word } from '../../../coxeter/Coxeter.js';
 
 /** Native source frame: the forward outer-node cycle is (0,1,3), node 2 fixed. */
 export interface TrialityFrame {
+  /** Original local generator indexed by the native source generator. */
   readonly toLocal: Word;
+  /** Native source generator indexed by the original local generator. */
   readonly toNative: Word;
 }
 /** Identify a based triality action without choosing an ambient F4 embedding. */

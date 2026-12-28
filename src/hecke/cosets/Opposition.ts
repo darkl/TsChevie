@@ -1,4 +1,3 @@
-import type { HeckeFactorOptions } from '../characters/HeckeCharacterTypes.js';
 // Preferred opposition: MIT Chevie.jl weyl2a.jl:70–95,
 // weyl2e6.jl:229–276 and HeckeAlgebras.jl:838–887.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
@@ -11,7 +10,13 @@ import {
   monomialSquareRoot,
   commonRootParameter,
 } from '../characters/SplittingRoot.js';
+import type { HeckeFactorOptions } from '../characters/HeckeCharacterTypes.js';
 import { columnMap } from '../representation/Columns.js';
+import {
+  partitionPreferredSign,
+  e6PreferredSigns,
+  type PreferredSign,
+} from '../weyl/cosets/PreferredSigns.js';
 import type { CosetLocalAction } from '../representation/CosetAction.js';
 import type { HeckeCosetNormalization } from './Types.js';
 import { minimalTraces } from './MinimalTraces.js';
@@ -45,10 +50,9 @@ export async function oppositionProvider(
   const ordinaryReduction = new TraceReduction(inverse, ordinary, W.rank, maxStates);
   const reduction = new TraceReduction(algebra, axes, orbit.returnDiagram, maxStates);
   const w0 = W.permtoword(longestperm(W));
-  let e6Signs: readonly number[] | undefined;
+  let e6Signs: readonly PreferredSign[] | undefined;
   if (family === '2E6') {
-    const { e6SchurModels } = await import('../characters/e6/E6SchurData.js');
-    e6Signs = e6SchurModels.map((m) => m.valuation);
+    e6Signs = await e6PreferredSigns();
   }
   return {
     extension(index: bigint): GenericLocalExtension {
@@ -61,18 +65,14 @@ export async function oppositionProvider(
         throw new Error('The full-twist exponent must be integral');
       }
       const kappa = numerator / degree;
-      let sign: 1 | -1 = 1,
-        parity = 0n;
+      let sign: PreferredSign;
       if (e6Signs !== undefined) {
-        parity = BigInt(e6Signs[safeNumber(row.ordinaryIndex)]);
+        sign = e6Signs[safeNumber(row.ordinaryIndex)];
       } else {
         if (character.parameter.family !== 'A') {
           throw new Error('Expected an A opposition partition');
         }
-        parity = character.parameter.partition.reduce((n, p, i) => n + BigInt(p) * BigInt(i), 0n);
-      }
-      if (parity % 2n !== 0n) {
-        sign = -1;
+        sign = partitionPreferredSign(character.parameter.partition);
       }
       let chosen: P | undefined;
       if (options.rootParameter !== undefined) {

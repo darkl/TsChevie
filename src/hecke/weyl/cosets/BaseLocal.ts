@@ -1,8 +1,8 @@
-import type { LocalAxes } from './tables/Axes.js';
 // Preferred longest-element extensions: MIT Chevie.jl weyl2a.jl and weyl2e6.jl.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { columnMap } from '../../representation/Columns.js';
-export { columnMap } from '../../representation/Columns.js';
+import type { LocalAxes } from './tables/Axes.js';
+import { partitionPreferredSign, e6PreferredSigns, type PreferredSign } from './PreferredSigns.js';
 import { longestperm, type Word } from '../../../coxeter/Coxeter.js';
 import type { CosetFactor, LocalExtension, LocalModel, LocalProvider } from './Context.js';
 import type { WeylPreferredLabel } from './Types.js';
@@ -12,7 +12,7 @@ export function baseLocal(
   factor: CosetFactor,
   family: Extract<WeylPreferredLabel['family'], 'split' | '2A' | '2E6'>,
   longest: boolean,
-  signs?: readonly bigint[],
+  signs?: readonly PreferredSign[],
 ): LocalProvider {
   const cache = new Map<bigint, LocalExtension>();
   let axes: Promise<LocalAxes> | undefined;
@@ -34,15 +34,12 @@ export function baseLocal(
       const row = factor.table.row(index);
       let sign = 1n;
       if (signs !== undefined) {
-        sign = signs[Number(index)];
+        sign = BigInt(signs[Number(index)]);
       } else if (longest) {
         if (row.parameter.family !== 'A') {
           throw new Error('A preferred extension needs a partition');
         }
-        const b = row.parameter.partition.reduce((n, p, i) => n + BigInt(p) * BigInt(i), 0n);
-        if (b % 2n !== 0n) {
-          sign = -1n;
-        }
+        sign = BigInt(partitionPreferredSign(row.parameter.partition));
       }
       let model: Promise<LocalModel> | undefined;
       const result: LocalExtension = {
@@ -72,7 +69,6 @@ export function baseLocal(
 
 /** E6's a-values are the negatives of the existing native Schur valuations. */
 export async function e6Local(factor: CosetFactor): Promise<LocalProvider> {
-  const { e6SchurModels } = await import('../../characters/e6/E6SchurData.js');
-  const signs = e6SchurModels.map((m) => (m.valuation % 2 === 0 ? 1n : -1n));
+  const signs = await e6PreferredSigns();
   return baseLocal(factor, '2E6', true, signs);
 }

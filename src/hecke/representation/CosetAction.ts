@@ -112,22 +112,28 @@ export function cosetAction<T>(
     }
     return new Map(terms.map((term) => [encode(term.tuple), term.coefficient]));
   }
-  function cosetColumn(input: Word | HeckeElement, source: number): HeckeRepresentationColumn {
-    const result = new Map<number, P>();
-    let checked: Word | HeckeElement = input;
+  /** Snapshot the public input once before visiting the representation basis. */
+  function checkedInput(input: Word | HeckeElement): Word | HeckeElement {
     if (input instanceof HeckeElement) {
       if (input.algebra !== layout.algebra) {
         throw new RangeError('A coset action requires the same parent Hecke algebra');
       }
-    } else {
-      checked = checkedWord(input, layout.algebra.group.rank.length);
+      return input;
     }
+    return checkedWord(input, layout.algebra.group.rank.length);
+  }
+  /** Internal sparse image, shared by public columns and diagonal traces. */
+  function image(input: Word | HeckeElement, source: number): Column {
+    const result = new Map<number, P>();
     for (const [i, c] of phi(source)) {
-      for (const { row, coefficient } of ordinary.column(checked, i)) {
+      for (const { row, coefficient } of ordinary.column(input, i)) {
         result.set(row, coefficient.mul(c).add(result.get(row) ?? 0));
       }
     }
-    return immutableColumn(result);
+    return result;
+  }
+  function cosetColumn(input: Word | HeckeElement, source: number): HeckeRepresentationColumn {
+    return immutableColumn(image(checkedInput(input), source));
   }
   return Object.freeze({
     ...metadata,
@@ -144,21 +150,10 @@ export function cosetAction<T>(
     phiColumn: (source: number) => immutableColumn(phi(source)),
     cosetColumn,
     traceCoset(input: Word | HeckeElement): P {
-      let checked: Word | HeckeElement = input;
-      if (input instanceof HeckeElement) {
-        if (input.algebra !== layout.algebra) {
-          throw new RangeError('A coset action requires the same parent Hecke algebra');
-        }
-      } else {
-        checked = checkedWord(input, layout.algebra.group.rank.length);
-      }
+      const checked = checkedInput(input);
       let sum = P.of(0);
       for (let j = 0; j < dimension; j++) {
-        for (const { row, coefficient } of cosetColumn(checked, j)) {
-          if (row === j) {
-            sum = sum.add(coefficient);
-          }
-        }
+        sum = sum.add(image(checked, j).get(j) ?? 0);
       }
       return sum;
     },

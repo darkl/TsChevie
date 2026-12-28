@@ -1,4 +1,3 @@
-import type { LocalAxes } from './tables/Axes.js';
 // Preferred extensions in MIT Chevie.jl tbl/weyl2d.jl, IsPreferred and
 // HeckeRepresentation. Copyright (c) 2025 Jean Michel and contributors.
 // See LICENSES/Chevie.jl.txt.
@@ -17,7 +16,8 @@ import {
 } from '../../../unipotent/classical/characters/SignedWords.js';
 import { dFrame } from './DFrame.js';
 import { characterImage } from './CharacterAction.js';
-import { columnMap } from './BaseLocal.js';
+import type { LocalAxes } from './tables/Axes.js';
+import { columnMap } from '../../representation/Columns.js';
 import type { CosetFactor, LocalProvider, LocalExtension, LocalModel } from './Context.js';
 
 /** Ordinary B_n restriction, with the source's beta-set preference on the extension. */

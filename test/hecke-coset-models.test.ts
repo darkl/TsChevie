@@ -142,3 +142,33 @@ it('transports a nonstandard D fork and its matrices simultaneously', async () =
     ).toBe(true);
   }
 });
+
+it('keeps exact linear-sum coset traces and column diagonals on the public action', async () => {
+  const W = new Coxeter('A', 2),
+    H = new HeckeAlgebra(W, q);
+  const T = await heckeCosetTable(H, spets(W.datum, [1, 0]), { rootParameter: v });
+  const E = T.extension(1),
+    M = await E.model();
+  const input = H.T([0, 1, 0])
+    .scale(2)
+    .add(H.T([1, 1]))
+    .sub(H.one.scale(3));
+  // The ordered 2A2 literals give tr(T_w0 Phi)=-2v^3, tr(T_s Phi)=v, tr(Phi)=0.
+  const expected = v.pow(3).mul(-3).sub(v);
+  expect(M.traceCoset(input).equals(expected)).toBe(true);
+  expect(E.trace(input).equals(expected)).toBe(true);
+  let diagonal = P.of(0);
+  for (let j = 0; j < M.dimension; j++) {
+    for (const { row, coefficient } of M.cosetColumn(input, j)) {
+      if (row === j) {
+        diagonal = diagonal.add(coefficient);
+      }
+    }
+  }
+  expect(diagonal.equals(expected)).toBe(true);
+  const other = new HeckeAlgebra(W, q).one;
+  expect(() => M.cosetColumn(other, 0)).toThrow(/same parent/);
+  expect(() => M.traceCoset(other)).toThrow(/same parent/);
+  expect(() => M.traceCoset(Array<number>(1))).toThrow(/generator/);
+  expect(() => M.cosetColumn(input, M.dimension)).toThrow(/Source/);
+});

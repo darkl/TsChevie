@@ -2,8 +2,8 @@
 
 The main public entry points are `tschevie`, `tschevie/coxeter`,
 `tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`.
-The narrower `tschevie/green`, `tschevie/hecke/algebra` and
-`tschevie/hecke/representation` entries expose
+The narrower `tschevie/green`, `tschevie/weyl`, `tschevie/hecke/algebra`,
+`tschevie/hecke/representation` and `tschevie/hecke/cosets` entries expose
 the same functions and constructors as the corresponding broad entry.
 `tschevie/ordinary/groups` lists field templates. `tschevie/ordinary`
 also exposes the [on-demand selector](browser.md). Import these public
@@ -230,6 +230,34 @@ fibers, with inverse root transport for equal-order embeddings.
 requested. Restriction and induction return ordinary rational class
 functions; they do not load unrelated family catalogs or coset tables.
 See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
+
+## Weyl and Hecke cosets
+
+`hecke/weyl/cosets/` decomposes based diagram actions into component cycles
+and selects invariant ordinary rows. `CharacterAction.ts` transports rows
+through the actual generator frame; `DFrame.ts` and `TrialityFrame.ts`
+keep fork and triality coordinates consistent with the native axes.
+`PreferredSigns.ts` shares the exact partition parity and the lazy E₆
+a-signs between ordinary and generic opposition extensions.
+
+The `tables/` subfolder owns lazy native row/class axes, W-centralizers
+and powers with explicit destination cosets. These are ordinary group
+operations. `hecke/cosets/` owns the separate generic T-word traces:
+`Cocenter.ts` shares sparse twisted class-polynomial reduction, while
+the family providers retain their parameter and root domains.
+`cosets/triality/` separates its seven generated sparse models from its
+49 native trace polynomials. Matrix literals load only on a model request.
+
+`hecke/representation/CosetAction.ts` assembles the common cyclic tensor
+action for ordinary and generic extensions. Public columns and traces
+share input validation and one internal sparse image; traces read its
+diagonal directly. `Columns.ts` contains pure sparse-column helpers
+without importing matrix providers or character data. Dense matrices
+remain explicit requests.
+
+The [ordinary coset guide](weyl-cosets.md) and
+[generic coset guide](hecke-cosets.md) document the different value
+semantics, preferred normalizations, root choices and supported domains.
 
 ## Unipotent computation
 

@@ -84,7 +84,11 @@ export async function checkCosetBundle(consumer: string): Promise<void> {
     }
     for (const [, files] of entries) {
       const inputs = sources(files);
-      assert(!inputs.some((p) => /\/(?:representation|wgraphs)\//.test(p)));
+      assert.deepEqual(
+        inputs.filter((p) => /\/(?:representation\/(?!Columns\.js$)|wgraphs\/)/.test(p)),
+        [],
+        'Coset traces may use the pure column helpers, but must not load matrix providers',
+      );
       assert(
         !inputs.some((p) =>
           /\/(?:characters\/(?:e[678]\/|f4\/|G2)|weyl\/data\/|cosets\/Triality\.|cosets\/tables\/(?:E6Data|Triality))/.test(

@@ -1,4 +1,3 @@
-import type { LocalAxes } from './tables/Axes.js';
 // Rational triality extensions via W(F4), as in MIT Chevie.jl
 // Cosets.jl and tbl/weyl3d4.jl. Copyright (c) 2025 Jean Michel
 // and contributors. See LICENSES/Chevie.jl.txt.
@@ -10,7 +9,9 @@ import { weylCharacterTable } from '../WeylCharacterTable.js';
 import { rootSubsystem } from '../../../rootdata/RootSubsystem.js';
 import { fusionEmbedding } from '../fusion/Embedding.js';
 import { EmbeddedFusion } from '../fusion/ClassFusion.js';
-import { columnMap } from './BaseLocal.js';
+import type { LocalAxes } from './tables/Axes.js';
+import { columnMap } from '../../representation/Columns.js';
+import { trialityFrame } from './TrialityFrame.js';
 import type { CosetFactor, LocalProvider, LocalExtension, LocalModel } from './Context.js';
 
 /** Realize the whole based triality, not just its character on one anchor.
@@ -20,15 +21,7 @@ import type { CosetFactor, LocalProvider, LocalExtension, LocalModel } from './C
 export async function trialityLocal(factor: CosetFactor, theta: Word): Promise<LocalProvider> {
   const source = factor.table,
     frame = source.group.cartantype[0][1];
-  if (
-    source.family !== 'D' ||
-    frame.length !== 4 ||
-    theta[frame[2]] !== frame[2] ||
-    theta.every((s, i) => s === i) ||
-    theta.some((s, i) => theta[theta[s]] !== i)
-  ) {
-    throw new RangeError('A triality provider requires a based D4 action of order three');
-  }
+  trialityFrame(source.group, theta);
   const target = await weylCharacterTable(new Coxeter('F', 4)),
     G = target.group;
   // Generate one root-length orbit; either D4 subsystem gives the same unique rational extension.
