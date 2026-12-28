@@ -155,6 +155,16 @@ The [API inventory](chevie-parity.md) records the remaining Hecke, KL,
 cell and general table operations. It distinguishes those tasks from the
 completed finite reductive ordinary evaluator on its documented domains.
 
+### E₇ Hecke provider
+
+The [E₇ provider](hecke-e7.md) adds all 3,600 generic trace entries and 60
+aligned Schur elements, retaining the native ordered words and labels.
+The choice r²=−ab affects 18 entries in the two degree-512 rows. All other
+entries are available individually over the base ring. Tests compare all
+coefficients in both branches and verify homogeneity, reflection traces,
+Weyl orthogonality, exterior powers, actual word lengths and element
+orders, and the focused installed-package API.
+
 ## Full unitary class catalog
 
 [`unitaryClassTypes`](mixed-classes.md#full-unitary-jordan-families) covers the full

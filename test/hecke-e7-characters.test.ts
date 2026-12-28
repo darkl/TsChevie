@@ -1,8 +1,25 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import * as hecke from '../src/hecke/index.js';
+import { e7RootParameter } from '../src/hecke/characters/e7/E7Parameters.js';
 
 const P = api.MultivariateLaurentPolynomial;
+
+it('recognizes the native root after exact cancellation of polynomial common factors', () => {
+  const x = P.variable('x');
+  const y = P.variable('y');
+  const common = x.add(y);
+  const H = algebra(common.mul(x.pow(2)), common.mul(y.pow(2)).neg());
+  expect(e7RootParameter(H.parameters[0], undefined)?.equals(common.mul(x).mul(y))).toBe(true);
+  const scaled = algebra(common.mul(x.pow(2)).mul(-9), common.mul(y.pow(2)).mul(4));
+  expect(
+    e7RootParameter(scaled.parameters[0], undefined)?.equals(common.mul(x).mul(y).mul(-6)),
+  ).toBe(true);
+  const proportional = algebra(common, common.neg());
+  expect(e7RootParameter(proportional.parameters[0], undefined)?.equals(common)).toBe(true);
+  const nonsquare = algebra(common.mul(x.pow(2)).mul(2), common.mul(y.pow(2)).neg());
+  expect(e7RootParameter(nonsquare.parameters[0], undefined)).toBeUndefined();
+});
 
 it('evaluates root-free E7 entries at formal q before a splitting root is supplied', () => {
   const table = api.heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter('E', 7)));

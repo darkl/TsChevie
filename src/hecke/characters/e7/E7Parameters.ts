@@ -1,12 +1,12 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeParameters } from '../../HeckeTypes.js';
-import { monomialSquareRoot } from '../SplittingRoot.js';
+import { monomialQuotient, monomialSquareRoot } from '../SplittingRoot.js';
 
 /**
  * Native E7 splitting root r with r^2=-ab. The normalized root is v=r/(-b).
  * An explicit choice takes precedence and fixes the two degree-512 row labels.
- * Otherwise extract the positive-coefficient monomial root of q=-a/b, then
- * multiply by -b. This retains the native default under signed common scaling.
+ * Otherwise recognize the monomial quotient q=-a/b, extract its positive-
+ * coefficient root and multiply by -b. Polynomial common factors cancel exactly.
  * Zero determinant has root zero, including at a zero second quadratic root.
  * Undefined means the normalized monomial root is unavailable in this Laurent ring.
  * @throws RangeError for an explicit choice that does not square to -ab.
@@ -26,8 +26,9 @@ export function e7RootParameter(
   if (determinant.isZero) {
     return Polynomial.of(0);
   }
-  if (b.terms.length === 1) {
-    const normalized = monomialSquareRoot(a.mul(b.pow(-1)).neg());
+  const ratio = monomialQuotient(a.neg(), b);
+  if (ratio !== undefined) {
+    const normalized = monomialSquareRoot(ratio);
     if (normalized !== undefined) {
       return b.neg().mul(normalized);
     }
@@ -39,7 +40,7 @@ export function e7RootParameter(
 export function requireE7RootParameter(root: Polynomial | undefined): Polynomial {
   if (root === undefined) {
     throw new RangeError(
-      'E7 traces need a splitting root in the rational Laurent ring; use squared parameters or supply rootParameter with r^2=-ab',
+      'E7 traces need a splitting root in the rational Laurent ring. Use squared parameters or supply rootParameter with r^2=-ab',
     );
   }
   return root;

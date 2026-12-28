@@ -53,7 +53,7 @@ function providerFor(
  * E6 uses its 25 native degree/b-invariant labels and homogeneous traces
  * in one common ordered root pair, without a splitting extension.
  * E7 retains its 60 native labels and the explicit common splitting root
- * rootParameter with r^2=-ab; its sign exchanges only the two degree-512 rows.
+ * rootParameter with r^2=-ab. Its sign exchanges only the two degree-512 rows.
  * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,

@@ -1,7 +1,7 @@
 # Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A, type-B/C, type-D, G₂, F₄ or E₆ Hecke algebra. The same data are available as
+trace of a type-A, type-B/C, type-D, G₂, F₄, E₆ or E₇ Hecke algebra. The same data are available as
 `heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
 row independently. All three follow the character table's `rowParameters` and `rowLabels` order.
 
@@ -319,3 +319,12 @@ with the trace rows. At (1,−1) they specialize to 51840 divided by the Weyl
 degree. The exact polynomial standard-trace identity is tested on every
 native class word. The existing nonzero Laurent-monomial-root contract and
 independent lazy cache apply.
+
+## E₇ cyclotomic products
+
+The 60 [E₇ Schur elements](hecke-e7.md#schur-elements) use the same scalar,
+shift and cyclotomic evaluator as E₆, at q=−a/b. They preserve the native
+character order and need no splitting root. The two degree-512 labels
+have equal Schurs, each specializing to 5670 at (1,−1). Full symbolic
+source comparisons, the order/degree identity and the standard-trace
+identity on five class words check the normalization.

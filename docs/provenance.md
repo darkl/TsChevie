@@ -1364,3 +1364,19 @@ The existing MIT license and notice are retained. The source-array fixture
 records the revision, SHA-256 digests and literal extraction method.
 The [E₆ guide](hecke-e6.md#reference-and-validation) identifies the source
 functions and independent checks.
+
+## E₇ Hecke table, root choice and Schur elements
+
+The E₇ data follow MIT Chevie.jl
+[weyle7.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl).
+The table credits Meinolf Geck, July 1992. The library credits Meinolf Geck
+and Jean Michel, Copyright (C) 1994– The Chevie Team. The generated files
+retain those notices and the existing MIT license.
+
+The fixture stores the 30 original q,v coefficient rows, their 30
+sign-dual positions, the original zero-word abbreviations and all 60
+Schur models. The test interpreter applies the native sign-dual rule,
+while runtime evaluation uses homogeneous polynomials and the explicit
+r²=−ab choice. The generator checks the source revision and file digests.
+See the [E₇ guide](hecke-e7.md#source-and-checks) for the coefficient domain
+and independent structural checks.

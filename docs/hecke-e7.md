@@ -52,7 +52,8 @@ degree-512 trace rows, while their metadata remains in the native order.
 The other 58 rows and all 60 Schur elements are unchanged.
 
 When no option is supplied, the provider tries the positive-coefficient
-monomial square root of q=−a/b and sets r=(−b)sqrt(q). This preserves the
+monomial square root of q=−a/b and sets r=(−b)sqrt(q). Exact monomial-quotient
+recognition cancels polynomial common factors first. This preserves the
 native convention under signed common scaling. For example, at
 (a,b)=(−v,v⁻¹) the native choice is r=−1. Taking the positive square root
 of −ab alone would give a different ordered table.
@@ -65,7 +66,7 @@ polynomial r is also accepted when it squares to −ab.
 The default pair (q,−1) does not contain sqrt(q) in its rational Laurent
 ring. Metadata, Schur elements and every root-independent `value(i,j)`
 remain available there. The 18 dependent entries and the complete `values`
-matrix raise `RangeError` until the supplied ring contains the root.
+matrix require a valid `rootParameter` or an automatically recognized root.
 Invalid explicit root choices are rejected at the first trace, including
 when that trace itself is root-independent.
 
@@ -131,6 +132,9 @@ npm run test:hecke-e7-package
 Generation checks the Git pin and SHA-256 digests of `weyle7.jl`, `util.jl`
 and `exceptio.jl`. It extracts literal arrays and interprets the stated
 sign-dual rule without executing Julia code.
+
+The [native HeckeCharTable](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L703)
+specifies both the normalized root and the sign-dual formula.
 
 Focused tests compare all 3,600 traces coefficient by coefficient in both
 root branches, and all 60 Schur polynomials. Independent checks cover

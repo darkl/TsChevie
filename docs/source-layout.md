@@ -849,3 +849,12 @@ validation, matching and specialization by responsibility.
   The catalog reuses that tuple across choices of the remaining trace orbits.
 
 Import the class catalog factories from `tschevie` or `tschevie/unipotent`.
+
+## Shared exceptional Hecke evaluation
+
+E₆ and E₇ reuse the homogeneous ordered-root evaluator and the standard-trace
+cyclotomic Schur evaluator under `src/hecke/characters/`. G₂ and E₇ share
+exact monomial-root extraction while retaining their separate native
+root conventions. E₇ source coefficients are pooled in separate data modules
+under `src/hecke/characters/e7/data/`. Runtime modules import no fixture,
+filesystem or Julia tooling.

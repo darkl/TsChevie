@@ -4551,3 +4551,23 @@ use root matrices for exterior powers, permutation orders and reduced
 lengths, Weyl orthogonality, reflection eigenspace multiplicities and the
 symbolic standard-trace identity. See the [E₆ guide](hecke-e6.md) for
 regeneration and the coefficient domain.
+
+## E₇ Hecke source coefficients and root branches
+
+The checked `test/fixtures/hecke-e7-source.json` fixture preserves the
+literal native q,v tuples, 30 explicit rows, 30 sign-dual positions and
+60 Schur models at the same Chevie.jl pin as E₆. Generation checks the
+SHA-256 digests of `weyle7.jl`, `util.jl` and `exceptio.jl` without running
+Julia code.
+
+The test-side evaluator uses native Horner evaluation and the sign-dual
+formula. It checks all 3,600 runtime traces in both root branches over
+squared, two-root, Laurent and rational parameter cases. Every Schur
+polynomial is compared exactly. Independent controls cover all 60 Weyl
+rows, reflection multiplicities, exterior powers, reduced class-word
+lengths, permutation orders, common-scale homogeneity and the standard
+trace on five class words. Tests also identify precisely the 18 formal-q
+entries requiring a splitting root and check both zero-root boundaries.
+
+The [E₇ guide](hecke-e7.md) gives regeneration and the focused installed
+runtime/declaration check.
