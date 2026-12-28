@@ -3,7 +3,8 @@
 The main public entry points are `tschevie`, `tschevie/coxeter`,
 `tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`.
 The narrower `tschevie/green`, `tschevie/weyl`, `tschevie/hecke/algebra`,
-`tschevie/hecke/representation` and `tschevie/hecke/cosets` entries expose
+`tschevie/hecke/representation`, `tschevie/hecke/cosets` and
+`tschevie/hecke/asymptotic` entries expose
 the same functions and constructors as the corresponding broad entry.
 `tschevie/ordinary/groups` lists field templates. `tschevie/ordinary`
 also exposes the [on-demand selector](browser.md). Import these public
@@ -258,6 +259,23 @@ remain explicit requests.
 The [ordinary coset guide](weyl-cosets.md) and
 [generic coset guide](hecke-cosets.md) document the different value
 semantics, preferred normalizations, root choices and supported domains.
+
+## Asymptotic Hecke computation
+
+`hecke/asymptotic/` separates the finite based-ring computation from
+indexed character data. `Structure.ts` scans the existing C′ products
+for exact maximum degrees and leading coefficients. `Algebra.ts`
+exposes the based ring, distinguished unit and two-sided blocks;
+`Element.ts` keeps sparse integral coordinates and parent checks.
+
+`Characters.ts` obtains native a/A endpoints from the existing
+single-row Schur formulas in `Schur.ts`. Its named virtual-character
+vectors request the existing generic trace reducer only when used.
+`Factory.ts` keeps that character-data branch behind an asynchronous
+public entry. `Coefficients.ts` shares one-variable endpoint checks and
+the componentwise equal-weight domain guard without importing tables.
+The [guide](hecke-asymptotic.md) distinguishes element a-values,
+character endpoints and virtual-character vectors.
 
 ## Unipotent computation
 

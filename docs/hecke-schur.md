@@ -7,6 +7,11 @@ of these factors. The same vector is available as `heckeCharacterTable(H).schurE
 Use `table.schurElement(row)` for a single row. All three follow the
 character table's `rowParameters` and `rowLabels` order.
 
+For a positive weighted KL context,
+[`heckeCharacterAsymptotics`](hecke-asymptotic.md#native-character-endpoints-and-virtual-vectors)
+extracts exact native character a/A endpoints from individual Schur
+elements without constructing the full character vector.
+
 ```js
 import { Coxeter } from 'tschevie/coxeter';
 import { HeckeAlgebra, heckeCharacterTable, schurElements } from 'tschevie/hecke';

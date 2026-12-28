@@ -57,6 +57,9 @@ q^3; q^2 + q; 1
 | `tschevie/hecke/algebra`        | [Standard-basis Hecke arithmetic](docs/hecke.md)                                                                                                                   |
 | `tschevie/hecke/cosets`         | [Generic coset traces and sparse preferred intertwiners](docs/hecke-cosets.md)                                                                                     |
 
+The [asymptotic entry](docs/hecke-asymptotic.md), `tschevie/hecke/asymptotic`,
+provides finite based rings, a/A invariants and leading-character vectors.
+
 ## Find a character value
 
 Use [the symbolic selector](docs/ordinary-selection.md) to browse groups,

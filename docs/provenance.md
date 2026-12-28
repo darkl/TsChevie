@@ -1739,6 +1739,48 @@ The [guide](weyl-fusion.md#restriction-induction-and-cost) proves the weighting
 and Frobenius reciprocity. These operations do not extend the domain to generic
 Hecke conjugacy or to preferred coset character extensions.
 
+## Asymptotic algebra and leading characters
+
+The [asymptotic facade](hecke-asymptotic.md) uses the existing weighted
+KL basis, cells, sparse generic traces and single-row Schur algorithms.
+Its pinned MIT Chevie.jl source is revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`, copyright 2025 Jean Michel
+and contributors; `LICENSES/Chevie.jl.txt` remains included.
+
+- [KL.jl, lines 1040–1100](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1040-L1100)
+  defines `Lusztigaw` and `LusztigAw` as virtual-character coefficient
+  vectors. They use different powers of v and a length sign on ca*w.
+  The native G₂ examples anchor individual ordered rows.
+  The cited definitions are Lusztig, \_Characters of reductive groups
+  over a finite field* (1985), §§5.10.2 and 5.11.6.
+- [KL.jl, lines 1110–1215](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1110-L1215)
+  supplies the actual `AsymptoticAlgebra` multiplication algorithm and
+  distinguished unit. Its Alvis formula labels an output by the inverse
+  of the loop element. The facade uses the equivalent positive C′ leading
+  constants, with that output convention explicit.
+  The cited algorithm is D. Alvis, _Subrings of the asymptotic Hecke
+  algebra of type H₄_, Experimental Mathematics **17** (2008), 375–383.
+- Lusztig, [_Hecke algebras with unequal parameters_](https://arxiv.org/abs/math/0208154),
+  CRM Monograph Series **18** (2003), revised arXiv version (2014),
+  §§13–15 and 18.3, gives the a-function, equal-parameter properties
+  and associative J-ring with its distinguished unit. The API uses the
+  finite crystallographic equal-parameter theorem, not the unrestricted
+  unequal-parameter conjectures.
+
+The guide proves the C/C′ sign conversion and the extension to tensor
+factors with independent positive scales. Character a/A endpoints follow
+by taking valuations and degrees of the existing Poincare/Schur ratio.
+It does not infer polynomial generic degrees or positivity for arbitrary
+unequal weights.
+
+`test/fixtures/AsymptoticReference.ts` reads the previously exported
+literal Julia C′ expansions, regular generator actions and standard T
+products. Its reference multiplication does not call the production
+KL basis or conversion code. It separately applies the pinned Alvis
+formula; the production implementation instead scans C′ products and
+retains their leading terms. The [validation inventory](oracles.md#asymptotic-hecke-checks)
+records these exact comparisons and their scope.
+
 ## Preferred ordinary Weyl extensions
 
 The [coset interface](weyl-cosets.md) follows MIT Chevie.jl at

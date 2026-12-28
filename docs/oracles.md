@@ -4989,6 +4989,44 @@ The [guide](weyl-cosets.md) gives exact action and normalization conventions.
 The preferred-extension tests concern ordinary representations; generic
 Hecke coset traces remain separate.
 
+## Asymptotic Hecke checks
+
+`test/hecke-asymptotic.test.ts` compares all 756 ordered products of
+A₂, A₃ and G₂ with an independent application of the pinned Chevie.jl
+Alvis formula, including the inverse output labels. Reference a-values
+come from literal C′ regular matrices, not from the production maximum
+or a cell-character estimate.
+
+The reference adapter reuses the committed exact
+`hecke-kl-basis.json`, `hecke-cells.json` and
+`hecke-standard-basis.json` fixtures under `test/fixtures/oracles/`.
+Their existing pinned revision, source digests and coefficient schemas
+are retained. Standard products with two independent parameter variables
+are specialized formally to v² for the equal-parameter comparison;
+no numeric q samples are used.
+
+The tests also check associativity on every A₂/G₂ basis triple, units
+on all three groups, the C/C′ leading-sign difference, a scaled normalized
+variable and independently scaled product components. A cell block's
+central unit is checked on its members. Invalid parents, nonintegral
+scalars, unsupported connected unequal weights and the finite product
+budget are rejected.
+
+Native G₂ a/A arrays and both ordered virtual-character vectors at a
+simple reflection are literal anchors from `weylg2.jl:18` and
+`KL.jl:1040–1100`. Further exact cases cover unequal B₂ Schur endpoints,
+both split D₄ labels, Schur tensor endpoints, rank zero and one indexed
+coefficient in a product with 2⁶⁰ rows, without enumerating that group.
+These are source comparisons and structural checks, not new Julia
+execution or independent verification of every supported large group.
+
+`npm run test:hecke-asymptotic-package` checks the installed root, Hecke
+and dedicated entries, exact arithmetic, public declarations, a/A rows
+and native virtual vectors. A Node ESM load-hook consumer checks that the
+narrow entry and a type-A character request leave unrelated family data
+and matrix providers unloaded. The [guide](hecke-asymptotic.md) supplies
+executable package examples and precise parameter/resource domains.
+
 ## Generic Hecke coset checks
 
 `test/hecke-coset-source.test.ts` compares every one of the 625

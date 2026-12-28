@@ -9,10 +9,18 @@ if (
   family !== 'products' &&
   family !== 'cells' &&
   family !== 'representations' &&
-  family !== 'wgraphs'
+  family !== 'wgraphs' &&
+  family !== 'asymptotic'
 ) {
-  throw new RangeError('Expected E7, E8, products, cells, representations or wgraphs');
+  throw new RangeError('Expected E7, E8, products, cells, representations, wgraphs or asymptotic');
 }
-await withInstalledPackage((consumer, pack) =>
-  verifyInstalledPackage(consumer, pack, 'test/package-hecke-' + family.toLowerCase() + '.ts'),
-);
+await withInstalledPackage(async (consumer, pack) => {
+  if (family === 'asymptotic') {
+    await verifyInstalledPackage(consumer, pack, 'test/package-hecke-asymptotic-lazy.ts');
+  }
+  await verifyInstalledPackage(
+    consumer,
+    pack,
+    'test/package-hecke-' + family.toLowerCase() + '.ts',
+  );
+});

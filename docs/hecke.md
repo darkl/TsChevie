@@ -19,6 +19,11 @@ returns on their stated normalization domains. Import from `tschevie` or
 `tschevie/hecke`; the dedicated `tschevie/hecke/cosets` entry loads those
 providers on demand.
 
+[Asymptotic multiplication and leading characters](hecke-asymptotic.md)
+reuse these bases, cells, Schur elements and generic traces. The finite J
+algebra uses equal positive weights within each connected component;
+weighted character a/A endpoints have their separate documented domain.
+
 ## Quadratic and braid conventions
 
 A pair `(a_s,b_s)` defines `(T_s-a_s)(T_s-b_s)=0`, with the usual Coxeter braid

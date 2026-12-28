@@ -127,7 +127,8 @@
     "docs/weyl-characters.md",
     "docs/weyl-fusion.md",
     "docs/weyl-cosets.md",
-    "docs/hecke-cosets.md"
+    "docs/hecke-cosets.md",
+    "docs/hecke-asymptotic.md"
   ],
   "exports": {
     ".": {
@@ -165,6 +166,10 @@
     "./hecke/representation": {
       "types": "./dist/hecke/representation/index.d.ts",
       "import": "./dist/hecke/representation/index.js"
+    },
+    "./hecke/asymptotic": {
+      "types": "./dist/hecke/asymptotic/index.d.ts",
+      "import": "./dist/hecke/asymptotic/index.js"
     },
     "./hecke/cosets": {
       "types": "./dist/hecke/cosets/index.d.ts",
@@ -326,6 +331,7 @@
     "data:weyl-powers": "node scripts/generate-weyl-power-data.ts",
     "data:weyl-cosets": "node scripts/generate-weyl-coset-data.ts",
     "test:weyl-package": "node scripts/test-weyl-package.ts",
+    "test:hecke-asymptotic-package": "node scripts/test-hecke-package.ts asymptotic",
     "test:hecke-cosets-package": "node scripts/test-hecke-cosets-package.ts",
     "data:hecke-cosets": "node scripts/generate-hecke-coset-fixtures.ts",
     "data:hecke-triality": "node scripts/generate-hecke-triality-data.ts"
