@@ -128,3 +128,10 @@ The table credits Meinolf Geck, July 1992. Copyright (C) 1994- The Chevie Team;
 Copyright (c) 2025 Jean Michel and contributors. The column adjustment and Schur
 interpretation follow src/tbl/util.jl and src/tbl/exceptio.jl. The original
 notices are retained under LICENSES/Chevie.jl.txt.
+
+E8 Hecke trace tuples, sign twists, class words, character labels and Schur
+models follow MIT Chevie.jl src/tbl/weyle8.jl by Jean Michel. The table
+credits Jean Michel, March 1995. Copyright (C) 1994- The Chevie Team.
+Copyright (c) 2025 Jean Michel and contributors. The parameter adjustment
+and Schur normalization follow src/tbl/util.jl and src/tbl/exceptio.jl.
+See LICENSES/Chevie.jl.txt for the original notices and license.

@@ -141,6 +141,76 @@ export interface HeckeE7ClassParameter {
   readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 30;
 }
 
+/** Native E8 label. The four degree-4096 rows have distinct fake-degree minima. */
+export interface HeckeE8CharacterParameter {
+  readonly family: 'E8';
+  readonly kind: 'character';
+  /** Dimension of the ordinary Weyl representation. */
+  readonly degree:
+    | 1
+    | 8
+    | 28
+    | 35
+    | 50
+    | 56
+    | 70
+    | 84
+    | 112
+    | 160
+    | 168
+    | 175
+    | 210
+    | 300
+    | 350
+    | 400
+    | 420
+    | 448
+    | 525
+    | 560
+    | 567
+    | 700
+    | 840
+    | 972
+    | 1008
+    | 1050
+    | 1134
+    | 1296
+    | 1344
+    | 1400
+    | 1575
+    | 1680
+    | 2016
+    | 2100
+    | 2240
+    | 2268
+    | 2400
+    | 2688
+    | 2800
+    | 2835
+    | 3150
+    | 3200
+    | 3240
+    | 3360
+    | 4096
+    | 4200
+    | 4480
+    | 4536
+    | 5600
+    | 5670
+    | 6075
+    | 7168;
+  /** Lowest fake-degree exponent in the native label. */
+  readonly bInvariant: number;
+}
+
+/** Native E8 Weyl class, with ordered T-word lift recorded by the table. */
+export interface HeckeE8ClassParameter {
+  readonly family: 'E8';
+  readonly kind: 'class';
+  readonly name: string;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 20 | 24 | 30;
+}
+
 /** Root choices for exact character traces; other families retain their native conventions. */
 export interface HeckeCharacterTableOptions {
   /**
@@ -150,17 +220,17 @@ export interface HeckeCharacterTableOptions {
    * Choosing the other sign exchanges the two-dimensional rows while their
    * native labels stay fixed. The hint is snapshotted at construction and
    * validated when a two-dimensional trace or Schur element needs it.
-   * Types A/B/C/D/F4/E6 compute their traces without this hint.
+   * All other families ignore this hint.
    */
   readonly rootProduct?: MultivariateInput;
   /**
-   * E7 common root r with r^2=-ab for the ordered quadratic roots (a,b).
-   * This explicit choice fixes the two degree-512 labels and takes precedence
+   * E7 or E8 common root r with r^2=-ab for the ordered quadratic roots (a,b).
+   * The choice fixes the E7 degree-512 and E8 degree-4096 rows and takes precedence
    * over extraction of a positive-coefficient monomial root of q=-a/b.
    * The normalized root in the native source is r/(-b). The hint is snapshotted
    * with the metadata and validated when a trace is requested. The full matrix
-   * and the 18 root-dependent entries require the root in the coefficient ring.
-   * E7 Schur elements are independent of this root. Other families ignore it.
+   * and the root-dependent entries (18 in E7, 96 in E8) require this root.
+   * E7 and E8 Schur elements are independent of it. Other families ignore it.
    */
   readonly rootParameter?: MultivariateInput;
 }
@@ -177,7 +247,9 @@ export type HeckeCharacterParameter =
   | HeckeE6CharacterParameter
   | HeckeE6ClassParameter
   | HeckeE7CharacterParameter
-  | HeckeE7ClassParameter;
+  | HeckeE7ClassParameter
+  | HeckeE8CharacterParameter
+  | HeckeE8ClassParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */

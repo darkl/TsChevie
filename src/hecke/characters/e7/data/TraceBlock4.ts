@@ -3,9 +3,9 @@
 // Copyright (C) 1994- The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Source revision: a0a6890387c924be4e12cf6857c9ede87456be10.
-import type { HeckeTracePolynomial } from '../../HomogeneousTraces.js';
+import { freezeTracePolynomials, type HeckeTracePolynomial } from '../../HomogeneousTraces.js';
 // prettier-ignore
-const polynomials: readonly HeckeTracePolynomial[] = [
+const polynomials:readonly HeckeTracePolynomial[]=[
 [0,[-3n,4n,0n,32n,-54n,24n,8n,-4n,-9n]],
 [0,[-45n,99n,-57n,9n]],
 [12,[-5n,0n,-10n]],
@@ -407,12 +407,4 @@ const polynomials: readonly HeckeTracePolynomial[] = [
 [0,[-42n,93n,-63n,12n]],
 [0,[-13n,50n,-76n,53n,-16n,2n]],
 ];
-export const traces4: readonly HeckeTracePolynomial[] = Object.freeze(
-  polynomials.map(([v, c, r]): HeckeTracePolynomial => {
-    const coefficients = Object.freeze(c);
-    if (r === 1) {
-      return Object.freeze([v, coefficients, 1] as const);
-    }
-    return Object.freeze([v, coefficients] as const);
-  }),
-);
+export const traces4 = freezeTracePolynomials(polynomials);

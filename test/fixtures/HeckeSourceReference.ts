@@ -53,7 +53,7 @@ export const referencePolynomial = referenceRecord({
 
 /** Retain the complete common metadata and add the family-specific source descriptors. */
 export function heckeReferenceSchema(
-  family: 'E6' | 'E7',
+  family: 'E6' | 'E7' | 'E8',
   schema: string,
   extra: Readonly<Record<string, JsonSchema>>,
 ): JsonSchema {

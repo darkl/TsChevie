@@ -175,20 +175,16 @@ it('preserves minimal class words in a reordered simple-root frame', () => {
   }
 });
 
-it('supports the trivial group and rejects families awaiting a provider', () => {
+it('supports the trivial group and rejects reducible inputs', () => {
   const trivial = api.heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter([])));
   expect(trivial.rowParameters).toEqual([{ family: 'A', partition: [1] }]);
   expect(trivial.classWords).toEqual([[]]);
   expect(trivial.value(0, 0).equals(1)).toBe(true);
-  for (const W of [
-    new api.Coxeter('E', 8),
-    new api.Coxeter([
-      [2, 0],
-      [0, 2],
-    ]),
-  ]) {
-    expect(() => api.heckeCharacterTable(new api.HeckeAlgebra(W))).toThrow(/provider|type-A/);
-  }
+  const W = new api.Coxeter([
+    [2, 0],
+    [0, 2],
+  ]);
+  expect(() => api.heckeCharacterTable(new api.HeckeAlgebra(W))).toThrow(/provider|type-A/);
 });
 
 it('returns immutable cached traces without constructing standard or C-prime basis elements', () => {

@@ -3,9 +3,9 @@
 // Copyright (C) 1994- The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Source revision: a0a6890387c924be4e12cf6857c9ede87456be10.
-import type { HeckeTracePolynomial } from '../../HomogeneousTraces.js';
+import { freezeTracePolynomials, type HeckeTracePolynomial } from '../../HomogeneousTraces.js';
 // prettier-ignore
-const polynomials: readonly HeckeTracePolynomial[] = [
+const polynomials:readonly HeckeTracePolynomial[]=[
 [0,[80n,-176n,80n]],
 [10,[6n,0n,-4n,0n,6n]],
 [0,[12n,-56n,84n,-56n,12n]],
@@ -25,46 +25,38 @@ const polynomials: readonly HeckeTracePolynomial[] = [
 [0,[1n,-9n,25n,-34n,25n,-9n,1n]],
 [2,[-1n,6n,-10n,6n,-1n]],
 [1,[-3n,9n,-13n,9n,-3n]],
-[31,[512n],1],
+[31,[],[512n]],
 [0,[-256n,256n]],
 [0,[-64n,192n,-192n,64n]],
 [3,[16n,-52n,36n,40n,-40n,-36n,52n,-16n]],
-[12,[-5n,0n,5n,-16n,5n,0n,-5n],1],
-[10,[8n],1],
-[10,[2n,-8n,2n],1],
+[12,[],[-5n,0n,5n,-16n,5n,0n,-5n]],
+[10,[],[8n]],
+[10,[],[2n,-8n,2n]],
 [3,[2n,-10n,2n,30n,-30n,-2n,10n,-2n]],
 [0,[-16n,64n,-64n,16n]],
 [2,[12n,-36n,36n,-12n]],
 [0,[-4n,24n,-52n,52n,-24n,4n]],
-[7,[2n],1],
+[7,[],[2n]],
 [0,[-40n,128n,-128n,40n]],
 [0,[-10n,52n,-106n,106n,-52n,10n]],
-[11,[-2n,4n,-2n],1],
+[11,[],[-2n,4n,-2n]],
 [1,[4n,-12n,12n,-4n]],
 [0,[-6n,34n,-70n,70n,-34n,6n]],
 [1,[2n,-6n,6n,-2n]],
-[4,[1n],1],
-[3,[-1n],1],
+[4,[],[1n]],
+[3,[],[-1n]],
 [0,[-1n,8n,-20n,20n,-8n,1n]],
 [2,[2n,-10n,10n,-2n]],
 [0,[-2n,16n,-34n,34n,-16n,2n]],
-[6,[-1n],1],
-[31,[-512n],1],
-[12,[5n,0n,-5n,16n,-5n,0n,5n],1],
-[10,[-8n],1],
-[10,[-2n,8n,-2n],1],
-[7,[-2n],1],
-[11,[2n,-4n,2n],1],
-[4,[-1n],1],
-[3,[1n],1],
-[6,[1n],1],
+[6,[],[-1n]],
+[31,[],[-512n]],
+[12,[],[5n,0n,-5n,16n,-5n,0n,5n]],
+[10,[],[-8n]],
+[10,[],[-2n,8n,-2n]],
+[7,[],[-2n]],
+[11,[],[2n,-4n,2n]],
+[4,[],[-1n]],
+[3,[],[1n]],
+[6,[],[1n]],
 ];
-export const traces6: readonly HeckeTracePolynomial[] = Object.freeze(
-  polynomials.map(([v, c, r]): HeckeTracePolynomial => {
-    const coefficients = Object.freeze(c);
-    if (r === 1) {
-      return Object.freeze([v, coefficients, 1] as const);
-    }
-    return Object.freeze([v, coefficients] as const);
-  }),
-);
+export const traces6 = freezeTracePolynomials(polynomials);

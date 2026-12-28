@@ -3,58 +3,84 @@ import type { HeckeParameters } from '../HeckeTypes.js';
 import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
 
 /**
- * q^valuation times a polynomial with increasing coefficients.
- * Optional rootPower=1 multiplies it by the chosen normalized square root of q.
+ * q^valuation (A(q) + v B(q)), with coefficients in increasing order and v^2=q.
+ * Omitting the odd part means the trace descends to the base ring. In E8 the
+ * same trace can have nonzero coefficients in both parts.
  */
 export type HeckeTracePolynomial = readonly [
   valuation: number,
-  coefficients: readonly bigint[],
-  rootPower?: 1,
+  even: readonly bigint[],
+  odd?: readonly bigint[],
 ];
 
+/** Freeze the source polynomials and both coefficient vectors once per data block. */
+export function freezeTracePolynomials(
+  polynomials: readonly HeckeTracePolynomial[],
+): readonly HeckeTracePolynomial[] {
+  for (const trace of polynomials) {
+    Object.freeze(trace[1]);
+    if (trace[2] !== undefined) {
+      Object.freeze(trace[2]);
+    }
+    Object.freeze(trace);
+  }
+  return Object.freeze(polynomials);
+}
+
+type TraceEvaluator = (
+  trace: HeckeTracePolynomial,
+  length: number,
+  root?: Polynomial,
+) => Polynomial;
+
 /**
- * Evaluate native traces at (a,b), with q=-a/b and normalized square root r/(-b).
- * The source bounds 0<=k and k+rootPower<=word length make each term a polynomial
- * c*a^k*(-b)^(length-k-rootPower)*r^rootPower. This also defines zero-root values.
- * All words must use the same ordered pair. The matrix and its rows are frozen.
+ * Share powers across individual entries and the complete table. For q=-a/b
+ * and v=r/(-b), the homogeneous lift of c q^k v^e has the polynomial form
+ * c a^k (-b)^(length-k-e) r^e. Source bounds ensure nonnegative exponents.
+ * This also evaluates the polynomial extension to zero roots.
  */
+export function homogeneousTraceEvaluator(roots: HeckeParameters[number]): TraceEvaluator {
+  const aPowers: Polynomial[] = [],
+    minusBPowers: Polynomial[] = [];
+  const [a, b] = roots;
+  let minusB: Polynomial | undefined;
+  function part(valuation: number, coefficients: readonly bigint[], degree: number): Polynomial {
+    let value = Polynomial.of(0);
+    for (const [i, c] of coefficients.entries()) {
+      if (c === 0n) {
+        continue;
+      }
+      const k = valuation + i;
+      const left = (aPowers[k] ??= a.pow(k));
+      const right = (minusBPowers[degree - k] ??= (minusB ??= b.neg()).pow(degree - k));
+      value = value.add(left.mul(right).mul(c));
+    }
+    return value;
+  }
+  return ([valuation, even, odd], length, root) => {
+    if (odd === undefined) {
+      return part(valuation, even, length);
+    }
+    if (root === undefined) {
+      throw new RangeError(
+        'This Hecke trace needs a splitting root. Supply rootParameter with r^2=-ab or use squared parameters',
+      );
+    }
+    return part(valuation, even, length).add(part(valuation, odd, length - 1).mul(root));
+  };
+}
+
+/** Evaluate a complete matrix of normalized traces in one common ordered pair. */
 export function homogeneousHeckeTraces(
   roots: HeckeParameters[number],
   lengths: readonly number[],
   polynomials: readonly HeckeTracePolynomial[],
   indices: readonly (readonly number[])[],
-  root?: Polynomial,
 ): HeckeCharacterValues {
-  const maximum = Math.max(...lengths);
-  const powers = roots.map((value) => Array.from({ length: maximum + 1 }, (_, i) => value.pow(i)));
+  const evaluate = homogeneousTraceEvaluator(roots);
   return Object.freeze(
     indices.map((row) =>
-      Object.freeze(
-        row.map((index, column) => {
-          const [valuation, coefficients, rootPower = 0] = polynomials[index];
-          if (rootPower === 1 && root === undefined) {
-            throw new RangeError('A splitting root is required for this Hecke trace');
-          }
-          let value = Polynomial.of(0);
-          for (const [i, coefficient] of coefficients.entries()) {
-            if (coefficient === 0n) {
-              continue;
-            }
-            const exponent = valuation + i;
-            const bExponent = lengths[column] - exponent - rootPower;
-            let scalar = coefficient;
-            if (bExponent % 2 !== 0) {
-              scalar = -scalar;
-            }
-            let term = powers[0][exponent].mul(powers[1][bExponent]).mul(scalar);
-            if (rootPower === 1) {
-              term = term.mul(root!);
-            }
-            value = value.add(term);
-          }
-          return value;
-        }),
-      ),
+      Object.freeze(row.map((index, j) => evaluate(polynomials[index], lengths[j]))),
     ),
   );
 }

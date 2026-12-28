@@ -254,6 +254,7 @@
     "data:hecke-f4-characters": "node scripts/generate-hecke-f4-character-data.ts",
     "data:hecke-e6": "node scripts/generate-hecke-e6-data.ts",
     "data:hecke-e7": "node scripts/generate-hecke-e7-data.ts",
+    "data:hecke-e8": "node scripts/generate-hecke-e8-data.ts",
     "test:hecke-e7-package": "node scripts/test-hecke-e7-package.ts",
     "fixtures:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-fixtures.ts",
     "data:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-data.ts",
