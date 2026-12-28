@@ -9,7 +9,7 @@ catalog from Chevie.jl. All operations are available from
 `tschevie/hecke` and `tschevie`.
 
 To select a module directly by row, including products with type-A
-Specht modules, use [`heckeRepresentation`](hecke-representations.md).
+Specht modules or [B/C bipartitions](hecke-bipartitions.md), use [`heckeRepresentation`](hecke-representations.md).
 
 ## A stored representation
 

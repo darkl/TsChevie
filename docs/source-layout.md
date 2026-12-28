@@ -123,8 +123,11 @@ actions and handles the two generator conventions.
 [indexed models](hecke-representations.md). `Dispatcher.ts` selects
 one model per identified component. `Tensor.ts` restricts words to
 the factor frames shared with the table in `characters/products/Factors.ts`.
-The `representation/type-a` directory separates partition selection,
-tableau ranking, Garnir straightening and the public Specht module.
+`Partitions.ts` indexes partitions and bipartitions by block size.
+`TableauAction.ts` handles sparse columns, products and class traces.
+`representation/type-a` supplies tableau ranking, Garnir straightening
+and the Specht module. `representation/type-b` indexes binary shuffles
+and couples two Specht actions through the [special generator](hecke-bipartitions.md#the-generator-rule).
 `Character.ts` evaluates class lifts, identifies single E₈ rows with a
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
 Weyl scalar products for general decompositions. Models with known

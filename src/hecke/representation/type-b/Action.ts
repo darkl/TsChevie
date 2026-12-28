@@ -11,7 +11,7 @@ import type { BitableauBasis, BitableauPosition } from './Bitableaux.js';
 
 /**
  * Induce the two Specht actions along binary shuffles, then apply the
- * polynomial first-colour operator. See docs/hecke-representations.md
+ * polynomial first-colour operator. See docs/hecke-bipartitions.md
  * for the rotation argument and the four-braid. No residues are divided.
  */
 export function bipartitionGenerator(

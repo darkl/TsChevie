@@ -2,23 +2,25 @@
 
 Use `await heckeRepresentation(H, row, options)` to select one generic
 model by its zero-based [character row](hecke.md). For type A, the synchronous
-`spechtRepresentation(H, partition)` also accepts a shape directly. Both
-functions are exported by `tschevie/hecke/representation`, `tschevie/hecke`
+`spechtRepresentation(H, partition)` accepts a shape directly. For B/C use
+[`bipartitionRepresentation(H, [lambda, mu])`](hecke-bipartitions.md).
+All three functions are exported by `tschevie/hecke/representation`, `tschevie/hecke`
 and `tschevie`. With browser code splitting, the focused entry keeps all
 stored graph data out of the initial dependency tree.
 
-| Diagram           | Model                                              | Ordered roots                                    |
-| ----------------- | -------------------------------------------------- | ------------------------------------------------ |
-| A of rank $n-1$   | Standard tableaux of a partition of $n$            | Any common pair $(a,b)$                          |
-| Empty             | Shape $(1)$, dimension one                         | No generators                                    |
-| F₄, E₆, E₇, E₈    | [Stored W-graph](hecke-wgraphs.md) in native order | Common pair within the component, with $r^2=-ab$ |
-| Products of these | Tensor product                                     | Independent factor choices                       |
+| Diagram              | Model                                                   | Ordered roots                                    |
+| -------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| A of rank $n-1$      | Standard tableaux of a partition of $n$                 | Any common pair $(a,b)$                          |
+| B/C of rank $n\ge 2$ | [Shuffles of two Specht modules](hecke-bipartitions.md) | Independent special and chain pairs              |
+| Empty                | Shape $(1)$, dimension one                              | No generators                                    |
+| F₄, E₆, E₇, E₈       | [Stored W-graph](hecke-wgraphs.md) in native order      | Common pair within the component, with $r^2=-ab$ |
+| Products of these    | Tensor product                                          | Independent factor choices                       |
 
 The row is a generic label. Specialization preserves the generator
 relations, even at zero or repeated roots. The resulting module may be
-reducible. B/C, D, G₂ and unequal F₄ have trace tables but no indexed
+reducible. D, G₂ and unequal F₄ have trace tables but no indexed
 matrix provider here. The identified Cartan components determine the
-provider, so D₂ uses two A₁ factors.
+provider, so D₂ uses two A₁ factors and B₁ or C₁ uses the A₁ order.
 
 ## A two-dimensional example
 
@@ -109,7 +111,7 @@ root in that Laurent ring. For products, `factors` overrides the common
 options positionally. With two graph factors at $(v^2,-1)$, the options
 `{ rootParameter: v, factors: [{}, { rootParameter: v.neg() }] }` choose
 opposite signs. The E₇ and E₈ root-sensitive labels retain the specified
-orientation. Type A needs no splitting root.
+orientation. Types A, B and C need no splitting root.
 
 ## What is computed
 
@@ -117,8 +119,9 @@ orientation. Type A needs no splitting root.
   computes a single image. `generator`, `generators` and `matrix` request
   dense arrays and are appropriate only for modest dimensions.
 - `character()` returns all class-lift values, generic multiplicities
-  and the ordered table. The Specht calculation traces **every** lift,
-  then checks the row against the independent [broken-strip recursion](hecke.md#broken-strip-recursion).
+  and the ordered table. The tableau models trace **every** lift,
+  then check the row against the independent [type A](hecke.md#broken-strip-recursion)
+  or [type B](hecke.md#polynomial-hook-recursion) character recursion.
   The same check applies to the product of local characters.
 - E₈ uses [eight separating lifts](hecke-wgraphs.md#certifying-an-e₈-character).
   When `matrixColumns` is present, only those positions were computed
@@ -130,7 +133,7 @@ orientation. Type A needs no splitting root.
 Basis indices, dimensions and individual positions in a product tuple
 must be safe JavaScript integers. Flat row indices can be larger. Selection
 does not enumerate the group, a product axis or a complete tableau basis.
-A nonempty Specht word trace visits the whole basis, and straightening can
+A nonempty word trace on a tableau model visits the whole basis, and straightening can
 produce many terms. Even when a single column is accessible, a full trace,
 dense matrix or character may be impractical. For a single standard class
 value, [table.value](hecke-products.md) usually costs less.

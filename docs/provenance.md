@@ -800,6 +800,26 @@ explains the polynomial extension through zero roots. The implementation
 works directly in the Specht quotient. It does not construct the full
 Murphy basis of the algebra.
 
+## Type B and C matrix models
+
+The [B/C dispatcher in Chevie.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylbc.jl#L203-L204)
+uses the imprimitive group $G(2,1,n)$. Its
+[general representation formula](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/cmplximp.jl#L1991-L2025)
+uses standard bitableaux, the two special-node roots and the chain
+ratio $-a/b$. The source credits [Ariki](https://doi.org/10.1006/jabr.1994.1280)
+and [Halverson and Ram](https://doi.org/10.4153/CJM-1998-009-x).
+At rank two the source gives [separate polynomial matrices](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/cmplximp.jl#L1424-L1436).
+For row order and signed class lifts see the
+[type-B table sources](#type-b-hecke-character-tables).
+
+TsChevie retains these labels and ordered parameters. Its
+[integral construction](hecke-bipartitions.md#why-the-special-generator-works)
+induces two type-A modules and returns a cyclically displaced letter
+through the shuffle. The guide proves the generator identities, explains
+the generic identification by group specialization and gives the exact
+rank-two intertwiner. No specialization of a fraction with a vanishing
+content difference is required.
+
 ## W-graph sources
 
 The [catalog and converter](hecke-wgraphs.md) follow MIT Chevie.jl

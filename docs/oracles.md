@@ -3418,6 +3418,27 @@ After building, run `npm run test:hecke-representations-package` for
 installed exports and declaration contracts, or `npm run test:bundle`
 for the static and lazy graph dependencies.
 
+## Indexed B and C models
+
+[`bipartitionRepresentation`](hecke-bipartitions.md) and the indexed
+dispatcher are checked in `test/hecke-bipartitions.test.ts`.
+The [pinned table fixtures](#type-b-hecke-character-tables) give 1,600
+independent class-lift entries through rank four, including the general
+four-variable, normalized Laurent, rational, nonunit and singular cases.
+All these coefficients are compared exactly. Through rank six the test
+also compares every generic dimension and every ordered bipartition.
+The rank-two check multiplies both [source matrices](provenance.md#type-b-and-c-matrix-models)
+through the displayed change of basis with four indeterminates.
+
+Sparse column products test quadratics, commutation and both braid lengths
+on all 80 vectors of the B₆ model `21.21`. Ten class traces on this row
+are compared to the pinned coefficient arrays in the focused suite.
+Other controls include the reversed C₂ frame, a permuted C₄ diagram,
+coincident and zero roots, the A₁ convention and an interleaved product.
+The B₃₆ case accesses selected columns of a 9,075,135,300-dimensional
+module. It exercises indexing beyond the JavaScript array limit without
+requesting a dense matrix.
+
 ## W-graph checks
 
 The stored F₄, E₆, E₇ and E₈ graphs and the class traces have distinct sources
