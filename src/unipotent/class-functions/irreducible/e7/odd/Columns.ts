@@ -37,6 +37,11 @@ export interface OddE7Column {
   readonly tripleComparison?: 1 | -1;
 }
 
+/** Relative staircase sign at the positive triple lift in §8.4. */
+export function coxeterTransportSign(j: 0 | 1 | 2 | 3): Sign {
+  return ([1, 1, -1, -1] as const)[j];
+}
+
 function primitiveMarks(item: OddE7Column, quadratic: Sign) {
   const position = item.halfSpin;
   if (position === undefined || item.domain.liftingMultiplicity.isZero) {
@@ -50,7 +55,7 @@ function primitiveMarks(item: OddE7Column, quadratic: Sign) {
   if ((item.triples.length !== 0) !== (item.coxeter !== undefined)) {
     throw new Error('Unexpected intersection of the primitive and triple supports');
   }
-  const lifting = ([1, 1, -1, -1] as const)[item.coxeter ?? 0];
+  const lifting = coxeterTransportSign(item.coxeter ?? 0);
   // The connected block swap of §8.4 transports to the nonsquare
   // rotation translate of the nonlifting reference in type A₇.
   let nonlifting: Sign = 1;

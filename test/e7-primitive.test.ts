@@ -5,6 +5,7 @@ import {
   Rational,
   halfSpinCharacter,
   oddE7Catalog,
+  oddE7PrimitiveClass,
   q,
   type OddE7Character,
   type OddE7Column,
@@ -284,4 +285,88 @@ it('evaluates both individual constituents through the simple-group entry point 
       );
     }
   }
+}, 180000);
+
+it('recovers either missing mark on a regular product but never chooses between two possible lifts', () => {
+  const g = oddE7Catalog({ form: 'simply-connected', qMod12: 3 });
+  const domain = g.columns.find((c) => c.coxeter === 0)!.domain;
+  // The comparison at j=3 is taken on the negative triple lift,
+  // hence the sign there agrees with the reference at j=1.
+  const lifting = { positive: 1, negative: 1, spinor: -1 } as const;
+  const reference = { coxeter: 3, firstTriple: -1, lifting } as const;
+  const point = { partition: '2', lifting, reference } as const;
+  const trivial = oddE7PrimitiveClass(domain, { ...point, partition: '11' });
+  expect(trivial.column.label).toBe('4,11,4-');
+  expect(trivial.lift).toBe(0);
+  expect(() => oddE7PrimitiveClass(domain, point)).toThrow(/Coxeter|triple/);
+  expect(() => oddE7PrimitiveClass(domain, { ...point, coxeter: 0 })).toThrow(/sector/);
+  expect(() => oddE7PrimitiveClass(domain, { ...point, coxeter: 3, firstTriple: 1 })).toThrow(
+    /triple/,
+  );
+  for (const [j, t] of [
+    [1, 1],
+    [3, -1],
+  ] as const) {
+    const a = oddE7PrimitiveClass(domain, { ...point, coxeter: j });
+    const b = oddE7PrimitiveClass(domain, { ...point, firstTriple: t });
+    expect(a.column).toBe(b.column);
+    expect(a.column.coxeter).toBe(j);
+    expect(a.lift).toBe(Number(t === -1));
+    expect(a.referenceSign).toBe(-1);
+    // The cover has both central sectors. Use the descending row
+    // to compare the two odd-index lifts at three.
+    const r = g.characters.find(
+      (r) => r.label === '32111' && r.constituent === 1 && r.domain.defect(3) === 0,
+    )!;
+    expect(
+      r.expression(a.column, { lift: a.lift, projection: 'difference' }).polynomialValue(3),
+    ).toEqual(core(1));
+  }
+  const noClifford = {
+    ...point,
+    reference: 1 as const,
+    lifting: { ...lifting, negative: -1 as const },
+    coxeter: 0 as const,
+  };
+  expect(() => oddE7PrimitiveClass(domain, noClifford)).toThrow(/Kernel/);
+  const second = { ...noClifford, lifting: { ...noClifford.lifting, lift: -1 as const } };
+  expect(oddE7PrimitiveClass(domain, second).lift).toBe(0);
+  expect(() => oddE7PrimitiveClass(domain, { ...second, reference })).toThrow(/sector/);
+  expect(() =>
+    oddE7PrimitiveClass(domain, { ...point, reference: { ...reference, coxeter: 2 }, coxeter: 1 }),
+  ).toThrow(/sector/);
+}, 180000);
+
+it('identifies the first or second A₇ lift from either position and checks simultaneous observations', () => {
+  const g = oddE7Catalog({ form: 'simply-connected', qMod12: 5 });
+  const domain = g.columns.find((c) => c.halfSpin === 'both')!.domain;
+  const lifting = { positive: 1, negative: 1, spinor: -1 } as const;
+  const nonlifting = { primitive: -1, spinor: 1 } as const;
+  for (const partition of ['8', '44'] as const) {
+    const base = { partition, reference: 1 } as const;
+    const a = oddE7PrimitiveClass(domain, { ...base, lifting });
+    const b = oddE7PrimitiveClass(domain, { ...base, nonlifting });
+    expect(a.column).toBe(b.column);
+    expect(a.column.label).toBe(partition + '+');
+    expect(a.lift).toBe(1);
+    expect(b.lift).toBe(1);
+    expect(oddE7PrimitiveClass(domain, { ...base, lifting, nonlifting, reference: -1 }).lift).toBe(
+      0,
+    );
+    expect(() =>
+      oddE7PrimitiveClass(domain, { ...base, lifting, nonlifting: { ...nonlifting, spinor: -1 } }),
+    ).toThrow(/nonlifting/);
+    expect(() => oddE7PrimitiveClass(domain, { ...base, lifting, firstTriple: 1 })).toThrow(
+      /triple/,
+    );
+  }
+  expect(() => oddE7PrimitiveClass(domain, { reference: 1, lifting })).toThrow(/partition/);
+  expect(() => oddE7PrimitiveClass(domain, { reference: 1, partition: '8' })).toThrow(/transport/);
+  const c = g.columns.find(
+    (c) => c.domain.type === 'A3+A3' && c.halfSpin === 'nonlifting' && c.quadratic === 1,
+  )!;
+  const result = oddE7PrimitiveClass(c.domain, { reference: 1, nonlifting });
+  expect(result.column).toBe(c);
+  expect(result.lift).toBe(0);
+  expect(() => oddE7PrimitiveClass(c.domain, { reference: 1, lifting })).toThrow(/position/);
 }, 180000);

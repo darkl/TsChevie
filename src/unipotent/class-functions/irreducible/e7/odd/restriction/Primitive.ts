@@ -2,8 +2,6 @@ import { CyclotomicHalfPolynomial as Value } from '../../../../../../algebra/Cyc
 import { Rational } from '../../../../../../algebra/Rational.js';
 import { twoRunnerData } from '../../../../../type-a/UnitaryPartitions.js';
 import { typeAGreenValue } from '../../../../../type-a/TypeAGreenValues.js';
-import { rotationPolynomial, rotationSign } from '../../../half-spin/HalfSpinCalibration.js';
-import { checkedSign, spinWeight } from '../../../signed/SignedSpinDomain.js';
 import type { Sign } from '../../../signed/SignedSpinTypes.js';
 import { staircaseShape } from '../../../staircase/StaircaseOrder.js';
 import { frobenius, type EvenE7Chart } from '../../Domains.js';
@@ -16,100 +14,25 @@ import { axes } from './FoldedWeyl.js';
 import type { OddE7Domain } from '../Domains.js';
 import { linePairing } from '../Pairing.js';
 import type { OddE7Term } from '../Values.js';
-
-interface Transport {
-  /** Proper conjugator sign in the staircase frame. */
-  readonly spinor: Sign;
-  /** Kernel translate. Required exactly when the sector is negative. */
-  readonly lift?: Sign;
-}
-
-/** Optional checks on the regular A₃ pair in the two rational D₆ positions of §8.
- * Use the marks of the first diagonal lift, before the ambient scalar translate.
- * The two primitive lines of each six-space have the same sign.
- */
-export interface OddE7HalfSpinMarks {
-  /** Sign of the positive Coxeter reference in this sector in the supplied
-   * staircase frame. Omit for a frame aligned with the catalogue. */
-  readonly referenceSign?: Sign;
-  /** Rational Spin lift. Give the signs on the two (5,1) spaces. */
-  readonly lifting?: Transport & {
-    readonly positive: Sign;
-    readonly negative: Sign;
-  };
-  /** Exchanged six-spaces. Give the sign on (5,1) over the quadratic extension. */
-  readonly nonlifting?: Transport & {
-    readonly primitive: Sign;
-  };
-}
+import { checkTransports, type OddE7HalfSpinMarks } from './PrimitiveMarks.js';
 
 const core = twoRunnerData([3, 2, 1]);
 const half = new Rational(1, 2);
 const signs = [1, -1] as const;
 
-// For y=(1/4)^6 the quotient is X₀ and the inversion pairs negatively
-// with the half-sum. The residual scalar is positive at the first lift.
+// For y=(1/4)^6 modulo X₀, Lemma 8.6 gives R ≡ 2 mod 4 on both
+// rotation tori. The two classical reference coefficients coincide.
+// The connected A₇ swap is accounted for separately in primitiveSigns.
 const coefficients = new Map<string, Value>();
-function staircase(tau: Sign, omega: Sign, exchanged: boolean) {
-  const key = [tau, omega, exchanged].join();
+function staircase(tau: Sign, omega: Sign): Value {
+  const key = [tau, omega].join();
   let value = coefficients.get(key);
   if (value !== undefined) {
     return value;
   }
   value = staircaseShape(core, 12, omega, tau, -1).coefficient;
-  if (exchanged) {
-    // Both lifts of the residue modulo eight must select the same
-    // extension. For two chains the absolute ratio in (29.5) is one.
-    const choices = new Set<Sign>();
-    for (const residue of [1, 3, 5, 7] as const) {
-      if ((-1) ** ((residue - 1) / 2) !== tau) {
-        continue;
-      }
-      const { rotationTrace } = rotationPolynomial(3, omega, 0, 1, residue);
-      choices.add(rotationSign(rotationTrace.evaluate(residue).toBigInt()));
-    }
-    if (choices.size !== 1) {
-      throw new Error('The D₆ rotation test needs a finer branch');
-    }
-    value = value.scale([...choices][0]);
-  }
   coefficients.set(key, value);
   return value;
-}
-
-function transport(t: Transport, sector: Sign): Sign {
-  if (t.lift === undefined && sector === 1) {
-    return checkedSign(t.spinor, 'Transporter spinor sign');
-  }
-  return spinWeight(t.spinor, checkedSign(t.lift, 'Kernel translate'), sector);
-}
-
-// Compare in one staircase frame for the whole sector, before either
-// the diagonal action or induction. External data cannot reorder a row.
-function checkTransports(c: OddE7Column, sector: Sign, marks: OddE7HalfSpinMarks): void {
-  const { lifting, nonlifting, referenceSign = 1 } = marks;
-  const origin = checkedSign(referenceSign, 'Staircase reference sign');
-  if (lifting === undefined && nonlifting === undefined && marks.referenceSign !== undefined) {
-    throw new RangeError('A staircase reference sign requires a transport');
-  }
-  if (lifting !== undefined) {
-    const positive = checkedSign(lifting.positive, 'Positive-space primitive sign');
-    const negative = checkedSign(lifting.negative, 'Negative-space primitive sign');
-    if (positive * negative !== sector) {
-      throw new RangeError('The lifting primitive signs disagree with the E₇ sector');
-    }
-    if (origin * positive * transport(lifting, sector) !== c.primitiveSigns?.lifting) {
-      throw new RangeError('The lifting transport disagrees with the first E₇ lift');
-    }
-  }
-  if (nonlifting !== undefined) {
-    if (-checkedSign(nonlifting.primitive, 'Quadratic-extension primitive sign') !== sector) {
-      throw new RangeError('The nonlifting primitive sign disagrees with the E₇ sector');
-    }
-    if (origin * transport(nonlifting, sector) !== c.primitiveSigns?.nonlifting) {
-      throw new RangeError('The nonlifting transport disagrees with the first E₇ lift');
-    }
-  }
 }
 
 // Ordinary rank-one column, also used on the compressed four-blocks.
@@ -224,7 +147,7 @@ export function primitiveDifference(
     throw new Error('Missing E₇ primitive mark');
   }
   if (marks !== undefined) {
-    checkTransports(c, c.primitiveSector, marks);
+    checkTransports(c, marks);
   }
   if (omega !== c.primitiveSector) {
     return [];
@@ -245,7 +168,7 @@ export function primitiveDifference(
     if (sign === undefined) {
       throw new Error('Missing E₇ staircase position');
     }
-    let coefficient = staircase(tau, omega, exchanged)
+    let coefficient = staircase(tau, omega)
       .mul(green)
       .scale(sign * (-1) ** lift);
     if (returns.length === 2) {

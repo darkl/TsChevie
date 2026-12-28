@@ -201,7 +201,11 @@ export {
 } from './irreducible/e7/odd/Catalog.js';
 export type { OddE7Domain } from './irreducible/e7/odd/Domains.js';
 export type { OddE7ClassFamily } from './irreducible/e7/odd/Fusion.js';
-export type { OddE7HalfSpinMarks } from './irreducible/e7/odd/restriction/Primitive.js';
+export {
+  oddE7PrimitiveClass,
+  type OddE7HalfSpinMarks,
+  type OddE7PrimitiveInput,
+} from './irreducible/e7/odd/restriction/PrimitiveMarks.js';
 export type { OddE7Column } from './irreducible/e7/odd/Columns.js';
 export {
   oddE7Character,

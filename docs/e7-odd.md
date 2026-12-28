@@ -300,8 +300,9 @@ translation, central-line phase and Green factors. Passing
   the classical comparison. The two signs are therefore $+,-$ on
   both 8 and 44. The sign of the Green multiplier is separate.
 
-The proofs and the rotation calculation are in §§8.3–8.4 of the
-odd E₇ paper. Geck's Table 7 distinguishes the powers of the Coxeter
+The proofs and the rotation calculation are in
+[§§8.3–8.4 of the odd E₇ paper](https://github.com/darkl/TsChevie/blob/decc902d38dd3db531cb812b0c5fc0a3bae764ac/papers/exceptional/e7-odd/odd7.pdf#page=24).
+Geck's Table 7 distinguishes the powers of the Coxeter
 mark. Its entries are identical on the two diagonal lifts at each
 power. Aligning an independently ordered staircase frame therefore
 requires a reference in that frame.
@@ -336,6 +337,48 @@ console.log(r.expression(column, { projection: 'difference' }).specialize(3).toB
 
 ```text
 54n
+```
+
+#### Recovering a column and lift
+
+Use `oddE7PrimitiveClass(domain, input)` when the transports describe
+the **actual** lift before scalar translation. Choose a class domain
+on the lifting locus and give at least one full `lifting` or
+`nonlifting` observation in the notation above. The domain fixes the
+embedded factors and their Frobenius return. Use `partition` equal to
+`'8'` or `'44'` on A₇ and `'2'` or `'11'` for the extra A₁. Omit it on
+A₃+A₃. Each A₃ must be regular.
+
+Supply `reference: 1` for the catalog frame or the alignment sign for
+another frame. The function can compute the latter from a `reference`
+object containing `coxeter`, `firstTriple` and `lifting` at a known
+regular type 4 product in the same field and sector. If its index is
+$j$, its first open triple sign is $t_I$ and its local lifting sign
+in that frame is $L$, the alignment sign is
+$(-1)^{\lfloor j/2\rfloor}t_I L$. The result returns it as
+`referenceSign` for reuse.
+
+On a regular A₁ product the observed local sign and sector leave two
+possibilities. Give either the actual `coxeter` or `firstTriple` to
+distinguish them. Supplying both checks their consistency. The result
+provides `column` and `lift` for `row.expression(column, { lift })`.
+Keep the torus coordinates and scalar of the original semisimple lift.
+
+```ts
+import { oddE7Catalog, oddE7PrimitiveClass } from 'tschevie';
+
+const g = oddE7Catalog({ form: 'simply-connected', qMod12: 5 });
+const d = g.semisimple.find((x) => x.type === 'A7')!;
+const hit = oddE7PrimitiveClass(d, {
+  partition: '44',
+  reference: 1,
+  nonlifting: { primitive: -1, spinor: 1 },
+});
+console.log(hit.column.label, hit.lift);
+```
+
+```text
+44+ 1
 ```
 
 #### The two line returns
@@ -484,7 +527,7 @@ the based sign times (−1)ʲ in both cosets.
 
 ## Sources and checks
 
-See the [odd E₇ paper and handoff](https://github.com/darkl/TsChevie/tree/414ad5b3804ab4b3cffce2e0e83b31b3f145a466/papers/exceptional/e7-odd)
+See the [odd E₇ paper and handoff](https://github.com/darkl/TsChevie/tree/decc902d38dd3db531cb812b0c5fc0a3bae764ac/papers/exceptional/e7-odd)
 for the normalization, the Coxeter convention of Geck and Hetz and the
 Lübeck–Shoji comparison. The implementation uses Springer correspondence
 data from [CHEVIE](https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle7.jl)

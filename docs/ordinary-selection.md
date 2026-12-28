@@ -677,13 +677,15 @@ roots alone can lose the translation of the origin.
 Read `reference.primitiveSector` and `reference.primitiveSigns` for the
 [order-four systems](e7-odd.md#primitive-order-four-differences) on
 the lifting locus. The two local signs on A₇ are opposite. They refer
-to the first diagonal lift, before scalar translation. For an optional
-check, supply one or both applicable positions in `pair.e7.answers`.
+to the first diagonal lift, before scalar translation. To [identify
+an actual lift](e7-odd.md#recovering-a-column-and-lift), use
+`oddE7PrimitiveClass`. To check the first lift, supply one or both
+applicable positions in `pair.e7.answers`.
 
-| Position        | Comparison coordinates                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `e7-lifting`    | Give `lifting.positive` or `lifting.negative` and `lifting.spinor`. Their primitive product is fixed by the sector. |
-| `e7-nonlifting` | Give `nonlifting.spinor`. The quadratic-field sign `nonlifting.primitive` is minus the sector.                      |
+| Position        | Comparison coordinates                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `e7-lifting`    | Give `lifting.spinor` and either `lifting.positive` or `lifting.negative`. The product of the two primitive signs is fixed by the sector. |
+| `e7-nonlifting` | Give `nonlifting.spinor`. The quadratic-field sign `nonlifting.primitive` is minus the sector.                                            |
 
 When the sector is negative, include the kernel sign `lifting.lift`
 or `nonlifting.lift` for each position being checked. Explicit redundant

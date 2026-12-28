@@ -5,7 +5,7 @@ import { oddE7LangTranslation } from './ComponentTransport.js';
 import type { OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
 import type { OddE7ClassFamily } from '../../irreducible/e7/odd/Fusion.js';
 import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
-import type { OddE7HalfSpinMarks } from '../../irreducible/e7/odd/restriction/Primitive.js';
+import type { OddE7HalfSpinMarks } from '../../irreducible/e7/odd/restriction/PrimitiveMarks.js';
 import { ComparisonNeeded } from '../Requests.js';
 import { torus } from '../Tori.js';
 import type { Prepared } from '../Selection.js';
