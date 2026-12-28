@@ -14,7 +14,7 @@ matrices and tensor products
 by ordered row. `HeckeCharacterTable`
 provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
 [direct products](hecke-products.md). [Generic coset traces and sparse
-intertwiners](hecke-cosets.md) cover split, ²A, ²D, ²E₆ and component-cycle
+intertwiners](hecke-cosets.md) cover split, ²A, ²D, ³D₄, ²E₆ and component-cycle
 returns on their stated normalization domains. Import from `tschevie` or
 `tschevie/hecke`; the dedicated `tschevie/hecke/cosets` entry loads those
 providers on demand.

@@ -5,6 +5,7 @@ import { comparePartitions } from '../../../../unipotent/classical/characters/Cl
 import { partitionName } from '../../../../unipotent/classical/characters/PartitionNames.js';
 import { weylCharacterTable } from '../../WeylCharacterTable.js';
 import { characterImage } from '../CharacterAction.js';
+import { trialityFrame } from '../TrialityFrame.js';
 import type { CosetFactor } from '../Context.js';
 import {
   trialityWords,
@@ -20,21 +21,11 @@ import type { WeylCosetFactorParameter } from './Types.js';
  * with its seven preferred row labels. All root-cycle keys must be distinct. */
 export async function trialityAxes(factor: CosetFactor, theta: Word): Promise<LocalAxes> {
   const G = factor.algebra.group,
-    frame = G.cartantype[0][1];
+    transport = trialityFrame(G, theta);
   const standard = await weylCharacterTable(new Coxeter('D', 4)),
     sf = standard.group.cartantype[0][1];
-  const toOriginal = Array<number>(4),
-    toStandard = Array<number>(4);
-  const start = frame[0],
-    next = theta[start];
-  toOriginal[sf[0]] = start;
-  toOriginal[sf[1]] = next;
-  toOriginal[sf[3]] = theta[next];
-  toOriginal[sf[2]] = frame[2];
-  for (const [s, i] of toOriginal.entries()) {
-    toStandard[i] = s;
-  }
-  const words = trialityWords.map((w) => Object.freeze(w.map((s) => toOriginal[sf[s]])));
+  const toStandard = transport.toNative.map((s) => sf[s]);
+  const words = trialityWords.map((w) => Object.freeze(w.map((s) => transport.toLocal[s])));
   const phi = spets(G.datum, theta).phi;
   function key(word: Word): string {
     const p = composePermutation(G.wordtoperm(word), phi),

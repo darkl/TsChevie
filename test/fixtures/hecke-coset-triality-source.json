@@ -1,0 +1,448 @@
+{
+  "schema": "chevie-hecke-coset-3d4-source-v1",
+  "source": {
+    "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
+    "url": "https://github.com/darkl/Chevie.jl",
+    "method": "literal-source-extraction",
+    "license": "MIT",
+    "notice": "Copyright (C) 1994-2001 The Chevie Team; copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.",
+    "sourceFiles": [
+      {
+        "path": "src/tbl/weyl3d4.jl",
+        "sha256": "06a38753fb977963e1b6ee0fe8993fa2dc00c101969af96fcdf738363a5b4287"
+      }
+    ]
+  },
+  "normalized": [
+    [
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-1",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 3
+      },
+      {
+        "coefficients": [
+          "-1",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "-2",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 3
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "-2"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 1
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 1
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-1",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 2
+      }
+    ]
+  ],
+  "dimensions": [
+    1,
+    1,
+    2,
+    6,
+    4,
+    4,
+    8
+  ],
+  "classWords": [
+    [
+      0
+    ],
+    [],
+    [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+    ],
+    [
+      2
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      1,
+      3,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      2,
+      1
+    ]
+  ],
+  "rowBipartitions": [
+    [
+      [],
+      [
+        4
+      ]
+    ],
+    [
+      [],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      [],
+      [
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    [
+      [
+        1
+      ],
+      [
+        3
+      ]
+    ],
+    [
+      [
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ]
+  ],
+  "restrictions": [
+    12,
+    3,
+    9,
+    4,
+    10,
+    2,
+    5
+  ],
+  "columnLabels": [
+    "C_3",
+    "\\tilde A_2",
+    "C_3+A_1",
+    "\\tilde A_2+A_1",
+    "F_4",
+    "\\tilde A_2+A_2",
+    "F_4(a_1)"
+  ]
+}

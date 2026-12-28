@@ -35,7 +35,15 @@ assert.deepEqual(
   [],
   'Classical coset trace requests loaded model or exceptional data modules',
 );
+const triality = await heckeCosetTable(new HeckeAlgebra(D, v.pow(2)), spets(D.datum, [1, 3, 2, 0]));
+assert.equal(triality.value(6, 5).toString(), '2*v^8');
+assert(![...loaded].some((p) => /\/cosets\/triality\/(?:Model|MatrixData)\.js$/.test(p)));
+assert(
+  ![...loaded].some((p) =>
+    /\/dist\/hecke\/(?:representation\/(?!Columns\.js)|wgraphs\/|characters\/e[678]\/)/.test(p),
+  ),
+);
 hooks.deregister();
 console.log(
-  'Installed generic coset factory and classical traces keep matrix and exceptional modules unloaded',
+  'Installed coset factory/classical isolation and triality trace/matrix separation passed',
 );

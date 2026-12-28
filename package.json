@@ -327,7 +327,8 @@
     "data:weyl-cosets": "node scripts/generate-weyl-coset-data.ts",
     "test:weyl-package": "node scripts/test-weyl-package.ts",
     "test:hecke-cosets-package": "node scripts/test-hecke-cosets-package.ts",
-    "data:hecke-cosets": "node scripts/generate-hecke-coset-fixtures.ts"
+    "data:hecke-cosets": "node scripts/generate-hecke-coset-fixtures.ts",
+    "data:hecke-triality": "node scripts/generate-hecke-triality-data.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

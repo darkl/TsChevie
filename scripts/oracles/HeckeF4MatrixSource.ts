@@ -1,7 +1,7 @@
 // Restricted arithmetic reader for the pinned Geck F4 generator formulas.
 // MIT Chevie.jl tbl/weylf4.jl, (C) 1994–2012 The Chevie Team.
 import assert from 'node:assert/strict';
-import { MultivariateLaurentPolynomial as P } from '../../dist/algebra/MultivariateLaurentPolynomial.js';
+import { heckeSourcePolynomial } from './HeckeSourceExpression.ts';
 import { heckeLiteral, checkedHeckeSources } from './HeckeLiteralSource.ts';
 
 export type MatrixTerm = readonly [coefficient: number, u: number, v: number];
@@ -11,87 +11,8 @@ export interface SourceMatrixModel {
   readonly blocks: readonly MatrixBlock[];
 }
 
-/** Evaluate the source's arithmetic grammar over exact rational Laurent polynomials.
- * No executable Julia expressions, function calls or general identifiers are accepted. */
-class Expression {
-  readonly tokens: readonly string[];
-  index = 0;
-
-  constructor(source: string) {
-    this.tokens = source.match(/\d+|[uUvV]|\/\/|[+*^()/\-]/g) ?? [];
-    assert.equal(this.tokens.join(''), source.replace(/\s/g, ''), source);
-  }
-
-  sum(): P {
-    let result = this.product();
-    while (this.tokens[this.index] === '+' || this.tokens[this.index] === '-') {
-      const sign = this.tokens[this.index++];
-      const next = this.product();
-      if (sign === '+') {
-        result = result.add(next);
-      } else {
-        result = result.sub(next);
-      }
-    }
-    return result;
-  }
-
-  product(): P {
-    let result = this.unary();
-    for (;;) {
-      const token = this.tokens[this.index];
-      if (token === '*' || token === '//') {
-        this.index++;
-        let next = this.unary();
-        if (token === '//') {
-          next = next.pow(-1);
-        }
-        result = result.mul(next);
-      } else if (token !== undefined && /^(?:\d+|[uUvV]|\()$/.test(token)) {
-        result = result.mul(this.unary());
-      } else {
-        return result;
-      }
-    }
-  }
-
-  unary(): P {
-    const token = this.tokens[this.index++];
-    if (token === '-') {
-      return this.unary().neg();
-    }
-    if (token === '+') {
-      return this.unary();
-    }
-    let result: P;
-    if (token === '(') {
-      result = this.sum();
-      assert.equal(this.tokens[this.index++], ')');
-    } else if (token !== undefined && /^[uUvV]$/.test(token)) {
-      result = P.variable(token.toLowerCase());
-    } else {
-      assert(token !== undefined && /^\d+$/.test(token));
-      result = P.of(BigInt(token));
-    }
-    if (this.tokens[this.index] === '^') {
-      this.index++;
-      let sign = 1;
-      if (this.tokens[this.index] === '-') {
-        sign = -1;
-        this.index++;
-      }
-      const n = this.tokens[this.index++];
-      assert(n !== undefined && /^\d+$/.test(n));
-      result = result.pow(sign * Number(n));
-    }
-    return result;
-  }
-}
-
 function terms(source: string): readonly MatrixTerm[] {
-  const expression = new Expression(source);
-  const p = expression.sum();
-  assert.equal(expression.index, expression.tokens.length, source);
+  const p = heckeSourcePolynomial(source, ['u', 'v']);
   return p.terms.map(({ coefficient, powers }) => {
     const c = Number(coefficient.toBigInt());
     assert(Number.isSafeInteger(c));

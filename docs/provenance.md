@@ -1789,6 +1789,13 @@ and contributors; the original Chevie Team notices and
 - [HeckeAlgebras.jl, lines 838–887](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L838-L887)
   documents the central full-twist scalars. For one reflection class
   the guide derives κ=N(d+t)/d from the reflection multiplicities.
+- [weyl3d4.jl, lines 48–64](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl3d4.jl#L48-L64)
+  supplies all 49 native generic triality traces. Its seven actual
+  [matrix models, lines 71–163](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl3d4.jl#L71-L163)
+  supply sparse generator columns and the exact constant signed Phi.
+  Homogenization sends −1 to b, v² to a and v to r with r²=−ab;
+  no inverse parameter is used. The 49 trace polynomials are separate
+  from these matrices. Both are compared by actual matrix-derived traces.
 - [HeckeAlgebras.jl, lines 1177–1260](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1177-L1260)
   provides class-polynomial reduction by cyclic shifts and quadratic
   descent. TsChevie caches its sparse coefficients independently of the
@@ -1806,13 +1813,24 @@ The implementation does not claim new preferred-extension or Red-Min theory.
 
 `scripts/generate-hecke-coset-fixtures.ts` checks the pinned revision and
 both ²E₆/E₆ source hashes before reading the 625 literal polynomials,
-class words, labels and preferred a-signs. The fixture is test data,
-excluded from the package; no new twisted polynomial table is shipped.
+class words, labels and preferred a-signs. This ²E₆ fixture is test data,
+excluded from the package; the ²E₆ runtime uses the existing untwisted
+provider rather than shipping the twisted table.
 The [validation inventory](oracles.md#generic-hecke-coset-checks)
 separates this source comparison from the independent B4 oracle and
-actual sparse-matrix tests. Generic triality is deferred: the ordinary
-F₄ root embedding is not being assumed to define a generic Hecke
-embedding.
+actual sparse-matrix tests.
+
+`scripts/generate-hecke-triality-data.ts` checks the same pinned revision
+and the exact `weyl3d4.jl` SHA-256 digest before extracting seven sparse
+models, the 49 trace polynomials and a test fixture with native axes.
+The restricted arithmetic reader is shared with the F₄ matrix extractor;
+it never executes Julia code. Matrix literals and trace literals are
+separate source definitions, and all native matrix-derived traces are
+compared with the trace expressions. This is source extraction plus
+independent algebra-relation checking, not a fresh Julia run or a new
+preferred-extension theorem. The ordinary F₄ realization is retained
+for ordinary axes and checks; it is not assumed to extend to generic
+Hecke matrices.
 
 ## Native twisted Weyl classes and powers
 

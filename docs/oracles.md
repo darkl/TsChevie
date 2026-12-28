@@ -5044,6 +5044,44 @@ consumer proves that importing the factory and evaluating classical
 or exceptional polynomial payloads. This is an import-isolation check;
 it does not remeasure browser bundle sizes.
 
+### Generic triality checks
+
+`test/hecke-coset-triality.test.ts` compares all 49 ordered generic
+triality values with the pinned source trace polynomials, then derives
+every native trace from the seven actual sparse matrix models. It
+checks quadratic and braid relations, the diagram intertwining relation,
+Phi³=1, the underlying ordinary character labels, both directions
+of triality and a reordered frame. Ordinary specialization is compared
+with the separately constructed preferred rational Weyl extensions.
+
+The exact two-root homogeneity check leaves a,b independent. The
+matrix-root checks use both signs of r with a=(u+1)², b=−w² and
+r=±(u+1)w, so nonmonomial roots remain symbolic. Zero-parameter
+specializations (0,0), (0,−1) and (1,0) retain polynomial matrices
+without an irreducibility assertion. A two-component cycle with
+triality return checks a sparse 64-dimensional tensor action and
+its order-six intertwiner, without allocating dense matrices.
+Written nonminimal T-products are checked separately against sparse
+matrix traces.
+
+Reproduce or compare the source data with:
+
+```sh
+npm run data:hecke-triality -- /path/to/pinned/Chevie.jl
+```
+
+The optional `--write` regenerates the two lazy source-data modules and
+`test/fixtures/hecke-coset-triality-source.json`. The extractor verifies
+the revision and `weyl3d4.jl` digest first. These comparisons distinguish
+a source-derived table from matrix-derived traces and algebra relations;
+they are not new Julia execution or an additional published oracle.
+
+The installed ESM test also evaluates a generic triality entry and
+asserts that its matrix payload, representation dispatcher, W-graphs
+and unrelated E₆–E₈ providers remain unloaded. Constructing the native
+ordinary triality axes still reuses the existing ordinary F₄ data.
+Requesting `model()` explicitly loads the actual triality matrices.
+
 ## Native Weyl coset table checks
 
 - `test/weyl-coset-axes.test.ts` compares every preferred and odd-cycle D

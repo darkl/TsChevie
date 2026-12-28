@@ -5,11 +5,11 @@ ordinary coset word lifts and sparse representations with a finite diagram
 intertwiner. Import it from `tschevie/hecke/cosets`, `tschevie/hecke` or
 `tschevie`. The dedicated entry loads its providers on demand.
 
-The supported return actions are split, ²A, ²D and ²E₆, with arbitrary
+The supported return actions are split, ²A, ²D, ³D₄ and ²E₆, with arbitrary
 component cycles and the trivial group. Split factors use the existing
 crystallographic [trace](hecke.md) and [matrix](hecke-representations.md)
-providers on their documented domains. Generic ³D₄ is not implemented yet;
-its [ordinary preferred extension](weyl-cosets.md) remains available.
+providers on their documented domains. Triality uses the seven actual
+pinned models, separately from its [ordinary F₄ realization](weyl-cosets.md).
 Noncrystallographic/Ree actions are outside these inputs.
 
 ## A preferred extension and its two roots
@@ -158,6 +158,59 @@ denominator condition. These specializations do not assert
 irreducibility. D₂ and D₃ follow the identified Cartan presentations:
 component cycles in A₁×A₁ and opposition in A₃.
 
+## Triality
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { spets } from 'tschevie/rootdata';
+import { HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie/hecke/algebra';
+import { heckeCosetTable } from 'tschevie/hecke/cosets';
+
+const W = new Coxeter('D', 4);
+const v = P.variable('v');
+const T = await heckeCosetTable(new HeckeAlgebra(W, v.pow(2)), spets(W.datum, [1, 3, 2, 0]), {
+  rootParameter: v,
+});
+const E = T.extension(6);
+const M = await E.model();
+console.log(E.row.degree.toString(), T.value(6, 5).toString());
+console.log(M.traceCoset(T.column(5).word).equals(T.value(6, 5)));
+```
+
+```text
+8 2*v^8
+true
+```
+
+All seven native preferred rows, of degrees 1, 1, 2, 6, 4, 4 and 8,
+use the source's exact generator and Phi matrices. In the source frame
+the forward arm cycle is (0,1,3), fixing node 2. The frame identification
+transports that cycle, the class words, row labels and generator columns
+together. It handles the opposite triality direction as well.
+
+For normalized roots (Q,−1), the source entries are constants −1,
+v, −v, 2v or v², with v²=Q. Homogenize by c=−b and r=cv:
+a generator entry −1 becomes b, v² becomes a, and v becomes r.
+The source Phi is a constant signed permutation and is retained exactly.
+Thus the sparse model is polynomial in a,b,r subject to r²=−ab;
+it does not divide by b or Q. Zero roots are allowed when the
+required r exists. The two degree-one models need no r at all.
+
+Minimal-lift traces use the source's 49 Q-polynomials, homogenized by
+c^ℓ P(a/c). Their degrees do not exceed the native lift length, so this
+is a polynomial in a,b even when b=0. Entrywise traces therefore need
+no square root; `model()` asks for one only when a source generator
+contains v. Explicit `rootParameter` choices must square to −ab.
+Both root signs retain the same seven ordered trace rows and the
+same preferred Phi; r is a model-root choice, not a choice of a
+primitive cube-root scalar on the extension.
+
+The constant Phi satisfies Phi³=1 and the diagram intertwining
+relation. At (a,b,r)=(1,−1,1), the matrices give the documented preferred
+rational ordinary extensions. The generic construction uses these actual
+pinned matrices; it does not assume that the ordinary D₄→F₄ embedding
+extends to a generic Hecke embedding.
+
 ## Component cycles and sparse actions
 
 One local extension is chosen per component cycle, in first-component
@@ -173,7 +226,7 @@ tensor matrix is constructed for entrywise traces.
 component. Each record can choose its own `rootParameter`; defaults
 come from the outer option record. Choices are copied before loading.
 `normalizations` exposes component indices, the preferred sign,
-normalizing scalar, full-twist exponent and opposition root when used.
+normalizing scalar, full-twist exponent and opposition or triality-model root when available.
 For a split E₇/E₈ return factor its existing splitting-root semantics
 still apply; a splitting choice is not an additional preferred sign.
 
@@ -214,6 +267,6 @@ The [source notes](provenance.md#generic-hecke-coset-traces) and
 [validation inventory](oracles.md#generic-hecke-coset-checks) distinguish
 literal table extraction, independent previously exported Julia
 values and actual matrix checks. They include all 625 pinned ²E₆
-entries, exact unequal-parameter ²D restrictions and independent
+entries, all 49 ordered triality entries, exact unequal-parameter ²D restrictions and independent
 quadratic, braid, intertwining and finite-order checks. No generic
 label is asserted to remain irreducible at a singular specialization.

@@ -167,8 +167,8 @@ The [pinned sources](provenance.md#preferred-ordinary-weyl-extensions) and
 [validation](oracles.md#preferred-weyl-extension-checks) distinguish
 source comparisons from independent reflection and matrix checks.
 [Generic Hecke coset traces](hecke-cosets.md) have a separate interface
-for split, ²A, ²D, ²E₆ and component-cycle returns. Generic triality,
-noncrystallographic/Ree actions and arbitrary extra constituent choices
+for split, ²A, ²D, ³D₄, ²E₆ and component-cycle returns.
+Noncrystallographic/Ree actions and arbitrary extra constituent choices
 in a larger cyclic extension remain outside that generic scope.
 
 ## Native coset tables

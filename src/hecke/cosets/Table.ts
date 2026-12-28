@@ -49,7 +49,10 @@ async function localProvider(context: GenericLocalContext): Promise<GenericLocal
   if (orbit.base.table.family === 'D' && permutationOrder(theta) === 2n) {
     return (await import('./TwistedD.js')).twistedDProvider(context);
   }
-  throw new RangeError('Generic triality coset traces and intertwiners are not implemented yet');
+  if (orbit.base.table.family === 'D' && permutationOrder(theta) === 3n) {
+    return (await import('./Triality.js')).trialityProvider(context);
+  }
+  throw new RangeError('Unsupported finite crystallographic coset return action');
 }
 interface Selection {
   readonly extension: HeckeCosetExtension;

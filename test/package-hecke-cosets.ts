@@ -44,3 +44,16 @@ assert.equal(exceptional.value(3, 1).toString(), '2');
 console.log(
   'Installed generic Hecke coset traces, normalizations, sparse intertwiners and declarations passed',
 );
+
+const D = new Coxeter('D', 4);
+const triality = await cosets.heckeCosetTable(
+  new HeckeAlgebra(D, v.pow(2)),
+  spets(D.datum, [1, 3, 2, 0]),
+  { rootParameter: v },
+);
+const trialityModel = await triality.extension(6).model();
+assert.equal(trialityModel.dimension, 8);
+assert.equal(triality.size, 7n);
+assert.equal(trialityModel.traceCoset(triality.column(5).word).toString(), '2*v^8');
+assert.deepEqual(trialityModel.character().constituents, [Number(triality.row(6).ordinaryIndex)]);
+console.log('Installed native triality traces, sparse matrices and preferred frame passed');

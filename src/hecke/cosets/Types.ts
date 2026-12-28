@@ -15,11 +15,12 @@ import type {
 import type { WeylPreferredLabel } from '../weyl/cosets/Types.js';
 import type { CosetHeckeRepresentation } from '../representation/CosetAction.js';
 
-/** One cycle's generic splitting and opposition normalization choices. */
+/** One cycle's splitting, matrix-root and opposition normalization choices. */
 export interface HeckeCosetFactorOptions extends HeckeFactorOptions {
   /** Physical r with r^2=-ab. Besides existing W-graph/splitting uses,
-   * opposition uses v=r/(-b) for odd full-twist exponents. Its sign is separate
-   * from the fixed preferred sign. The default extracts a positive monomial v. */
+   * opposition uses v=r/(-b) for odd full-twist exponents. Triality uses r
+   * in its sparse model. Its sign is separate from the fixed preferred
+   * normalization. The default uses the existing monomial-root recognition. */
   readonly rootParameter?: MultivariateInput;
 }
 /** Root choices and a reduction budget for generic coset traces. */
@@ -42,7 +43,7 @@ export interface HeckeCosetNormalization {
   readonly normalizingScalar: P;
   /** Exponent kappa of the normalized full twist Q^kappa, when used. */
   readonly fullTwistExponent: bigint | undefined;
-  /** Physical r with r^2=-ab used for opposition normalization, when available. */
+  /** Physical r with r^2=-ab used for opposition or a triality model, when available. */
   readonly rootParameter: P | undefined;
 }
 /** Sparse actual matrices for the Hecke generators and the finite Phi action. */
