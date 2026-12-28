@@ -110,6 +110,9 @@ const graphAction: import('tschevie/hecke').WGraphRepresentation = graphModule.w
   klParent,
   graph,
 );
+const certificate: readonly number[] | undefined = graphAction.character().matrixColumns;
+// @ts-expect-error A character certificate has immutable column indices.
+certificate?.push(2);
 const sparseRepresentation: import('tschevie').IndexedHeckeRepresentation = graphAction;
 const sparseColumn: import('tschevie/hecke').HeckeRepresentationColumn =
   sparseRepresentation.column(klElement, 0);

@@ -86,24 +86,89 @@ function innerProducts(
 }
 
 /**
- * Specialization determines candidate multiplicities. Certify the expansion
- * on every ordered lift by equality in the original Laurent polynomial ring.
+ * These E8 columns distinguish each irreducible from every other genuine
+ * character, including reducible sums. See docs/hecke-wgraphs.md and
+ * test/hecke-e8-character-separation.test.ts for the Weyl calculation.
+ * A Laurent identity here specializes to that calculation at v=1.
+ */
+export const e8Columns: readonly number[] = Object.freeze([0, 65, 3, 7, 6, 13, 27, 64]);
+
+/** Identify a single row from the action alone. At a singular parameter
+ * reuse the generic index, since specialized traces may be identical. */
+function e8Row(
+  table: HeckeCharacterTable,
+  model: string | HeckeRepresentationCharacter,
+  sampled: ReadonlyMap<number, Polynomial>,
+): HeckeRepresentationCharacter | undefined {
+  function matches(i: number): boolean {
+    for (const [j, value] of sampled) {
+      if (!value.equals(table.value(i, j))) {
+        return false;
+      }
+    }
+    return true;
+  }
+  let row: number;
+  if (typeof model === 'string') {
+    row = table.rowLabels.findIndex((_, i) => matches(i));
+    if (row < 0) {
+      return undefined;
+    }
+  } else {
+    row = model.constituents[0];
+    if (!matches(row)) {
+      throw new Error('E8 graph and table use incompatible splitting choices');
+    }
+  }
+  const values = Object.freeze(
+    table.classWords.map((_, j) => sampled.get(j) ?? table.value(row, j)),
+  );
+  const multiplicities = Object.freeze(table.rowLabels.map((_, i) => Number(i === row)));
+  return Object.freeze({
+    table,
+    values,
+    matrixColumns: e8Columns,
+    multiplicities,
+    constituents: Object.freeze([row]),
+  });
+}
+
+/**
+ * Try the E8 separating lifts first. Otherwise specialize to find candidate
+ * multiplicities and verify every lift in the original Laurent ring.
  */
 export function representationCharacter(
   table: HeckeCharacterTable,
   reference: string | (() => HeckeRepresentationCharacter),
   trace: (word: Word) => Polynomial,
 ): HeckeRepresentationCharacter {
-  const values = Object.freeze(
-    Array.from({ length: safeNumber(table.size) }, (_, j) => trace(table.column(j).word)),
-  );
-  // Cell parameters specialize directly at v=1. Other ordered graph roots
-  // can be singular or multivariate. Use their universal model in that case.
-  let multiplicities: readonly number[];
+  let model: string | HeckeRepresentationCharacter;
   if (typeof reference === 'string') {
-    multiplicities = innerProducts(table, values, reference);
+    model = reference;
   } else {
-    multiplicities = reference().multiplicities;
+    model = reference();
+  }
+  const sampled = new Map<number, Polynomial>();
+  if (table.family === 'E8' && (typeof model === 'string' || model.matrixColumns !== undefined)) {
+    for (const j of e8Columns) {
+      sampled.set(j, trace(table.column(j).word));
+    }
+    const result = e8Row(table, model, sampled);
+    if (result !== undefined) {
+      return result;
+    }
+  }
+  const values = Object.freeze(
+    Array.from(
+      { length: safeNumber(table.size) },
+      (_, j) => sampled.get(j) ?? trace(table.column(j).word),
+    ),
+  );
+  let multiplicities: readonly number[];
+  if (typeof model === 'string') {
+    multiplicities = innerProducts(table, values, model);
+  } else {
+    multiplicities = model.multiplicities;
   }
   const constituents = Object.freeze(multiplicities.flatMap((m, i) => Array<number>(m).fill(i)));
   for (const [j, value] of values.entries()) {

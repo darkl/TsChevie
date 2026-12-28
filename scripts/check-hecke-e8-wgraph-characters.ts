@@ -40,24 +40,27 @@ for (const [i, label] of positive.rowLabels.entries()) {
     edges += g.edges.length;
   }
   const R = wGraphRepresentation(H, g);
-  for (const j of columns) {
-    assert(R.trace(positive.classWords[j]).equals(positive.value(i, j)), label + ' column ' + j);
+  const character = R.character(positive);
+  assert.deepEqual(character.matrixColumns, columns);
+  assert.deepEqual(character.constituents, [i]);
+  for (const [j, value] of character.values.entries()) {
+    // Only the eight matrixColumns are matrix-derived. Other entries are
+    // checked for correct forwarding of the certified ordered row.
+    assert(value.equals(positive.value(i, j)), label + ' column ' + j);
   }
   // A further matrix trace outside the eight recognition columns.
   assert(R.trace(positive.classWords[69]).equals(positive.value(i, 69)), label + ' column 69');
   const partner = partners.get(i);
   if (partner !== undefined) {
     const minus = wGraphRepresentation(H, g, { rootParameter: v.neg() });
-    for (const j of [64, 105]) {
-      const word = positive.classWords[j];
-      assert(!positive.value(i, j).equals(negative.value(i, j)));
-      if (j === 105) {
-        assert(R.trace(word).equals(positive.value(i, j)));
-      }
-      assert(minus.trace(word).equals(negative.value(i, j)));
-    }
+    const opposite = minus.character(negative);
+    assert.deepEqual(opposite.matrixColumns, columns);
+    assert.deepEqual(opposite.constituents, [i]);
+    const word = positive.classWords[105];
+    assert(R.trace(word).equals(positive.value(i, 105)));
+    assert(minus.trace(word).equals(negative.value(i, 105)));
     for (const [j] of positive.classWords.entries()) {
-      assert(negative.value(i, j).equals(positive.value(partner, j)));
+      assert(opposite.values[j].equals(positive.value(partner, j)));
       if (!positive.value(i, j).equals(negative.value(i, j))) {
         changes++;
       }

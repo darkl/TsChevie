@@ -13,6 +13,12 @@ export interface HeckeRepresentationCharacter {
   readonly table: HeckeCharacterTable;
   /** Generic traces in table.classWords order. */
   readonly values: readonly MultivariateLaurentPolynomial[];
+  /**
+   * When present, these zero-based columns were computed from the action
+   * and certify a unique E8 row. The remaining values come from the table.
+   * When absent, every column was traced from the representation.
+   */
+  readonly matrixColumns?: readonly number[];
   /** Nonnegative integral multiplicities in table.rowParameters order. */
   readonly multiplicities: readonly number[];
   /** Zero-based ordered rows, each repeated according to its multiplicity. */
@@ -34,10 +40,11 @@ export interface HeckeRepresentation {
    * For a group word w use matrix(algebra.basis(w)) to reduce it first.
    */
   matrix(input: Word | HeckeElement): HeckeRepresentationMatrix;
-  /** Trace of the same written product or algebra element accepted by matrix. */
+  /** Trace from the action itself, including when character() uses a table certificate. */
   trace(input: Word | HeckeElement): MultivariateLaurentPolynomial;
   /**
-   * Certify the expansion on each ordered class lift by Laurent equality.
+   * Certify the expansion by exact class traces. An E8 single-row certificate
+   * records the separating lifts in matrixColumns. Other expansions use all lifts.
    * An explicit table must have the same parent and compatible splitting choices.
    */
   character(table?: HeckeCharacterTable): HeckeRepresentationCharacter;

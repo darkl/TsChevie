@@ -32,8 +32,9 @@ export interface WGraphRepresentation extends IndexedHeckeRepresentation {
  * Convert a graph to a representation for a common ordered root pair (a,b).
  * Descents receive b and ascents receive a. The only off-diagonal entries
  * go from ascents to descents and use the indicated sign of r times μ.
- * Products preserve written order. Character decompositions are checked
- * on every ordered class word using the generic graph before specialization.
+ * Products preserve written order. Characters use the generic graph before
+ * specialization. For E8, matrixColumns identifies a certified table row.
+ * The trace method always computes directly from the sparse action.
  */
 export function wGraphRepresentation(
   algebra: HeckeAlgebra,

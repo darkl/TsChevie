@@ -8,8 +8,12 @@ import {
   loadIrreducibleWGraph,
   wGraphRepresentation,
   dualWGraph,
+  wGraph,
 } from '../src/index.js';
 
+import { checkGraphRelations } from './fixtures/HeckeGraphRelations.js';
+
+const bonds = ['0,2', '1,3', '2,3', '3,4', '4,5', '5,6', '6,7'];
 const W = new Coxeter('E', 8);
 const v = P.variable('v');
 const H = new HeckeAlgebra(W, v.pow(2));
@@ -25,6 +29,10 @@ it('resolves inline, external and Curtis-dual E8 rows in the transported generat
   expect(reflection.descents).toEqual(frame.map((i) => [i]));
   const R = wGraphRepresentation(A, reflection);
   expect(R.column([frame[0]], 2)).toContainEqual({ row: 0, coefficient: v });
+  const character = R.character(native);
+  expect(character.matrixColumns).toEqual([0, 65, 3, 7, 6, 13, 27, 64]);
+  expect(character.constituents).toEqual([67]);
+  expect(character.values).toEqual(native.values[67]);
   for (const [j, word] of native.classWords.entries()) {
     expect(R.trace(word)).toEqual(native.value(67, j));
   }
@@ -61,6 +69,18 @@ it('distinguishes directed source edges and the two opposite root choices on bot
     expect(reverse.column([s], y)).toContainEqual({ row: x, coefficient: v.mul(-weight) });
     expect(action.trace(table.classWords[105])).toEqual(v.pow(7).mul(sign));
     expect(reverse.trace(table.classWords[105])).toEqual(v.pow(7).mul(-sign));
+    if (i === 61) {
+      // Native column 103 has both even and odd terms. Neither a sign
+      // twist of the whole value nor a Curtis dual changes just v^9.
+      const even = v.pow(12).sub(v.pow(10));
+      expect(action.trace(table.classWords[103])).toEqual(even.add(v.pow(9)));
+      expect(reverse.trace(table.classWords[103])).toEqual(even.sub(v.pow(9)));
+      expect(() => reverse.character(table)).toThrow(/splitting choices/);
+    }
+    // Include both ends of a directed edge and boundary columns on each branch.
+    for (const rep of [action, reverse]) {
+      checkGraphRelations(rep, bonds, [0, y, x, 4095]);
+    }
     const dual = await loadIrreducibleWGraph(W, i + 1);
     expect(dual.dualOf).toBe(i);
     const D = wGraphRepresentation(H, dual);
@@ -72,3 +92,40 @@ it('distinguishes directed source edges and the two opposite root choices on bot
     }
   }
 }, 30000);
+
+it('recognizes the generic character before specialization and checks reducible graphs in full', async () => {
+  const singular = new HeckeAlgebra(
+    W,
+    W.rank.map(() => [0, 0] as const),
+  );
+  const reflection = await loadIrreducibleWGraph(W, 67);
+  const action = wGraphRepresentation(singular, reflection);
+  const character = action.character();
+  expect(character.matrixColumns).toEqual([0, 65, 3, 7, 6, 13, 27, 64]);
+  expect(character.constituents).toEqual([67]);
+  expect(character.values[0]).toEqual(P.of(8));
+  expect(character.values.slice(1).every((x) => x.isZero)).toBe(true);
+  // Same specialized traces and degree. Metadata alone cannot identify
+  // the generic module of this direct sum with the reflection representation.
+  const others = wGraph(
+    W,
+    W.rank.map(() => []),
+    [],
+  );
+  const mixed = wGraphRepresentation(singular, { ...reflection, ...others }).character();
+  expect(mixed.matrixColumns).toBeUndefined();
+  expect(mixed.constituents).toEqual(W.rank.map(() => 0));
+  expect(mixed.values).toEqual(character.values);
+}, 15000);
+
+it('checks all eight quadratics and all 28 braids independently in degrees 35, 84 and 448', async () => {
+  for (const [row, degree] of [
+    [4, 35],
+    [9, 84],
+    [75, 448],
+  ]) {
+    const R = wGraphRepresentation(H, await loadIrreducibleWGraph(W, row));
+    expect(R.dimension).toBe(degree);
+    checkGraphRelations(R, bonds);
+  }
+}, 20000);
