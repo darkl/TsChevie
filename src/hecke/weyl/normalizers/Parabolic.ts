@@ -102,9 +102,29 @@ export function parabolicComplement(
   if (simple.length === W.rank.length) {
     return { generators: [], order: 1n };
   }
+  const generators = new Map<string, Permutation>();
+  for (const { loop } of parabolicArrows(W, simple, work)) {
+    if (!isIdentity(loop)) {
+      generators.set(loop.join(','), loop);
+    }
+  }
+  const result = [...generators.values()];
+  return { generators: result, order: generatedOrder(W, result, work) };
+}
+
+/** One arrow in the finite standard-parabolic groupoid, with its Schreier loop. */
+export interface ParabolicArrow {
+  readonly target: { readonly simple: readonly number[]; readonly transporter: Permutation };
+  readonly loop: Permutation;
+}
+/** Shared lazy groupoid traversal for normalizers and exact parabolic transport. */
+export function* parabolicArrows(
+  W: Coxeter,
+  simple: readonly number[],
+  work: NormalizerWork,
+): Generator<ParabolicArrow, void, undefined> {
   const first = [...simple].sort((a, b) => a - b),
     objects = new Map<string, { simple: readonly number[]; transporter: Permutation }>(),
-    generators = new Map<string, Permutation>(),
     longest = new Map<string, Word>();
   function long(indices: readonly number[]): Word {
     const ordered = [...indices].sort((a, b) => a - b),
@@ -137,11 +157,7 @@ export function parabolicComplement(
         objects.set(key, next);
       }
       const loop = work.compose(transported, work.inverse(next.transporter));
-      if (!isIdentity(loop)) {
-        generators.set(loop.join(','), loop);
-      }
+      yield { target: next, loop };
     }
   }
-  const result = [...generators.values()];
-  return { generators: result, order: generatedOrder(W, result, work) };
 }

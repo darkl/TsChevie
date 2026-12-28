@@ -148,30 +148,34 @@ export function blockDiagonal(
   ];
 }
 
-export function matrixPower(m: Matrix, exponent: number): number[][] {
-  if (!Number.isSafeInteger(exponent)) {
+export function matrixPower(m: Matrix, exponent: number | bigint): number[][] {
+  if (typeof exponent !== 'bigint' && !Number.isSafeInteger(exponent)) {
     throw new RangeError('Expected an integer power');
   }
 
   let base: number[][];
 
-  if (exponent < 0) {
+  const k = integer(exponent);
+  if (k < 0n) {
     base = integerInverse(m);
   } else {
     base = m.map((row) => [...row]);
   }
 
-  let n = Math.abs(exponent),
-    result = identity(m.length);
+  let n = k;
+  if (n < 0n) {
+    n = -n;
+  }
+  let result = identity(m.length);
 
-  while (n > 0) {
-    if (n % 2 === 1) {
+  while (n > 0n) {
+    if (n % 2n === 1n) {
       result = multiply(result, base);
     }
 
-    n = Math.floor(n / 2);
+    n /= 2n;
 
-    if (n !== 0) {
+    if (n !== 0n) {
       base = multiply(base, base);
     }
   }

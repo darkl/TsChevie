@@ -95,6 +95,14 @@ orbits on ambient root permutations. Native fixture generation supplies the
 independent quotient classes and preserves their original representatives;
 both sides use the documented shortlex choice for exact matrix comparison.
 
+The indexed `rationalTwistings` catalog shares the normalizer's parabolic
+category and root-set Schreier traversal for exact transport. It enumerates
+the based quotient rather than the ambient Weyl group. Empty-subsystem
+catalogs reuse native Weyl coset axes and preserve their original column
+labels instead of reordering them by shortlex. The
+[guide](rational-twistings.md) proves the quotient equivalence, transporter
+independence and full-lattice order formula and states each computation bound.
+
 The G2 negative-residue Frobenius trace follows the GreenTable documentation in
 MIT Chevie.jl `src/Ucl.jl` at the pinned revision. The live oracle identifies the
 cuspidal Springer row through upstream metadata and applies its documented sign

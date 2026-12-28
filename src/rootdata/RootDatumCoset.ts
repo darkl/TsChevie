@@ -16,7 +16,9 @@ import {
   validateMatrix,
   type Matrix,
 } from '../algebra/Matrix.js';
-import { safeNumber } from '../algebra/Rational.js';
+import { integer, safeNumber } from '../algebra/Rational.js';
+import { permutationOrder, permutationPower } from '../coxeter/WeylEnumeration.js';
+import { verifiedCosetOrder, type RootDatumCosetOrigin } from './CosetOrder.js';
 import { RootDatum } from './RootDatum.js';
 import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 
@@ -25,6 +27,7 @@ import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
  * F acts on character rows; the CHEVIE root-index operation uses the inverse of phi.
  */
 export class RootDatumCoset {
+  readonly #verified = true;
   /** Underlying root datum, retaining both integral lattices and all central directions. */
   readonly W: RootDatum;
   /** Positive-chamber representative, acting on row vectors in X. */
@@ -34,16 +37,22 @@ export class RootDatumCoset {
   /**
    * Finite order of the normalized full ambient F, including its action on central directions.
    */
-  readonly order: number;
+  readonly orderBigInt: bigint;
+
+  /** Frobenius order as a safe number; use orderBigInt beyond that range. */
+  get order(): number {
+    return safeNumber(this.orderBigInt);
+  }
 
   /**
    * Construct a root datum with an integral finite-order action on its character lattice.
    * The input is the unscaled part of Frobenius (no field-size q); it defaults to the identity.
    * Normalize the action by Weyl reflections so it preserves the positive chamber.
    * @throws RangeError if roots and paired coroots are not preserved, the matrix is not unimodular,
-   * or the normalized ambient action has order greater than 1024.
+   * or an unrecognized central action exceeds the standalone 1024-step order search.
+   * A verified ambient/power origin removes that search; semisimple actions use their root order.
    */
-  constructor(W: RootDatum, input: Matrix = identity(W.rank)) {
+  constructor(W: RootDatum, input: Matrix = identity(W.rank), origin?: RootDatumCosetOrigin) {
     validateMatrix(input, W.rank);
 
     if (input.length !== W.rank) {
@@ -52,6 +61,13 @@ export class RootDatumCoset {
 
     // This also verifies that the action is an automorphism of the integral lattice.
     integerInverse(input);
+    if (
+      origin !== undefined &&
+      (!(origin.parent instanceof RootDatumCoset) || !(#verified in origin.parent))
+    ) {
+      throw new RangeError('An origin requires a certified parent RootDatumCoset');
+    }
+    const certifiedOrder = verifiedCosetOrder(W, input, origin);
     const locate = new Map(W.roots.map((r, i) => [r.join(','), i]));
     const corootLocate = new Map(W.coroots.map((r, i) => [r.join(','), i]));
 
@@ -94,19 +110,24 @@ export class RootDatumCoset {
     this.W = W;
     this.F = freezeMatrix(f);
     this.phi = Object.freeze(p);
-    let power = identity(W.rank),
-      order = 0;
-
-    do {
-      if (order >= 1024) {
-        throw new RangeError('Frobenius must have finite order at most 1024');
-      }
-
-      power = multiply(power, f);
-      order++;
-    } while (!equalMatrices(power, identity(W.rank)));
-
-    this.order = order;
+    if (certifiedOrder !== undefined) {
+      this.orderBigInt = certifiedOrder(this.F);
+    } else if (W.semisimpleRank === W.rank) {
+      this.orderBigInt = permutationOrder(this.phi);
+    } else {
+      let power = identity(W.rank),
+        order = 0;
+      do {
+        if (order >= 1024) {
+          throw new RangeError(
+            'Frobenius must have finite order at most 1024 or a verified origin',
+          );
+        }
+        power = multiply(power, f);
+        order++;
+      } while (!equalMatrices(power, identity(W.rank)));
+      this.orderBigInt = BigInt(order);
+    }
     Object.freeze(this);
   }
 
@@ -114,7 +135,7 @@ export class RootDatumCoset {
    * Return x * F^power for a row character in the full ambient lattice.
    * Negative powers are allowed; incompatible lengths or unsafe entries raise RangeError.
    */
-  actCharacter(x: readonly number[], power: number = 1): number[] {
+  actCharacter(x: readonly number[], power: number | bigint = 1): number[] {
     return rowTimes(x, matrixPower(this.F, power));
   }
 
@@ -122,32 +143,31 @@ export class RootDatumCoset {
    * Return y * (F^-power)^transpose for a row cocharacter, preserving the root/coroot pairing.
    * Negative powers are allowed; incompatible lengths or unsafe entries raise RangeError.
    */
-  actCocharacter(y: readonly number[], power: number = 1): number[] {
-    return rowTimes(y, transpose(matrixPower(this.F, -power)));
+  actCocharacter(y: readonly number[], power: number | bigint = 1): number[] {
+    return rowTimes(y, transpose(matrixPower(this.F, -integer(power))));
   }
 
   /**
    * Apply CHEVIE Frobenius to a root index: phi^(-power), not the forward root permutation.
    * Indices include positive and negative roots and are zero based.
-   * @throws RangeError for an invalid root index or non-safe-integer power.
+   * @throws RangeError for an invalid root index or inexact numeric power.
    */
-  frobeniusRoot(index: number, power: number = 1): number {
+  frobeniusRoot(index: number, power: number | bigint = 1): number {
     if (!Number.isSafeInteger(index) || index < 0 || index >= this.phi.length) {
       throw new RangeError('Root index out of range');
     }
 
-    if (!Number.isSafeInteger(power)) {
-      throw new RangeError('Frobenius power must be an integer');
-    }
-
-    let result = index;
-
-    // phi has finite order dividing the full ambient order.
-    for (let n = ((-power % this.order) + this.order) % this.order; n > 0; n--) {
-      result = this.phi[result];
-    }
-
-    return result;
+    return permutationPower(this.phi, -integer(power))[index];
+  }
+  /** Exact power of this normalized action on the same paired datum.
+   * The verified power origin avoids any finite-order search. */
+  power(exponent: number | bigint): RootDatumCoset {
+    const k = integer(exponent);
+    return new RootDatumCoset(this.W, matrixPower(this.F, k), {
+      kind: 'power',
+      parent: this,
+      exponent: k,
+    });
   }
 }
 

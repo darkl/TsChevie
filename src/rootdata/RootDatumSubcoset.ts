@@ -3,6 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, identity, multiply, type Matrix } from '../algebra/Matrix.js';
 import { RootDatum } from './RootDatum.js';
+import { checkedWord } from '../coxeter/Words.js';
 import { RootDatumCoset, spets } from './RootDatumCoset.js';
 import { rootSubsystem, type RootSubsystem } from './RootSubsystem.js';
 
@@ -27,10 +28,8 @@ function embedding(
   }
 
   const W = parent.W;
-
-  if (word.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= W.semisimpleRank)) {
-    throw new RangeError('Twist word must use ambient simple-reflection indices');
-  }
+  word = checkedWord(word, W.semisimpleRank, 'Twist word');
+  roots = Object.freeze(Array.from(roots));
 
   const subsystem = rootSubsystem(W, roots);
   const included = new Set(subsystem.rootInclusion);
@@ -86,7 +85,7 @@ export class RootDatumSubcoset extends RootDatumCoset {
     word: readonly number[] = [],
   ) {
     const data = embedding(parent, roots, word);
-    super(data.W, data.inputF);
+    super(data.W, data.inputF, { kind: 'ambient', parent: data.parent, word: data.twistWord });
     this.#embedding = data;
   }
 

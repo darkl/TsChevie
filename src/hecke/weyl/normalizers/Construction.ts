@@ -1,4 +1,5 @@
-import { Coxeter, type Word } from '../../../coxeter/Coxeter.js';
+import type { Coxeter, Word } from '../../../coxeter/Coxeter.js';
+import { coxeterRootComponents } from '../../../coxeter/RootComponents.js';
 import { rootSubsystem } from '../../../rootdata/RootSubsystem.js';
 import { parabolicComplement, parabolicPosition } from './Parabolic.js';
 import { subsystemComplement } from './SubsystemOrbit.js';
@@ -11,28 +12,16 @@ export function normalizerConstruction(
   W: Coxeter,
   roots: readonly number[],
   options: WeylNormalizerOptions,
+  sharedWork?: NormalizerWork,
 ) {
-  const work = new NormalizerWork(options),
-    locate = new Map(W.roots.map((r, i) => [r.join(','), i])),
+  const work = sharedWork ?? new NormalizerWork(options),
     included = new Set(roots),
     generators: Word[] = [],
     standardRoots: number[] = [],
     standardWord: number[] = [];
   let quotientOrder = 1n,
     isParabolic = true;
-  for (const [, frame] of W.cartantype) {
-    const local = new Coxeter(frame.map((s) => frame.map((t) => W.cartan[s][t]))),
-      rootImages = local.roots.map((r) => {
-        const full = Array<number>(W.rank.length).fill(0);
-        for (const [i, s] of frame.entries()) {
-          full[s] = r[i];
-        }
-        const index = locate.get(full.join(','));
-        if (index === undefined) {
-          throw new Error('A Cartan component lost its ambient root inclusion');
-        }
-        return index;
-      });
+  for (const { group: local, frame, rootImages } of coxeterRootComponents(W)) {
     const localRoots = rootImages.flatMap((r, i) => {
       if (included.has(r)) {
         return [i];

@@ -5,8 +5,7 @@ import {
   permutationPower,
 } from '../../../../coxeter/WeylEnumeration.js';
 import { integer, lcm } from '../../../../algebra/Rational.js';
-import { matrixPower } from '../../../../algebra/Matrix.js';
-import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { WeylCosetCharacters } from '../Types.js';
 import type { WeylTableIndex } from '../../Types.js';
 import type { WeylCosetTable, WeylCosetPowerMap, WeylCosetPower } from './Types.js';
@@ -18,7 +17,7 @@ function rootAction(characters: WeylCosetCharacters, word: Word): readonly numbe
 /** Root action is faithful modulo central directions; the full Phi coordinate
  * retains the remaining kernel. Their joint order is the actual element order. */
 export function cosetElementOrder(characters: WeylCosetCharacters, word: Word): bigint {
-  return lcm(permutationOrder(rootAction(characters, word)), BigInt(characters.coset.order));
+  return lcm(permutationOrder(rootAction(characters, word)), characters.coset.orderBigInt);
 }
 
 /** Exact powers in W semidirect <Phi>, retaining the destination coset.
@@ -29,7 +28,7 @@ export function cosetPowers(
   create: (coset: RootDatumCoset) => Promise<WeylCosetTable>,
 ): Pick<WeylCosetTable, 'powerTarget' | 'powerMap' | 'power'> {
   const characters = source.characters,
-    m = BigInt(characters.coset.order),
+    m = characters.coset.orderBigInt,
     targets = new Map<bigint, Promise<WeylCosetTable>>();
   targets.set(1n % m, Promise.resolve(source));
   function residue(k: bigint): bigint {
@@ -41,10 +40,7 @@ export function cosetPowers(
     if (previous !== undefined) {
       return previous;
     }
-    const coset = new RootDatumCoset(
-      characters.coset.W,
-      matrixPower(characters.coset.F, Number(r)),
-    );
+    const coset = characters.coset.power(r);
     const result = create(coset);
     targets.set(r, result);
     return result;

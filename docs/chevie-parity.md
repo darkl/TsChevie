@@ -155,10 +155,31 @@ subset hypothesis, and existing `twistings` keeps its separate finite limits.
 General nonreflection normalizers and normalizers in larger diagram-extension
 groups remain outside this facade.
 
+## Rational twistings and reflection subcosets
+
+[`rationalTwistings`](rational-twistings.md) classifies every rational
+form of a fixed embedded reflection subgroup on the documented finite
+crystallographic root-datum domain, subject to explicit computation bounds.
+It reuses parabolic/root-set transport and the based normalizer quotient;
+ambient Weyl enumeration is not required. Nonempty subsystems retain
+ambient-shortlex quotient labels. Maximal tori use native twisted coset
+axes and their lazy product indexing. Entries provide quotient class
+sizes/centralizers, recognition and on-demand `subspets` with the full
+paired lattice action. Transporter choices are validated computational
+shortcuts, not extra rational markings.
+
+This covers the fixed-subgroup `twisting_elements`/`twistings` operation.
+The synchronous `twistings` retains its previous enumeration contract.
+Large nonempty quotients are still listed within a separate quotient bound.
+A Levi interpretation requires a parabolic subsystem; formal reflection
+subcosets do not assert reductive realizability in every characteristic.
+General relative reflection-group presentations, compatible subcoset fusion
+and larger diagram-extension normalizers remain distinct operations.
+
 ## Ordered remaining work
 
-1. Extend compatible coset fusion and twistings/subspets beyond the current
-   ordinary group maps. General table-only fusion searches and non-Weyl
+1. Extend compatible coset fusion and relative-group/subspet operations
+   beyond fixed embedded-subgroup twistings. General table-only fusion searches and non-Weyl
    finite-group/table frontends remain separate operations; compatible
    class powers alone do not certify a homomorphism.
 2. Extend coefficient fields and, where possible, the five direct F₄ models

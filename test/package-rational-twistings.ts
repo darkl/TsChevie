@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import * as root from 'tschevie';
+import * as data from 'tschevie/rootdata';
+
+assert.equal(root.rationalTwistings, data.rationalTwistings);
+const options: data.RationalTwistingsOptions = { maximumQuotientElements: 2n },
+  T: data.RationalTwistings = await data.rationalTwistings(
+    data.rootdatum('gl', 4),
+    [0, 2],
+    options,
+  ),
+  entry: data.RationalTwisting = T.entry(1),
+  parameter: data.RationalTwistingParameter = entry.parameter;
+assert.equal(T.size, 2n);
+assert.equal(T.quotientOrder, 2n);
+assert.equal(T.isParabolic, true);
+assert.equal(T.classIndex(parameter), 1n);
+assert.equal(T.classOf([0, ...entry.word]), 1n);
+assert.deepEqual(entry.subcoset.simpleRootIndices, [0, 2]);
+assert.equal(entry.subcoset.parent, T.parent);
+assert.deepEqual(entry.subcoset.phi.slice(0, 2), [1, 0]);
+assert.equal(entry.order, 2n);
+assert.equal(entry.subcoset.orderBigInt, 2n);
+assert.equal(entry.classSize * entry.centralizer, T.quotientOrder);
+assert.deepEqual(
+  [...T.forms()].map((f) => f.order),
+  [1, 2],
+);
+const U = await root.rationalTwistings(data.rootdatum('u', 4), [0, 1]);
+assert.equal(U.size, 1n);
+assert(U.entry(0).word.length > 0);
+assert.equal((await data.rationalTwistings(data.rootdatum('3D4'), [0, 1, 2])).size, 0n);
+const native = await data.rationalTwistings(data.rootdatum('u', 4), []);
+assert.equal(native.convention, 'ambient-native-coset');
+assert.equal(native.size, 5n);
+assert.equal(
+  [...native.entries()].reduce((n, c) => n + c.classSize, 0n),
+  24n,
+);
+assert.equal(native.classIndex(native.entry(0).parameter), 0n);
+const origin: data.RootDatumCosetOrigin = { kind: 'power', parent: U.parent, exponent: -1n },
+  inverse = new data.RootDatumCoset(U.parent.W, U.parent.power(-1n).F, origin);
+assert.equal(inverse.orderBigInt, 2n);
+await assert.rejects(
+  data.rationalTwistings(data.rootdatum('gl', 5), [0], { maximumQuotientElements: 5 }),
+  /maximumQuotientElements/,
+);
+console.log(
+  'Installed rational twisting axes, actual embedded representatives, native torus labels and exact-order contracts passed',
+);

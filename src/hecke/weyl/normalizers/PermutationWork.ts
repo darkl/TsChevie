@@ -12,13 +12,13 @@ import type { WeylNormalizerOptions } from './Types.js';
 export class NormalizerWork extends PermutationGroupWork {
   parabolicObjects = 0;
   subsystemObjects = 0;
-  constructor(options: WeylNormalizerOptions) {
+  constructor(options: WeylNormalizerOptions, label: string = 'Weyl normalizer') {
     super(
       {
         maximumObjects: resourceBound(options.maximumObjects, 10000n),
         maximumOperations: resourceBound(options.maximumOperations, 10000000n),
       },
-      'Weyl normalizer',
+      label,
     );
   }
   object(size: number, kind: 'parabolicObjects' | 'subsystemObjects' | 'pointObjects'): void {

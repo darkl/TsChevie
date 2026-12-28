@@ -10,9 +10,17 @@ export type { RootDatumOptions } from './RootDatum.js';
 export { rootdatum, torus, supportedRootData } from './RootDatumConstructors.js';
 export type { SplitRootDatumName, TwistedRootDatumName } from './RootDatumConstructors.js';
 export { RootDatumCoset, spets, reflection_coset, Frobenius } from './RootDatumCoset.js';
+export type { RootDatumCosetOrigin } from './CosetOrder.js';
 export { RootDatumSubcoset, subspets, reflection_subcoset } from './RootDatumSubcoset.js';
 export { twistings } from './Twistings.js';
 export type { TwistingsOptions } from './Twistings.js';
+export { rationalTwistings } from './twistings/Factory.js';
+export type {
+  RationalTwistings,
+  RationalTwisting,
+  RationalTwistingsOptions,
+  RationalTwistingParameter,
+} from './twistings/Types.js';
 export { IntegerLattice } from '../algebra/IntegerLattice.js';
 export type { LatticeQuotient } from '../algebra/IntegerLattice.js';
 export { Rational } from '../algebra/Rational.js';

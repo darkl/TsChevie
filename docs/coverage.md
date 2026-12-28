@@ -1639,8 +1639,12 @@ pullbacks use exact bigint rows. Lattice arithmetic and
 quotient torsion use bigint; fundamental weights use exact `Rational` values.
 `orderBigInt` retains large group orders; `.order` rejects unsafe number
 conversion. Enumeration defaults to 100,000 elements, root generation has a
-100,000-positive-root bound, and finite-order ambient actions are bounded by
-1,024. A final matrix outside safe number precision raises an error; intermediate
+100,000-positive-root bound. Semisimple Frobenius actions and verified
+ambient-derived subcosets/powers have exact `orderBigInt`; standalone
+unrecognized central actions retain a 1,024-step finite-order test.
+The indexed [rational-twistings catalog](rational-twistings.md) uses
+normalizer/transport orbits and a separate nonempty-quotient bound,
+or native lazy maximal-torus axes. A final matrix outside safe number precision raises an error; intermediate
 integer transformations and coroot pairings remain in bigint.
 
 Symplectic dimensions must be even. SO, Spin, and GPin dimensions start at 3;
@@ -1674,7 +1678,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                                                                                           |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |
-| Further computations             | General character-table operations, coefficient extensions and the five remaining F₄ integral-model domains, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                                |
+| Further computations             | Additional table/coset fusion and relative-group operations, coefficient extensions and the five remaining F₄ integral-model domains, normalizers beyond the supported bounded reflection-subgroup algorithms, and complex reflection groups                                                                                 |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

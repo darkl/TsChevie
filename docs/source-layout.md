@@ -48,6 +48,16 @@ normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
 and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
 constructs the resulting embedded lattice actions.
 
+`rootdata/twistings/Factory.ts` adds an indexed asynchronous catalog.
+`Transport.ts` shares parabolic arrows and subsystem orbits with the
+normalizer; `Quotient.ts` computes twisted classes in its based complement.
+`Construction.ts` selects these or native maximal-torus coset axes, and
+`Catalog.ts` caches individual entries and their optional subcosets.
+`CosetOrder.ts` checks ambient-word or same-datum power origins before
+deriving an exact full-lattice order. `coxeter/RootComponents.ts` and
+`coxeter/Words.ts` share component inclusions and word validation without
+importing Hecke data into the root-datum construction path.
+
 `rootdata/semisimple/` groups the geometric and finite-field computations by
 responsibility. The public root-data barrel exports the same constructors,
 functions and record types from these internal folders:

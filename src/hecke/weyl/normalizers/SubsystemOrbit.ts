@@ -14,11 +14,45 @@ export function subsystemComplement(
   subgroupOrder: bigint,
   work: NormalizerWork,
 ): { readonly generators: readonly Permutation[]; readonly order: bigint } {
-  const objects = new Map<string, { roots: readonly number[]; transporter: Permutation }>(),
-    generators = new Map<string, Permutation>(),
+  const generators = new Map<string, Permutation>();
+  let size = 1;
+  for (const { target, loop } of subsystemArrows(W, roots, work)) {
+    size = Math.max(size, target.index + 1);
+    work.take(W.roots.length);
+    const c = preservePositiveBase(W.datum, base, loop);
+    if (!isIdentity(c)) {
+      generators.set(c.join(','), c);
+    }
+  }
+  const denominator = BigInt(size) * subgroupOrder;
+  if (W.orderBigInt % denominator !== 0n) {
+    throw new Error('Subsystem orbit-stabilizer did not give an integral normalizer quotient');
+  }
+  return { generators: [...generators.values()], order: W.orderBigInt / denominator };
+}
+
+/** A conjugate-subsystem edge, with a full-root transporter and Schreier loop. */
+export interface SubsystemArrow {
+  readonly target: {
+    readonly roots: readonly number[];
+    readonly transporter: Permutation;
+    readonly index: number;
+  };
+  readonly loop: Permutation;
+}
+/** Shared exact root-set orbit traversal; no ambient group elements are listed. */
+export function* subsystemArrows(
+  W: Coxeter,
+  roots: readonly number[],
+  work: NormalizerWork,
+): Generator<SubsystemArrow, void, undefined> {
+  const objects = new Map<
+      string,
+      { roots: readonly number[]; transporter: Permutation; index: number }
+    >(),
     first = [...roots].sort((a, b) => a - b);
   work.object(1, 'subsystemObjects');
-  objects.set(first.join(','), { roots: first, transporter: identityAction(W) });
+  objects.set(first.join(','), { roots: first, transporter: identityAction(W), index: 0 });
   for (const object of objects.values()) {
     for (const g of W.permgens) {
       work.take(object.roots.length);
@@ -28,20 +62,11 @@ export function subsystemComplement(
       let next = objects.get(key);
       if (next === undefined) {
         work.object(objects.size + 1, 'subsystemObjects');
-        next = { roots: images, transporter: transported };
+        next = { roots: images, transporter: transported, index: objects.size };
         objects.set(key, next);
       }
       const loop = work.compose(transported, work.inverse(next.transporter));
-      work.take(W.roots.length);
-      const c = preservePositiveBase(W.datum, base, loop);
-      if (!isIdentity(c)) {
-        generators.set(c.join(','), c);
-      }
+      yield { target: next, loop };
     }
   }
-  const denominator = BigInt(objects.size) * subgroupOrder;
-  if (W.orderBigInt % denominator !== 0n) {
-    throw new Error('Subsystem orbit-stabilizer did not give an integral normalizer quotient');
-  }
-  return { generators: [...generators.values()], order: W.orderBigInt / denominator };
 }
