@@ -53,10 +53,18 @@ it('uses the positive regular Lang generator and the two negative ordinary colum
   const rows = a.characters.filter((r) => r.domain.type === 'E7');
   const columns = a.classes.filter((c) => c.domain.type === 'E7').slice(-4);
   expect(columns.map((c) => c.label)).toEqual(['E7:y1@0', 'E7:y1@1', 'E7:y1@2', 'E7:y1@3']);
-  const i = Cyc.rootOfUnity(4);
-  expect(constant(rows[75], columns[1])).toEqual(new Value([i.neg()], 3.5));
-  expect(constant(rows[75], columns[3])).toEqual(new Value([i], 3.5));
-  expect(constant(rows[74], columns[1])).toEqual(new Value([i], 3.5));
+  // Hetz §5.11 on regular unipotents in characteristic two, ordered by
+  // the positive Lang generator. These are full ordinary values.
+  for (const [j, c] of columns.entries()) {
+    const real = new Value([[1, 0, -1, 0][j]], 3.5);
+    const imaginary = new Value([Cyc.rootOfUnity(4).mul([0, -1, 0, 1][j])], 3.5);
+    expect([60, 59, 76, 75].map((slot) => constant(rows[slot - 1], c))).toEqual([
+      real,
+      real.scale(-1),
+      imaginary,
+      imaginary.scale(-1),
+    ]);
+  }
 }, 90000);
 it('keeps the E6 cubic extensions ordered on both isolated supports', () => {
   const a = evenE7Catalog({ qMod3: 2 });

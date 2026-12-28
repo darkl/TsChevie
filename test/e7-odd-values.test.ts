@@ -57,6 +57,31 @@ it.each([3, 5] as const)(
   180000,
 );
 
+// Geck, Table 7 and Proposition 6.5, in the order 512′a, 512a, E₇[ξ], E₇[−ξ].
+// Its two central translates belong to the simply connected cover. The
+// nonlifting coset of the adjoint group is a separate calculation.
+it.each([3, 5] as const)(
+  'matches the four ordinary rows at each marked odd Coxeter class, residue %i',
+  (qMod12) => {
+    const a = oddE7Catalog({ form: 'simply-connected', qMod12 });
+    const rows = a.characters.filter((r) => r.domain.type === 'E7');
+    const special = a.columns.filter((c) => c.coxeter !== undefined);
+    expect(special.map((c) => c.coxeter)).toEqual([0, 1, 2, 3]);
+    for (const c of special) {
+      const j = c.coxeter!;
+      const real = new Value([[1, 0, -1, 0][j]], 3.5);
+      const imaginary = new Value([Cyc.rootOfUnity(4).mul([0, -1, 0, 1][j])], 3.5);
+      for (const m of [0, qMod12 - 1]) {
+        const values = [60, 59, 76, 75].map((slot) =>
+          rows[slot - 1].expression(c).polynomialValue(qMod12, [0], [m]),
+        );
+        expect(values).toEqual([real, real.scale(-1), imaginary, imaginary.scale(-1)]);
+      }
+    }
+  },
+  180000,
+);
+
 it.each([3, 5] as const)(
   'inverts the two cubic slots and both Coxeter-coset phases, residue %i',
   (qMod12) => {
