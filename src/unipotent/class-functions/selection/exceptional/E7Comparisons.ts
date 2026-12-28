@@ -1,4 +1,4 @@
-import { e7TransportAnswers, withComparisonField } from '../transport/Comparisons.js';
+import { e7TransportAnswers } from '../transport/E7Inputs.js';
 import { integer } from '../Exact.js';
 import { tripleFactors, tripleCycles } from '../transport/E7Triples.js';
 import { oddE7LangTranslation } from './ComponentTransport.js';
@@ -8,7 +8,7 @@ import type { OddE7Column } from '../../irreducible/e7/odd/Columns.js';
 import type { OddE7HalfSpinMarks } from '../../irreducible/e7/odd/restriction/PrimitiveMarks.js';
 import { ComparisonNeeded } from '../Requests.js';
 import { torus } from '../Tori.js';
-import type { Prepared } from '../Selection.js';
+import { withComparisonField, type Prepared } from '../Selection.js';
 import type { OrdinarySelection } from '../Types.js';
 import type { OrdinaryE7ComparisonRequest, OrdinaryE7Return } from './Types.js';
 

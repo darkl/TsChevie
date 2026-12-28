@@ -1,3 +1,4 @@
+import { checkSpinFrame } from './Frame.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { torusTurns } from '../../symbolic/TorusPhase.js';
 import { chart } from '../Tori.js';
@@ -31,7 +32,6 @@ import {
 } from './GeneralSpin.js';
 import type { RegularSpinDomain, RegularSpinGroup } from './Types.js';
 import { outerValue } from './RegularOuter.js';
-import { orthogonalSelector } from '../orthogonal/Values.js';
 
 type Weight = Extract<RegularSpinDomain, { kind: 'character' }>;
 type Transfer = Pick<
@@ -282,20 +282,12 @@ function value(r: RegularRow, c: Column, selection: OrdinarySelection, limit?: n
 
 /** Two-centre regular embedding in an ordered D frame. The component action
  * and the subgroup of induction are determined by the return symbols. */
-export function regularSpin(group: RegularSpinGroup, limit?: number): OrdinaryCharacterSelector {
+export function regularSpin(
+  group: Extract<RegularSpinGroup, { qMod8: number }>,
+  limit?: number,
+): OrdinaryCharacterSelector {
+  checkSpinFrame(group);
   const { dimension, form } = group;
-  if (dimension % 2 !== 0 || dimension < 4) {
-    throw new RangeError(
-      'Use even dimension at least four for a two-centre regular Spin embedding',
-    );
-  }
-  if ('characteristic' in group) {
-    return orthogonalSelector(
-      { kind: 'orthogonal', group: 'SO', dimension, form, characteristic: 2 },
-      limit,
-      group,
-    );
-  }
   const d = spinDomain(dimension, group.qMod8, form);
   return selector(
     group,

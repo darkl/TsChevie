@@ -65,6 +65,25 @@ function checkPicker({ report, inputs }: PickerBuild): void {
       [],
     );
   }
+  // In characteristic two the selector uses the orthogonal entry with
+  // the original Spin target. The odd packets have their own loading path.
+  budget('Spin at two', lazy['orthogonal/Values'], { raw: 665000, gzip: 221000, brotli: 210000 });
+  budget('Odd Spin', lazy['spin/Catalog'], { raw: 875000, gzip: 295000, brotli: 285000 });
+  assert.deepEqual(
+    sources(lazy['orthogonal/Values'].files).filter((file) =>
+      /\/selection\/spin\/(Catalog|GeneralSpin|RegularSpin|Values)\.js$/.test(file),
+    ),
+    [],
+  );
+  for (const key of ['spin/Catalog', 'spin/GeneralSpin', 'spin/RegularSpin']) {
+    assert.deepEqual(
+      sources(lazy[key].files).filter((file) =>
+        /\/selection\/orthogonal\/Values\.js|\/irreducible\/e[678]\/|\/transport\/E7/.test(file),
+      ),
+      [],
+      key + ' loaded another family',
+    );
+  }
   const linear = sources([...lazy.Linear.files, ...lazy['type-a/Catalog'].files]);
   assert.deepEqual(
     linear.filter((file) =>

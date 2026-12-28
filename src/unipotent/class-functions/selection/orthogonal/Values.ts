@@ -17,8 +17,9 @@ import type { NativePoint } from '../Exact.js';
 import { selector, type Prepared } from '../Selection.js';
 import { primary, fixQuadraticSign } from '../Primary.js';
 import { validateStarts, multiplierExponent, descendTerm } from '../ReciprocalDescent.js';
-import type { OrdinaryGroup, OrdinaryCharacterSelector } from '../Types.js';
-import { frame, type Frame } from './Frame.js';
+import type { EvenSpinGroup } from '../spin/Frame.js';
+import type { OrdinaryCharacterSelector } from '../Types.js';
+import { frame, vectorGroup, type Frame } from './Frame.js';
 import { rows, type Row } from './Characters.js';
 import { evenColumns, evenMultiplier, type Column, type Isometry } from './Columns.js';
 import { isometries } from './Isometries.js';
@@ -152,10 +153,10 @@ function columns(f: Frame) {
 
 /** Stream the ordinary vector frames in the selected rational form. */
 export function orthogonalSelector(
-  group: OrdinaryOrthogonalGroup,
+  target: OrdinaryOrthogonalGroup | EvenSpinGroup,
   limit?: number,
-  target: OrdinaryGroup = group,
 ): OrdinaryCharacterSelector {
+  const group = vectorGroup(target);
   const f = frame(group);
   if (group.dimension % 2 === 1) {
     return oddDimension(f, limit, target);

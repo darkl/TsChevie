@@ -92,7 +92,8 @@ try {
     if (
       picker &&
       request.method === 'POST' &&
-      (request.url === '/listed' || request.url === '/linear')
+      request.url !== undefined &&
+      ['/listed', '/linear', '/torus', '/even-spin'].includes(request.url)
     ) {
       stages.set(request.url, [...requests].sort());
       response.end('recorded');
@@ -184,21 +185,33 @@ try {
     assert(Array.isArray(output.checks));
     if (picker) {
       const { initial, lazy } = picker.report;
-      const linear = [...initial.files, ...lazy.Linear.files].sort();
-      const combined = [...new Set([...linear, ...lazy.RationalTorus.files])].sort();
+      const fetched = new Set(initial.files);
+      const totals = [fetched.size];
+      for (const [phase, provider] of [
+        ['/listed', 'Linear'],
+        ['/linear', 'RationalTorus'],
+        ['/torus', 'orthogonal/Values'],
+        ['/even-spin', 'spin/Catalog'],
+      ] as const) {
+        assert.deepEqual(
+          stages.get(phase),
+          [...fetched].sort(),
+          'Unexpected JS requests at ' + phase,
+        );
+        for (const file of lazy[provider].files) {
+          fetched.add(file);
+        }
+        totals.push(fetched.size);
+      }
       assert.deepEqual(
-        stages.get('/listed'),
-        initial.files,
-        'Eager fetch on menu or invalid request',
+        requests.sort(),
+        [...fetched].sort(),
+        'Unexpected or duplicate module fetch',
       );
-      assert.deepEqual(stages.get('/linear'), linear, 'Unexpected provider loaded for GL₂');
-      assert.deepEqual(requests.sort(), combined, 'Unexpected or duplicate module fetch');
       console.log('Packed split-browser checks passed:', output.checks.join(', '));
       console.log(
-        'Cumulative JS requests after menu, GL₂, torus:',
-        initial.files.length,
-        linear.length,
-        combined.length,
+        'Cumulative JS requests after menu, GL₂, torus, Spin₃(2), Spin₃(3):',
+        totals.join(', '),
       );
       return;
     }

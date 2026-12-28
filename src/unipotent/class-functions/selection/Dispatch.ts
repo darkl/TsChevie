@@ -144,14 +144,23 @@ export function dispatch<T>(
     case 'triality':
       return providers.triality(group);
     case 'regular-spin':
-      return providers.regularSpin(group, maximumTerms);
     case 'gspin':
-      return providers.generalSpin(group, maximumTerms);
     case 'spin':
     case 'omega':
     case 'pomega':
     case 'half-spin':
     case 'half-spin-image':
+      // The vector isogeny and its central torus already determine the
+      // rational group at two. Load only the corresponding provider.
+      if ('characteristic' in group) {
+        return providers.orthogonalSelector(group, maximumTerms);
+      }
+      if (group.kind === 'regular-spin') {
+        return providers.regularSpin(group, maximumTerms);
+      }
+      if (group.kind === 'gspin') {
+        return providers.generalSpin(group, maximumTerms);
+      }
       return providers.spin(group, maximumTerms);
     case 'plane':
       return providers.plane(group);

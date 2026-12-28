@@ -39,6 +39,22 @@ export interface Prepared
   specialize(point: NativePoint): CyclotomicNumber | CyclotomicRadicalValue;
 }
 
+/** Keep matrix-derived comparisons tied to their actual field. */
+export function withComparisonField(value: Prepared, q?: bigint): Prepared {
+  if (q === undefined) {
+    return value;
+  }
+  return {
+    ...value,
+    specialize(point: NativePoint) {
+      if (point.fieldSize !== q) {
+        throw new RangeError('Use the same field as the marked geometry');
+      }
+      return value.specialize(point);
+    },
+  };
+}
+
 function windowOf({ offset = 0, limit = 32 }: OrdinaryPageRequest) {
   if (
     !Number.isSafeInteger(offset) ||

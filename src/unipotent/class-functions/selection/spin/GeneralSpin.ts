@@ -35,7 +35,6 @@ import type {
 } from '../Types.js';
 import { shape, returns, counts, describe } from './Catalog.js';
 import { connected } from './Comparisons.js';
-import { orthogonalSelector } from '../orthogonal/Values.js';
 import { affine, encodeTerms } from './Phases.js';
 import type { GeneralSpinGroup, SpinSelectionMark } from './Types.js';
 
@@ -277,21 +276,10 @@ export function prepare(
 }
 
 /** Native ordinary rows on standard general spin in the chosen B or D frame. */
-export function generalSpin(group: GeneralSpinGroup, limit?: number): OrdinaryCharacterSelector {
-  if ('characteristic' in group) {
-    // Squaring on the scalar torus is bijective in characteristic two.
-    return orthogonalSelector(
-      {
-        kind: 'orthogonal',
-        group: 'GSO',
-        dimension: group.dimension,
-        form: group.form,
-        characteristic: 2,
-      },
-      limit,
-      group,
-    );
-  }
+export function generalSpin(
+  group: Extract<GeneralSpinGroup, { qMod8: number }>,
+  limit?: number,
+): OrdinaryCharacterSelector {
   const domain = spinDomain(group.dimension, group.qMod8, group.form);
   return selector(
     group,

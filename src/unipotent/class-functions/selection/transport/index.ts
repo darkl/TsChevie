@@ -146,7 +146,8 @@ export function ordinaryF4SpinClass(
   throw new RangeError('Missing marked Spin₉ flag column');
 }
 
-export type { OddE7Transports, SpinComparisonGeometry } from './Comparisons.js';
+export type { OddE7Transports } from './E7Inputs.js';
+export type { SpinComparisonGeometry } from './Comparisons.js';
 export type {
   OddE7TripleFactor,
   OddE7FactorTransport,

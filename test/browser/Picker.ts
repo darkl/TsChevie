@@ -51,5 +51,32 @@ export async function runBrowserSmoke(): Promise<{ checks: readonly string[] }> 
   if (sign.a.coefficients.join(',') !== '-1') {
     throw new Error('Wrong split torus character at -1');
   }
-  return { checks: ['group menu', 'GL₂(5) principal series', 'split torus'] };
+  await fetch('/torus', { method: 'POST' });
+
+  // Spin₃(q) = SL₂(q). Test the Steinberg degree q in characteristic
+  // two and the value −(q+1)/2 of a faithful constituent at −I.
+  const spin = { kind: 'spin', dimension: 3, form: 'split' } as const;
+  const even = await loadOrdinaryCharacterSelector({ ...spin, characteristic: 2 });
+  const identity = {
+    characterId: even.characters({ limit: 3 }).items[2].id,
+    classId: even.classes({ limit: 3 }).items[2].id,
+  };
+  if (
+    even.group.kind !== 'spin' ||
+    even.specialize(identity, { fieldSize: 2 }).a.coefficients.join() !== '2'
+  ) {
+    throw new Error('Wrong Spin₃(2) target or Steinberg value');
+  }
+  await fetch('/even-spin', { method: 'POST' });
+  const odd = await loadOrdinaryCharacterSelector({ ...spin, qMod8: 3 });
+  const minusIdentity = {
+    characterId: odd.characters({ limit: 7 }).items[6].id,
+    classId: odd.classes({ limit: 8 }).items[7].id,
+  };
+  if (odd.specialize(minusIdentity, { fieldSize: 3 }).a.coefficients.join() !== '-2') {
+    throw new Error('Wrong central lift for Spin₃(3)');
+  }
+  return {
+    checks: ['group menu', 'GL₂(5) principal series', 'split torus', 'Spin₃(2)', 'Spin₃(3)'],
+  };
 }

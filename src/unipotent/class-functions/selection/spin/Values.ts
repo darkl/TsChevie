@@ -16,13 +16,12 @@ import type {
 } from '../../irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
 import type { HalfSpinImageFamily } from '../../irreducible/spin-catalog/half-spin/ClassTypes.js';
 import type { NativePoint } from '../Exact.js';
-import { termPage, type Prepared } from '../Selection.js';
+import { withComparisonField, termPage, type Prepared } from '../Selection.js';
 import type { OrdinaryPageRequest, OrdinarySelection } from '../Types.js';
 import type { SpinColumn, SpinRow } from './Catalog.js';
 import { Comparisons, connected } from './Comparisons.js';
 import { affine, encodeTerms, branches } from './Phases.js';
 import { nonlifting } from './Nonlifting.js';
-import { withComparisonField } from '../transport/Comparisons.js';
 
 function projected(
   row: SpinRow,

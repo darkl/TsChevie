@@ -1,3 +1,4 @@
+import { checkSpinFrame } from './Frame.js';
 import { spinDomain, type SpinImage } from '../../irreducible/spin-catalog/CatalogDomain.js';
 import {
   spinClassCatalog,
@@ -19,7 +20,6 @@ import { evaluate } from './Values.js';
 import { dualVolumeIndex } from '../../irreducible/spin-central/SpinCentre.js';
 import { checkFixedDimension } from '../../irreducible/spin-catalog/half-spin/NonliftingClasses.js';
 import { checkDualFixedRank } from '../../irreducible/spin-catalog/rows/Spectra.js';
-import { orthogonalSelector } from '../orthogonal/Values.js';
 import {
   cyclicStarts,
   negativeReturns,
@@ -328,31 +328,10 @@ function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
   }
 }
 
-/** Resolve the central isogeny and characteristic before opening the two catalogs. */
-export function spin(g: SelectionSpinGroup, maximumTerms?: number): OrdinaryCharacterSelector {
+/** Open the odd-characteristic packets after resolving the central isogeny. */
+export function spin(g: Group, maximumTerms?: number): OrdinaryCharacterSelector {
+  checkSpinFrame(g);
   const { dimension, form } = g;
-  if (g.kind === 'half-spin' || g.kind === 'half-spin-image') {
-    if (
-      form !== 'split' ||
-      dimension < 8 ||
-      dimension % 4 !== 0 ||
-      (g.quotient !== 0 && g.quotient !== 1)
-    ) {
-      throw new RangeError(
-        'Half-spin requires quotient 0 or 1 in split dimension divisible by four, at least eight',
-      );
-    }
-  }
-  if ('characteristic' in g) {
-    if ('volume' in g || 'coveringSign' in g || 'fixedDimension' in g || 'dualFixedRank' in g) {
-      throw new RangeError('At two the central isogeny is bijective on rational points');
-    }
-    return orthogonalSelector(
-      { kind: 'orthogonal', group: 'SO', dimension, form, characteristic: 2 },
-      maximumTerms,
-      g,
-    );
-  }
   spinDomain(dimension, g.qMod8, form);
   if (g.kind === 'half-spin') {
     if (g.volume !== undefined && g.volume !== 0 && g.volume !== 1) {

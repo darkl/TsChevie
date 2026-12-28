@@ -1,4 +1,4 @@
-import type { OddE7Transports } from '../transport/Comparisons.js';
+import type { OddE7Transports } from '../transport/E7Inputs.js';
 import type { OddE7TripleFactor } from '../transport/E7Triples.js';
 import type { OddE7LangTransport } from './ComponentTransport.js';
 import type { OddE7Character, OddE7Form } from '../../irreducible/e7/odd/Catalog.js';
