@@ -1,4 +1,6 @@
 import { geometricSign } from '../transport/Comparisons.js';
+import { triangularFlagSign } from '../transport/ChainFlags.js';
+import type { QuadraticSpinFlag } from '../../irreducible/elliptic/TriangularTargets.js';
 import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
 import type { SpinDualCoordinate } from '../../irreducible/spin-catalog/DualOrbits.js';
 import { ComparisonNeeded } from '../Requests.js';
@@ -84,15 +86,21 @@ export class Comparisons {
   readonly #source: SpinCharacterFamily;
   readonly #split: ReturnType<typeof splitCompletions>;
   #fieldSize: bigint | undefined;
-  constructor(source: SpinCharacterFamily, column: SpinColumn, input: OrdinarySpinChoices = {}) {
+  constructor(
+    source: SpinCharacterFamily,
+    column: SpinColumn,
+    input: OrdinarySpinChoices = {},
+    alternateMinus: boolean = false,
+  ) {
     this.#source = source;
-    this.#split = splitCompletions(column, source.residue, input.splitFlags);
+    this.#split = splitCompletions(column, source.residue, input, alternateMinus);
     this.#fieldSize = this.#split.q;
     for (const key of Object.keys(input)) {
       if (
         ![
           'transport',
           'splitFlags',
+          'flagFrame',
           'geometry',
           'answers',
           'conjugateLift',
@@ -201,15 +209,26 @@ export class Comparisons {
     );
   }
 
-  #flag(position: unknown, flag?: PairedSpinFlag) {
-    if (flag !== undefined) {
-      const mark = this.#split.mark(flag);
-      if (mark !== undefined) {
-        return mark;
+  #triangular(
+    position: unknown,
+    flag: Pick<QuadraticSpinFlag, 'columns'>,
+    quadratic: boolean = false,
+  ) {
+    let sign: Sign | undefined;
+    if (this.#choices.flagFrame !== 'external') {
+      let field = quadraticSigns(BigInt(this.#source.residue));
+      if (quadratic) {
+        field = quadraticSigns(1n);
       }
+      sign = triangularFlagSign(field, flag.columns);
     }
-    const sign = this.#select('flag-spinor', position, signs);
-    const family = () => this.#select('flag-family', position, signs);
+    return this.#select('flag-spinor', position, signs, sign);
+  }
+
+  #flag(position: unknown, flag: PairedSpinFlag, subgroup?: MixedSpinTest) {
+    const mark = this.#split.mark(flag, subgroup?.primary);
+    const sign = this.#select('flag-spinor', position, signs, mark?.spinor);
+    const family = () => this.#select('flag-family', position, signs, mark?.family);
     return {
       spinor: sign,
       get family() {
@@ -264,9 +283,8 @@ export class Comparisons {
           ...tuple.c.flat(),
           ...tuple.x.flat(),
         ]),
-      complete: (flag) => this.#select('flag-spinor', { subgroup, triangular: flag }, signs),
-      completeVacuum: (flag) =>
-        this.#flag({ subgroup, vacuum: flag }, subgroup === undefined ? flag : undefined),
+      complete: (flag) => this.#triangular({ subgroup, triangular: flag }, flag),
+      completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }, flag, subgroup),
     };
   }
 
@@ -285,7 +303,12 @@ export class Comparisons {
         complete: (flag) => this.#flag({ free: flag }, flag),
       },
       domino: {
-        complete: (flag) => this.#flag({ domino: flag }, flag),
+        complete: (flag) => {
+          if (flag.residual !== undefined) {
+            return { spinor: this.#triangular({ domino: flag }, flag) };
+          }
+          return this.#flag({ domino: flag }, flag);
+        },
         transport: (tuple) =>
           this.#regular(
             { domino: tuple },
@@ -333,7 +356,7 @@ export class Comparisons {
   /** Compare the local frames in the nonlifting quotient torus. */
   torus(): HalfSpinTorusMarks {
     return {
-      complete: (flag) => this.#select('flag-spinor', { triangular: flag }, signs),
+      complete: (flag) => this.#triangular({ triangular: flag }, flag, true),
       completeMaximal: (flag) => this.#flag({ maximal: flag }, flag),
       cut: (tuple) => this.#cut(tuple),
       family: (tuple) => this.#select('maximal-family', tuple, signs),

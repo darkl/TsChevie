@@ -142,7 +142,13 @@ function lifting(
 
 /** Prepare a marked image or nonlifting value and check all supplied position keys. */
 export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySelection): Prepared {
-  const marks = new Comparisons(row.sources[0], column, selection.spin);
+  const source = row.sources[0];
+  let alternateMinus = false;
+  if (selection.columns?.minusOne !== undefined && !('volume' in column)) {
+    const labels = connected(column.projection.primary, source.residue);
+    alternateMinus = labels.column.minusOne !== selection.columns.minusOne;
+  }
+  const marks = new Comparisons(source, column, selection.spin, alternateMinus);
   let value: Prepared;
   if ('volume' in column && column.volume === 1) {
     if (!row.rational) {

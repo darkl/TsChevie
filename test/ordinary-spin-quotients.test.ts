@@ -9,8 +9,6 @@ import {
   type OrdinaryFamily,
   type OrdinaryPolynomial,
   type OrdinaryGroup,
-  type OrdinaryCharacterSelector,
-  type OrdinarySelection,
 } from '../src/index.js';
 import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 import {
@@ -126,20 +124,6 @@ it('keeps both B and D projective centres on the four odd residues', () => {
     }
   }
 });
-function marked(p: OrdinaryCharacterSelector, pair: OrdinarySelection) {
-  const answers: Record<string, number | string> = {};
-  const selection = { ...pair, spin: { answers } };
-  for (let k = 0; k < 10; k++) {
-    const request = p.nextComparison(selection);
-    if (request === null) {
-      return selection;
-    }
-    expect(request.choices).toContain(1);
-    answers[request.id] = 1;
-  }
-  throw new Error('Unexpected comparison cycle');
-}
-
 it('retains both ordered small rank Gauss values and the absolute-trace choice before specializing', () => {
   const p = ordinaryCharacterSelector({
     kind: 'omega',
@@ -161,8 +145,9 @@ it('retains both ordered small rank Gauss values and the absolute-trace choice b
         c.marks.some((m) => m.kind === 'cayley' && m.partition.join() === '3') &&
         c.marks.some((m) => m.kind === 'lift' && m.spinor === 1),
     )!;
-  const selections = rows.map((r) => marked(p, { characterId: r.id, classId: c.id }));
+  const selections = rows.map((r) => ({ characterId: r.id, classId: c.id }));
   for (const [i, s] of selections.entries()) {
+    expect(p.nextComparison(s)).toBeNull();
     const e = p.expression(s);
     if (e.value.kind !== 'generic') {
       throw new Error('One residue branch expected');

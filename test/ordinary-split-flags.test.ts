@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { chainFlagModel } from '../src/unipotent/class-functions/selection/transport/ChainFlags.js';
+import { twoBlockFlags } from '../src/unipotent/class-functions/irreducible/elliptic/SpinGreenFlags.js';
 import {
   CyclotomicHalfPolynomial as Polynomial,
   ordinaryCharacterSelector,
@@ -113,6 +115,115 @@ it('counts every second line over a given bottom on 221', () => {
       [4, [String(expected)]],
     ]);
   }
+});
+
+it('computes the signed flag polynomials directly from the two residue lists', () => {
+  const regular = q.pow(0);
+  const a = q.mul(q.add(1).pow(2));
+  for (const qMod8 of [1, 3, 5, 7]) {
+    for (const sign of [1, -1] as const) {
+      // Each graph direction at 31 has weight one. Their comparison
+      // reflects the single chain of length one.
+      const ends = spinSplitFlagValues({ qMod8, partition: [3, 1], signs: [sign, sign] });
+      expect(ends.positive.toCanonical(1)).toEqual(Polynomial.of(regular).toCanonical(1));
+      expect(ends.negative.toCanonical(1)).toEqual(
+        Polynomial.of(regular).scale(sign).toCanonical(1),
+      );
+      const cases = [
+        [[9], regular],
+        [[5, 3, 1], q.pow(2).mul(4).add(q.mul(2))],
+        [[5, 2, 2], a],
+        [[4, 4, 1], a],
+        [[2, 2, 2, 2, 1], q.pow(3).mul(a).mul(q.pow(2).add(1))],
+      ] as const;
+      for (const [partition, expected] of cases) {
+        const signs = partition.filter((j) => j % 2 === 1).map(() => sign);
+        const native = spinSplitFlagValues({ qMod8, partition, signs });
+        expect(native.positive.toCanonical(1)).toEqual(Polynomial.of(expected).toCanonical(1));
+        expect(native.negative.isZero).toBe(true);
+      }
+    }
+  }
+});
+
+it('agrees with independent Wall comparisons on insertions, crossings and changes of partner', () => {
+  // List the origin explicitly. Each pair ends in the sum of the
+  // middle vectors. The indicated scale fixes the common determinant.
+  const cases = [
+    [[4, 4], [3, 2, 1, 0], [], 1],
+    [[6, 6], [5, 4, 3, 2, 1, 0], [], 1],
+    [[5, 3], [4, 3, 7, 2], [[3, 6]], 2],
+    [[5, 3, 1], [4, 3, 7, 2], [[3, 6]], 2],
+    [[9, 3], [8, 7, 6, 5, 11, 4], [[5, 10]], 2],
+    [
+      [7, 5, 3, 1],
+      [11, 10, 6, 5, 4, 9, 14, 15],
+      [
+        [5, 3],
+        [7, 13],
+      ],
+      1,
+    ],
+  ] as const;
+  for (const p of [3, 5, 7, 17]) {
+    for (const [partition, indices, pairs, scale] of cases) {
+      const x = model(partition, p, indices);
+      x.origin[0][indices[0]] = scale;
+      for (const [row, index] of pairs) {
+        x.origin[row][index] = 1;
+      }
+      if (partition.join() === '5,3,1') {
+        x.origin[1][8] = 0;
+      }
+      // In the chain basis the shift 2(u−1)/(u+1) has unit entries.
+      const cayley = x.cayley.map((row) => row.map((v) => v * ((p + 1) / 2)));
+      for (const scalar of [1, 2]) {
+        const gram = x.gram.map((row) => row.map((v) => v * scalar));
+        const actual = spinSplitFlagValues({ ...x, cayley, gram });
+        const native = spinSplitFlagValues({ partition, signs: actual.signs, qMod8: p % 8 });
+        for (const end of ['positive', 'negative'] as const) {
+          expect(native[end].toCanonical(1), [partition, p, scalar, end].join('/')).toEqual(
+            actual[end].toCanonical(1),
+          );
+        }
+      }
+    }
+  }
+}, 20000);
+
+it('locates the two individual continuations of a nonsquare diagonal on 44', () => {
+  const x = model([4, 4], 5, [3, 2, 1, 0]);
+  const flags = chainFlagModel({ partition: [4, 4], signs: [], qMod8: 5 });
+  const directions: number[] = [];
+  twoBlockFlags(flags.field, 0, flags.block, flags.rank, (columns) => {
+    if (columns[0].second.some((b) => b.diagonal === -1)) {
+      // At z=1 the two odd chains are A_i−B_(i+1) and A_1+B_2.
+      // The last vector of the two possible continuations is
+      // (A_1−B_2) ± (A_1+B_2). Check each end before cancellation.
+      const d = columns[1].second.find((b) => b.direction !== 0)!.direction;
+      const image = table(8, () => 0).slice(0, 4);
+      image[0][3] = 1;
+      image[1][2] = image[1][7] = 1;
+      image[2][2] = 1;
+      image[2][7] = -1;
+      image[3][1] = 1 + d;
+      image[3][6] = -1 + d;
+      directions.push(d);
+      expect(flags.complete(columns)).toEqual(spinFlagCompletion({ ...x, image }));
+    }
+    return new Polynomial([]);
+  });
+  expect(directions).toEqual([1, -1]);
+});
+
+it('checks the symbolic split flag domain before enumerating flags', () => {
+  const block = { partition: [3, 1], signs: [1, 1], qMod8: 3 } as const;
+  expect(() => spinSplitFlagValues({ ...block, qMod8: 9 })).toThrow(/residue/);
+  expect(() => spinSplitFlagValues({ ...block, signs: [1, -1] })).toThrow(/unequal/);
+  expect(() => spinSplitFlagValues({ ...block, signs: [1] })).toThrow(/primitive/);
+  expect(() => spinSplitFlagValues({ ...block, partition: [3, 2] })).toThrow(/multiplicity/);
+  expect(() => spinSplitFlagValues({ ...block, partition: [3, 3], signs: [1] })).toThrow();
+  expect(() => spinSplitFlagValues({ ...block, partition: [3], signs: [1] })).toThrow(/4r/);
 });
 
 it('separates the two D ends and includes both nonzero diagonal square classes on 44', () => {

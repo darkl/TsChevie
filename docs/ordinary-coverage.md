@@ -151,6 +151,16 @@ extensions at 3 give the pair $7,-11$ on columns 96 and 97 of
 `O8+(3).2_1`. The values swap between the two columns. The checks retain
 the external row and column swaps. The test also checks the symbolic
 sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
+For the two proper ends of the very-even partition $(4,4)$,
+`ordinary-spin-frames.test.ts` checks the sum $q^2$ and the
+difference $q^3$ (second value minus first on each active diagonal
+block's first row). At three the four degree-23400 rows agree on all
+six order-nine columns of centralizer 2916 with CTblLib 1.3.11,
+`ctoorth2.tbl`, `O8+(3)`, rows 30, 31, 33 and 34 and columns 58–63,
+up to simultaneous choices of the triality and spinor labels.
+`graph-spin-green.test.ts` compares both flag polynomials with the
+split-cycle entries in both faithful Chevie.jl systems on $(3,2,2,1)$,
+$(3,2,2,2,2,1)$ and $(7,5,3,1)$.
 
 ## Remaining work in evaluation order
 
@@ -161,10 +171,11 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    Jordan pairs with a unique spinor sign. Returned regular factors,
    diagonal comparisons and [the F₄ involution columns](ordinary-selection.md#exceptional-torus-parameters)
    accept primary data. [Maximal two-plane flags](ordinary-selection.md#maximal-two-plane-flags)
-   on fixed spaces use one operator in an ordered inducing frame,
-   including the quadratic return and the Spin₉ split marks.
-   Nontrivial residual seeds and general embeddings of the inducing
-   Levis still need compatible references.
+   and completions with a triangular seed use the ordered chain
+   frame directly, including on the quadratic return. An external
+   maximal frame can instead use one operator, as for the Spin₉
+   split marks. The comparison between the class reference and
+   a general inducing Levi remains a separate input.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also

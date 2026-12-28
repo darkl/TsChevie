@@ -121,6 +121,9 @@ export interface SpinComparisonRequest {
 /** Supply a common transport only when the rational references agree on
  * every contributing tuple. Individual comparisons take precedence. */
 export interface OrdinarySpinChoices {
+  /** Maximal flags use the ordered Cayley chain frame by default.
+   * Select external to provide independent comparisons at each flag. */
+  readonly flagFrame?: 'chain' | 'external';
   /** Actual local representatives at the class reference, one per
    * fixed primary requiring a maximal two-plane flag. On a nonlifting
    * column use plusOne over the quadratic return. */

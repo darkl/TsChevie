@@ -888,7 +888,37 @@ a single residue class.
 
 ### Maximal two-plane flags
 
-On a fixed primary in dimension $4r$ or $4r+1$ supply a single
+The selector uses the ordered Cayley chain frame by default. The
+partition, primitive signs and local residue modulo eight suffice.
+For instance the two ends on $(3,1)$ differ by reflection of the
+short chain, with spinor the primitive sign.
+
+```ts
+import { spinSplitFlagValues } from 'tschevie';
+
+const flags = spinSplitFlagValues({ qMod8: 3, partition: [3, 1], signs: [-1, -1] });
+console.log(flags.positive.toRationalPolynomial().toString());
+console.log(flags.negative.toRationalPolynomial().toString());
+```
+
+```text
+1
+-1
+```
+
+Proposition 7.6 of the Spin paper (`papers/odd/spin/spin.pdf`)
+fixes the determinant of the ordered frame. The two lists of odd
+lengths congruent to 1 and 3 modulo four are paired in descending
+order. A reversal on the first fixed space realizes the odd proper
+orientation. On the exchanged primary the local field has residue 1.
+The same rule computes completion signs in the selector for nonempty
+triangular seeds. The remaining spinor and lift on a rational class
+are still measured from its reference. Transport into another
+inducing subgroup can require a comparison with that reference.
+
+For a different convention, `spin.flagFrame: 'external'` requests
+individual flag comparisons via `nextComparison`. Alternatively, on
+a fixed primary in dimension $4r$ or $4r+1$ supply a single
 `SpinSplitFlagInput` at the class reference. Use `spin.splitFlags.plusOne`
 or `spin.splitFlags.minusOne` as appropriate. On a nonlifting half-spin
 column use `plusOne` over $q^2$ for the exchanged pair. This supplies

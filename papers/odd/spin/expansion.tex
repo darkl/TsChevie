@@ -502,3 +502,132 @@ classes persist in odd degree. This proves the
 asserted rational dependence on $X$ and gives a
 calculation with a bounded number of choices at
 fixed dimension.
+
+\subsection{The ordered chain frame}\label{sec:chain-frame}
+One would like to compute all the frame signs in the preceding sum
+before choosing a field or representatives. We give a convention for
+this purpose. It fixes the origin on each primary, so a comparison
+with a separately pinned embedding still has to use the same origin.
+
+Write $G$ for the pairing whose diagonal is the quadratic form.
+Number levels from zero with $Le_i=e_{i+1}$. On each surviving
+primary take the antidiagonal model above. All odd primitive
+coefficients can be made equal to some $a$, since their square
+classes agree. List the odd lengths congruent to $1$ and to $3$
+modulo four in decreasing order in lists $P,N$ respectively.
+Pair their first entries, then their second entries, and so on.
+There are $u=|\#P-\#N|$ unpaired entries. The difference of the
+counts is preserved by all the surviving steps. It specifies the
+terminal triangular partition, with all its lengths in the longer
+list and spaced by four.
+
+Use the following isotropic frame, taking levels in decreasing
+order. For an alternating pair of even chains take the entire
+first chain. In each matched pair take the levels strictly below
+the middle in the $P$ chain, the same levels in the $N$ chain,
+then the sum of the middle vectors. Their norms are $a,-a$.
+Finally take the levels strictly below the middle for each
+unpaired chain in list order. Retain the ordered unpaired
+middle vectors on the perpendicular quotient. These data
+specify an isometry up to the unipotent radical. They identify
+the space with the ordered hyperbolic planes and the terminal
+chains in the same convention. For a nonempty terminal space
+use a proper identification, reversing one entire terminal
+chain if necessary. Each such reversal has spinor $\kappa(a)$,
+by the determinant of its antidiagonal Gram matrix.
+
+For the determinant convention put $n=\#N$, $v=\max(n-\#P,0)$ and
+\[
+ I=\#\{(p,b)\in P\times N:p>b\}+\binom n2-\binom v2.
+\]
+Multiply the first frame vector by $2^I$. On the terminal
+partition $I=0$. This convention removes a factor at each
+joining or separation of two chains.
+
+\begin{prop}\label{prop:chain-frame}
+For a surviving single-plane flag ending at its triangular seed,
+start with spinor and end $+1$. Each nonisotropic shortening
+of an odd length $r$ past a length $r-2$ contributes
+$\kappa(2)$ to the spinor. For $u>0$ this is the whole rule.
+For $u=0$ also make the following changes.
+\begin{itemize}
+\item When $2h+1,2h-1$ are joined in direction $d=\pm1$,
+put $e=h-1+b+[d=-1]$, where $b$ counts longer odd chains
+than $2h+1$.
+\item When an even pair of length $2h$ separates on a nonzero
+diagonal, put $e=h-1+b$, where $b$ counts the old odd
+chains longer than $2h-1$.
+\end{itemize}
+In either case multiply the end by $(-1)^e$ and the spinor by
+$\kappa(a)^e$, taking $a$ on the side with the two odd chains.
+For an opposite initial end use a reflection in a square line.
+\end{prop}
+
+\begin{proof}
+First omit the factor $2^I$. For two ordered isotropic halves
+write their intersection first in the same basis, recording both
+basis determinants. If their complements have dimension $k$,
+write $C$ for the cross-pairing there. The comparison has
+determinant $(-1)^k$ and spinor
+$\kappa((-2)^k\det C)$ times the quadratic characters of the two
+basis determinants. Indeed a change on an isotropic half has
+spinor its determinant modulo squares, and interchanging dual
+vectors $x,y$ is reflection in $x-y$ of norm $-2$. This calculation
+also applies on a summand while fixing its complement.
+
+Exchanging two partners of the same residue changes the end
+and costs $\kappa(2a)$. On middle vectors it is reflection
+in their difference, of norm $2a$ for $P$ and $-2a$ for $N$.
+Exchanging their tails contributes a minus sign to the basis
+determinant precisely for $N$, whose tails have odd size.
+This includes exchange with an unpaired entry, retaining the
+middle vectors on the quotient. Thus to match two adjacent
+odd lengths to one another and delete the pair, then restore
+list order, the parity of the exchanges is the sum of their
+zero-based list positions, namely $b$. The same holds on insertion.
+
+Take chains $X,Y$ of lengths $2h+1,2h-1$ now matched to one
+another. Set $Z_i=X_{i+1}+Y_i$. In direction $+1$ the plane
+and the first even chain in the quotient together give
+\[
+ X_{2h}, Z_{2h-2},\ldots,Z_0.
+\]
+Indeed the other quotient chain is given by $X_{i+1}-Y_i$
+for $1\le i\le 2h-2$. The common frame runs through $Z_{h-1}$.
+In the original half use $Y_{2h-2},\ldots,Y_h$ as complement.
+Moving the middle sum ahead of it gives $(-1)^{h-1}$.
+The alternating antidiagonal cross-pairing has determinant
+$a^{h-1}$. Hence the spinor is $\kappa(2a)^{h-1}$.
+Direction $-1$ also reverses the entire $Y$ chain.
+
+Conversely let $A,B$ be the alternating chains of length $2h$,
+$M=G(A_{2h-1},B_0)$ and $z\ne0$. Put
+$Z_i=A_i+zB_{i+1}$ and $W_i=A_i-zB_{i+1}$. The plane
+is $A_{2h-1},Z_{2h-2}$. Its quotient has chains
+$W_0,\ldots,W_{2h-2}$ and $Z_1,\ldots,Z_{2h-3}$ of
+common primitive coefficient $a=2zM$. Thus append
+\[
+ W_{2h-2},\ldots,W_h,\quad Z_{2h-3},\ldots,Z_h,\quad
+ 2A_{h-1}.
+\]
+The common space is spanned by $A_{2h-1},\ldots,A_{h-1}$.
+With complement $B_{2h-1},\ldots,B_{h+1}$ the displayed
+change has determinant $2(2z)^{h-1}$ modulo squares.
+The cross-pairing with $A_{h-2},\ldots,A_0$ has determinant
+$(-M)^{h-1}$. This gives spinor $\kappa(2)\kappa(2a)^{h-1}$.
+Zero diagonal and ordinary shortening by four simply remove
+two leading frame vectors. Moving such a pair has even parity.
+
+Deleting adjacent lengths $2h+1,2h-1$ changes $I$ by
+$b+h-1$ modulo two. Indeed the first count loses the earlier
+$P$ entries, the later $N$ entries and one more when the longer
+length belongs to $P$. The binomial term contributes $n-1$.
+Insertion at $2h-1,2h-3$ therefore changes $I$ by $b+h-2$.
+These changes cancel exactly the powers of $\kappa(2)$ in
+the two calculations, including the partner exchanges.
+Shortening an odd length by four changes $I$ only on passing
+its neighbour two levels below. Finally, when $u>0$ the
+properness correction cancels every remaining $\kappa(a)$.
+The comparisons multiply on passage to each perpendicular
+quotient since the ambiguity of the lifts is unipotent.
+\end{proof}

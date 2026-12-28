@@ -8,6 +8,7 @@ import type {
 } from '../../irreducible/signed/SignedSpinTypes.js';
 import { integer } from '../Exact.js';
 import { markedField } from './Field.js';
+import { chainFlagModel, planeBoundary, type SpinChainFlagInput } from './ChainFlags.js';
 import { frameComparison, type SpinFlagMark, type SpinFlagSpace } from './Frames.js';
 import { standardChains } from './Jordan.js';
 import {
@@ -82,11 +83,8 @@ function selectPlane(
   column: SignedSpinColumn,
 ): BigMatrix {
   const { p, f } = s;
-  const r = column.first.find((x) => x.selected === 1)?.length;
-  const boundary = column.second.find((x) => x.radical === 1 || x.fromAbove === 1);
-  if (r === undefined || !boundary || column.width !== 1) {
-    throw new Error('Expected a single regular plane');
-  }
+  const boundary = planeBoundary(column);
+  const { r } = boundary;
   const chain = chains.get(r)!;
   const x = chain.first[(r - 1) * f];
   let y = chain.first[(r - 2) * f];
@@ -155,21 +153,31 @@ export function splitFlagModel(input: SpinSplitFlagInput) {
     }
     return compare(stage.frame);
   }
-  return { block, complete, rank: Math.floor(rank / 4) };
+  const field = quadraticSigns(integer(input.fieldSize));
+  return { block, complete, rank: Math.floor(rank / 4), field };
 }
 
-/** Exact split flag polynomial on the given rational representative.
+/** Exact split flag polynomial in the ordered symbolic chain frame
+ * or on the given rational representative.
  * In dimension 4r the two maximal families are separated. In dimension
  * 4r+1 positive holds the entire signed sum and negative is zero.
  * @throws RangeError outside the single-odd-length multiplicity domain. */
-export function spinSplitFlagValues(input: SpinSplitFlagInput): {
+export function spinSplitFlagValues(input: SpinSplitFlagInput | SpinChainFlagInput): {
   readonly partition: readonly number[];
   readonly signs: readonly Sign[];
   readonly positive: Polynomial;
   readonly negative: Polynomial;
 } {
-  const { block, complete, rank } = splitFlagModel(input);
-  const field = quadraticSigns(integer(input.fieldSize));
+  if ('qMod8' in input && 'gram' in input) {
+    throw new RangeError('Choose either the chain frame or a marked matrix');
+  }
+  let model: ReturnType<typeof splitFlagModel>;
+  if ('qMod8' in input) {
+    model = chainFlagModel(input);
+  } else {
+    model = splitFlagModel(input);
+  }
+  const { block, complete, rank, field } = model;
   const zero = new Polynomial([]);
   function value(end: Sign): Polynomial {
     return twoBlockFlags(field, 0, block, rank, (columns) => {

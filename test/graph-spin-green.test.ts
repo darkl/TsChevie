@@ -25,6 +25,22 @@ it('recovers the two faithful Julia Green systems on every signed cycle of B₂,
     const c = requiredFixture(
       cases.find((t) => t.family === 'spin' && t.dimension === 4 * rank && t.fieldBranch === 3),
     );
+    // Check the absolute split flag coefficient before taking twist
+    // ratios. Julia's identity cycle has the same column-independent
+    // monomial at the regular point on either faithful system.
+    const signs = partition.filter((j) => j % 2 === 1).map(() => 1 as const);
+    const flags = api.spinSplitFlagValues({ partition, signs, qMod8: 3 });
+    for (const sign of [-1, 1]) {
+      const suffix = ':B' + rank + ':' + Array<number>(rank).fill(1).join(',') + '|';
+      const green = requiredFixture(
+        c.green[c.greenRowNames.indexOf('spin[' + sign + ']' + suffix)],
+      );
+      const unit = polynomial(api, requiredFixture(green[c.columnNames.indexOf(regular)]));
+      const expected = polynomial(api, requiredFixture(green[c.columnNames.indexOf(name)]));
+      for (const end of [flags.positive, flags.negative]) {
+        expect(end.mul(unit).toCanonical(8)).toEqual(expected.toCanonical(8));
+      }
+    }
     let total = 0;
     for (const symbol of [
       [[rank], [0]],

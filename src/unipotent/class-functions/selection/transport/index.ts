@@ -3,6 +3,7 @@ import { integer } from '../Exact.js';
 import { positiveSpinColumn } from '../../irreducible/elliptic/SpinGreenSeries.js';
 import { spinSplitFlagValues, type SpinSplitFlagInput } from './SplitFlags.js';
 export { spinSplitFlagValues, type SpinSplitFlagInput };
+export type { SpinChainFlagInput } from './ChainFlags.js';
 import { spinJordanTransport, type SpinJordanPair } from './Jordan.js';
 export { spinJordanTransport, type SpinJordanPair };
 export { spinDiagonalCocycle, type SpinDiagonalInput, type SpinDiagonalPair } from './Diagonal.js';
