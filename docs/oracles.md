@@ -3389,6 +3389,35 @@ the ordinary specialization unchanged and must fail the generic check.
 After a library build, `npm run test:hecke-cells-package` tests installed
 runtime imports and declaration contracts.
 
+## Indexed Hecke models
+
+The [Specht and tensor guide](hecke-representations.md) gives the
+normalization and the [source notes](provenance.md#type-a-specht-modules)
+give the precise Chevie.jl references. `test/hecke-specht.test.ts`
+compares 533 matrix-derived traces coefficient by coefficient with the
+existing pinned `CharTable` extraction in `hecke-type-a-characters.json`.
+These include all A₁–A₆ rows at $(q,-1)$, all A₂ and A₄ rows at
+$(a,b)$ and all 42 class words for shape $(5,5)$ in A₉. The fixture
+uses Chevie.jl's table calculation, independent of Murphy straightening.
+The two A₂ matrices also fix the source-column convention explicitly.
+
+Independent products of sparse generator columns check the quadratic,
+commutation and braid relations on every vector of shapes $(5,5)$ and
+$(3,2,1)$, the latter including zero, coincident and nonunit roots.
+The A₃₉ test selects columns and tableaux of shape $(20,20)$ without
+allocating an array of length 6,564,120,420. A separate count and
+unranking check uses $p(400)$ from [OEIS A000041](https://oeis.org/A000041).
+
+`test/hecke-representations.test.ts` covers the empty and transported
+diagrams, mixed parameters on interleaved A₂ factors, large product
+indices and exceptional graph selection. In E₇ × E₈ it tests an ordered
+root-sensitive trace on the 512 × 4096 model with independent signs.
+In A₁ × E₈, exactly 16 product columns use only action-derived traces.
+One further direct trace checks an entry supplied by the certificate.
+After building, run `npm run test:hecke-representations-package` for
+installed exports and declaration contracts, or `npm run test:bundle`
+for the static and lazy graph dependencies.
+
 ## W-graph checks
 
 The stored F₄, E₆, E₇ and E₈ graphs and the class traces have distinct sources

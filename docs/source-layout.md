@@ -118,11 +118,17 @@ keeps enumeration, inversion and immutable public indices together.
 `CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.
 `CellRepresentation.ts` takes the within-cell blocks of the cached left
 actions and handles the two generator conventions.
-`hecke/representation` shares the matrix product and trace code between
-[left cells](hecke-cells.md) and [W-graphs](hecke-wgraphs.md).
+`hecke/representation` shares the matrix product and trace code across
+[left cells](hecke-cells.md), [W-graphs](hecke-wgraphs.md) and
+[indexed models](hecke-representations.md). `Dispatcher.ts` selects
+one model per identified component. `Tensor.ts` restricts words to
+the factor frames shared with the table in `characters/products/Factors.ts`.
+The `representation/type-a` directory separates partition selection,
+tableau ranking, Garnir straightening and the public Specht module.
 `Character.ts` evaluates class lifts, identifies single E₈ rows with a
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
-Weyl scalar products and full Laurent comparisons for other decompositions.
+Weyl scalar products for general decompositions. Models with known
+constituents check their ordered class traces in the full Laurent ring.
 `IndexedAction.ts` extends sparse word columns and traces to algebra elements.
 `hecke/wgraphs` separates graph data and duality, the compact format,
 equal-weight cell extraction and the stored F₄, E₆, E₇ and E₈ graphs.

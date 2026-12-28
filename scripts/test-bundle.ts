@@ -133,18 +133,14 @@ async function checkGraphSplit(consumer: string): Promise<void> {
     "export {loadIrreducibleWGraph} from 'tschevie/hecke'",
     false,
   );
-  await checkGraphEntry(
-    consumer,
-    block,
-    "export {heckeRepresentation} from 'tschevie/hecke'",
-    false,
-  );
-  await checkGraphEntry(
-    consumer,
-    block,
-    "export {heckeRepresentation} from 'tschevie/hecke/representation'",
-    true,
-  );
+  for (const name of ['tschevie', 'tschevie/hecke', 'tschevie/hecke/representation']) {
+    await checkGraphEntry(
+      consumer,
+      block,
+      'export {heckeRepresentation} from ' + JSON.stringify(name),
+      true,
+    );
+  }
   console.log('E7 and E8 W-graph data isolated in 6 and 42 independent lazy entries');
 }
 
@@ -170,7 +166,7 @@ async function checkGraphEntry(
     out.imports.filter((item) => item.kind === 'dynamic-import').map((item) => item.path),
   );
   const blocks: string[] = [];
-  // The focused entry also excludes both small synchronous catalogs.
+  // A named dispatcher import also excludes both small synchronous catalogs.
   // Check all static dependencies, including shared chunks.
   const visited = new Set<string>();
   function checkInitial(path: string): void {

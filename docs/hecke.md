@@ -8,7 +8,9 @@ an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
 left, right and two-sided cells, their preorders, and [left-cell representations
 and characters](hecke-cells.md). [W-graphs](hecke-wgraphs.md) give an alternative
 construction for equal weights, sparse columns and stored F₄, E₆, E₇ and E₈
-representations. `HeckeCharacterTable`
+representations. [`heckeRepresentation`](hecke-representations.md) selects
+these graphs, arbitrary-rank type-A Specht modules and tensor products
+by ordered row. `HeckeCharacterTable`
 provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
 [direct products](hecke-products.md). Import from `tschevie` or `tschevie/hecke`.
 
@@ -317,6 +319,13 @@ parent normalization. The [left-cell guide](hecke-cells.md) explains
 the basis order, the sign-dual convention and the character expansion
 on the ordered table. Quotient construction reuses the simple actions
 for both equal and unequal weights.
+
+## Indexed representations
+
+Choose a generic row with `await heckeRepresentation(H, row, options)`
+or a type-A partition with `spechtRepresentation(H, partition)`.
+The [representation guide](hecke-representations.md) gives the basis,
+generator formulas, splitting choices and matrix provenance.
 
 ## Type-A character tables
 
@@ -677,7 +686,8 @@ installed consumers read committed exact fixtures without Julia.
 | Direct products           | Ordered character and class tuples, ambient words, traces and Schur elements for any combination of the supported components. Single positions accept tuples or exact flat indices.                                                               |
 | Left-cell representations | Ordered quotient matrices for both normalizations, written-product and element traces, explicit sign dual and certified class-lift decompositions for the same weighted cells.                                                                    |
 | W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆, E₇ and E₈ catalogs with sparse actions and exact traces.                                                                                                        |
-| Further layers            | Further representation providers, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                                |
+| Indexed representations   | A in arbitrary rank, equal-parameter F₄ and E₆–E₈ graphs with an exact splitting root, the empty diagram and their tensor products.                                                                                                               |
+| Further layers            | Indexed B/C, D, G₂ and unequal F₄ models, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                        |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

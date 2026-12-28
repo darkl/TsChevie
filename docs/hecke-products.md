@@ -7,6 +7,10 @@ E₇ and E₈ combine automatically. For an ordinary Weyl table use
 choices. This specializes every pair to `(1,-1)`. Ordinary characters of
 **finite reductive groups** have separate [symbolic inputs](ordinary-selection.md).
 
+For products of type A, equal-parameter F₄ and E₆–E₈ components,
+[the indexed dispatcher](hecke-representations.md#factor-order-and-splitting-choices)
+also constructs the associated tensor module in this factor order.
+
 ## An interleaved A₂ × A₁
 
 Generators 0 and 2 span A₂. Generator 1 spans A₁. The standard

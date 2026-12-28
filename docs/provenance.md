@@ -777,6 +777,29 @@ with no inference that a cached list is a fresh matrix decomposition.
 TsChevie returns zero-based indices and checks the full expansion on
 the original generic class lifts.
 
+## Type-A Specht modules
+
+The [indexed models](hecke-representations.md) follow the component
+and tensor convention of [Chevie.jl, HeckeAlgebras.jl, lines 622–658](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L622-L658).
+TsChevie uses zero-based positions. For type A the
+[ordered-root normalization](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyla.jl#L110-L119)
+is the Specht model at $Q=-a/b$ with generators multiplied by $-b$.
+
+The reference for the basis is G. E. Murphy, “The representations of
+Hecke algebras of type A”, _Journal of Algebra_ **173** (1995), 97–121.
+[Murphy.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Murphy.jl#L1-L20)
+credits Andrew Mathas's July 1998 implementation. In particular see the
+[tableau permutation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Murphy.jl#L54-L78),
+[simple right action](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Murphy.jl#L326-L351),
+[Garnir sum and transport](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Murphy.jl#L357-L461)
+and [Specht quotient and matrix assembly](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Murphy.jl#L511-L543).
+Chevie.jl places the source tableau in a row. TsChevie uses source
+columns, ranks tableaux by removable corners and rescales each vector
+by a power of $-b$. The [derivation](hecke-representations.md#the-polynomial-specht-action)
+explains the polynomial extension through zero roots. The implementation
+works directly in the Specht quotient. It does not construct the full
+Murphy basis of the algebra.
+
 ## W-graph sources
 
 The [catalog and converter](hecke-wgraphs.md) follow MIT Chevie.jl

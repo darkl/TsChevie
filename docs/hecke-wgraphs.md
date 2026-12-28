@@ -8,6 +8,9 @@ of Hiroshi Naruse, the E₇ catalog supplied by Bob Howlett, and the E₈
 catalog from Chevie.jl. All operations are available from
 `tschevie/hecke` and `tschevie`.
 
+To select a module directly by row, including products with type-A
+Specht modules, use [`heckeRepresentation`](hecke-representations.md).
+
 ## A stored representation
 
 Choose a zero-based row of the [ordered character table](hecke-f4.md).

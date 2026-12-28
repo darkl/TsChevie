@@ -62,6 +62,17 @@ continues to support all groups in one module graph. Loading it on the
 same page as the picker can load all its providers immediately. Native
 browsers follow static imports even if the page reads only one named export.
 
+For [indexed Hecke representations](hecke-representations.md), import
+`heckeRepresentation` from `tschevie/hecke/representation` and use
+`tschevie/hecke/algebra` for the parent. With ESM code splitting, the
+focused entry keeps the graph catalogs out of the initial load. It still
+includes the character-table code for synchronous `character()` calls.
+The installed esbuild check follows every static dependency for this
+entry and the equivalent named imports from `tschevie/hecke` and `tschevie`.
+It verifies that all three defer the graph catalogs and keep the six E₇
+and 42 E₈ data blocks in separate lazy chunks. Importing the synchronous
+`irreducibleWGraph` as well brings in the F₄ and E₆ catalog.
+
 ## Build without an application bundler
 
 Run the following commands in a source checkout.
