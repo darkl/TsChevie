@@ -1,9 +1,10 @@
 \title[Individual character values in odd characteristic, I]{Individual character values in odd characteristic\\[3pt]
 I. Isometries and similitudes}
 \begin{abstract}
-Given a rational Jordan class and an ordinary irreducible of a classical
-group, we seek the value of the specified character, including its order
-among constituents of a restriction or extensions to a second component.
+We determine ordinary character values on marked rational Jordan
+classes of classical groups in odd characteristic. We keep track of
+which constituent of a restriction or extension to a second component
+is being evaluated.
 For linear and unitary groups a determinant Fourier coefficient reduces
 to one ordinary character in smaller dimension. For symplectic and
 orthogonal groups we continue the ordered comparison of Waldspurger
@@ -14,22 +15,37 @@ heights and transfer a connected fork difference to an individual
 extension. The formulas include nonuniform rows and mixed classes.
 \end{abstract}
 \maketitle
+\tableofcontents
 \section{Introduction}
-Our goal was to build a library for symbolic evaluation of irreducible
-characters of finite classical groups and their variants on arbitrary
-rational conjugacy classes. In pursuing it we encountered a number of
-statements whose explicit forms or proofs we could not locate in the
-literature. They have a common feature. A calculation on a larger group,
-or in a more convenient basis of class functions, gives a sum of
-characters. The difficulty is to recover the value of one summand.
+A character can be easy to compute on a larger group and difficult
+to identify on a subgroup of index two. Restriction gives the sum
+of two rows. On the classes where the rows differ, interchanging
+them changes a sign. An ordering on one such class has consequences
+on all the others. We determine these signs by following the action
+of a rational transporter on a local system. For similitudes the
+transporter may exchange two spaces which are defined only over
+an extension of the ground field.
 
 Here is a first example. On a regular unipotent of $\SL_2(q)$, $q$
 odd, the restriction of the $\GL_2(q)$ principal series induced from $1,\kappa$
 has value one, where $\kappa$ is the quadratic character. Its two
 constituents can have nonreal values. Even the choice of which one
 has positive imaginary part, when the values are nonreal, depends
-on the rational class. An additive character fixes a simultaneous
-order on all classes. The determinant calculation of
+on the rational class. More precisely, for a fixed nontrivial
+additive character $\psi$ put $g=\sum_{a\ne0}\kappa(a)\psi(a)$.
+On $\left(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\right)$,
+$t\ne0$, one order gives $(1\pm\kappa(t)g)/2$.
+Indeed the upper unipotent subgroup acts in the principal series
+as a regular representation plus one trivial character, by its
+two orbits on the projective line. Each constituent contains the
+trivial character once by Frobenius reciprocity with the inducing
+Borel character and the total multiplicity two. Conjugation by the
+diagonal torus of $\SL_2$ has two orbits on nontrivial additive
+characters. A diagonal element of nonsquare determinant exchanges
+the constituents and the orbits. Summing $\psi(at)$ over one orbit
+and adding one gives the stated formula. Labelling the first orbit
+by the squares therefore orders the two whole rows.
+The determinant calculation of
 Section~\ref{sec:det} generalizes this observation to self-twists of
 any order. It is also used for points on a central quotient which
 have no rational lift to the special group.

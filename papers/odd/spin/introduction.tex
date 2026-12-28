@@ -14,6 +14,7 @@ keeps the covering sign and extends to the second rational coset of
 a split half-spin quotient.
 \end{abstract}
 \maketitle
+\tableofcontents
 
 \section{The character to be evaluated}\label{sec:labels}
 A principal difficulty in computing character values of finite spin
@@ -33,15 +34,15 @@ norm fixes the lift and interchanges the characters.
 The centralizer of a commuting unipotent can destroy this
 argument.
 
-Our interest in these comparisons arose from the problem of symbolic
-evaluation on supplied rational classes. We wanted to specify a
-character by a semisimple parameter, a unipotent label and finite
-ordering data. The regular embedding and Jordan decomposition
-theorems supply the orbits and their sizes. We give the functions
-which separate their members. Orders fixed by a choice of reference
-class are internal labels throughout. The problem of recognizing
-classes from matrices, or identifying a printed table with no
-specified marks, is separate.
+The regular embedding and Jordan decomposition theorems supply
+orbits of characters and their sizes. To separate the members we
+keep a sum and a difference. They have different inducing data.
+The central problem is to compare their rational origins. A change
+of representative can act simultaneously on the primitive forms and
+on the lift to the Clifford group. We determine this joint action
+and give a common choice of origins for the contributing Levi
+subgroups. The resulting order is relative to a reference class.
+Comparisons with a printed table require its corresponding reference.
 
 \subsection{The reduction}
 Let $q$ be any odd prime power, $G=\mathrm{Spin}_N(q)$ in type B
@@ -197,12 +198,47 @@ odd chains the test for a nonzero difference is
  \text{positive chains have sign }\sigma,\qquad
  \text{negative chains have sign }\omega\sigma .
 \end{equation}
-Indeed negate any two chains. Covariance by their product must
-agree with the covering character on the change of lift.
-On the distinct-chain classes used below these even products
-generate all components of the proper vector stabilizer, the
-remaining radical being unipotent. In particular this checks
-consistency of marks on such orbits.
+Here and throughout this is a necessary condition on the support.
+The following elementary calculation explains why the lift and
+the spinor character must be retained together in a residual term.
+
+\par\smallskip\noindent\textbf{Change of a proper completion.}
+Take a rational lift $x$ of the argument and a difference $\Delta$
+interchanged in sign by the nonsquare spinor coset, with
+$\Delta(zx)=\omega\Delta(x)$. A rational proper isometry $g$ acts
+by conjugation through either geometric spin lift. The lifts differ
+by $z$, and the Lang discrepancy of either is central, so this
+conjugation preserves rational points. In the proper vector
+centralizer of the projected argument write
+$\widetilde g x\widetilde g^{-1}=z^{b(g)}x$. The map $b$ to
+$\Z/2$ is a homomorphism by centrality. Hence
+\[
+       \Delta(x)\ne0\quad\Longrightarrow\quad
+              \eta(g)\omega^{b(g)}=1 .
+\]
+Conversely, triviality of this product on the stabilizer is exactly
+what makes transport of a given signed value independent of the
+proper completion. Two completions differ by such a stabilizer
+element, so their transported values differ by this product.
+It does not assert that the given value is nonzero.
+
+For clarity restrict to the two sign spaces and suppose first
+that their odd parts are distinct within each space. Write $a_i$
+for the primitive signs and $\epsilon_i=1$ on a negative chain,
+$0$ on a positive one. On negating two odd chains the product is
+$a_i a_j\omega^{\epsilon_i+\epsilon_j}$. Indeed the spinor sign
+is the product of the two determinants and the lift changes by
+the parity of the negative reversals. Triviality for every pair
+means exactly that the $a_i\omega^{\epsilon_i}$ have a common
+value, proving \eqref{eq:joint-sign}. These pairs generate the
+component group in the proper vector centralizer. The unipotent
+radical has odd order on rational points, and the factors on
+even lengths are symplectic. The latter lift through the spin
+isogeny by simple connectedness and commute with $x$ by
+connectedness. Thus neither contributes a further obstruction.
+With repetitions, the same test applies to orthogonal lines in
+each odd multiplicity space. Centralizers on the free primary
+spaces must also be checked, as in Section~\ref{sec:paired}.
 
 \subsection{Local induction and central maps}\label{sec:local}
 Throughout, the local data required are the generalized Green

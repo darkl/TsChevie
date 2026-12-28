@@ -868,10 +868,12 @@ larger primitive sign negative.
 primitive signs. For a single pure orientation use
 \eqref{eq:core-mark} on the two patterns.
 \end{enumerate}
-In these conventions the extra transported scalar is one.
-Keep the residual value, including the volume or diagonal scalar,
-the scalar characters on the blocks, the regular traces and the
-local flag comparisons. If one seed is empty but its space is
+In these conventions the ratio of the transported inducing
+reference to the reference obtained by the ordered completion
+is one on every contributing position. The residual value still
+contains its volume or diagonal scalar. The block characters,
+regular traces and local flag comparisons remain in the product.
+If one seed is empty but its space is
 occupied, its first family is positive and the second negative.
 The second position has the additional factor $\omega$.
 \end{prop}
@@ -903,9 +905,13 @@ with the chosen residual lift gives the reference at every
 scalar position. Changing a proper completion on a nonempty
 seed by one chain reversal corrects the determinant as in
 Proposition~\ref{prop:chain-frame}. The remaining ambiguity
-uses an even number of chain reversals. By \eqref{eq:joint-sign}
-their spinor character times the covering character on the
-change of lift equals one.
+uses an even number of chain reversals. If $a$ positive chains
+and $b$ negative chains are reversed, the sign of the transporter
+is $\sigma^{a+b}\omega^b$ by \eqref{eq:joint-sign}, and the
+change of lift contributes $\omega^b$. Their product is one.
+This argument compares the completions of the same end. When
+there is no residual chain at one end, one must compare two
+positions instead.
 
 In B the odd positive space has primitive sign one on the
 support, since the paired and negative determinants are square.

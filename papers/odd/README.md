@@ -15,7 +15,9 @@ Part II starts with the evaluation theorem. Sections 2–3 separate the type A f
 
 The [characteristic-two outer orthogonal calculation](../even/README.md) gives the nonsplit Green traces and the nonprincipal coefficients of the ordered extensions in Theorems 7.1 and 8.1. Its Section 10 separates the connected graph twist, the outer coset and the scalar factor of a similitude.
 
-For a joint reading, start with the central-image calculation in I, §2, and the conversion of primitive forms in I, §6.2. Part II, §§7–8, constructs a common frame for the ordinary sums, the differences and the subgroup tests. Section 13 compares the two killed volumes on a nonlifting class. The end of §15 checks both central images in dimension four by the two rank-one models.
+For a joint reading, start with the central-image calculation in I, §2, and the conversion of primitive forms in I, §6.2. The end of I, §9, explains which comparisons change in characteristic two.
+
+In II, §1.2, the change of a proper completion acts on both the spinor sign and the Clifford lift. Sections 7–8 construct the common frame for the ordinary sums, differences and subgroup tests. Propositions 8.5–8.6 separate the residual value from the diagonal action. On the nonlifting coset, Proposition 13.5 compares the two killed volumes and Corollary 13.6 gives the resulting parity in terms of the removed pairs and the quotient. The end of §15 checks both central images in dimension four by the two rank-one models.
 
 ## Longer proofs and supplementary calculations
 
