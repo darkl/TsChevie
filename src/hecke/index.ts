@@ -36,6 +36,12 @@ export {
 } from './characters/HeckeCharacterTable.js';
 export type {
   HeckeCharacterParameter,
+  HeckeFactorParameter,
+  HeckeFactorOptions,
+  HeckeProductParameter,
+  HeckeTableIndex,
+  HeckeCharacterRow,
+  HeckeClassColumn,
   HeckePartitionParameter,
   HeckeBipartitionParameter,
   HeckeEvenSignedParameter,

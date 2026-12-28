@@ -175,7 +175,7 @@ it('preserves minimal class words in a reordered simple-root frame', () => {
   }
 });
 
-it('supports the trivial group and rejects reducible inputs', () => {
+it('supports the trivial group and the two commuting A1 factors', () => {
   const trivial = api.heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter([])));
   expect(trivial.rowParameters).toEqual([{ family: 'A', partition: [1] }]);
   expect(trivial.classWords).toEqual([[]]);
@@ -184,7 +184,7 @@ it('supports the trivial group and rejects reducible inputs', () => {
     [2, 0],
     [0, 2],
   ]);
-  expect(() => api.heckeCharacterTable(new api.HeckeAlgebra(W))).toThrow(/provider|type-A/);
+  expect(api.heckeCharacterTable(new api.HeckeAlgebra(W)).family).toBe('product');
 });
 
 it('returns immutable cached traces without constructing standard or C-prime basis elements', () => {

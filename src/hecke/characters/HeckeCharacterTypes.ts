@@ -211,8 +211,8 @@ export interface HeckeE8ClassParameter {
   readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 20 | 24 | 30;
 }
 
-/** Root choices for exact character traces; other families retain their native conventions. */
-export interface HeckeCharacterTableOptions {
+/** Splitting choices for one connected Cartan component. */
+export interface HeckeFactorOptions {
   /**
    * G2 hint r with r^2=abcd for the two generator root pairs (a,b),(c,d).
    * Native equal/cubic determinant-product conventions take precedence. Other
@@ -235,8 +235,18 @@ export interface HeckeCharacterTableOptions {
   readonly rootParameter?: MultivariateInput;
 }
 
-/** Family-tagged labels; narrow family before reading partitions or split indices. */
-export type HeckeCharacterParameter =
+/** Root choices for a connected table or the factors of a direct product. */
+export interface HeckeCharacterTableOptions extends HeckeFactorOptions {
+  /**
+   * One entry per connected component, in algebra.group.cartantype order.
+   * Each entry overrides the corresponding top-level root defaults. Use {}
+   * for a component that needs no override. The empty diagram takes [].
+   */
+  readonly factors?: readonly HeckeFactorOptions[];
+}
+
+/** One connected label, including the established type-A label for the unit. */
+export type HeckeFactorParameter =
   | HeckePartitionParameter
   | HeckeBipartitionParameter
   | HeckeEvenSignedParameter
@@ -250,6 +260,38 @@ export type HeckeCharacterParameter =
   | HeckeE7ClassParameter
   | HeckeE8CharacterParameter
   | HeckeE8ClassParameter;
+
+/** A direct-product label in the identified order of the connected diagrams. */
+export interface HeckeProductParameter {
+  readonly family: 'product';
+  readonly kind: 'character' | 'class';
+  /** Zero-based positions in the factor tables. The last index varies fastest. */
+  readonly indices: readonly number[];
+  /** Native labels in the same order, retaining split indices and root conventions. */
+  readonly factors: readonly HeckeFactorParameter[];
+}
+
+/** Family-tagged labels of single factors and arbitrary direct products. */
+export type HeckeCharacterParameter = HeckeFactorParameter | HeckeProductParameter;
+
+/** Zero-based safe integer, exact bigint, or tuple of zero-based factor positions. */
+export type HeckeTableIndex = number | bigint | readonly number[];
+
+/** Metadata for a single character without constructing a complete product axis. */
+export interface HeckeCharacterRow {
+  readonly label: string;
+  readonly parameter: HeckeCharacterParameter;
+}
+
+/** Metadata for one conjugacy class in the original ambient frame. */
+export interface HeckeClassColumn {
+  readonly label: string;
+  readonly parameter: HeckeCharacterParameter;
+  readonly word: Word;
+  readonly centralizer: bigint;
+  readonly classSize: bigint;
+}
+
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */
@@ -263,9 +305,9 @@ export interface HeckeSchurProvider {
 
 /** Internal family boundary: metadata and lazy exact traces, independent of the public facade. */
 export interface HeckeCharacterProvider extends HeckeSchurProvider {
-  readonly family: HeckeCharacterParameter['family'];
-  readonly rowParameters: readonly HeckeCharacterParameter[];
-  readonly columnParameters: readonly HeckeCharacterParameter[];
+  readonly family: HeckeFactorParameter['family'];
+  readonly rowParameters: readonly HeckeFactorParameter[];
+  readonly columnParameters: readonly HeckeFactorParameter[];
   readonly rowLabels: readonly string[];
   readonly columnLabels: readonly string[];
   readonly classWords: readonly Word[];
