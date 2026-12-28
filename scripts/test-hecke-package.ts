@@ -3,8 +3,8 @@ import { verifyInstalledPackage } from './test-package.ts';
 
 // Check both entry points in a fresh package installation, with all declaration contracts.
 const family = process.argv[2];
-if (family !== 'E7' && family !== 'E8') {
-  throw new RangeError('Expected E7 or E8');
+if (family !== 'E7' && family !== 'E8' && family !== 'products') {
+  throw new RangeError('Expected E7, E8 or products');
 }
 await withInstalledPackage((consumer, pack) =>
   verifyInstalledPackage(consumer, pack, 'test/package-hecke-' + family.toLowerCase() + '.ts'),

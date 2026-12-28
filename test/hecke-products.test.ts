@@ -198,6 +198,34 @@ it('preserves split D4 signs and reordered generator embeddings next to a G2 com
   expect(T.value([0, 4], [plus, 3]).equals(T.value([0, 4], [minus, 3]))).toBe(false);
 });
 
+it('combines F4 long and short reflections with E6 and the E7 central lift', () => {
+  const W = group([new api.Coxeter('F', 4), new api.Coxeter('E', 6), new api.Coxeter('E', 7)]);
+  const a = P.variable('a'),
+    b = P.variable('b'),
+    v = P.variable('v');
+  const H = new api.HeckeAlgebra(W, [
+    [x, -1],
+    [x, -1],
+    [y, -1],
+    [y, -1],
+    ...Array.from({ length: 6 }, () => [a, b] as const),
+    ...Array.from({ length: 7 }, () => [v.pow(2), -1] as const),
+  ]);
+  const T = api.heckeCharacterTable(H, { factors: [{}, {}, { rootParameter: v.neg() }] });
+  expect(T.factorSizes).toEqual([25, 25, 60]);
+  expect(T.column([11, 15, 31]).word).toEqual([0, 4, 16]);
+  // There are respectively 12 long, 36 and 63 positive roots.
+  expect(T.column([11, 15, 31]).classSize).toBe(12n * 36n * 63n);
+  expect(T.column([16, 15, 30]).classSize).toBe(12n * 36n);
+  const row = [4, 3, 58];
+  expect(T.value(row, 0n).equals(2 * 6 * 512)).toBe(true);
+  // The E6 reflection module has eigenvalue multiplicities 5 and 1.
+  // On the ordered E7 row the central word acts by the chosen root to power 63.
+  const tail = a.mul(5).add(b).mul(v.neg().pow(63)).mul(512);
+  expect(T.value(row, [11, 15, 30]).equals(x.mul(2).mul(tail))).toBe(true);
+  expect(T.value(row, [16, 15, 30]).equals(y.sub(1).mul(tail))).toBe(true);
+});
+
 it('keeps independent E8 choices and root-free entries without materializing a product matrix', () => {
   const E = new api.Coxeter('E', 8);
   const W = group([E, E]);

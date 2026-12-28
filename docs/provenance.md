@@ -1393,3 +1393,30 @@ the metadata, trace tuples, sign-twist rule, column scaling and Schur
 products. The raw fixture and runtime tables share these sources. The
 ordinary specialization has a separate check using Weyl characters
 constructed from the reflection representation and root stabilizer.
+
+## Direct products of Hecke and Weyl tables
+
+The [product conventions](hecke-products.md) follow MIT Chevie.jl,
+revision `a0a6890387c924be4e12cf6857c9ede87456be10`, copyright
+2025 Jean Michel and contributors. The package preserves the license
+in `LICENSES/Chevie.jl.txt`.
+
+- [Cartesian indices](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Util.jl#L59-L81)
+  place the last component fastest. TsChevie uses zero-based indices.
+- [Class-word transport](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L875-L890)
+  and [class products](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L933-L955)
+  specify the generator embeddings, concatenation and class sizes.
+- [Table products](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1180-L1193)
+  and [ordinary Weyl tables](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1227-L1233)
+  give the Kronecker order, comma-separated names and centralizer products.
+  The empty product has value one. TsChevie keeps its existing type-A
+  unit labels.
+- [Hecke tables](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L518-L536)
+  restrict the ordered parameters and roots to each diagram.
+  [Schur elements](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1340-L1345)
+  multiply over factors in [character order](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1377-L1378).
+
+These are source-level comparisons. The TypeScript implementation reuses
+the connected providers and selects entries by exact mixed-radix indices.
+The [product checks](oracles.md#direct-product-table-checks) distinguish
+independent identities from comparisons with those providers.

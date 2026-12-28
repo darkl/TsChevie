@@ -80,8 +80,8 @@ rational, polynomial, repeated-root, zero and group-algebra controls. The four
 direct q=0 split-entry discrepancies are retained separately from exact generic
 specialization. Independent controls pin the two parabolic orientations,
 general-root split differences, zero second roots, reordered D₆ frames and
-lazy D₁₀ metadata. D₃ uses the A₃ provider; reducible D₂ character tables remain
-a separate provider gap. See the [D guide](hecke.md#type-d-character-tables).
+lazy D₁₀ metadata. D₃ uses the A₃ provider and D₂ uses the A₁ × A₁
+[product table](hecke-products.md). See the [D guide](hecke.md#type-d-character-tables).
 
 G₂ character tables retain all six exceptional rows and native class labels,
 with independent reflection parameters over an exact splitting Laurent ring.
@@ -91,9 +91,9 @@ compare 504 class entries (696 terms) and 1,008 complete basis-word traces
 (1,566 terms), including general ordered roots, rational/normalized parameters,
 explicit polynomial roots, zero, repeated-root and group specializations.
 Independent matrix quadratic/braid checks, ordinary orthogonality, root-frame
-transport and separate-generator homogeneity pass. Bare independent parameters
-whose determinant product has no rational Laurent square root require a
-coefficient extension, represented here by independent squared variables.
+transport and separate-generator homogeneity pass. For bare independent
+parameters, 32 entries are available in the base ring. The other four
+need a determinant-product square root, available with squared variables.
 See the [G₂ guide](hecke.md#g₂-character-tables).
 
 F₄ character tables retain all 25 native rows and class columns in the paired
@@ -175,6 +175,17 @@ boundaries. The ordered specialization agrees with an independent
 reflection-ring construction of the Weyl characters. Tests verify the
 reflection and longest-element formulas row by row and the symbolic
 standard-trace identity on every class word.
+
+### Direct products of Hecke and Weyl tables
+
+[Product tables](hecke-products.md) cover disconnected finite crystallographic
+diagrams, including repeated factors, interleaved generators, unequal
+parameters and independent splitting choices. Generic traces and Schur
+elements multiply, as do ordinary Weyl values at (1,−1). Exact tests include
+both orthogonalities for B₂ × G₂, a two-variable standard-trace identity
+for A₂ × A₁, ordered split D rows, and individual entries beyond the
+JavaScript array limit. Single-entry operations still require each connected
+factor's metadata. Full arrays require enough memory for the requested axes.
 
 ## Full unitary class catalog
 

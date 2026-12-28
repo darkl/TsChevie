@@ -862,3 +862,14 @@ pools live in `e7/data/` and `e8/data/`.
 The source readers in `scripts/oracles/` interpret the different E₇ and
 E₈ tuple rules before separating even and odd powers. Runtime modules
 import no fixtures, filesystem or Julia tooling.
+
+## Direct product tables
+
+`src/hecke/characters/products/ProductCharacterProvider.ts` matches
+connected diagrams to the original generator frames, selects local root
+choices and composes metadata, traces and standard-trace Schur elements.
+`products/TableIndex.ts` converts flat and component indices and stores
+sparse product entries until a full array is requested.
+`CharacterValueCache.ts` shares individual connected entries with the
+immutable trace matrix for A, B/C, D, G₂, E₇ and E₈.
+See the [direct product guide](hecke-products.md) for the public methods.

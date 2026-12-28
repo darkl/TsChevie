@@ -44,7 +44,7 @@ q^3; q^2 + q; 1
 | `tschevie`           | The full API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                        |
 | `tschevie/coxeter`   | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                           |
 | `tschevie/rootdata`  | [Root data, Frobenius and rational tori](docs/root-data.md), [torus intersections](docs/torus-intersection.md)                               |
-| `tschevie/hecke`     | [Hecke bases, cells and character tables](docs/hecke.md), [Schur elements](docs/hecke-schur.md)                                              |
+| `tschevie/hecke`     | [Hecke bases, cells and character tables](docs/hecke.md), [direct products](docs/hecke-products.md), [Schur elements](docs/hecke-schur.md)   |
 | `tschevie/unipotent` | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md) |
 
 ## Find a character value

@@ -1,9 +1,11 @@
 # Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A, type-B/C, type-D, G₂, F₄, E₆, E₇ or E₈ Hecke algebra. The same data are available as
-`heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
-row independently. All three follow the character table's `rowParameters` and `rowLabels` order.
+trace of a type-A, type-B/C, type-D, G₂, F₄, E₆, E₇ or E₈ Hecke algebra
+or any [direct product](hecke-products.md#exact-traces-and-schur-elements)
+of these factors. The same vector is available as `heckeCharacterTable(H).schurElements`.
+Use `table.schurElement(row)` for a single row. All three follow the
+character table's `rowParameters` and `rowLabels` order.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';
@@ -272,6 +274,11 @@ variables, rational coefficients and negative exponents. Zero or nonmonomial
 roots raise `RangeError` (both ordered pairs in B/C, G₂ and F₄); the character-table trace methods retain their existing
 parameter scope. A bad row index raises `RangeError` before arithmetic.
 The trivial group has the single Schur element 1.
+
+On a product, `table.schurElement([i, j])` multiplies row i of the first
+factor and row j of the second. Longer tuples follow `W.cartantype` order.
+Use flat `bigint` indices for large products. Each factor uses its own
+root pairs and the [specified conventions](hecke-products.md#independent-root-choices).
 
 ## Character expansion and specialization
 

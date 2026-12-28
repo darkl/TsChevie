@@ -6,8 +6,8 @@ multivariate Laurent polynomials, so independent unequal parameters remain
 symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
 an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
 left, right and two-sided cells and their preorders. `HeckeCharacterTable`
-provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces. Import from `tschevie`
-or `tschevie/hecke`.
+provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
+[direct products](hecke-products.md). Import from `tschevie` or `tschevie/hecke`.
 
 ## Quadratic and braid conventions
 
@@ -520,8 +520,8 @@ Split class 0 meets the first-end Aₙ₋₁ parabolic on generators `[0,2,3,...
 of the identified D frame; class 1 meets `[1,2,3,...]`. These indices transport
 with `classWords` to the caller's frame. For D₄ the `2+` constituent contains
 the trivial character on the first end; `2-` contains it on the other end.
-The low-rank D₃ identification uses the existing A₃ partition provider; D₂ is
-a reducible Coxeter input, as recorded in the coverage inventory.
+The low-rank D₃ identification uses the A₃ partition provider. D₂ uses the
+[direct product](hecke-products.md) of two independently parameterized A₁ factors.
 
 ### Restriction and split correction
 
@@ -602,16 +602,19 @@ that root sign exchanges the two-dimensional values while preserving labels.
 Independent squared parameters `(u²,-1)`, `(v²,-1)` give the generic splitting
 Laurent ring Q[u±¹,v±¹]. For bare independent parameters `(u,-1)`, `(v,-1)`,
 the required square root of uv lies in a coefficient extension; express that
-extension through independent squared variables before requesting the table.
+extension through independent squared variables for the full matrix.
 For label-compatible specialization of the default generic root r=uv, use
 u=w, v=-w and q=w². With the explicit hint r=-uv, use u=v=w instead. At w=1,
 both lifts give the ordinary table in its native character order. These
 specializations are checked coefficient by coefficient before numerical evaluation.
 
 An explicit polynomial root also supports nonmonomial parameter products.
-Metadata construction stays lazy, and a missing or invalid root is reported
-on first trace access. Equal parameters `(q,-1)` use r=-q, so the reflection
-row has trace q on `T_[0,1]`; at q=1 the table is the ordinary dihedral table.
+An explicit hint is checked on the first trace request. Without a square
+root, `value(i,j)` still evaluates all linear rows and columns 0, 1, 2
+and 4 of the two-dimensional rows. The four remaining entries and the
+full matrix require the root. Equal parameters `(q,-1)` use r=−q, so the
+reflection row has trace q on `T_[0,1]`. At q=1 this gives the ordinary
+dihedral table.
 
 The shared coefficient type remains an exact rational multivariate Laurent
 polynomial. The calculation uses the dihedral determinant and trace identities,
@@ -660,7 +663,8 @@ installed consumers read committed exact fixtures without Julia.
 | Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                      |
 | Character tables          | A, B/C and irreducible D in arbitrary rank, G₂ over a splitting Laurent ring, F₄ in independent long/short pairs, E₆ in a common ordered pair, E₇ and E₈ over their splitting Laurent rings. All use native labels and exact class-word lifts.    |
 | Schur elements            | A, B/C and irreducible D in arbitrary rank, G₂ with its character root choice, F₄ with independent long/short ratios, and E₆, E₇ and E₈ with a common ratio. All use nonzero monomial roots, the standard trace and lazy access by row or vector. |
-| Further layers            | Reducible table products, cell representations and characters, W-graphs, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                 |
+| Direct products           | Ordered character and class tuples, ambient words, traces and Schur elements for any combination of the supported components. Single positions accept tuples or exact flat indices.                                                               |
+| Further layers            | Cell representations and characters, W-graphs, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                           |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native
@@ -671,8 +675,8 @@ involutivity, Bruhat support and strictly negative normalized lower powers.
 
 The [E₆ guide](hecke-e6.md) describes the 25 native trace rows, transported
 class words and aligned Schur elements in a common ordered pair. The
-[parity inventory](chevie-parity.md) lists the remaining generic tables,
-cell representations, W-graphs and character-table operations.
+[parity inventory](chevie-parity.md) lists the remaining cell representations,
+W-graphs and character-table operations.
 
 ## E₇ character tables
 
@@ -689,3 +693,11 @@ words and all 112 Schur elements. The sign of r with r²=−ab affects
 96 entries across four degree-4096 rows. It can change only part of a
 trace when even and odd powers occur together. At formal q the other
 12,448 entries are available through `value(row, column)`.
+
+## Disconnected diagrams
+
+The [direct product guide](hecke-products.md) describes how to select
+character rows, conjugacy classes, traces and Schur elements without
+building the full matrix. Component order and generator embeddings come
+from `W.cartantype`, with the last component varying fastest. At the
+ordinary Weyl specialization use `heckeCharacterTable(new HeckeAlgebra(W, 1))`.

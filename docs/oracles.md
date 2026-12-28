@@ -4592,3 +4592,28 @@ labels and class words. It derives the ordinary characters using the
 reflection ring and induction from W(E₇). Tests check the entire ordered
 specialization, orthogonality, class orders, reduced lengths and both
 [determinant formulas](hecke-e8.md#independent-checks).
+
+## Direct product table checks
+
+The [pinned source](provenance.md#direct-products-of-hecke-and-weyl-tables)
+specifies how to combine factors. The product tests use exact identities
+and existing connected providers. They do not use a new Julia product fixture.
+
+- `test/hecke-product-invariants.test.ts` gives the full ordinary S₃ × C₂
+  table from the elementary characters. It checks both orthogonalities,
+  degree sums, class sizes and group-algebra Schur elements on B₂ × G₂.
+  For A₂ × A₁, multiplying the characters by the known fake degrees
+  x³, x+x², 1 and y, 1 clears the two Poincaré denominators. The sum
+  recovers the identity-coefficient trace on every class lift. Independent
+  G₂ root signs are also checked against the dihedral Schur formula.
+- `test/hecke-products.test.ts` tests transport against the separate
+  connected providers for all 900 traces of an interleaved C₂ × A₂ × A₁.
+  Mixed F₄ × E₆ × E₇ checks use the two F₄ reflection classes, E₆
+  eigenvalue multiplicities and the E₇ central lift. Further controls
+  cover D₂, D₄ split signs beside G₂, E₈ × E₈ root choices, the unit
+  and exact flat indices for 54 copies of A₁.
+- `test/hecke-product-entries.test.ts` checks sparse hook recursion, G₂
+  entries over the base ring and signed single-cycle formulas for
+  A₁₉ × B₁₂ × D₁₂. Only selected entries of large products are evaluated.
+- `npm run test:hecke-products-package` checks both installed imports and
+  the public declaration contracts after `npm run build`.

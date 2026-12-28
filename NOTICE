@@ -135,3 +135,8 @@ credits Jean Michel, March 1995. Copyright (C) 1994- The Chevie Team.
 Copyright (c) 2025 Jean Michel and contributors. The parameter adjustment
 and Schur normalization follow src/tbl/util.jl and src/tbl/exceptio.jl.
 See LICENSES/Chevie.jl.txt for the original notices and license.
+
+Direct product ordering, label and word transport, character tables and
+Schur conventions follow MIT Chevie.jl src/Util.jl, src/Chars.jl and
+src/HeckeAlgebras.jl. Copyright (c) 2025 Jean Michel and contributors.
+See LICENSES/Chevie.jl.txt for the original notices and license.

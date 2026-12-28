@@ -289,3 +289,34 @@ e8Character.bInvariant = 1;
 const absentE8Degree: typeof e8Degree = 512;
 // @ts-expect-error E8 class names are immutable.
 e8Class.name = 'A_0';
+
+const componentChoice: import('tschevie/hecke').HeckeFactorOptions = {
+  rootParameter: heckeParameter,
+};
+const directOptions: import('tschevie').HeckeCharacterTableOptions = {
+  factors: [{}, componentChoice],
+};
+const direct = new (await import('tschevie')).HeckeCharacterTable(
+  new (await import('tschevie/hecke')).HeckeAlgebra(new Coxeter('D', 2)),
+  directOptions,
+);
+const productSize: bigint = direct.size;
+const productShape: readonly number[] = direct.factorSizes;
+const position: import('tschevie').HeckeTableIndex = [1, 0] as const;
+const tensorRow: import('tschevie/hecke').HeckeCharacterRow = direct.row(position);
+const tensorClass: import('tschevie').HeckeClassColumn = direct.column(0n);
+const tensorTrace: typeof heckeParameter = direct.value(position, 1n);
+const tensorSchur: typeof heckeParameter = direct.schurElement([1, 1]);
+if (tensorRow.parameter.family !== 'product') {
+  throw new Error('Expected a product row');
+}
+const productLabel: import('tschevie').HeckeProductParameter = tensorRow.parameter;
+const componentLabel: import('tschevie/hecke').HeckeFactorParameter = productLabel.factors[0];
+// @ts-expect-error Product positions are immutable.
+productLabel.indices[0] = 1;
+// @ts-expect-error The factor list is immutable.
+productLabel.factors[1] = componentLabel;
+// @ts-expect-error Only flat indices may be bigints.
+direct.value([1n, 0], position);
+// @ts-expect-error Component choices are a single level in cartantype order.
+const nested: import('tschevie').HeckeFactorOptions = { factors: [] };
