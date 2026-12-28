@@ -111,17 +111,33 @@ separate trace semantics and existing synchronous API. The additive
 [Hecke coset facade](hecke-cosets.md) uses the same native ordinary axes
 with generic T-word traces and explicit preferred intertwiners.
 
-| Pinned operation                              | Current facade                                                                                | Domain or remaining work                                                              |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                                                     | All supported crystallographic families, products and rank zero                       |
-| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                | Exact rational values; integral virtual-character decomposition                       |
-| Internal character tensor products            | `WeylClassFunction.tensor`                                                                    | Pointwise ordinary product, retaining factorization                                   |
-| `fusion_conjugacy_classes`, `induction_table` | [Certified root embeddings, lazy fusion and branching](weyl-fusion.md)                        | Crystallographic reflection subgroups; general fusion searches remain open            |
-| Ordinary Weyl coset tables                    | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables) | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers |
+| Pinned operation                              | Current facade                                                                                                     | Domain or remaining work                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                                                                          | All supported crystallographic families, products and rank zero                                                                                |
+| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                                     | Exact rational values; integral virtual-character decomposition                                                                                |
+| Internal character tensor products            | `WeylClassFunction.tensor`                                                                                         | Pointwise ordinary product, retaining factorization                                                                                            |
+| `fusion_conjugacy_classes`, `induction_table` | [Root embeddings](weyl-fusion.md) and [certified arbitrary word maps](weyl-word-fusion.md), sharing lazy branching | All supported Weyl sources/targets; explicit kernels use deflation and induction. Table-only searches and non-Weyl table frontends remain open |
+| Ordinary Weyl coset tables                    | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables)                      | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers                                                          |
 
 The existing Harish–Chandra and Lusztig maps operate on finite reductive
 characters. They do not supply the ordinary Weyl subgroup operations in this
 table. Internal Weyl and family Fourier matrices serve their own algorithms.
+
+## General word-defined Weyl maps
+
+[`weylWordFusion`](weyl-word-fusion.md) checks Coxeter relations and exact
+image order on ambient roots, or verifies proposed inverse words on both
+presentations and both compositions. Generator images need not be reflections.
+It retains all native labels, supports products and transported frames, and
+requires injectivity by default. Explicit noninjective maps report their kernel;
+their adjoint averages over that kernel before induction from the image.
+
+The existing root-fusion contract is unchanged. Both kinds share one sparse
+class-map and branching implementation. An inverse certificate permits direct
+class fibers on huge isomorphism axes. No source or ambient group elements
+are enumerated; Schreier point orbits and class sums have independent bounds.
+Arbitrary non-Weyl or complex-valued table providers and table-only fusion
+searches are not supplied by this operation.
 
 ## Reflection-subgroup normalizers
 
@@ -141,10 +157,10 @@ groups remain outside this facade.
 
 ## Ordered remaining work
 
-1. Assess general table-fusion searches, nonreflection subgroup embeddings
-   and compatible coset fusion/twistings beyond the certified ordinary
-   [root-reflection interface](weyl-fusion.md). These need additional
-   constraints or explicit faithfulness and action certificates.
+1. Extend compatible coset fusion and twistings/subspets beyond the current
+   ordinary group maps. General table-only fusion searches and non-Weyl
+   finite-group/table frontends remain separate operations; compatible
+   class powers alone do not certify a homomorphism.
 2. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
 3. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.

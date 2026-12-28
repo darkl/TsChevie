@@ -12,18 +12,12 @@ export interface WeylFusionEntry {
   readonly target: bigint;
 }
 
-/** A certified reflection-subgroup embedding and its lazy class fusion.
- * Root images are actual target roots. Native source and target labels stay
- * fixed, including split D classes and all original generator frames. */
-export interface WeylClassFusion {
+/** Common lazy class map and its exact adjoint, for a certified homomorphism.
+ * For noninjective maps the adjoint first averages over the kernel. */
+export interface WeylClassMap {
   readonly source: WeylCharacterTable;
   readonly target: WeylCharacterTable;
-  readonly subgroupIndex: bigint;
-  /** Target root for each original source simple generator. */
-  readonly simpleRootImages: readonly number[];
-  /** Target root for every source root, in source.group.roots order. */
-  readonly rootImages: readonly number[];
-  /** Actual ambient reflection word for every source simple generator. */
+  /** Actual ambient word for each original source simple generator. */
   readonly generatorImages: readonly Word[];
   /** Explicit dense request; use image() when the source axis is large. */
   readonly images: readonly bigint[];
@@ -36,7 +30,7 @@ export interface WeylClassFusion {
   /** Source classes fusing to one target class. Fiber construction sums the
    * source class axis, with an inverse-word shortcut for group isomorphisms. */
   preimages(targetClass: WeylTableIndex, options?: WeylFusionOptions): readonly bigint[];
-  /** Pull an ordinary rational class function back along this embedding. */
+  /** Pull an ordinary rational class function back along this homomorphism. */
   restrict(value: WeylClassFunction): WeylClassFunction;
   /** Multiplicity of targetRow in induction of sourceRow. It equals the
    * restriction coefficient and sums only source classes, with an explicit bound. */
@@ -45,7 +39,43 @@ export interface WeylClassFusion {
     targetRow: WeylTableIndex,
     options?: WeylFusionOptions,
   ): bigint;
-  /** Push a source class function forward with exact centralizer weights.
+  /** Push a source class function forward with exact centralizer weights,
+   * averaging over the kernel when the map is not injective.
    * Evaluate only the requested target fibers, never the full target axis. */
   induce(value: WeylClassFunction, options?: WeylFusionOptions): WeylClassFunction;
+}
+
+/** A certified reflection embedding. Native labels and original frames stay fixed. */
+export interface WeylClassFusion extends WeylClassMap {
+  readonly subgroupIndex: bigint;
+  readonly simpleRootImages: readonly number[];
+  readonly rootImages: readonly number[];
+}
+/** Bounds for certifying arbitrary generator-word maps between Weyl groups. */
+export interface WeylWordFusionOptions {
+  /** Require kernel order one. Default true. False explicitly permits a general homomorphism. */
+  readonly requireInjective?: boolean;
+  /** Proposed inverse images of every target generator, in original source words.
+   * Both Coxeter presentations and both composite identities are checked.
+   * A verified inverse avoids the image-order chain and source class-fiber scans. */
+  readonly inverseGeneratorImages?: readonly Word[];
+  /** Maximum points in any Schreier orbit. Default 10000. */
+  readonly maximumObjects?: number | bigint;
+  /** Charged root-image work in certification. Default 10000000. */
+  readonly maximumOperations?: number | bigint;
+}
+/** A checked presentation plus image-order or explicit inverse certificate. */
+export interface WeylWordFusionCertificate {
+  readonly method: 'schreier-order' | 'inverse-words';
+  readonly operations: bigint;
+  readonly pointObjects: number;
+}
+/** General word-defined fusion; its source and target retain native Weyl tables.
+ * Source generators need not map to reflections. No raw table-only fusion is inferred. */
+export interface WeylWordFusion extends WeylClassMap {
+  readonly imageOrder: bigint;
+  readonly kernelOrder: bigint;
+  readonly imageIndex: bigint;
+  readonly isInjective: boolean;
+  readonly certificate: WeylWordFusionCertificate;
 }

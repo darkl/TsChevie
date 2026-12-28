@@ -139,8 +139,10 @@ requests obey the JavaScript array-length bound.
 See [provenance](provenance.md#embedded-weyl-fusion-and-branching) and
 [validation](oracles.md#embedded-weyl-fusion-checks) for exact sources and
 independent tests. Supported embeddings use actual target root reflections
-and the same paired Cartan matrix. Arbitrary nonreflection homomorphisms,
-free fusion searches and wider reflection-group domains remain separate
+and the same paired Cartan matrix.
+[Arbitrary generator-word maps](weyl-word-fusion.md) have a separate
+presentation and image-order certificate, including nonreflection embeddings.
+Table-only fusion searches and wider group/table domains remain separate
 work. [Preferred coset extensions](weyl-cosets.md) use an explicit based
 diagram action. A `RootDatumSubcoset`
 input does not supply a coset character extension.

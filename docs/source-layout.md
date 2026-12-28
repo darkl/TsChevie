@@ -227,12 +227,21 @@ ordinary scalar products and generic trace duality have different semantics.
 `ExceptionalClasses.ts` implements the pinned complete exceptional class
 keys, rejecting collisions; classical recognition reuses the signed-word
 algorithms. `fusion/Embedding.ts` checks paired Cartan entries and the full
-root action. `fusion/ClassFusion.ts` caches transported class images and
+root action and shares table-free subsystem construction with normalizers.
+`fusion/ClassMap.ts` caches transported class images and
 fibers, with inverse root transport for equal-order embeddings.
 `fusion/Factory.ts` loads the root machinery only when an embedding is
 requested. Restriction and induction return ordinary rational class
 functions; they do not load unrelated family catalogs or coset tables.
 See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
+
+`fusion/WordCertification.ts` checks arbitrary generator-word maps by their
+Coxeter presentations and exact image order, or by two verified inverse maps.
+`ClassFusion.ts` retains root-specific marks; `WordFusion.ts` retains kernel,
+image and certificate data. Both reuse the same class transport and adjoint.
+The generic bounded root-permutation work and Schreier order chain live in
+`coxeter/PermutationGroup.ts`, also used by the normalizer algorithms.
+The [word-map guide](weyl-word-fusion.md) states the kernel-averaging semantics.
 
 ## Reflection-subgroup normalizers
 
@@ -240,7 +249,7 @@ See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
 construction in `fusion/Embedding.ts`; no character values are loaded.
 `Parabolic.ts` uses an integral annihilator and dominant-face descent,
 then the standard-parabolic category. `PermutationWork.ts` supplies
-the common orbit/work bounds and exact Schreier order chain.
+local statistics and bounds through the shared permutation work counter.
 `SubsystemOrbit.ts` computes general root-set stabilizers through their
 conjugate-subsystem orbits. `Construction.ts` factors ambient components
 before either algorithm. `Normalizer.ts` retains full root actions,

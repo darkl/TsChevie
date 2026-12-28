@@ -1,3 +1,4 @@
+import { checkWordFusionBundle } from './browser/WordFusionBundle.ts';
 import { checkInverseBundle } from './browser/InverseBundle.ts';
 import { checkAsymptoticBundle } from './browser/AsymptoticBundle.ts';
 import { checkWeylBundle } from './browser/WeylBundle.ts';
@@ -345,6 +346,7 @@ await withInstalledPackage(async (consumer, pack) => {
   await checkWeylBundle(consumer);
   await checkAsymptoticBundle(consumer);
   await checkInverseBundle(consumer);
+  await checkWordFusionBundle(consumer);
   await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {
     const { sizes, files } = await namedBundle(consumer, path, bindings);

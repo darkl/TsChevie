@@ -1,7 +1,10 @@
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
 import { weylCharacterTable } from '../WeylCharacterTable.js';
 import type { WeylCharacterTable } from '../Types.js';
-import type { WeylClassFusion } from './Types.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import { checkedWord } from '../Words.js';
+import { resourceBound } from '../../characters/products/TableIndex.js';
+import type { WeylClassFusion, WeylWordFusion, WeylWordFusionOptions } from './Types.js';
 
 /**
  * Certify a reflection-subgroup embedding from actual target roots, one
@@ -45,4 +48,63 @@ export async function weylSubgroupFusion(
   const data = subgroupEmbedding(target.group, selection),
     source = await weylCharacterTable(data.group);
   return new EmbeddedFusion(source, target, data.embedding);
+}
+
+/** Certify an arbitrary generator-word map, then fuse its actual native classes.
+ * Generator images need not be reflections. Injectivity is required by default;
+ * requireInjective:false explicitly permits a kernel and the adjoint uses
+ * kernel averaging followed by ordinary subgroup induction.
+ * A proposed inverse is checked on both presentations and both compositions.
+ * @throws RangeError for invalid words, failed certificates or exceeded allowances. */
+export async function weylWordFusion(
+  source: WeylCharacterTable,
+  target: WeylCharacterTable,
+  generatorImages: readonly Word[],
+  options: WeylWordFusionOptions = {},
+): Promise<WeylWordFusion> {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new RangeError('Supply a Weyl word-fusion option record');
+  }
+  let requireInjective = true;
+  if (options.requireInjective !== undefined) {
+    if (typeof options.requireInjective !== 'boolean') {
+      throw new RangeError('requireInjective must be a boolean');
+    }
+    requireInjective = options.requireInjective;
+  }
+  const images = snapshotWords(generatorImages, source.group.rank.length, target.group.rank.length),
+    maximumObjects = resourceBound(options.maximumObjects, 10000n),
+    maximumOperations = resourceBound(options.maximumOperations, 10000000n);
+  let inverseGenerators: readonly Word[] | undefined;
+  if (options.inverseGeneratorImages !== undefined) {
+    inverseGenerators = snapshotWords(
+      options.inverseGeneratorImages,
+      target.group.rank.length,
+      source.group.rank.length,
+    );
+  }
+  const [{ certifyWordFusion }, { WordFusion }] = await Promise.all([
+    import('./WordCertification.js'),
+    import('./WordFusion.js'),
+  ]);
+  const data = certifyWordFusion(source.group, target.group, images, {
+    maximumObjects,
+    maximumOperations,
+    requireInjective,
+    inverseGenerators,
+  });
+  return new WordFusion(source, target, data);
+}
+function snapshotWords(images: readonly Word[], count: number, rank: number): readonly Word[] {
+  if (!Array.isArray(images) || images.length !== count) {
+    throw new RangeError('Supply one word image per original simple generator');
+  }
+  return Object.freeze(
+    Array.from(images, (word) => {
+      if (!Array.isArray(word)) {
+        throw new RangeError('Supply a word for each original simple generator');
+      }
+      return checkedWord(word, rank);
+    }),
+  );
 }

@@ -13,8 +13,16 @@ export type {
   WeylClassFunctionOptions,
 } from './Types.js';
 
-export { weylClassFusion, weylSubgroupFusion } from './fusion/Factory.js';
-export type { WeylClassFusion, WeylFusionEntry, WeylFusionOptions } from './fusion/Types.js';
+export { weylClassFusion, weylSubgroupFusion, weylWordFusion } from './fusion/Factory.js';
+export type {
+  WeylClassMap,
+  WeylClassFusion,
+  WeylFusionEntry,
+  WeylFusionOptions,
+  WeylWordFusion,
+  WeylWordFusionOptions,
+  WeylWordFusionCertificate,
+} from './fusion/Types.js';
 
 export { weylCosetCharacters, weylCosetTable } from './cosets/Factory.js';
 export type {

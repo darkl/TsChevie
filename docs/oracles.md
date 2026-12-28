@@ -4956,6 +4956,41 @@ No large Weyl group is enumerated. Native exceptional signature comparisons
 are source comparisons; the small conjugacy orbits and reflection-space
 restriction identity provide separate checks.
 
+## Word-fusion and branching checks
+
+`test/weyl-word-fusion-reference.test.ts` reuses the pinned
+`hecke-type-a-characters.json` ordinary S₄ values and native row/class metadata.
+It compares every restriction entry and adjoint multiplicity for the
+double-transposition C₂ and normal Klein-four embeddings. The source
+abelian characters are independently specified by their generator eigenvalues.
+These are exact ordinary character comparisons; no sampled polynomial fit
+or new Julia fusion export is claimed.
+
+A second oracle constructs all 24 natural permutations of four letters,
+without the production root action or class-map code. For every target class
+representative and source irreducible it computes the defining induced
+character conjugation sum directly. This independently checks the complete
+induced vectors for both genuinely nonreflection examples.
+
+`test/weyl-word-fusion.test.ts` checks failed Coxeter relations, nontrivial
+kernels with faithful generator orders, explicit kernel averaging and exact
+Frobenius reciprocity. It includes m=4 and m=6 dihedral branches, native split
+D labels, transported frames, products, rank zero and invalid/bounded inputs.
+The source S₁₀ diagonal in S₂₀ has image order 10!, and its restricted standard
+character is 2 standard + trivial, checked on every native source class by
+the independent fixed-point formula. No source or ambient elements are scanned.
+
+A verified inverse-word model on A₁³² computes individual class fibers and
+entrywise induction beyond the dense array limit with a zero class-sum
+allowance. Wrong inverses and mutable nested inputs are checked explicitly.
+Existing root branching and normalizer tests cover the shared implementations.
+
+`npm run test:weyl-word-fusion-package` verifies installed declarations,
+both old root and new word contracts, the kernel adjoint and ESM loading.
+Its lightweight production-bundle checks follow the actual initial and cold
+chunk closures, exclude unrelated providers and retain the existing core
+bundle budget. The [guide](weyl-word-fusion.md) has executable installed examples.
+
 ## Reflection-subgroup normalizer checks
 
 `test/weyl-normalizers-reference.test.ts` reuses all 21 exact ordinary

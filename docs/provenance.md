@@ -1764,6 +1764,38 @@ The [guide](weyl-fusion.md#restriction-induction-and-cost) proves the weighting
 and Frobenius reciprocity. These operations do not extend the domain to generic
 Hecke conjugacy or to preferred coset character extensions.
 
+## Word-defined Weyl fusion
+
+The [word-map facade](weyl-word-fusion.md) generalizes the existing root
+embedding interface while retaining its native ordinary Weyl axes.
+The pinned
+[`induction_table` in Chars.jl, lines 1859–1877](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1859-L1877)
+uses a class fusion and centralizer-weighted ordinary scalar products,
+with target characters indexing rows and source characters indexing columns.
+TsChevie keeps that orientation and computes requested entries lazily.
+CHEVIE's generic finite-group infrastructure belongs to its PermGroups
+dependency; this implementation does not claim its arbitrary table frontend.
+
+Finite Coxeter relations certify the proposed word homomorphism.
+The shared exact Schreier point-stabilizer chain certifies its image order
+on the faithful ambient roots. Kernel order then follows from the
+homomorphism theorem. A supplied inverse is checked against both finite
+presentations and both composite identities; it is not trusted as a mark.
+The guide gives these proofs and explains why matching class orders or
+power maps alone would be insufficient.
+
+The optional noninjective adjoint is an explicit extension: average over
+the kernel, then induce from the image. The class-sum formula and Frobenius
+reciprocity are proved in the guide, without assuming that the image has a
+reflection presentation or requesting its character table.
+
+Source comparisons use the unchanged pinned ordinary `groupValues` and
+native metadata in `hecke-type-a-characters.json`, rather than claiming a
+fresh native fusion export. Independent natural-permutation induction and
+large structural checks are detailed in the
+[validation inventory](oracles.md#word-fusion-and-branching-checks).
+The existing root-fusion, labeling and attribution contracts remain intact.
+
 ## Reflection-subgroup normalizers
 
 The [normalizer facade](weyl-normalizers.md) follows the actual pinned
