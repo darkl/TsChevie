@@ -166,9 +166,9 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    Nontrivial residual seeds and general embeddings of the inducing
    Levis still need compatible references.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
-   full quadratic mark determines the comparison. The independent
-   fourth-order transports and simple-image translation can still
-   require marked inputs.
+   full quadratic mark determines the comparison. The [central action
+   on simple-image lifts](e7-odd.md#rational-class-families) is also
+   computed. Fourth-order transports can still require marked inputs.
    A choice of primitive root, additive character or external generator
    fixes a convention.
 2. Check small-field orbit representatives in each residue branch and

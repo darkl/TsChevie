@@ -658,22 +658,24 @@ Call `nextComparison(pair)` after choosing charts. Record each answer
 as `pair.e7.answers[request.id]` and repeat until it returns `null`.
 The request gives the relevant return in `position`.
 
-On a simple-image origin, `pair.e7.lang` can supply the actual finite
-component transport. Use permutations in a common faithful action with
+On a fixed split simple-image origin, `translation.bit` gives the computed
+action on the two lifts of `translation.origin`. Zero preserves them and
+one exchanges them. The selector has already applied the action to
+`reference`. To check it, supply `pair.e7.answers.translation` or the
+finite component transport in `pair.e7.lang`. Use permutations in a common faithful action with
 letters starting at zero and products acting from left to right. Give
 `generators` of the component group upstairs, its `central` involution,
 the `cocycle`, the `frobenius` element acting by conjugation, the rational
 `transporter` and the `comparison` of the two origins. Omit the last only
 for coincident origins. The selector computes `oddE7LangTranslation`
-and uses the resulting bit. The [twisted conjugacy test](e7-odd.md#rational-class-families)
+and checks the resulting bit. The [twisted conjugacy test](e7-odd.md#rational-class-families)
 needs the finite action on the component group. The action on simple
 roots alone can lose the translation of the origin.
 
-| Request          | Input                                                                                                                                                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `e7-translation` | For this simple-image origin, does the central translator preserve (0) or exchange (1) its two diagonal lifts? Use the same bit for every family at this origin and point. The bit selects `reference` or `translation.exchanged`. |
-| `e7-lifting`     | Primitive signs on the two six-spaces, spinor sign and kernel translate of the lifting transport.                                                                                                                                  |
-| `e7-nonlifting`  | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport.                                                                                                                             |
+| Request         | Input                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| `e7-lifting`    | Primitive signs on the two six-spaces, spinor sign and kernel translate of the lifting transport.      |
+| `e7-nonlifting` | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport. |
 
 The two transports can both occur. Give their signs at the first lift
 before the scalar translation. On the common A₇ return, the selector
@@ -693,8 +695,7 @@ the kernel translate as well. Supply just the positions that contribute
 and use `nextComparison` to obtain any outstanding requests.
 
 For two active triples the selector derives `tripleComparison` from the
-full quadratic mark. Read it on `reference` or on `translation.exchanged`
-according to the translation bit. Neither an answer nor transport data
+full quadratic mark. Read it on `reference`. Neither an answer nor transport data
 is required. When the folded sum uses both triples, an explicit
 `pair.e7.answers.tripleComparison` is checked against the derived sign.
 

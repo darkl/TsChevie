@@ -21,7 +21,9 @@ export interface OddE7ClassFamily {
   readonly scalarPeriod: 1 | 2;
   /** Reference for the central translation test, only on a fixed split fibre of the simple image. */
   readonly origin: OddE7Column | undefined;
-  /** Resolve the column. Supply 0 if the transporter preserves the two diagonal lifts over origin, 1 if it exchanges them. */
+  /** At origin, 0 preserves the two diagonal lifts and 1 exchanges them. */
+  readonly translation?: 0 | 1;
+  /** Resolve the column. An explicit translation is checked against the action at origin. */
   column(translation?: 0 | 1): OddE7Column;
 }
 
@@ -111,7 +113,8 @@ function connected(d: OddE7Domain) {
 // If Ω fixes the connected column, conjugation returning zs to s
 // either fixes or interchanges the two G-lifts. Multiplying the Lang
 // cocycle by s reverses this test, because the transporter sends s to
-// zs. Pair adjacent marks rather than assigning an origin by convention.
+// zs. On an exchanged pair the two triple signs measure that action.
+// On a primitive support the central character measures it independently.
 function companion(c: OddE7Column, lookup: Map<string, OddE7Column>) {
   if (c.quadratic === undefined) {
     throw new Error('A fixed split orbit needs its quadratic mark');
@@ -132,7 +135,15 @@ function companion(c: OddE7Column, lookup: Map<string, OddE7Column>) {
   if (partner === undefined || !partner.split || origin === undefined) {
     throw new Error('Missing central translate of an E₇ diagonal lift');
   }
-  return { origin, partner, odd };
+  const sign = origin.tripleComparison ?? origin.primitiveSector;
+  if (
+    sign === undefined ||
+    (origin.primitiveSector !== undefined && origin.primitiveSector !== sign)
+  ) {
+    throw new Error('Inconsistent central translation on a fixed E₇ support');
+  }
+  const bit = ([0, 1] as const)[Number(sign < 0)];
+  return { origin, partner, odd, bit };
 }
 
 const connectedOrbits = new WeakMap<OddE7Domain, ReturnType<typeof connected>>();
@@ -204,19 +215,18 @@ function families(d: OddE7Domain, form: OddE7Form) {
           lift,
           scalarPeriod,
           origin: comparison?.origin,
+          ...(comparison !== undefined && { translation: comparison.bit }),
           column(translation?: 0 | 1): OddE7Column {
             if (comparison === undefined) {
               return c;
             }
-            if (translation === 0) {
-              return c;
+            if (translation !== undefined && translation !== comparison.bit) {
+              throw new RangeError('The central translation disagrees with the E₇ origin');
             }
-            if (translation === 1) {
+            if (comparison.bit === 1) {
               return comparison.partner;
             }
-            throw new RangeError(
-              'Supply the central translation bit at this family’s reference column',
-            );
+            return c;
           },
         }),
       );

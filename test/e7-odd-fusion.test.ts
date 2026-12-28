@@ -68,15 +68,33 @@ it.each([3, 5, 7] as const)(
   },
   180000,
 );
-it('keeps the central-translation bit separate from the two diagonal lifts in the simple image', () => {
-  const simple = oddE7Catalog({ form: 'simple', qMod12: 5 });
-  const coxeter = simple.classes.filter((c) => c.origin?.coxeter !== undefined);
-  expect(coxeter).toHaveLength(6);
-  expect(() => coxeter[0].column()).toThrow(/translation/);
-  for (const bit of [0, 1] as const) {
-    const indices = coxeter.map((c) => c.column(bit).coxeter);
+
+it('fuses the actual diagonal lifts under the central translator at every fixed origin', () => {
+  for (const qMod12 of [1, 3, 5, 7, 9, 11] as const) {
+    const simple = oddE7Catalog({ form: 'simple', qMod12 });
+    const fixed = simple.classes.filter((c) => c.origin !== undefined);
+    expect(new Set(fixed.map((c) => c.origin)).size).toBe(16);
+    for (const c of fixed) {
+      const root = c.origin!;
+      // The sole e=3 support among the fixed origins is D₄ on 53.
+      const exceptional = root.domain.type === 'A1+A1+D4' && root.label.startsWith('53,');
+      const bit = qMod12 % 4 === 3 && !exceptional ? 1 : 0;
+      expect(c.translation, root.domain.id + ' ' + root.label).toBe(bit);
+      expect(c.column()).toBe(c.column(bit));
+      expect(() => c.column(bit === 1 ? 0 : 1)).toThrow(/translation/);
+      const selected = c.column();
+      if (selected.halfSpin !== undefined) {
+        expect(selected.primitiveSector).toBe((qMod12 % 4 === 1 ? 1 : -1) * selected.quadratic!);
+      }
+      if (c.lift === 1) {
+        expect(selected.tripleComparison ?? selected.primitiveSector).toBe(1);
+      }
+    }
+    const coxeter = fixed.filter((c) => c.origin?.coxeter !== undefined);
+    expect(coxeter).toHaveLength(6);
+    const indices = coxeter.map((c) => c.column().coxeter);
     for (const j of [0, 1, 2, 3]) {
-      expect(indices.filter((i) => i === j)).toHaveLength(2 - ((j + bit) % 2));
+      expect(indices.filter((i) => i === j)).toHaveLength(2 - ((j + Number(qMod12 % 4 === 3)) % 2));
     }
   }
   const adjoint = oddE7Catalog({ form: 'adjoint', qMod12: 5 });

@@ -1,0 +1,182 @@
+\subsection{The primitive support and the central translator}\label{sector}
+
+We first determine which of the two staircase central characters
+can contribute at a rational class. This question precedes the
+ordering of either constituent. It also resolves the translation in
+Section~\ref{cent} on passing to \(P\). Throughout this subsection
+\(s,u\) are rational in \(G\), \(su=us\), with \(s\) semisimple
+and \(u\) unipotent. Use the full mark \(k(u)\) of
+Section~\ref{two-triples}, including the inducing scalar of
+\eqref{bterm}, with the same convention even when no triple occurs.
+
+\begin{proposition}\label{sector-test}
+On the primitive supports of types \(4,5,15\) in
+Proposition~\ref{support}, the staircase test of
+Section~\ref{spin} requires exactly
+\[
+                              \omega=\tau k(u).
+\]
+In a lifting position this is the product of the primitive
+signs on the two six-spaces. In a nonlifting position it is the
+negative of the sign on one six-space over \(\F_{q^2}\). This
+selects a central character, without asserting a nonzero sum of
+all induction terms.
+\end{proposition}
+
+\begin{proof}
+Use the \(D_6\) vector frame of Section~\ref{spin}. The regular
+\(A_3\)'s act on orthogonal six-spaces with partitions \(51\).
+In each six-space the primitive lines have equal determinant
+signs. Indeed the negative eigenspace in the lifting case has
+square determinant by the spinor test on the rational involution.
+The positive space then does also. In the exchanged case the
+two forms over the quadratic extension have the same determinant
+sign, which must be positive for the six-space. To see the last
+assertion, the form on the twelve-space is a field trace. Its
+determinant sign is that of the six-space over the extension
+times the sixth power of the trace discriminant sign. The
+twelve-space is split. For a single primitive line the exponent
+is one instead, giving the minus sign in the statement.
+Thus the required \(\omega\) is the determinant sign of the
+length-five multiplicity plane over the ground field, by
+\cite[Theorem 25.1 and \S29]{Cl}. A simultaneous scaling of
+the form does not affect this sign.
+
+For a regular pair project each \(A_3\) onto its two end nodes.
+In \(D_3\) these are the forks. On the vector space one passes
+to the perpendicular quotient of the invariant isotropic line
+at the top of the five-chain. This is the end-node Levi
+projection, of partition \(31\). With the skew Cayley coordinate
+\(X\) used in Section~\ref{two-triples} the primitive coefficient
+changes from \(f(v,X^4v)\) to
+\(f(Xv,X^2Xv)=-f(v,X^4v)\). Hence the determinant sign of the
+two three-chains is still \(\omega\), also when the chains
+are exchanged. Their primitive plane has Witt sign \(\tau\omega\).
+The saturation of the four forks is the \(D_4\) on these two
+four-spaces. Its vector frame is rational and the regular
+comparison of Section~\ref{two-triples} identifies this Witt sign
+with \(b_L(s'v')/q^2\). In types \(15,4\) an extra \(A_1\), when
+present, is perpendicular to the quartet and has ordinary Green
+function. For \(8\) in \(A_7\) take the unique parabolic of
+block sizes \(4,4\) at the regular element. Thus in all these
+cases \(k(u)=\tau\omega\) in the based position.
+
+\paragraph{The partition \(44\).}
+It matters here which open system occurs at the smaller orbit.
+Take a rational regular pair \(v\) in the standard \(4,4\) Levi,
+so that the ambient partition in \(A_7\) is \(44\). These choices
+meet every rational mark. Indeed the central element \(s\) generates
+the component group on this orbit by Proposition~\ref{support},
+and twisting by it is already possible in the connected Levi.
+Parabolically induce the product supported on regular pairs,
+with the quadratic mark of their four end nodes as value.
+Each contributing flag gives the same sign as the standard one.
+In the linear case a regular subspace with regular quotient
+is a free direct summand of rank one over
+\(\F_q[X]/(X^4)\) in a free module of rank two. Changes of
+basis commuting with \(X\) have determinant a fourth power,
+as seen on the four successive quotients. They preserve the
+quadratic mark. In the unitary case take the same argument over
+\(\F_{q^2}\) with the involution extending conjugation by
+\(X\mapsto-X\), and use totally isotropic summands.
+The isometry group is transitive on them. In fact, after
+multiplying \(X\) by a nonzero trace-zero scalar, it is
+self-adjoint. The pairing is the top coefficient of a
+unimodular Hermitian pairing over the truncated polynomial ring,
+obtained by testing against the four powers of this new variable.
+A primitive isotropic vector extends to a hyperbolic basis by
+choosing a partner pairing to one and subtracting half its norm
+times the first vector. The determinant of the residue isometry
+has norm one, and the full determinant is its fourth power.
+Thus the induced value has the sign of the projected quartet
+in both cases.
+
+We verify that the normalization of that value is positive
+times \(k(u)\). In the compressed two-letter block at field
+size \(T\), before the block permutation signs, the regular
+column is \((1,1)\) and the other is \(T(1+T,1-T)\).
+Hence the weights on the identity and transposition, with those
+signs removed, for projection to the regular column alone are
+\[
+                    A_T=(T-1)/(2T),\qquad B_T=(T+1)/(2T).
+\]
+By transitivity apply these weights inside the four-letter
+Green calculation. The signs removed on the inside and outside
+agree by Section~\ref{rule}. In the exchanged case the based
+permutation of two pairs is even. At \(22\) the ordinary
+four-letter Green entries at cycle types \(1111,211,22,4\)
+are, in the variable \(t\),
+\[
+              2t^2+3t+1,\qquad t+1,\qquad 2t^2-t+1,\qquad 1-t .
+\]
+Indeed the Green character at \(22\) is
+\(1+t\chi^{31}+t^2\chi^{22}\), by the Green polynomial
+expansion in \cite[Chapter III, \S\S6--7]{Mac}.
+Only these three shapes dominate \(22\), and their Kostka
+numbers there are one, so the monic Kostka polynomials are
+single powers. Denote the four entries by
+\(P_{1111},P_{211},P_{22},P_4\).
+The compressed shift is \(q^2\). In the split case the factor is
+\[
+ q^2(A_q^2P_{1111}+2A_qB_qP_{211}+B_q^2P_{22})(q)
+                       =q^3(q+1).
+\]
+In the unitary case the two blocks return over the quadratic
+extension and the outer substitution is Ennola's. This gives
+\[
+ q^2\big(A_{q^2}P_{22}(-q)+B_{q^2}P_4(-q)\big)=q^3(q+1).
+\]
+In particular no extra minus occurs at \(44\). Finally the
+regular pair for any other relative position is transported
+in the same finite orbit by Section~\ref{rule}. Its end-node
+scalar is unchanged by the relative lifts of
+Section~\ref{two-triples}. In the block interchange this can
+also be seen by taking the same intertwiner on the two
+four-chains and their end-node projections. This proves the
+formula for both positions.
+\end{proof}
+
+\begin{corollary}\label{central-bit}
+Suppose the component sending \(s\) to \(zs\) preserves the
+connected column and that this column splits into two \(G\)-classes.
+The transporter preserves the two diagonal lifts for sign \(+1\)
+and interchanges them for sign \(-1\), where the sign is
+\(t_I(u)t_J(u)\) if there are two active triples and
+\(\tau k(u)\) on a primitive support. The two tests agree on
+their intersection.
+\end{corollary}
+\begin{proof}
+Take a rational transporter acting on the based frame, by Lang
+in the connected centralizer. It cannot fix an active triple.
+Indeed the weight given by the half-sum of its roots restricts
+to a character on the centre of the centralizer, negative on
+\(z\). Fixing it would equate its values at \(s\) and \(zs\).
+Thus if a triple occurs there are two, exchanged by the
+transporter, by the extended-diagram calculation of
+Section~\ref{two-triples}. It carries the positive ambient
+finite orbit to itself. On each returned classical factor it
+carries the normalized open system to its counterpart. To check
+the latter assertion, it identifies the based inducing data,
+the relative reflection actions and the open terms in
+\eqref{green}. An inducing scalar cancels on dividing by the
+regular value. This also applies to the arm automorphism on
+\(D_4\), since the open character in each indicated block is
+unique. The new first sign is therefore the old second sign.
+Their product measures precisely the interchange.
+
+If no triple occurs, at least one ordinary difference is
+nonzero, since the two lifts are distinct and characters
+separate classes. The scalar translator excludes the central
+fibres and type \(3\) of Proposition~\ref{support} (in type
+\(3\) the two central translates have different semisimple
+orders). By that proposition and Section~\ref{small} only
+the primitive systems can contribute. In the notation of
+Section~\ref{spin}, \(z=h\) has the same image as the vector
+kernel \(a=hb\) on passage to half-spin. The central line
+twist is trivial on \(z\), so \eqref{half} has central sign
+\(\omega\), also after induction to \(G\). Proposition~\ref{sector-test}
+and \eqref{split} prove the assertion. At the common support
+of type \(4\) the first formula is also \(\tau k(u)\) by
+Theorem~\ref{two-signs}. Changing the cocycle by \(s\)
+negates the sign, in agreement with \(nsn^{-1}=zs\).
+\end{proof}

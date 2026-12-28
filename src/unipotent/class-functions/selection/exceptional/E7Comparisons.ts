@@ -28,6 +28,7 @@ export function markedReturn(c: OddE7Column): OrdinaryE7Return {
     ...(c.tripleComparison !== undefined && { tripleComparison: c.tripleComparison }),
     ...(coxeter !== undefined && { coxeter }),
     ...(halfSpin !== undefined && { halfSpin }),
+    ...(c.primitiveSector !== undefined && { primitiveSector: c.primitiveSector }),
   };
 }
 
@@ -73,8 +74,8 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
       );
     }
     translation = oddE7LangTranslation(e7.lang);
-  } else if (f.origin !== undefined) {
-    translation = ask(f.origin, 'e7-translation', 'translation', [0, 1] as const);
+  } else if (f.origin !== undefined && Object.hasOwn(answers, 'translation')) {
+    translation = consume('translation', [0, 1] as const);
   }
   const c = f.column(translation);
   if (e7.transports) {

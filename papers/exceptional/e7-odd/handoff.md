@@ -62,8 +62,10 @@ different unipotent class.
    multiplies the cocycle by $z$. Compare **twisted conjugacy classes**.
    Central multiplication sends $s$ to $zs$ and needs the full return
    of the unipotent mark. Use this second operation for $G\to P$,
-   and scalar translations for $C\to A$. A root permutation without
-   the translation of the origin in §2 loses signs.
+   and scalar translations for $C\to A$. On a fixed split column use
+   [the central action in §8.3](primitive-sector.tex) at the shared
+   origin to select the representative for $P$. A root permutation
+   alone loses signs.
 
 ## Parent computation
 

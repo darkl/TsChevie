@@ -54,14 +54,14 @@ function mark(entry: Family): OrdinaryE7Mark {
       ...(constituent !== undefined && { constituent }),
     };
   }
-  const reference = markedReturn(entry.column(0));
+  const reference = markedReturn(entry.column());
   const base = { kind: 'e7-column' as const, reference, lift: entry.lift };
-  if (entry.origin === undefined) {
+  if (entry.origin === undefined || entry.translation === undefined) {
     return base;
   }
   return {
     ...base,
-    translation: { origin: markedReturn(entry.origin), exchanged: markedReturn(entry.column(1)) },
+    translation: { origin: markedReturn(entry.origin), bit: entry.translation },
   };
 }
 
@@ -130,7 +130,7 @@ export function oddE7(group: OrdinaryOddE7Group): OrdinaryCharacterSelector {
       yield {
         ...describe(native),
         native,
-        label: native.column(0).label,
+        label: native.column().label,
         centralizerOrder: polynomial(native.centralizerOrder),
       };
     }

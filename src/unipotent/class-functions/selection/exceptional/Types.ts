@@ -66,6 +66,7 @@ export type OrdinaryE7Return = Pick<
   | 'triples'
   | 'quadratic'
   | 'tripleComparison'
+  | 'primitiveSector'
   | 'coxeter'
   | 'cubic'
 > & {
@@ -83,21 +84,19 @@ export type OrdinaryE7Mark =
       readonly kind: 'e7-column';
       readonly lift: 0 | 1;
       readonly reference: OrdinaryE7Return;
-      /** At a fixed split fibre, supply one translation bit per origin and projected point.
-       * Choose the reference for zero, the exchanged return for one. */
+      /** The computed central action at the shared origin. The reference is already resolved. */
       readonly translation?: {
         readonly origin: OrdinaryE7Return;
-        readonly exchanged: OrdinaryE7Return;
+        readonly bit: 0 | 1;
       };
     };
 
 /** One necessary comparison for an odd E₇ pair. Answer the ID on this selection only. */
 export interface OrdinaryE7ComparisonRequest {
   readonly id:
-    | 'translation'
     | `lifting.${'positive' | 'negative' | 'spinor' | 'lift'}`
     | `nonlifting.${'primitive' | 'spinor' | 'lift'}`;
-  readonly kind: 'e7-translation' | 'e7-lifting' | 'e7-nonlifting';
+  readonly kind: 'e7-lifting' | 'e7-nonlifting';
   readonly position: OrdinaryE7Return;
   readonly choices: readonly number[];
 }

@@ -18,6 +18,8 @@ export interface OddE7Column {
   readonly triples: readonly (readonly number[])[];
   /** Half-spin transports needed by the five primitive labels, on the lifting locus. */
   readonly halfSpin: 'lifting' | 'nonlifting' | 'both' | undefined;
+  /** Central character on the active primitive difference, on the lifting locus. */
+  readonly primitiveSector?: 1 | -1;
   /** Positive powers of the order-three component, starting at the inverse-stable mark. */
   readonly cubic?: 0 | 1 | 2;
   /** Power of the semisimple component from the Coxeter-cell origin in this coset. */
@@ -29,9 +31,13 @@ export interface OddE7Column {
 }
 
 function marked(item: OddE7Column, quadratic: 1 | -1): OddE7Column {
+  // The length-three primitive plane of the inducing D₄ has Witt
+  // sign k. Shortening both five-chains preserves its determinant.
+  const tau = ([1, -1] as const)[Number(item.domain.field.qMod12 % 4 === 3)];
   return Object.freeze({
     ...item,
     quadratic,
+    ...(item.halfSpin !== undefined && { primitiveSector: (tau * quadratic) as 1 | -1 }),
     ...(item.triples.length === 2 && { tripleComparison: relativeTripleSign(item, quadratic) }),
   });
 }
@@ -108,8 +114,8 @@ export function columnsOf(domain: OddE7Domain): readonly OddE7Column[] {
       }
       continue;
     }
-    if (triples.length === 2) {
-      throw new Error('Missing quadratic system for two active E₇ triples');
+    if (triples.length === 2 || halfSpin !== undefined) {
+      throw new Error('Missing quadratic system on a split E₇ support');
     }
     result.push(Object.freeze(item));
   }

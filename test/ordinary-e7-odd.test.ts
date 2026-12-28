@@ -141,55 +141,51 @@ it('selects the ordered cubic and S₃ fibres including characteristic three', (
   }
 }, 180000);
 
-it('requests the translation at the actual simple-image origin and uses it on that family only', () => {
-  const { p, row, column } = picker('simple', 5);
-  const { item, r } = row((r) => r.domain.type === 'E7' && r.label === 'χ1');
-  const { item: target, c } = column((c) => c.origin !== undefined && c.domain.dimension === 0);
-  const s = pair(item, target);
-  expect(target.marks).toMatchObject([
-    {
-      kind: 'e7-column',
-      translation: { origin: { label: c.origin!.label }, exchanged: { label: c.column(1).label } },
-    },
-  ]);
-  const prompt = reload(p.nextComparison(s));
-  expect(prompt).toMatchObject({
-    id: 'translation',
-    kind: 'e7-translation',
-    choices: [0, 1],
-    position: { label: c.origin!.label },
-  });
-  expect(() => p.expression(s)).toThrow(/translation/);
-  for (const translation of [0, 1] as const) {
+// Use an explicit finite C₄ with inversion, computing both possible
+// comparisons independently of the E₇ catalogue.
+it('selects the simple-image column intrinsically and checks a supplied Lang comparison', () => {
+  for (const qMod12 of [3, 5] as const) {
+    const { p, row, column } = picker('simple', qMod12);
+    const { item, r } = row((r) => r.domain.type === 'E7' && r.label === 'χ1');
+    const { item: target, c } = column((c) => c.origin?.coxeter === 0 && c.lift === 1);
+    const s = pair(item, target);
+    const bit = qMod12 === 3 ? 1 : 0;
+    expect(target.marks).toMatchObject([
+      {
+        kind: 'e7-column',
+        reference: { coxeter: bit, primitiveSector: 1 },
+        translation: { origin: { coxeter: 0 }, bit },
+      },
+    ]);
+    expect(p.nextComparison(s)).toBeNull();
+    const value = p.expression(reload(s)).value;
+    if (value.kind !== 'generic') {
+      throw new Error('Expected affine terms');
+    }
+    const expected = Array.from(r.expression(c.column(), { lift: c.lift }).terms, (t) =>
+      polynomial(t.coefficient),
+    );
+    expect(value.terms.items.map((t) => t.coefficient)).toEqual(expected);
     const r4 = [1, 2, 3, 0],
       one = [0, 1, 2, 3];
-    let cocycle = one;
-    if (translation === 1) {
-      cocycle = r4;
-    }
     const lang = {
       generators: [r4],
       central: [2, 3, 0, 1],
       transporter: [0, 3, 2, 1],
       frobenius: one,
-      cocycle,
+      cocycle: bit === 1 ? r4 : one,
     };
-    const transported = { ...s, e7: { lang } };
-    expect(p.nextComparison(transported)).toBeNull();
-    const marked = { ...s, e7: { answers: { translation } } };
-    expect(p.nextComparison(marked)).toBeNull();
-    const e = p.expression(reload(marked));
-    expect(p.expression(reload(transported)).value).toEqual(e.value);
-    const expected = Array.from(r.expression(c.column(translation), { lift: c.lift }).terms, (t) =>
-      polynomial(t.coefficient),
+    expect(p.expression({ ...s, e7: { lang } }).value).toEqual(value);
+    expect(p.expression({ ...s, e7: { answers: { translation: bit } } }).value).toEqual(value);
+    expect(() =>
+      p.expression({ ...s, e7: { lang: { ...lang, cocycle: bit === 1 ? one : r4 } } }),
+    ).toThrow(/translation/);
+    expect(() => p.expression({ ...s, e7: { answers: { translation: 1 - bit } } })).toThrow(
+      /translation/,
     );
-    if (e.value.kind !== 'generic') {
-      throw new Error('Expected affine terms');
-    }
-    expect(e.value.terms.items.map((t) => t.coefficient)).toEqual(expected);
+    expect(() => p.expression({ ...s, e7: { answers: { translation: 2 } } })).toThrow(/Invalid/);
   }
-  expect(() => p.expression({ ...s, e7: { answers: { translation: 2 } } })).toThrow(/Invalid/);
-}, 120000);
+}, 180000);
 
 function collect(p: OrdinaryCharacterSelector, s: OrdinarySelection, negative: readonly string[]) {
   const answers: Record<string, number> = {};

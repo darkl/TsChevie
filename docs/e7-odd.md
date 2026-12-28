@@ -122,10 +122,19 @@ the connected label halves the interval. On G it can simultaneously
 exchange the diagonal lifts, so keep the chosen m when using `lift`.
 For A and P the central scalar disappears. Take any admissible lift.
 
-In P a translating component can fix a split connected column. Then
-`family.origin` gives a reference column and `family.column(bit)` needs
-the action on its two G-lifts. Use 0 for preservation and 1 for exchange.
-Use the same bit for all families with that origin at the same point.
+In P a translating component can fix a split connected column. On this
+locus `family.translation` records the action at `family.origin`, with
+0 for preservation and 1 for exchange of its two G-lifts.
+`family.column()` returns the resolved representative. An optional bit
+in `family.column(bit)` checks the calculation.
+
+For two active triples the transporter exchanges the triples. The
+product of their signs detects its action on the lifts. On the primitive
+support use the central sign `primitiveSector`, equal to $\tau k$ with
+$\tau=(-1)^{(q-1)/2}$ and $k$ the full quadratic mark. The tests agree
+where both apply. See §8.3 of the odd E₇ paper for the proofs, including
+the induction at partition $44$ of A₇.
+
 For a rational transporter n returning zs to s and a comparison a of
 the unipotent origins, §2 sends a Lang cocycle c to
 `a⁻¹ n c n⁻¹ F(a)`. Compare its twisted conjugacy class with those of c
@@ -135,10 +144,8 @@ alone does not supply this comparison.
 Multiplying the cocycle by s interchanges the two outcomes, since
 n conjugates s to zs. This changes the quadratic sign or advances the
 Coxeter mark by one. Thus one member of each adjacent pair contributes
-two lifts and the other one. Counts, class sizes and centralizer orders
-are independent of the bit. The bit selects the actual column for each
-family. The relative sign for two active triples is read on that
-representative after translation.
+two lifts and the other one. Read the relative sign for two active
+triples on the resolved representative after translation.
 
 ## Marked inputs and current scope
 
