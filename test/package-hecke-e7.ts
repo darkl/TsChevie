@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import * as core from 'tschevie';
+import * as hecke from 'tschevie/hecke';
+import { Coxeter } from 'tschevie/coxeter';
+
+const P = hecke.MultivariateLaurentPolynomial;
+const W = new Coxeter('E', 7);
+const q = P.variable('q');
+const base = hecke.heckeCharacterTable(new hecke.HeckeAlgebra(W));
+assert(base instanceof core.HeckeCharacterTable);
+assert.equal(base.family, 'E7');
+assert.equal(base.order, 2903040n);
+assert.equal(base.rowLabels[58], '\\phi_{512,12}');
+assert.equal(base.rowLabels[59], '\\phi_{512,11}');
+assert.deepEqual(base.classWords[54], [6, 5, 4, 3, 2, 1, 0]);
+assert(base.value(3, 31).equals(q.mul(6).sub(1)));
+assert(base.value(58, 31).equals(q.sub(1).mul(256)));
+assert.throws(() => base.value(58, 54), /rootParameter|splitting/);
+assert(base.schurElement(58).equals(base.schurElement(59)));
+
+const v = P.variable('v');
+const H = new core.HeckeAlgebra(W, v.pow(2));
+const plus = hecke.heckeCharacterTable(H, { rootParameter: v });
+const minus = core.heckeCharacterTable(H, { rootParameter: v.neg() });
+assert(plus.value(58, 54).equals(v.pow(7).neg()));
+assert(minus.value(58, 54).equals(v.pow(7)));
+assert(plus.value(58, 30).equals(v.pow(63).mul(512)));
+assert.deepEqual(plus.values[58], minus.values[59]);
+assert.deepEqual(plus.rowLabels, minus.rowLabels);
+const group = hecke.heckeCharacterTable(new hecke.HeckeAlgebra(W, 1));
+assert.equal(group.schurElement(58).toString(), '5670');
+assert.equal(group.value(58, 30).toString(), '512');
+assert.equal(group.value(59, 30).toString(), '-512');
+assert(Object.isFrozen(plus.values[58]));
+console.log('Installed E7 root choices, base-ring entries, Schurs and root/subpath imports passed');

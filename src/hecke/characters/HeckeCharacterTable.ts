@@ -15,6 +15,7 @@ import { typeDCharacterProvider } from './TypeDCharacterProvider.js';
 import { g2CharacterProvider } from './G2CharacterProvider.js';
 import { f4CharacterProvider } from './f4/F4CharacterProvider.js';
 import { e6CharacterProvider } from './e6/E6CharacterProvider.js';
+import { e7CharacterProvider } from './e7/E7CharacterProvider.js';
 
 const providers: readonly HeckeCharacterProviderFactory[] = [
   typeACharacterProvider,
@@ -23,6 +24,7 @@ const providers: readonly HeckeCharacterProviderFactory[] = [
   g2CharacterProvider,
   f4CharacterProvider,
   e6CharacterProvider,
+  e7CharacterProvider,
 ];
 
 function providerFor(
@@ -36,7 +38,7 @@ function providerFor(
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A, type-B/C, type-D, G2, F4 or E6 component, or the trivial group',
+    'Hecke character tables currently support one type-A, type-B/C, type-D, G2, F4, E6 or E7 component, or the trivial group',
   );
 }
 
@@ -50,6 +52,8 @@ function providerFor(
  * long/short ordered root pairs, without a splitting extension.
  * E6 uses its 25 native degree/b-invariant labels and homogeneous traces
  * in one common ordered root pair, without a splitting extension.
+ * E7 retains its 60 native labels and the explicit common splitting root
+ * rootParameter with r^2=-ab; its sign exchanges only the two degree-512 rows.
  * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,
@@ -84,10 +88,11 @@ export class HeckeCharacterTable {
 
   /**
    * Prepare native class metadata and character labels without enumerating group elements.
-   * Accessing values/value computes and caches the complete exact trace matrix;
+   * Accessing values computes and caches the complete exact trace matrix.
+   * E7 also evaluates entries over the base ring before a splitting root is supplied.
    * Schur arithmetic starts on first access to schurElement/schurElements.
    * @param algebra Algebra supplying the ordered roots and original generator indices.
-   * @param options Exact root-product hint for G2; native equal/cubic conventions take precedence.
+   * @param options Exact G2 root-product or E7 common-root choice in the splitting Laurent ring.
    * @throws RangeError if no character provider supports the Coxeter input.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',2))).rowLabels; // ["111","21","3"]
    */
@@ -111,7 +116,7 @@ export class HeckeCharacterTable {
    * rational multivariate Laurent coefficients. Columns refer to classWords,
    * the supplied minimal T-word lifts; general Coxeter-conjugate T-words can
    * have other traces. The cached matrix and its rows are frozen.
-   * @throws RangeError for a G2 root hint that does not square correctly, or
+   * @throws RangeError for a G2 or E7 root choice that does not square correctly, or
    * when the required root is outside the rational Laurent coefficient ring.
    */
   get values(): HeckeCharacterValues {
@@ -133,7 +138,8 @@ export class HeckeCharacterTable {
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
    * E6 uses the aligned native cyclotomic products in q=-a/b.
-   * Available for A/B/C/D/G2/F4/E6 and the trivial group.
+   * E7 uses its native cyclotomic products, independently of the splitting root.
+   * Available for A/B/C/D/G2/F4/E6/E7 and the trivial group.
    * @throws RangeError for an unsupported Schur family, zero/nonmonomial
    * quadratic root, or an invalid/unavailable G2 splitting-ring root.
    */
@@ -166,14 +172,17 @@ export class HeckeCharacterTable {
    * Select a trace by zero-based character row and minimal-class-word column.
    * @param row Index in rowParameters and rowLabels.
    * @param column Index in columnParameters and classWords.
-   * @returns Exact entry of the cached complete character matrix.
+   * @returns Exact cached entry, using entrywise E7 access over the base ring when possible.
    * @throws RangeError unless both indices are safe integers in range, or
-   * when the G2 trace requires a missing or invalid exact root-product choice.
+   * when the trace needs a missing or invalid G2/E7 splitting-root choice.
    */
   value(row: number, column: number): MultivariateLaurentPolynomial {
     this.#checkRow(row);
     if (!Number.isSafeInteger(column) || column < 0 || column >= this.columnLabels.length) {
       throw new RangeError('Hecke character-table indices must be in range');
+    }
+    if (this.#provider.value !== undefined) {
+      return this.#provider.value(row, column);
     }
     return this.values[row][column];
   }
@@ -182,13 +191,14 @@ export class HeckeCharacterTable {
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
  * Type A uses partitions; B/C and D use bipartitions with D split indices.
- * G2, F4 and E6 use native exceptional labels. G2 needs its exact root-product
- * choice; F4 and E6 traces are polynomials in the ordered roots. classWords are minimal
+ * G2, F4, E6 and E7 use native exceptional labels. G2 needs its exact root-product
+ * choice, and E7 retains the common rootParameter where needed. F4 and E6 traces
+ * are polynomials in the ordered roots. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;
  * traces and Schur elements are computed independently on demand.
  * @param algebra Hecke algebra with exact ordered roots, defaulting to (q,-1).
- * @param options G2 root-product hint for a splitting Laurent ring; equal/cubic conventions take precedence.
+ * @param options Exact splitting-root hints for G2 and E7.
  * @throws RangeError for an unsupported Coxeter input.
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1),1)).values.map(row => row.map(x => x.toString())); // [["1","-1"],["1","1"]]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
@@ -214,7 +224,7 @@ export function heckeCharacterTable(
  * Nonzero rational Laurent-monomial roots give exact coefficients, including at q=1.
  * Computes the frozen vector independently of character traces. Retain a
  * HeckeCharacterTable to reuse its cached vector or request individual rows.
- * @param algebra Type-A, type-B/C, type-D, G2, F4 or E6 algebra, or the trivial algebra.
+ * @param algebra Type-A, type-B/C, type-D, G2, F4, E6 or E7 algebra, or the trivial algebra.
  * @param options G2 root-product hint, with the same preferred conventions as character traces.
  * @returns One immutable polynomial per row; vanishing elements remain exact zeros.
  * @throws RangeError for an unsupported family, zero/nonmonomial quadratic root,

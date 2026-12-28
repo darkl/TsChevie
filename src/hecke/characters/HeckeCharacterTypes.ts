@@ -102,6 +102,45 @@ export interface HeckeE6ClassParameter {
   readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12;
 }
 
+/** Native E7 character label, retaining the distinct degree-512 rows. */
+export interface HeckeE7CharacterParameter {
+  readonly family: 'E7';
+  readonly kind: 'character';
+  readonly degree:
+    | 1
+    | 7
+    | 15
+    | 21
+    | 27
+    | 35
+    | 56
+    | 70
+    | 84
+    | 105
+    | 120
+    | 168
+    | 189
+    | 210
+    | 216
+    | 280
+    | 315
+    | 336
+    | 378
+    | 405
+    | 420
+    | 512;
+  /** Lowest fake-degree exponent, in the native ordered Weyl labels. */
+  readonly bInvariant: number;
+}
+
+/** Native E7 class, with its exact T-word lift supplied separately. */
+export interface HeckeE7ClassParameter {
+  readonly family: 'E7';
+  readonly kind: 'class';
+  readonly name: string;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 30;
+}
+
 /** Root choices for exact character traces; other families retain their native conventions. */
 export interface HeckeCharacterTableOptions {
   /**
@@ -114,6 +153,16 @@ export interface HeckeCharacterTableOptions {
    * Types A/B/C/D/F4/E6 compute their traces without this hint.
    */
   readonly rootProduct?: MultivariateInput;
+  /**
+   * E7 common root r with r^2=-ab for the ordered quadratic roots (a,b).
+   * This explicit choice fixes the two degree-512 labels and takes precedence
+   * over extraction of a positive-coefficient monomial root of q=-a/b.
+   * The normalized root in the native source is r/(-b). The hint is snapshotted
+   * with the metadata and validated when a trace is requested. The full matrix
+   * and the 18 root-dependent entries require the root in the coefficient ring.
+   * E7 Schur elements are independent of this root. Other families ignore it.
+   */
+  readonly rootParameter?: MultivariateInput;
 }
 
 /** Family-tagged labels; narrow family before reading partitions or split indices. */
@@ -126,7 +175,9 @@ export type HeckeCharacterParameter =
   | HeckeF4CharacterParameter
   | HeckeF4ClassParameter
   | HeckeE6CharacterParameter
-  | HeckeE6ClassParameter;
+  | HeckeE6ClassParameter
+  | HeckeE7CharacterParameter
+  | HeckeE7ClassParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */
@@ -148,6 +199,8 @@ export interface HeckeCharacterProvider extends HeckeSchurProvider {
   readonly classWords: readonly Word[];
   readonly centralizers: readonly bigint[];
   readonly classSizes: readonly bigint[];
+  /** Optional entrywise access when a complete matrix needs a larger splitting ring. */
+  value?(row: number, column: number): MultivariateLaurentPolynomial;
   values(): HeckeCharacterValues;
 }
 

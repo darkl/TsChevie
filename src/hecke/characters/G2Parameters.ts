@@ -1,54 +1,12 @@
 // G2 root convention: Meinolf Geck and Jean Michel, MIT Chevie.jl tbl/weylg2.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
-import { Rational } from '../../algebra/Rational.js';
-
-// Newton iteration stays in BigInt, including coefficients beyond number precision.
-function integerSquareRoot(n: bigint): bigint {
-  let value = n;
-  let next = (value + 1n) / 2n;
-  while (next < value) {
-    value = next;
-    next = (value + n / value) / 2n;
-  }
-
-  return value;
-}
+import { monomialSquareRoot } from './SplittingRoot.js';
 
 function rootRequired(): never {
   throw new RangeError(
     'G2 calculations need a square root in the rational Laurent coefficient ring; use independent squared parameters or supply rootProduct',
   );
-}
-
-function monomialRoot(value: Polynomial): Polynomial {
-  if (value.isZero) {
-    return Polynomial.of(0);
-  }
-  if (value.terms.length !== 1) {
-    return rootRequired();
-  }
-
-  const term = value.terms[0];
-  if (term.coefficient.numerator < 0n || term.powers.some(([, exponent]) => exponent % 2 !== 0)) {
-    return rootRequired();
-  }
-
-  const numerator = integerSquareRoot(term.coefficient.numerator);
-  const denominator = integerSquareRoot(term.coefficient.denominator);
-  if (
-    numerator * numerator !== term.coefficient.numerator ||
-    denominator * denominator !== term.coefficient.denominator
-  ) {
-    return rootRequired();
-  }
-
-  return new Polynomial([
-    {
-      powers: term.powers.map(([name, exponent]) => [name, exponent / 2] as const),
-      coefficient: new Rational(numerator, denominator),
-    },
-  ]);
 }
 
 /**
@@ -83,5 +41,9 @@ export function g2RootProduct(
     return chosen;
   }
 
-  return monomialRoot(u.mul(v));
+  const root = monomialSquareRoot(u.mul(v));
+  if (root === undefined) {
+    return rootRequired();
+  }
+  return root;
 }

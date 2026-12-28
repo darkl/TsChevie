@@ -121,3 +121,10 @@ The table credits Meinolf Geck, April 1992. Copyright (C) 1994-2001 The Chevie T
 Copyright (c) 2025 Jean Michel and contributors. The ordered-root column
 adjustment and Schur interpretation follow src/tbl/util.jl and src/tbl/exceptio.jl.
 The source notices are preserved under LICENSES/Chevie.jl.txt.
+
+E7 Hecke trace tuples, sign-dual rows, labels, class words and Schur models
+follow MIT Chevie.jl src/tbl/weyle7.jl, attributed to Meinolf Geck and Jean Michel.
+The table credits Meinolf Geck, July 1992. Copyright (C) 1994- The Chevie Team;
+Copyright (c) 2025 Jean Michel and contributors. The column adjustment and Schur
+interpretation follow src/tbl/util.jl and src/tbl/exceptio.jl. The original
+notices are retained under LICENSES/Chevie.jl.txt.

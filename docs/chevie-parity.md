@@ -13,7 +13,7 @@ inventory, so no comparison with that project is certified.
 
 | Calculation                                    | Public entry                                              | Scope                                                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Ordinary characters of a Weyl group            | `heckeCharacterTable(new HeckeAlgebra(W, 1))`             | A, B/C, irreducible D, G₂, F₄, E₆ and the trivial group, in the same labels as the Hecke provider             |
+| Ordinary characters of a Weyl group            | `heckeCharacterTable(new HeckeAlgebra(W, 1))`             | A, B/C, irreducible D, G₂, F₄, E₆, E₇ and the trivial group, in the same labels as the Hecke provider         |
 | Generic Iwahori–Hecke traces                   | `HeckeCharacterTable`, `heckeCharacterTable`              | Those families on the supplied T-word lifts, with ordered roots and the stated splitting conditions           |
 | Ordinary characters of finite reductive groups | [Symbolic selectors and evaluator](ordinary-selection.md) | The documented [intrinsic input domains](ordinary-coverage.md), retaining rational marks and field conditions |
 
@@ -41,18 +41,18 @@ Representation interfaces can reuse the existing cell actions.
 
 ## Character and Schur providers
 
-| Family                                           | Generic traces                                           | Standard-trace Schur elements       | Provider status                                                                         |
-| ------------------------------------------------ | -------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
-| A                                                | Arbitrary rank, including the trivial group              | Quantum hooks                       | Implemented                                                                             |
-| B/C                                              | Arbitrary rank, independent special-node and chain pairs | Generalized hooks                   | Implemented                                                                             |
-| D                                                | Irreducible Dₙ for n≥4; D₃ uses A₃                       | B restriction with split correction | Reducible D₂ needs a product provider                                                   |
-| G₂                                               | Six rows in the specified splitting Laurent ring         | Same root-product convention        | Implemented                                                                             |
-| F₄                                               | 25 rows in independent long/short pairs                  | Native cyclotomic models            | Implemented                                                                             |
-| E₆                                               | 25 rows in a common ordered pair                         | 25 aligned cyclotomic products      | [Implemented in this slice](hecke-e6.md)                                                |
-| E₇                                               | No provider                                              | No provider                         | Its native table uses a splitting root; the interface must retain the compatible choice |
-| E₈                                               | No provider                                              | No provider                         | Trace and Schur data remain to be adapted                                               |
-| Reducible products                               | Standard-basis algebra exists                            | No general table product            | Tensor labels, component words and product Schurs                                       |
-| Noncrystallographic and complex reflection types | Outside current `Coxeter` inputs                         | No providers                        | Group and coefficient domains precede tables                                            |
+| Family                                           | Generic traces                                                                   | Standard-trace Schur elements       | Provider status                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| A                                                | Arbitrary rank, including the trivial group                                      | Quantum hooks                       | Implemented                                           |
+| B/C                                              | Arbitrary rank, independent special-node and chain pairs                         | Generalized hooks                   | Implemented                                           |
+| D                                                | Irreducible Dₙ for n≥4; D₃ uses A₃                                               | B restriction with split correction | Reducible D₂ needs a product provider                 |
+| G₂                                               | Six rows in the specified splitting Laurent ring                                 | Same root-product convention        | Implemented                                           |
+| F₄                                               | 25 rows in independent long/short pairs                                          | Native cyclotomic models            | Implemented                                           |
+| E₆                                               | 25 rows in a common ordered pair                                                 | 25 aligned cyclotomic products      | [Implemented in this slice](hecke-e6.md)              |
+| E₇                                               | 60 rows in the specified splitting Laurent ring, with entrywise base-ring access | 60 aligned cyclotomic products      | [Implemented with explicit root choices](hecke-e7.md) |
+| E₈                                               | No provider                                                                      | No provider                         | Trace and Schur data remain to be adapted             |
+| Reducible products                               | Standard-basis algebra exists                                                    | No general table product            | Tensor labels, component words and product Schurs     |
+| Noncrystallographic and complex reflection types | Outside current `Coxeter` inputs                                                 | No providers                        | Group and coefficient domains precede tables          |
 
 The pinned `weyle7.jl` Hecke table forms v from a square root of −a/b
 and retains its sign when evaluating the stored polynomials. This requirement
@@ -75,8 +75,7 @@ a general character-table API.
 ## Ordered remaining work
 
 1. Resolve the coxeter-ts source pin and finish that comparison.
-2. Add E₇ traces and Schurs with an explicit splitting-root convention,
-   then E₈, each with separate source and specialization checks.
+2. Add the E₈ trace and Schur provider with its source and specialization checks.
 3. Add reducible table products, including D₂.
 4. Expose cell quotient matrices and characters, then W-graphs and
    representations using the existing actions.

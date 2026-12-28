@@ -4,11 +4,12 @@ import { repository, run, withInstalledPackage } from './package-consumer.ts';
 import type { PackedPackage } from './package-consumer.ts';
 
 /** Check installed exports, runtime examples and positive/negative declaration contracts. */
-export async function verifyInstalledPackage(consumer: string, pack: PackedPackage): Promise<void> {
-  await writeFile(
-    join(consumer, 'smoke.ts'),
-    await readFile(join(repository, 'test/package-smoke.ts'), 'utf8'),
-  );
+export async function verifyInstalledPackage(
+  consumer: string,
+  pack: PackedPackage,
+  smokeFile: string = 'test/package-smoke.ts',
+): Promise<void> {
+  await writeFile(join(consumer, 'smoke.ts'), await readFile(join(repository, smokeFile), 'utf8'));
   await writeFile(
     join(consumer, 'declarations.ts'),
     await readFile(join(repository, 'test/package-declarations.ts'), 'utf8'),

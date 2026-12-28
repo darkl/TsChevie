@@ -221,3 +221,46 @@ const e6Class: import('tschevie').HeckeE6ClassParameter = e6Column;
 const e6Order: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12 = e6Class.order;
 // @ts-expect-error Native E6 character labels are immutable.
 e6Character.bInvariant = 0;
+const e7Options: import('tschevie/hecke').HeckeCharacterTableOptions = {
+  rootParameter: heckeParameter,
+};
+const e7HeckeTable = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new Coxeter('E', 7), heckeParameter.pow(2)),
+  e7Options,
+);
+const e7HeckeRow = e7HeckeTable.rowParameters[58];
+if (e7HeckeRow.family !== 'E7' || e7HeckeRow.kind !== 'character') {
+  throw new Error('Expected native E7 character label');
+}
+const e7Character: import('tschevie/hecke').HeckeE7CharacterParameter = e7HeckeRow;
+const e7Degree:
+  | 1
+  | 7
+  | 15
+  | 21
+  | 27
+  | 35
+  | 56
+  | 70
+  | 84
+  | 105
+  | 120
+  | 168
+  | 189
+  | 210
+  | 216
+  | 280
+  | 315
+  | 336
+  | 378
+  | 405
+  | 420
+  | 512 = e7Character.degree;
+const e7Column = e7HeckeTable.columnParameters[54];
+if (e7Column.family !== 'E7' || e7Column.kind !== 'class') {
+  throw new Error('Expected native E7 class label');
+}
+const e7Class: import('tschevie').HeckeE7ClassParameter = e7Column;
+const e7Order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 | 18 | 30 = e7Class.order;
+// @ts-expect-error E7 native labels are immutable.
+e7Character.bInvariant = 0;

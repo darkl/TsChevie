@@ -1,70 +1,32 @@
 // Extract the literal MIT Chevie.jl E6 tables without executing Julia expressions.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
-import { LaurentPolynomial, q } from '../dist/algebra/LaurentPolynomial.js';
+import { LaurentPolynomial } from '../dist/algebra/LaurentPolynomial.js';
 import { parseJson } from '../test/fixtures/JsonValues.ts';
 
-const revision = 'a0a6890387c924be4e12cf6857c9ede87456be10';
+import {
+  heckeSourceRevision as revision,
+  checkedHeckeSources,
+  heckeLiteral,
+  heckeIntegers as numbers,
+  heckeIntegerRows as matrix,
+  heckeStrings as strings,
+  sourceCyclotomic as cyclotomic,
+} from './oracles/HeckeLiteralSource.ts';
 assert(
   process.argv.length === 4 && process.argv[2] === '--source',
   'Supply --source <pinned Chevie.jl checkout>',
 );
 const checkout = resolve(process.argv[3]);
-assert.equal(
-  execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  revision,
-);
 const inputs = [
   ['src/tbl/weyle6.jl', 'c8296e8aea6f67e6e3d0314f1fa5072eb3ac51c5ade9b08dfdaa09080626afab'],
   ['src/tbl/util.jl', '9f0658c159ba60df52564f8c126633c0d35dcebf1e35de00090cfb202dd05256'],
   ['src/tbl/exceptio.jl', 'ca5c56abfac3bd6474c483a30c26eb6c248a0b0b966d7cfece4192e7583ad54b'],
 ] as const;
-const contents = await Promise.all(
-  inputs.map(async ([path, digest]) => {
-    const bytes = await readFile(resolve(checkout, path));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, path);
-    return bytes.toString('utf8');
-  }),
-);
-const source = contents[0];
-
-/** Read a balanced literal array, including brackets inside Pol calls. */
-function literal(marker: string): string {
-  const position = source.indexOf(marker);
-  assert(position >= 0, marker);
-  const start = source.indexOf('[', position + marker.length);
-  assert(start >= 0);
-  let depth = 0;
-  for (let i = start; i < source.length; i++) {
-    if (source[i] === '[') {
-      depth++;
-    } else if (source[i] === ']') {
-      depth--;
-      if (depth === 0) {
-        return source.slice(start, i + 1);
-      }
-    }
-  }
-  throw new Error('Unterminated array after ' + marker);
-}
-function numbers(input: unknown): number[] {
-  assert(Array.isArray(input));
-  assert(input.every((x: unknown) => typeof x === 'number' && Number.isSafeInteger(x)));
-  return input;
-}
-function matrix(input: unknown): number[][] {
-  assert(Array.isArray(input));
-  return input.map(numbers);
-}
-function strings(input: unknown): string[] {
-  assert(Array.isArray(input));
-  assert(input.every((x: unknown) => typeof x === 'string'));
-  return input;
-}
+const [source] = await checkedHeckeSources(checkout, inputs);
+const literal = (marker: string): string => heckeLiteral(source, marker);
 const rowParameters = matrix(parseJson(literal('chevieset(:E6, :charparams,')));
 const columnLabels = strings(parseJson(literal('chevieset(:E6, :classnames,')));
 const classWords = matrix(parseJson(literal(':classwords =>').replaceAll('Int[]', '[]'))).map((w) =>
@@ -110,22 +72,6 @@ assert.equal(
   51840,
 );
 const rowLabels = rowParameters.map(([d, b]) => '\\phi_{' + d + ',' + b + '}');
-const cyclotomics = new Map<number, LaurentPolynomial>();
-/** Determine each factor by integer division in x^d-1=product of Phi_j(x). */
-function cyclotomic(d: number): LaurentPolynomial {
-  const previous = cyclotomics.get(d);
-  if (previous !== undefined) {
-    return previous;
-  }
-  let value = q.pow(d).sub(1);
-  for (let j = 1; j < d; j++) {
-    if (d % j === 0) {
-      value = value.divExact(cyclotomic(j));
-    }
-  }
-  cyclotomics.set(d, value);
-  return value;
-}
 const schurs = schurModels.map(([c, v, ...orders]) => {
   let polynomial = new LaurentPolynomial([BigInt(c)], v);
   for (const d of orders) {
