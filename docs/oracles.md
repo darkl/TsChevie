@@ -3391,18 +3391,20 @@ runtime imports and declaration contracts.
 
 ## W-graph checks
 
-The stored F₄, E₆ and E₇ graphs and the class traces have distinct sources
+The stored F₄, E₆, E₇ and E₈ graphs and the class traces have distinct sources
 within the [pinned Chevie.jl revision](provenance.md#w-graph-sources).
 The optional source comparison reads the specified Git object directly
 and checks every node, edge block and dual reference. It requires no
-running Julia session. Append `--write-e7` after the checkout path to
-regenerate the six E₇ graph modules from the pinned arrays.
+running Julia session. Append `--write-e7` or `--write-e8` after the
+checkout path to regenerate the chosen family's data. The last two
+commands below run the separate catalog checks on the compiled package.
 
 ```sh
 npm run test:hecke-wgraphs-source -- /path/to/Chevie.jl
 npm run build
 npm run test:hecke-wgraphs-package
 npm run test:hecke-e7-wgraph-characters
+npm run test:hecke-e8-wgraph-characters
 ```
 
 `test/hecke-wgraph-f4.test.ts` evaluates all 25 graphs on all 25 native
@@ -3436,11 +3438,35 @@ The comparison table is independently checked against the
 [native character tuples](#e₇-hecke-source-coefficients-and-root-branches).
 These comparisons test two constructions in the same pinned source.
 
+For E₈ the source comparison verifies the one-based destination of
+every external assignment and checks all 65 decoded literals against
+their original arrays. Together they contain 998,894 edges.
+`test:hecke-e8-wgraph-characters` resolves every row, checks its
+degree, label and dual reference, and validates the formal braids.
+Each of the 112 graphs supplies eight exact matrix traces for its
+[character certificate](hecke-wgraphs.md#why-eight-columns-suffice)
+and a separate direct trace on column 69. The other 104 entries in
+each returned character are read from the certified table row.
+The [table comparisons](#e₈-hecke-source-coefficients-and-checks) use
+the separate native coefficient tuples.
+
+For the four degree-4096 graphs the catalog check repeats the
+certificate at the opposite root, traces column 105 directly at
+both signs and checks the table permutation on all 96 affected entries.
+`test/hecke-wgraph-e8.test.ts` also computes the mixed even and odd
+terms of row 61 on column 103 at both signs and traces all 112 words
+in the transported reflection representation. Independent Laurent
+multiplication checks all quadratic and braid relations on every
+basis vector in degrees 35, 84 and 448. In degree 4096 it checks
+selected boundary and directed-edge columns of each literal at
+both signs. A singular example verifies that two modules with the
+same specialized traces can still have different generic constituents.
+
 `test/hecke-wgraph-sparse.test.ts` compares streamed columns and traces
 with dense products for asymmetric rational weights and tests an
 8,192-dimensional direct sum without materializing its matrices.
 `npm run test:bundle` checks that the installed synchronous selector
-excludes the E₇ graph modules and each lazy entry contains one block.
+excludes the E₇ and E₈ graph modules and each lazy entry contains one block.
 
 `test/hecke-wgraph.test.ts` compares all matrices and character values
 with the sign-dual quotients in rank zero, A₁, A₃, G₂ and A₁ × A₁.

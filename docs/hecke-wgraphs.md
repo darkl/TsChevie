@@ -4,8 +4,8 @@ A W-graph gives a basis, a set of simple descents at each vertex and
 two rational weights for each edge. It can encode a module much more
 compactly than a list of matrices. TsChevie accepts user graphs, computes
 graphs of equal-weight left cells, and supplies the F₄ and E₆ catalogs
-of Hiroshi Naruse and the E₇ catalog supplied by Bob Howlett.
-All operations are available from
+of Hiroshi Naruse, the E₇ catalog supplied by Bob Howlett, and the E₈
+catalog from Chevie.jl. All operations are available from
 `tschevie/hecke` and `tschevie`.
 
 ## A stored representation
@@ -59,6 +59,7 @@ selection nor conversion enumerates the group.
 | [F₄](hecke-f4.md) |             15 |           10 | 0–24        | `irreducibleWGraph` or `loadIrreducibleWGraph` |
 | [E₆](hecke-e6.md) |             15 |           10 | 0–24        | `irreducibleWGraph` or `loadIrreducibleWGraph` |
 | [E₇](hecke-e7.md) |             30 |           30 | 0–59        | `await loadIrreducibleWGraph(W, i)`            |
+| [E₈](hecke-e8.md) |             65 |           47 | 0–111       | `await loadIrreducibleWGraph(W, i)`            |
 
 Use `R.column(input, j)` to act on a single basis vector. In the
 E₆ example the edge from vertex 23 to vertex 35 has weight −1.
@@ -91,9 +92,10 @@ E7 512 59
 
 The asynchronous loader returns a `Promise<StoredWGraph>`. Once loaded,
 the representation behaves synchronously. E₇ data are partitioned into
-six ES modules. With code splitting, selecting one row loads the block
-containing both members of its dual pair. Only the requested graph is
-expanded. A named import of the synchronous selector excludes these blocks.
+six ES modules and E₈ into 42. With code splitting a request loads one
+data block. Each literal and its dual, when present, share the same
+source. Only the requested graph is expanded. A named import of the
+synchronous selector excludes these blocks.
 
 A `WGraphRepresentation` implements `IndexedHeckeRepresentation`.
 A column is an immutable list of nonzero `{ row, coefficient }` entries
@@ -165,10 +167,10 @@ M_s e_y = a e_y + ε r sum_{x with s in I(x)} μ(x,y) e_x    otherwise.
 The default `convention` depends on the graph's origin. Both signs
 are available as explicit conversion options.
 
-| Graph source         | Convention |   ε | Pinned Chevie.jl call                      |
-| -------------------- | ---------- | --: | ------------------------------------------ |
-| Stored or user graph | `'table'`  |  +1 | F₄, E₆ and E₇ table converters with r/(−b) |
-| Computed left cell   | `'cell'`   |  −1 | Hecke converter with argument r/b          |
+| Graph source         | Convention |   ε | Pinned Chevie.jl call                          |
+| -------------------- | ---------- | --: | ---------------------------------------------- |
+| Stored or user graph | `'table'`  |  +1 | F₄, E₆, E₇ and E₈ table converters with r/(−b) |
+| Computed left cell   | `'cell'`   |  −1 | Hecke converter with argument r/b              |
 
 The scalar factor −b in both reference calls explains the opposite
 edge signs. Changing the sign of r changes every active edge and
@@ -176,8 +178,9 @@ leaves the diagonal fixed. The two signs of the edges need not give
 the same ordered matrices. For E₆ the ordered traces lie in the
 base ring even though the matrix entries can involve r. For E₇ the
 two choices exchange the degree-512 characters on nine class words.
-The graph index and its stored label stay fixed. Use the same
-`rootParameter` in the [E₇ table](hecke-e7.md) and the graph action.
+The [E₈ example](#certifying-an-e₈-character) shows the two pairs
+affected in E₈. The graph index and stored label stay fixed. Use the
+same `rootParameter` in the table and the graph action.
 
 `dualWGraph(graph)` complements all descent sets and sends
 μ(x,y) to −μ(y,x). An active edge thus reverses direction and changes
@@ -225,17 +228,113 @@ continuation, since the ring with relation r²+ab=0 embeds in its
 localization at b.
 
 The shared [matrix and trace API](hecke-cells.md#selecting-and-evaluating-a-module)
-accepts written products and elements of the same parent. Use
-`R.character()` to decompose the generic module by Weyl orthogonality
-and verify the expansion as Laurent polynomials on **every** ordered
-class lift. For a different specialization the generic multiplicities
-are retained and the equality is checked again there. The default
-table uses the chosen r for root-sensitive factors. An explicitly
-supplied table must have compatible splitting choices. No claim of
-irreducibility at a singular specialization follows.
+accepts written products and elements of the same parent. `R.trace(word)`
+always uses the graph action. For a class word whose ordered row is
+already known, `table.value(i, j)` reads the trace directly from the
+[Hecke table](hecke.md). It needs no graph or matrix computation.
 
-Character decomposition visits every class word. For a single value
-use `R.trace(word)` or the corresponding entry in the ordered table.
+`R.character()` decomposes the generic module. The usual path computes
+every class trace, takes Weyl scalar products at v=1, then checks the
+expansion by Laurent equality on all lifts. E₈ also admits the shorter
+certificate below. Both methods retain the generic multiplicities under
+specialization. The default table uses the chosen r. Give an explicit
+table the same splitting choice. Irreducibility at a singular parameter
+does not follow from these computations.
+
+## Certifying an E₈ character
+
+The E₈ table has 112 columns. Its longest lift has length 120, and the
+largest graph has 7,168 vertices. To identify a single irreducible,
+`R.character()` computes eight short traces from the action. When the
+certificate succeeds, `matrixColumns` lists those eight columns and
+the other 104 entries of `values` come from the certified table row.
+If no row matches, the algorithm proceeds with the full decomposition.
+An absent `matrixColumns` means every entry came from the action.
+
+```ts
+import {
+  Coxeter,
+  HeckeAlgebra,
+  MultivariateLaurentPolynomial as P,
+  heckeCharacterTable,
+  loadIrreducibleWGraph,
+  wGraphRepresentation,
+} from 'tschevie';
+
+const W = new Coxeter('E', 8);
+const v = P.variable('v');
+const H = new HeckeAlgebra(W, v.pow(2));
+const graph = await loadIrreducibleWGraph(W, 61);
+const table = heckeCharacterTable(H, { rootParameter: v });
+const R = wGraphRepresentation(H, graph, { rootParameter: v });
+const chi = R.character(table);
+console.log(R.dimension, chi.constituents.join(','));
+console.log(chi.matrixColumns?.join(','));
+console.log(String(R.trace(table.classWords[103])));
+console.log(chi.values[103].equals(table.value(61, 103)));
+```
+
+```text
+4096 61
+0,65,3,7,6,13,27,64
+v^12 - v^10 + v^9
+true
+```
+
+The example also computes column 103 directly, outside the certificate.
+Its odd term changes sign under r ↦ −r. For these four degree-4096
+graphs the root change exchanges rows 61 with 104 and 62 with 105.
+Curtis duality pairs 61 with 62 and 104 with 105. These operations
+preserve different information about the [ordered labels](hecke-e8.md).
+
+### Why eight columns suffice
+
+**Claim.** For W(E₈), a genuine character agreeing with one irreducible
+on columns 0, 65, 3, 7, 6, 13, 27 and 64 equals that irreducible.
+Nonnegative integral multiplicities are essential. Testing only that
+the 112 restricted rows are distinct would leave reducible sums open.
+
+**Proof.** Write d for the degree, t for the reflection value and
+u, w for the values on products of two distinct commuting and two
+noncommuting reflections, respectively. These are columns 0, 65, 3
+and 7. On an irreducible module the sum of the 120 reflections is
+central and acts by the scalar λ=120t/d. For each reflection there
+are 63 reflections in the perpendicular E₇ system and 56 other
+distinct reflections. Taking the trace of the square of the sum gives
+
+```text
+d λ² = 120 (d + 63u + 56w).
+```
+
+Consequently a character with the same four values has the same
+degree-weighted first and second moments of λ. The sum of
+mᵢdᵢ(λᵢ−λ)² over its constituents is zero. Each multiplicity mᵢ is
+nonnegative, so every constituent has scalar λ.
+
+The remaining finite check uses the
+[independently constructed Weyl table](oracles.md#e₈-hecke-source-coefficients-and-checks).
+There are 37 different scalars. For each target row, discard all
+rows of different scalar or larger degree. A sum containing the
+target already exhausts its degree, so remove the target too.
+Start with remaining degree d. For every candidate whose degree fits,
+subtract that degree and recurse, allowing only indices at least as
+large as the one just used. This lists each multiset exactly once.
+At remaining degree zero, compare all eight sums with the target.
+The integer calculation in `test/hecke-e8-character-separation.test.ts`
+checks the moment identity for every row and finds zero alternative
+multisets for each of the 112 targets. This proves the claim.
+
+For the split generic Hecke algebra the graph character is a
+nonnegative integral sum of generic irreducibles. Their ordered
+class traces are Laurent polynomials specializing at v=1 to the
+Weyl rows. Equality on the eight lifts in the Laurent ring thus
+forces that same single constituent by the claim. This proves
+equality on the other lifts as well. The argument uses the trace
+coefficients and the generic decomposition, independently of the
+graph label. At other parameters the code first identifies the row
+in the universal model, then checks the eight traces at the supplied
+roots. Homogeneity gives the specialization even at zero roots.
+
 See the [provider inventory](chevie-parity.md#w-graphs-and-representation-providers),
 [source conventions](provenance.md#w-graph-sources) and
 [exact comparisons](oracles.md#w-graph-checks).

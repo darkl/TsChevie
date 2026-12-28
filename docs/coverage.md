@@ -56,7 +56,8 @@ decompositions in either normalization. The sign-dual convention is
 explicit. All within-cell matrix blocks are compared against the pinned
 simple actions. Independent checks include the unequal B₂ regular trace,
 the G₂ reflection labels, interleaved factors and the empty diagram.
-W-graph catalogs and general representation converters are separate layers.
+The [W-graph interface](hecke-wgraphs.md) supplies all equal-parameter
+F₄, E₆, E₇ and E₈ graphs, independent of cell enumeration.
 
 `HeckeCharacterTable` and `heckeCharacterTable` supply arbitrary-rank type-A
 character tables with partition labels and CHEVIE minimal class representatives,
@@ -182,6 +183,10 @@ boundaries. The ordered specialization agrees with an independent
 reflection-ring construction of the Weyl characters. Tests verify the
 reflection and longest-element formulas row by row and the symbolic
 standard-trace identity on every class word.
+
+All 112 W-graphs admit sparse columns and matrix-derived word traces.
+Each generic irreducible is [certified on eight lifts](hecke-wgraphs.md#certifying-an-e₈-character),
+with the remaining 104 character entries taken from the ordered table.
 
 ### Direct products of Hecke and Weyl tables
 
@@ -1646,7 +1651,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                                                                                           |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |
-| Further computations             | General character-table operations, W-graph catalogs and converters, Hecke representations beyond left cells, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                               |
+| Further computations             | General character-table operations, Hecke representations beyond cells and W-graphs, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                                                        |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

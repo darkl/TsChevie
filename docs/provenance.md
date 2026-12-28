@@ -803,6 +803,28 @@ its source. In E₇ a reference can point forward, as in one-based row
 59 referring to row 60. The table converters for both families take
 v=r/(−b) and scale the result by −b.
 
+Jean Michel's [E₈ source list](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L2857-L2950)
+contains seven literal graphs, 58 names referring to
+[external assignments](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/e8wgraph)
+and 47 occurrences of `nothing`. The [resolver and converter](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L2952-L2974)
+take the Curtis dual of the preceding row for each `nothing` and
+use the same scaling as E₆ and E₇. The external
+[4096b](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/e8wgraph/rep4096b.jl#L1-L3)
+and [4096a](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/e8wgraph/rep4096a.jl#L1-L3)
+files assign one-based rows 62 and 105, respectively. These are
+distinct source graphs. The choice of splitting root changes the
+corresponding ordered trace values.
+
+TsChevie packs the E₈ literals into lazily loaded modules. Descent
+sets are bit masks and consecutive vertex indices in each ordered
+list are stored as differences. The source check round-trips the
+entire compact representation, including repetition counts, ordered
+edge blocks and one-sided weights. The
+[character certificate](hecke-wgraphs.md#why-eight-columns-suffice)
+uses an independent ordinary Weyl character calculation to prove
+separation on eight classes. No character values are encoded in the
+graph data.
+
 The sparse action implements the same matrix rule by propagating
 columns with integer polynomial coefficients after clearing edge
 denominators. The [homogeneous substitution](hecke-wgraphs.md#catalogs-and-sparse-actions)

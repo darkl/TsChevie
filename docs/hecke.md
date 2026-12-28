@@ -7,7 +7,7 @@ symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
 an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
 left, right and two-sided cells, their preorders, and [left-cell representations
 and characters](hecke-cells.md). [W-graphs](hecke-wgraphs.md) give an alternative
-construction for equal weights, sparse columns and stored F₄, E₆ and E₇
+construction for equal weights, sparse columns and stored F₄, E₆, E₇ and E₈
 representations. `HeckeCharacterTable`
 provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
 [direct products](hecke-products.md). Import from `tschevie` or `tschevie/hecke`.
@@ -676,8 +676,8 @@ installed consumers read committed exact fixtures without Julia.
 | Schur elements            | A, B/C and irreducible D in arbitrary rank, G₂ with its character root choice, F₄ with independent long/short ratios, and E₆, E₇ and E₈ with a common ratio. All use nonzero monomial roots, the standard trace and lazy access by row or vector. |
 | Direct products           | Ordered character and class tuples, ambient words, traces and Schur elements for any combination of the supported components. Single positions accept tuples or exact flat indices.                                                               |
 | Left-cell representations | Ordered quotient matrices for both normalizations, written-product and element traces, explicit sign dual and certified class-lift decompositions for the same weighted cells.                                                                    |
-| W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆ and E₇ catalogs with sparse actions and exact traces.                                                                                                            |
-| Further layers            | E₈ graphs, general representations, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                              |
+| W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆, E₇ and E₈ catalogs with sparse actions and exact traces.                                                                                                        |
+| Further layers            | Further representation providers, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                                |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native
@@ -701,6 +701,8 @@ Metadata and Schur elements are independent of the splitting root.
 
 ## E₈ character tables
 
+The [E₈ graph provider](hecke-wgraphs.md#certifying-an-e₈-character) uses
+eight short matrix traces to certify an ordered irreducible row.
 The [E₈ guide](hecke-e8.md) covers 112 characters, 112 ordered class
 words and all 112 Schur elements. The sign of r with r²=−ab affects
 96 entries across four degree-4096 rows. It can change only part of a

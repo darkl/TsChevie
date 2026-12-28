@@ -83,6 +83,17 @@ Coxeter traces of rows 61 and 62 are $-v^9$ and $-v^7$. Row 61 on column
 103 has trace $v^9-v^{10}+v^{12}$. Changing the root reverses just its
 odd term.
 
+## Graph actions and row order
+
+`await loadIrreducibleWGraph(W, i)` uses the same zero-based index i
+and generator frame. The graph source files for the degree-4096
+literals are `rep4096b.jl` for row 61 and `rep4096a.jl` for row 104.
+Rows 62 and 105 are their respective Curtis duals. Give the graph
+action and table the same r. Use the
+[graph character certificate](hecke-wgraphs.md#certifying-an-e₈-character)
+to identify the full row, or `R.trace(word)` to derive an individual
+trace directly from the action on the supplied word.
+
 ## From the source tuples to exact traces
 
 For $P_c(X)=\sum_i c_i X^i$, a literal tuple $(c,j)$ represents

@@ -120,13 +120,15 @@ keeps enumeration, inversion and immutable public indices together.
 actions and handles the two generator conventions.
 `hecke/representation` shares the matrix product and trace code between
 [left cells](hecke-cells.md) and [W-graphs](hecke-wgraphs.md).
-`Character.ts` evaluates class lifts, takes exact Weyl scalar products
-componentwise and checks the Laurent expansion in the specified table.
+`Character.ts` evaluates class lifts, identifies single E₈ rows with a
+[certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
+Weyl scalar products and full Laurent comparisons for other decompositions.
 `IndexedAction.ts` extends sparse word columns and traces to algebra elements.
 `hecke/wgraphs` separates graph data and duality, the compact format,
-equal-weight cell extraction and the stored F₄, E₆ and E₇ graphs.
+equal-weight cell extraction and the stored F₄, E₆, E₇ and E₈ graphs.
 `IndexedGraph.ts` compiles the active edges and evaluates one column at a
-time. `LazyCatalog.ts` loads the E₇ data in blocks that keep dual pairs together.
+time. `LazyCatalog.ts` loads the E₇ and E₈ data in blocks that keep dual
+pairs together. `e8/Decode.ts` restores the selected compact literal.
 `hecke/characters` keeps the character-table provider boundary separate:
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,
