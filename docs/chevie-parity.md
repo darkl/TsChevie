@@ -6,9 +6,6 @@ This inventory audits the public exports from `src/index.ts`,
 The reference implementations are in `HeckeAlgebras.jl`, `KL.jl`,
 `Chars.jl` and `tbl/weyl*.jl`.
 
-The coxeter-ts repository and revision have not been established for this
-inventory, so no comparison with that project is certified.
-
 ## Three character calculations
 
 | Calculation                                    | Public entry                                              | Scope                                                                                                         |
@@ -74,14 +71,13 @@ a general character-table API.
 
 ## Ordered remaining work
 
-1. Resolve the coxeter-ts source pin and finish that comparison.
-2. Add the E₈ trace and Schur provider with its source and specialization checks.
-3. Add reducible table products, including D₂.
-4. Expose cell quotient matrices and characters, then W-graphs and
+1. Add the E₈ trace and Schur provider with its source and specialization checks.
+2. Add reducible table products, including D₂.
+3. Expose cell quotient matrices and characters, then W-graphs and
    representations using the existing actions.
-5. Add the KL polynomial facade, bases, conversions and general table
+4. Add the KL polynomial facade, bases, conversions and general table
    operations as separate tested interfaces.
-6. Assess a/A functions, asymptotic algebras and wider reflection-group
+5. Assess a/A functions, asymptotic algebras and wider reflection-group
    domains with their dependencies.
 
 The finite reductive ordinary milestone retains its
