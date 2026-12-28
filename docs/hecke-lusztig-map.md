@@ -143,8 +143,9 @@ separate costs. No total runtime guarantee is inferred from either bound.
 
 The result is a homomorphism over the Laurent ring. This API does not
 assert invertibility or irreducibility after a singular specialization.
-J character tables and representations, inverse maps and the right-hand
-variant of Lusztig's formula remain separate work.
+[J characters and rational indexed models](hecke-asymptotic-modules.md)
+use the map at v=1 and record actual ordinary specializations. A generic
+inverse map and the right-hand variant of Lusztig's formula remain separate work.
 
 ## Validation
 

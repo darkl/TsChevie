@@ -1,3 +1,5 @@
+import type { AsymptoticHeckeAlgebra } from './Algebra.js';
+import type { AsymptoticCharacterTable, AsymptoticCharacterTableOptions } from './Types.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import type { HeckeCharacterAsymptotics, HeckeCharacterAsymptoticsOptions } from './Types.js';
 
@@ -16,4 +18,26 @@ export async function heckeCharacterAsymptotics(
   const snapshot = Object.freeze({ ...options });
   const { characterAsymptotics } = await import('./Characters.js');
   return characterAsymptotics(basis, snapshot);
+}
+
+/** Load native J characters and on-demand rational models on certified domains.
+ * Character entries transpose Lusztigaw, with the dagger C-prime normalization.
+ * Models invert the verified Lusztig map at v=1 and preserve the
+ * generic model's root choice before specialization. Full-parent order and
+ * linear-system allowances are computational guards, not theorem hypotheses.
+ * @throws RangeError for invalid options, an exceeded allowance or an
+ * unsupported existing generic model. No singular-parameter irreducibility
+ * or full F4 cell validation is asserted. */
+export async function asymptoticCharacterTable(
+  algebra: AsymptoticHeckeAlgebra,
+  options: AsymptoticCharacterTableOptions = {},
+): Promise<AsymptoticCharacterTable> {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new RangeError('Supply an asymptotic character-table option record');
+  }
+  const snapshot = Object.freeze({ ...options });
+  const { lusztigHomomorphism } = await import('./LusztigHomomorphism.js');
+  const phi = lusztigHomomorphism(algebra, snapshot);
+  const { asymptoticTable } = await import('./modules/Table.js');
+  return asymptoticTable(phi, snapshot);
 }

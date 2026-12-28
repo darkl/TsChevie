@@ -32,6 +32,7 @@ Jordan class of a finite reductive group.
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges                                                              |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)     | J and weighted vectors: equal-weight, positive rank-two/F₄ factors; full F₄ cell construction remains costly |
 | Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                              | Same certified J domain; full parent cells and a separate computational order allowance                      |
+| `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                              | Leading traces and bounded phi_1 inversion; same certificates and existing generic-model domains             |
 
 The source comparisons and focused checks linked from the guides verify the
 stated operations and normalizations. This inventory does not infer coverage
@@ -124,26 +125,23 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Continue the [asymptotic facade](hecke-asymptotic.md) with J character
-   tables and representations. The [Lusztig homomorphism](hecke-lusztig-map.md)
-   supplies sparse forward images; its inverse and right-hand variant remain
-   separate work. The finite core now
-   includes positive B₂/G₂/F₄ factors and tensor products. Certified cell
-   minima give a(z) and signed units; P8 and P12 reduce on-demand products.
-   Full F₄ cell construction remains costly and has not been independently
-   completed here. Other higher-rank unequal cases need explicit certificates;
-   no arbitrary unequal B_n claim is made.
-2. Assess arbitrary-sum inversion with explicit coefficient-ring, unit and
+1. Assess arbitrary-sum inversion with explicit coefficient-ring, unit and
    resource contracts. The current single-term inverse remains available;
    the general operation would extend the pinned source.
-3. Assess a general Weyl subgroup normalizer facade. Existing relative
+2. Assess a general Weyl subgroup normalizer facade. Existing relative
    Weyl computations inside finite reductive algorithms are narrower.
-4. Assess general table-fusion searches, nonreflection subgroup embeddings
+3. Assess general table-fusion searches, nonreflection subgroup embeddings
    and compatible coset fusion/twistings beyond the certified ordinary
    [root-reflection interface](weyl-fusion.md). These need additional
    constraints or explicit faithfulness and action certificates.
-5. Extend coefficient fields and, where possible, the five direct F₄ models
+4. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
+5. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
+   Characters and indexed models now use the existing leading vectors and
+   bounded phi_1 inversion. Full F₄ word cells and models remain unverified;
+   higher-rank unequal cases still need certificates. Generic phi inversion,
+   its right-hand variant and more scalable balanced models are separate work.
+   No arbitrary unequal B_n claim is made.
 
 Wider reflection-group domains require their own group and coefficient
 providers. None of these entries asserts noncrystallographic table coverage.

@@ -20,6 +20,36 @@ import type {
   LusztigVirtualCoefficient,
 } from './Types.js';
 
+/** Shared lazy generic trace table with the native source splitting conventions. */
+export async function asymptoticTraces(
+  basis: KazhdanLusztigBasis,
+  maxTraceStates: bigint,
+): Promise<HeckeCosetTable> {
+  const [{ heckeCosetTable }, { spets }] = await Promise.all([
+    import('../cosets/Factory.js'),
+    import('../../rootdata/RootDatumCoset.js'),
+  ]);
+  return heckeCosetTable(basis.algebra, spets(basis.algebra.group.datum), { maxTraceStates });
+}
+/** Leading normalized trace shared by virtual vectors and transposed J characters.
+ * Dagger C-prime has top term (-1)^length(w) t_w and lower positive powers,
+ * which cannot contribute at the least character exponent -a_E. */
+export function leadingTraceCoefficient(
+  basis: KazhdanLusztigBasis,
+  word: Word,
+  value: P,
+  exponent: number,
+  lengthSign: boolean,
+): bigint {
+  let trace = value;
+  if (basis.normalization === 'standard') {
+    trace = trace.mul(P.variable(basis.variable).pow(-basis.weight(word)));
+  }
+  if (lengthSign && word.length % 2 !== 0) {
+    trace = trace.neg();
+  }
+  return trace.coefficient([[basis.variable, exponent]]).toBigInt();
+}
 /** Native row endpoints; no enumeration of group elements or a full character axis. */
 export async function characterAsymptotics(
   basis: KazhdanLusztigBasis,
@@ -56,39 +86,30 @@ export async function characterAsymptotics(
     return result;
   }
   function traceTable(): Promise<HeckeCosetTable> {
-    return (traces ??= (async () => {
-      const [{ heckeCosetTable }, { spets }] = await Promise.all([
-        import('../cosets/Factory.js'),
-        import('../../rootdata/RootDatumCoset.js'),
-      ]);
-      return heckeCosetTable(basis.algebra, spets(basis.algebra.group.datum), { maxTraceStates });
-    })());
+    return (traces ??= asymptoticTraces(basis, maxTraceStates));
   }
   async function virtual(input: Word, kind: 'a' | 'A'): Promise<LusztigVirtualCharacter> {
     requireAsymptoticDomain(basis, 'Lusztig virtual characters');
-    const word = standardBasisWord(basis.algebra.group, input),
-      weight = basis.weight(word);
+    const word = standardBasisWord(basis.algebra.group, input);
     const table = await traceTable(),
-      cache = new Map<bigint, bigint>(),
-      v = P.variable(basis.variable);
+      cache = new Map<bigint, bigint>();
     function coefficient(index: WeylTableIndex): bigint {
       const label = row(index),
         previous = cache.get(label.index);
       if (previous !== undefined) {
         return previous;
       }
-      let trace = table.trace(label.index, word);
-      if (basis.normalization === 'standard') {
-        trace = trace.mul(v.pow(-weight));
-      }
       let exponent = total - label.A;
       if (kind === 'a') {
         exponent = -label.a;
-        if (word.length % 2 !== 0) {
-          trace = trace.neg();
-        }
       }
-      const result = trace.coefficient([[basis.variable, exponent]]).toBigInt();
+      const result = leadingTraceCoefficient(
+        basis,
+        word,
+        table.trace(label.index, word),
+        exponent,
+        kind === 'a',
+      );
       cache.set(label.index, result);
       return result;
     }

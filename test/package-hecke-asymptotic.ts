@@ -8,6 +8,7 @@ assert.equal(root.AsymptoticHeckeAlgebra, asymptotic.AsymptoticHeckeAlgebra);
 assert.equal(hecke.heckeCharacterAsymptotics, asymptotic.heckeCharacterAsymptotics);
 assert.equal(hecke.KazhdanLusztigBasis, asymptotic.KazhdanLusztigBasis);
 assert.equal(root.lusztigHomomorphism, asymptotic.lusztigHomomorphism);
+assert.equal(root.asymptoticCharacterTable, asymptotic.asymptoticCharacterTable);
 assert.equal(hecke.AsymptoticLaurentElement, asymptotic.AsymptoticLaurentElement);
 const W = new Coxeter('A', 2),
   H = new HeckeAlgebra(W, P.variable('v').pow(2));
@@ -88,4 +89,23 @@ const lifted: readonly asymptotic.AsymptoticLaurentTerm[] = phi.one.terms;
 assert(new asymptotic.AsymptoticLaurentElement(J, lifted).equals(phi.one));
 assert(J.cells.leftCellRepresentation([0], 'sign-dual').column([0], 0).length > 0);
 assert.throws(() => asymptotic.lusztigHomomorphism(f4), /maximumElements/);
-console.log('Installed asymptotic products, units, a/A vectors and sparse Lusztig images passed');
+const JT: asymptotic.AsymptoticCharacterTable = await asymptotic.asymptoticCharacterTable(J);
+const jr: asymptotic.AsymptoticCharacterRow = JT.row(1);
+const character: asymptotic.AsymptoticCharacter = JT.character(1);
+const model: asymptotic.AsymptoticRepresentation = await JT.representation(1);
+assert.equal(jr.specialization.index, 1n);
+assert.equal(character.value([0]), 1n);
+assert.equal(model.dimension, 2);
+assert(model.trace(J.one).equals(2));
+assert.deepEqual(
+  model.column([0], 0).map((t) => [t.row, t.coefficient.toString()]),
+  model.matrix([0]).flatMap((r, i) => (r[0].isZero ? [] : [[i, r[0].toString()]])),
+);
+assert(model.trace(phi.generatorImage(0)).equals(model.hecke.trace([0])));
+const signedTable = await asymptotic.asymptoticCharacterTable(signed);
+const negative = [...signedTable.rows()].find((r) => signedTable.value(r.index, [0, 1, 0]) === -1n);
+assert(negative !== undefined);
+assert((await signedTable.representation(negative.index)).trace([0, 1, 0]).equals(-1));
+console.log(
+  'Installed asymptotic products, a/A vectors, Lusztig images and indexed J modules passed',
+);

@@ -5118,6 +5118,48 @@ Full F₄ cell construction or a full F₄ map was not verified here.
 The [guide](hecke-lusztig-map.md) gives the certified domain and the separate
 computational bounds.
 
+## Asymptotic characters and representations
+
+`test/hecke-asymptotic-modules.test.ts` anchors the complete four-row,
+ten-word nontrivial G₂ block printed in pinned `KL.jl:1130–1175`.
+It retains the exact ordered rows and word labels. Rank-one weight-two
+checks fix the signed dagger normalization without relying on a parity
+coincidence between Coxeter length and character a-value.
+
+Four further cases use unequal B₂ at (2,1), G₂ at (1,2) and (1,3),
+and the normalized G₂ (1,2) realization. The independent adapter transforms
+the literal pinned C′ expansions by dagger and pairs them with the
+reflection-eigenvalue/Cayley–Hamilton character reference. All 256 based
+character entries are checked independently of the production leading
+T-trace extraction. Across all rows these cases make 2,912 matrix-product
+comparisons against independently computed full leading coefficients.
+Signed units, character orthogonality and least Schur coefficients are
+checked exactly. Generic pullbacks along phi are compared as formal Laurent
+polynomials with the actual indexed source model traces.
+
+Two degree-three A₃ rows are checked on every based element and all
+ordinary values, with eight selected products against independent leading
+coefficients. A nontrivial B₃ row checks every based trace and ordinary
+value with J's product allowance set to zero. These tests validate the
+shared finite linear solve and action orientation; they do not establish
+large-rank runtime or universal unequal-parameter certification.
+
+Native G₂ degree-two specialization permutations are checked in both
+normalizations and the two cubic orientations. The source root is retained
+before specialization, rather than inferred after the determinants become
+equal. Rank zero, independent tensor weights, interleaved generators and a
+renamed Laurent variable are covered. Laurent scalar inputs and wrong-parent,
+word and source-index errors exercise the public entry points. The separate
+linear-system allowance is checked while character access remains available.
+The default F₄ rejection occurs before global cells are requested.
+
+Installed tests use root, Hecke and narrow exports with the declared public
+types. A load-hook consumer verifies that J character access leaves the
+model adapter unloaded until a representation is selected. The new guide's
+examples run against an installed package. Reference source digests are
+unchanged; no new Julia execution, q fitting or exhaustive higher-rank scan
+is involved.
+
 ## Generic Hecke coset checks
 
 `test/hecke-coset-source.test.ts` compares every one of the 625

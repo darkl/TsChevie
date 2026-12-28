@@ -1,3 +1,8 @@
+import type {
+  IndexedHeckeRepresentation,
+  HeckeRepresentationColumn,
+  HeckeRepresentationMatrix,
+} from '../representation/Types.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
 import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
@@ -117,4 +122,64 @@ export interface LusztigHomomorphism {
   basisImage(word: Word, convention?: LusztigSourceBasis): AsymptoticLaurentElement;
   /** Image of one ambient generator, with the original ordered quadratic roots. */
   generatorImage(s: number): AsymptoticLaurentElement;
+}
+
+/** A based J label or a linear combination in this parent. Words are group
+ * labels, not products of simple-generator based elements. */
+export type AsymptoticModuleInput = Word | AsymptoticHeckeElement | AsymptoticLaurentElement;
+/** Generic row metadata with its actual ordered ordinary specialization.
+ * The two G2 degree-two rows can exchange under the native determinant root. */
+export interface AsymptoticCharacterRow extends HeckeCharacterAInvariants {
+  readonly specialization: WeylCharacterRow;
+}
+/** Exact J character, on the based ring rather than Weyl conjugacy classes. */
+export interface AsymptoticCharacter extends AsymptoticCharacterRow {
+  readonly table: AsymptoticCharacterTable;
+  /** Integer trace on t_w; the input word is reduced as a group label. */
+  value(word: Word): bigint;
+  /** Linear trace, extended to the parent's fixed Laurent coefficient ring. */
+  trace(input: AsymptoticModuleInput): MultivariateLaurentPolynomial;
+}
+/** A rational J model, extended linearly to Q[v,v^-1]. Its traces are computed
+ * from actual columns, independently of the character's leading trace formula. */
+export interface AsymptoticRepresentation {
+  readonly algebra: AsymptoticHeckeAlgebra;
+  readonly dimension: number;
+  readonly character: AsymptoticCharacter;
+  /** Existing generic indexed model; its native root convention is preserved
+   * before evaluating generator columns at v=1. */
+  readonly hecke: IndexedHeckeRepresentation;
+  /** Exact sparse target rows for a source index, without a dense allocation. */
+  column(input: AsymptoticModuleInput, source: number): HeckeRepresentationColumn;
+  /** Explicit dense request, in the same row-target/column-source order. */
+  matrix(input: AsymptoticModuleInput): HeckeRepresentationMatrix;
+  /** Trace from matrix actions, never a character-table shortcut. */
+  trace(input: AsymptoticModuleInput): MultivariateLaurentPolynomial;
+}
+/** Bounds for the existing trace reducer, Lusztig map and rational linear solve. */
+export interface AsymptoticCharacterTableOptions
+  extends LusztigHomomorphismOptions,
+    HeckeCharacterAsymptoticsOptions {
+  /** Maximum entries in the square phi_1 coefficient matrix. Default 10000.
+   * Checked before model loading or full cell construction. No J products
+   * are scanned; the exact inverse is shared by all requested rows. */
+  readonly maximumLinearEntries?: number | bigint;
+}
+/** Native generic labels and J basis columns, with on-demand characters/models.
+ * Certified domains are inherited from J; the default parent order is 100. */
+export interface AsymptoticCharacterTable {
+  readonly algebra: AsymptoticHeckeAlgebra;
+  readonly homomorphism: LusztigHomomorphism;
+  readonly ordinary: WeylCharacterTable;
+  readonly size: bigint;
+  /** Native generic row and its explicitly verified ordinary specialization. */
+  row(index: WeylTableIndex): AsymptoticCharacterRow;
+  /** Iterate row metadata without constructing any models. */
+  rows(): Generator<AsymptoticCharacterRow, void, undefined>;
+  /** Exact integer trace on a based element t_w. */
+  value(row: WeylTableIndex, word: Word): bigint;
+  /** Select an indexed character, without constructing generator matrices. */
+  character(row: WeylTableIndex): AsymptoticCharacter;
+  /** Construct one rational model through phi_1, preserving the source basis. */
+  representation(row: WeylTableIndex): Promise<AsymptoticRepresentation>;
 }

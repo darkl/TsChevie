@@ -344,8 +344,9 @@ the signed distinguished unit. These properties need a valid certificate
 before that domain is admitted. The exact Schur endpoints remain available.
 The [Lusztig homomorphism](hecke-lusztig-map.md) is available as a sparse
 map into the Laurent extension of J, with a separate full-parent order guard.
-J character tables, representations and large-rank specialized multiplication
-algorithms remain separate work.
+[J characters and indexed representations](hecke-asymptotic-modules.md)
+reuse the leading vectors and the map at v=1. Larger specialized multiplication
+and representation algorithms remain separate work.
 
 The [source notes](provenance.md#asymptotic-algebra-and-leading-characters)
 give precise conventions and citations.

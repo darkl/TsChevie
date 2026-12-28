@@ -3,6 +3,12 @@ export { AsymptoticLaurentElement } from './LaurentElement.js';
 export { lusztigHomomorphism } from './LusztigHomomorphism.js';
 export { AsymptoticHeckeElement } from './Element.js';
 export type {
+  AsymptoticModuleInput,
+  AsymptoticCharacterRow,
+  AsymptoticCharacter,
+  AsymptoticRepresentation,
+  AsymptoticCharacterTableOptions,
+  AsymptoticCharacterTable,
   AsymptoticLaurentInput,
   AsymptoticLaurentTerm,
   AsymptoticLaurentTermInput,
@@ -20,5 +26,5 @@ export type {
   LusztigVirtualCharacter,
   LusztigVirtualCoefficient,
 } from './Types.js';
-export { heckeCharacterAsymptotics } from './Factory.js';
+export { heckeCharacterAsymptotics, asymptoticCharacterTable } from './Factory.js';
 export { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';

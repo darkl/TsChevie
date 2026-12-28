@@ -1846,6 +1846,39 @@ asymptotic facade, not a claim that a direct pinned Chevie.jl phi API was
 ported. The [oracle inventory](oracles.md#lusztig-homomorphism-checks) states
 the exact comparisons and the unverified global F₄ scope.
 
+### J characters and rational models
+
+The [J module facade](hecke-asymptotic-modules.md) uses the same revised
+Lusztig n_d/dagger normalization. Geck, arXiv 0711.2522v4, the proof
+following Theorem 2.9 and Theorem 2.12, shows that
+`phi_1: Q[W]→QJ` is an isomorphism. Its exact rational inverse transports
+the existing indexed generic model specialized at v=1 to a J action.
+The generic model is selected first, preserving its native determinant-root
+branch; actual ordinary specialization labels are checked from full class
+vectors. The returned source action is also certified from sparse matrix
+traces on every ordinary class.
+
+Leading characters use
+`chi_E^J(t_w)=[v^(-a_E)]chi_E((C′_w)^dagger)
+=(−1)^length(w)[v^(-a_E)]chi_E(u_w)`,
+where u_w is the normalized Hecke basis element.
+The existing normalized `Lusztigaw` extraction is shared, so the two
+interfaces transpose the same coefficients. The guide proves this
+normalization from the signed block unit and the positive lower dagger
+coefficients. It uses the leading-character theory of Geck §3 on the
+already certified P1–P15 domain. No balanced-basis property is assumed of
+the supplied generic matrices.
+
+The pinned [KL.jl, lines 1130–1190](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1130-L1190)
+contains the ordered ten-word G₂ J-character example and the equal-parameter
+`(-1)^a` extraction on its native C basis. That formula agrees with the
+displayed convention on its equal-unit-weight support; it is not copied as
+a sign rule for arbitrary rescaled or unequal weights. Existing source
+attribution and `LICENSES/Chevie.jl.txt` remain unchanged.
+The [oracle inventory](oracles.md#asymptotic-characters-and-representations)
+separates source literals, independent full KL coefficients and actual model
+trace checks. No global F₄ word-cell or model validation is inferred.
+
 ## Preferred ordinary Weyl extensions
 
 The [coset interface](weyl-cosets.md) follows MIT Chevie.jl at

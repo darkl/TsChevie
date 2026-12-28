@@ -8,6 +8,7 @@ import type {
   AsymptoticLaurentInput as Input,
   AsymptoticLaurentTerm,
   AsymptoticLaurentTermInput,
+  AsymptoticModuleInput,
 } from './Types.js';
 /** Validate the coefficient ring without evaluating its Laurent variable. */
 export function asymptoticCoefficient(
@@ -34,6 +35,19 @@ function element(
   terms: readonly AsymptoticLaurentTermInput[],
 ): AsymptoticLaurentElement {
   return new AsymptoticLaurentElement(algebra, terms);
+}
+/** Canonical terms for J action/trace inputs; group words select one based element. */
+export function moduleTerms(
+  algebra: AsymptoticHeckeAlgebra,
+  input: AsymptoticModuleInput,
+): readonly AsymptoticLaurentTerm[] {
+  if (input instanceof AsymptoticLaurentElement || input instanceof AsymptoticHeckeElement) {
+    if (input.algebra !== algebra) {
+      throw new RangeError('Asymptotic actions require the same parent algebra');
+    }
+    return input.terms.map((t) => ({ word: t.word, coefficient: P.of(t.coefficient) }));
+  }
+  return [{ word: algebra.words[algebra.wordIndex(input)], coefficient: P.of(1) }];
 }
 /** Immutable sparse element of Q[v,v^-1]⊗J. The integral parent supplies
  * exactly the same word labels, leading constants and multiplication budget. */

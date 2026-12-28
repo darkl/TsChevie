@@ -12,6 +12,7 @@ assert.equal(typeof api.AsymptoticHeckeAlgebra, 'function');
 assert.equal(typeof api.heckeCharacterAsymptotics, 'function');
 assert.equal(typeof api.lusztigHomomorphism, 'function');
 assert.equal(typeof api.AsymptoticLaurentElement, 'function');
+assert.equal(typeof api.asymptoticCharacterTable, 'function');
 assert(
   ![...loaded].some((p) =>
     /\/dist\/(?:unipotent|hecke\/(?:characters\/(?!products\/TableIndex)|representation|cells|wgraphs))\//.test(
@@ -78,7 +79,16 @@ assert.deepEqual(
   [...loaded].filter((p) => p.includes('/dist/unipotent/') && !afterA.has(p)),
   [],
 );
+// The broad facade supplies the cell constructor. Even after that import,
+// the new J model adapter is lazy until representation() is requested.
+const { KazhdanLusztigCells } = await import('tschevie/hecke');
+const J = new api.AsymptoticHeckeAlgebra(new KazhdanLusztigCells(B));
+const table = await api.asymptoticCharacterTable(J);
+assert.equal(table.value(1, [0]), 1n);
+assert(![...loaded].some((p) => p.endsWith('/asymptotic/modules/Model.js')));
+assert((await table.representation(1)).trace(J.one).equals(2));
+assert([...loaded].some((p) => p.endsWith('/asymptotic/modules/Model.js')));
 hooks.deregister();
 console.log(
-  'Installed asymptotic entry and type-A/G2/F4 character requests preserve data/model isolation',
+  'Installed asymptotic entry, character requests and J tables preserve lazy model isolation',
 );

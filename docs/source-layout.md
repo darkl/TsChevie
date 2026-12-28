@@ -276,6 +276,14 @@ columns of the existing sign-dual cell quotients. It imports no character
 catalogs and has a separate full-parent order allowance.
 Cell columns and tableau models share `representation/TableauAction.ts`;
 dense matrices are constructed only on request.
+`modules/Table.ts` transposes the same normalized leading-trace extraction
+used by virtual vectors, and records actual ordinary specialization rows.
+`modules/Specialization.ts` shares one bounded rational inverse of phi at v=1.
+`modules/Model.ts` loads an indexed generic model only on request, preserves
+its native root branch before specialization and applies the inverse through
+cached sparse columns. Ordinary source characters are checked from the action.
+Laurent action and character inputs share the parent checks in
+`LaurentElement.ts`; no J basis-pair scan or balanced-model assumption is used.
 
 `Characters.ts` obtains native a/A endpoints from the existing
 single-row Schur formulas in `Schur.ts`. Its named virtual-character
@@ -290,6 +298,8 @@ The [guide](hecke-asymptotic.md) distinguishes element a-values,
 character endpoints and virtual-character vectors. The
 [H→J guide](hecke-lusztig-map.md) fixes the dagger convention and explains
 why local parabolic products do not supply the full homomorphism.
+The [J module guide](hecke-asymptotic-modules.md) distinguishes leading
+character values, matrix-derived traces and the separate linear-solve bound.
 
 ## Unipotent computation
 

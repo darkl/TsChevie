@@ -172,6 +172,26 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'B2' | 'G2', chamber: st
     }
     return result;
   }
+  /** Independently transform the literal C-prime expansion by dagger.
+   * A normalized lower coefficient p becomes (-1)^length(y) bar(p).
+   * trace accepts standard T_y values in the chosen native character branch. */
+  function jCharacter(x: number, aValue: number, trace: (word: Word) => P): bigint {
+    let value = P.of(0);
+    for (const [y, c] of cp[x]) {
+      const weight = words[y].reduce((sum, s) => sum + weights[s], 0);
+      let coefficient = new P(
+        c.terms.map((t) => ({
+          coefficient: t.coefficient,
+          powers: t.powers.map(([name, e]) => [name, -e] as const),
+        })),
+      ).mul(v.pow(-2 * weight));
+      if (words[y].length % 2 !== 0) {
+        coefficient = coefficient.neg();
+      }
+      value = value.add(coefficient.mul(trace(words[y])));
+    }
+    return value.coefficient([['v', -aValue]]).toBigInt();
+  }
   const fullProduct = (x: number, y: number): ReadonlyMap<number, P> => products[x * n + y];
   return {
     W,
@@ -181,6 +201,7 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'B2' | 'G2', chamber: st
     alvis,
     leading,
     lusztigDagger,
+    jCharacter,
     fullProduct,
     sourceRevision: kl.source.revision,
   };

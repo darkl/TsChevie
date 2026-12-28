@@ -129,7 +129,8 @@
     "docs/weyl-cosets.md",
     "docs/hecke-cosets.md",
     "docs/hecke-asymptotic.md",
-    "docs/hecke-lusztig-map.md"
+    "docs/hecke-lusztig-map.md",
+    "docs/hecke-asymptotic-modules.md"
   ],
   "exports": {
     ".": {
