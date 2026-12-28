@@ -110,7 +110,7 @@ For a browser client, keep the following operations separate.
 
 ## What the formulas and checks establish
 
-The [classical scope](classical-theory/scope.md) and the scope review in
+The reviews in `docs/classical-theory/scope.md` and
 `papers/exceptional/e8-good/scope.md` treat ordinary values at **specified
 rational labels**. They identify no unknown ordinary coefficient on the
 marked domains they describe. Three distinct checks apply to the software.

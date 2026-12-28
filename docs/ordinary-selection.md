@@ -589,7 +589,7 @@ On the five Spin₉ split-flag supports $9,531,522,441,22221$, use
 frame](#maximal-two-plane-flags) and one Jordan operator. The partition
 comes from the operator. The signed polynomial selects (1) or (z) by
 comparison with the entire first row of the split flag formula in
-[Proposition 8.2](../papers/exceptional/f4/local.tex), including the
+Proposition 8.2 of the split F₄ paper (`papers/exceptional/f4/local.tex`), including the
 factor two at $531$. For a known positive reference one may also use
 `ordinaryF4SpinClass(selector, partition, transport)` with a proper
 isometry or a pair of operators. A vector partition alone leaves
@@ -887,10 +887,13 @@ inducing frame, one **row per vector over the local field**, in
 prime-field coordinates. In the standard basis it defaults to coordinate
 vectors $e_0,e_f,\ldots,e_{(m-1)f}$ with $m=\lfloor \dim V/2\rfloor$.
 The opposite end uses the image under reflection in a square line.
-For example, the following split five-space has flag value $q+1$ in
-the branch of 3.
+The following split five-space has flag value $q(q+1)$ in the branch
+of 3. Each of the $q+1$ first lines admits $q$ second lines, one per
+coordinate on the fixed line.
 
 ```ts
+import { spinSplitFlagValues } from 'tschevie';
+
 const input = {
   fieldSize: 3,
   gram: [
@@ -909,6 +912,11 @@ const input = {
   ],
 };
 const { positive } = spinSplitFlagValues(input);
+console.log(positive.toRationalPolynomial().toString());
+```
+
+```text
+q^2 + q
 ```
 
 `spinSplitFlagValues` gives separate `positive` and `negative` sums
@@ -916,7 +924,8 @@ for the two ends in even dimension. In odd dimension `positive` holds
 the whole signed sum. Its name specifies the family, so **either sum
 can be negative**. The routine uses the surviving domain of distinct
 odd lengths with equal primitive signs. Each term uses the graded
-representatives in [the single-plane calculation](../papers/odd/spin/expansion.tex).
+representatives from “The flag sum for a single plane” in
+`papers/odd/spin/expansion.tex`.
 On each perpendicular quotient the shift is $2(u-1)/(u+1)$. A regular
 plane contributes the ordered pair $(Lw,w)$ for that shift. The first
 line and both types of second-line graphs are retained with their signed

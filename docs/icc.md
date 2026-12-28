@@ -367,8 +367,8 @@ rank-4–6 fixtures from higher-rank nonprincipal checks.
 ### Characteristic two
 
 Choose the class record explicitly. The stable symbols retain their
-epsilon refinements. The centre has trivial prime-to-characteristic
-part. The nonprincipal cuspidal comparison used for almost characters
+epsilon refinements. The simply connected semisimple centre has
+trivial prime-to-characteristic part. The nonprincipal comparison used for almost characters
 does not enter the intersection-cohomology transition matrix.
 
 ```js
@@ -376,10 +376,14 @@ import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
 
 const uc = unipotentClasses(rootdatum('so-', 8), 2);
 const t = iccTable(uc, 1);
-console.log(t.rowNames, t.L[0][0].toString()); // ['62^(11)'], 'q^8'
+console.log(t.rowNames[0], t.L[0][0].toString());
 ```
 
-The [coefficient check](../test/icc-even-twisted-d.test.ts) projects
+```text
+62^(11) q^8
+```
+
+The coefficient check in `test/icc-even-twisted-d.test.ts` projects
 both stored Chevie.jl Green tables in ranks 4, 5 and 6. For a series
 of relative rank $s$ in rank $n$, remove the common Green factor
 $q^{(n-s)/2}$. Strict triangularity gives the relative character

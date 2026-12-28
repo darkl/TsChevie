@@ -101,6 +101,20 @@ it('recovers both Spin₉ split marks and all coefficients of the F₄ split row
   }
 }, 20000);
 
+it('counts every second line over a given bottom on 221', () => {
+  // q+1 first lines. The fixed-line parameter is free and isotropy
+  // determines the remaining hyperbolic coordinate uniquely.
+  for (const fieldSize of [3, 5, 7, 11]) {
+    const x = model([2, 2, 1], fieldSize, [0, 1]);
+    // In this order the first plane has determinant −2.
+    const expected = fieldSize === 5 || fieldSize === 7 ? -1 : 1;
+    expect(spinSplitFlagValues(x).positive.toCanonical(1)).toEqual([
+      [2, [String(expected)]],
+      [4, [String(expected)]],
+    ]);
+  }
+});
+
 it('separates the two D ends and includes both nonzero diagonal square classes on 44', () => {
   for (const fieldSize of [3, 5, 7]) {
     // On 31 there are exactly two graph directions. The two frames
