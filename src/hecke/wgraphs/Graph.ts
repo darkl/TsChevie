@@ -32,6 +32,10 @@ export interface WGraph {
   readonly convention: WGraphConvention;
 }
 
+// Catalog and cell metadata wrap the immutable arrays returned by wGraph.
+// Only reuse a checked pair when both identities and the parent still match.
+let checked: WeakMap<readonly WGraphEdgeInput[], WGraph> | undefined;
+
 function checkIndex(i: number, n: number): void {
   if (!Number.isSafeInteger(i) || i < 0 || i >= n) {
     throw new RangeError('W-graph index outside the generator or vertex set');
@@ -54,6 +58,13 @@ export function wGraph(
   }
   if (convention !== 'table' && convention !== 'cell') {
     throw new RangeError('Unknown W-graph conversion convention');
+  }
+  const previous = checked?.get(edges);
+  if (previous !== undefined && previous.group === group && previous.descents === descents) {
+    if (previous.convention === convention) {
+      return previous;
+    }
+    return Object.freeze({ ...previous, convention });
   }
   const nodes = descents.map((set) => {
     for (const s of set) {
@@ -83,12 +94,14 @@ export function wGraph(
     return Object.freeze({ x, y, xy, yx });
   });
   labels.sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
-  return Object.freeze({
+  const graph = Object.freeze({
     group,
     descents: Object.freeze(nodes),
     edges: Object.freeze(labels),
     convention,
   });
+  (checked ??= new WeakMap<readonly WGraphEdgeInput[], WGraph>()).set(graph.edges, graph);
+  return graph;
 }
 
 /**
@@ -97,10 +110,20 @@ export function wGraph(
  */
 export function dualWGraph(graph: WGraph): WGraph {
   const { group, descents, edges, convention } = graph;
+  // Compact fans share coefficients. Preserve that sharing under negation.
+  const negatives = new Map<Rational, Rational>();
+  function negative(weight: Rational): Rational {
+    let result = negatives.get(weight);
+    if (result === undefined) {
+      result = weight.neg();
+      negatives.set(weight, result);
+    }
+    return result;
+  }
   return wGraph(
     group,
     descents.map((I) => group.rank.filter((s) => !I.includes(s))),
-    edges.map(({ x, y, xy, yx }) => ({ x, y, xy: yx.neg(), yx: xy.neg() })),
+    edges.map(({ x, y, xy, yx }) => ({ x, y, xy: negative(yx), yx: negative(xy) })),
     convention,
   );
 }

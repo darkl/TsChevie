@@ -64,8 +64,11 @@ arbitrary-rank type-A Specht modules, [B/C bipartition modules](hecke-bipartitio
 the unit and their tensor products.
 It preserves the ambient generator frame and independent root choices.
 [`spechtRepresentation`](hecke-representations.md#the-polynomial-specht-action)
-also takes the partition directly. The [validation summary](oracles.md#indexed-hecke-models)
-distinguishes matrix calculations from certified E₈ table entries.
+and [`bipartitionRepresentation`](hecke-bipartitions.md) also accept
+shapes directly. The [type A](oracles.md#indexed-hecke-models) and
+[B/C](oracles.md#indexed-b-and-c-models) checks compare matrix traces
+with pinned class values. The [W-graph checks](oracles.md#w-graph-checks)
+distinguish matrix calculations from certified E₈ table entries.
 
 `HeckeCharacterTable` and `heckeCharacterTable` supply arbitrary-rank type-A
 character tables with partition labels and CHEVIE minimal class representatives,

@@ -3,7 +3,7 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
 import { HeckeAlgebra } from '../HeckeAlgebra.js';
-import { graphRoot } from './Root.js';
+import { commonRootParameter } from '../characters/SplittingRoot.js';
 import {
   heckeCharacterTable,
   type HeckeCharacterTable,
@@ -28,6 +28,27 @@ export interface WGraphRepresentation extends IndexedHeckeRepresentation {
   readonly rootParameter: Polynomial;
 }
 
+/** Validate the pair and snapshot the root before fetching graph data. */
+export function graphRoot(
+  algebra: HeckeAlgebra,
+  choice: MultivariateInput | undefined,
+): Polynomial {
+  const pair = algebra.parameters[0] ?? ([Polynomial.of(1), Polynomial.of(-1)] as const);
+  if (algebra.parameters.some(([a, b]) => !a.equals(pair[0]) || !b.equals(pair[1]))) {
+    throw new RangeError('Constant W-graph conversion requires equal ordered parameters');
+  }
+  let hint: Polynomial | undefined;
+  if (choice !== undefined) {
+    hint = Polynomial.of(choice);
+  }
+  const r = commonRootParameter(pair, hint);
+  if (r === undefined) {
+    throw new RangeError('Use squared parameters or supply an exact rootParameter with r² = −ab');
+  }
+
+  return r;
+}
+
 /**
  * Convert a graph to a representation for a common ordered root pair (a,b).
  * Descents receive b and ascents receive a. The only off-diagonal entries
@@ -46,8 +67,17 @@ export function wGraphRepresentation(
   }
   const convention = options.convention ?? input.convention;
   const graph = wGraph(input.group, input.descents, input.edges, convention);
+  return graphModel(algebra, graph, graphRoot(algebra, options.rootParameter));
+}
+
+/** Both entry points have checked the graph, its frame and the root by this point. */
+export function graphModel(
+  algebra: HeckeAlgebra,
+  graph: WGraph,
+  r: Polynomial,
+): WGraphRepresentation {
+  const { convention } = graph;
   const v = Polynomial.variable('v');
-  const r = graphRoot(algebra, options.rootParameter);
 
   // A generic model with the same ordered root choice also handles b=0:
   // each entry is polynomial in a,b,r modulo r²+ab.

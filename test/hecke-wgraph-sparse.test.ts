@@ -6,6 +6,8 @@ import {
   MultivariateLaurentPolynomial as P,
   Rational,
   wGraph,
+  wGraphFromChevie,
+  dualWGraph,
   wGraphRepresentation,
   type Word,
 } from '../src/index.js';
@@ -79,3 +81,44 @@ it('streams braids, traces and character decomposition for 4096 two-dimensional 
   expect(R.trace([0, 1])).toEqual(v.pow(2).mul(-blocks));
   expect(R.character().multiplicities).toEqual([0, blocks, 0]);
 }, 15000);
+
+it('shares frozen graph data across conversions and checks structural inputs independently', () => {
+  const H = new HeckeAlgebra(W, v.pow(2));
+  const compact = wGraphFromChevie(W, [
+    [[1], [2], [1], [2]],
+    [
+      [
+        1,
+        [
+          [1, 2],
+          [3, 4],
+        ],
+      ],
+    ],
+  ]);
+  const R = wGraphRepresentation(H, compact);
+  const cell = wGraphRepresentation(H, compact, { convention: 'cell' });
+  for (const model of [R, cell]) {
+    expect(model.graph.descents).toBe(compact.descents);
+    expect(model.graph.edges).toBe(compact.edges);
+  }
+  expect(R.graph.convention).toBe('table');
+  expect(cell.graph.convention).toBe('cell');
+  expect(cell.column([0], 1)[0].coefficient).toEqual(v.neg());
+  expect(R.column([0], 1)[0].coefficient).toEqual(v);
+  for (const { edges } of [compact, dualWGraph(compact)]) {
+    expect(edges[0].xy).toBe(edges[1].xy);
+    expect(edges[0].xy).toBe(edges[0].yx);
+  }
+
+  const edited = { ...compact, descents: [[0], [1], [0], [1]] };
+  const copy = wGraphRepresentation(H, edited);
+  edited.descents[2].push(0);
+  expect(copy.graph.descents).toEqual(compact.descents);
+  expect(() => wGraphRepresentation(H, edited)).toThrow(/Repeated generator/);
+  expect(() => wGraphRepresentation(H, { ...compact, edges: [] })).toThrow(/braid/);
+  const U = new Coxeter('A', 1);
+  expect(() => wGraphRepresentation(new HeckeAlgebra(U, 1), { ...compact, group: U })).toThrow(
+    /index/,
+  );
+});

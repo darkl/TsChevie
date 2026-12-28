@@ -132,11 +132,15 @@ and couples two Specht actions through the [special generator](hecke-bipartition
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
 Weyl scalar products for general decompositions. Models with known
 constituents check their ordered class traces in the full Laurent ring.
-`IndexedAction.ts` extends sparse word columns and traces to algebra elements.
+`MatrixAction.ts` validates generator words in the ambient frame, extends sparse
+columns and traces to algebra elements, and builds dense matrices on request.
 `hecke/wgraphs` separates graph data and duality, the compact format,
 equal-weight cell extraction and the stored F₄, E₆, E₇ and E₈ graphs.
-`IndexedGraph.ts` compiles the active edges and evaluates one column at a
-time. `LazyCatalog.ts` loads the E₇ and E₈ data in blocks that keep dual
+`Graph.ts` shares the frozen descent and edge arrays across conversions
+when they belong to the same group. `Compact.ts` lifts each fan block's
+weights once. `IndexedGraph.ts` compiles the active edges and evaluates
+one column at a time. `Representation.ts` checks ordered roots and applies
+the chosen convention. `LazyCatalog.ts` loads the E₇ and E₈ data in blocks that keep dual
 pairs together. `e8/Decode.ts` restores the selected compact literal.
 `hecke/characters` keeps the character-table provider boundary separate:
 `HeckeCharacterTable.ts` is the public facade and registry,

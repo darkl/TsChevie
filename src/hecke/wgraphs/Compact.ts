@@ -2,7 +2,7 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { MultivariateScalar as Scalar } from '../../algebra/MultivariateTypes.js';
 import type { Coxeter } from '../../coxeter/Coxeter.js';
-import type { Rational } from '../../algebra/Rational.js';
+import { Rational } from '../../algebra/Rational.js';
 import { wGraph, type WGraph, type WGraphConvention, type WGraphEdgeInput } from './Graph.js';
 
 type Node = readonly number[] | number;
@@ -59,15 +59,17 @@ export function expand(
   }
   const edges: WGraphEdgeInput[] = [];
   for (const [label, fans] of blocks) {
-    let xy: Scalar;
-    let yx: Scalar;
+    // Lift the label once for every fan in this block. Rational is immutable.
+    let xy: Rational;
+    let yx: Rational;
     if (directional(label)) {
       if (label.length !== 2) {
         throw new RangeError('A directed W-graph label requires two coefficients');
       }
-      [xy, yx] = label;
+      xy = Rational.of(label[0]);
+      yx = Rational.of(label[1]);
     } else {
-      xy = yx = label;
+      xy = yx = Rational.of(label);
     }
     for (const [x, ...others] of fans) {
       if (others.length === 0) {

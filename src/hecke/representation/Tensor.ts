@@ -13,8 +13,7 @@ import { productRow } from '../characters/products/Factors.js';
 import { arrayLength, factorIndices } from '../characters/products/TableIndex.js';
 import { orderedCharacter } from './Character.js';
 import type { ConnectedHeckeModel } from './Dispatcher.js';
-import { indexedAction, type IndexedAction } from './IndexedAction.js';
-import { representation } from './MatrixAction.js';
+import { indexedAction, representation, type Column, type IndexedAction } from './MatrixAction.js';
 import type { HeckeRepresentationCharacter, IndexedHeckeRepresentation } from './Types.js';
 
 /** Local generator j acts at the ambient simple generator generators[j]. */
@@ -38,25 +37,22 @@ function tensorAction(
   factors: readonly HeckeModelFactor[],
 ): IndexedAction {
   const sizes = factors.map((f) => f.model.dimension);
-  const owner = Array<[number, number]>(algebra.group.rank.length);
+  type Step = readonly [factor: number, generator: number];
+  const owner = Array<Step>(algebra.group.rank.length);
   for (const [k, f] of factors.entries()) {
     for (const [local, s] of f.generators.entries()) {
       owner[s] = [k, local];
     }
   }
-  function restrict(word: Word): readonly Word[] {
+  function restrict(steps: readonly Step[]): readonly Word[] {
     const words = factors.map((): number[] => []);
-    for (const s of word) {
-      if (!Number.isSafeInteger(s) || s < 0 || s >= owner.length) {
-        throw new RangeError('Invalid simple generator in a tensor product');
-      }
-      const [k, local] = owner[s];
+    for (const [k, local] of steps) {
       words[k].push(local);
     }
     return words;
   }
-  function column(word: Word, source: number): ReadonlyMap<number, P> {
-    const words = restrict(word);
+  function column(steps: readonly Step[], source: number): Column {
+    const words = restrict(steps);
     const indices = factorIndices(BigInt(source), sizes);
     let entries = new Map([[0, P.of(1)]]);
     for (const [k, { model }] of factors.entries()) {
@@ -74,11 +70,11 @@ function tensorAction(
     }
     return entries;
   }
-  function trace(word: Word): P {
-    const words = restrict(word);
+  function trace(steps: readonly Step[]): P {
+    const words = restrict(steps);
     return factors.reduce((x, { model }, k) => x.mul(model.trace(words[k])), P.of(1));
   }
-  return indexedAction(algebra, dimension, column, trace);
+  return indexedAction(algebra, dimension, owner, column, trace);
 }
 
 /** A class trace uses only matrix actions exactly when each component does.

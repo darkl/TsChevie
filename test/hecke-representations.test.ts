@@ -182,3 +182,19 @@ it('rejects missing models and unsupported graph parameters before returning a m
     heckeRepresentation(new HeckeAlgebra(W, q), 0, { rootParameter: 1 }),
   ).rejects.toThrow(/square/);
 });
+
+it('rejects holes in written words before sparse actions in every generator frame', async () => {
+  const missing = new Array<number>(1);
+  const A = new Coxeter('A', 2);
+  for (const W of [
+    A,
+    new Coxeter('C', 2),
+    new Coxeter('F', 4),
+    new Coxeter(blockDiagonal(A.cartan, A.cartan)),
+  ]) {
+    const R = await heckeRepresentation(new HeckeAlgebra(W, q), 1);
+    expect(() => R.column(missing, 0)).toThrow(RangeError);
+    expect(() => R.trace(missing)).toThrow(RangeError);
+    expect(() => R.matrix(missing)).toThrow(RangeError);
+  }
+});

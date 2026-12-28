@@ -2,10 +2,9 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { lcm, Rational } from '../../algebra/Rational.js';
 import type { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
-import type { Word } from '../../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import { homogeneousTraceEvaluator } from '../characters/HomogeneousTraces.js';
-import { indexedAction, type IndexedAction } from '../representation/IndexedAction.js';
+import { indexedAction, type Column, type IndexedAction } from '../representation/MatrixAction.js';
 import type { WGraph } from './Graph.js';
 
 interface Link {
@@ -138,14 +137,6 @@ export function compileWGraph(
   const gens = graph.group.rank.map((s) => compile(graph, s, D));
   checkBraids(graph, gens, D);
   const dimension = graph.descents.length;
-  function steps(word: Word): readonly Generator[] {
-    return word.map((s) => {
-      if (!Number.isSafeInteger(s) || s < 0 || s >= gens.length) {
-        throw new RangeError('A W-graph action requires valid generator indices');
-      }
-      return gens[s];
-    });
-  }
   return (algebra, scale) => {
     const evaluate = homogeneousTraceEvaluator(algebra.parameters[0] ?? [scale, scale.neg()]);
     function lift(p: readonly bigint[], length: number): Polynomial {
@@ -157,24 +148,23 @@ export function compileWGraph(
       }
       return value.mul(new Rational(1n, D ** BigInt(length)));
     }
-    function column(word: Word, source: number): ReadonlyMap<number, Polynomial> {
+    function column(action: readonly Generator[], source: number): Column {
       const out = new Map<number, Polynomial>();
-      for (const [row, p] of product(steps(word), source, D)) {
-        out.set(row, lift(p, word.length));
+      for (const [row, p] of product(action, source, D)) {
+        out.set(row, lift(p, action.length));
       }
       return out;
     }
-    function trace(word: Word): Polynomial {
-      const action = steps(word);
-      const sum = Array<bigint>(2 * word.length + 1).fill(0n);
+    function trace(action: readonly Generator[]): Polynomial {
+      const sum = Array<bigint>(2 * action.length + 1).fill(0n);
       for (let j = 0; j < dimension; j++) {
         const p = product(action, j, D).get(j);
         if (p !== undefined) {
           accumulate(sum, p, 0, 1n);
         }
       }
-      return lift(sum, word.length);
+      return lift(sum, action.length);
     }
-    return indexedAction(algebra, dimension, column, trace);
+    return indexedAction(algebra, dimension, gens, column, trace);
   };
 }

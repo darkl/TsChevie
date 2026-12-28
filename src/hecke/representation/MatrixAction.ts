@@ -5,13 +5,90 @@ import type { Word } from '../../coxeter/Coxeter.js';
 import { HeckeElement } from '../HeckeElement.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
-import type { IndexedAction } from './IndexedAction.js';
 import { defaultTable, representationCharacter } from './Character.js';
 import type {
   HeckeRepresentation,
+  IndexedHeckeRepresentation,
+  HeckeRepresentationColumn,
   HeckeRepresentationCharacter,
   HeckeRepresentationMatrix as Matrix,
 } from './Types.js';
+
+type Input = Word | HeckeElement;
+/** Sparse intermediate, indexed by target row. */
+export type Column = ReadonlyMap<number, Polynomial>;
+/** Shared word and element operations on providers supporting sparse columns. */
+export type IndexedAction = Pick<IndexedHeckeRepresentation, 'column' | 'trace'>;
+
+function checkGenerator(s: number, rank: number): void {
+  if (!Number.isSafeInteger(s) || s < 0 || s >= rank) {
+    throw new RangeError('An action requires a valid simple-generator index');
+  }
+}
+
+function checkParent(input: HeckeElement, algebra: HeckeAlgebra): void {
+  if (input.algebra !== algebra) {
+    throw new RangeError('A representation requires the same parent Hecke algebra');
+  }
+}
+
+/**
+ * Extend a representation on written words to arbitrary linear combinations.
+ * The provider may accumulate diagonal coefficients in a cheaper ring before
+ * lifting them to the parent. Neither operation asks for a dense matrix.
+ */
+export function indexedAction<G>(
+  algebra: HeckeAlgebra,
+  dimension: number,
+  generators: readonly G[],
+  wordColumn: (steps: readonly G[], source: number) => Column,
+  wordTrace: (steps: readonly G[]) => Polynomial,
+): IndexedAction {
+  // Array.from visits holes too. Validate indices before reading a generator
+  // in the ambient frame, whether it is a tableau step, graph or tensor factor.
+  function steps(word: Word): readonly G[] {
+    return Array.from(word, (s) => {
+      checkGenerator(s, generators.length);
+      return generators[s];
+    });
+  }
+  function image(input: Input, source: number): Column {
+    if (!(input instanceof HeckeElement)) {
+      return wordColumn(steps(input), source);
+    }
+    checkParent(input, algebra);
+    const entries = new Map<number, Polynomial>();
+    for (const { word, coefficient } of input.terms) {
+      for (const [row, c] of wordColumn(steps(word), source)) {
+        const value = c.mul(coefficient).add(entries.get(row) ?? 0);
+        entries.set(row, value);
+      }
+    }
+    return entries;
+  }
+  function column(input: Input, source: number): HeckeRepresentationColumn {
+    if (!Number.isSafeInteger(source) || source < 0 || source >= dimension) {
+      throw new RangeError('Source column outside the representation basis');
+    }
+    const entries = [...image(input, source)]
+      .filter(([, coefficient]) => !coefficient.isZero)
+      .sort(([i], [j]) => i - j)
+      .map(([row, coefficient]) => Object.freeze({ row, coefficient }));
+    return Object.freeze(entries);
+  }
+  function trace(input: Input): Polynomial {
+    if (!(input instanceof HeckeElement)) {
+      return wordTrace(steps(input));
+    }
+    checkParent(input, algebra);
+    let sum = Polynomial.of(0);
+    for (const { word, coefficient } of input.terms) {
+      sum = sum.add(wordTrace(steps(word)).mul(coefficient));
+    }
+    return sum;
+  }
+  return { column, trace };
+}
 
 const zero = Polynomial.of(0);
 const one = Polynomial.of(1);
@@ -80,9 +157,7 @@ export function representation<T>(
   let identity: Matrix | undefined;
 
   function generator(s: number): Matrix {
-    if (!Number.isSafeInteger(s) || s < 0 || s >= algebra.group.rank.length) {
-      throw new RangeError('A matrix requires a valid simple-generator index');
-    }
+    checkGenerator(s, algebra.group.rank.length);
     const previous = matrices.get(s);
     if (previous !== undefined) {
       return previous;
@@ -115,13 +190,11 @@ export function representation<T>(
     return result;
   }
 
-  function matrix(input: Word | HeckeElement): Matrix {
+  function matrix(input: Input): Matrix {
     if (!(input instanceof HeckeElement)) {
       return product(input);
     }
-    if (input.algebra !== algebra) {
-      throw new RangeError('A representation requires the same parent Hecke algebra');
-    }
+    checkParent(input, algebra);
     const rows = diagonal(dimension, zero);
     for (const { word, coefficient } of input.terms) {
       for (const [i, row] of product(word).entries()) {
@@ -131,7 +204,7 @@ export function representation<T>(
     return immutable(rows);
   }
 
-  function trace(input: Word | HeckeElement): Polynomial {
+  function trace(input: Input): Polynomial {
     if (typeof build !== 'function') {
       return build.trace(input);
     }

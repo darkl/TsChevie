@@ -4,11 +4,10 @@ import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import { arrayLength } from '../characters/products/TableIndex.js';
 import { defaultTable, orderedCharacter } from './Character.js';
-import { indexedAction, type IndexedAction } from './IndexedAction.js';
-import { representation } from './MatrixAction.js';
+import { indexedAction, representation, type Column, type IndexedAction } from './MatrixAction.js';
 import type { HeckeRepresentationCharacter, IndexedHeckeRepresentation } from './Types.js';
 
-export type Column = ReadonlyMap<number, P>;
+export type { Column } from './MatrixAction.js';
 export type GeneratorColumn = (s: number, index: number) => Column;
 
 /** Cache only reached columns. Internal generators use indices in the identified frame. */
@@ -66,15 +65,6 @@ function tableauAction(
     local[s] = i;
   }
 
-  function letters(word: Word): number[] {
-    return word.map((s) => {
-      if (!Number.isSafeInteger(s) || s < 0 || s >= local.length) {
-        throw new RangeError('A tableau action requires valid generator indices');
-      }
-      return local[s];
-    });
-  }
-
   function product(steps: Word, index: number): Column {
     if (steps.length === 0) {
       return new Map([[index, one]]);
@@ -85,8 +75,7 @@ function tableauAction(
     }
     return vector;
   }
-  function trace(word: Word): P {
-    const steps = letters(word);
+  function trace(steps: Word): P {
     if (steps.length === 0) {
       return P.of(dimension);
     }
@@ -99,7 +88,7 @@ function tableauAction(
     }
     return total;
   }
-  return indexedAction(algebra, dimension, (word, i) => product(letters(word), i), trace);
+  return indexedAction(algebra, dimension, local, product, trace);
 }
 
 /** A generic label with a certified full sweep of the ordered class lifts. */

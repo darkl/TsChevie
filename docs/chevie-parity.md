@@ -29,7 +29,7 @@ Jordan class of a finite reductive group.
 | `Cbasis`, `Dpbasis`, `Dbasis`                    | C′ is implemented                                                                                        | C and dual-basis providers and conversions                       |
 | `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                              |
 | `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                           | Same finite enumeration and weight domain as the cells           |
-| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)         | Further indexed representations                                  |
+| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)         | Indexed D, G₂ and unequal F₄ models                              |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                      |
 
 These findings come from exported methods. The multiplication, bar, C′

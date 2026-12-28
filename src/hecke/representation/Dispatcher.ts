@@ -9,8 +9,7 @@ import type {
 import { heckeFactors, type HeckeFactor } from '../characters/products/Factors.js';
 import { factorIndices, tableIndex } from '../characters/products/TableIndex.js';
 import type { StoredWGraph } from '../wgraphs/Catalog.js';
-import { graphRoot } from '../wgraphs/Root.js';
-import { wGraphRepresentation, type WGraphRepresentation } from '../wgraphs/Representation.js';
+import { graphModel, graphRoot, type WGraphRepresentation } from '../wgraphs/Representation.js';
 import { defaultTable } from './Character.js';
 import { tensorModel, type HeckeProductModel } from './Tensor.js';
 import type {
@@ -114,7 +113,7 @@ function provider({ algebra, options }: HeckeFactor): Provider {
     async select(row: bigint): Promise<ConnectedHeckeModel> {
       const { loadIrreducibleWGraph } = await import('../wgraphs/LazyCatalog.js');
       const graph = await loadIrreducibleWGraph(algebra.group, Number(row));
-      const action = wGraphRepresentation(algebra, graph, { rootParameter });
+      const action = graphModel(algebra, graph, rootParameter);
       return indexed(action, row, {
         kind: 'wgraph' as const,
         graph,
