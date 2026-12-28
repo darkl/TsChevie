@@ -21,6 +21,19 @@ fixture-generation scripts.
 
 ## Packed browser check
 
+For [browser payloads](browser.md#measure-transfer-costs), run
+`npm run build:browser` to generate the deployable picker and its size
+report. Two independent commands use a fresh installation of the current
+build. Neither runs the exhaustive suite.
+
+- `npm run test:bundle` checks minified, gzip and Brotli budgets, named
+  imports and the static dependency set of each dynamic entry. It needs
+  no browser.
+- `npm run test:browser:bundle` serves the split output to Chromium over
+  loopback. The server compares the requested JavaScript files with the
+  bundler's dependency graph after listing the groups, evaluating an
+  exact GL₂ principal series and opening a split torus.
+
 The hosted `exhaustive` job runs the packed-browser smoke test after
 `npm run check:full`. It uses the pinned Node version from `.node-version`
 and explicitly installs stable Chrome for Testing with
@@ -41,7 +54,7 @@ npm run test:browser
 `BROWSER_BIN` selects another Chromium executable, including `chrome-headless-shell`.
 Containers whose Chromium setup requires it can set `BROWSER_NO_SANDBOX=1`.
 The runner packs and installs a fresh copy, serves its compiled ESM on loopback
-and imports all five public entry points through a browser import map.
+and imports the synchronous root and family modules through a browser import map.
 The checks cover character degrees, unequal-parameter Hecke arithmetic,
 symbolic signed cycles, prescribed norms and cyclotomic specialization.
 The Sp₆ (+1,−2) chart checks q−1 and q²+1 character moduli alongside distinct

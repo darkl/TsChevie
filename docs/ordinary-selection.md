@@ -7,6 +7,10 @@ dimension. For a determinant family, refresh the branch choices with
 `ordinaryTypeABranches` after resizing. Opening a selector creates no
 table of character values.
 
+For a browser, use the [on-demand loader](browser.md) from `tschevie/ordinary`.
+After awaiting `loadOrdinaryCharacterSelector`, the same synchronous
+methods, field conditions and ordering conventions apply.
+
 ## A first pair
 
 The first GL₂ shape has two distinct nonzero rational eigenvalues. The

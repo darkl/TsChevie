@@ -14,6 +14,9 @@ npm install git+https://github.com/darkl/TsChevie.git
 
 Building from source requires Node.js 22.18 or newer. The dependency-free ESM
 package runs in Node.js and modern browsers with BigInt support.
+For a [browser group picker](docs/browser.md), import `tschevie/ordinary`
+and open one symbolic selector on demand. Run `npm run build:browser`
+in a source checkout for a standalone, code-split ESM build.
 
 Start with GL₃. Its Weyl group is S₃, and the partitions of three label its
 unipotent characters. Save the example as `example.mts` and run `node example.mts`.
@@ -39,13 +42,17 @@ q^3; q^2 + q; 1
 
 ## Explore the library
 
-| Import               | Start here                                                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tschevie`           | The full API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                        |
-| `tschevie/coxeter`   | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                           |
-| `tschevie/rootdata`  | [Root data, Frobenius and rational tori](docs/root-data.md), [torus intersections](docs/torus-intersection.md)                               |
-| `tschevie/hecke`     | [Hecke bases, cells and character tables](docs/hecke.md), [direct products](docs/hecke-products.md), [Schur elements](docs/hecke-schur.md)   |
-| `tschevie/unipotent` | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md) |
+| Import                     | Start here                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tschevie`                 | The synchronous API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                 |
+| `tschevie/coxeter`         | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                           |
+| `tschevie/rootdata`        | [Root data, Frobenius and rational tori](docs/root-data.md), [torus intersections](docs/torus-intersection.md)                               |
+| `tschevie/hecke`           | [Hecke bases, cells and character tables](docs/hecke.md), [direct products](docs/hecke-products.md), [Schur elements](docs/hecke-schur.md)   |
+| `tschevie/unipotent`       | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md) |
+| `tschevie/ordinary`        | [Load a character selector on demand](docs/browser.md#open-a-family-on-demand)                                                               |
+| `tschevie/ordinary/groups` | [Group templates and field conditions](docs/ordinary-selection.md)                                                                           |
+| `tschevie/green`           | [Green and unipotent value tables](docs/green-values.md)                                                                                     |
+| `tschevie/hecke/algebra`   | [Standard-basis Hecke arithmetic](docs/hecke.md)                                                                                             |
 
 ## Find a character value
 

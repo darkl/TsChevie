@@ -1,9 +1,30 @@
 # Source layout
 
-The package has five public entry points: `tschevie`, `tschevie/coxeter`,
-`tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`. Their barrels retain the public
-names, overloads and constructor types. The implementation folders below
-organize source ownership; applications import the public entry points.
+The synchronous public API lives at `tschevie`, `tschevie/coxeter`,
+`tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`.
+The narrower `tschevie/green` and `tschevie/hecke/algebra` entries expose
+the same functions and constructors as the corresponding broad entry.
+`tschevie/ordinary/groups` lists field templates. `tschevie/ordinary`
+also exposes the [on-demand selector](browser.md). Import these public
+paths in applications.
+
+## Browser delivery
+
+`src/unipotent/class-functions/selection/Dispatch.ts` validates requests
+and routes them to one provider. `Selector.ts` imports those providers
+statically. `Lazy.ts` uses literal module imports inside callbacks so a
+bundler can identify the split points without executing them. The field
+menu uses scalar conditions and small residue lists. It never constructs
+a Weyl or character table.
+
+`scripts/browser/ModuleEffects.ts` inspects the JavaScript emitted by
+TypeScript on every build. Under `dist/` it generates package metadata
+listing modules with possible initialization. Pure re-exports, function
+declarations and plain data may be pruned. The audit retains calls,
+constructor invocations, assignments and static initializers. Providers
+are reached through explicit value imports. A bare import fails the build
+so a new dependency on load order must be checked before changing that
+contract. Native ESM execution and the source package are unchanged.
 
 ## Root-datum construction
 

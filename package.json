@@ -19,6 +19,7 @@
     "NOTICE",
     "README.md",
     "docs/coverage.md",
+    "docs/browser.md",
     "docs/ordinary-coverage.md",
     "docs/ordinary-selection.md",
     "docs/provenance.md",
