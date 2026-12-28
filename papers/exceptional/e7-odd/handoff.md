@@ -3,7 +3,8 @@
 [Paper](odd7.pdf) · [TeX](odd7.tex) · [Relative sign](sign.tex) ·
 [Descent](descent.tex) · [Coxeter marks](exceptional.tex) ·
 [Green normalization](green.tex) · [Parent rows](parents.tex) ·
-[Differences](differences.tex) · [Folded coefficients](moments.tex) ·
+[Differences](differences.tex) · [Two active triples](two-triples.md) ·
+[Folded coefficients](moments.tex) ·
 [Residual support](residual.tex) · [D₆ reduction](relative.tex) ·
 [Half-spin evaluation](half.tex) · [Two E₆ comparisons](comparison.tex) ·
 [Counts](checks.tex)
@@ -21,10 +22,10 @@ below. The simple image retains the even central weights. The extra
 term in [§9](comparison.tex) applies exactly at the intersection of the
 following two conditions.
 
-* The projected adjoint dual point has disconnected type 6, with connected
+- The projected adjoint dual point has disconnected type 6, with connected
   factor E₆ or ²E₆. In the [common E₆ order](../e6-adjoint-even/handoff.md)
   the label is one of **3, 6, 17, 18, 19, 28, 29, 30**.
-* Up to central translation the class is unipotent $E_7(a_5)$, or is the
+- Up to central translation the class is unipotent $E_7(a_5)$, or is the
   regular order-six fibre. The latter means semisimple order 3 with
   centralizer $A_5 A_2$ and both factors regular for $p>3$. At $p=3$
   it means regular unipotent.
@@ -66,11 +67,11 @@ different unipotent class.
 
 ## Parent computation
 
-* Start with [deligneLusztigMixedValue](../../../docs/deligne-lusztig.md),
+- Start with [deligneLusztigMixedValue](../../../docs/deligne-lusztig.md),
   `options.character` equal to the native integral torus row.
   Use §5 with the actual rational torus fusion. Keep the rank sign once.
   A product of type A dual factors is complete at the uniform term.
-* Reuse the [E₇ Fourier and induction matrices](../e7-even/handoff.md),
+- Reuse the [E₇ Fourier and induction matrices](../e7-even/handoff.md),
   including the $D_6$ row order and the signed cycle ordering. Use only
   their constant matrices. Pure characteristic-two columns do not apply.
   On dual types 2 and 17 tensor the indicated D matrix with returning
@@ -79,12 +80,12 @@ different unipotent class.
   [odd D₄ value](../e6-odd/handoff.md) at the transported regular origin,
   and §4's normalized induction. The possible primal types are
   2, 4, 5, 10, 14, 15, 17, 25, 27, 36.
-* Use the same rule with $A_2^3$ for cubic columns at $p>3$, or the
+- Use the same rule with $A_2^3$ for cubic columns at $p>3$, or the
   central-times-regular rule of §5 at $p=3$. In the latter case slots
   $(71,72)$ are $(0,q^3)$ on the real regular class and $(q^6,q^5)$
   on the real $E_6$ class. Multiply both by $\omega^j$ at the mark
   given by the element's own component. Conjugate for $(73,74)$.
-* In the 512 family use order $(60,59,76,75)$ with negative final
+- In the 512 family use order $(60,59,76,75)$ with negative final
   **ordinary columns** in the Fourier matrix. The two exceptional
   almost rows vanish except at type 4 with all factors regular.
   In each adjoint coset the unique class meeting the Coxeter cell
@@ -93,7 +94,13 @@ different unipotent class.
 
 ## Split differences
 
-* Use [greenTable and iccTable](../../../docs/green-values.md) with the
+- On a mixed column with two individually stable active triples, use
+  [the comparison in §6](two-triples.tex). The relative sign is the
+  full parent quadratic mark times $\tau$ for type A and times
+  $\tau^{(e+1)/2}$ for a D factor with smaller odd part $e$.
+  The primitive order-four systems retain their own transports.
+
+- Use [greenTable and iccTable](../../../docs/green-values.md) with the
   [classical and Spin providers](../../../docs/green-algorithm.md) for
   available smaller blocks. Supply the E₇ correspondence from
   [weyle7.jl](https://github.com/jmichel7/Chevie.jl/blob/main/src/tbl/weyle7.jl)
@@ -104,13 +111,13 @@ different unipotent class.
   coefficients of rows 7,18 are $-1,-2+q^{-1}$ before $q^5$. The proof checks the ordinary split
   origin against column 50 in both odd E₇ Green files. The two lifts
   over each ordinary mark differ by the sign on both faithful systems.
-* Normalize an inducing regular trace to one at $v$. Transport to $v_w$
+- Normalize an inducing regular trace to one at $v$. Transport to $v_w$
   in the **same finite ambient orbit**. Invert the preferred Weyl coset
   table with Bonnafé's character as in §4. In the $3A_1$ block this
   character is the sign of the three-factor permutation. Do not insert
   the common $q^{3/2}$ twice. The seed difference has scale
   $\mathfrak g^3$, $\mathfrak g^2=\tau q$, with one fixed Gauss choice.
-* Construct $r$, $B_x$, the rational coset and the seed central character
+- Construct $r$, $B_x$, the rational coset and the seed central character
   as in §6. Use $F_h$ with the ambient permutation sign. For symmetric
   factors the matrix $c$ is the symmetric character table on returning
   cycles. For the other folds use the exact parity recursion of §7
@@ -120,7 +127,7 @@ different unipotent class.
   the eight labels below by §9 before evaluating any projections. Check
   $c^t c=\mathrm{diag}(n_h)$, $n_h=|C_{B_x}(h)|$.
   The projected difference is $\sum c_i(h)F_h/n_h$.
-* For zero rows at $(321)$ of $A_5$, $(521),(32111)$ of $A_7$ and
+- For zero rows at $(321)$ of $A_5$, $(521),(32111)$ of $A_7$ and
   22,23 of $E_6$ use §§8.1–8.2. In $D_6$ order $7,6,5,4,3,2$ use
   [halfSpinCharacter](../../../docs/half-spin.md), dimension 12,
   `quotient: 0`, no free blocks, `exceptional.partition: [3,2,1]`.
@@ -134,7 +141,7 @@ different unipotent class.
   The order-four eigenspace trace test in §8.2 decides which belongs
   to a named label. It distinguishes them by an odd multiple of $1/2$
   times a unit.
-* Finally take $(\chi\pm d_i)/2$ on split restrictions. On classes fixed
+- Finally take $(\chi\pm d_i)/2$ on split restrictions. On classes fixed
   by the diagonal action the difference is zero. External names for
   group words or table counters require matching the intrinsic mark.
 
