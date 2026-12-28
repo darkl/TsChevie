@@ -4,7 +4,7 @@ import { exactFactorIndices, tableIndex } from '../../characters/products/TableI
 import type { WeylTableIndex } from '../Types.js';
 import { checkedWord } from '../Words.js';
 import { characterImage } from './CharacterAction.js';
-import type { CosetContext } from './Context.js';
+import { orbitWord, type CosetContext } from './Context.js';
 import type { WeylCosetCharacters, PreferredWeylExtension, PreferredWeylModel } from './Types.js';
 
 /** Invariant ordinary rows with native preferred local normalizations. */
@@ -69,12 +69,7 @@ export function preferredCharacters(
         trace(word: Word): bigint {
           const input = checkedWord(word, diagram.length);
           return orbits.reduce((value, orbit, k) => {
-            const norm = orbit.components.flatMap((component, j) => {
-              const generators = factors[component].generators;
-              return input
-                .filter((s) => generators.includes(s))
-                .map((s) => orbit.pullbacks[j][generators.indexOf(s)]);
-            });
+            const norm = orbitWord(context, orbit, input);
             return value * locals[k].trace(norm);
           }, 1n);
         },

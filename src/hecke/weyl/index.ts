@@ -16,10 +16,21 @@ export type {
 export { weylClassFusion, weylSubgroupFusion } from './fusion/Factory.js';
 export type { WeylClassFusion, WeylFusionEntry, WeylFusionOptions } from './fusion/Types.js';
 
-export { weylCosetCharacters } from './cosets/Factory.js';
+export { weylCosetCharacters, weylCosetTable } from './cosets/Factory.js';
 export type {
   WeylCosetCharacters,
   WeylPreferredLabel,
   PreferredWeylExtension,
   PreferredWeylModel,
 } from './cosets/Types.js';
+
+export type {
+  WeylCosetTable,
+  WeylCosetRow,
+  WeylCosetColumn,
+  WeylCosetParameter,
+  WeylCosetFactorParameter,
+  WeylCosetProductParameter,
+  WeylCosetPower,
+  WeylCosetPowerMap,
+} from './cosets/tables/Types.js';

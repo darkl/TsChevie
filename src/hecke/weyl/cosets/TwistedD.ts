@@ -1,3 +1,4 @@
+import type { LocalAxes } from './tables/Axes.js';
 // Preferred extensions in MIT Chevie.jl tbl/weyl2d.jl, IsPreferred and
 // HeckeRepresentation. Copyright (c) 2025 Jean Michel and contributors.
 // See LICENSES/Chevie.jl.txt.
@@ -66,7 +67,13 @@ export async function twistedDLocal(factor: CosetFactor, theta: Word): Promise<L
     });
   }
   const cache = new Map<bigint, LocalExtension>();
+  let axes: Promise<LocalAxes> | undefined;
   return {
+    axes(): Promise<LocalAxes> {
+      return (axes ??= import('./tables/TwistedD.js').then((m) =>
+        m.twistedDAxes(factor, standard, toStandard, toOriginal, bf, embed),
+      ));
+    },
     extension(index: bigint): LocalExtension {
       const previous = cache.get(index);
       if (previous !== undefined) {

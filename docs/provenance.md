@@ -1767,3 +1767,35 @@ The guide proves the sparse component contraction and explains the rational
 triality normalization. These implement the cited conventions, with no
 claim of new preferred-extension theory. The action is the normalized
 forward diagram permutation; additional central action inflates trivially.
+
+## Native twisted Weyl classes and powers
+
+The [native table interface](weyl-cosets.md#native-coset-tables) uses the same
+pinned MIT Chevie.jl revision and preferred extensions:
+
+- [weyl2a.jl, lines 6–49](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2a.jl#L6-L49)
+  supplies the longest-in-class cycle construction, native descent words
+  and ordinary partition ordering.
+- [weyl2d.jl, lines 6–54](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2d.jl#L6-L54)
+  filters odd B signed-cycle types, rewrites the representative words and
+  selects preferred ordered B character pairs. The implementation extends
+  the existing parity-count class selector and uses an exact counting
+  automaton for the beta-set preference, rather than filtering a catalog.
+- [weyl3d4.jl, lines 17–43](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl3d4.jl#L17-L43)
+  fixes the seven ordered words, root-cycle recognition, native class
+  names, class sizes, row parameters and ordinary restriction indices.
+- [weyl2e6.jl, lines 11–25](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2e6.jl#L11-L25)
+  supplies 25 ordered translated class words and the ordinary E6 labels.
+
+`scripts/generate-weyl-coset-data.ts` checks the revision and both source
+SHA-256 digests before extracting literal E6/triality metadata.
+Trace entries reuse the existing exact preferred providers; no second
+character-value table is stored. Classical and opposition class sizes use
+ordinary centralizer formulas; triality sizes are pinned metadata.
+
+The guide proves the component-cycle centralizer formula and the actual
+semidirect-product power construction. Powers carry their target Wφ^k
+explicitly and retain extra central-lattice action. The source's translated
+ordinary element orders are not substituted for actual coset element orders.
+Independent conjugacy orbits and reflection matrices are documented in
+[the validation inventory](oracles.md#native-weyl-coset-table-checks).

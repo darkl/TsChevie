@@ -107,13 +107,13 @@ Classical labels and entries are selected on demand; factored operations
 avoid full Cartesian enumeration. The generic Hecke tables keep their
 separate trace semantics and existing synchronous API.
 
-| Pinned operation                              | Current facade                                                         | Domain or remaining work                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                              | All supported crystallographic families, products and rank zero                      |
-| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`         | Exact rational values; integral virtual-character decomposition                      |
-| Internal character tensor products            | `WeylClassFunction.tensor`                                             | Pointwise ordinary product, retaining factorization                                  |
-| `fusion_conjugacy_classes`, `induction_table` | [Certified root embeddings, lazy fusion and branching](weyl-fusion.md) | Crystallographic reflection subgroups; general fusion searches remain open           |
-| Preferred ordinary coset extensions           | [Indexed invariant rows and sparse Phi actions](weyl-cosets.md)        | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; no dense native coset class/table axis |
+| Pinned operation                              | Current facade                                                                                | Domain or remaining work                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                                                     | All supported crystallographic families, products and rank zero                       |
+| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                | Exact rational values; integral virtual-character decomposition                       |
+| Internal character tensor products            | `WeylClassFunction.tensor`                                                                    | Pointwise ordinary product, retaining factorization                                   |
+| `fusion_conjugacy_classes`, `induction_table` | [Certified root embeddings, lazy fusion and branching](weyl-fusion.md)                        | Crystallographic reflection subgroups; general fusion searches remain open            |
+| Ordinary Weyl coset tables                    | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables) | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers |
 
 The existing Harish–Chandra and Lusztig maps operate on finite reductive
 characters. They do not supply the ordinary Weyl subgroup operations in this
@@ -124,9 +124,10 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 1. Assess general table-fusion searches and nonreflection subgroup embeddings
    beyond the certified [root-reflection interface](weyl-fusion.md). These
    require additional constraints or an explicit faithfulness certificate.
-2. Extend preferred ordinary coset operations beyond the implemented entrywise
-   [extensions](weyl-cosets.md), with native coset class recognition, ordered
-   dense axes and power maps. Generic Hecke coset traces are separate work.
+2. Add generic Hecke coset traces and models beyond the implemented ordinary
+   [native coset tables](weyl-cosets.md#native-coset-tables). Ordinary preferred
+   rows, native twisted-class recognition, W-centralizers and powers into
+   their actual target cosets are implemented on the documented domains.
 3. Assess a/A functions and asymptotic multiplication over the documented KL
    weight domain. These need structure constants and resource limits beyond
    the current cell and basis interfaces.

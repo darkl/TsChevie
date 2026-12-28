@@ -1,3 +1,4 @@
+import type { LocalAxes } from './tables/Axes.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { Column } from '../../representation/MatrixAction.js';
@@ -22,6 +23,7 @@ export interface LocalExtension {
   model(): Promise<LocalModel>;
 }
 export interface LocalProvider {
+  axes(): Promise<LocalAxes>;
   extension(row: bigint): LocalExtension;
 }
 export interface CosetOrbit {
@@ -38,4 +40,18 @@ export interface CosetContext {
   readonly diagram: Word;
   readonly diagramOrder: number;
   readonly orbits: readonly CosetOrbit[];
+}
+
+/** Descent-of-scalars norm in the base frame of one component cycle. */
+export function orbitWord(
+  context: Pick<CosetContext, 'factors'>,
+  orbit: CosetOrbit,
+  input: Word,
+): Word {
+  return orbit.components.flatMap((component, j) => {
+    const generators = context.factors[component].generators;
+    return input
+      .filter((s) => generators.includes(s))
+      .map((s) => orbit.pullbacks[j][generators.indexOf(s)]);
+  });
 }

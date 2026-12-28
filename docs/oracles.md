@@ -4986,5 +4986,36 @@ restriction identity provide separate checks.
   budget check retains ordinary family isolation.
 
 The [guide](weyl-cosets.md) gives exact action and normalization conventions.
-These tests cover entrywise preferred extensions, not unimplemented native
-coset class recognition, dense coset tables or generic Hecke coset traces.
+The preferred-extension tests concern ordinary representations; generic
+Hecke coset traces remain separate.
+
+## Native Weyl coset table checks
+
+- `test/weyl-coset-axes.test.ts` compares every preferred and odd-cycle D
+  parameter through rank eight with the literal native filters. Rank-24
+  endpoint and middle lookups exercise counting/unranking without a catalog.
+- `test/weyl-coset-table.test.ts` checks native 2A words and values, all
+  preferred 2D values in ranks 4–6, triality's seven restriction indices
+  and ordered values, native parameter round trips, conjugate recognition,
+  class mass and exact rational coset orthogonality, including 2E6.
+- `test/fixtures/CosetConjugacy.ts` constructs actual W-conjugacy orbits
+  in a coset from complete root permutations. It uses neither native
+  signatures nor character values and is bounded to Weyl order 1152.
+  `test/weyl-coset-powers.test.ts` compares every element in the selected
+  A2, A3 and D4 cosets, including both triality directions. Direct integral
+  reflection matrices independently check actual element orders and class
+  powers, including negative and 31-digit exponents.
+- The same power tests retain extra central action, rank zero and a
+  fork-transported component cycle whose square has opposite split D
+  labels in its two factors. They distinguish the target coset from an
+  endomap of the source classes.
+- `test/weyl-coset-transport.test.ts` transports native character and
+  class labels simultaneously. It checks every native E6 column against
+  the independent reflection action, 60-factor indices above 2^53,
+  rank-24 D entries and the identified D2/D3 presentations.
+
+`npm run data:weyl-cosets -- --source <checkout> --check` verifies the
+pinned revision, both exact source hashes and generated native E6/triality
+metadata. Extraction from the pinned source is a source comparison,
+not an independent table oracle. Matrix and conjugacy-orbit comparisons
+provide separate controls. No large Weyl group is enumerated.

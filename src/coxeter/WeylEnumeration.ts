@@ -1,3 +1,4 @@
+import { lcm } from '../algebra/Rational.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { Permutation, Word } from './Coxeter.js';
 
@@ -71,4 +72,40 @@ export function enumerateWeylGroup(
   }
 
   return Object.freeze({ elements: Object.freeze(elements), positions });
+}
+
+/** Cycles of an already validated permutation, including fixed points. */
+export function permutationCycles(p: Permutation): readonly (readonly number[])[] {
+  const seen = new Set<number>(),
+    cycles: number[][] = [];
+  for (let first = 0; first < p.length; first++) {
+    if (seen.has(first)) {
+      continue;
+    }
+    const cycle: number[] = [];
+    let i = first;
+    do {
+      cycle.push(i);
+      seen.add(i);
+      i = p[i];
+    } while (i !== first);
+    cycles.push(cycle);
+  }
+  return cycles;
+}
+/** Exact order, with order one on an empty permutation domain. */
+export function permutationOrder(p: Permutation): bigint {
+  return permutationCycles(p).reduce((n, c) => lcm(n, BigInt(c.length)), 1n);
+}
+/** Exact positive, zero or negative powers, linear in the permutation domain. */
+export function permutationPower(p: Permutation, exponent: bigint): number[] {
+  const result = Array<number>(p.length);
+  for (const cycle of permutationCycles(p)) {
+    const n = BigInt(cycle.length),
+      shift = Number(((exponent % n) + n) % n);
+    for (const [i, s] of cycle.entries()) {
+      result[s] = cycle[(i + shift) % cycle.length];
+    }
+  }
+  return result;
 }

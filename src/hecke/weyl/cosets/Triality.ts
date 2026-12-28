@@ -1,3 +1,4 @@
+import type { LocalAxes } from './tables/Axes.js';
 // Rational triality extensions via W(F4), as in MIT Chevie.jl
 // Cosets.jl and tbl/weyl3d4.jl. Copyright (c) 2025 Jean Michel
 // and contributors. See LICENSES/Chevie.jl.txt.
@@ -69,7 +70,11 @@ export async function trialityLocal(factor: CosetFactor, theta: Word): Promise<L
   }
   const algebra = new HeckeAlgebra(G, 1),
     cache = new Map<bigint, LocalExtension>();
+  let axes: Promise<LocalAxes> | undefined;
   return {
+    axes(): Promise<LocalAxes> {
+      return (axes ??= import('./tables/Triality.js').then((m) => m.trialityAxes(factor, theta)));
+    },
     extension(index: bigint): LocalExtension {
       const previous = cache.get(index);
       if (previous !== undefined) {

@@ -1,3 +1,4 @@
+import type { LocalAxes } from './tables/Axes.js';
 // Preferred longest-element extensions: MIT Chevie.jl weyl2a.jl and weyl2e6.jl.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { longestperm, type Word } from '../../../coxeter/Coxeter.js';
@@ -14,16 +15,22 @@ export function columnMap(column: HeckeRepresentationColumn, sign: bigint = 1n):
 /** Identity or inner opposition, with the exact native preferred sign. */
 export function baseLocal(
   factor: CosetFactor,
-  family: WeylPreferredLabel['family'],
+  family: Extract<WeylPreferredLabel['family'], 'split' | '2A' | '2E6'>,
   longest: boolean,
   signs?: readonly bigint[],
 ): LocalProvider {
   const cache = new Map<bigint, LocalExtension>();
+  let axes: Promise<LocalAxes> | undefined;
   let word: Word = [];
   if (longest) {
     word = factor.algebra.group.permtoword(longestperm(factor.algebra.group));
   }
   return {
+    axes(): Promise<LocalAxes> {
+      return (axes ??= import('./tables/Ordinary.js').then((m) =>
+        m.ordinaryAxes(factor, family, word),
+      ));
+    },
     extension(index: bigint): LocalExtension {
       const previous = cache.get(index);
       if (previous !== undefined) {

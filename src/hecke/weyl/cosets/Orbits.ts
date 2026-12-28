@@ -1,3 +1,5 @@
+import { safeNumber } from '../../../algebra/Rational.js';
+import { permutationOrder } from '../../../coxeter/WeylEnumeration.js';
 import { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import { heckeFactors } from '../../characters/products/Factors.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
@@ -8,36 +10,6 @@ import { baseLocal, e6Local } from './BaseLocal.js';
 import { twistedDLocal } from './TwistedD.js';
 import type { CosetContext, CosetFactor, CosetOrbit, LocalProvider } from './Context.js';
 
-/** Exact order of a finite permutation, by disjoint cycles. */
-function permutationOrder(permutation: Word): number {
-  let order = 1;
-  const seen = new Set<number>();
-  for (let i = 0; i < permutation.length; i++) {
-    if (seen.has(i)) {
-      continue;
-    }
-    let k = i,
-      length = 0;
-    do {
-      seen.add(k);
-      length++;
-      k = permutation[k];
-    } while (k !== i);
-    let a = order,
-      b = length;
-    while (b !== 0) {
-      const r = a % b;
-      a = b;
-      b = r;
-    }
-    order = (order / a) * length;
-    if (!Number.isSafeInteger(order)) {
-      throw new RangeError('Diagram order exceeds safe integers');
-    }
-  }
-  return order;
-}
-
 async function localProvider(factor: CosetFactor, theta: Word): Promise<LocalProvider> {
   if (theta.every((s, i) => s === i)) {
     return baseLocal(factor, 'split', false);
@@ -47,7 +19,7 @@ async function localProvider(factor: CosetFactor, theta: Word): Promise<LocalPro
     return baseLocal(factor, '2A', true);
   }
   if (family === 'D') {
-    if (permutationOrder(theta) === 2) {
+    if (permutationOrder(theta) === 2n) {
       return twistedDLocal(factor, theta);
     }
     const { trialityLocal } = await import('./Triality.js');
@@ -138,7 +110,7 @@ export async function cosetContext(
     ordinary,
     factors: Object.freeze(factors),
     diagram,
-    diagramOrder: permutationOrder(diagram),
+    diagramOrder: safeNumber(permutationOrder(diagram)),
     orbits: Object.freeze(orbits),
   });
 }

@@ -319,6 +319,7 @@
     "test:browser:bundle": "node scripts/test-browser.ts --picker",
     "test:browser": "node scripts/test-browser.ts",
     "data:weyl-powers": "node scripts/generate-weyl-power-data.ts",
+    "data:weyl-cosets": "node scripts/generate-weyl-coset-data.ts",
     "test:weyl-package": "node scripts/test-weyl-package.ts"
   },
   "devDependencies": {

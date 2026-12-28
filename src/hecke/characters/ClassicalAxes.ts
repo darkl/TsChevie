@@ -156,6 +156,7 @@ function evenSignedClasses(
   n: number,
   counts: CountTable,
   singles: CountTable,
+  odd: boolean = false,
 ): IndexedAxis<EvenSignedParameter> {
   function block(total: number, k: number, even: bigint, odd: bigint, split: bigint): bigint {
     const all = counts[total][k];
@@ -167,7 +168,10 @@ function evenSignedClasses(
     }
     return even * ((all + equal) / 2n) + odd * ((all - equal) / 2n) + split * positiveEven;
   }
-  const size = block(n, n, 1n, 0n, 1n);
+  const evenWeight = BigInt(!odd),
+    oddWeight = BigInt(odd),
+    splitWeight = BigInt(!odd);
+  const size = block(n, n, evenWeight, oddWeight, splitWeight);
   function at(index: bigint): EvenSignedParameter {
     if (index < 0n || index >= size) {
       throw new RangeError('Index outside the even signed class axis');
@@ -221,7 +225,7 @@ function evenSignedClasses(
       }
       throw new Error('Inconsistent even signed class count');
     }
-    const [, split] = select(n, 1n, 0n, 1n);
+    const [, split] = select(n, evenWeight, oddWeight, splitWeight);
     if (split) {
       if (index === 0n) {
         return { partitions: pair, degeneracy: 0 };
@@ -250,4 +254,15 @@ export function indexedEvenSignedAxes(n: number): {
     characters: signedAxis(n, true, counts, singles),
     classes: evenSignedClasses(n, counts, singles),
   };
+}
+
+/** Native nontrivial D coset classes: B bipartitions with odd negative-cycle count. */
+export function indexedOddSignedClasses(n: number): IndexedAxis<Bipartition> {
+  const axis = evenSignedClasses(
+    n,
+    partitionCounts(n, 2),
+    partitionCounts(Math.floor(n / 2), 1),
+    true,
+  );
+  return { size: axis.size, at: (i: bigint) => axis.at(i).partitions };
 }

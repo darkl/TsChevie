@@ -6,6 +6,10 @@ action of a `RootDatumCoset`, exact bigint traces and the native ordinary
 row axis. The factory is asynchronous; row selection and traces are
 synchronous. Only an explicit `extension.model()` constructs matrices.
 
+`weylCosetTable(coset)` adds native ordered character and twisted-class
+axes, class sizes, W-centralizers, recognition and exact class power maps.
+Both interfaces use the same preferred extensions.
+
 ```ts
 import { Coxeter } from 'tschevie/coxeter';
 import { spets } from 'tschevie/rootdata';
@@ -45,8 +49,9 @@ the resulting `coset.F` and `coset.phi`.
 `rowImage(r)` returns the row of χᵣ composed with σ.
 `isInvariant(r)` tests equality with r; `extension(r)` rejects a
 noninvariant row. Flat and factor-tuple indices retain the ordinary
-conventions. No invariant-row catalog is enumerated implicitly, and no
-new dense native coset row or class axis is assigned.
+conventions. No invariant-row catalog is enumerated implicitly. The separate
+`weylCosetTable` interface uses the native coset axis and links each row
+back to its ordinary index.
 
 The two equal-bipartition D constituents remain separate ordinary rows.
 The fork involution exchanges them; neither extends individually.
@@ -161,7 +166,148 @@ do not import the matrix dispatcher.
 The [pinned sources](provenance.md#preferred-ordinary-weyl-extensions) and
 [validation](oracles.md#preferred-weyl-extension-checks) distinguish
 source comparisons from independent reflection and matrix checks.
-This interface does not provide native dense coset table numbering,
-coset class recognition or power maps, generic Hecke coset traces,
-noncrystallographic/Ree actions, or arbitrary extra constituent choices
-in a larger cyclic extension.
+Generic Hecke coset traces, noncrystallographic/Ree actions and arbitrary
+extra constituent choices in a larger cyclic extension remain outside
+these ordinary interfaces.
+
+## Native coset tables
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { spets } from 'tschevie/rootdata';
+import { weylCosetTable } from 'tschevie/weyl';
+
+const W = new Coxeter('D', 4);
+const T = await weylCosetTable(spets(W.datum, [1, 3, 2, 0]));
+console.log(T.size.toString(), T.row(4).ordinaryIndex.toString());
+console.log(T.column(4).order.toString(), T.column(0).classSize.toString());
+const square = await T.powerMap(2);
+console.log(square.target.characters.diagram.join(','));
+console.log(square.target.column(square.image(4)).order.toString());
+const cube = await T.powerMap(3);
+console.log(cube.target.characters.diagramOrder, cube.target.size.toString());
+```
+
+```text
+7 10
+12 48
+3,0,2,1
+6
+1 13
+```
+
+`row(i)` and `column(j)` use native zero-based coset order.
+`row(i).ordinaryIndex` selects the unchanged ordinary Weyl row;
+`extension(i)` selects its existing preferred extension.
+`value(i,j)` evaluates that extension on the native column word.
+`rowIndex` and `classIndex` accept the returned structured parameters.
+For ²D the character parameter retains the preferred ordered B pair;
+the class parameter retains the positive/negative signed cycle pair.
+Triality retains both native row restriction indices and class names.
+Split, ²A and ²E₆ parameters wrap the corresponding ordinary parameter.
+
+`classOf(word)` recognizes the class of the written wφ. Native words,
+labels and preferred rows are transported together through the based
+generator frame. The table returns W-conjugacy class sizes and
+centralizers in W. Their class mass is `groupOrder = |W|`, rather than
+the order of the full semidirect product.
+
+For several component cycles, parameters and tuple indices have one
+entry per cycle in its first-component order, last cycle fastest.
+The representative word is placed in the base component of each cycle.
+The unit has one class and one row. D₂ and D₃ follow the identified
+Cartan presentations: component descent for A₁×A₁ and opposition in A₃,
+respectively, rather than separate historical low-rank ²D labels.
+
+The axes, entries and `rows()`/`columns()` iterators are lazy. No dense
+Cartesian table or class list is requested implicitly, including for
+indices larger than the safe numeric integer range.
+
+## Native recognition and centralizers
+
+For ²A and ²E₆, translation w ↦ ww₀ converts twisted conjugation into
+ordinary conjugation. The native class axes have the corresponding
+ordinary labels and centralizers. ²A retains CHEVIE's longest-in-class
+construction followed by w₀ and its specified descent reduction;
+²E₆ retains its 25 source words. Orders of wφ are computed from the
+actual coset action, not copied from the translated ordinary element.
+
+For ²D, embed wφ in the odd coset of B. Each odd element lies in its
+own B-centralizer, so that centralizer meets both D cosets.
+Consequently its D-centralizer has half the B-centralizer order,
+and its B-class remains one D-conjugacy class. Odd signed cycle types
+therefore give the full native class axis and exact class sizes.
+The two-state class-count recurrence imposes odd negative-cycle parity.
+
+For the preferred ²D character axis, equal-length defect-zero beta sets
+compare first by partition length; for tied lengths they compare the
+increasing parts. Equivalently, after the lengths tie, the first unequal
+small-part multiplicity has its sign reversed. These two statistics
+count accepted completions in native colored-partition order. Row swap
+pairs opposite nonzero length differences; identical pairs are excluded.
+Counting and unranking use polynomially many states, without scanning
+the bipartition catalog.
+
+Triality uses the seven pinned native words and their distinct full-root
+cycle signatures, in either direction and transported frames. Independent
+small-group conjugacy orbits check their completeness and centralizers.
+This recognizer uses root actions, not character-value collisions.
+
+For a cycle of components, its twisted centralizer is isomorphic to
+the centralizer of the norm element under the return action.
+Indeed commutation with wφ determines every other component of a
+centralizing tuple from its base component. Closing the cycle gives
+exactly the local centralizer equation. Thus its order is the local
+centralizer order, while the class size is the full product Weyl order
+divided by that order. Distinct component cycles multiply independently.
+
+## Powers and their target cosets
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { spets } from 'tschevie/rootdata';
+import { weylCosetTable } from 'tschevie/weyl';
+
+const T = await weylCosetTable(spets(new Coxeter('A', 2).datum, [1, 0]));
+console.log([...T.columns()].map((c) => c.label).join(','));
+const square = await T.powerMap(2);
+console.log(square.target.characters.diagramOrder);
+console.log([...square.entries()].map((p) => p.target.toString()).join(','));
+console.log((await T.power(2, -1)).table === T);
+```
+
+```text
+111,21,3
+1
+0,0,2
+true
+```
+
+`powerMap(k)` returns a lazy map with explicit `source`, `target`,
+the exact integer `exponent` and `cosetExponent` (its residue modulo
+the full source coset order m). `image(j)` is a native target index;
+`entries()` iterates source/target index pairs. `power(j,k)` returns
+the target table, target index and the same two exponents.
+`powerTarget(k)` returns just the target table.
+All accept positive, zero, negative and arbitrarily large bigint powers.
+
+The target is Wφᵏ. It is the original coset exactly when k ≡ 1 modulo m.
+A power is not relabeled as an endomap merely because φᵏ has the same
+action on roots. Extra central-lattice action remains part of the target.
+In particular an even power of an involutory coset lands in W, and
+triality powers can change direction or land in W.
+
+To compute the map, take the full-root permutation of wφ, raise it
+cyclewise to k, and remove φᵏ on the right. The remaining permutation
+is a Weyl element and is converted to a certified word before target
+recognition. This follows directly from (wφ)ᵏ = vφᵏ and works without
+repeating a word k times. Conjugation commutes with powers, so the map
+is well-defined on classes.
+
+The joint root action and cyclic coordinate give a faithful action of
+W ⋊ ⟨φ⟩: a kernel element has cyclic coordinate zero and then fixes
+every root, so its Weyl part is the identity. The actual order of wφ is
+therefore the least common multiple of its root-permutation order and m.
+This also handles pure tori and central actions larger than the diagram
+quotient. Power maps concern classes; their target rows always use the
+target's documented preferred normalization.
