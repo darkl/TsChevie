@@ -125,11 +125,40 @@ async function checkGraphSplit(consumer: string): Promise<void> {
   const block = /\/wgraphs\/(e7|e8)\/(?:data\d+\/)?Block(\d+)\.js$/;
   const sync = await namedBundle(consumer, 'tschevie/hecke', 'irreducibleWGraph');
   assert(!sync.files.some((path) => block.test(path)));
+  const specht = await namedBundle(consumer, 'tschevie/hecke', 'spechtRepresentation');
+  assert(!specht.files.some((path) => path.includes('/wgraphs/')));
+  await checkGraphEntry(
+    consumer,
+    block,
+    "export {loadIrreducibleWGraph} from 'tschevie/hecke'",
+    false,
+  );
+  await checkGraphEntry(
+    consumer,
+    block,
+    "export {heckeRepresentation} from 'tschevie/hecke'",
+    false,
+  );
+  await checkGraphEntry(
+    consumer,
+    block,
+    "export {heckeRepresentation} from 'tschevie/hecke/representation'",
+    true,
+  );
+  console.log('E7 and E8 W-graph data isolated in 6 and 42 independent lazy entries');
+}
+
+async function checkGraphEntry(
+  consumer: string,
+  block: RegExp,
+  contents: string,
+  excludeCatalog: boolean,
+): Promise<void> {
   const { metafile } = await build({
     ...production,
     absWorkingDir: consumer,
     stdin: {
-      contents: "export {loadIrreducibleWGraph} from 'tschevie/hecke'",
+      contents,
       resolveDir: consumer,
       sourcefile: 'graphs.ts',
     },
@@ -141,6 +170,32 @@ async function checkGraphSplit(consumer: string): Promise<void> {
     out.imports.filter((item) => item.kind === 'dynamic-import').map((item) => item.path),
   );
   const blocks: string[] = [];
+  // The focused entry also excludes both small synchronous catalogs.
+  // Check all static dependencies, including shared chunks.
+  const visited = new Set<string>();
+  function checkInitial(path: string): void {
+    if (visited.has(path)) {
+      return;
+    }
+    visited.add(path);
+    const output = metafile.outputs[path];
+    assert.deepEqual(
+      contributors(output).filter(
+        (file) =>
+          block.test(file) ||
+          (excludeCatalog && /\/wgraphs\/(F4Data|E6Data|Catalog|LazyCatalog|e7\/|e8\/)/.test(file)),
+      ),
+      [],
+    );
+    for (const item of output.imports) {
+      if (item.kind !== 'dynamic-import') {
+        checkInitial(item.path);
+      }
+    }
+  }
+  const entry = outputs.find(([, out]) => out.entryPoint === 'graphs.ts');
+  assert(entry);
+  checkInitial(entry[0]);
   for (const [path, output] of outputs) {
     const files = contributors(output).filter((file) => block.test(file));
     if (files.length !== 0) {
@@ -157,7 +212,6 @@ async function checkGraphSplit(consumer: string): Promise<void> {
     ...Array.from({ length: 42 }, (_, i) => 'e8/' + i),
   ];
   assert.deepEqual(blocks.sort(), expected.sort());
-  console.log('E7 and E8 W-graph data isolated in 6 and 42 independent lazy entries');
 }
 
 const limits: readonly [string, string, Sizes, RegExp][] = [

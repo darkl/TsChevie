@@ -8,9 +8,10 @@ if (
   family !== 'E8' &&
   family !== 'products' &&
   family !== 'cells' &&
+  family !== 'representations' &&
   family !== 'wgraphs'
 ) {
-  throw new RangeError('Expected E7, E8, products, cells or wgraphs');
+  throw new RangeError('Expected E7, E8, products, cells, representations or wgraphs');
 }
 await withInstalledPackage((consumer, pack) =>
   verifyInstalledPackage(consumer, pack, 'test/package-hecke-' + family.toLowerCase() + '.ts'),

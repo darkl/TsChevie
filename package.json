@@ -152,6 +152,10 @@
       "types": "./dist/hecke/algebra/index.d.ts",
       "import": "./dist/hecke/algebra/index.js"
     },
+    "./hecke/representation": {
+      "types": "./dist/hecke/representation/index.d.ts",
+      "import": "./dist/hecke/representation/index.js"
+    },
     "./hecke": {
       "types": "./dist/hecke/index.d.ts",
       "import": "./dist/hecke/index.js"
@@ -280,6 +284,7 @@
     "test:hecke-e7-package": "node scripts/test-hecke-package.ts E7",
     "test:hecke-e8-package": "node scripts/test-hecke-package.ts E8",
     "test:hecke-products-package": "node scripts/test-hecke-package.ts products",
+    "test:hecke-representations-package": "node scripts/test-hecke-package.ts representations",
     "test:hecke-wgraphs-package": "node scripts/test-hecke-package.ts wgraphs",
     "test:hecke-e7-wgraph-characters": "node scripts/check-hecke-e7-wgraph-characters.ts",
     "test:hecke-e8-wgraph-characters": "node scripts/check-hecke-e8-wgraph-characters.ts",

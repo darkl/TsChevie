@@ -1,5 +1,6 @@
 // Cartesian convention of MIT Chevie.jl Util.jl, cart2lin and lin2cart.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+import { safeNumber } from '../../../algebra/Rational.js';
 import type { HeckeTableIndex } from '../HeckeCharacterTypes.js';
 
 function invalid(): never {
@@ -11,7 +12,7 @@ function invalid(): never {
 /** Normalize either exact flat positions or factor tuples without rounding. */
 export function tableIndex(
   index: HeckeTableIndex,
-  sizes: readonly number[],
+  sizes: readonly (number | bigint)[],
   count: bigint,
 ): bigint {
   if (typeof index === 'bigint') {
@@ -41,11 +42,15 @@ export function tableIndex(
 }
 
 /** Decode an already checked position in Kronecker order, last component fastest. */
-export function factorIndices(index: bigint, sizes: readonly number[]): readonly number[] {
+export function factorIndices(
+  index: bigint,
+  sizes: readonly (number | bigint)[],
+): readonly number[] {
   const tuple = Array<number>(sizes.length);
   for (let i = sizes.length - 1; i >= 0; i--) {
     const radix = BigInt(sizes[i]);
-    tuple[i] = Number(index % radix);
+    // Factor labels have numeric positions even when the full index is a bigint.
+    tuple[i] = safeNumber(index % radix);
     index /= radix;
   }
   return Object.freeze(tuple);
@@ -55,7 +60,7 @@ export function factorIndices(index: bigint, sizes: readonly number[]): readonly
 export function arrayLength(count: bigint): number {
   if (count > 0xffff_ffffn) {
     throw new RangeError(
-      'This product exceeds the JavaScript array length limit. Use row, column, value or schurElement with a bigint or tuple index',
+      'This character axis exceeds the JavaScript array length limit. Use individual entries or sparse actions',
     );
   }
   return Number(count);

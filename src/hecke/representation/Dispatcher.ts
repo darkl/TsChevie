@@ -1,6 +1,5 @@
 // Ordered models and products as in MIT Chevie.jl HeckeAlgebras.jl:622–658.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
-import { safeNumber } from '../../algebra/Rational.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type {
@@ -67,8 +66,8 @@ function indexed<T>(
 }
 
 interface Provider {
-  readonly size: number;
-  select(row: number): Promise<ConnectedHeckeModel>;
+  readonly size: bigint;
+  select(row: bigint): Promise<ConnectedHeckeModel>;
 }
 
 /** Validate choices synchronously. Imported graph literals depend only on the checked row. */
@@ -78,9 +77,9 @@ function provider({ algebra, options }: HeckeFactor): Provider {
     const partitions = indexedPartitions(algebra.group.rank.length + 1);
     return {
       size: partitions.size,
-      async select(row: number): Promise<ConnectedHeckeModel> {
+      async select(row: bigint): Promise<ConnectedHeckeModel> {
         const action = spechtRepresentation(algebra, partitions.at(row));
-        return indexed(action, BigInt(row), {
+        return indexed(action, row, {
           kind: 'specht' as const,
           label: action.label,
           parameter: action.parameter,
@@ -94,12 +93,12 @@ function provider({ algebra, options }: HeckeFactor): Provider {
   }
   const rootParameter = graphRoot(algebra, options.rootParameter);
   return {
-    size: safeNumber(defaultTable(algebra).size),
-    async select(row: number): Promise<ConnectedHeckeModel> {
+    size: defaultTable(algebra).size,
+    async select(row: bigint): Promise<ConnectedHeckeModel> {
       const { loadIrreducibleWGraph } = await import('../wgraphs/LazyCatalog.js');
-      const graph = await loadIrreducibleWGraph(algebra.group, row);
+      const graph = await loadIrreducibleWGraph(algebra.group, Number(row));
       const action = wGraphRepresentation(algebra, graph, { rootParameter });
-      return indexed(action, BigInt(row), {
+      return indexed(action, row, {
         kind: 'wgraph' as const,
         graph,
         label: graph.label,
@@ -128,13 +127,13 @@ export async function heckeRepresentation(
   const parts = heckeFactors(algebra, options);
   const providers = parts.map(provider);
   const sizes = algebra.group.cartantype.map((_, k) => providers[k].size);
-  const size = sizes.reduce((n, d) => n * BigInt(d), 1n);
+  const size = sizes.reduce((n, d) => n * d, 1n);
   const index = tableIndex(row, sizes, size);
   if (parts.length === 1) {
-    return providers[0].select(Number(index));
+    return providers[0].select(index);
   }
   const indices = factorIndices(index, sizes);
-  const models = await Promise.all(providers.map((p, k) => p.select(indices[k])));
+  const models = await Promise.all(providers.map((p, k) => p.select(BigInt(indices[k]))));
   return tensorModel(
     algebra,
     index,

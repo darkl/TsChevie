@@ -1,18 +1,5 @@
 export * from './algebra/index.js';
-export type {
-  HeckeRepresentation,
-  HeckeRepresentationCharacter,
-  HeckeRepresentationMatrix,
-  IndexedHeckeRepresentation,
-  HeckeRepresentationColumn,
-} from './representation/Types.js';
-export {
-  heckeRepresentation,
-  type HeckeModel,
-  type ConnectedHeckeModel,
-} from './representation/Dispatcher.js';
-export type { HeckeModelFactor, HeckeProductModel } from './representation/Tensor.js';
-export { spechtRepresentation, type SpechtRepresentation } from './representation/type-a/Specht.js';
+export * from './representation/index.js';
 export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';

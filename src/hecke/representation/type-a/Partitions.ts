@@ -1,11 +1,9 @@
-import { safeNumber } from '../../../algebra/Rational.js';
-
 /** Counting by the largest allowed part gives the sizes of consecutive
  * blocks in the increasing lexicographic order used by integerPartitions.
  * Select a row without allocating p(n) labels, centralizers or class words. */
 export function indexedPartitions(n: number): {
-  readonly size: number;
-  at(index: number): readonly number[];
+  readonly size: bigint;
+  at(index: bigint): readonly number[];
 } {
   const counts = Array.from({ length: n + 1 }, () => Array<bigint>(n + 1).fill(0n));
   counts[0].fill(1n);
@@ -17,9 +15,12 @@ export function indexedPartitions(n: number): {
       }
     }
   }
-  const size = safeNumber(counts[n][n]);
-  function at(index: number): readonly number[] {
-    let position = BigInt(index);
+  const size = counts[n][n];
+  function at(index: bigint): readonly number[] {
+    if (index < 0n || index >= size) {
+      throw new RangeError('Partition index outside the type A character axis');
+    }
+    let position = index;
     let left = n;
     const shape: number[] = [];
     while (left > 0) {

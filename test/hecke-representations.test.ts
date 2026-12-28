@@ -73,6 +73,7 @@ it('keeps independent ordered pairs and tensor columns on interleaved components
     throw new Error('Expected a product');
   }
   expect(R.index).toBe(4n);
+  checkGraphRelations(R, ['0,2', '1,3']);
   expect(R.label).toBe('21,21');
   expect(R.factors.map((f) => f.generators)).toEqual([
     [0, 2],

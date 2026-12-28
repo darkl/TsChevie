@@ -7,6 +7,7 @@ import {
   heckeCharacterTable,
   heckeRepresentation,
 } from '../src/index.js';
+import { indexedPartitions } from '../src/hecke/representation/type-a/Partitions.ts';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import { checkGraphRelations } from './fixtures/HeckeGraphRelations.ts';
 
@@ -23,6 +24,15 @@ const fixture = readFixture(
   'hecke-type-a-characters.json',
   new URL('./fixtures/oracles/hecke-type-a-characters.json', import.meta.url),
 );
+
+it('keeps partition counts exact above the safe integer limit without listing the axis', () => {
+  // p(400), OEIS A000041. The final two blocks have one partition each.
+  const axis = indexedPartitions(400);
+  expect(axis.size).toBe(6727090051741041926n);
+  expect(axis.at(axis.size - 1n)).toEqual([400]);
+  expect(axis.at(axis.size - 2n)).toEqual([399, 1]);
+  expect(() => axis.at(axis.size)).toThrow(RangeError);
+});
 
 it('fixes the Murphy tableau orientation and polynomial scaling of both A2 generators', () => {
   const parts = [2, 1];
@@ -60,7 +70,7 @@ it('fixes the Murphy tableau orientation and polynomial scaling of both A2 gener
   expect(() => spechtRepresentation(new HeckeAlgebra(new Coxeter('B', 2)), [3])).toThrow(/type A/);
 });
 
-it('matches independent ordered type A tables from the pinned Chevie.jl extraction', () => {
+it('matches independent ordered type A tables from the pinned Chevie.jl extraction', async () => {
   let count = 0;
   for (const c of fixture.cases) {
     if (
@@ -90,7 +100,8 @@ it('matches independent ordered type A tables from the pinned Chevie.jl extracti
       if (c.name === 'A9-q' && shape.join(',') !== '5,5') {
         continue;
       }
-      const R = spechtRepresentation(A, shape);
+      const R = await heckeRepresentation(A, i);
+      expect(R.parameter).toEqual({ family: 'A', partition: shape });
       const ch = R.character();
       expect(ch.matrixColumns).toBeUndefined();
       expect(ch.constituents).toEqual([i]);
@@ -104,6 +115,7 @@ it('matches independent ordered type A tables from the pinned Chevie.jl extracti
 it('retains the generic index in nonunit, zero and coinciding root specializations', () => {
   const group = new Coxeter('A', 5);
   for (const pair of [
+    [a, b],
     [a.add(1), b.sub(1)],
     [0, b],
     [a, 0],
@@ -115,6 +127,8 @@ it('retains the generic index in nonunit, zero and coinciding root specializatio
       group.rank.map(() => pair),
     );
     const R = spechtRepresentation(parent, [3, 2, 1]);
+    expect(R.dimension).toBe(16);
+    checkGraphRelations(R, ['0,1', '1,2', '2,3', '3,4']);
     const table = heckeCharacterTable(parent);
     const i = table.rowLabels.indexOf('321');
     expect(R.character(table).constituents).toEqual([i]);

@@ -93,6 +93,32 @@ cellCharacter.multiplicities[0] = 0;
 quotient.character([0]);
 
 const graphModule = await import('tschevie/hecke');
+const selectedModel: import('tschevie').HeckeModel = await graphModule.heckeRepresentation(
+  heckeAlgebra,
+  0n,
+);
+const selectedIndex: bigint = selectedModel.index;
+const modelColumn: import('tschevie/hecke').HeckeRepresentationColumn = selectedModel.column(
+  [0],
+  0,
+);
+if (selectedModel.kind === 'specht') {
+  const entry: number = selectedModel.tableau(0)[0][0];
+  // @ts-expect-error Tableau rows are immutable.
+  selectedModel.tableau(0)[0].push(2);
+} else if (selectedModel.kind === 'wgraph') {
+  const stored: import('tschevie').StoredWGraph = selectedModel.graph;
+} else {
+  const factor: import('tschevie/hecke').HeckeModelFactor = selectedModel.factors[0];
+  const connected: import('tschevie').ConnectedHeckeModel = factor.model;
+  // @ts-expect-error A decomposition preserves each local generator embedding.
+  factor.generators[0] = 1;
+}
+// @ts-expect-error Native rows take integer indices, not display strings.
+graphModule.heckeRepresentation(heckeAlgebra, '11');
+// @ts-expect-error Direct Specht selection takes a partition.
+graphModule.spechtRepresentation(heckeAlgebra, 1);
+
 const loadGraph: Promise<import('tschevie').StoredWGraph> = graphModule.loadIrreducibleWGraph(
   new Coxeter('E', 7),
   59,

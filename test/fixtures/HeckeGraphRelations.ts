@@ -5,14 +5,13 @@ import {
 } from '../../src/index.js';
 
 /** Independently multiply the public sparse generator columns in the general
- * Laurent ring for T with roots (v²,−1). Supply bonds in the ambient frame. */
+ * Laurent ring at the parent roots. Supply simply laced bonds in the ambient frame. */
 export function checkGraphRelations(
   R: IndexedHeckeRepresentation,
   bonds: readonly string[],
   basis: readonly number[] = Array.from({ length: R.dimension }, (_, i) => i),
 ): void {
   const W = R.algebra.group;
-  const v = P.variable('v');
   const matrices = W.rank.map(() => new Map<number, HeckeRepresentationColumn>());
   function image(s: number, j: number): HeckeRepresentationColumn {
     let column = matrices[s].get(j);
@@ -40,18 +39,22 @@ export function checkGraphRelations(
   function same(x: Vector, y: Vector): boolean {
     return x.size === y.size && [...x].every(([row, c]) => y.get(row)?.equals(c));
   }
-  const q = v.pow(2);
   for (const j of basis) {
     const e: Vector = new Map([[j, P.of(1)]]);
     const vectors = W.rank.map((s) => apply(s, e));
     for (const t of W.rank) {
-      // T_t² e_j = (q−1) T_t e_j + q e_j. With indeterminate q
-      // the resulting diagonal is 1 or q² and no entry vanishes.
+      // T_t² e_j = (a+b) T_t e_j − ab e_j, also at singular roots.
+      const [a, b] = R.algebra.parameters[t];
       const square: Vector = new Map();
       for (const [i, c] of vectors[t]) {
-        square.set(i, c.mul(q.sub(1)));
+        square.set(i, c.mul(a.add(b)));
       }
-      square.set(j, (square.get(j) ?? P.of(0)).add(q));
+      square.set(j, (square.get(j) ?? P.of(0)).sub(a.mul(b)));
+      for (const [i, c] of square) {
+        if (c.isZero) {
+          square.delete(i);
+        }
+      }
       if (!same(apply(t, vectors[t]), square)) {
         throw new Error('Quadratic relation for ' + t + ' at column ' + j);
       }
