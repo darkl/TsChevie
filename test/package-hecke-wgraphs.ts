@@ -34,6 +34,18 @@ const indexed: hecke.IndexedHeckeRepresentation = core.wGraphRepresentation(E, e
 const sparse: core.HeckeRepresentationColumn = indexed.column([3], 23);
 assert(sparse.find((e) => e.row === 35)?.coefficient.equals(v.neg()));
 assert.deepEqual(indexed.character().constituents, [18]);
+const W7 = new Coxeter('E', 7);
+const H7 = new core.HeckeAlgebra(W7, v.pow(2));
+const e7: hecke.StoredWGraph = await core.loadIrreducibleWGraph(W7, 58);
+assert.equal(e7.family, 'E7');
+assert.equal(e7.dualOf, 59);
+assert.equal(hecke.loadIrreducibleWGraph, core.loadIrreducibleWGraph);
+const table = hecke.heckeCharacterTable(H7);
+const word = table.classWords[54];
+assert(!table.value(58, 54).equals(table.value(59, 54)));
+assert(hecke.wGraphRepresentation(H7, e7).trace(word).equals(table.value(58, 54)));
+const other = core.wGraphRepresentation(H7, e7, { rootParameter: v.neg() });
+assert(other.trace(word).equals(table.value(59, 54)));
 console.log(
-  'Installed F4 and E6 graphs, indexed action, Curtis duality and A2 cell conversion passed',
+  'Installed F4/E6/E7 graphs, indexed action, root choices, duality and A2 cell conversion passed',
 );

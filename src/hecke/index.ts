@@ -61,6 +61,7 @@ export {
 } from './wgraphs/Graph.js';
 export { wGraphFromChevie, toChevieWGraph, type ChevieWGraph } from './wgraphs/Compact.js';
 export { leftCellWGraph, type LeftCellWGraph } from './wgraphs/CellGraph.js';
+export { loadIrreducibleWGraph } from './wgraphs/LazyCatalog.js';
 export { irreducibleWGraph, type StoredWGraph } from './wgraphs/Catalog.js';
 export {
   wGraphRepresentation,

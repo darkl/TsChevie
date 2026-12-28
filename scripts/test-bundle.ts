@@ -2,7 +2,8 @@ import { buildPicker, reportSizes, type PickerBuild } from './browser/PickerBuil
 import assert from 'node:assert/strict';
 import { mayInitialize } from './browser/ModuleEffects.ts';
 import { withInstalledPackage } from './package-consumer.ts';
-import { namedBundle, type Sizes } from './browser/BundleMetrics.ts';
+import { build } from 'esbuild';
+import { production, contributors, namedBundle, type Sizes } from './browser/BundleMetrics.ts';
 
 assert.equal(mayInitialize('barrel.js', "export * from './provider.js'"), false);
 for (const code of [
@@ -118,6 +119,44 @@ function checkPicker({ report, inputs }: PickerBuild): void {
   }
 }
 
+/** The synchronous catalog must shake out every E7 graph. With splitting
+ * enabled, each literal and its dual must live in one lazy entry only. */
+async function checkGraphSplit(consumer: string): Promise<void> {
+  const family = '/wgraphs/e7/';
+  const sync = await namedBundle(consumer, 'tschevie/hecke', 'irreducibleWGraph');
+  assert(!sync.files.some((path) => path.includes(family)));
+  const { metafile } = await build({
+    ...production,
+    absWorkingDir: consumer,
+    stdin: {
+      contents: "export {loadIrreducibleWGraph} from 'tschevie/hecke'",
+      resolveDir: consumer,
+      sourcefile: 'graphs.ts',
+    },
+    splitting: true,
+    outdir: 'graph-check',
+  });
+  const outputs = Object.entries(metafile.outputs);
+  const lazy = outputs.flatMap(([, out]) =>
+    out.imports.filter((item) => item.kind === 'dynamic-import').map((item) => item.path),
+  );
+  const blocks: string[] = [];
+  for (const [path, output] of outputs) {
+    const files = contributors(output).filter((file) => file.includes(family));
+    if (files.length !== 0) {
+      assert(lazy.includes(path));
+      assert.deepEqual(files, [output.entryPoint]);
+      assert.equal(output.imports.length, 0);
+      blocks.push(files[0].split(family)[1]);
+    }
+  }
+  assert.deepEqual(
+    blocks.sort(),
+    Array.from({ length: 6 }, (_, i) => 'Block' + i + '.js'),
+  );
+  console.log('E7 W-graph data isolated in six independent lazy entries');
+}
+
 const limits: readonly [string, string, Sizes, RegExp][] = [
   [
     'tschevie',
@@ -146,6 +185,7 @@ await withInstalledPackage(async (consumer, pack) => {
   console.log('Package bytes', pack.size, 'packed,', pack.unpackedSize, 'unpacked');
   assert(!pack.files.some((file) => file.path.startsWith('browser-dist/')));
   checkPicker(await buildPicker(consumer));
+  await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {
     const { sizes, files } = await namedBundle(consumer, path, bindings);
     console.log(path, bindings, sizes);

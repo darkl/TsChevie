@@ -93,6 +93,12 @@ cellCharacter.multiplicities[0] = 0;
 quotient.character([0]);
 
 const graphModule = await import('tschevie/hecke');
+const loadGraph: Promise<import('tschevie').StoredWGraph> = graphModule.loadIrreducibleWGraph(
+  new Coxeter('E', 7),
+  59,
+);
+// @ts-expect-error The on-demand graph needs to be awaited.
+graphModule.dualWGraph(loadGraph);
 const cellGraph: import('tschevie').LeftCellWGraph = graphModule.leftCellWGraph(cellData, []);
 const compact: import('tschevie/hecke').ChevieWGraph = graphModule.toChevieWGraph(cellGraph);
 const graph: import('tschevie').WGraph = graphModule.wGraphFromChevie(

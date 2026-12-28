@@ -4,6 +4,7 @@ import type { Coxeter } from '../../coxeter/Coxeter.js';
 import type {
   HeckeF4CharacterParameter,
   HeckeE6CharacterParameter,
+  HeckeE7CharacterParameter,
 } from '../characters/HeckeCharacterTypes.js';
 import { f4CharacterLabels, f4CharacterParameters } from '../characters/f4/F4CharacterData.js';
 import { e6CharacterLabels, e6CharacterParameters } from '../characters/e6/E6CharacterData.js';
@@ -12,7 +13,7 @@ import { dualWGraph, type WGraph } from './Graph.js';
 import { expand, type ChevieWGraph } from './Compact.js';
 import { f4Graphs } from './F4Data.js';
 
-type Parameter = HeckeF4CharacterParameter | HeckeE6CharacterParameter;
+type Parameter = HeckeF4CharacterParameter | HeckeE6CharacterParameter | HeckeE7CharacterParameter;
 
 interface StoredGraph<P extends Parameter> extends WGraph {
   readonly family: P['family'];
@@ -27,9 +28,11 @@ interface StoredGraph<P extends Parameter> extends WGraph {
 /** Stored irreducible graph in the same zero-based row order as its Hecke table. */
 export type StoredWGraph =
   | StoredGraph<HeckeF4CharacterParameter>
-  | StoredGraph<HeckeE6CharacterParameter>;
+  | StoredGraph<HeckeE6CharacterParameter>
+  | StoredGraph<HeckeE7CharacterParameter>;
 
-function select<P extends Parameter>(
+/** Resolve an ordered literal or Curtis dual in its ambient generator frame. */
+export function select<P extends Parameter>(
   group: Coxeter,
   frame: readonly number[],
   index: number,
@@ -92,5 +95,7 @@ export function irreducibleWGraph(group: Coxeter, index: number): StoredWGraph {
       return select(group, frame, index, e6CharacterLabels, e6CharacterParameters, e6Graph);
     }
   }
-  throw new RangeError('The stored W-graph catalog requires irreducible F4 or E6');
+  throw new RangeError(
+    'The synchronous catalog requires F4 or E6. Use loadIrreducibleWGraph for E7',
+  );
 }
