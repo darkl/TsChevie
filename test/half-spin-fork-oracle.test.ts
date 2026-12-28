@@ -55,14 +55,19 @@ it('recovers the split nonlifting series and its odd powers up to the two extern
 function exchanged(regular: boolean): api.HalfSpinPoint {
   let fixed: api.HalfSpinPoint['fixed'] = { partition: [2, 2], signs: [] };
   if (regular) {
-    fixed = { partition: [3, 1], signs: [1, 1] };
+    fixed = { partition: [3, 1], signs: [-1, -1] };
   }
   return {
     fixed,
     free: [],
     lift: 1,
     spinor: 1,
-    transport: 1,
+    transportTuple({ opposite }: api.HalfSpinPosition): Sign {
+      if (opposite) {
+        return -1;
+      }
+      return 1;
+    },
     family({ opposite }: api.HalfSpinPosition): Sign {
       if (opposite) {
         return -1;
@@ -71,7 +76,7 @@ function exchanged(regular: boolean): api.HalfSpinPoint {
     },
     completeMaximal({ columns }: api.PairedSpinFlag) {
       if (columns[0].second[0].direction === -1) {
-        return { spinor: 1, family: -1 };
+        return { spinor: -1, family: -1 };
       }
       return { spinor: 1, family: 1 };
     },

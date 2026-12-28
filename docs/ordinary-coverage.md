@@ -151,13 +151,23 @@ extensions at 3 give the pair $7,-11$ on columns 96 and 97 of
 `O8+(3).2_1`. The values swap between the two columns. The checks retain
 the external row and column swaps. The test also checks the symbolic
 sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
+On the exchanged fixed spaces the same test compares the two
+extensions on $(2,2)$ and $(3,1)$ with columns 94, 95, 98 and 99
+of that table, allowing the external pair labels to swap. Their
+values are $\pm q(q^2+1)/2$ on $(2,2)$ and $\pm q$ on the nonsquare
+branch of $(3,1)$. The square branch vanishes by its stabilizer.
 For the two proper ends of the very-even partition $(4,4)$,
-`ordinary-spin-frames.test.ts` checks the sum $q^2$ and the
+`ordinary-spin-embeddings.test.ts` checks the sum $q^2$ and the
 difference $q^3$ (second value minus first on each active diagonal
 block's first row). At three the four degree-23400 rows agree on all
 six order-nine columns of centralizer 2916 with CTblLib 1.3.11,
 `ctoorth2.tbl`, `O8+(3)`, rows 30, 31, 33 and 34 and columns 58–63,
 up to simultaneous choices of the triality and spinor labels.
+The same row ordering gives the order-twelve entries on columns
+78, 81, 79 and 82. Only the extending end keeps the two spinor
+translates separate on the half-spin image. A separate check on the
+faithful Spin rows compares the order-four phases and both central
+translates symbolically in every odd residue modulo eight.
 `graph-spin-green.test.ts` compares both flag polynomials with the
 split-cycle entries in both faithful Chevie.jl systems on $(3,2,2,1)$,
 $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
@@ -174,8 +184,11 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
    and completions with a triangular seed use the ordered chain
    frame directly, including on the quadratic return. An external
    maximal frame can instead use one operator, as for the Spin₉
-   split marks. The comparison between the class reference and
-   a general inducing Levi remains a separate input.
+   split marks. [Returning planes](ordinary-selection.md#returning-planes)
+   have common cut origins, automatic end signs and regular traces
+   when at most one residual dimension remains. Larger seeds, the
+   comparison at a primitive subgroup test and some diagonal
+   cocycles still need separate treatment.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also

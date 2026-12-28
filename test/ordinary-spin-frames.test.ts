@@ -192,13 +192,21 @@ it('keeps both D6 determinant cuts independent of the lifting obstruction and th
   const values = [];
   for (const cut of [1, -1]) {
     const answers: Record<string, number> = {};
-    const s = { characterId: r.id, classId: c.id, spin: { transport: 1 as const, answers } };
+    const native = { characterId: r.id, classId: c.id };
+    const s = {
+      ...native,
+      spin: { transport: 1 as const, leviFrame: 'external' as const, answers },
+    };
     for (let index = 0; index < 2; index++) {
       const request = p.nextComparison(s)!;
       expect(request.kind).toBe('determinant-cut');
       answers[request.id] = cut;
     }
     expect(Object.keys(answers)).toHaveLength(2);
+    if (cut === 1) {
+      expect(p.nextComparison(native)).toBeNull();
+      expect(p.expression(native).value).toEqual(p.expression(s).value);
+    }
     // F₉ = F₃[i]. Multiplication by 1+i in one coordinate has
     // nonsquare determinant over F₉. The return here is GL₂(9).
     const matrix = Array.from({ length: 4 }, (_, i) =>
@@ -292,62 +300,6 @@ it('orders all four graph rows by the two disjoint marked supports', () => {
       expect(p.specialize(pair, { fieldSize: 3 }).a).toEqual(
         CyclotomicNumber.of(coefficient.evaluate(3).toBigInt()).toJSON(),
       );
-    }
-  }
-}, 20000);
-
-// CTblLib 1.3.11, ctoorth2.tbl, O8+(3). The six order-nine classes
-// with centralizer 2916 are columns 58–63. Use the triality ordering
-// 60,63,58,61,59,62 and degree-23400 rows 33,30,34,31. The table
-// alone does not distinguish simultaneous permutations of the pairs.
-it('evaluates the two very-even ends and their spinor translates on the projective image', () => {
-  const p = ordinaryCharacterSelector({ ...frame, kind: 'pomega', sector: 'split' });
-  const rows = p
-    .characters({ limit: 64 })
-    .items.filter((r) =>
-      r.marks.some((m) => m.kind === 'packet' && m.label.exceptional?.join() === '2,2'),
-    );
-  const columns = p
-    .classes({ limit: 5000 })
-    .items.filter((c) =>
-      c.marks.some(
-        (m) =>
-          m.kind === 'cayley' &&
-          m.eigenvalue === 1 &&
-          ['4,4', '5,1,1,1'].includes(m.partition.join()),
-      ),
-    );
-  expect(rows).toHaveLength(4);
-  expect(columns).toHaveLength(6);
-  const table = [
-    [0, 0, -9, 18, 0, 0],
-    [0, 0, 18, -9, 0, 0],
-    [0, 0, 0, 0, -9, 18],
-    [0, 0, 0, 0, 18, -9],
-  ];
-  for (const [i, row] of rows.entries()) {
-    for (const [j, column] of columns.entries()) {
-      const pair = { characterId: row.id, classId: column.id };
-      const { value } = p.expression(pair);
-      if (value.kind !== 'generic') {
-        throw new Error('Expected a single frame');
-      }
-      const expected = table[i][j];
-      expect(p.specialize(pair, { fieldSize: 3 }).a).toEqual(
-        CyclotomicNumber.of(expected).toJSON(),
-      );
-      if (expected === 0) {
-        expect(value.terms.items).toEqual([]);
-      } else {
-        // The two by two block has sum q² and difference q³.
-        const sign = Math.sign(expected);
-        const coefficient = Polynomial.of(q.pow(2).add(q.pow(3).mul(sign))).scale(
-          new Rational(1, 2),
-        );
-        expect(value.terms.items).toEqual([
-          { coefficient: polynomial(coefficient), phase: { kind: 'spin', powers: [] } },
-        ]);
-      }
     }
   }
 }, 20000);

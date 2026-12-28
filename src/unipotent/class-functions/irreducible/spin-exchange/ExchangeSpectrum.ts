@@ -55,7 +55,7 @@ export interface ExchangedSpinPacketPoint extends FaithfulSpinPacketPoint<Exchan
   /** Pure type-A pairs use the completed flags and both possible covering lifts. */
   readonly free?: {
     /** Compare the regular source in each primary and each covering lift. */
-    transport(tuple: PairedSpinSource<ExchangedSpinStart>): PairedSpinTransport;
+    transport(tuple: PairedSpinSource<ExchangedSpinStart>, end?: Sign): PairedSpinTransport;
     readonly complete: PairedSpinClass['complete'];
   };
 }
@@ -91,7 +91,7 @@ export interface SignedSpinPacketPoint extends Omit<ExchangedSpinPacketPoint, 'c
   readonly domino?: {
     readonly complete: DominoSpinClass['complete'];
     /** Compare each mixed central position with the pinned regular frame. */
-    transport?(position: SpinDominoPosition): PairedSpinTransport;
+    transport?(position: SpinDominoPosition, end?: Sign): PairedSpinTransport;
   };
   /** Local comparison for an isolated staircase, overriding the common transport. */
   staircaseTransport?(tuple: StaircaseSpinTuple<ExchangedSpinStart>): Sign;

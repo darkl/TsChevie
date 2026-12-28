@@ -4,6 +4,7 @@ import { chainFlagModel } from '../transport/ChainFlags.js';
 import { field } from '../transport/Forms.js';
 import { splitFlagModel } from '../transport/SplitFlags.js';
 import type { SpinColumn } from './Catalog.js';
+import { imageColumn } from './Tensor.js';
 import type { OrdinarySpinChoices } from './Types.js';
 
 /** Attach one ordered frame to all maximal flags of a primary. On
@@ -26,12 +27,7 @@ export function splitCompletions(
       fixed.set(0, { ...column.fixed, eigenvalue: 1 });
     }
   } else {
-    let projection;
-    if ('volume' in column) {
-      projection = column.image.projection;
-    } else {
-      projection = column.projection;
-    }
+    const { projection } = imageColumn(column)!;
     for (const [i, block] of projection.primary.entries()) {
       if ('eigenvalue' in block) {
         // An odd projection reflects the first fixed space. In type

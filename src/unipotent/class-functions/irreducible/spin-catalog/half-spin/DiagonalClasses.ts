@@ -1,6 +1,5 @@
 import { scaleClassCount } from '../../../catalogs/projective/ProjectiveTraceCounts.js';
 import { chainCounts } from '../../signed/OrdinaryFlags.js';
-import { spinPartitionSize } from '../../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../../signed/SignedSpinTypes.js';
 import type { HalfSpinKernel } from '../../spin-central/SpinCentre.js';
 import { compareFixed } from '../classes/ClassLabels.js';
@@ -22,6 +21,17 @@ function scaled(block: SignedSpinFixed | undefined) {
     }
   }
   return { ...block, signs };
+}
+
+/** Compare the nonsquare similitude of cocycle V_ρ with a commuting
+ * one on a class with all chains even. The ordered half contains
+ * whole chains on the fixed and free summands alike. Its intersection
+ * with the bottom halves has codimension n/2 in dimension 2n. */
+export function evenChainAction(volumeIndex: number, odd: boolean): Sign {
+  if ((volumeIndex + Number(odd)) % 2 === 0) {
+    return 1;
+  }
+  return -1;
 }
 
 function diagonal(
@@ -59,17 +69,7 @@ function diagonal(
     return 'stable';
   }
 
-  // The normalized similitude has determinant one on the bottom halves
-  // L of the even chains. The two volume lifts differ by their half
-  // determinant on L. A free side meets L in half its dimension.
-  let freeRank = 0;
-  for (const block of primary) {
-    if (!('eigenvalue' in block)) {
-      freeRank += block.degree * spinPartitionSize(block.partition);
-    }
-  }
-  const parity = volumeIndex + image.dimension / 4 + freeRank / 2 + Number(orientation === 'odd');
-  if (parity % 2 === 0) {
+  if (evenChainAction(volumeIndex, orientation === 'odd') === 1) {
     return 'stable';
   }
 

@@ -47,9 +47,11 @@ it('computes both signed order-four returns of the degree-ten pair in Ω₅(3)',
     )!;
   expect(c.centralizerOrder).toEqual(polynomial(q.mul(q.add(1))));
   for (const [i, r] of rows.entries()) {
+    const native = { characterId: r.id, classId: c.id };
+    expect(p.nextComparison(native)).toBeNull();
     for (const t of [1, -1]) {
       const geometry: Record<string, SpinComparisonGeometry> = {};
-      const pair = { characterId: r.id, classId: c.id, spin: { geometry } };
+      const pair = { ...native, spin: { geometry, leviFrame: 'external' as const } };
       for (let j = 0; j < 2; j++) {
         const request = p.nextComparison(pair)!;
         expect(request.kind).toBe('transport');
@@ -58,6 +60,9 @@ it('computes both signed order-four returns of the degree-ten pair in Ω₅(3)',
       // The fixed 1-space needs no maximal isotropic family.
       expect(p.nextComparison(pair)).toBeNull();
       const { value } = p.expression(pair);
+      if (t === 1) {
+        expect(p.expression(native).value).toEqual(value);
+      }
       if (value.kind !== 'generic') {
         throw new Error('Expected one formula');
       }

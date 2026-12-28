@@ -135,15 +135,16 @@ Three cases decide the action when the labels agree.
    hyperbolic basis and the odd-order radical. Hence $F(Y)Y^{-1}$
    has half determinant $+1$ there.
 
-   In the even frame use the bottom halves on the very-even sign
-   spaces and the marked eigenspaces on the free part. Replacing
-   the latter by their bottom halves changes the component by
-   $f/2\bmod2$, where $f$ is the free rank, by the codimension of
-   the intersection. On the coordinate isotropic space $V_\rho$
-   has half determinant $(-1)^{\rho+n/2}$. If $o$ is the odd-end
-   bit, the diagonal action therefore changes the spinor sign by
-   $(-1)^{\rho+n/2+o+f/2}$ and keeps the lift sign. Apply that
-   change to the finite-image orbit.
+   In the [ordered frame](ordinary-selection.md#maximal-two-plane-flags)
+   use the **entire first chain** of each alternating pair on the
+   fixed spaces and the marked eigenspaces on the free part. Both
+   intersect $L$ in half their dimension over the algebraic closure.
+   The component change from the coordinate half to $L$ thus has
+   parity $n/2+o$, where $o$ is the odd-end bit. On the coordinate
+   isotropic space $V_\rho$ has half determinant $(-1)^{\rho+n/2}$.
+   The diagonal action therefore multiplies the spinor mark by
+   $(-1)^{\rho+o}$ and keeps the lift sign. Apply that change to the
+   finite-image orbit. See Corollary 7.8 of the Spin paper.
 
 3. **Forms exchanged by negation.** There are odd chains on both
    fixed spaces. The joint stabilizer is full unless the free

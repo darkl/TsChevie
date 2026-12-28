@@ -19,6 +19,7 @@ import type {
 } from '../../irreducible/paired/PairedSpinTypes.js';
 import type { SpinColumn } from './Catalog.js';
 import { splitCompletions } from './Split.js';
+import { tensorFrame } from './Tensor.js';
 import type {
   ConnectedComparison,
   SpinComparisonRequest,
@@ -85,6 +86,7 @@ export class Comparisons {
   readonly #used = new Set<string>();
   readonly #source: SpinCharacterFamily;
   readonly #split: ReturnType<typeof splitCompletions>;
+  readonly #tensor: ReturnType<typeof tensorFrame>;
   #fieldSize: bigint | undefined;
   constructor(
     source: SpinCharacterFamily,
@@ -94,6 +96,7 @@ export class Comparisons {
   ) {
     this.#source = source;
     this.#split = splitCompletions(column, source.residue, input, alternateMinus);
+    this.#tensor = tensorFrame(column, source.coveringSign, input.leviFrame);
     this.#fieldSize = this.#split.q;
     for (const key of Object.keys(input)) {
       if (
@@ -101,6 +104,7 @@ export class Comparisons {
           'transport',
           'splitFlags',
           'flagFrame',
+          'leviFrame',
           'geometry',
           'answers',
           'conjugateLift',
@@ -204,7 +208,7 @@ export class Comparisons {
       'determinant-cut',
       tuple,
       signs,
-      undefined,
+      this.#tensor?.cut,
       this.#source.coordinates[tuple.block],
     );
   }
@@ -253,24 +257,42 @@ export class Comparisons {
     });
   }
 
-  #transport(data: unknown, degrees: readonly number[]) {
+  #planes(degrees: readonly number[]): boolean {
     const residual = this.#source.dimension - 4 * degrees.reduce((sum, k) => sum + k, 0);
-    let planes: readonly number[] | undefined;
-    if (residual === 0 || residual === 1) {
-      planes = degrees;
-    }
-    return this.#select('transport', data, signs, this.#choices.transport, undefined, planes);
+    return residual === 0 || residual === 1;
   }
 
-  #regular(data: unknown, degrees: readonly number[]): PairedSpinTransport {
-    const select = (kind: Kind) => this.#select(kind, data, signs);
+  #transport(data: unknown, degrees: readonly number[], sign?: Sign) {
+    let planes: readonly number[] | undefined;
+    let preset = this.#choices.transport;
+    if (this.#planes(degrees)) {
+      planes = degrees;
+      if (this.#tensor !== undefined) {
+        preset ??= sign ?? 1;
+      }
+    }
+    return this.#select('transport', data, signs, preset, undefined, planes);
+  }
+
+  #regular(
+    data: unknown,
+    degrees: readonly number[],
+    opposite: boolean,
+    end: Sign = 1,
+    subgroup?: MixedSpinTest,
+  ): PairedSpinTransport {
+    let mark: PairedSpinTransport | undefined;
+    if (this.#planes(degrees)) {
+      mark = this.#tensor?.regular(end, opposite, subgroup);
+    }
+    const select = (kind: Kind, preset?: Sign) => this.#select(kind, data, signs, preset);
     return {
-      sign: this.#transport(data, degrees),
+      sign: this.#transport(data, degrees, mark?.sign),
       get positiveFamily() {
-        return select('positive-family');
+        return select('positive-family', mark?.positiveFamily);
       },
       get negativeFamily() {
-        return select('negative-family');
+        return select('negative-family', mark?.negativeFamily);
       },
     };
   }
@@ -278,11 +300,17 @@ export class Comparisons {
   #mixed(subgroup?: MixedSpinTest): MixedComparisons<ExchangedSpinStart> {
     return {
       transportTuple: (tuple) =>
-        this.#regular({ subgroup, mixed: tuple }, [
-          ...this.#cycles(tuple.primaries, tuple.sourceCycles),
-          ...tuple.c.flat(),
-          ...tuple.x.flat(),
-        ]),
+        this.#regular(
+          { subgroup, mixed: tuple },
+          [
+            ...this.#cycles(tuple.primaries, tuple.sourceCycles),
+            ...tuple.c.flat(),
+            ...tuple.x.flat(),
+          ],
+          tuple.opposite,
+          tuple.end,
+          subgroup,
+        ),
       complete: (flag) => this.#triangular({ subgroup, triangular: flag }, flag),
       completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }, flag, subgroup),
     };
@@ -294,12 +322,17 @@ export class Comparisons {
     return {
       ...(conjugateSpinor !== undefined && { conjugateSpinor }),
       ...(conjugateLift !== undefined && { conjugateLift }),
-      pullbackSpinor: () => this.#select('pullback-spinor', {}, signs),
+      pullbackSpinor: () => this.#select('pullback-spinor', {}, signs, this.#tensor?.pullback),
       cut: (tuple) => this.#cut(tuple),
       comparisons: this.#mixed(),
       free: {
-        transport: (tuple) =>
-          this.#regular({ free: tuple }, this.#cycles(tuple.primaries, tuple.cycles)),
+        transport: (tuple, end) =>
+          this.#regular(
+            { free: tuple },
+            this.#cycles(tuple.primaries, tuple.cycles),
+            tuple.opposite,
+            end,
+          ),
         complete: (flag) => this.#flag({ free: flag }, flag),
       },
       domino: {
@@ -309,10 +342,12 @@ export class Comparisons {
           }
           return this.#flag({ domino: flag }, flag);
         },
-        transport: (tuple) =>
+        transport: (tuple, end) =>
           this.#regular(
             { domino: tuple },
             tuple.twist.cycles.map((c) => c.degree),
+            tuple.opposite,
+            end,
           ),
       },
       staircaseTransport: (tuple) =>
@@ -359,19 +394,25 @@ export class Comparisons {
       complete: (flag) => this.#triangular({ triangular: flag }, flag, true),
       completeMaximal: (flag) => this.#flag({ maximal: flag }, flag),
       cut: (tuple) => this.#cut(tuple),
-      family: (tuple) => this.#select('maximal-family', tuple, signs),
+      family: (tuple) =>
+        this.#select('maximal-family', tuple, signs, this.#tensor?.family(tuple.opposite)),
       transportTuple: (tuple) => {
+        // The trace to F_q of a square line over F_{q²} is a plane
+        // of nonsquare determinant. Its negative identity lifts with
+        // spinor −1, independently of q modulo four.
+        const transferred = ((-1) ** Number(tuple.opposite)) as Sign;
         if (tuple.twist) {
           return this.#transport(
             { torus: tuple },
             tuple.twist.cycles.map((c) => c.degree),
+            transferred,
           );
         }
         const degrees = [...(tuple.refinement ?? []), ...tuple.cycles.flat()];
         if (tuple.paired) {
           degrees.push(...this.#cycles(tuple.paired.primaries, tuple.paired.cycles));
         }
-        return this.#transport({ torus: tuple }, degrees);
+        return this.#transport({ torus: tuple }, degrees, transferred);
       },
     };
   }

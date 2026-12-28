@@ -124,6 +124,9 @@ export interface OrdinarySpinChoices {
   /** Maximal flags use the ordered Cayley chain frame by default.
    * Select external to provide independent comparisons at each flag. */
   readonly flagFrame?: 'chain' | 'external';
+  /** Compare the regular two-planes in a common symplectic tensor
+   * model. Choose external for independently marked Levi embeddings. */
+  readonly leviFrame?: 'tensor' | 'external';
   /** Actual local representatives at the class reference, one per
    * fixed primary requiring a maximal two-plane flag. On a nonlifting
    * column use plusOne over the quadratic return. */

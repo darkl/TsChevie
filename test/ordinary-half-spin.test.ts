@@ -108,7 +108,7 @@ function orderFour(p: OrdinaryCharacterSelector) {
 }
 function answers(p: OrdinaryCharacterSelector, pair: OrdinarySelection, sign: 1 | -1) {
   const answers: Record<string, number> = {};
-  const s = { ...pair, spin: { answers } };
+  const s = { ...pair, spin: { answers, leviFrame: 'external' as const } };
   for (let n = 0; n < 40; n++) {
     const next = p.nextComparison(s);
     if (next === null) {
@@ -146,11 +146,14 @@ it('replays transported fork marks, ordered extensions and zero inductions in bo
     );
     const actual = family.map((r) => {
       const pair = { classId: c.id, characterId: r.id };
-      const request = reload(p.nextComparison(pair)!);
+      const external = { ...pair, spin: { leviFrame: 'external' as const } };
+      const request = reload(p.nextComparison(external)!);
       expect(request.kind).toBe('transport');
-      expect(() => p.expression(pair)).toThrow(/transport/);
+      expect(() => p.expression(external)).toThrow(/transport/);
+      expect(p.nextComparison(pair)).toBeNull();
       const selection = answers(p, pair, 1);
       const result = reload(p.expression(selection));
+      expect(result.value).toEqual(p.expression(pair).value);
       expect(result.value).toEqual(p.expression({ ...pair, spin: { transport: 1 } }).value);
       return p.specialize(result.selection, { fieldSize: 3 }).a.coefficients[0];
     });
@@ -176,7 +179,7 @@ it('retains the two domino corrections before choosing q on the nonlifting order
       throw new Error('Expected an extension');
     }
     const label = mark.label;
-    const e = reload(p.expression({ classId: c.id, characterId: r.id, spin: { transport: 1 } }));
+    const e = reload(p.expression({ classId: c.id, characterId: r.id }));
     expect(twice(e)).toEqual([-label.sign, -label.sign * (-1) ** label.member]);
   }
 });
@@ -221,7 +224,8 @@ it('evaluates the nonlifting 22 column from the F₉ regular reference', () => {
   const factor = { kind: 'plane' as const, fieldSize: 9, reference, actual: reference };
   const actual = rows.map((r) => {
     const geometry: Record<string, SpinComparisonGeometry> = {};
-    const pair = { characterId: r.id, classId: c.id, spin: { geometry } };
+    const native = { characterId: r.id, classId: c.id };
+    const pair = { ...native, spin: { geometry, leviFrame: 'external' as const } };
     for (let j = 0; j < 2; j++) {
       const request = p.nextComparison(pair)!;
       expect(request).toMatchObject({ kind: 'transport', regularDegrees: [2] });
@@ -244,18 +248,74 @@ it('evaluates the nonlifting 22 column from the F₉ regular reference', () => {
     }
     const { sign, member } = mark.label;
     // The sum is −(1+q), the signed half difference is q²(q−1)/2.
-    expect(twice(p.expression(pair, { limit: 128 }), 2)).toEqual([
+    expect(p.expression(native).value).toEqual(p.expression(pair).value);
+    expect(twice(p.expression(native, { limit: 128 }), 2)).toEqual([
       -sign,
       -sign,
       -sign * (-1) ** member,
       sign * (-1) ** member,
     ]);
-    return p.specialize(pair, { fieldSize: 3 }).a.coefficients[0];
+    return p.specialize(native, { fieldSize: 3 }).a.coefficients[0];
   });
   expect(actual).toEqual(['7', '-7', '-11', '11']);
 });
 
-function twice(e: OrdinaryExpression, dual: 1 | 2 = 1) {
+// CTblLib 1.3.11 O8+(3).2_1, rows 51/55 on 94–95 and 98–99.
+// The primitive line of sign a on 31 gives stabilizer (−a,−1).
+// A difference trivial on z must therefore vanish for a=+1.
+it('transfers the spinor of the opposite end on the exchanged fixed spaces', () => {
+  for (const quotient of [0, 1] as const) {
+    const p = ordinaryCharacterSelector({
+      kind: 'half-spin',
+      quotient,
+      dimension: 8,
+      qMod8: 3,
+      form: 'split',
+      coveringSign: 1,
+      volume: 1,
+      sector: 'split',
+    });
+    const rows = p
+      .characters({ limit: 350 })
+      .items.filter(
+        (r) =>
+          r.marks.some((m) => m.kind === 'packet' && m.label.symbol.join('|') === '1|1') &&
+          r.marks.some((m) => m.kind === 'clifford' && m.label.kind === 'extension'),
+      );
+    const columns = p
+      .classes({ limit: 3000 })
+      .items.filter(
+        (c) =>
+          c.domain.kind === 'four-sets' &&
+          c.domain.nonlifting?.fixed?.partition[0] !== undefined &&
+          ['3,1', '2,2'].includes(c.domain.nonlifting.fixed.partition.join()),
+      );
+    expect(rows).toHaveLength(4);
+    expect(columns).toHaveLength(8);
+    for (const [i, r] of rows.entries()) {
+      const values = columns.map((c) => {
+        if (c.domain.kind !== 'four-sets' || !c.domain.nonlifting?.fixed) {
+          throw new Error('Missing exchanged primary');
+        }
+        const { fixed, marks } = c.domain.nonlifting;
+        const pair = { characterId: r.id, classId: c.id };
+        const expected = [0, 0, 0, 0];
+        const sign = marks.spinor * [1, -1, -1, 1][i];
+        if (fixed.partition[0] === 2) {
+          expected[1] = expected[3] = sign;
+        } else if (fixed.signs[0] === -1) {
+          expected[1] = 2 * sign;
+        }
+        expect(twice(p.expression(pair), 2, 2)).toEqual(expected);
+        return p.specialize(pair, { fieldSize: 3 }).a.coefficients[0];
+      });
+      const factor = [1, -1, -1, 1][i];
+      expect(values).toEqual([0, 0, 3, -3, 15, 15, -15, -15].map((v) => String(factor * v)));
+    }
+  }
+}, 20000);
+
+function twice(e: OrdinaryExpression, dual: 1 | 2 = 1, point: 1 | 2 = 1) {
   if (e.value.kind !== 'generic') {
     throw new Error('Expected one position');
   }
@@ -268,18 +328,21 @@ function twice(e: OrdinaryExpression, dual: 1 | 2 = 1) {
     if (t.phase.kind !== 'half-spin') {
       throw new Error('Expected the quotient torus');
     }
-    // Logarithms are dual/4 and 1/4. The q coefficient is even, so
-    // q ≡ 3 mod 8 determines the entire numerator modulo 16.
+    // Logarithms are dual/4 and point/4, or zero. The q coefficient
+    // in sixteenths is even, so q mod 8 suffices for the pairing.
     const factor = [0, 0];
     for (const pair of t.phase.pairing) {
       expect(pair.dual).toEqual({ kind: 'constant', turns: '1/' + 4 / dual });
-      expect(pair.point).toEqual({ kind: 'constant', turns: '1/4' });
+      if (point === 2 && pair.point.kind === 'constant' && pair.point.turns === '0') {
+        continue;
+      }
+      expect(pair.point).toEqual({ kind: 'constant', turns: '1/' + 4 / point });
       for (const part of pair.factor.terms) {
         factor[part.twicePower / 2] += Number(part.coefficient.coefficients[0]);
       }
     }
-    expect(Math.abs(factor[1]) % 2).toBe(0);
-    const turns = dual * (factor[0] + 3 * factor[1]);
+    expect(Math.abs(point * factor[1]) % 2).toBe(0);
+    const turns = dual * point * (factor[0] + 3 * factor[1]);
     expect(Math.abs(turns) % 8).toBe(0);
     const multiplier = 2 * (-1) ** (turns / 8);
     for (const term of t.coefficient.terms) {

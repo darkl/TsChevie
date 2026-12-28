@@ -144,7 +144,7 @@ function domino(
           if (flags.transport === undefined) {
             throw new RangeError('Supply each mixed domino transport');
           }
-          mark = flags.transport({ twist, primaries, opposite });
+          mark = flags.transport({ twist, primaries, opposite }, maximalFamily);
         }
         const factors = targets.map((t, j) => t(cycles[j], mark));
         return { theta: CyclotomicNumber.of(sign), transport: transportSign(mark), factors };

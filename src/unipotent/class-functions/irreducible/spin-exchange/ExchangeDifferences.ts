@@ -54,7 +54,7 @@ function pureTerms(
     const { primaries, sourceCycles: cycles, coefficient, returns, phaseIndex } = tuple;
     for (const { opposite, sign } of lifts) {
       count();
-      const mark = free.transport(Object.freeze({ primaries, cycles, opposite }));
+      const mark = free.transport(Object.freeze({ primaries, cycles, opposite }), end);
       const local = targetProduct(targets, returns, mark).scale(sign * transportSign(mark));
       terms.push({ phaseIndex, contribution: coefficient.mul(local) });
     }

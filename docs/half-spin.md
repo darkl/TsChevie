@@ -151,6 +151,17 @@ $h_j=(1/2,\ldots,1/2)$. All phases are in turns.
   the completed flag. Both covering positions occur when the sign
   spaces are present.
 
+In the [common plane frame](ordinary-selection.md#returning-planes)
+over the exchanged pair take `family` and `transportTuple` both
+positive on the first position and negative on the opposite one.
+Indeed the trace form of a square line over $\mathbb F_{q^2}$ has
+nonsquare determinant over $\mathbb F_q$. The covering character
+is applied separately. On $(3,1)$ with common primitive sign $a$
+the two signed contributions therefore have ratio $-\omega a$,
+where $\omega$ is the value of the central character on the vector
+kernel generator. This agrees with the [joint stabilizer](half-spin-classes.md)
+of the two class marks.
+
 For a signed $j$-cycle of two-blocks a selected free orbit consumes
 $j/d$ pairs of chains. A cycle on the exchanged sign spaces must have
 even length. It contributes a **single** return over $q^2$ of length

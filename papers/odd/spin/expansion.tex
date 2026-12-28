@@ -252,9 +252,8 @@ the recursion and the theorem.
 The following specifications suffice to use
 \eqref{eq:mix-main} and \eqref{eq:mix-axis} without
 a new two-variable matrix. Use \eqref{eq:pos} with
-the source \eqref{eq:mix-source} and the two lists
-kept distinct.
-and the two cycle lists kept distinct. On a tuple
+the source \eqref{eq:mix-source} and the two cycle
+lists kept distinct. On a tuple
 of block scalars $\alpha$ the weight is
 $\prod_{c\text{ cycles}}\kappa_\tau(\alpha_{j,\tau})$,
 one factor per actual cycle, and the regular constant
@@ -630,4 +629,147 @@ its neighbour two levels below. Finally, when $u>0$ the
 properness correction cancels every remaining $\kappa(a)$.
 The comparisons multiply on passage to each perpendicular
 quotient since the ambiguity of the lifts is unipotent.
+\end{proof}
+
+\subsection{A common frame for the returning planes}\label{sec:tensorframe}
+A scalar position specifies the multiplicities on the different
+primaries, but need not give an actual conjugating matrix. We
+give simultaneous origins so that one can work with just the
+position. This is useful even when the vector element does not
+lift rationally. For instance the opposite position on exchanged
+sign spaces has a sign invisible in the ordinary Green function.
+
+\begin{prop}\label{prop:tensorframe}
+Use the regular plane of Section~\ref{sec:ind}, the ordered
+chain frame of Proposition~\ref{prop:chain-frame} and reduced
+torus coordinates. Make the following choices.
+\begin{enumerate}
+\item On linear and unitary primaries with all lengths even,
+choose the cut of the full chain as origin. These origins may be
+taken compatible with one another and with the regular planes,
+with quadratic comparison $+1$ for every such cut.
+\item Suppose the returning planes and their duals exhaust the
+space, allowing also one residual positive line of square norm.
+For an ordinary rational vector element put the end $\epsilon$
+of the inducing word on the first occupied sign space, preferring
+the positive space. Use end $+1$ on the other. For the second
+covering position reverse both ends and include the central
+factor $\omega$ on $z$. On a mixed element with just a negative
+sign space and free primaries, include $\omega$ also if
+$\epsilon$ differs from the proper orientation of the target.
+If the semisimple part is central, apply its central character once.
+\item For $F(s)=-s$ on the vector projection, use the positive
+sign space over $\F_{q^2}$ if present. The reference end is
+positive. The opposite position has negative end and acquires
+a factor $-\omega$, before the local flag sign.
+\end{enumerate}
+The rules compare origins only. The determinant characters on
+the block scalars, twists, Gauss factors and the comparison of
+the actual class with its marked origin are retained.
+\end{prop}
+
+\begin{proof}
+For the first assertion cut consecutive pairs of levels as in
+\cite[\S3.2]{I}. In a linear group this identifies the operator
+with $J_2\otimes 1_M$ on two copies of the multiplicity space
+$M$. For a unitary group take the Cayley shift first. With
+the same nonzero trace-zero coefficient on each even length,
+the form on the two levels is alternating times that coefficient,
+tensored with a Hermitian form on $M$. Indeed opposite segments
+pair with the same alternating matrix. The multiplicity form for
+one chain is antidiagonal. A change identifying these forms
+acts twice and has square determinant. The cut of a sum and
+the cut of the full chain can therefore be identified once for
+all partitions. Permuting two whole pairs has determinant one.
+
+Place the semisimple data on $M$. A returning eigenspace with
+its multiplicity basis now occurs on both levels. The same is
+true of a dual pair and of the change from a field basis to its
+Frobenius conjugates. In the unitary case an odd degree return
+inherits the trace-zero coefficient, and an even degree return
+pairs two dual spaces. Thus one can take the local cut origins
+in this very model. On a rational return a change of multiplicity
+basis contributes the square of its determinant norm, and the
+radical contributes one. This proves compatibility. An independently
+chosen isometry into an already based Hermitian space could have
+either determinant character.
+
+Write the orthogonal space of the plane factors as $U\otimes D$
+with $U$ the regular symplectic plane and $D$ symplectic. The
+scalar element is $1\otimes s_D$. Over the algebraic closure
+the centralizer of $s_D$ in $\Sp(D)$ is a product of symplectic
+groups on the sign spaces and general linear groups on reciprocal
+pairs. It is connected and Frobenius stable even when
+$F(s_D)=-s_D$. For a prescribed permutation of the scalar slots,
+first identify their paired bases geometrically. The discrepancy
+of this identification with Frobenius lies in the same centralizer,
+since the permutation has the prescribed action on the scalars.
+Lang's theorem there gives the rational identification of
+the twisted models. Equivalently one twists the multiplicity
+pairs as in Section~\ref{sec:ind}. These operations fix the
+regular tuple and lift through the simply connected $\Sp(D)$.
+Thus they contribute no further spinor sign. This argument
+fixes no scalar on a nontrivial residual seed.
+
+With no sign space the two proper orientations must agree.
+Otherwise a reflection of square norm on the first available
+sign space puts the chosen end there without changing the
+spinor mark. On two sign spaces the product of such reflections
+reverses both local ends. It conjugates the negative volume
+to its product with $z$. Equivalently reversal of a negative
+coordinate replaces $1/2$ by $-1/2$ in turns, whereas reversal
+of a positive coordinate fixes zero. This proves the extra
+factor for a sole negative space with free summands as well.
+For a central translate the volume pairing already includes
+this comparison.
+
+Over the quadratic extension the reflection and its conjugate
+occur together. On the transferred line they give the negative
+identity. If the coefficient of the line is $a$, the spinor
+sign is the quadratic character of the determinant of
+$\tr_{\F_{q^2}/\F_q}(axy)$. For $a=1$ the basis $1,\sqrt d$,
+$d$ nonsquare, gives determinant $4d$. Multiplication by $a$
+adds its norm. Hence the sign is $-\kappa_{q^2}(a)$, in
+particular $-1$ on the chosen square line. The volume still
+changes by $z$. This gives the last assertion. For instance,
+on $(3,1)$ with common primitive coefficient $a$, the local
+flags differ by $\kappa_{q^2}(a)$, so the difference vanishes
+unless $\kappa_{q^2}(a)=-\omega$.
+\end{proof}
+
+\begin{cor}\label{cor:tensor-diagonal}
+In split dimension $2n$ with $n$ even suppose all chains on
+every primary have even length. Let $o$ be the odd orientation
+bit. A diagonal transporter of cocycle $V_\rho$, with
+$V_0=(1/2,\ldots,1/2)$ in turns and $V_1=zV_0$, changes the
+spinor mark by $(-1)^{\rho+o}$ and preserves the covering mark,
+modulo the class stabilizer.
+\end{cor}
+
+\begin{proof}
+Scale the alternating primitive forms by a common nonsquare
+multiplier, using dual maps of that multiplier on free pairs
+and the norm map on unitary returns. This gives a commuting
+similitude. Divide by a square root of the multiplier. The
+result is proper and preserves the rational maximal isotropic
+space $L=\sum_{j\ge1}(\mathrm{im}\,N^j\cap\ker N^j)$ of bottom
+halves for the skew Cayley operator $N$. Its determinant on
+$L$ is one since the normalized action on each primitive
+space is symplectic, repeated half the chain length. It acts
+properly on each sign space, so its lift commutes with the
+semisimple lift. It fixes the unique unipotent lift.
+
+The spin cover on the stabilizer of $L$ takes a square root
+of the determinant on $L$, by the diagonal torus and the
+unipotent radical. The Frobenius cocycle of this commuting
+lift thus has half determinant $+1$ on $L$. On the coordinate
+half the half determinant of $V_\rho$ is $(-1)^{\rho+n/2}$.
+Exchanging one coordinate with its dual reverses this sign.
+The ordered half contains one \emph{whole} chain of each fixed
+pair and the chosen side of each reciprocal pair. Its
+intersection with $L$ has codimension $n/2$, computed over
+the algebraic closure. The component change to $L$ therefore
+has parity $n/2+o$. The discrepancy on $L$ is $(-1)^{\rho+o}$,
+as asserted, since correcting the cocycle by $z$ requires
+a rational proper isometry of nonsquare spinor norm.
 \end{proof}

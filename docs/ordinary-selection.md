@@ -886,6 +886,35 @@ remain polynomial until specialization. An `absoluteGauss` factor uses
 the normalized Gauss sum for the absolute trace, which can vary within
 a single residue class.
 
+### Returning planes
+
+The default `spin.leviFrame` is `'tensor'`. It uses a common regular
+two-plane with a symplectic multiplicity space. Signs, cyclic permutations
+and changes of field act on that multiplicity space. On linear and
+unitary factors the cut of the full chain fixes the local origin.
+When the returning planes of degrees $d_i$ and their duals account
+for $4\sum_i d_i$ dimensions and at most a line remains, the selector
+also places the regular tuple and the two maximal families. These
+operations require neither a field size nor matrices.
+
+On a lifting class the first occupied sign space carries the end of
+the inducing word, preferring the positive space. When both occur,
+the opposite position reverses both ends. Reversing a negative
+coordinate changes the covering lift. On a nonlifting half-spin
+class the two exchanged sign spaces return over the quadratic field.
+The opposite end there has an extra spinor factor $-1$ from the
+trace form. On all-even classes the same ordered frame determines
+the [diagonal action](half-spin-classes.md#diagonal-action-on-the-image)
+and the pullback by the standard nonsquare similitude. See
+Proposition 7.7 and Corollary 7.8 in `papers/odd/spin/spin.pdf`.
+
+Use `spin.leviFrame: 'external'` to request the individual Levi
+comparisons for other origins. Explicit signs and compatible
+geometry take precedence over a default. A larger residual seed
+can still require a transported trace. Subgroup tests ordering
+primitive differences can require a separate spinor comparison.
+Keep the actual lift and spinor of the class in the selected frame.
+
 ### Maximal two-plane flags
 
 The selector uses the ordered Cayley chain frame by default. The
