@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { signedHeckeParent } from './HeckeSourceReference.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { readFixture } from './FixtureIO.ts';
@@ -46,31 +47,9 @@ export function verifyHeckeBInventory(f: OracleFixtureMap['hecke-type-b-characte
   );
 }
 
-/** Recover the exact ordered roots in the ambient oracle frame. */
-export function heckeBParent(
-  api: FixtureAPI,
-  c: HeckeBOracleCase,
-): import('../../src/index.js').HeckeAlgebra {
-  const polynomial = (terms: HeckeBOracleCase['parameters'][number][number]) =>
-    new api.MultivariateLaurentPolynomial(
-      terms.map(([powers, coefficient]) => {
-        const [n, d = '1'] = coefficient.split('/');
-        return {
-          powers: c.variables.map((name, i) => [name, powers[i]] as const),
-          coefficient: new api.Rational(BigInt(n), BigInt(d)),
-        };
-      }),
-    );
-  const W = new api.Coxeter(c.cartan);
-  return new api.HeckeAlgebra(
-    W,
-    c.parameters.map((p) => [polynomial(p[0]), polynomial(p[1])] as const),
-  );
-}
-
 /** Full labeled table comparison in the shared canonical exact coefficient schema. */
 export function verifyHeckeBCase(api: FixtureAPI, c: HeckeBOracleCase): void {
-  const H = heckeBParent(api, c);
+  const H = signedHeckeParent(api, c);
   const table = api.heckeCharacterTable(H);
   assert.equal(table.algebra, H);
   assert.equal(table.family, 'B');

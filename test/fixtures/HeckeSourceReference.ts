@@ -1,5 +1,33 @@
 import { readFileSync } from 'node:fs';
 import type { JsonSchema } from './JsonSchema.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+
+type SignedCase = OracleFixtureMap[
+  | 'hecke-type-b-characters.json'
+  | 'hecke-type-d-characters.json']['cases'][number];
+
+/** Recover the exact ordered roots in the ambient oracle frame. */
+export function signedHeckeParent(
+  api: FixtureAPI,
+  c: SignedCase,
+): import('../../src/index.js').HeckeAlgebra {
+  const polynomial = (terms: SignedCase['parameters'][number][number]) =>
+    new api.MultivariateLaurentPolynomial(
+      terms.map(([powers, coefficient]) => {
+        const [n, d = '1'] = coefficient.split('/');
+        return {
+          powers: c.variables.map((name, i) => [name, powers[i]] as const),
+          coefficient: new api.Rational(BigInt(n), BigInt(d)),
+        };
+      }),
+    );
+  const W = new api.Coxeter(c.cartan);
+  return new api.HeckeAlgebra(
+    W,
+    c.parameters.map((p) => [polynomial(p[0]), polynomial(p[1])] as const),
+  );
+}
 
 /** Increasing integer coefficients with the initial power of q. */
 export interface HeckeReferencePolynomial {

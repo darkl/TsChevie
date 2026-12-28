@@ -54,10 +54,36 @@ assert.equal(tensor.index, 1n);
 assert(tensor.trace([1, 0]).equals(b.pow(2)));
 assert.deepEqual(tensor.character().constituents, [1]);
 
+const D = new Coxeter('D', 4);
+const L = new hecke.HeckeAlgebra(
+  D,
+  D.rank.map(() => [a, b] as const),
+);
+const first: core.EvenSignedRepresentation = models.evenSignedRepresentation(L, [[2], [2]], 0);
+const second = await hecke.heckeRepresentation(L, [8]);
+assert.equal(second.kind, 'evenSigned');
+assert.equal(second.parameter.degeneracy, 1);
+assert.equal(second.label, '2-');
+assert.equal(core.evenSignedRepresentation, models.evenSignedRepresentation);
+const columns = core.heckeCharacterTable(L).classWords;
+for (const [i, sign] of [
+  [11, 1],
+  [12, -1],
+] as const) {
+  assert(
+    first
+      .trace(columns[i])
+      .sub(second.trace(columns[i]))
+      .equals(a.sub(b).mul(a.pow(2)).mul(sign)),
+  );
+}
+assert.deepEqual(first.character().constituents, [7]);
+assert.deepEqual(second.character().constituents, [8]);
+
 const E = new core.HeckeAlgebra(new Coxeter('E', 8), a.pow(2));
 const exceptional = await models.heckeRepresentation(E, 61n, { rootParameter: a.neg() });
 assert.equal(exceptional.kind, 'wgraph');
 assert.equal(exceptional.graph.family, 'E8');
 const col = core.heckeCharacterTable(E).column(105);
 assert(exceptional.trace(col.word).equals(a.pow(7)));
-console.log('Installed Specht, bipartition, unit, product and on-demand E8 models passed');
+console.log('Installed Specht, bipartition, split D, unit, product and on-demand E8 models passed');

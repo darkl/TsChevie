@@ -10,3 +10,4 @@ export type { HeckeModelFactor, HeckeProductModel } from './Tensor.js';
 export { spechtRepresentation, type SpechtRepresentation } from './type-a/Specht.js';
 export { bipartitionRepresentation, type BipartitionRepresentation } from './type-b/Bipartition.js';
 export type { StandardBitableau } from './type-b/Bitableaux.js';
+export { evenSignedRepresentation, type EvenSignedRepresentation } from './type-d/EvenSigned.js';

@@ -160,11 +160,9 @@ it('identifies exactly the action-derived product columns in an E8 character', a
 }, 20000);
 
 it('rejects missing models and unsupported graph parameters before returning a module', async () => {
-  for (const W of [new Coxeter('D', 4), new Coxeter('G', 2)]) {
-    await expect(heckeRepresentation(new HeckeAlgebra(W, q), 0)).rejects.toThrow(
-      /representation provider/,
-    );
-  }
+  await expect(heckeRepresentation(new HeckeAlgebra(new Coxeter('G', 2), q), 0)).rejects.toThrow(
+    /representation provider/,
+  );
   const W = new Coxeter('F', 4);
   await expect(
     heckeRepresentation(

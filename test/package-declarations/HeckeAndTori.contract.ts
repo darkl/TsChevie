@@ -112,6 +112,13 @@ if (selectedModel.kind === 'specht') {
   bitableau[1][0][0] = 1;
   // @ts-expect-error A bipartition model needs two component shapes.
   graphModule.bipartitionRepresentation(heckeAlgebra, [[2]]);
+} else if (selectedModel.kind === 'evenSigned') {
+  const signed: import('tschevie/hecke/representation').EvenSignedRepresentation = selectedModel;
+  const split: 0 | 1 | undefined = signed.parameter.degeneracy;
+  // @ts-expect-error Split rows have exactly two possible indices.
+  graphModule.evenSignedRepresentation(heckeAlgebra, [[2], [2]], 2);
+  // @ts-expect-error The generic parameter is immutable.
+  signed.parameter.bipartition[0].push(1);
 } else if (selectedModel.kind === 'wgraph') {
   const stored: import('tschevie').StoredWGraph = selectedModel.graph;
 } else {

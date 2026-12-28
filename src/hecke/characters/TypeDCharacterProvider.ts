@@ -16,7 +16,8 @@ import { typeDSchurElement } from './TypeDSchurElements.js';
 import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 
-function parameter(p: EvenSignedParameter): HeckeEvenSignedParameter {
+/** Native D metadata for a row or column in the identified fork order. */
+export function evenSignedParameter(p: EvenSignedParameter): HeckeEvenSignedParameter {
   if (p.degeneracy === undefined) {
     return Object.freeze({ family: 'D', bipartition: p.partitions });
   }
@@ -24,7 +25,8 @@ function parameter(p: EvenSignedParameter): HeckeEvenSignedParameter {
   return Object.freeze({ family: 'D', bipartition: p.partitions, degeneracy: p.degeneracy });
 }
 
-function label(p: EvenSignedParameter): string {
+/** Native D name for the shared character and representation axis. */
+export function evenSignedLabel(p: EvenSignedParameter): string {
   if (p.degeneracy !== undefined) {
     let suffix = '+';
     if (p.degeneracy === 1) {
@@ -99,10 +101,10 @@ export function typeDCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
 
   return Object.freeze({
     family: 'D' as const,
-    rowParameters: Object.freeze(data.characters.map(parameter)),
-    columnParameters: Object.freeze(data.classes.map(parameter)),
-    rowLabels: Object.freeze(data.characters.map(label)),
-    columnLabels: Object.freeze(data.classes.map(label)),
+    rowParameters: Object.freeze(data.characters.map(evenSignedParameter)),
+    columnParameters: Object.freeze(data.classes.map(evenSignedParameter)),
+    rowLabels: Object.freeze(data.characters.map(evenSignedLabel)),
+    columnLabels: Object.freeze(data.classes.map(evenSignedLabel)),
     classWords: Object.freeze(
       data.classes.map((p) => Object.freeze(evenSignedClassWord(p).map((s) => frame[s]))),
     ),

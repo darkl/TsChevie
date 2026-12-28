@@ -5,7 +5,7 @@ import {
   bipartitionRepresentation,
 } from '../src/hecke/representation/index.js';
 import { readFixture } from './fixtures/FixtureIO.ts';
-import { heckeBParent } from './fixtures/verify-hecke-type-b-characters.ts';
+import { signedHeckeParent } from './fixtures/HeckeSourceReference.ts';
 import { checkGraphRelations } from './fixtures/HeckeGraphRelations.ts';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
 
@@ -93,7 +93,7 @@ it('intertwines both pinned cmplximp.jl rank-two matrices without dividing by a 
 
 it('selects all higher-rank native labels without computing their characters', async () => {
   for (const c of fixture.cases.filter((x) => x.rank >= 5)) {
-    const H = heckeBParent(api, c);
+    const H = signedHeckeParent(api, c);
     for (const [i, pair] of c.rowBipartitions.entries()) {
       const R = await heckeRepresentation(H, BigInt(i));
       expect(R.parameter).toEqual({ family: 'B', bipartition: pair });
@@ -108,7 +108,7 @@ it('matches native independent class traces coefficient by coefficient, includin
     if (c.rank > 4) {
       continue;
     }
-    const H = heckeBParent(api, c);
+    const H = signedHeckeParent(api, c);
     let degrees = 0n;
     for (const [i, label] of c.rowLabels.entries()) {
       const R = await api.heckeRepresentation(H, [i]);
@@ -134,7 +134,7 @@ it('checks both internal Specht actions and the four-braid on all 80 columns of 
   if (c === undefined) {
     throw new Error('Missing B6 fixture');
   }
-  const H = heckeBParent(api, c);
+  const H = signedHeckeParent(api, c);
   const index = c.rowLabels.indexOf('21.21');
   const R = await heckeRepresentation(H, BigInt(index));
   expect(R.dimension).toBe(80);
