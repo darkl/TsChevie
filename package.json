@@ -273,11 +273,13 @@
     "fixtures:mixed-classes": "node scripts/generate-mixed-class-fixtures.ts",
     "fixtures:coupled-green": "node scripts/generate-coupled-green-fixtures.ts",
     "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts",
+    "test:bundle": "node scripts/test-bundle.ts",
     "test:browser": "node scripts/test-browser.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@vitest/coverage-v8": "4.0.14",
+    "esbuild": "0.28.2",
     "prettier": "3.6.2",
     "typescript": "5.9.3",
     "vitest": "4.0.14"
