@@ -175,12 +175,17 @@ export function packetShape(
   };
 }
 
-function fixedColumn(block: SignedSpinFixed, name: string | undefined, order: ProjectionFrame) {
+function fixedColumn(
+  block: SignedSpinFixed,
+  name: string | undefined,
+  order: ProjectionFrame,
+  primary: PacketVector['primary'],
+) {
   if (name === undefined) {
     const {
       orbit: { rank, unipotentLabel },
       form,
-    } = returnBlock(block, order);
+    } = returnBlock(block, order, primary);
     return { rank, unipotentLabel, form };
   }
   const {
@@ -211,7 +216,12 @@ function projection(
     if (plus === undefined || (minus === undefined && point.column?.minusOne !== undefined)) {
       throw new RangeError('Supply the occupied fixed spaces of the odd vector class');
     }
-    const { rank, unipotentLabel } = fixedColumn(plus, point.column?.plusOne, order);
+    const { rank, unipotentLabel } = fixedColumn(
+      plus,
+      point.column?.plusOne,
+      order,
+      vector.primary,
+    );
     const odd = {
       kind: 'odd-orthogonal' as const,
       stratum,
@@ -221,7 +231,7 @@ function projection(
     if (minus === undefined) {
       return { vector: odd, lift };
     }
-    const b = fixedColumn(minus, point.column?.minusOne, order);
+    const b = fixedColumn(minus, point.column?.minusOne, order, vector.primary);
     if (b.form === undefined) {
       throw new Error('Missing negative Witt form');
     }

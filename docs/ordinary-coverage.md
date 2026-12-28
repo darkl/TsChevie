@@ -142,6 +142,10 @@ marked domains they describe. Three distinct checks apply to the software.
 | [Triality](triality-character-values.md)                                          | `triality-labels.test.ts` and `triality-ordinary-toral.test.ts` combine generic coefficients, marked ATLAS words, power maps and selected CTblLib rows at elements of orders 13 and 28. Arbitrary torus generators still need a pairing convention.                                                                                                                                                   |
 | [Central covers](e6-cubic-even.md)                                                | `e6-cubic-values.test.ts` compares ordered pure triples and mixed differences with the projective sectors of ²E₆(2). `ordinary-spin-frames.test.ts` checks four graph rows against O₈⁺(3). `ordinary-gspin.test.ts` checks GL₂ and GL₂ product principal series including the mixed order-four column. Degree totals alone do not determine extension signs.                                          |
 
+For the [SO₅ cuspidal row](orthogonal-character-values.md#fixing-the-two-so₅-labels),
+`ordinary-spin-selection.test.ts` checks the ordered polynomials
+$(q\sigma-\epsilon)/2$ on both spinor norms and in all four odd
+residues against the parabolic restriction of Himstedt and Noeske.
 For marked transports, `ordinary-regular-trace.test.ts` compares the
 degree-ten pair of Ω₅(3) with rows 5 and 6 of CTblLib 1.3.11,
 `U4(2)`, on the two order-twelve classes with centralizer 12.

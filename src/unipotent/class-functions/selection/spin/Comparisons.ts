@@ -38,7 +38,7 @@ export function connected(primary: SignedSpinPacketPoint['primary'], residue: nu
       if (!('eigenvalue' in block)) {
         continue;
       }
-      const { orbit } = returnBlock(block, quadraticSigns(BigInt(residue)));
+      const { orbit } = returnBlock(block, quadraticSigns(BigInt(residue)), primary);
       if (block.eigenvalue === -1) {
         column.minusOne = orbit.unipotentLabel;
         if (orbit.labels.length > 1) {

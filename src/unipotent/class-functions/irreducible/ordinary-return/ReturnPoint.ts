@@ -24,6 +24,7 @@ import {
   fixedDeterminant,
   primitiveForm,
   type QuadraticSigns,
+  type SpinPrimaryShape,
 } from '../signed/SignedSpinDomain.js';
 import type { Sign, SignedSpinFixed } from '../signed/SignedSpinTypes.js';
 import type { SpinLift } from '../spin/SpinEvaluation.js';
@@ -41,20 +42,39 @@ export interface ReturnTarget {
   readonly lift: Sign;
 }
 
-// In the split model the middle vectors of the odd chains have
-// alternating norms. Transport from top to middle adds (j−1)/2
-// signs, and replacing the quadratic pairing by B contributes κ(2)
-// per chain. The nonsplit origin reflects the shortest odd chain.
+// In the split model the middle vectors alternate. The nonsplit
+// origin reflects the shortest odd chain. In B the ambient bilinear
+// form has signed determinant one, including all free summands.
+function bilinearScale(primary: readonly SpinPrimaryShape[], field: QuadraticSigns): number {
+  let dimension = 0;
+  let sign = 1;
+  for (const b of primary) {
+    const m = primaryBlockSize(b);
+    if ('eigenvalue' in b) {
+      dimension += m;
+      sign *= fixedDeterminant(b) * field.minus ** Math.floor(m / 2);
+    } else {
+      sign *= b.sign ** m;
+    }
+  }
+  if (dimension % 2 === 1) {
+    return sign;
+  }
+  // In D use B = 2G where G has the quadratic form on its diagonal.
+  return field.two;
+}
+
 function component(
   block: SignedSpinFixed,
   field: QuadraticSigns,
   form: OrthogonalBlockChoice['form'],
+  ambient: readonly SpinPrimaryShape[],
 ): number {
   const odd = [...chainCounts(block.partition)].filter(([j]) => j % 2 !== 0).reverse();
   // In B a common rescaling is immaterial. Normalize the product to
   // the given determinant. The split middle lines alternate, so the
   // unscaled antidiagonal model has determinant (−1)^rank.
-  let scale: number = field.two;
+  let scale = bilinearScale(ambient, field);
   if (form === undefined) {
     scale = fixedDeterminant(block) * field.minus ** Math.floor(primaryBlockSize(block) / 2);
   }
@@ -84,12 +104,17 @@ function component(
   return flips.slice(0, -1).reduce((n, v) => 2 * n + v, 0);
 }
 
-/** Convert the quadratic Cayley determinants to a single native SO column. */
-export function returnBlock(block: SignedSpinFixed, field: QuadraticSigns): OrthogonalBlockChoice {
+/** Convert the quadratic Cayley determinants to a native SO column.
+ * Include all primaries for the even negative space of an odd group. */
+export function returnBlock(
+  block: SignedSpinFixed,
+  field: QuadraticSigns,
+  ambient: readonly SpinPrimaryShape[] = [block],
+): OrthogonalBlockChoice {
   const size = primaryBlockSize(block);
   const rank = Math.floor(size / 2);
   const form = primitiveForm(size, fixedDeterminant(block), field.minus);
-  const index = component(block, field, form);
+  const index = component(block, field, form, ambient);
   const partition = block.partition.join(',');
   const identity = block.partition[0] === 1;
   const result = orthogonalBlockChoices(rank, form, identity).find(
@@ -107,7 +132,7 @@ export function returnTarget(vector: SpinLift, q: bigint, volume: 0 | 1): Return
   let plus: OrthogonalBlockChoice | undefined, minus: OrthogonalBlockChoice | undefined;
   for (const primary of vector.primary) {
     if ('eigenvalue' in primary) {
-      const b = returnBlock(primary, vector);
+      const b = returnBlock(primary, vector, vector.primary);
       if (primary.eigenvalue === 1) {
         plus = b;
       } else {

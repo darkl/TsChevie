@@ -853,6 +853,16 @@ from the indicated `comparisons` and keep the lift in that same frame.
 The signs of a covering lift, spinor transport and the proper orthogonal
 frame remain separate.
 
+For an odd ambient space of dimension $2n+1$, write $D$ for the
+determinant sign of the quadratic pairing on the **whole** space.
+The bilinear normalization of the negative fixed space scales each
+odd primitive of multiplicity $m$ by $(D\kappa(-1)^n)^m$. This is
+the scale forced by signed determinant one in the ambient space.
+For example the [cuspidal value in SO₅](orthogonal-character-values.md#fixing-the-two-so₅-labels)
+on a positive line and negative chains $(3,1)$ of signs $a,b$ is
+$(qb-ab)/2$ in the catalog frame $D=1$. The standalone even-space
+conversion uses the polar form and scales by $\kappa(2)^m$.
+
 For an individual space use `spinCayleyColumn({ partition, signs }, qMod8)`.
 To see the conversion in odd dimension $2n+1$, let $D$ be the product
 of the given determinants, $d$ the square-class sign of $-1$ and

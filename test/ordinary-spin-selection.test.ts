@@ -193,6 +193,68 @@ it('recovers the nonuniform Spin₉ pair on all unequal 531 signs from the primi
   }
 }, 30000);
 
+// Himstedt–Noeske, Remark 7.1(b), Theorem 7.2 and Table 5,
+// via the isotropic line parabolic in orthogonal-character-values.md.
+// With positive line d and negative chains of signs a,b, the ambient
+// determinant is dab=1. The Witt sign is d and σ=a/d=b.
+it('fixes the relative SO₅ cuspidal sign on both spinor norms in every residue', () => {
+  for (const qMod8 of [1, 3, 5, 7] as const) {
+    for (const target of [{ kind: 'omega' }, { kind: 'gspin' }] as const) {
+      const p = ordinaryCharacterSelector({ ...target, qMod8, dimension: 5, form: 'split' });
+      const row = p
+        .characters({ limit: 250 })
+        .items.find((r) =>
+          r.marks.some(
+            (m) =>
+              m.kind === 'restriction' &&
+              m.coveringSign === 1 &&
+              'residual' in m.row &&
+              m.row.residual?.rank === 2 &&
+              m.row.residual.characterIndex === 5,
+          ),
+        );
+      if (!row) {
+        throw new Error('Missing the cuspidal row');
+      }
+      const columns = p
+        .classes({ limit: 300 })
+        .items.filter((c) =>
+          c.marks.some(
+            (m) => m.kind === 'cayley' && m.eigenvalue === -1 && m.partition.join() === '3,1',
+          ),
+        );
+      let count = 4;
+      if (target.kind === 'omega') {
+        count = 3;
+      }
+      expect(columns).toHaveLength(count);
+      for (const c of columns) {
+        const minus = c.marks.find((m) => m.kind === 'cayley' && m.eigenvalue === -1);
+        if (minus?.kind !== 'cayley') {
+          throw new Error('Missing the negative primary');
+        }
+        const [a, b] = minus.signs;
+        const epsilon = a * b;
+        let minusOne = '2,2(11)';
+        if (a === -1) {
+          minusOne = '2,2(2)';
+        }
+        expect(c.domain).toMatchObject({ connected: { plusOne: '1', minusOne } });
+        const pair = { characterId: row.id, classId: c.id };
+        const { value } = p.expression(pair);
+        if (value.kind !== 'generic') {
+          throw new Error('Expected a single residue');
+        }
+        expect(value.terms.items).toHaveLength(1);
+        expect(realCoefficients(value.terms.items[0].coefficient)).toEqual([
+          [0, String(-epsilon) + '/2'],
+          [1, String(b) + '/2'],
+        ]);
+      }
+    }
+  }
+});
+
 it('checks the B₂ column orientation against the split flag count in Chevie.jl in every residue', () => {
   const oracle = requiredFixture(
     readFixture(
