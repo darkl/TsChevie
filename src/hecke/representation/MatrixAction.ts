@@ -18,6 +18,11 @@ const one = Polynomial.of(1);
 
 /** Mutable diagonal matrix for assembling an action before freezing its rows. */
 export function diagonal(n: number, entry: Polynomial): Polynomial[][] {
+  if (n > 0xffffffff) {
+    throw new RangeError(
+      'Dense matrix dimension exceeds the array length limit. Use column or trace',
+    );
+  }
   return Array.from({ length: n }, (_, i) => {
     const row = Array<Polynomial>(n).fill(zero);
     row[i] = entry;
@@ -61,7 +66,12 @@ export function representation<T>(
   dimension: number,
   metadata: T,
   build: ((s: number) => Polynomial[][]) | IndexedAction,
-  reference: string | (() => HeckeRepresentationCharacter),
+  reference:
+    | string
+    | (() => HeckeRepresentationCharacter)
+    | {
+        resolve(table: HeckeCharacterTable): HeckeRepresentationCharacter;
+      },
   tableFor: () => HeckeCharacterTable = () => defaultTable(algebra),
 ): T & HeckeRepresentation {
   const matrices = new Map<number, Matrix>();
@@ -134,7 +144,11 @@ export function representation<T>(
     }
     let result = characters.get(table);
     if (result === undefined) {
-      result = representationCharacter(table, reference, trace);
+      if (typeof reference === 'object') {
+        result = reference.resolve(table);
+      } else {
+        result = representationCharacter(table, reference, trace);
+      }
       characters.set(table, result);
     }
     return result;

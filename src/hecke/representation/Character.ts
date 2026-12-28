@@ -85,6 +85,32 @@ function innerProducts(
   );
 }
 
+/** Check a known generic constituent against its matrix-derived class
+ * traces. At singular roots the irreducible label is still the generic one. */
+export function orderedCharacter(
+  table: HeckeCharacterTable,
+  row: number,
+  values: readonly Polynomial[],
+  matrixColumns?: readonly number[],
+): HeckeRepresentationCharacter {
+  if (row < 0 || BigInt(row) >= table.size || BigInt(values.length) !== table.size) {
+    throw new RangeError('Unknown ordered Hecke character or incorrect number of class traces');
+  }
+  for (const [j, x] of values.entries()) {
+    if (!x.equals(table.value(row, j))) {
+      throw new Error('Hecke character expansion failed at class column ' + j);
+    }
+  }
+  const multiplicities = Object.freeze(values.map((_, i) => Number(i === row)));
+  return Object.freeze({
+    table,
+    values: Object.freeze(values),
+    multiplicities,
+    constituents: Object.freeze([row]),
+    ...(matrixColumns !== undefined && { matrixColumns: Object.freeze(matrixColumns) }),
+  });
+}
+
 /**
  * These E8 columns distinguish each irreducible from every other genuine
  * character, including reducible sums. See docs/hecke-wgraphs.md and
@@ -123,14 +149,7 @@ function e8Row(
   const values = Object.freeze(
     table.classWords.map((_, j) => sampled.get(j) ?? table.value(row, j)),
   );
-  const multiplicities = Object.freeze(table.rowLabels.map((_, i) => Number(i === row)));
-  return Object.freeze({
-    table,
-    values,
-    matrixColumns: e8Columns,
-    multiplicities,
-    constituents: Object.freeze([row]),
-  });
+  return orderedCharacter(table, row, values, e8Columns);
 }
 
 /**

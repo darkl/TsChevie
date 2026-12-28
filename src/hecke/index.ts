@@ -6,6 +6,7 @@ export type {
   IndexedHeckeRepresentation,
   HeckeRepresentationColumn,
 } from './representation/Types.js';
+export { spechtRepresentation, type SpechtRepresentation } from './representation/type-a/Specht.js';
 export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';

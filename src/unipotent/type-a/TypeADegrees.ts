@@ -47,16 +47,10 @@ export function typeAEnnola(value: ValuePolynomial, signExponent: number = 0): L
   );
 }
 
-/**
- * Return the exact product of (q^(step*h)-1) over hooks h of a decreasing partition.
- * step=1 supplies split type-A degrees; step=2 supplies signed-partition fake degrees.
- */
-export function typeAHookProduct(
+/** Hook lengths in row order for ordinary and quantum degree formulas. */
+export function* typeAHookLengths(
   partition: readonly number[],
-  step: number = 1,
-): LaurentPolynomial {
-  let result = ONE;
-
+): Generator<number, void, undefined> {
   for (let i = 0; i < partition.length; i++) {
     for (let j = 0; j < partition[i]; j++) {
       let hook = partition[i] - j;
@@ -67,9 +61,23 @@ export function typeAHookProduct(
         }
       }
 
-      result = result.mul(q.pow(step * hook).sub(1));
+      yield hook;
     }
   }
+}
 
+/**
+ * Return the exact product of (q^(step*h)-1) over hooks h of a decreasing partition.
+ * step=1 supplies split type-A degrees; step=2 supplies signed-partition fake degrees.
+ */
+export function typeAHookProduct(
+  partition: readonly number[],
+  step: number = 1,
+): LaurentPolynomial {
+  let result = ONE;
+
+  for (const hook of typeAHookLengths(partition)) {
+    result = result.mul(q.pow(step * hook).sub(1));
+  }
   return result;
 }

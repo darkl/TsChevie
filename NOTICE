@@ -88,6 +88,11 @@ Michel and contributors. The matrix conversion in Chars.jl credits Jean
 Michel (2003) and work of Geck, Marin, Alvis, Naruse, Howlett and Yin.
 See LICENSES/Chevie.jl.txt for the original notices and license.
 
+Type-A Specht modules use the Garnir relations of MIT Chevie.jl
+src/Murphy.jl and the normalization of src/tbl/weyla.jl. The original
+murphy.g is Copyright (C) July 1998 Andrew Mathas. Copyright (c) 2025
+Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+
 Type-A Hecke character-table oracles also follow MIT Chevie.jl
 src/tbl/weyla.jl, Jean Michel & Goetz Pfeiffer (C) 1994--2001, and
 src/tbl/cmplximp.jl, (C) 1998- Gunter Malle and Jean Michel,
