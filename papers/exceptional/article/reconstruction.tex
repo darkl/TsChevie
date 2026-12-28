@@ -1,0 +1,138 @@
+\section{Recovering a difference from its mixed values}\label{ree}
+
+In the previous calculations the missing quantity was a root
+of unity. In a proper Lusztig series of \({}^2F_4\) it can be
+an entire row difference. We give a common reconstruction for
+the three Suzuki centralizers. The generic values are known.
+Malle computed the unipotent characters \cite{Mal}. Himstedt
+and Huang \cite[Appendix B, especially Table B.11]{HH}
+completed the generic table for the fields considered below.
+Here a projection recovers the pure part from the mixed part
+and explains the relative signs.
+
+Set \(t=2^m,\ Q=2t^2\), initially \(m>0\). Put
+\(d_0=Q-1,\ d_\pm=Q\pm2t+1\). For \(a=0,-,+\)
+the centralizers in types \(2,8,10\), respectively, are
+\(C_{d_a}\times{}^2B_2(Q)\).
+Let \(d=d_a\) and \(N\) be the group of powers
+\(\{\pm1\}\) for \(a=0\) and \(\{\pm1,\pm Q\}\) otherwise.
+These are the rational normalizer actions \cite[Tables B.2--B.4
+and B.7]{HH}. They are free away from the identity since the
+orders are odd and \(Q^2\equiv-1\bmod d_\pm\).
+For a nontrivial dual central digit \(x\) write
+\[
+      n=|N|,\qquad K_x(s)=\sum_{\nu\in N}\lambda_x(s^\nu),
+\]
+using the torus pairing for \(\lambda_x\).
+
+In the unipotent series write \(A=S\chi\) with rows of the
+real orthogonal Fourier matrix \(S\) indexed by almost
+characters. Let \(V\) be the ordinary pure value matrix.
+Use the zero-based slots \(J=(11,12,14)\) in \Sref{IV}, \S2
+and the classes \(u_3,u_4\) there. On the two regular
+unipotent classes of the Suzuki factor put
+\(B(u)=\ii\sqrt Q,-\ii\sqrt Q\) according as the ambient
+class of \(u\) is \(u_3,u_4\), and zero elsewhere. We need the
+following mixed entries of the unipotent series, with
+\(s\ne1\) central in the indicated centralizer,
+\begin{equation}\label{reeinput}
+    A_J(su)=v_a B(u),\qquad
+    v_0=(1,1,0)^{\mathsf t},\quad
+    v_\pm=(-1,1,\mp\sqrt2)^{\mathsf t}.
+\end{equation}
+The other almost rows have equal values on the two regular
+classes. The rows in \(J\) vanish on all other mixed types.
+These are the inputs of \Sref{IV}, \S2, with its marked
+permutations of the unipotent table.
+
+\begin{thm}\label{sz}
+Write \(D_i\) for ambient torus induction at \(x\) from the
+torus of order \(i\) in the Suzuki factor times the centre.
+The two rows above the cuspidal pair are
+\[
+       \rho_\pm=\tfrac{\epsilon}{4}(D_{d_+}-D_{d_-})
+                  \ \pm\tfrac12 f_x,\qquad
+       \epsilon=1,-1,-1\quad(a=0,-,+).
+\]
+Order them by \(\operatorname{Im} f_x(u_3)>0\). Then
+\[
+ f_x(su)=
+ \begin{cases}
+ \sqrt2\,v_a^{\mathsf t}(SV)_{J,u}&s=1,\\
+ \sqrt2\,B(u)K_x(s)&s\ne1\text{ of the indicated type},\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+In particular the sign normalizing the degree of the mean
+does not multiply the difference.
+\end{thm}
+\begin{proof}
+The two nonsplit torus rows of the Suzuki group at trivial
+parameter are \(1-\mathrm{St}\mp(\eta_++\eta_-)\) in
+order \(d_-,d_+\), where \(\eta_\pm\) are the cuspidal pair.
+Jordan decomposition gives the displayed mean and leaves a
+one-dimensional orthogonal complement to the torus rows.
+Induce \(\lambda_x(\eta_+-\eta_-)\) from the centralizer,
+using the rational Levi in the dual position. As in
+\cite[Appendix B, steps 1--3]{HH} this gives a generalized
+character \(T_x\) in the series orthogonal to the torus rows.
+For \(a=0\) the same conclusion follows by Harish--Chandra
+induction and restriction of torus characters. Thus \(T_x\)
+is an integral multiple of the desired difference.
+
+The inducing difference is supported on the centre times the
+regular unipotents, with values \(\pm2\ii t=\pm\ii\sqrt{2Q}\)
+on the latter. For \(s\ne1\) in the centre its centralizer
+is the inducing Levi. The local induction is the identity
+and the placements run over \(N\) once. The representatives
+preserve the two regular classes since the derived \(B_2\)
+has no length-preserving diagram automorphism and has trivial
+centre on geometric points. This gives the asserted mixed
+part \(M_x\), extended by zero to the pure set.
+
+Put \(Y=\sqrt2\,v_a^{\mathsf t}A_J\).
+The three vectors in \eqref{reeinput} are orthogonal with
+squared norms \(n\). Thus the mixed restriction of \(Y\)
+is \(\sqrt2\,nB\) on this type and zero elsewhere.
+The squared norm of \(B\) on the Suzuki group is
+\(2Q/(2Q)=1\). Extending the sum over semisimple orbits
+to all \(s\ne1\) in \(C_d\) consequently gives weight
+\(1/(nd)\). Orthogonality in \(C_d\) gives
+\[
+        \sum_{s\ne1}K_x(s)=-n,\qquad
+        \sum_{s\ne1}|K_x(s)|^2=nd-n^2 .
+\]
+With first variable linear, the projection of \(M_x\) onto
+the unipotent series has coefficients \(-\sqrt2\,v_a/d\)
+on \(J\), zero elsewhere. The mixed part of \(Y\) has
+coefficients \(\sqrt2(d-1)v_a/d\). Thus the pure part
+\(Y_{\rm u}\) cancels the projection of \(M_x\).
+
+The restrictions of this series span all 19 pure columns.
+An exact minor, deleting rows 5 and 17 from \(SV\) in the
+order of \Sref{IV}, Theorem 3.1, is
+\(-3\cdot2^{63}t^{107}\). Consequently the pure function
+\(T_x-M_x-Y_{\rm u}\), orthogonal to this series, is zero.
+Finally
+\[
+   \|Y_{\rm u}\|^2=2n-2n(d-1)/d=2n/d,\qquad
+   \|M_x\|^2=2-2n/d .
+\]
+Thus the multiple has absolute value one. The pure formula
+at \(u_3\) is \(2\ii tQ^2d_0d_-d_+/d_a\), fixing the order.
+\end{proof}
+
+\subsection{A boundary where the generic hypothesis fails}
+At \(Q=2\) the orders \(d_0,d_-\) are one and only the
+type 10 pair remains. Its \(N\)-orbit contains all four
+nontrivial characters of \(C_5\), so \(K_x=-1\) away from
+one. The two mixed entries of \(f_x\) are \(-2\ii,2\ii\).
+The complete matching to the two ATLAS tables \cite{Atlas}, including
+the pure entries, is given separately in \Sref{IV}, \S4.
+Of the 29 characters of the full group the nontrivial linear
+twist has twelve pairs and five fixed rows. Clifford theory
+therefore gives \(12+2\cdot5=22\) rows on the Tits subgroup.
+A class that splits there requires a choice of lift, just as
+a fixed row requires a choice of constituent. The five
+differences and the matching of the inverse lifts are at
+the end of that section.

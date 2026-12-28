@@ -1,0 +1,155 @@
+\section{One origin for three mixed supports}\label{origins}
+
+Return to split \(F_4\) at odd \(p\).
+For \(u\in F_4(a_3)^F\), the group \(U=C_\G(u)^\circ\) is
+unipotent of dimension 12 and \(A=C_\G(u)/U\simeq\mathfrak S_4\).
+Write \(F|_A=\operatorname{Int}(\gamma)\). This specifies
+\(\gamma\) uniquely since every automorphism is inner and the
+centre is trivial. The cycle types in the order
+\(x_{14},\ldots,x_{18}\) are
+\[
+          1111,\quad 22,\quad 211,\quad 4,\quad 31
+\]
+by \cite[7.5 and 7.12]{Ge} and \cite{MS}. Let \(c=sU\) for
+semisimple \(s\in C_G(u)\). The permutations \(c,\gamma\)
+commute and are subject to simultaneous conjugation.
+
+\begin{lem}\label{lift}
+For fixed geometric \(c\) of order prime to \(p\), the component
+group of \(su\) is \(C_A(c)\). Rational classes above \(c\)
+are parametrized by the conjugacy classes of \(\gamma\) in
+\(C_A(c)\), with \(\gamma=1\) as origin. In particular
+\[
+       |C_G(su)|=q^{\dim C_U(s)}|C_A(c,\gamma)|.
+\]
+\end{lem}
+\begin{proof}
+The order of \(s\) equals that of \(c\) since \(U\) is unipotent.
+A cyclic group \(\langle c\rangle\) of order prime to \(p\) lifts,
+and such complements are conjugate under \(U\). To see both
+claims take rational points over a sufficiently large extension
+containing the necessary representatives, and apply
+Schur--Zassenhaus to the inverse image of \(\langle c\rangle\).
+Thus a lift of any element of \(C_A(c)\) can be corrected by
+\(U\) to centralize \(s\).
+
+The kernel \(C_U(s)\) is connected. For commutative \(U\)
+of exponent dividing \(p^a\), the norm followed by multiplication
+by the inverse of \(|s|\) modulo \(p^a\) has image \(C_U(s)\).
+In general quotient by the connected centre. The fixed group
+maps onto the fixed group in the quotient since averaging kills
+the first cohomology of \(\langle s\rangle\) on that centre.
+Induction on dimension proves connectedness.
+
+Choose first \(u\) with \(\gamma=1\). Lang's theorem for \(U\)
+and the finite complement argument give rational lifts of \(c\).
+Frobenius acts trivially on \(C_A(c)\) there. A transport by
+\(h\) with \(h^{-1}F(h)\) of image \(a\in C_A(c)\) changes
+the action on \(A\) to \(\operatorname{Int}(a)\). This proves
+the parametrization and the order formula by Lang's theorem
+for the connected kernel.
+\end{proof}
+
+\begin{thm}\label{f4}
+The two classes in \cite[7.10(a)]{Ge} have unipotent parts
+\(x_{14},x_{15}\), once each. With this origin, put
+\(\sigma=1\) on the rotations of \(D_8\) and \(-1\) on its
+reflections. In the zero-based order of \Sref{III} the following
+are the cuspidal almost characters on the indicated supports.
+\begin{align*}
+ A_{30}(su)&=q^3\sgn(\gamma) && (c\text{ of type }211),\\
+ A_{35}(su)&=q^4\sigma(\gamma) && (c\text{ of type }22),\\
+ (A_{32}(su),A_{31}(su))&=\tau q^2(\ii^j,\ii^{-j})
+                 && (c\text{ of type }4,\ \gamma=c^j).
+\end{align*}
+This includes \(p=3\).
+\end{thm}
+\begin{proof}
+There can be no central torus in \(C_\G(s)\) and \(u\)
+is distinguished there, since \(U\) is unipotent. The full
+rank possibilities in \cite[7.1--7.4]{Ge} give
+\[
+\begin{array}{ccllc}
+\toprule
+c&C_A(c)&\HH&u\text{ in }\HH&\dim C_U(s)\\
+\midrule
+211&C_2^2&C_3 A_1&42,\ 2&6\\
+22&D_8&B_4&531&8\\
+4&C_4&A_3\widetilde A_1&4,\ 2&4\\
+\bottomrule
+\end{array}
+\]
+Indeed distinguished partitions in these symplectic and odd
+orthogonal factors have distinct even and distinct odd parts,
+respectively. In type \(A\) they are regular. In the involution
+centralizers the regular case has component group of order two
+and is excluded by Lemma~\ref{lift}. For \(42\) and \(531\)
+the component groups in \cite[7.10--7.11]{Ge} distinguish the
+two involutions. For instance the latter partition has transposed
+parts \(3,2,2,1,1\), giving \((19-3)/2=8\) in the orthogonal
+centralizer formula.
+
+For \(c\) of type \(22\), central action on \(D_8\) requires
+\(\gamma\in Z(D_8)=\{1,c\}\). Each occurs exactly once.
+The five orders are \(8q^8,8q^8,4q^8,4q^8,4q^8\), so the
+exponent is eight throughout the list following
+\cite[7.10(a)]{Ge}. For \(c\) a transposition the signs in
+\cite[7.11]{Ge} are positive over \(x_{14},x_{15}\) and
+negative over \(x_{16}\), exactly the indicated parities.
+For \(c\) of type \(22\) use \cite[7.10(b),(c)]{Ge} at the
+origin just identified.
+
+It remains to compare the real origin of the order-four
+system. Inversion preserves the centralizer of \(u\) and its
+Frobenius action, and \(c^{-1}\) is conjugate to \(c\).
+Thus the point with \(\gamma=1\) is real. The image of \(u\)
+in \(A\) is central, hence trivial, so \(c\) itself is the
+generator. By \cite[4.1 and 7.7]{Ge} this gives the displayed
+fourth roots with a common sign \(\zeta\) in place of \(\tau\).
+
+Take \(\Delta=\chi_1-\chi_{11}\). The Fourier matrix gives
+\begin{equation}\label{delta}
+ 2\Delta=A_1-A_2+A_{10}-A_{11}-A_{24}-A_{30}+A_{31}+A_{32}.
+\end{equation}
+This choice eliminates every proper relative series. At
+\(u=x_{14}\) only \(A_2,A_{11}\) survive, the standard
+character of \(\mathfrak S_4\) and its sign twist, in some
+order, each multiplied by \(q^4\). Thus \(\Delta(u)=-3q^4\).
+For the three mixed cases the first five terms on the right
+of \eqref{delta} sum to \(-q,2q^2,0\), respectively, at
+\(\gamma=1\). We specify the polynomial check. For a principal
+row \(A_i\) of Weyl character \(\phi_i\) sum
+\[
+       \sum_{[w]}\frac{\phi_i(f(w))Q^H_w(u)}
+                             {|C_{W_H}(wF)|}
+\]
+over twisted Weyl classes, where \(f\) denotes fusion in the
+ambient Weyl group. This follows by grouping tori in
+\eqref{placement}. The four fusion lists and signed class
+weights are in \Sref{III}, (18) and the tables following it.
+On \(42,2\) only \(A_{24}=q\) survives. On \(531\) the two
+nonzero rows in the sum are \(A_1=A_{10}=q^2\), the central
+columns in \Sref{III}, \S5.3. In type \(A\) all Green values
+are one, and averaging the restricted rows gives zero for each.
+
+Now lift a Sylow two-subgroup of \(A\) to \(D\le C_G(u)\)
+by the complement argument. Its two transpositions, three
+double transpositions and two four-cycles give, respectively,
+\[
+    \Delta(su)=-(q+q^3)/2,\qquad q^2,\qquad \zeta q^2 .
+\]
+The average over \(D\) is the trace of \(u\) on virtual
+\(D\)-invariants. It is a rational algebraic integer. Hence
+\[
+       -3q^4-(q+q^3)+3q^2+2\zeta q^2\equiv0\pmod8 .
+\]
+Since \(q^2\equiv1\bmod8\), we have \(\zeta\equiv q\bmod4\).
+This is exactly \(\zeta=\tau\).
+\end{proof}
+
+The order distinguishes the two central positions as a set.
+To distinguish them individually one can use the split flag
+calculation of \Sref{III}, Proposition 8.2. Its first comparison
+has values \(\pm2(2q^2+q)\) on the two lifts. This is an
+example where an additional observable resolves an ambiguity
+left by the ordinary Green functions.

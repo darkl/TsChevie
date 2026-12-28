@@ -1,0 +1,143 @@
+\section{Transporting the inducing trace}\label{traces}
+
+Let \(\G\) be connected reductive, \(G=\G^F\), and \(su\in G\)
+its commuting semisimple and unipotent parts. Write
+\(\HH=C_\G(s)^\circ\) and \(H=\HH^F\). Put \(T=\T^F\) for a
+rational maximal torus. The uniform projection of a character is
+its orthogonal projection on the span of \(R_T^G(\theta)\)
+for all such tori and \(\theta\in\Irr T\). The difference from
+that projection is the nonuniform term. A finite Fourier matrix
+can mix both kinds of terms in the same ordinary row.
+
+\subsection{The two transports}
+On dual character and cocharacter bases of \(\T\) put \(D=F-1\)
+on cocharacters, including the Weyl return in \(F\). Fix the
+identification of prime-to-\(p\) roots with complex roots. For
+a character digit \(a\bmod D^{\mathsf t}X\) and an element digit
+\(b\bmod DY\) the evaluation is
+\[
+       \theta_a(t_b)=\exp(2\pi\ii\,a^{\mathsf t}D^{-1}b).
+\]
+Indeed the point is \(D^{-1}b\bmod Y\). Some power of \(F\) is
+a field power, so \(\det D\) is prime to \(p\). Altering either
+digit changes the exponent divided by \(2\pi\ii\) by an integer.
+Pairing trivially with all \(b\) forces \(D^{-\mathsf t}a\in X\),
+which proves perfection by the equal indices. Thus one must use
+the lattice of the specified isogeny on both sides.
+
+Choose \(x_t\in G\) with \({}^{x_t}t=s\) for each
+\(t\in T\cap s^G\), using \({}^x t=xtx^{-1}\). The character
+formula \cite[\S4]{DL} becomes
+\begin{equation}\label{placement}
+ R_T^G(\theta)(su)=
+ \sum_{t\in T\cap s^G}\theta(t)
+ \sum_{a\in C_G(s)/H} Q^{H}_{{}^{a x_t}T}(u).
+\end{equation}
+For a fixed \(t\) all the transporters form \(C_G(s)x_t\).
+Each \(H\)-coset gives conjugate tori and cancels the denominator
+\(|H|\). Changing \(x_t\) just permutes the inner terms.
+For induction from a larger Levi one must also transport its
+cuspidal function. Conjugate geometric placements alone do not
+record this second transport.
+
+\subsection{Fixing the sign before Fourier inversion}
+Here is the version of Bonnaf\'e's comparison we use
+\cite[Theorems 5.3--5.4 and 8.4, Corollaries 8.2 and 8.7]{B}.
+Take a standard rational Levi \(\K\) in \(\HH\) with a cuspidal
+regular system of linear component character \(\rho\). In the
+applications its simple factors are of type \(A_1\) or \(A_2\),
+the pullbacks are primitive and \(p\) is good on the inducing
+group. Fix the inducing trace \(Y(v)=1\) at a rational regular
+unipotent \(v\), and use zero off the regular class.
+Put \(W'=N_{\HH}(\K)/\K\). For a twist \(w\in W'\) take the
+unique \(K_w\)-class in \(v^H\cap K_w\), with \(v^H\) the
+\emph{finite} orbit and \(K_w=\K_w^F\). Equivalently choose
+\(\dot w\in N_{\HH}(\K)\cap C_{\HH}(v)^\circ\) and
+\(a^{-1}F(a)=\dot w\). The point \({}^a v\) is rationally
+conjugate to \(v\) by Lang in the connected centralizer.
+Write \(Y_w\) for the trace equal to one there. An arbitrary
+lift to the normalizer could introduce a component scalar.
+
+Use the preferred extensions \(\widetilde E\) on \(W'F\).
+Write \(X_E\) for the intersection cohomology trace with open
+term \(q^{d_E}Y_E\), where \(d_E\) is the Springer fibre
+dimension in \(\HH\) and \(Y_E\) has the structure induced
+from \(Y\). Then
+\begin{equation}\label{normalized}
+ R_{\K_w}^{\HH}(Y_w)(u)=
+ \gamma(w)^{-1}\sum_{E\in(\Irr W')^F}
+    \overline{\Tr(wF,\widetilde E)}\, X_E(u).
+\end{equation}
+In fact the inducing function in the comparison is
+\(\gamma(w)Y_w\), with \(\gamma\) the linear character of
+\cite[Corollary 6.12]{B}. Orthogonality on \(W'F\) gives
+\eqref{normalized}. Removing the common shift on the inducing
+side leaves half the orbit codimension \(d_E\) on the target.
+In particular there is no further common factor
+\(q^{\operatorname{rank}(\K_{\rm der})/2}\). By
+\cite[Corollary 6.13, \S7 and Table 12.5]{B}, \(\gamma=1\)
+for the odd-order systems here. For the quadratic triples below
+the one-node enlargements either interchange two \(A_1\)'s
+through \(A_3\), giving \(-1\), or add a perpendicular root,
+giving \(+1\). This sign belongs to the relative Weyl action
+and is distinct from the rational class mark.
+
+\subsection{Passing from large fields to a fixed field}
+The geometric comparison uses cleanness as in the proofs of
+\cite[Propositions 2--3]{DM}. For clarity we explain how to use
+a large-field comparison at the original \(q\). We only need
+ordinary field Frobenius, possibly with a diagram action, in
+this argument. Fix the rational Levi, even if its defining
+parabolic moves. Use the iterates of the same inducing and
+induced structures, including any common Tate scaling.
+
+\begin{lem}\label{base}
+Suppose that the geometric induction comparison holds for
+these iterates over all sufficiently large extensions of degree
+\(r\equiv1\bmod m\), where \(m\) fixes the finite actions on the
+data. Assume finite monodromy on the inducing stratum, cleanness
+and algebraic stalk eigenvalues. Then the comparison holds over
+the original field.
+\end{lem}
+\begin{proof}
+Write \(L_r,H_r\) for the groups over the extension and \(R_r\)
+for induction. For a large prime \(r\) the orders of both groups
+are units at \(r\), since counting \(F\)-orbits gives their base
+orders modulo \(r\). For an \(F\)-invariant class function \(f_r\)
+integral at a prime over \(r\) we have
+\[
+      (R_r f_r)|_{H_1}\equiv R_1(f_r|_{L_1}).
+\]
+Indeed its character coefficients are integral there.
+Signed Glauberman descent is congruent to restriction on fixed
+irreducibles and kills the other orbit sums, which restrict to
+multiples of \(r\). It commutes with induction by
+\cite[Lemmas 2.2 and 3.2]{Gbase} and \cite[Theorem 1.2]{Co}.
+Base induction preserves the congruence by integral induction
+on virtual characters and the unit denominator \(|L_1|\).
+
+Apply this to the inducing trace. It is integral away from the
+excluded primes by the hypotheses. Iteration on the induced
+complex is the induced iteration \cite[Theorem 3.5(a)]{Gbase}.
+At each old point both traces are alternating sums of \(r\)-th
+powers of the old eigenvalues \cite[Proposition 4.1]{Gbase}.
+Choose infinitely many primes splitting completely in a normal
+number field containing these finitely many eigenvalues, the
+\(m\)-th roots of unity and the entries of \(R_1\) on indicators.
+This is possible by Chebotarev, omitting the finitely many
+denominators. The two iterates reduce to the original traces.
+Thus the difference in the asserted comparison at each old
+point is divisible by primes over infinitely many rational
+primes and vanishes.
+\end{proof}
+
+For \eqref{normalized} one applies this argument before taking
+the unipotent restriction, using the constant system on the
+connected central torus. The unipotent restriction only sees
+unipotent values of the inducing function. The chosen \(v_w\)
+stays in the finite orbit of \(v\), and on taking \(r\equiv1\)
+on the component and Weyl actions the same extensions occur.
+See \Sref{VI}, \S6 and \Sref{IX}, \S6 for these hypotheses in
+the cubic and quadratic cases. This argument descends a fixed
+identity of traces. Agreement of polynomials at a few field
+sizes would give no such conclusion.

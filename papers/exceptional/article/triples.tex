@@ -1,0 +1,258 @@
+\section{Two quadratic systems on one lift}\label{triple}
+
+A pure sign such as that in Theorem~\ref{e7} fixes a local
+table. There is a further question when a formula uses two
+such tables. Consider a proper semisimple centralizer in the
+same odd \(E_7\), allowing a regular embedding. In a rational
+based frame let \(I,J\) be distinct, individually stable triples
+of orthogonal simple roots of \(\HH\) whose half-sums are
+weights of \(E_7\). A return exchanging the triples supplies
+no individual rational term. Put \(R=I\triangle J\).
+
+Use the finite orbits of Section~\ref{traces} and a common
+positive ambient orbit for the two inducing products. On an
+orbit supporting both systems, let \(t_I,t_J\) denote their
+open trace signs after removing positive powers of \(q\).
+Use the first component mark in each split orthogonal table and
+identical conventions for each repeated type \(A\) matching.
+The third sign needs more care. In the regular embedding the
+parent row uses induction from a Levi \(\mathbf L\) of type
+\(D_4\) with nonuniform coordinate \(b_L\). For a rational
+placement \(g\) with \(s\in{}^g\mathbf L\) the intersection
+\(\HH\cap{}^g\mathbf L\) must have type \(A_1^4\). It is
+connected since it centralizes the corresponding connected
+central torus in \(\HH\). The induction formula, with this
+intersection as stabilizer, gives the term (\Sref{IX}, (11))
+\[
+ \lambda(s')\, b_L(s'v') R_{\K_w}^{\HH}(Y_w)(u),\qquad
+       s'=g^{-1}sg,\quad v'=g^{-1}v_w g ,
+\]
+where \(\lambda\) is the inducing linear twist, \(\K_w\) is
+the intersection and \(v_w\) is the finite-orbit origin
+of Section~\ref{traces}. Here \(b_L(s'v')=\pm q^2\).
+For a test row \(i\) with coefficient \(1/2\), \eqref{modtwo}
+gives
+\[
+          b_L(s'v')\equiv2U_i(v')-2U_i(s'v')\pmod4
+\]
+using the uniform projections \emph{in this Levi}. Write
+\(k\) for the open sign of the \(R\)-system multiplied by
+\(b_L(s'v')/q^2\). In all three signs omit torus, external
+Weyl and Gauss factors. Replacing \(v'\) with freshly chosen
+root elements can change \(k\).
+
+\begin{thm}\label{comparison}
+On this common support, in odd characteristic,
+\[
+ t_I(u)t_J(u)=
+ \begin{cases}
+ \tau k(u)&\text{on products of type }A,\\
+ \tau^{(e+1)/2} k(u)&\text{with a type }D\text{ factor},
+ \end{cases}
+\]
+where \(e\) is the smaller odd part in the vector partition.
+The multiplier is one for \(53\) in \(D_4\) and \(93,5322\)
+in \(D_6\), and \(\tau\) in all other cases.
+\end{thm}
+
+\subsection{The two signs at a regular point}
+Normalize roots to squared length two. The graph between
+\(I\setminus J\) and \(J\setminus I\) has even degrees by
+pairing each root with the other integral half-sum. It is
+a forest, so it has no edges. Now the two half-sums have
+squared length \(3/2\), hence both represent the nonzero
+coset of the even root lattice in the weight lattice.
+Their difference has even squared length \(3-|I\cap J|\).
+Thus they have one common root \(a\). Write \(P,Q\) for
+the remaining pairs. The half-sum of \(R\) is a root.
+
+Fix nonzero rational simple entries on the union, with
+Frobenius-related entries on returned roots. Denote the
+corresponding products by \(v_M\), \(M=I,J,R\). Let \(T_I,T_J\)
+be their two ambient signs and \(B=b_L(sv_R)/q^2\).
+We prove
+\begin{equation}\label{reg}
+                         T_I T_J=\tau B .
+\end{equation}
+The common coroot is split. Its perpendicular derived group
+is split \(\Spin_{12}\), as seen by moving \(a\) to the
+highest root and deleting node 1. In its vector frame the
+half-sum of \(P\) is a weight of squared length one, hence
+\(\pm e_i\). The pair uses the same two indices with one
+sign reversed, and \(Q\) uses disjoint indices. The moving
+four-spaces are rational even if the roots of a pair are
+swapped. Their orthogonal sum is the vector frame for the
+\(D_4\) saturation of \(R\).
+
+On either four-space the product acts with partition \(31\).
+In the tensor product of two transvections the square of the
+nilpotent difference has rank one since \(p\ne2\). Write
+\(b_P,b_Q\) for the quadratic determinant signs of the
+three-chains. For an odd chain of length \(h\) and symmetric
+form \(f\), put \(X=(u-1)(u+1)^{-1}\). Its determinant class
+is that of \(f(v,X^{h-1}v)\) for a chain generator \(v\).
+Indeed \(X\) is skew, and in the anti-triangular Gram matrix
+the alternating signs cancel the sign of reversal. For an
+isolated odd length this class is intrinsic.
+
+If \(b_P=b_Q\), the two pair products are conjugate in
+\(\Spin_{12}(q)\). First make \(f(v,v)=0\) by adding a
+multiple of \(X^2v\), then scale to identify the three-chains
+with their operators. Match the remaining nine-spaces by
+Witt cancellation. Reflections of either norm there correct
+determinant and spinor norm independently, giving a rational
+lift. Unipotent lifts are unique and the conjugacy fixes the
+factor on \(a\). Thus \(T_I=T_J\). Changing one simple orbit
+in \(P\) by a nonsquare in its return field reverses the
+quadratic inducing sign, since the norm preserves the
+quadratic character. The preceding conjugacy forces the
+determinant sign to reverse as well. Both choices occur,
+so comparison with the choice matching \(Q\) gives
+\(T_I T_J=b_Pb_Q\).
+
+In the saturation \(v_R\) has shape \(3311\). The Witt sign
+of its length-three primitive plane is \(\tau b_Pb_Q\), the
+quadratic character of minus its determinant. In the
+involution calculation of \Sref{VII}, \S\S2 and 5 the
+positive mark is \(3311(11)\). It has split length-three
+plane also for the graph return. Indeed the equal three-chains
+in \cite[(2.9.1) and (2.10.1)]{ShII} have opposite primitive
+coefficients and the nonsplit twist changes a shortest chain
+of length one. This identifies \(B\) and proves \eqref{reg}.
+
+\subsection{Why the inducing scalar is unchanged by the placement}
+The vector description in \eqref{reg} used the two rational
+pairs. A relative twist of the inducing \(D_4\) can even act
+by triality. In each of its three eight-dimensional modules
+the four orthogonal roots pair on disjoint indices, giving
+shape \(3311\). Consider the sign of the permutation of
+the six geometric isotropic lines in the three length-three
+primitive planes. Intertwiners are unique up to scalar, hence
+this sign is intrinsic. A cycle of representations contributes
+the sign on the two lines after one circuit, since swapping
+two blocks of size two is even.
+
+For a split return the three signs agree. Triality preserves
+each of the marks, distinguished by the centralizer torus
+factors \((q-1)^2,(q+1)^2\). In a graph return the fixed
+module gives the sign in \eqref{reg}, and over the quadratic
+extension all primitive planes split. In triality the two
+torus factors are \(q^2+q+1,q^2-q+1\), respectively, from
+the class lengths of \(u_3,u_4\) in \cite{Tri}. Thus the
+finite actions on the rank-two torus have cubes \(+1,-1\).
+Over the cubic extension the torus is isogenous to the product
+of the two primitive special orthogonal groups, giving split
+and anisotropic planes respectively. In each case the six-line
+sign is \(B\).
+
+For the lifts used in \eqref{normalized}, a perpendicular
+omitted node centralizes the saturation. For an exchange
+through \(A_3\), use the frame where the two exchanged roots
+are \(e_1\pm e_2\) and the others \(e_3\pm e_4\). The middle
+root projects to \(-e_1\), so adjoining it gives \(D_5\)
+with that root \(e_5-e_1\). In \(A_3=\SL_4\) identify the
+two endpoint planes with their transvections and use
+\((x,y)\mapsto(-y,x)\) in the connected multiplicity
+\(\SL_2\). On the tensor summand in the exterior square the
+minus sign cancels the reversal of wedge factors. The exchange
+fixes the symmetric three-chain and the other four-space,
+so fixes the primitive plane. It is improper on the eight-space
+and squares to the identity there. The two exchanged modules
+therefore also contribute positive sign. The six-line sign
+is unchanged on every generator and hence on every relative
+twist. This proves the required transport of \eqref{reg}.
+
+\subsection{Ratios to the regular column}
+\begin{proof}[Completion of the proof of Theorem~\ref{comparison}]
+Number the negative highest root 0. The kernel of the extended
+nodes modulo twice the weight lattice has dimension two by
+the Cartan determinant. Its nonzero supports are
+\(\{2,5,7\},\{0,2,3\},\{0,3,5,7\}\), by pairing with the
+simple coroots. The proper subdiagrams containing the five
+required nodes are obtained by adding a proper subset of
+\(1,4,6\). They have only type \(A\) factors, or contain
+\(D_4\) on adding 4, or \(D_6\) on adding 4 and one of
+\(1,6\). Individual stability fixes the common node and
+preserves both pairs, fixing the arms or forks of these
+\(D\) factors. They are split.
+
+Take a rational regular \(u_0\) with the prescribed simple
+entries. At the based position the inducing parabolic of its
+type containing \(u_0\) is unique, and the three positive
+columns have value one there. Divide each local open sign by
+its regular value and write the ratio as \(m_M(u)\).
+On simply connected covers the ratios factor at the unique
+unipotent lift. Each active type \(A\) matching occurs twice
+among \(I,J,R\), so cancels. This includes the unitary
+comparison at \(22\) in \(A_3\) \cite[Theorem 2.19]{LS}.
+For a cycle of factors the trace is the trace of the product
+of the return maps on one factor, as follows by expanding in
+tensor bases. Thus the same cancellation holds over its return
+field. Together with \eqref{reg} this proves the first case.
+
+In \(D_n\), \(n=4,6\), number the forks \(0,1\) with roots
+\(e_{n-1}\pm e_n\). The matchings restrict in some order to
+\[
+     V=\{0,1\},\qquad S_i=\{i,3,5,\ldots,n-1\}\quad(i=0,1).
+\]
+Their half-sums give the vector and the two half-spin
+characters. A repeated odd part would kill the vector kernel
+in the component group, since a rotation in a multiplicity
+plane acts on an odd number of planes. A very-even partition
+has connected special orthogonal centralizer and cannot
+support two distinct nontrivial characters on its cover.
+Four distinct odd parts sum to at least sixteen. Thus there
+are exactly two odd parts \(d>e\) and the even parts are
+paired. The special orthogonal component group reverses the
+two odd lines together. The connected reductive quotient
+is a product of simply connected symplectic groups, so the
+vector kernel survives and the Spin centre maps isomorphically
+to the component group of order four. The characters are
+unique on this orbit. The graph involution interchanges the
+half-spin systems, and the vector system belongs to the
+two-fork series by \cite[\S3.1(b)]{ShII} since the next
+cuspidal dimension is sixteen.
+
+Let \(b_e(u)\) be the determinant sign on the \(e\)-chain.
+Use an improper exchange \(r\) of the last hyperbolic basis
+pair for the graph action. It transports the two half-spin
+systems into one another. Dividing by the regular value
+cancels the inducing scalar. Any rational proper isometry acts
+on either trace by its spinor sign, since its lifting defect
+is in the vector kernel. Negating just the \(e\)-chain gives
+an improper centralizing isometry \(c\) of spinor sign
+\(b_e(u)\), by an orthogonal basis of reflections. Thus \(rc\)
+implements the graph change on \(u\). Dividing by the same
+calculation on \(u_0\) cancels the spinor sign of \(r\), giving
+\[
+             m_{S_0}(u)m_{S_1}(u)=b_e(u)b_1(u_0).
+\]
+On the vector side the primitive coefficient at an odd part
+\(h\) of increasing index \(j\) in \cite[(2.9.1)]{ShII} is
+\((-1)^{(h-1)/2+j-1}\). The index of \(e\) is odd because all
+smaller parts are paired. On these split representatives the
+normalized open terms are positive by \cite[Theorem 3.2]{LS}.
+The other rational orthogonal class reverses both the vector
+character and the primitive sign. Hence
+\[
+                m_V(u)=\tau^{(e-1)/2} b_e(u)b_1(u_0).
+\]
+Multiplying the ratios and \eqref{reg} proves the formula.
+Finally \(e\equiv3\bmod4\) requires \(e=3\) in these dimensions.
+The distinct larger odd part and the paired even parts then
+give exactly the three listed partitions.
+\end{proof}
+
+Reversing the common ambient origin changes both signs.
+The product does not order the two primitive fourth-order
+positions. In the notation of \Sref{IX}, Propositions 8.1 and
+8.4, the test \(\omega=\tau k\) selects the possible central
+character on types \(4,5,15\). For \(C_\G(s)=\SL_8/\mu_2\),
+\(s^2=z\), and a rational regular pair in the \(4,4\) Levi,
+the normalized nonlifting value is the negative of the lifting
+value in the same finite orbit (\Sref{IX}, Proposition 8.7).
+The separate transports and translation to the simple image
+are given in \Sref{IX}, \S\S8.3--8.4. Geck's adjoint values \cite[Proposition 6.5 and
+Table 7]{Ge} alone cannot distinguish lifts with equal adjoint
+image. The characteristic-two comparison \cite[\S5.11]{He}
+has a different support.

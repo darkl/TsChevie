@@ -1,0 +1,251 @@
+\section{Detecting signs by an involution}\label{integral}
+
+The averaging argument has a useful two-point version. If
+\(s\) is an involution commuting with \(u\), then for a virtual
+character \(\chi\)
+\begin{equation}\label{modtwo}
+       \chi(u)-\chi(su)=2\Tr(u\mid V^-)\equiv0\pmod2
+\end{equation}
+in algebraic integers, by the negative eigenspace of \(s\).
+This works also when \(s\) becomes an involution in a quotient
+through which the representation factors. If an ordinary row
+contains half a missing function, doubling \eqref{modtwo}
+tests that function modulo four. There are two directions in
+which to use the test.
+
+\subsection{From a pure value to a mixed mark}
+Let the derived group be simply connected of type \(E_6\)
+in a regular embedding with connected centre, \(p\) odd.
+Use \(\delta=1,-1\) for the split and graph forms. Suppose
+the adjoint image of \(s\) is an involution and \(\HH\) has
+type \(A_5 A_1\). We use the three nonprincipal coordinates
+\(B\) arising from \(D_4\) in \Sref{VII}, \S1. Their order is
+specified by the test rows \(b=(26,18,27)\) in the one-based
+order of \Sref{V}. Each such unipotent character has coefficient
+\(1/2\) in just the corresponding coordinate, the others zero.
+Write \(U_i\) for the uniform projection of row \(i\).
+At \(p>3\) the remaining cuspidal terms require an isolated
+three-factor class \cite[\S5]{GH}. At \(p=3\) they require
+a regular unipotent in the adjoint group (\Sref{VII}, (1)).
+They vanish both here and at \(u\) alone, since a noncentral
+semisimple element cannot commute with a regular unipotent
+of the ambient group.
+
+\begin{prop}\label{e6}
+Only partitions \(2\lambda\) on \(A_5\) and \(2\) on \(A_1\)
+contribute to \(B(su)\). Up to a common sign in each column
+the vectors are
+\[
+\begin{array}{c|ccc}
+6&q^2&0&0\\
+42&q^3&\delta q^4&0\\
+222&q^5&\delta q^6+q^7&\delta q^8 .
+\end{array}
+\]
+At any odd position \(k\) the sign is fixed by
+\begin{equation}\label{mark}
+      B_k(su)\equiv 2U_{b_k}(u)-2U_{b_k}(su)\pmod4 .
+\end{equation}
+\end{prop}
+\begin{proof}
+The index-two relation among the subsystem roots has alternating
+coefficients \(1,0,1,0,1\) on \(A_5\) and coefficient one on
+\(A_1\), by the highest root. Thus the character on the two
+simply connected factors is quadratic on both. On the
+multiplicity space of a Jordan block of size \(d\), the
+determinant on the whole space restricts to the \(d\)-th power
+of its determinant. The quadratic system survives exactly when
+every part is even. The relation leaves precisely two rational
+marks there. Equation~\eqref{modtwo} gives \eqref{mark}, since
+\(B_k\) is zero at the pure argument.
+
+Here are the details fixing the relative signs between
+coordinates. Split the chain of length six in the natural module
+into three blocks of size two. The four orthogonal roots together
+with their signed half-sums give the saturated \(D_4\) subsystem.
+The relative permutation group on the blocks is
+\(\mathfrak S_3\). Its map to the normalizer quotient of this
+\(D_4\) is injective by intersection with the subsystem and
+surjective by order. The stabilizer of the placement is the
+connected Levi of type \(A_1^4\), so Lang gives one rational
+placement per inducing form. At that Levi the quadratic
+column has values \(\pm q^2\). For the support and norm argument
+see \Sref{VII}, Theorem 2.1, paragraphs on the starting group
+and reduction to type \(A\).
+
+On doubling the parts of \(\lambda\) the reductive multiplicity
+groups are unchanged. Relative to the adjoint type \(A_2\)
+calculation the centralizer dimension increases by
+\(4+2n(\lambda)\), \(n(\lambda)=\sum(i-1)\lambda_i\), including
+the extra regular factor. The two marks cancel the component
+factor two in the weights. Thus the triangular Gram calculation
+multiplies the usual columns by \(q^{2+n(\lambda)}\).
+For \(x=\delta q\) and \(\rho\) the two-dimensional character,
+the type \(A_2\) columns on the relative group are
+\[
+     1,\qquad 1+x\rho,\qquad
+     1+(x+x^2)\rho+x^3\sgn .
+\]
+The possible signs on the three inducing forms are common
+to these columns, up to the choice of mark in each column.
+
+Write those signs in cycle order \(111,21,3\) as \(a,b',c\).
+At the regular partition the character transform gives
+\[
+          \frac{q^2}{6}(a-3b'+2c,\ 2a-2c,\ a+3b'+2c).
+\]
+The uniform values on the three test rows are
+\((-\delta/2,0,0)\). This is the average of their torus
+multiplicities over pairs of partitions of \(6,2\) with
+symmetric group weights, since all local Green values are one.
+The fusion polynomial is
+\(\prod_j(q^j-\delta^j)/(q-\delta)^2\) over the parts with
+multiplicity (\Sref{VII}, (2) and the last paragraph of \S2).
+Hence the first coordinate is odd and the last even by rational
+integrality. For \(p>3\) the middle coordinate forces \(a=c\).
+
+For \(p=3\), if \(a=-c\) then the even last coordinate and
+the middle one are both \(2\bmod4\). By \eqref{mark} both
+pure values in positions 18 and 27 would be odd. For clarity,
+the odd positions on the nonregular columns in the zero-based
+order of Porsch \cite{Po} are
+\[
+  \begin{array}{c|cc}
+   \delta q\bmod12&18&27\\\hline
+   3&12&3,5\\
+   9&8,10,11,12&5
+  \end{array}
+\]
+and are disjoint. The polynomial check is given at the end of
+\Sref{VII}, \S2. Multiply the two torus multiplicity columns
+transposed by the diagonal of inverse Weyl centralizer orders
+and the ordinary Green matrix \cite{Po,Tri}. Denominators divide six, so
+reduction of the numerators modulo twelve suffices.
+We conclude \(a=c=-b'\) in every case. Multiplication by
+\(\sgn\) interchanges the two linear characters and fixes
+\(\rho\). Applying the transform to the three columns above
+now gives the stated vectors. Their first entries are odd,
+so \eqref{mark} distinguishes the two choices.
+\end{proof}
+
+\subsection{From a vanishing mixed value to a pure sign}
+Now let \(\G\) be split simply connected of type \(E_7\) in
+odd characteristic, with centre \(\langle z\rangle\).
+On \(\mathcal O=E_7(a_4)\), also called \(D_6(a_1)+A_1\),
+the component group is \(C_2^2\) with trivial Frobenius
+action. Use the corrected correspondence of \cite[5.3(5)]{LS}.
+The ordinary Springer systems are \(1,\eps\), trivial on \(z\).
+The other two, \(\eps',\eps''\), correspond to
+\(\chi_{4,2},\chi_{2,3}\) of the relative \(W(F_4)\) for
+the Levi on nodes \(2,5,7\). Write \(\gamma_\rho(u)\) for
+the comparison with the trivial extension in
+\cite[1.5--1.7]{LS}, using the split inducing structure.
+
+\begin{thm}\label{e7}
+At the rational point with \(\gamma_\eps=\gamma_{\eps'}=1\),
+one has \(\gamma_{\eps''}=\tau\).
+The four marked columns consequently use
+\((1,\eps(a),\eps'(a),\tau\eps''(a))\). Simultaneous split
+normalization in the sense of \cite[(1.7.2)]{LS} is possible
+exactly when \(q\equiv1\bmod4\).
+\end{thm}
+\begin{proof}
+Existence of this point and \(c=\gamma_{\eps''}\in\{\pm1\}\)
+are in \cite[5.3(5)]{LS}. Since \(\eps'\eps''=\eps\), changing
+the point preserves the product of the three comparisons.
+The permutation of components is trivial, so its cyclic group
+gives no further extension sign.
+
+In the relative \(W(F_4)\) take \(w\) the fourth power of a
+Coxeter element. The eigenvalues on the centre give
+\(\Phi_3^2\). By opposition in the one-node enlargements the
+simple reflections \(1,3,4,6\) act on the three factors as
+\(1,1,(2,5),(5,7)\). Thus the twist cycles them.
+Their central involutions multiply to \(z\) by the Cartan
+matrix modulo two. The span of the three roots in the weight
+lattice has saturation index two, with extra weight
+\((\alpha_2+\alpha_5+\alpha_7)/2\) nontrivial on \(z\).
+Consequently the connected centre of the twisted Levi
+\(\mathbf L_w\) has odd order \(\Phi_3(q)^2\) on fixed
+points, and
+\[
+           L_w=Z^\circ(\mathbf L_w)^F\times\SL_2(q^3).
+\]
+The factors intersect trivially and their orders multiply to
+the order of \(L_w\) by the central isogeny formula. The sole
+involution is \(z\).
+
+Induce the two constituents \(\theta_\pm\) of the split
+quadratic principal series of \(\SL_2(q^3)\), trivial on
+the first factor, and denote the virtual characters by
+\(D_\pm=R_{\mathbf L_w}^{\G}(\theta_\pm)\). Since
+\(C_\G(u)^\circ\) is unipotent, Lang's theorem and a Sylow
+two-subgroup give a noncentral involution \(s\in C_G(u)\).
+It cannot be conjugate into \(L_w\). Thus \(D_\pm(su)=0\)
+by the induction formula. Put \(P=D_++D_-\), \(D=D_+-D_-\).
+Equation~\eqref{modtwo} gives
+\begin{equation}\label{four}
+                      P(u)+D(u)\equiv0\pmod4 .
+\end{equation}
+
+By transitivity \(P\) on unipotents is the Green function for
+the torus with three more coordinates cycled. Its polynomial
+\((q-1)\Phi_3(q)^3\) identifies \(3A_2\) in \(W(E_7)\).
+Row 7, column 50 of both the good and characteristic-three
+tables of \cite{Lu} gives
+\[
+           P(u)=-3q^5-7q^4+5q^3-2q+1\equiv2\pmod4.
+\]
+The mark matters here. Pairing columns 50 and 51 with Weyl
+row 6, weighted by inverse Weyl centralizer orders, gives
+\(q^5,-q^5\) on the ordinary sign system, selecting column 50.
+
+On the inducing group the rank-one difference is the regular
+sign trace times a square root of \(\tau q^3\). There are no
+boundary terms by the central character. In \eqref{normalized}
+one common unit at two is therefore immaterial. To exhibit
+the remaining polynomial calculation take Weyl rows
+\(1,5,17,2,21,10,7,18\) in the order of \Sref{IX}, \S1.
+Up to Springer fibre dimension five these are the entire block,
+with dimensions \(0,1,2,3,3,4,5,5\). For the matrix \(X\)
+of these rows form
+\[
+     N=X\diag\left(\frac{\det(q-v)}{|C_{W(F_4)}(v)|}\right)
+                           X^{\mathsf t}.
+\]
+Let \(T\) be unit upper triangular with only
+\[
+ T_{13}=T_{36}=T_{25}=T_{56}=T_{48}=q^{-1},
+ \qquad T_{16}=T_{26}=q^{-2}
+\]
+off the diagonal nonzero. Multiplication gives
+\(T^{\mathsf t}NT=\diag(q^4,q^4,q^4,q^4,q^4,q^4-q^2,q^4,q^4)\).
+This small certificate suffices because the full Gram kernel
+of the intersection cohomology rows is \(1/\det(q-v)\) with
+the same weights by generalized Green orthogonality
+\cite[proof of Proposition 3]{DM}. Its inverse has kernel
+\(\det(q-v)\) by Weyl orthogonality. Local traces on the
+initial segment are orthogonal by constant centralizer orders
+on the repeated supports. Support gives an upper unitriangular
+transition in the basis of traces scaled by \(q^{d_E}\), up
+to the common inducing shift. The leading block of the inverse
+therefore determines this transition uniquely.
+
+The values at \(w\) are \(1,-1,-2,1,2,0,-1,-2\). Multiplication
+by \(T\) gives last coefficients \(-1,-2+q^{-1}\) in the
+order \(\eps'',\eps'\), by their degrees two and four.
+Consequently
+\[
+            D(u)=\xi q^{3/2}q^4\bigl(1-(2+c)q\bigr),
+\]
+where \(\xi\) is a unit at every prime over two. In
+\eqref{four} the integer in parentheses must be divisible
+by two but not by four. This forces \(c=\tau\).
+
+One can also avoid any small-field induction comparison for
+this sign. Replace \(F\) by \(F^m\) for large odd \(m\) and
+construct the twist anew. Split preferred extensions act by
+the identity on multiplicity spaces. Thus the stalk comparisons
+iterate to their \(m\)-th powers, leaving all three signs and
+\(q\bmod4\) unchanged.
+\end{proof}

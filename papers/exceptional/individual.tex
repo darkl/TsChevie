@@ -1,0 +1,129 @@
+% Main article. The numbered computations are in the separate supplement.
+\ifdefined\pdfminorversion
+  \pdfminorversion=4
+  \pdfobjcompresslevel=0
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+\fi
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype}
+\usepackage[a4paper,textwidth=151mm,textheight=231mm,centering,headsep=7mm]{geometry}
+\usepackage[hidelinks,bookmarksdepth=1,
+ pdftitle={Rational marks and individual character values in exceptional groups}]{hyperref}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\newcommand{\G}{\mathbf G}
+\newcommand{\HH}{\mathbf H}
+\newcommand{\K}{\mathbf K}
+\newcommand{\T}{\mathbf T}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\Sref}[1]{\textup{S\,#1}}
+\begin{document}
+\title[Rational marks and exceptional character values]{Rational marks and individual character values\\ in exceptional groups}
+\begin{abstract}
+A torus calculation can give the same answer on two rational classes
+where an individual irreducible takes different values. We determine
+several comparisons needed to separate such classes. Two commuting
+permutations settle a fusion question in \(F_4\). An average over
+a dihedral group then gives the fourth-order scalar. In \(E_7\)
+we determine a sign left open on \(E_7(a_4)\) and compare two
+quadratic inductions on the same rational lift. We also give
+reconstruction arguments using missing Fourier coefficients in a
+Ree group and a central relation in \(E_8\). The common problem
+is to express the local Frobenius traces and the ordinary rows
+in compatible rational coordinates.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{The question of origin}\label{introduction}
+
+Take an involution \(s\) of split \(F_4(q)\), \(q\) odd, with
+centralizer of type \(B_4\). Take a unipotent element \(u\) of
+partition \(531\) in that centralizer. Among the rational classes
+of \(su\) two have centralizer order \(8q^8\). The unipotent part
+in the ambient group must be one of two classes, \(x_{14}\) and
+\(x_{15}\). Does \(x_{14}\) occur? This is the question at the
+end of Geck's analysis of this support \cite[7.10(d)]{Ge}.
+It matters even if one only wants character values. A convention
+for an almost character specifies its value at one point of its
+support. To use it at another point one needs the difference
+between the points in the component group.
+
+We call the rational coordinate relative to such an origin a
+\emph{mark}. For example, if \(v\) is fixed by Frobenius \(F\)
+and \(hvh^{-1}\) is rational, the image of \(h^{-1}F(h)\) in
+\(A(v)=C_{\G}(v)/C_{\G}(v)^\circ\), up to \(F\)-conjugacy, is
+its mark. Lang's theorem gives the bijection for connected
+\(\G\). If a local system has component representation \(\rho\),
+its trace changes by evaluating an extension of \(\rho\) on
+the marked coset. For a linear character and trivial component
+action this simply multiplies the initial trace by \(\rho(a)\).
+Changing the initial trace can therefore have precisely the
+effect of changing the class.
+
+We prove that each of the two unipotent parts occurs once
+(Theorem~\ref{f4}). One can then compare a fourth-order
+system with this same origin by taking fixed vectors under a
+finite subgroup. We develop this use of integrality in
+Section~\ref{integral}. It also fixes the sign in
+L\"ubeck and Shoji's question \cite[5.3(5)]{LS} for
+\(E_7(a_4)\), including characteristic three. Section~\ref{triple}
+treats a different obstruction. Even after fixing a Frobenius
+structure on each of two inducing systems, the signs used by
+their classical tables need to refer to one lift. In the last
+two calculations we recover individual rows from their projection
+and determine a generator for a cyclic Fourier transform.
+
+\subsection*{Scope and sources}
+We use the Deligne--Lusztig formula, Lusztig's families and
+Fourier matrices, the generalized Springer correspondence and
+the published determinations of characteristic functions.
+For the general theory of the uniform projection and Jordan
+decomposition see \cite{GM}. We identify the inputs to each
+comparison below. The contributions
+claimed here are the specified fusions, relative normalizations
+and reconstruction arguments. Neither the underlying geometric
+classification nor the known character tables are claimed anew.
+Throughout, \Sref{III}, for example, denotes Part III of the
+accompanying \emph{Supplement} \cite{S}. It retains local numbering
+and gives the longer reductions, Weyl class fusions, polynomial
+tables and the other characteristics. A row number in one part
+has no meaning in another. Numeric subscripts on almost characters
+are always taken from the specified part.
+
+We work with a chosen based root datum, Frobenius, compatible
+roots of unity, an ordered irreducible and a rational Jordan
+class. These data distinguish a table entry intrinsically. No
+ordering of classes of a different realization is implicit.
+For an ordinary field endomorphism write \(q\) for the field
+size, \(p\) for its characteristic and, at odd \(p\), put
+\(\tau=(-1)^{(q-1)/2}\). The exceptional isogenies will have
+their own field parameter.
+
+\input{article/traces}
+\input{article/origins}
+\input{article/integrality}
+\input{article/triples}
+\input{article/reconstruction}
+\input{article/fifths}
+\input{article/descent}
+\clearpage
+\microtypesetup{expansion=false}
+\input{article/references}
+\end{document}

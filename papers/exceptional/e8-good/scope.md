@@ -2,7 +2,8 @@
 
 ## Conclusion
 
-The [exceptional volume](../exceptional.pdf) and the [classical
+The [exceptional article](../individual.pdf), its
+[supplementary proofs and tables](../exceptional.pdf) and the [classical
 companions](../../README.md) give the coefficients for an ordinary row
 and a rational class in the coordinates below. The review identified
 no unresolved ordinary coefficient on these marked domains. The

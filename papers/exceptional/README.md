@@ -1,10 +1,30 @@
-# Ordinary character values in exceptional groups of Lie type
+# Rational marks and individual character values in exceptional groups
 
-[Combined PDF](exceptional.pdf) · [TeX source](exceptional.tex) · [Overview and reductions](overview.tex) · [Companion papers](../README.md)
+[Article](individual.pdf) · [TeX source](individual.tex) · [Supplement](exceptional.pdf) · [Companion papers](../README.md)
+
+Start with the two rational classes over the partition 531 in the involution centralizer of type B₄ in F₄. The article asks which unipotent parts they have in F₄, then uses the answer to compare a fourth-order trace with the unipotent origin. The later arguments use involution congruences, induction on a common lift and Fourier inversion to recover individual values.
+
+## Reading the article with the supplement
+
+An S followed by a Roman numeral refers to a part of the supplement. Each part keeps its own character numbering.
+
+| Main argument | Article source | Further proofs and calculations |
+| --- | --- | --- |
+| Rational placement and normalization over small fields | [§2](article/traces.tex) | VI §6 and IX §6 |
+| Involution fusion and the order-four scalar in F₄ | [§3](article/origins.tex) | III (17)–(18) and Proposition 8.2 |
+| The involution mark in E₆ and ²E₆ and the sign on E₇(a₄) | [§4](article/integrality.tex) | VII Theorem 2.1 and IX Theorem 1.1 |
+| Two active quadratic systems on the same lift | [§5](article/triples.tex) | IX (11), Theorem 6.3 and §§8.3–8.4 for the separate primitive comparison |
+| The three Suzuki series in ²F₄ | [§6](article/reconstruction.tex) | IV Theorem 3.1 and §4 for the Tits subgroup |
+| A fifth-root exponent and a fourth-root comparison in E₈ | [§7](article/fifths.tex) | XII Proposition 2.1 and XI Theorem 5.1 |
+| Central forms and the limits of pure unipotent data | [§8](article/descent.tex) | VI §§3–7, VIII Theorem 4.1, X Theorem 4.1 and [Isometries §10](../odd/isometries/isometries.pdf) |
+
+## Supplementary proofs and tables
+
+[Full volume](exceptional.pdf) · [TeX source](exceptional.tex) · [Overview and reductions](overview.tex)
 
 The overview starts from the rational torus pairing and explains the two places where an ordering can be lost. It proves the central descent rule in even-field E₇, gives the Suzuki table in the torus order used for Ree induction and records how the triality comparison in [Isometries, §10](../odd/isometries/isometries.pdf) enters both orientations. It distinguishes the input tables and general theorems from the comparisons proved in the chapters.
 
-The master inputs the complete TeX proofs below. Equation, theorem and bibliography numbers are local to their part. For example, IX, Theorem 6.3 compares two active rational triples. The primitive order-four positions require IX, §8, including the central translation and the order on the two positions.
+The volume compiles all twelve sources below. The [article bibliography](article/references.tex) gives the main inputs to the comparisons. Each chapter supplies the references for its further calculations.
 
 | Part | Calculation | Individual source |
 | --- | --- | --- |
@@ -23,17 +43,19 @@ The master inputs the complete TeX proofs below. Equation, theorem and bibliogra
 
 The [scope guide](e8-good/scope.md) records the input conventions and limits on comparison with other tables. In particular a rational mark can be determined by an ordered component frame while remaining ambiguous on an unordered geometric partition.
 
-## Building the volume
+## Building the article and the supplement
 
-Run these commands in this directory with pdfLaTeX and QPDF. The source uses the AMS packages, Latin Modern, mathtools, booktabs, array, microtype, geometry, hyperref, import and docmute. The [chapter definitions](chapters.tex) preserve local notation and give distinct destinations to repeated labels. Building the volume requires the chapter sources and no prebuilt PDFs.
+Run these commands in this directory with pdfLaTeX and QPDF. The article builds independently from the sources under `article/`. Both use the AMS packages, Latin Modern, mathtools, booktabs, microtype, geometry and hyperref. The supplement also uses array, import and docmute. Its [chapter definitions](chapters.tex) preserve local notation and give distinct destinations to repeated labels. Both builds work without prebuilt PDFs.
 
 ```sh
 set -e
-for pass in 1 2 3; do
-  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode exceptional.tex
+for paper in individual exceptional; do
+  for pass in 1 2 3; do
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$paper.tex"
+  done
+  qpdf --object-streams=disable --deterministic-id --replace-input "$paper.pdf"
+  qpdf --check "$paper.pdf"
 done
-qpdf --object-streams=disable --deterministic-id --replace-input exceptional.pdf
-qpdf --check exceptional.pdf
 ```
 
 Each linked chapter can also be compiled in its own directory.
