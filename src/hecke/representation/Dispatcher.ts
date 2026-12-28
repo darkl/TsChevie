@@ -19,11 +19,13 @@ import type {
   HeckeRepresentationCharacter,
 } from './Types.js';
 import { spechtRepresentation, type SpechtRepresentation } from './type-a/Specht.js';
-import { indexedPartitions } from './type-a/Partitions.js';
+import { indexedPartitions, indexedBipartitions } from './Partitions.js';
+import { bipartitionRepresentation, type BipartitionRepresentation } from './type-b/Bipartition.js';
 
 /** A single ordered generic model, with the empty diagram included in type A. */
 export type ConnectedHeckeModel =
   | (SpechtRepresentation & { readonly kind: 'specht'; readonly index: bigint })
+  | (BipartitionRepresentation & { readonly kind: 'bipartition'; readonly index: bigint })
   | (WGraphRepresentation & {
       readonly kind: 'wgraph';
       readonly index: bigint;
@@ -88,6 +90,21 @@ function provider({ algebra, options }: HeckeFactor): Provider {
       },
     };
   }
+  if (family === 'B' || family === 'C') {
+    const pairs = indexedBipartitions(algebra.group.rank.length);
+    return {
+      size: pairs.size,
+      async select(row: bigint): Promise<ConnectedHeckeModel> {
+        const action = bipartitionRepresentation(algebra, pairs.at(row));
+        return indexed(action, row, {
+          kind: 'bipartition' as const,
+          label: action.label,
+          parameter: action.parameter,
+          bitableau: action.bitableau,
+        });
+      },
+    };
+  }
   if (family !== 'F' && family !== 'E') {
     throw new RangeError('No indexed Hecke representation provider for type ' + family);
   }
@@ -112,7 +129,8 @@ function provider({ algebra, options }: HeckeFactor): Provider {
 
 /**
  * Select a generic model by its ordered character row, last component fastest.
- * Type A uses polynomial Specht modules. F4 and E6–E8 use stored graphs,
+ * Type A uses polynomial Specht modules. B and C use shuffles of two such
+ * modules with independent special and chain roots. F4 and E6–E8 use stored graphs,
  * requiring equal ordered parameters within each graph and an exact square
  * root r of −ab (rootParameter). Factors may choose independently. The empty
  * diagram accepts 0 or []. Selection never requests a dense generator matrix.

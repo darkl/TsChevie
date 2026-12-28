@@ -46,8 +46,11 @@ export function verifyHeckeBInventory(f: OracleFixtureMap['hecke-type-b-characte
   );
 }
 
-/** Full labeled table comparison in the shared canonical exact coefficient schema. */
-export function verifyHeckeBCase(api: FixtureAPI, c: HeckeBOracleCase): void {
+/** Recover the exact ordered roots in the ambient oracle frame. */
+export function heckeBParent(
+  api: FixtureAPI,
+  c: HeckeBOracleCase,
+): import('../../src/index.js').HeckeAlgebra {
   const polynomial = (terms: HeckeBOracleCase['parameters'][number][number]) =>
     new api.MultivariateLaurentPolynomial(
       terms.map(([powers, coefficient]) => {
@@ -59,10 +62,15 @@ export function verifyHeckeBCase(api: FixtureAPI, c: HeckeBOracleCase): void {
       }),
     );
   const W = new api.Coxeter(c.cartan);
-  const H = new api.HeckeAlgebra(
+  return new api.HeckeAlgebra(
     W,
     c.parameters.map((p) => [polynomial(p[0]), polynomial(p[1])] as const),
   );
+}
+
+/** Full labeled table comparison in the shared canonical exact coefficient schema. */
+export function verifyHeckeBCase(api: FixtureAPI, c: HeckeBOracleCase): void {
+  const H = heckeBParent(api, c);
   const table = api.heckeCharacterTable(H);
   assert.equal(table.algebra, H);
   assert.equal(table.family, 'B');
@@ -111,7 +119,7 @@ export function verifyHeckeBCase(api: FixtureAPI, c: HeckeBOracleCase): void {
       assert.equal(table.value(i, j), table.values[i][j]);
     }
   }
-  const group = api.heckeCharacterTable(new api.HeckeAlgebra(W, 1));
+  const group = api.heckeCharacterTable(new api.HeckeAlgebra(H.group, 1));
   assert.deepEqual(
     group.values.map((row) => row.map((p) => p.toCanonical([]))),
     c.groupValues.map((row) =>

@@ -20,6 +20,25 @@ assert.deepEqual(selected.character().constituents, [1]);
 assert.equal(core.heckeRepresentation, hecke.heckeRepresentation);
 assert.equal(hecke.heckeRepresentation, models.heckeRepresentation);
 
+const A = hecke.MultivariateLaurentPolynomial.variable('A');
+const B = hecke.MultivariateLaurentPolynomial.variable('B');
+const reversed = new core.HeckeAlgebra(new Coxeter('C', 2), [
+  [a, b],
+  [A, B],
+]);
+const mixed: core.BipartitionRepresentation = models.bipartitionRepresentation(reversed, [
+  [1],
+  [1],
+]);
+const byRow = await hecke.heckeRepresentation(reversed, 1n);
+assert.equal(byRow.kind, 'bipartition');
+const pair: models.StandardBitableau = byRow.bitableau(1);
+assert.deepEqual(pair, [[[2]], [[1]]]);
+assert.deepEqual(mixed.generators, byRow.generators);
+assert(mixed.trace([1, 0, 1, 0]).equals(A.mul(B).mul(a).mul(b).mul(-2)));
+assert.deepEqual(byRow.character().constituents, [1]);
+assert.equal(core.bipartitionRepresentation, models.bipartitionRepresentation);
+
 const unit = await hecke.heckeRepresentation(new core.HeckeAlgebra(new Coxeter([])), []);
 assert(unit.trace([]).equals(1));
 const product = await hecke.heckeRepresentation(
@@ -41,4 +60,4 @@ assert.equal(exceptional.kind, 'wgraph');
 assert.equal(exceptional.graph.family, 'E8');
 const col = core.heckeCharacterTable(E).column(105);
 assert(exceptional.trace(col.word).equals(a.pow(7)));
-console.log('Installed Specht, unit, product and on-demand E8 models passed');
+console.log('Installed Specht, bipartition, unit, product and on-demand E8 models passed');

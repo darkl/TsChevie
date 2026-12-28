@@ -1,16 +1,14 @@
 // Specht model in MIT Chevie.jl src/tbl/weyla.jl:110–119 and src/Murphy.jl.
 // Andrew Mathas (C) 1998. Copyright (c) 2025 Jean Michel and contributors.
 // See LICENSES/Chevie.jl.txt.
+import { MultivariateLaurentPolynomial as P } from '../../../algebra/MultivariateLaurentPolynomial.js';
 import { partitionName } from '../../../unipotent/classical/characters/PartitionNames.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
-import type { HeckeCharacterTable } from '../../characters/HeckeCharacterTable.js';
 import type { HeckePartitionParameter } from '../../characters/HeckeCharacterTypes.js';
-import { arrayLength } from '../../characters/products/TableIndex.js';
-import { defaultTable, orderedCharacter } from '../Character.js';
-import { representation } from '../MatrixAction.js';
-import type { HeckeRepresentationCharacter, IndexedHeckeRepresentation } from '../Types.js';
-import { spechtAction } from './Garnir.js';
-import { indexedPartitions } from './Partitions.js';
+import { tableauModel } from '../TableauAction.js';
+import type { IndexedHeckeRepresentation } from '../Types.js';
+import { spechtGenerator } from './Garnir.js';
+import { indexedPartitions } from '../Partitions.js';
 import { TableauBasis } from './Tableaux.js';
 
 /** A type-A Specht module in the scaled standard-tableau basis. */
@@ -42,36 +40,17 @@ export function spechtRepresentation(
   const basis = new TableauBasis(partition, algebra.group.rank.length + 1);
   const parameter = Object.freeze({ family: 'A' as const, partition: basis.shape });
   const label = partitionName(basis.shape);
-  const action = spechtAction(algebra, components[0]?.[1] ?? [], basis);
-  let ordered: HeckeCharacterTable | undefined;
-  function tableFor(): HeckeCharacterTable {
-    if (ordered === undefined) {
-      // Refuse impossible dense axes before enumerating any partitions.
-      arrayLength(indexedPartitions(basis.first.length).size);
-      ordered = defaultTable(algebra);
-    }
-    return ordered;
-  }
-  return representation(
+  const roots = algebra.parameters[0] ?? ([P.of(1), P.of(-1)] as const);
+  return tableauModel(
     algebra,
+    components[0]?.[1] ?? [],
     basis.dimension,
+    spechtGenerator(roots, basis),
     {
       parameter,
       label,
       tableau: (index: number) => basis.tableau(index),
-      column: action.column,
     },
-    action,
-    {
-      resolve(table: HeckeCharacterTable): HeckeRepresentationCharacter {
-        const row = table.rowLabels.indexOf(label);
-        return orderedCharacter(
-          table,
-          row,
-          table.classWords.map((word) => action.trace(word)),
-        );
-      },
-    },
-    tableFor,
+    () => indexedPartitions(basis.first.length).size,
   );
 }

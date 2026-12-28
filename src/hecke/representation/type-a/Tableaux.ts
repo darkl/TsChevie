@@ -38,7 +38,7 @@ export class TableauBasis {
       parts.some((n, i) => !Number.isSafeInteger(n) || n < 1 || (i > 0 && parts[i - 1] < n)) ||
       parts.reduce((a, b) => a + b, 0) !== size
     ) {
-      throw new RangeError('Expected a decreasing partition of rank + 1');
+      throw new RangeError('Expected a decreasing partition of size ' + size);
     }
     this.shape = Object.freeze(parts);
     this.first = Object.freeze(parts.flatMap((n, r) => Array<number>(n).fill(r)));

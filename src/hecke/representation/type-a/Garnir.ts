@@ -2,12 +2,15 @@
 // Andrew Mathas (C) 1998. Copyright (c) 2025 Jean Michel and contributors.
 // See LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as P } from '../../../algebra/MultivariateLaurentPolynomial.js';
-import type { Word } from '../../../coxeter/Coxeter.js';
-import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
-import { indexedAction, type IndexedAction } from '../IndexedAction.js';
+import type { HeckeParameters } from '../../HeckeTypes.js';
+import {
+  applyGenerator,
+  cachedGenerator,
+  type Column,
+  type GeneratorColumn,
+} from '../TableauAction.js';
 import type { RowWord, TableauBasis } from './Tableaux.js';
 
-type Column = ReadonlyMap<number, P>;
 interface Belt {
   readonly word: RowWord;
   readonly expansion: Column;
@@ -76,37 +79,16 @@ function transport(from: RowWord, to: RowWord): number[] {
 /** Right Murphy multiplication on basis vectors, transposed for left
  * column actions. Write delta=-b. The scaled vector e_t=delta^length(t)m_t
  * removes all divisions by b, including in the Garnir transport. */
-export function spechtAction(
-  algebra: HeckeAlgebra,
-  frame: Word,
+export function spechtGenerator(
+  [a, b]: HeckeParameters[number],
   basis: TableauBasis,
-): IndexedAction {
-  const [a, b] = algebra.parameters[0] ?? [P.of(1), P.of(-1)];
+): GeneratorColumn {
   const delta = b.neg(),
     ab = a.mul(delta),
     sum = a.add(b),
     one = P.of(1);
-  const local = Array<number>(frame.length);
-  for (const [i, s] of frame.entries()) {
-    local[s] = i;
-  }
-  const columns = frame.map(() => new Map<number, Column>());
+  const generator = cachedGenerator(Math.max(0, basis.first.length - 1), compute);
   const belts = new Map<string, Belt>();
-
-  function step(vector: Column, s: number): Column {
-    const next = new Map<number, P>();
-    for (const [source, factor] of vector) {
-      for (const [row, x] of generator(s, source)) {
-        const coefficient = x.mul(factor).add(next.get(row) ?? 0);
-        if (coefficient.isZero) {
-          next.delete(row);
-        } else {
-          next.set(row, coefficient);
-        }
-      }
-    }
-    return next;
-  }
 
   function compute(s: number, index: number): Column {
     const t = basis.word(index),
@@ -139,7 +121,7 @@ export function spechtAction(
         // All input tableaux during this transport have smaller inversion
         // length than t, so any nested straightening terminates.
         for (const j of transport(belt.word, t)) {
-          result = step(result, j);
+          result = applyGenerator(generator, j, result);
         }
         return result;
       }
@@ -157,48 +139,5 @@ export function spechtAction(
     ]);
   }
 
-  function generator(s: number, index: number): Column {
-    const cache = columns[s];
-    let image = cache.get(index);
-    if (image === undefined) {
-      image = compute(s, index);
-      cache.set(index, image);
-    }
-    return image;
-  }
-
-  function letters(word: Word): number[] {
-    return word.map((s) => {
-      if (!Number.isSafeInteger(s) || s < 0 || s >= local.length) {
-        throw new RangeError('A Specht action requires valid generator indices');
-      }
-      return local[s];
-    });
-  }
-
-  function product(steps: Word, index: number): Column {
-    if (steps.length === 0) {
-      return new Map([[index, one]]);
-    }
-    let vector = generator(steps[steps.length - 1], index);
-    for (let j = steps.length - 2; j >= 0; j--) {
-      vector = step(vector, steps[j]);
-    }
-    return vector;
-  }
-  function trace(word: Word): P {
-    const steps = letters(word);
-    if (steps.length === 0) {
-      return P.of(basis.dimension);
-    }
-    let total = P.of(0);
-    for (let i = 0; i < basis.dimension; i++) {
-      const value = product(steps, i).get(i);
-      if (value !== undefined) {
-        total = total.add(value);
-      }
-    }
-    return total;
-  }
-  return indexedAction(algebra, basis.dimension, (word, i) => product(letters(word), i), trace);
+  return generator;
 }

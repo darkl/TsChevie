@@ -5,11 +5,12 @@ import {
 } from '../../src/index.js';
 
 /** Independently multiply the public sparse generator columns in the general
- * Laurent ring at the parent roots. Supply simply laced bonds in the ambient frame. */
+ * Laurent ring at the parent roots. Supply single and double bonds in the ambient frame. */
 export function checkGraphRelations(
   R: IndexedHeckeRepresentation,
   bonds: readonly string[],
   basis: readonly number[] = Array.from({ length: R.dimension }, (_, i) => i),
+  doubleBonds: readonly string[] = [],
 ): void {
   const W = R.algebra.group;
   const matrices = W.rank.map(() => new Map<number, HeckeRepresentationColumn>());
@@ -62,7 +63,9 @@ export function checkGraphRelations(
         const st = apply(s, vectors[t]),
           ts = apply(t, vectors[s]);
         let equal: boolean;
-        if (bonds.includes(s + ',' + t)) {
+        if (doubleBonds.includes(s + ',' + t)) {
+          equal = same(apply(s, apply(t, st)), apply(t, apply(s, ts)));
+        } else if (bonds.includes(s + ',' + t)) {
           equal = same(apply(s, ts), apply(t, st));
         } else {
           equal = same(st, ts);

@@ -106,6 +106,12 @@ if (selectedModel.kind === 'specht') {
   const entry: number = selectedModel.tableau(0)[0][0];
   // @ts-expect-error Tableau rows are immutable.
   selectedModel.tableau(0)[0].push(2);
+} else if (selectedModel.kind === 'bipartition') {
+  const bitableau: import('tschevie/hecke').StandardBitableau = selectedModel.bitableau(0);
+  // @ts-expect-error Both diagrams have immutable rows.
+  bitableau[1][0][0] = 1;
+  // @ts-expect-error A bipartition model needs two component shapes.
+  graphModule.bipartitionRepresentation(heckeAlgebra, [[2]]);
 } else if (selectedModel.kind === 'wgraph') {
   const stored: import('tschevie').StoredWGraph = selectedModel.graph;
 } else {
