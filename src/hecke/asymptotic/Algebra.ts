@@ -15,8 +15,9 @@ import type {
 } from './Types.js';
 
 /** Finite crystallographic J from existing C-prime products. Each component
- * has equal positive weights or rank at most two. The unequal dihedral theorem
- * and equal-parameter theorem certify their tensor products; no conjecture is used. */
+ * has equal positive weights, rank at most two, or type F4. Certified P1-P15
+ * give cell minima and signed units. Products are lazy, with a shared budget;
+ * full cell construction can still be expensive. No conjecture is used. */
 export class AsymptoticHeckeAlgebra {
   readonly cells: KazhdanLusztigCells;
   readonly words: readonly Word[];
@@ -24,7 +25,7 @@ export class AsymptoticHeckeAlgebra {
   readonly #indices: ReadonlyMap<string, number>;
   readonly #structure: AsymptoticStructure;
   #one: AsymptoticHeckeElement | undefined;
-  /** Check the finite pair budget before requesting structure constants. */
+  /** Validate the product budget without computing cells or Hecke products. */
   constructor(cells: KazhdanLusztigCells, options: AsymptoticHeckeOptions = {}) {
     if (options === null || typeof options !== 'object' || Array.isArray(options)) {
       throw new RangeError('Supply an asymptotic option record');
@@ -45,17 +46,18 @@ export class AsymptoticHeckeAlgebra {
     }
     return i;
   }
-  /** Exact max_{x,y} degree_v h_(x,y,w), rather than a cell-label estimate. */
+  /** Exact max degree of h_(x,y,w), obtained as min Delta on the left cell.
+   * P12 permits a smaller certified parabolic for the supplied word. */
   a(word: Word): number {
     const i = this.wordIndex(word);
-    return this.#structure.state.a[i];
+    return this.#structure.a(i);
   }
   /** Coefficients of t_z, in words order. Conventional gamma_(x,y,z)
-   * is this coefficient at z^-1. */
+   * is this coefficient at z^-1. Only requested products are computed and cached. */
   structureConstants(left: Word, right: Word): readonly AsymptoticTerm[] {
     const x = this.wordIndex(left),
       y = this.wordIndex(right);
-    return this.#structure.state.products[x * this.words.length + y];
+    return this.#structure.product(x, y);
   }
   /** Select one based element; t_identity is generally not the algebra unit. */
   basis(word: Word): AsymptoticHeckeElement {
@@ -77,7 +79,8 @@ export class AsymptoticHeckeAlgebra {
     }
     return this.one.scale(n);
   }
-  /** A two-sided block with its central unit, without a new multiplication engine. */
+  /** Global two-sided block and signed unit. This requires the parent's cell
+   * partition; a proper parabolic's local cell is never substituted for it. */
   cell(word: Word): AsymptoticHeckeCell {
     const words = this.cells.cell('two-sided', word),
       a = this.a(words[0]);

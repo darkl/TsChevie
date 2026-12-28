@@ -59,7 +59,9 @@ q^3; q^2 + q; 1
 
 The [asymptotic entry](docs/hecke-asymptotic.md), `tschevie/hecke/asymptotic`,
 provides finite asymptotic rings, a/A invariants and leading-character vectors,
-including signed units and every positive B₂/G₂ weight chamber.
+including signed units and certified positive B₂/G₂/F₄ factors. Cell minima
+and requested-product caching avoid a full Cartesian multiplication scan;
+the guide distinguishes fast parabolic entries from costly global cell queries.
 
 ## Find a character value
 

@@ -3,7 +3,7 @@ import type { HeckeCharacterAsymptotics, HeckeCharacterAsymptoticsOptions } from
 
 /** Load native character a/A endpoints and indexed Lusztigaw/LusztigAw vectors.
  * Endpoints support compatible positive integral weights. Virtual vectors
- * require equal weights or a certified rank-two factor on each component;
+ * require equal weights or certified dihedral/F4 factors on each component;
  * unequal vectors are signed weighted extensions. Traces load only on request.
  * Root choices follow the existing native generic provider conventions. */
 export async function heckeCharacterAsymptotics(

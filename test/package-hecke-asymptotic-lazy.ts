@@ -54,7 +54,29 @@ assert.deepEqual(
   [...loaded].filter((p) => p.includes('/dist/unipotent/') && !afterA.has(p)),
   [],
 );
+const F = new api.KazhdanLusztigBasis(
+  new HeckeAlgebra(
+    new Coxeter('F', 4),
+    [1, 1, 2, 2].map((d) => [v.pow(2 * d), -1] as const),
+  ),
+  [1, 1, 2, 2],
+);
+const Z = await api.heckeCharacterAsymptotics(F);
+assert.equal(Z.row(1).a, 15);
+assert.equal((await Z.lusztigaw([0])).coefficient(0), 0n);
+assert(
+  ![...loaded].some(
+    (p) =>
+      /e[678]/.test(p.split('/characters/')[1] ?? '') ||
+      p.includes('/wgraphs/') ||
+      (p.includes('/hecke/representation/') && !p.endsWith('/Columns.js')),
+  ),
+);
+assert.deepEqual(
+  [...loaded].filter((p) => p.includes('/dist/unipotent/') && !afterA.has(p)),
+  [],
+);
 hooks.deregister();
 console.log(
-  'Installed asymptotic entry and type-A/G2 character requests preserve data/model isolation',
+  'Installed asymptotic entry and type-A/G2/F4 character requests preserve data/model isolation',
 );

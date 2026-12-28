@@ -1773,8 +1773,10 @@ and contributors; `LICENSES/Chevie.jl.txt` remains included.
   The unit retains n_d=±1 as defined by Lusztig §14.1 and used in §18.3.
   In particular Lusztig §7.5(e) gives the sign (−1)^(m/2−1) at the
   larger-generator word of length m−1; the signs differ for m=4 and m=6.
-  The same paper's Proposition 5.2 establishes F₄, whose full asymptotic
-  scan has not been admitted or validated in this slice.
+  The same paper's Proposition 5.2 certifies positive F₄ factors. Its corrected
+  Table 1 supplies independent a/f invariants, and Table 2 supplies ordered
+  character-family groupings. Their Kondo labels align to the native rows
+  by `weylf4.jl:56–72`; they are not aligned by degree or equal a-values.
 
 The guide proves the C/C′ sign conversion and the extension to tensor
 factors with independent positive scales and certified unequal factors.
@@ -1787,8 +1789,8 @@ unequal weights.
 literal Julia C′ expansions, regular generator actions and standard T
 products. Its reference multiplication does not call the production
 KL basis or conversion code. It separately applies the pinned Alvis
-formula; the production implementation instead scans C′ products and
-retains their leading terms. The [validation inventory](oracles.md#asymptotic-hecke-checks)
+formula. The implementation uses the equivalent certified cell minima
+and only requested C′ leading products. The [validation inventory](oracles.md#asymptotic-hecke-checks)
 records these exact comparisons and their scope.
 
 `test/fixtures/DihedralAsymptoticReference.ts` uses Lusztig §§7.3–7.6
@@ -1800,6 +1802,16 @@ normalized-basis character norm. G₂'s root preference is taken from
 [weylg2.jl, lines 60–96](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L60-L96).
 The weighted ca_w/A_w extraction extends the equal-parameter source
 definitions; it does not assert a positive almost-character interpretation.
+
+The cell-minimum shortcut is the direct consequence of P1, P4 and P13
+proved in the guide: the unique minimum of Delta on each left cell equals
+its a-value and supplies its distinguished involution. P5/P6 determine its
+signed unit. P8 gives zero between distinct two-sided blocks. P12 and the
+inclusion of standard-parabolic C′ bases preserve a-values and every
+leading coefficient, so certified smaller parabolics reuse the same engine.
+This does not identify their cells or units with ambient cells or units.
+No all-pairs multiplication table or full F₄ cell computation is used
+to obtain the documented small-support entries.
 
 ## Preferred ordinary Weyl extensions
 

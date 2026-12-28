@@ -120,9 +120,7 @@ it('keeps the unit group and rejects unsupported weights, parents and finite pro
     /certified.*component|equal.*factor/i,
   );
   const C = cells(new Coxeter('A', 2), [1, 1]);
-  expect(() => new api.AsymptoticHeckeAlgebra(C, { maximumProducts: 35 })).toThrow(
-    /maximumProducts/,
-  );
+  expect(() => new api.AsymptoticHeckeAlgebra(C, { maximumProducts: -1 })).toThrow(/nonnegative/i);
   const J = new api.AsymptoticHeckeAlgebra(C),
     K = new api.AsymptoticHeckeAlgebra(C);
   expect(() => J.one.add(K.one)).toThrow(/same parent/);

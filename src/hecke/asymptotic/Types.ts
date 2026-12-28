@@ -17,9 +17,11 @@ export interface AsymptoticTermInput {
   readonly word: Word;
   readonly coefficient: AsymptoticScalar;
 }
-/** Bound the complete finite scan before any structure-constant arithmetic. */
+/** Budget for distinct requested KL products; enumeration/cell actions are separate. */
 export interface AsymptoticHeckeOptions {
-  /** Maximum ordered basis pairs. Default 10000; this is not a rank bound. */
+  /** Maximum distinct evaluated ordered pairs, shared by all parabolic reducers.
+   * Default 10000. Cached pairs and P8 cross-block zeros do not spend it.
+   * a-values and units require cell metadata but no product-budget allowance. */
   readonly maximumProducts?: number | bigint;
 }
 /** A two-sided cell block, selected by a representative, with its central unit. */
@@ -59,10 +61,10 @@ export interface HeckeCharacterAsymptotics {
   /** Select a native row and its Schur endpoints without enumerating the axis. */
   row(index: WeylTableIndex): HeckeCharacterAInvariants;
   /** Pinned ca_w for equal weights; signed weighted leading-trace coefficients
-   * on certified unequal rank-two factors. No positivity assertion there. */
+   * on certified unequal dihedral/F4 factors. No positivity assertion there. */
   lusztigaw(word: Word): Promise<LusztigVirtualCharacter>;
   /** Pinned A_w for equal weights; the weighted top-trace extension on certified
-   * unequal rank-two factors, using the same native root choices as row(). */
+   * unequal dihedral/F4 factors, using the same native root choices as row(). */
   lusztigAw(word: Word): Promise<LusztigVirtualCharacter>;
 }
 /** Budget inherited by the existing sparse generic trace reduction. */

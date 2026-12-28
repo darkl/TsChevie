@@ -1,89 +1,215 @@
-// Leading C-prime coefficients, with the normalization of MIT Chevie.jl KL.jl.
-// Unequal dihedral certification: Geck, arXiv:0711.2522, Proposition 5.1.
+// C-prime leading coefficients and signed units on certified P1-P15 domains.
+// Lusztig, math/0208154v2, 14.1 and 18.3; Geck, 0711.2522, Propositions 5.1-5.2.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
-import { arrayLength, resourceBound } from '../characters/products/TableIndex.js';
+import { resourceBound } from '../characters/products/TableIndex.js';
+import { standardBasisWord } from '../StandardBasis.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { AsymptoticTerm, AsymptoticHeckeOptions } from './Types.js';
-import { laurentBounds, requireAsymptoticDomain } from './Coefficients.js';
+import { laurentBounds, hasAsymptoticDomain, requireAsymptoticDomain } from './Coefficients.js';
 
-interface Leading {
-  readonly index: number;
-  readonly degree: number;
-  readonly coefficient: bigint;
-}
 interface State {
   readonly a: readonly number[];
-  readonly products: readonly (readonly AsymptoticTerm[])[];
+  readonly blocks: readonly number[];
   readonly distinguished: readonly AsymptoticTerm[];
 }
-/** Reuse full KL products; retain only candidate leading coefficients, not an
- * additional table of all Laurent coefficients. The maximum scans every x,y. */
+interface ProductBudget {
+  readonly maximum: bigint;
+  used: bigint;
+}
+interface Restriction {
+  readonly structure: AsymptoticStructure;
+  readonly generators: Word;
+  readonly position: (word: Word) => number;
+}
+/** Keep self-construction outside the private-field class to avoid a top-level
+ * compiler alias that would retain this module in unrelated named-import bundles. */
+function restrictedStructure(
+  cells: KazhdanLusztigCells,
+  position: (word: Word) => number,
+  budget: ProductBudget,
+): AsymptoticStructure {
+  return new AsymptoticStructure(cells, position, {}, budget);
+}
+/** P1/P4/P13 give a=min Delta on each left cell and its unique signed unit.
+ * Products are evaluated only on demand; P8 discards distinct blocks and P12
+ * permits smaller certified parabolics. All actual products use the existing KL engine. */
 export class AsymptoticStructure {
   readonly #cells: KazhdanLusztigCells;
   readonly #position: (word: Word) => number;
-  readonly #pairs: number;
+  readonly #budget: ProductBudget;
+  readonly #products = new Map<string, readonly AsymptoticTerm[]>();
+  readonly #parabolics = new Map<string, Restriction | false>();
+  readonly #zero: readonly AsymptoticTerm[] = Object.freeze([]);
   #state: State | undefined;
   constructor(
     cells: KazhdanLusztigCells,
     position: (word: Word) => number,
     options: AsymptoticHeckeOptions,
+    budget?: ProductBudget,
   ) {
     requireAsymptoticDomain(cells.basis, 'Asymptotic multiplication');
-    const count = BigInt(cells.words.length) ** 2n;
-    if (count > resourceBound(options.maximumProducts, 10000n)) {
-      throw new RangeError('Asymptotic scan exceeds maximumProducts');
-    }
-    this.#pairs = arrayLength(count);
+    this.#budget = budget ?? { maximum: resourceBound(options.maximumProducts, 10000n), used: 0n };
     this.#cells = cells;
     this.#position = position;
+  }
+  #restriction(input: readonly Word[]): Restriction | undefined {
+    const support = [...new Set(input.flat())].sort((a, b) => a - b);
+    if (support.length === this.#cells.basis.weights.length) {
+      return undefined;
+    }
+    const key = support.join(','),
+      previous = this.#parabolics.get(key);
+    if (previous !== undefined) {
+      if (previous === false) {
+        return undefined;
+      }
+      return previous;
+    }
+    const local = this.#cells.parabolic(support);
+    if (!hasAsymptoticDomain(local.cells.basis)) {
+      this.#parabolics.set(key, false);
+      return undefined;
+    }
+    const indices = new Map(local.cells.words.map((w, i) => [w.join(','), i]));
+    const position = (word: Word): number => {
+      const w = standardBasisWord(local.cells.basis.algebra.group, word);
+      const i = indices.get(w.join(','));
+      if (i === undefined) {
+        throw new Error('Missing parabolic basis word');
+      }
+      return i;
+    };
+    const result = {
+      structure: restrictedStructure(local.cells, position, this.#budget),
+      generators: local.generators,
+      position,
+    };
+    this.#parabolics.set(key, result);
+    return result;
+  }
+  a(index: number): number {
+    if (this.#state !== undefined) {
+      return this.#state.a[index];
+    }
+    const word = this.#cells.words[index],
+      local = this.#restriction([word]);
+    if (local !== undefined) {
+      return local.structure.a(local.position(word.map((s) => local.generators.indexOf(s))));
+    }
+    return this.state.a[index];
+  }
+  product(x: number, y: number): readonly AsymptoticTerm[] {
+    const key = x + ':' + y,
+      previous = this.#products.get(key);
+    if (previous !== undefined) {
+      return previous;
+    }
+    const { words, basis } = this.#cells,
+      local = this.#restriction([words[x], words[y]]);
+    if (local !== undefined) {
+      const move = (w: Word): number => local.position(w.map((s) => local.generators.indexOf(s)));
+      const result = local.structure.product(move(words[x]), move(words[y]));
+      return Object.freeze(
+        result.map((t) =>
+          Object.freeze({
+            word: words[this.#position(t.word.map((s) => local.generators[s]))],
+            coefficient: t.coefficient,
+          }),
+        ),
+      );
+    }
+    const state = this.state;
+    if (state.blocks[x] !== state.blocks[y]) {
+      return this.#zero;
+    }
+    if (this.#budget.used >= this.#budget.maximum) {
+      throw new RangeError('Asymptotic multiplication exceeds maximumProducts');
+    }
+    const terms = basis.coordinates(basis.basis(words[x]).mul(basis.basis(words[y])));
+    const result = terms
+      .flatMap((t): AsymptoticTerm[] => {
+        const index = this.#position(t.word),
+          bound = laurentBounds(t.coefficient, basis.variable);
+        if (bound.degree > state.a[index]) {
+          throw new Error('C-prime degree exceeds the certified cell minimum');
+        }
+        const coefficient = t.coefficient
+          .coefficient([[basis.variable, state.a[index]]])
+          .toBigInt();
+        if (coefficient === 0n) {
+          return [];
+        }
+        if (state.blocks[index] !== state.blocks[x]) {
+          throw new Error('Leading product violates certified P8');
+        }
+        return [Object.freeze({ word: words[index], coefficient })];
+      })
+      .sort((a, b) => this.#position(a.word) - this.#position(b.word));
+    this.#budget.used += 1n;
+    const frozen = Object.freeze(result);
+    this.#products.set(key, frozen);
+    return frozen;
   }
   get state(): State {
     if (this.#state !== undefined) {
       return this.#state;
     }
-    const { words, basis } = this.#cells,
-      n = words.length;
-    const a = Array<number>(n).fill(0),
-      pending = Array<readonly Leading[]>(this.#pairs);
-    for (let x = 0; x < n; x++) {
-      const left = basis.basis(words[x]);
-      for (let y = 0; y < n; y++) {
-        const terms = basis.coordinates(left.mul(basis.basis(words[y])));
-        pending[x * n + y] = terms.map((term) => {
-          const index = this.#position(term.word),
-            bound = laurentBounds(term.coefficient, basis.variable);
-          a[index] = Math.max(a[index], bound.degree);
-          return { index, degree: bound.degree, coefficient: bound.leading.toBigInt() };
-        });
+    const { words, basis } = this.#cells;
+    const a = Array<number>(words.length).fill(0),
+      distinguished: AsymptoticTerm[] = [];
+    for (const part of this.#cells.leftCells) {
+      let minimum = Infinity,
+        candidates: AsymptoticTerm[] = [];
+      for (const word of part) {
+        const identity = basis.normalizedCoefficient([], word);
+        if (identity.isZero) {
+          continue;
+        } // Delta=+infinity by definition.
+        const bound = laurentBounds(identity, basis.variable),
+          delta = 0 - bound.degree;
+        if (delta < minimum) {
+          minimum = delta;
+          candidates = [];
+        }
+        if (delta === minimum) {
+          candidates.push({ word, coefficient: bound.leading.toBigInt() });
+        }
       }
-    }
-    const products = pending.map((terms) =>
-      Object.freeze(
-        terms
-          .filter((t) => t.degree === a[t.index])
-          .sort((x, y) => x.index - y.index)
-          .map((t) => Object.freeze({ word: words[t.index], coefficient: t.coefficient })),
-      ),
-    );
-    const distinguished = words.flatMap((word, i): AsymptoticTerm[] => {
-      const bounds = laurentBounds(basis.normalizedCoefficient([], word), basis.variable);
-      if (a[i] !== -bounds.degree) {
-        return [];
+      if (!Number.isSafeInteger(minimum) || minimum < 0 || candidates.length !== 1) {
+        throw new Error(
+          'The certified left cell requires a unique finite nonnegative Delta minimum',
+        );
       }
-      const coefficient = bounds.leading.toBigInt();
+      const d = candidates[0];
       if (
-        this.#position([...word].reverse()) !== i ||
-        (coefficient !== 1n && coefficient !== -1n)
+        this.#position([...d.word].reverse()) !== this.#position(d.word) ||
+        (d.coefficient !== 1n && d.coefficient !== -1n)
       ) {
         throw new Error('Invalid signed distinguished involution in the certified domain');
       }
-      return [Object.freeze({ word, coefficient })];
-    });
+      distinguished.push(Object.freeze(d));
+      for (const w of part) {
+        a[this.#position(w)] = minimum;
+      }
+    }
+    const blocks = Array<number>(words.length).fill(0);
+    for (const [i, part] of this.#cells.twoSidedCells.entries()) {
+      const value = a[this.#position(part[0])];
+      for (const w of part) {
+        const index = this.#position(w);
+        if (a[index] !== value) {
+          throw new Error('Certified a must be constant on each two-sided cell');
+        }
+        blocks[index] = i;
+      }
+    }
     this.#state = Object.freeze({
       a: Object.freeze(a),
-      products: Object.freeze(products),
-      distinguished: Object.freeze(distinguished),
+      blocks: Object.freeze(blocks),
+      distinguished: Object.freeze(
+        distinguished.sort((x, y) => this.#position(x.word) - this.#position(y.word)),
+      ),
     });
     return this.#state;
   }

@@ -263,8 +263,10 @@ semantics, preferred normalizations, root choices and supported domains.
 ## Asymptotic Hecke computation
 
 `hecke/asymptotic/` separates the finite asymptotic-ring computation from
-indexed character data. `Structure.ts` scans the existing C′ products
-for exact maximum degrees and leading coefficients. `Algebra.ts`
+indexed character data. `Structure.ts` uses certified left-cell Delta minima
+for exact a-values and signed units, and caches requested leading products.
+P8 discards separate blocks; P12 permits smaller certified standard parabolics.
+`Algebra.ts`
 exposes the asymptotic ring, distinguished unit and two-sided blocks;
 `Element.ts` keeps sparse integral coordinates and parent checks.
 
@@ -273,8 +275,10 @@ single-row Schur formulas in `Schur.ts`. Its named virtual-character
 vectors request the existing generic trace reducer only when used.
 `Factory.ts` keeps that character-data branch behind an asynchronous
 public entry. `Coefficients.ts` shares one-variable endpoint checks and
-the equal-weight/positive-dihedral factor certificate without importing tables.
+the equal-weight/positive-dihedral/F₄ certificate without importing tables.
 Signed distinguished coefficients are retained in full and cell-block units.
+`KazhdanLusztigCells.parabolic` supplies the reusable restricted weighted
+engine and its ordered generator embedding; local cells do not replace global cells.
 The [guide](hecke-asymptotic.md) distinguishes element a-values,
 character endpoints and virtual-character vectors.
 

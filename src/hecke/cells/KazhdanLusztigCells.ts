@@ -1,5 +1,6 @@
-import { allwords, type Word } from '../../coxeter/Coxeter.js';
-import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
+import { Coxeter, allwords, type Word } from '../../coxeter/Coxeter.js';
+import { HeckeAlgebra } from '../HeckeAlgebra.js';
+import { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import { standardBasisWord } from '../StandardBasis.js';
 import { leftCellRepresentation } from './CellRepresentation.js';
 import { CellPreorder } from './CellPreorder.js';
@@ -15,6 +16,11 @@ import type {
   KazhdanLusztigPreorder,
 } from './CellTypes.js';
 
+/** Runtime container check without weakening a readonly numeric list to any[]. */
+function generatorArray(value: unknown): boolean {
+  return Array.isArray(value);
+}
+
 /**
  * Exact left, right and two-sided cells for a positive weighted C-prime basis.
  * x <=_L y means that C'_x is reachable from C'_y through nonzero coefficients
@@ -28,6 +34,10 @@ export class KazhdanLusztigCells {
   /** Complete breadth-first group enumeration, with canonical reduced words and identity first. */
   readonly words: readonly Word[];
   readonly #indices = new Map<string, number>();
+  readonly #parabolics = new Map<
+    string,
+    { readonly cells: KazhdanLusztigCells; readonly generators: Word }
+  >();
   readonly #inverses: readonly number[];
   readonly #left = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #right = new Map<string, readonly KazhdanLusztigCellTerm[]>();
@@ -57,6 +67,50 @@ export class KazhdanLusztigCells {
     }
     this.#inverses = Object.freeze(this.words.map((word) => this.#position([...word].reverse())));
     Object.freeze(this);
+  }
+
+  /**
+   * Restrict to a standard parabolic in the supplied generator order. The
+   * returned generators map local indices into this group. Positive weights,
+   * ordered quadratic roots and normalization are inherited without relabeling.
+   * Only the subgroup is enumerated; no parent or subgroup cells are computed.
+   * @throws RangeError for repeated or invalid simple-generator indices.
+   */
+  parabolic(generators: Word): { readonly cells: KazhdanLusztigCells; readonly generators: Word } {
+    if (
+      !generatorArray(generators) ||
+      generators.some((s) => !Number.isSafeInteger(s) || s < 0 || s >= this.basis.weights.length)
+    ) {
+      throw new RangeError('Require valid simple-generator indices');
+    }
+    if (new Set(generators).size !== generators.length) {
+      throw new RangeError('Parabolic generators must be distinct');
+    }
+    const key = generators.join(','),
+      previous = this.#parabolics.get(key);
+    if (previous !== undefined) {
+      return previous;
+    }
+    const frame = Object.freeze([...generators]),
+      H = this.basis.algebra;
+    const W = new Coxeter(frame.map((s) => frame.map((t) => H.group.cartan[s][t])));
+    const basis = new KazhdanLusztigBasis(
+      new HeckeAlgebra(
+        W,
+        frame.map((s) => H.parameters[s]),
+      ),
+      frame.map((s) => this.basis.weights[s]),
+      {
+        normalization: this.basis.normalization,
+        variable: this.basis.variable,
+      },
+    );
+    const result = Object.freeze({
+      cells: new KazhdanLusztigCells(basis, { maximumElements: this.words.length }),
+      generators: frame,
+    });
+    this.#parabolics.set(key, result);
+    return result;
   }
 
   #position(word: Word): number {

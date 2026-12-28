@@ -6,11 +6,11 @@ Its character factory loads providers on demand.
 
 Three different quantities use similar names:
 
-| Operation                                | Meaning                                                                         | Current domain                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `J.a(word)`                              | Maximum degree of a C′ structure coefficient ending at that element             | Finite crystallographic components with equal positive weights, or any positive rank-two weights |
-| `X.row(i).a`, `X.row(i).A`               | Generic-degree endpoints of a native character, obtained from its Schur element | The existing positive integral weighted KL domain and supported Schur providers                  |
-| `X.lusztigaw(word)`, `X.lusztigAw(word)` | Pinned ca_w/A_w and their weighted leading-trace extensions                     | The same certified component domains as J                                                        |
+| Operation                                | Meaning                                                                         | Current domain                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `J.a(word)`                              | Maximum degree of a C′ structure coefficient ending at that element             | Finite crystallographic equal-weight, positive rank-two or positive F₄ components |
+| `X.row(i).a`, `X.row(i).A`               | Generic-degree endpoints of a native character, obtained from its Schur element | The existing positive integral weighted KL domain and supported Schur providers   |
+| `X.lusztigaw(word)`, `X.lusztigAw(word)` | Pinned ca_w/A_w and their weighted leading-trace extensions                     | The same certified component domains as J                                         |
 
 The vectors are not scalar functions on group elements. Generic Hecke traces,
 ordinary Weyl character values and finite reductive ordinary values retain
@@ -60,7 +60,7 @@ Write
 
 `C′_x C′_y = sum_z h_(x,y,z) C′_z`.
 
-The facade computes the exact maximum
+The element a-function is the exact maximum
 
 `a(z) = max_(x,y) degree_v h_(x,y,z)`
 
@@ -68,9 +68,9 @@ over all ordered pairs in the finite group. Then
 
 `t_x t_y = sum_z [v^a(z)] h_(x,y,z) t_z`
 
-defines its product. Here the symbols t*x in J are new based-ring
+defines its product. Here the symbols `t_x` in J are new ring-basis
 elements, not the normalized Hecke generators. The conventional constant
-gamma*(x,y,z) is the coefficient of t\_(z⁻¹); `structureConstants(x,y)`
+`gamma_(x,y,z)` is the coefficient of `t_(z⁻¹)`; `structureConstants(x,y)`
 returns coefficients of the displayed output word itself.
 The a-values are not inferred from a degree or an assumed cell label.
 
@@ -87,7 +87,8 @@ algorithm.
 
 For the unit, let Delta(w) be the negative of the highest v-exponent
 in the coefficient of the identity normalized Hecke basis element in
-C′\_w. The distinguished elements satisfy a(w)=Delta(w).
+C′\_w; a zero identity coefficient has Delta(w)=+infinity.
+The distinguished elements satisfy a(w)=Delta(w).
 They are involutions on the certified domains. If n_d is the coefficient
 of v^(−Delta(d)) in that identity coefficient, then
 
@@ -98,9 +99,20 @@ Equal-parameter components have n_d=+1. Unequal components can have
 negative signs; `J.one` and `J.cell(word).one` include them. In particular,
 the identity-word basis element t_identity is generally not 1_J.
 
+The implementation obtains a and distinguished elements from left cells.
+P4 makes a constant on a left cell Gamma. P1 gives a(w)≤Delta(w)
+for every member, while P13 supplies a unique distinguished member d
+with a(d)=Delta(d). Therefore
+
+`a(w) = min_(y in Gamma) Delta(y)`,
+
+and d is the unique minimizer. P5 and P6 give its sign n_d=±1 and
+involution property. These are checked at construction of the cell data.
+Neither a-values nor units require a scan over general ordered pairs.
+
 These ring, unit and cell-block statements use Lusztig's established finite
-equal-parameter theory, together with Geck's positive dihedral theorem:
-[0711.2522v4](https://arxiv.org/abs/0711.2522), Proposition 5.1. Lusztig,
+equal-parameter theory, together with Geck's positive dihedral and F₄ theorems:
+[0711.2522v4](https://arxiv.org/abs/0711.2522), Propositions 5.1–5.2. Lusztig,
 [Hecke algebras with unequal parameters](https://arxiv.org/abs/math/0208154),
 §§13–15 and 18.3, gives the definitions and signed unit. General
 unequal-parameter properties are not assumed.
@@ -152,20 +164,74 @@ rings. Each component can have its own positive scale, and a rank-two
 component can have independent positive weights. The guard is applied to
 each component; a mixed product does not require a global common weight.
 
-The supplied `KazhdanLusztigCells` first obeys its existing
-`maximumElements` enumeration bound. `AsymptoticHeckeAlgebra` then checks
-`maximumProducts` against the square of that complete enumeration size,
-before beginning any new KL arithmetic. The default is 10000 ordered
-pairs. An explicit larger bound is allowed within JavaScript's array
-limit; it is a resource allowance, not a complexity guarantee.
+The supplied `KazhdanLusztigCells` obeys its existing `maximumElements`
+enumeration bound. `maximumProducts` now limits **distinct requested KL
+products**, rather than requiring room for the group's entire square at
+construction. Its default remains 10000. Cached pairs and zeros certified
+by P8 in separate two-sided blocks spend no allowance. This budget is
+shared by the parent and its parabolic reducers. Zero is a valid allowance:
+cell data and units remain available, while an uncached same-block
+multiplication is rejected before its KL product is evaluated.
 
-The first a-value, product or unit request scans those pairs. Each product
-uses the existing `basis.basis`, standard multiplication and sparse
-`basis.coordinates` operations. Only candidate leading coefficients are
-retained for the asymptotic table; a second full Laurent multiplication
-table is not stored. A basis element or zero can be constructed without
-starting the scan. Large-rank entrywise character invariants are separate
-and do not enumerate the Weyl group.
+An actual product uses the existing `basis.basis`, standard multiplication
+and sparse `basis.coordinates`; its coefficients are extracted at the
+certified a-values. Only requested leading products are retained.
+P8 ensures that products in different two-sided blocks vanish.
+Metadata construction still requires simple-generator cell actions,
+C′ expansions and the relevant cell partitions. Those costs are separate
+from `maximumProducts`; the option is not a bound on total CPU time.
+
+### Certified proper parabolics
+
+The C′ basis of a standard parabolic embeds in the parent's C′ basis.
+P12 identifies the local and ambient a-values on that subgroup. Thus
+a word's a-value, and a product whose two inputs lie in that subgroup,
+can use the same smaller cell-minimum engine, with exactly the same
+leading coefficients. The reducer is used only when the smaller subgroup
+is itself in the admitted domain. Otherwise it uses the parent cell data.
+`cells.parabolic(generators)` preserves the supplied generator order,
+quadratic roots, weights and normalization, and supplies the explicit
+local-to-parent generator map.
+
+This does not identify a parabolic cell with a global cell.
+`J.cell(word)` and `J.one` still require the parent's cell partition.
+For example, the following F₄ entry uses a proper B₂ parabolic without
+constructing all F₄ cells or allocating 1,327,104 possible products:
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie/hecke/algebra';
+import { KazhdanLusztigCells } from 'tschevie/hecke';
+import { KazhdanLusztigBasis, AsymptoticHeckeAlgebra } from 'tschevie/hecke/asymptotic';
+
+const v = P.variable('v');
+const B = new KazhdanLusztigBasis(
+  new HeckeAlgebra(
+    new Coxeter('F', 4),
+    [1, 1, 2, 2].map((d) => [v.pow(2 * d), -1] as const),
+  ),
+  [1, 1, 2, 2],
+);
+const J = new AsymptoticHeckeAlgebra(new KazhdanLusztigCells(B), { maximumProducts: 1 });
+console.log(J.a([2, 1, 2]));
+console.log(J.structureConstants([2, 1, 2], [2, 1, 2])[0].coefficient.toString());
+console.log(J.structureConstants([1], [2]).length);
+```
+
+```text
+3
+-1
+0
+```
+
+Full F₄ cell construction remains costly. A bounded Node 24 profile of
+weights [1,1,2,2] reported 451 of 1152 generator-action rows at 42.3 seconds
+and stopped at 50 seconds before completion. The reported resident memory
+was about 245 MB. These are partial profiling measurements, not a completed
+cell calculation or a runtime guarantee. The shortcut avoids that work
+for the displayed proper-parabolic entries; it does not make full-support
+F₄ queries, global units or global cell membership cheap. Entrywise character
+invariants and vectors do not require a Weyl-group cell enumeration.
 
 ## Native character endpoints and virtual vectors
 
@@ -267,11 +333,10 @@ irreducibility claim.
 
 ## Scope and validation
 
-Connected unequal components of rank greater than two remain guarded
-for J and the weighted vectors. This is a software certificate boundary,
-not a claim that those cases are all mathematically open. In particular,
-Geck's Proposition 5.2 establishes P1–P15 for F₄; a full F₄ scan would
-require 1,327,104 ordered products and has not been validated here.
+Positive F₄ factors are admitted by Geck's Proposition 5.2, with the
+computational limits above. Other connected unequal components of rank
+greater than two remain guarded for J and the weighted vectors. This is
+a software certificate boundary, not a claim that they are all mathematically open.
 For arbitrary unequal `B_n` in a chosen one-variable order, this facade
 does not assume P1–P15 or a conjectural equality with a representation-based
 replacement ring. P4/P8 justify its cell blocks, and P2/P3/P5/P6 justify
@@ -288,7 +353,14 @@ the production C′-product calculation. It includes all A₂, A₃ and G₂
 structure constants and explicit native G₂ virtual-character vectors,
 all committed B₂/G₂ unequal leading products, signed block units,
 complete strict-chamber certificates and every reduced-word weighted
-vector in the selected pinned cases.
+vector in the selected pinned cases. Further tests compare the new minima
+with the independent exhaustive references. Geck's corrected Table 1
+anchors all 25 native F₄ a-values and least Schur coefficients at weights
+(1,1), (1,2), (2,3), (1,3) and their reversals; A-values use sign duality.
+Table 2 supplies independent character-family groupings checked for a-value
+consistency and degree mass. Its full word-cell partition and global F₄
+unit have not been independently recomputed here. Selected actual F₄
+leading products, generator transport and reflection vectors are checked.
 
 `npm run test:hecke-asymptotic-package` runs the installed public
 contracts and ESM data-isolation checks. It does not run a browser build.

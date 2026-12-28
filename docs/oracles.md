@@ -5047,6 +5047,25 @@ realizations. Explicit G₂ checks preserve the cubic determinant-root
 preference and its ordered row changes. Interleaved product frames and
 the sign-tensor identity A_w(E)=ca_w(E tensor sign) are tested exactly.
 
+`test/hecke-asymptotic-cells.test.ts` verifies the certified cell-minimum
+method against the independent exhaustive rank-two maxima. A zero product
+allowance still permits a-values and signed units. Cross-block zeros,
+cache reuse and the shared allowance across parabolic reducers are checked.
+The existing complete A₂/A₃/G₂ and unequal product references remain in place.
+
+`test/hecke-asymptotic-f4.test.ts` compares all 25 native rows with Geck's
+corrected Table 1 at (1,1), (1,2), (2,3), (1,3) and reversed weights.
+It checks a-values and least Schur coefficients directly; A-values use
+sign duality. Diagram-reversal and sign permutations are fixed by full
+ordinary character vectors rather than invariant collisions. Table 2's
+published character-family partition is checked for a-value consistency
+and total degree mass. This is not a recomputation of its word-cell partition.
+Actual selected F₄ leading products are checked against the independent
+B₂ source/chamber formulas by P12, and simple-reflection virtual vectors
+against exact ordinary reflection multiplicities. Reversed generator frames
+are retained. A bounded full-cell profile was stopped before completion;
+global F₄ word cells and their full distinguished unit remain unverified here.
+
 `npm run test:hecke-asymptotic-package` checks the installed root, Hecke
 and dedicated entries, exact arithmetic, public declarations, a/A rows
 and native virtual vectors. A Node ESM load-hook consumer checks that the

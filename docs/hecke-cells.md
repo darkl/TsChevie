@@ -164,3 +164,17 @@ no assertion of irreducibility at singular specializations.
 
 The [verification notes](oracles.md#left-cell-quotient-checks) include
 a separate regular-trace check over the full standard basis.
+
+## Standard parabolics
+
+`cells.parabolic(generators)` returns `{cells, generators}`, where the
+returned generator list maps local indices into the parent. Input order
+is preserved; repeated or invalid simple-generator indices are rejected.
+The restricted engine inherits ordered quadratic roots, weights, Laurent
+variable and normalization. It enumerates only the subgroup and computes
+its actions/cells lazily. Repeating the same request returns the cached
+restriction.
+
+A local cell need not be a global cell. The [asymptotic facade](hecke-asymptotic.md#certified-proper-parabolics)
+uses P12 to preserve a-values and leading products on certified restrictions;
+it retains the parent's partition for global cell membership and units.

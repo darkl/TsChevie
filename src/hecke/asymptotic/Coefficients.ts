@@ -28,16 +28,20 @@ export function laurentBounds(value: P, variable: string): Bounds {
   };
 }
 /** Certified factors: finite equal-parameter components and positive dihedral
- * weights (Geck, 0711.2522, Proposition 5.1). Products inherit P1-P15. */
+ * weights and F4 (Geck, 0711.2522, Propositions 5.1-5.2). */
+export function hasAsymptoticDomain(basis: KazhdanLusztigBasis): boolean {
+  return basis.algebra.group.cartantype.every(
+    ([type, frame]) =>
+      frame.length <= 2 ||
+      (type === 'F' && frame.length === 4) ||
+      frame.every((s) => basis.weights[s] === basis.weights[frame[0]]),
+  );
+}
+/** Reject uncertified connected unequal components; products inherit P1-P15. */
 export function requireAsymptoticDomain(basis: KazhdanLusztigBasis, operation: string): void {
-  if (
-    basis.algebra.group.cartantype.some(
-      ([, frame]) =>
-        frame.length > 2 && frame.some((s) => basis.weights[s] !== basis.weights[frame[0]]),
-    )
-  ) {
+  if (!hasAsymptoticDomain(basis)) {
     throw new RangeError(
-      operation + ' requires equal weights or a certified rank-two component on each factor',
+      operation + ' requires equal weights or a certified rank-two/F4 component on each factor',
     );
   }
 }

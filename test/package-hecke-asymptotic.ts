@@ -58,6 +58,23 @@ const G2 = new asymptotic.KazhdanLusztigBasis(
 const native = await asymptotic.heckeCharacterAsymptotics(G2);
 const ca = await native.lusztigaw([1, 0, 1]);
 assert.deepEqual([ca.coefficient(4), ca.coefficient(5)], [-1n, 1n]);
+const F4 = new asymptotic.KazhdanLusztigBasis(
+  new HeckeAlgebra(
+    new Coxeter('F', 4),
+    [1, 1, 2, 2].map((d) => [v.pow(2 * d), -1] as const),
+  ),
+  [1, 1, 2, 2],
+);
+const f4 = new asymptotic.AsymptoticHeckeAlgebra(new hecke.KazhdanLusztigCells(F4), {
+  maximumProducts: 1,
+});
+assert.equal(f4.a([2, 1, 2]), 3);
+assert.deepEqual(f4.structureConstants([2, 1, 2], [2, 1, 2]), [
+  { word: [2, 1, 2], coefficient: -1n },
+]);
+assert.deepEqual(f4.structureConstants([1], [2]), []);
+const fx = await asymptotic.heckeCharacterAsymptotics(F4);
+assert.deepEqual([fx.row(1).a, fx.row(1).leadingSchurCoefficient.toString()], [15, '2']);
 console.log(
   'Installed asymptotic products, units, cell blocks, a/A invariants and native virtual vectors passed',
 );
