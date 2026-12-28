@@ -73,6 +73,10 @@ describe('ordinary Weyl class functions', () => {
     expect(T.order).toBe(1n);
     expect(T.column(0)).toMatchObject({ word: [], classSize: 1n, order: 1n });
     expect(T.value([], [])).toBe(1n);
+    const f = T.constant(1);
+    expect(Object.isFrozen(f)).toBe(true);
+    expect(Reflect.set(f, 'table', {})).toBe(false);
+    expect(f.table).toBe(T);
     expect(T.power([], -198n)).toBe(0n);
     expect([...T.constant(3).decompose()].map((x) => x.multiplicity)).toEqual([3n]);
     expect(T.character(0).tensor(T.constant(2)).value(0).equals(2)).toBe(true);

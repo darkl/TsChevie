@@ -32,8 +32,10 @@ Jordan class of a finite reductive group.
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges        |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | No corresponding public facade                                                                               | a/A functions and asymptotic multiplication            |
 
-These findings come from exported methods. The multiplication, bar, C′
-and preorder algorithms already implement their stated operations.
+The source comparisons and focused checks linked from the guides verify the
+stated operations and normalizations. This inventory does not infer coverage
+from an export name alone. The multiplication, bar, C′ and preorder algorithms
+share their standard-basis kernel.
 The default left-cell module uses C′ coordinates. Its explicit
 `'sign-dual'` twist matches the equal-weight descent matrix convention
 after basis alignment. The [source notes](provenance.md#left-cell-matrices-and-characters)
@@ -105,19 +107,38 @@ Classical labels and entries are selected on demand; factored operations
 avoid full Cartesian enumeration. The generic Hecke tables keep their
 separate trace semantics and existing synchronous API.
 
-Subgroup class fusion, arbitrary restriction and induction matrices,
-coset extensions and table-fusion searches remain open. Internal Weyl
-and family Fourier matrices serve their own algorithms.
+| Pinned operation                              | Current facade                                                 | Domain or remaining work                                                     |
+| --------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                      | All supported crystallographic families, products and rank zero              |
+| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose` | Exact rational values; integral virtual-character decomposition              |
+| Internal character tensor products            | `WeylClassFunction.tensor`                                     | Pointwise ordinary product, retaining factorization                          |
+| `fusion_conjugacy_classes`, `induction_table` | No general ordinary Weyl subgroup facade                       | Embedded subgroup fusion and branching remain open                           |
+| Coset character extensions                    | No general ordinary Weyl coset table facade                    | Root-datum cosets and finite reductive twisted characters have separate APIs |
+
+The existing Harish–Chandra and Lusztig maps operate on finite reductive
+characters. They do not supply the ordinary Weyl subgroup operations in this
+table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Add subgroup class fusion, restriction and induction, then assess general table-fusion searches.
-   Arbitrary-sum inversion would extend the pinned source and needs its own
-   coefficient-domain and resource design.
-2. Extend coefficient fields for splitting roots and, where possible,
-   the five direct F₄ models beyond their current unit domains.
-3. Assess a/A functions, asymptotic algebras and wider reflection-group
-   domains with their dependencies.
+1. Add class fusion for explicitly embedded Weyl subgroups, beginning with
+   standard parabolics and named classical embeddings. Restriction is pullback
+   along that fusion; induction follows by exact scalar products and Frobenius
+   reciprocity. General table-fusion searches need additional constraints.
+2. Add preferred coset character extensions with explicit diagram actions and
+   normalization choices. Existing root-datum cosets provide the group action,
+   not the missing character table.
+3. Assess a/A functions and asymptotic multiplication over the documented KL
+   weight domain. These need structure constants and resource limits beyond
+   the current cell and basis interfaces.
+4. Assess a general Weyl subgroup normalizer facade. Existing relative
+   Weyl computations inside finite reductive algorithms are narrower.
+5. Extend coefficient fields and, where possible, the five direct F₄ models
+   beyond their current unit domains. General arbitrary-sum inversion would
+   extend the pinned source; it needs explicit ring/unit and resource contracts.
+
+Wider reflection-group domains require their own group and coefficient
+providers. None of these entries asserts noncrystallographic table coverage.
 
 The finite reductive ordinary milestone retains its
 [coverage caveats](ordinary-coverage.md). These provider tasks do not

@@ -44,6 +44,21 @@ export function checkSupport(size: bigint, options: WeylClassFunctionOptions): v
   }
 }
 
+/** Sum the ordinary centralizer-weighted rational pairing on one checked axis.
+ * Callers retain their own factorization shortcuts and enumeration bounds. */
+export function ordinaryPairing(
+  size: bigint,
+  a: (column: bigint) => Rational,
+  b: (column: bigint) => Rational,
+  centralizer: (column: bigint) => bigint,
+): Rational {
+  let result = new Rational(0);
+  for (let j = 0n; j < size; j++) {
+    result = result.add(a(j).mul(b(j)).div(centralizer(j)));
+  }
+  return result;
+}
+
 /** Ordinary characters supply an exact orthonormal shortcut on any indexed axis. */
 export function localCharacter(factor: WeylFactor, index: bigint): LocalFunction {
   return { character: index, value: (column) => new Rational(factor.value(index, column)) };
@@ -81,11 +96,12 @@ export function localScalar(
     return new Rational(Number(a.character === b.character));
   }
   checkClasses(factor.size, options);
-  let result = new Rational(0);
-  for (let j = 0n; j < factor.size; j++) {
-    result = result.add(a.value(j).mul(b.value(j)).div(factor.column(j).centralizer));
-  }
-  return result;
+  return ordinaryPairing(
+    factor.size,
+    (j) => a.value(j),
+    (j) => b.value(j),
+    (j) => factor.column(j).centralizer,
+  );
 }
 
 /** One connected Fourier expansion; no element enumeration or dense matrix. */

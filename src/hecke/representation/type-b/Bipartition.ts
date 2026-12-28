@@ -5,7 +5,7 @@ import type { Bipartition } from '../../../unipotent/classical/characters/Classi
 import { partitionName } from '../../../unipotent/classical/characters/PartitionNames.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { HeckeBipartitionParameter } from '../../characters/HeckeCharacterTypes.js';
-import { indexedBipartitions } from '../Partitions.js';
+import { indexedBipartitions } from '../../characters/ClassicalAxes.js';
 import { generatorModel } from '../TableauAction.js';
 import type { IndexedHeckeRepresentation } from '../Types.js';
 import { bipartitionGenerator } from './Action.js';

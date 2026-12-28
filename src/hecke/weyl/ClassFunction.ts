@@ -15,6 +15,7 @@ import {
   localCharacter,
   localTensor,
   localScalar,
+  ordinaryPairing,
   tensorCoefficients,
   type FunctionContext,
   type TensorTerm,
@@ -51,6 +52,7 @@ class OrdinaryFunction implements WeylClassFunction {
           return result;
         }),
     );
+    Object.freeze(this);
   }
 
   get degree(): Rational {
@@ -139,11 +141,12 @@ class OrdinaryFunction implements WeylClassFunction {
       return result;
     }
     checkClasses(this.table.size, options);
-    let result = new Rational(0);
-    for (let j = 0n; j < this.table.size; j++) {
-      result = result.add(this.value(j).mul(g.value(j)).div(this.table.column(j).centralizer));
-    }
-    return result;
+    return ordinaryPairing(
+      this.table.size,
+      (j) => this.value(j),
+      (j) => g.value(j),
+      (j) => this.table.column(j).centralizer,
+    );
   }
 
   multiplicity(row: WeylTableIndex, options: WeylClassFunctionOptions = {}): Rational {

@@ -8,7 +8,7 @@ import type { HeckePartitionParameter } from '../../characters/HeckeCharacterTyp
 import { generatorModel } from '../TableauAction.js';
 import type { IndexedHeckeRepresentation } from '../Types.js';
 import { spechtGenerator } from './Garnir.js';
-import { indexedPartitions } from '../Partitions.js';
+import { indexedPartitions } from '../../characters/ClassicalAxes.js';
 import { TableauBasis } from './Tableaux.js';
 
 /** A type-A Specht module in the scaled standard-tableau basis. */

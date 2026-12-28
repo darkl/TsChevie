@@ -10,8 +10,8 @@ import {
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { HeckeParameters } from '../../HeckeTypes.js';
 import type { HeckeEvenSignedParameter } from '../../characters/HeckeCharacterTypes.js';
-import { evenSignedLabel, evenSignedParameter } from '../../characters/TypeDCharacterProvider.js';
-import { indexedEvenSigned } from '../Partitions.js';
+import { evenSignedLabel, evenSignedParameter } from '../../characters/NativeClassical.js';
+import { indexedEvenSigned } from '../../characters/ClassicalAxes.js';
 import {
   applyGenerator,
   cachedGenerator,

@@ -20,7 +20,11 @@ import type {
   HeckeRepresentationCharacter,
 } from './Types.js';
 import { spechtRepresentation, type SpechtRepresentation } from './type-a/Specht.js';
-import { indexedPartitions, indexedBipartitions, indexedEvenSigned } from './Partitions.js';
+import {
+  indexedPartitions,
+  indexedBipartitions,
+  indexedEvenSigned,
+} from '../characters/ClassicalAxes.js';
 import { bipartitionRepresentation, type BipartitionRepresentation } from './type-b/Bipartition.js';
 import { evenSignedRepresentation, type EvenSignedRepresentation } from './type-d/EvenSigned.js';
 

@@ -5,6 +5,13 @@ import type {
   EvenSignedParameter,
 } from '../../unipotent/classical/characters/ClassicalSymbols.js';
 
+/** A native combinatorial axis with exact positions and on-demand labels. */
+export interface IndexedAxis<T> {
+  readonly size: bigint;
+  at(index: bigint): T;
+}
+type CountTable = readonly (readonly bigint[])[];
+
 /** Counts of coloured partitions by total and largest allowed part.
  * Each colour contributes one geometric series for each part size. */
 function partitionCounts(n: number, colours: 1 | 2): bigint[][] {
@@ -26,10 +33,7 @@ function partitionCounts(n: number, colours: 1 | 2): bigint[][] {
 /** Counting by the largest allowed part gives the sizes of consecutive
  * blocks in the increasing lexicographic order used by integerPartitions.
  * Select a row without allocating p(n) labels, centralizers or class words. */
-export function indexedPartitions(n: number): {
-  readonly size: bigint;
-  at(index: bigint): readonly number[];
-} {
+export function indexedPartitions(n: number): IndexedAxis<readonly number[]> {
   const counts = partitionCounts(n, 1);
   const size = counts[n][n];
   function at(index: bigint): readonly number[] {
@@ -60,13 +64,10 @@ export function indexedPartitions(n: number): {
 function signedAxis(
   n: number,
   even: boolean,
-): {
-  readonly size: bigint;
-  at(index: bigint): EvenSignedParameter;
-} {
-  const counts = partitionCounts(n, 2);
-  let singles: bigint[][] | undefined;
-  if (even) {
+  counts: CountTable = partitionCounts(n, 2),
+  singles?: CountTable,
+): IndexedAxis<EvenSignedParameter> {
+  if (even && singles === undefined) {
     singles = partitionCounts(Math.floor(n / 2), 1);
   }
 
@@ -139,30 +140,23 @@ function signedAxis(
 }
 
 /** Ordered B/C pairs, with the largest size's colour count varying fastest. */
-export function indexedBipartitions(n: number): {
-  readonly size: bigint;
-  at(index: bigint): Bipartition;
-} {
+export function indexedBipartitions(n: number): IndexedAxis<Bipartition> {
   const rows = signedAxis(n, false);
   return { size: rows.size, at: (index: bigint): Bipartition => rows.at(index).partitions };
 }
 
 /** Native D order, using the smaller component first, then + before − on equal pairs. */
-export function indexedEvenSigned(n: number): {
-  readonly size: bigint;
-  at(index: bigint): EvenSignedParameter;
-} {
+export function indexedEvenSigned(n: number): IndexedAxis<EvenSignedParameter> {
   return signedAxis(n, true);
 }
 
 /** Native D conjugacy axis. Even negative-cycle count is imposed by a
  * two-state count. An all-positive even partition contributes a second label. */
-export function indexedEvenSignedClasses(n: number): {
-  readonly size: bigint;
-  at(index: bigint): EvenSignedParameter;
-} {
-  const counts = partitionCounts(n, 2),
-    singles = partitionCounts(Math.floor(n / 2), 1);
+function evenSignedClasses(
+  n: number,
+  counts: CountTable,
+  singles: CountTable,
+): IndexedAxis<EvenSignedParameter> {
   function block(total: number, k: number, even: bigint, odd: bigint, split: bigint): bigint {
     const all = counts[total][k];
     let equal = 0n,
@@ -237,4 +231,23 @@ export function indexedEvenSignedClasses(n: number): {
     return { partitions: pair };
   }
   return { size, at };
+}
+
+/** Select the native D class axis independently of its character axis. */
+export function indexedEvenSignedClasses(n: number): IndexedAxis<EvenSignedParameter> {
+  return evenSignedClasses(n, partitionCounts(n, 2), partitionCounts(Math.floor(n / 2), 1));
+}
+
+/** Share the two counting tables needed by both D axes. Each lookup owns
+ * its cursor and output; no global count cache or full catalog is retained. */
+export function indexedEvenSignedAxes(n: number): {
+  readonly characters: IndexedAxis<EvenSignedParameter>;
+  readonly classes: IndexedAxis<EvenSignedParameter>;
+} {
+  const counts = partitionCounts(n, 2),
+    singles = partitionCounts(Math.floor(n / 2), 1);
+  return {
+    characters: signedAxis(n, true, counts, singles),
+    classes: evenSignedClasses(n, counts, singles),
+  };
 }

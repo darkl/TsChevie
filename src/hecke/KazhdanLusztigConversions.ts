@@ -1,6 +1,5 @@
 // Triangular conversions and signed bar follow MIT Chevie.jl KL.jl:409–485.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
-import { MultivariateLaurentPolynomial as P } from '../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeElement } from './HeckeElement.js';
 import type { HeckeTermInput } from './HeckeTypes.js';
 import type { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
@@ -8,7 +7,7 @@ import type { KazhdanLusztigConvention, KazhdanLusztigTerm } from './KazhdanLusz
 import {
   barCoefficient,
   normalizedCoefficient,
-  reducedWeight,
+  parentCoefficient,
   type WeightedHeckeContext,
 } from './WeightedParameters.js';
 
@@ -30,17 +29,13 @@ export function cBasis(
   cp: HeckeElement,
   length: number,
 ): HeckeElement {
-  const v = P.variable(context.variable);
   return context.algebra.element(
     cp.terms.map(({ word, coefficient }) => {
       let value = barCoefficient(context, normalizedCoefficient(context, coefficient, word));
       if ((length + word.length) % 2 !== 0) {
         value = value.neg();
       }
-      if (context.normalization === 'standard') {
-        value = value.mul(v.pow(-reducedWeight(context, word)));
-      }
-      return { word, coefficient: value };
+      return { word, coefficient: parentCoefficient(context, value, word) };
     }),
   );
 }
@@ -61,17 +56,13 @@ export function klCoordinates(
     throw new RangeError('KL coordinates require the same parent Hecke algebra');
   }
   const result: KazhdanLusztigTerm[] = [];
-  const v = P.variable(basis.variable);
   let remaining = element;
   while (!remaining.isZero) {
     let term = remaining.terms[remaining.terms.length - 1];
     if (klUpper(convention)) {
       term = remaining.terms[0];
     }
-    let coefficient = term.coefficient;
-    if (basis.normalization === 'standard') {
-      coefficient = coefficient.mul(v.pow(basis.weight(term.word)));
-    }
+    const coefficient = normalizedCoefficient(basis, term.coefficient, term.word);
     result.push(Object.freeze({ word: term.word, coefficient }));
     remaining = remaining.sub(basis.basis(term.word, convention).scale(coefficient));
   }

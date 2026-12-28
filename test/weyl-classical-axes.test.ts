@@ -3,8 +3,9 @@ import {
   indexedBipartitions,
   indexedEvenSigned,
   indexedEvenSignedClasses,
+  indexedEvenSignedAxes,
   indexedPartitions,
-} from '../src/hecke/representation/Partitions.js';
+} from '../src/hecke/characters/ClassicalAxes.js';
 import {
   evenSignedParameters,
   bipartitions,
@@ -16,8 +17,9 @@ it('unranks and locates every native classical row and split D class in small ra
   for (let n = 4; n <= 11; n++) {
     const A = indexedPartitions(n),
       B = indexedBipartitions(n),
-      D = indexedEvenSigned(n),
-      C = indexedEvenSignedClasses(n);
+      axes = indexedEvenSignedAxes(n),
+      D = axes.characters,
+      C = axes.classes;
     const data = evenSignedParameters(n),
       pairs = bipartitions(n),
       partitions = integerPartitions(n);
@@ -47,4 +49,17 @@ it('supports exact class axes beyond safe numeric indices without enumerating la
   const p = C.at(i);
   expect(locateSigned(C, p.partitions, p.degeneracy)).toBe(i);
   expect(() => C.at(C.size)).toThrow(RangeError);
+});
+
+it('keeps shared D counting data independent of interleaved exact row and class lookups', () => {
+  const joined = indexedEvenSignedAxes(80);
+  for (const [axis, separate] of [
+    [joined.characters, indexedEvenSigned(80)],
+    [joined.classes, indexedEvenSignedClasses(80)],
+  ] as const) {
+    for (const i of [0n, axis.size / 3n, axis.size / 2n, axis.size - 1n]) {
+      expect(axis.at(i)).toEqual(separate.at(i));
+    }
+  }
+  expect(joined.characters.size).toBe(joined.classes.size);
 });

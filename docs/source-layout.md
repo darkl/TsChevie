@@ -116,7 +116,9 @@ metadata cache. Standard coefficient queries and weighted-basis word reduction
 reuse that same canonical-word cache. `HeckeTypes.ts` keeps the coefficient and
 word contracts explicit.
 `WeightedParameters.ts` validates the positive integral weight convention and
-handles normalized Laurent coefficients. `HeckeBar.ts` computes semilinear bar
+owns both directions of the parent/normalized coefficient change. C/C′
+conversions and the D/D′ longest transport reuse those same weight scales.
+`HeckeBar.ts` computes semilinear bar
 images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
 corrections reuse the same standard multiplication kernel. Both computations
 cache only the supports they encounter.
@@ -137,7 +139,11 @@ actions and handles the two generator conventions.
 [indexed models](hecke-representations.md). `Dispatcher.ts` selects
 one model per identified component. `Tensor.ts` restricts words to
 the factor frames shared with the table in `characters/products/Factors.ts`.
-`Partitions.ts` indexes partitions and bipartitions by block size.
+`characters/ClassicalAxes.ts` indexes partitions and bipartitions by block
+size for both the representation dispatcher and ordinary Weyl tables.
+Its common `IndexedAxis` contract retains bigint positions. The two D axes
+share their counting tables, while each lookup has an independent cursor;
+no global cache or full label catalog is needed.
 `TableauAction.ts` handles sparse columns, products and class traces.
 `representation/type-a` supplies tableau ranking, Garnir straightening
 and the Specht module. `representation/type-b` indexes binary shuffles
@@ -199,6 +205,23 @@ the compact polynomial pool retains the native 25-by-25 index matrix.
 Trace access evaluates the four-root polynomials on demand.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
+
+## Ordinary Weyl class functions
+
+`hecke/weyl/WeylCharacterTable.ts` loads connected providers on demand and
+combines their indexed axes in the original Cartan component order.
+`ClassicalFactors.ts` reuses `characters/ClassicalAxes.ts`, hook dimensions
+and Murnaghan–Nakayama values. `ExceptionalFactor.ts` specializes only the
+selected generic family and loads its pinned prime power maps separately.
+`NativeClassical.ts` supplies the labels and words shared by generic tables,
+ordinary tables and D representations, without importing a trace provider.
+
+`ClassFunction.ts` supplies immutable public functions with sparse value
+caches. `FunctionModel.ts` keeps factored terms, known irreducible pairings,
+the common centralizer-weighted rational sum and explicit enumeration bounds.
+It does not share a pairing with the Hecke algebra's canonical trace:
+ordinary scalar products and generic trace duality have different semantics.
+See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
 
 ## Unipotent computation
 

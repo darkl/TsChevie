@@ -89,6 +89,7 @@ export function normalizedBasis(context: WeightedHeckeContext, word: Word): Heck
   return basis;
 }
 
+/** Convert a parent T-word coefficient to normalized t-word coordinates. */
 export function normalizedCoefficient(
   context: WeightedHeckeContext,
   coefficient: Polynomial,
@@ -96,6 +97,22 @@ export function normalizedCoefficient(
 ): Polynomial {
   if (context.normalization === 'standard') {
     return coefficient.mul(Polynomial.variable(context.variable).pow(reducedWeight(context, word)));
+  }
+  return coefficient;
+}
+
+/** Convert a normalized t-word coefficient back to the parent basis.
+ * Rescaling follows any bar or longest-complement transform, using the
+ * target word weight. It is the inverse of normalizedCoefficient. */
+export function parentCoefficient(
+  context: WeightedHeckeContext,
+  coefficient: Polynomial,
+  word: Word,
+): Polynomial {
+  if (context.normalization === 'standard') {
+    return coefficient.mul(
+      Polynomial.variable(context.variable).pow(-reducedWeight(context, word)),
+    );
   }
   return coefficient;
 }

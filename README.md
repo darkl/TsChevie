@@ -2,8 +2,8 @@
 
 TsChevie is a TypeScript library for computational Lie theory inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). Explore roots and Weyl groups,
-multiply elements in a Hecke algebra, or evaluate characters of finite groups
-of Lie type. Exact arithmetic keeps polynomials in the field size `q`, rational
+multiply elements in a Hecke algebra, decompose ordinary Weyl characters,
+or evaluate characters of finite groups of Lie type. Exact arithmetic keeps polynomials in the field size `q`, rational
 coefficients and roots of unity available for further calculations.
 
 ## Try it

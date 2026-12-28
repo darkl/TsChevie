@@ -7,7 +7,7 @@ import {
   heckeCharacterTable,
   heckeRepresentation,
 } from '../src/index.js';
-import { indexedPartitions } from '../src/hecke/representation/Partitions.ts';
+import { indexedPartitions } from '../src/hecke/characters/ClassicalAxes.ts';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import { checkGraphRelations } from './fixtures/HeckeGraphRelations.ts';
 

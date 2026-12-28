@@ -4902,7 +4902,8 @@ and existing connected providers. They do not use a new Julia product fixture.
 - `test/weyl-classical-axes.test.ts` compares indexed A, B and D axes with
   native catalogs, including every split label in ranks 4 through 11 and
   exact indexing beyond safe numeric positions in rank 400. No rank-400
-  Weyl elements or full catalog are constructed.
+  Weyl elements or full catalog are constructed. Interleaved D row/class
+  lookups in rank 80 agree with the standalone axes while sharing count data.
 - `test/weyl-power-maps.test.ts` computes conjugacy orbits independently
   from simple root permutations for A₃, B₃, C₃, D₄, G₂ and F₄. It checks
   every class size and every power up to twice the representative order.

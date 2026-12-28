@@ -15,9 +15,9 @@ import type {
 import {
   indexedPartitions,
   indexedBipartitions,
-  indexedEvenSigned,
-  indexedEvenSignedClasses,
-} from '../representation/Partitions.js';
+  indexedEvenSignedAxes,
+  type IndexedAxis,
+} from '../characters/ClassicalAxes.js';
 import {
   typeAClassWord,
   typeBClassWord,
@@ -102,21 +102,21 @@ function typeA(frame: readonly number[]): WeylFactor {
 function signed(frame: readonly number[], even: boolean): WeylFactor {
   const n = frame.length,
     fact = factorial(n);
-  const ordinary = indexedBipartitions(n);
-  let rowAxis = {
-    size: ordinary.size,
-    at: (i: bigint): EvenSignedParameter => ({ partitions: ordinary.at(i) }),
-  };
-  let columnAxis = rowAxis,
+  let rowAxis: IndexedAxis<EvenSignedParameter>,
+    columnAxis: IndexedAxis<EvenSignedParameter>,
     family: 'B' | 'D' = 'B',
     trivial: bigint;
   if (even) {
-    rowAxis = indexedEvenSigned(n);
-    columnAxis = indexedEvenSignedClasses(n);
+    const axes = indexedEvenSignedAxes(n);
+    rowAxis = axes.characters;
+    columnAxis = axes.classes;
     family = 'D';
     trivial = locateSigned(rowAxis, [[], [n]]);
   } else {
-    trivial = locateSigned(ordinary, [[n], []]);
+    const ordinary = indexedBipartitions(n);
+    rowAxis = { size: ordinary.size, at: (i) => ({ partitions: ordinary.at(i) }) };
+    columnAxis = rowAxis;
+    trivial = locateSigned(rowAxis, [[n], []]);
   }
   const order = 2n ** BigInt(n - Number(even)) * fact;
   if (rowAxis.size !== columnAxis.size) {
@@ -168,7 +168,7 @@ function signed(frame: readonly number[], even: boolean): WeylFactor {
       return locateSigned(axis, p.bipartition, p.degeneracy);
     }
     if (!even && p.family === 'B') {
-      return locateSigned(ordinary, p.bipartition);
+      return locateSigned(rowAxis, p.bipartition);
     }
     return wrong();
   }
@@ -194,7 +194,7 @@ function signed(frame: readonly number[], even: boolean): WeylFactor {
       const original = columnAxis.at(j),
         pair = signedCyclePower(original.partitions, k);
       if (!even) {
-        return locateSigned(ordinary, pair);
+        return locateSigned(rowAxis, pair);
       }
       // A nonsplit D type cannot power to an all-positive even partition:
       // an odd positive part stays odd, or a vanishing negative sign leaves odd length.

@@ -44,9 +44,9 @@ export interface WeylConstituent extends WeylCharacterRow {
 }
 /** Explicit bounds for operations which must sum classes or enumerate support. */
 export interface WeylClassFunctionOptions {
-  /** Maximum classes in each connected sum. Default 1,000,000; exact factorizations bypass it. */
+  /** Maximum classes per required sum. Default 1,000,000; known pairings need no sum. */
   readonly maxClasses?: number | bigint;
-  /** Maximum nonzero terms accumulated in a decomposition. Default 100,000. */
+  /** Maximum nonzero terms considered or accumulated in a decomposition. Default 100,000. */
   readonly maxConstituents?: number | bigint;
 }
 

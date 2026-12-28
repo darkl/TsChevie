@@ -150,7 +150,7 @@ many constituents still costs at least its output size.
 JavaScript array-length limit. Unstructured scalar products and connected
 Fourier expansions sum conjugacy classes and can be expensive at high
 rank. Their default `maxClasses` is 1,000,000; the decomposition support
-limit `maxConstituents` is 100,000. Pass explicit nonnegative integer
+limit `maxConstituents` is 100,000, including intermediate nonzero terms. Pass explicit nonnegative integer
 overrides to these methods when a larger calculation is intended.
 The limits apply to enumeration, not known pairings or indexed access.
 

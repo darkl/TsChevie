@@ -3,10 +3,7 @@ import {
   type Bipartition,
   type EvenSignedParameter,
 } from '../../unipotent/classical/characters/ClassicalSymbols.js';
-interface Axis<T> {
-  readonly size: bigint;
-  at(index: bigint): T;
-}
+import type { IndexedAxis as Axis } from '../characters/ClassicalAxes.js';
 
 function partition(p: readonly number[]): void {
   if (p.some((v, i) => !Number.isSafeInteger(v) || v <= 0 || (i > 0 && p[i - 1] < v))) {

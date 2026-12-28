@@ -1,13 +1,12 @@
 // Native D/D-prime transport: MIT Chevie.jl KL.jl:486–582.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
-import { MultivariateLaurentPolynomial as P } from '../algebra/MultivariateLaurentPolynomial.js';
 import { longestperm, type Word } from '../coxeter/Coxeter.js';
 import type { HeckeElement } from './HeckeElement.js';
 import type { KazhdanLusztigConvention } from './KazhdanLusztigTypes.js';
 import {
   barCoefficient,
   normalizedCoefficient,
-  reducedWeight,
+  parentCoefficient,
   type WeightedHeckeContext,
 } from './WeightedParameters.js';
 
@@ -54,19 +53,15 @@ export class LongestTransform {
    * is v^-L(w0) bar(h_z) at T_(w0 z). Transport via normalized coefficients
    * to avoid forming twice a large intermediate weight. */
   beta(element: HeckeElement): HeckeElement {
-    const context = this.#context,
-      v = P.variable(context.variable);
+    const context = this.#context;
     return context.algebra.element(
       element.terms.map((term) => {
         const word = this.complement(term.word);
-        let coefficient = barCoefficient(
+        const coefficient = barCoefficient(
           context,
           normalizedCoefficient(context, term.coefficient, term.word),
         );
-        if (context.normalization === 'standard') {
-          coefficient = coefficient.mul(v.pow(-reducedWeight(context, word)));
-        }
-        return { word, coefficient };
+        return { word, coefficient: parentCoefficient(context, coefficient, word) };
       }),
     );
   }
