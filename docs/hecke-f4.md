@@ -3,7 +3,8 @@
 `heckeCharacterTable(H)` computes the 25 generic F₄ characters on the native
 25 class-word lifts. Long and short simple reflections have independent exact
 parameters. The table retains CHEVIE's degree/b-invariant/prime labels and the
-caller's paired root frame.
+caller's paired root frame. For the generator matrices of all 25
+rows at equal parameters, use the [stored W-graphs](hecke-wgraphs.md).
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';

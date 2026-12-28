@@ -777,6 +777,35 @@ with no inference that a cached list is a fresh matrix decomposition.
 TsChevie returns zero-based indices and checks the full expansion on
 the original generic class lifts.
 
+## W-graph sources
+
+The [catalog and converter](hecke-wgraphs.md) follow MIT Chevie.jl
+at `a0a6890387c924be4e12cf6857c9ede87456be10`. The
+[F₄ source header](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L1-L7) credits Hiroshi Naruse
+for the equal-parameter W-graphs (January 1998) and Meinolf Geck for
+the separate two-parameter representations. The
+[ordered list and row resolver](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L266-L293)
+contain 15 literal graphs and 10 integer references to Curtis duals.
+These references are one-based in the source. Public row indices and
+ambient generator indices are zero-based.
+
+Jean Michel's [compact matrix rule and duality](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1514-L1609)
+give the repetition count and the two ordered entries of each edge.
+The [F₄ table branch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L295-L306) uses
+v=r/(−b) and multiplies the result by −b. The
+[Hecke overload](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L827-L834) passes v=r/b
+before the same scaling. This accounts for the two exposed conversion
+conventions. The underlying root choice satisfies
+[r²=−ab](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L450-L462).
+
+For [left-cell graphs](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L989-L1021) the reference constructs
+the [symmetrized highest coefficients](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L706-L726)
+and sorts vertices by descent set. Here the coefficient is extracted
+from the existing C′ basis in the original cell order, using the
+[definition of μ](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L205-L223). See the
+[verification notes](oracles.md#w-graph-checks) for the independent
+character-table comparison and the limits of that check.
+
 ## Type-A Hecke characters
 
 The implementation expresses the broken-border-strip Murnaghan–Nakayama rule

@@ -6,7 +6,8 @@ multivariate Laurent polynomials, so independent unequal parameters remain
 symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
 an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
 left, right and two-sided cells, their preorders, and [left-cell representations
-and characters](hecke-cells.md). `HeckeCharacterTable`
+and characters](hecke-cells.md). [W-graphs](hecke-wgraphs.md) give an alternative
+construction for equal weights and a stored F₄ catalog. `HeckeCharacterTable`
 provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
 [direct products](hecke-products.md). Import from `tschevie` or `tschevie/hecke`.
 

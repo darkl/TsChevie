@@ -127,6 +127,10 @@ preserves its equality. The extra products of scalars agree on both
 sides, since even braids have matching counts and weights coincide on
 odd edges. Thus the twist works for unequal weights too.
 
+Use [`leftCellWGraph(cells, w)`](hecke-wgraphs.md#from-a-computed-left-cell)
+to recover the descent labels and symmetric μ-coefficients in this same
+basis order. The default graph conversion returns the sign-dual action.
+
 At equal weights this gives the descent convention of the pinned
 Chevie.jl matrix conversion with the positive parameter root. On a
 descent the standard diagonal is −1, on an ascent it is v²ᵈ, and an

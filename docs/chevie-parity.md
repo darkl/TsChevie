@@ -21,16 +21,16 @@ Jordan class of a finite reductive group.
 
 ## Hecke algebra, bases and cells
 
-| Chevie.jl operation                               | Existing TsChevie implementation                                                                         | Remaining public API                                             |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `hecke`, `Tbasis` and multiplication              | `HeckeAlgebra`, `HeckeElement`, `basis` and `T` for finite crystallographic inputs                       | General inversion and further bases                              |
-| Bar and `Cpbasis`                                 | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights | Multivariate ordered weight groups                               |
-| `KLPol`                                           | C′ coefficients are accessible with `basis(w).coefficient(y)`                                            | A direct classical P(y,w) facade with its variable normalization |
-| `Cbasis`, `Dpbasis`, `Dbasis`                     | C′ is implemented                                                                                        | C and dual-basis providers and conversions                       |
-| `left_cells` and preorders                        | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                              |
-| `character(LeftCell)` and representations         | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                           | Same finite enumeration and weight domain as the cells           |
-| `Wgraph`, stored `WGraphs`, `HeckeRepresentation` | Left-cell modules are available from the quotient action                                                 | Vertices, descent labels, edges, matrices and provider metadata  |
-| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`     | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                      |
+| Chevie.jl operation                              | Existing TsChevie implementation                                                                         | Remaining public API                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis` and `T` for finite crystallographic inputs                       | General inversion and further bases                              |
+| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights | Multivariate ordered weight groups                               |
+| `KLPol`                                          | C′ coefficients are accessible with `basis(w).coefficient(y)`                                            | A direct classical P(y,w) facade with its variable normalization |
+| `Cbasis`, `Dpbasis`, `Dbasis`                    | C′ is implemented                                                                                        | C and dual-basis providers and conversions                       |
+| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                              |
+| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                           | Same finite enumeration and weight domain as the cells           |
+| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄ rows](hecke-wgraphs.md)                        | Other stored graphs and general indexed representations          |
+| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                      |
 
 These findings come from exported methods. The multiplication, bar, C′
 and preorder algorithms already implement their stated operations.
@@ -38,6 +38,31 @@ The default left-cell module uses C′ coordinates. Its explicit
 `'sign-dual'` twist matches the equal-weight descent matrix convention
 after basis alignment. The [source notes](provenance.md#left-cell-matrices-and-characters)
 distinguish those matrices from cached character lists.
+
+## W-graphs and representation providers
+
+[Graph conversion](hecke-wgraphs.md) works over rational weights for
+the finite crystallographic inputs of `Coxeter`. The graph action needs
+one common ordered pair and a square root of its negative product.
+The [left-cell quotient](hecke-cells.md) also supports unequal positive
+integral weights. The following entries separate four different sources
+of matrices in the pinned library.
+
+| Reference provider                                                                                                                                     | TsChevie scope                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`KL.Wgraph(c)`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L989-L1021)                                | `leftCellWGraph` for equal-weight cells within the existing enumeration limit. Original quotient basis order is retained.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [`Wgraph(W,i)`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1024-L1038) and stored `WGraphs`           | `irreducibleWGraph` supplies all 25 F₄ rows. [E₆](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl#L326-L356), [E₇](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L2854-L2870) and [E₈](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L2952-L2974) remain open. E₈ includes separate graph files and dual references. H₃ and H₄ are outside the current group domain. |
+| [`WGraphToRepresentation` and `DualWGraph`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1514-L1609) | Compact import/export, Curtis duality, both edge signs, ordered generators, traces and certified decompositions. The distinct complex reflection group format `WGraph2Representation` is outside this domain.                                                                                                                                                                                                                                                                                                                     |
+| [`representation(H,i)`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L622-L658)               | The common matrix interface handles the graph and cell sources above. A general indexed representation dispatcher, tensor products of matrices and coset extensions remain open.                                                                                                                                                                                                                                                                                                                                                  |
+
+Several `HeckeRepresentation` providers use other constructions.
+[A](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyla.jl#L110-L119) uses Specht models,
+[B/C](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylbc.jl#L203-L204) and
+[D](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyld.jl#L145-L150) use imprimitive models, and
+[G₂](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L84-L98) has direct generator formulas.
+The [unequal F₄ branch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L295-L319) also supplies
+separate matrices. Their trace tables are available here. The indexed
+matrix models remain separate work.
 
 ## Character and Schur providers
 
@@ -75,7 +100,7 @@ algorithms.
 
 ## Ordered remaining work
 
-1. Add W-graph catalogs and converters, then more general Hecke representations.
+1. Extend the stored catalogs to E₆, E₇ and E₈ with suitable sparse matrix operations, then add the other indexed representations.
 2. Add the KL polynomial facade, bases, conversions and general table
    operations as separate tested interfaces.
 3. Assess a/A functions, asymptotic algebras and wider reflection-group

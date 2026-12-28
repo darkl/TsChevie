@@ -3389,6 +3389,38 @@ the ordinary specialization unchanged and must fail the generic check.
 After a library build, `npm run test:hecke-cells-package` tests installed
 runtime imports and declaration contracts.
 
+## W-graph checks
+
+The stored F₄ graph literals and the class traces have distinct sources
+within the [pinned Chevie.jl revision](provenance.md#w-graph-sources).
+The optional source comparison reads the specified Git object directly
+and checks every node, edge block and dual reference. It requires no
+running Julia session.
+
+```sh
+npm run test:hecke-wgraphs-source -- /path/to/Chevie.jl
+npm run build
+npm run test:hecke-wgraphs-package
+```
+
+`test/hecke-wgraph-f4.test.ts` evaluates all 25 graphs on all 25 native
+class words. Each polynomial is compared with the direct `F4-equal`
+case of `hecke-f4-characters.json` after doubling the exponents for
+q=v². This is independent of graph extraction. It also checks agreement
+with the runtime character provider and the ordered irreducible
+multiplicities. Character traces alone cannot detect a simultaneous
+change of basis. The tests anchor the two directions on the double edge
+of source row 17, the negative transpose in row 20, and generator
+transport under a permutation of the diagram.
+
+`test/hecke-wgraph.test.ts` compares all matrices and character values
+with the sign-dual quotients in rank zero, A₁, A₃, G₂ and A₁ × A₁.
+The tests exercise both normalization conventions, nonunit weights,
+rational edges, compact round trips, zero roots and formal rejection
+of an invalid graph at a singular parameter. The
+[installed example](hecke-wgraphs.md#a-stored-representation)
+uses the same root and Hecke package exports.
+
 ## Type-A Hecke character tables
 
 `hecke-type-a-characters.json` contains complete native `CharTable(hecke(W,roots))`
