@@ -116,8 +116,8 @@ it('keeps the unit group and rejects unsupported weights, parents and finite pro
   const U = new api.AsymptoticHeckeAlgebra(cells(new Coxeter('A', 0), []));
   expect(U.one.coefficient([])).toBe(1n);
   expect(U.one.mul(3).coefficient([])).toBe(3n);
-  expect(() => new api.AsymptoticHeckeAlgebra(cells(new Coxeter('B', 2), [1, 2]))).toThrow(
-    /equal.*component/i,
+  expect(() => new api.AsymptoticHeckeAlgebra(cells(new Coxeter('B', 3), [1, 2, 2]))).toThrow(
+    /certified.*component|equal.*factor/i,
   );
   const C = cells(new Coxeter('A', 2), [1, 1]);
   expect(() => new api.AsymptoticHeckeAlgebra(C, { maximumProducts: 35 })).toThrow(
@@ -148,13 +148,12 @@ it('matches the pinned native G2 a/A invariants and both virtual-character vecto
   );
 });
 
-it('computes unequal B2 Schur endpoints without asserting an unequal based-ring theorem', async () => {
+it('computes unequal B2 Schur endpoints in native row order', async () => {
   const X = await api.heckeCharacterAsymptotics(cells(new Coxeter('B', 2), [1, 2]).basis);
   expect([...X.ordinary.rows()].map((r) => r.label)).toEqual(['11.', '1.1', '.11', '2.', '.2']);
   // Endpoints of the five independent generalized-hook polynomials at Q=v^2,q=v^4.
   expect([...X.ordinary.rows()].map((r) => X.row(r.index).a)).toEqual([3, 2, 6, 0, 1]);
   expect([...X.ordinary.rows()].map((r) => X.row(r.index).A)).toEqual([5, 4, 6, 0, 3]);
-  await expect(X.lusztigaw([0])).rejects.toThrow(/equal.*component/i);
 });
 it('retains both split D labels, Schur tensor endpoints and the rank-zero vectors', async () => {
   const D = new Coxeter('D', 4),

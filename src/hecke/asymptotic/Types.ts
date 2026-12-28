@@ -51,15 +51,18 @@ export interface LusztigVirtualCharacter {
   /** Iterate all coefficients in native row order, including zeros. */
   entries(): Generator<LusztigVirtualCoefficient, void, undefined>;
 }
-/** Existing positive weighted generic models with native ordinary row labels. */
+/** Positive weighted generic models with native labels. G2 labels retain the
+ * provider's determinant-root branch, which can permute ordinary specializations. */
 export interface HeckeCharacterAsymptotics {
   readonly basis: KazhdanLusztigBasis;
   readonly ordinary: WeylCharacterTable;
   /** Select a native row and its Schur endpoints without enumerating the axis. */
   row(index: WeylTableIndex): HeckeCharacterAInvariants;
-  /** Pinned ca_w coefficients; equal weights per irreducible component. */
+  /** Pinned ca_w for equal weights; signed weighted leading-trace coefficients
+   * on certified unequal rank-two factors. No positivity assertion there. */
   lusztigaw(word: Word): Promise<LusztigVirtualCharacter>;
-  /** Pinned A_w coefficients; equal weights per irreducible component. */
+  /** Pinned A_w for equal weights; the weighted top-trace extension on certified
+   * unequal rank-two factors, using the same native root choices as row(). */
   lusztigAw(word: Word): Promise<LusztigVirtualCharacter>;
 }
 /** Budget inherited by the existing sparse generic trace reduction. */

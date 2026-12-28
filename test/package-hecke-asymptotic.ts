@@ -28,6 +28,36 @@ assert.deepEqual(
   [...V.entries()].map((r) => r.coefficient),
   [0n, 1n, 0n],
 );
+const v = P.variable('v');
+const B2 = new asymptotic.KazhdanLusztigBasis(
+  new HeckeAlgebra(new Coxeter('B', 2), [
+    [v.pow(4), -1],
+    [v.pow(2), -1],
+  ]),
+  [2, 1],
+);
+const signed = new asymptotic.AsymptoticHeckeAlgebra(new hecke.KazhdanLusztigCells(B2));
+assert.equal(signed.one.coefficient([0, 1, 0]), -1n);
+assert.equal(
+  signed
+    .basis([0, 1, 0])
+    .mul(signed.basis([0, 1, 0]))
+    .coefficient([0, 1, 0]),
+  -1n,
+);
+const unequal = await asymptotic.heckeCharacterAsymptotics(B2);
+assert.deepEqual([unequal.row(4).a, unequal.row(4).A], [3, 5]);
+assert.equal((await unequal.lusztigaw([0])).coefficient(1), 1n);
+const G2 = new asymptotic.KazhdanLusztigBasis(
+  new HeckeAlgebra(new Coxeter('G', 2), [
+    [v.pow(2), -1],
+    [v.pow(4), -1],
+  ]),
+  [1, 2],
+);
+const native = await asymptotic.heckeCharacterAsymptotics(G2);
+const ca = await native.lusztigaw([1, 0, 1]);
+assert.deepEqual([ca.coefficient(4), ca.coefficient(5)], [-1n, 1n]);
 console.log(
   'Installed asymptotic products, units, cell blocks, a/A invariants and native virtual vectors passed',
 );

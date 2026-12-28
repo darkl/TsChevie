@@ -31,7 +31,30 @@ assert(
     ),
   ),
 );
+const afterA = new Set(loaded);
+const v = P.variable('v');
+const G = new api.KazhdanLusztigBasis(
+  new HeckeAlgebra(new Coxeter('G', 2), [
+    [v.pow(2), -1],
+    [v.pow(4), -1],
+  ]),
+  [1, 2],
+);
+const Y = await api.heckeCharacterAsymptotics(G);
+assert.equal((await Y.lusztigaw([1, 0, 1])).coefficient(4), -1n);
+assert(
+  ![...loaded].some((p) =>
+    /\/dist\/hecke\/(?:characters\/(?:e[678]\/|f4\/)|wgraphs\/|representation\/(?!Columns\.js))/.test(
+      p,
+    ),
+  ),
+);
+// The existing shared reducer imports partition/signed-word helpers for A too.
+assert.deepEqual(
+  [...loaded].filter((p) => p.includes('/dist/unipotent/') && !afterA.has(p)),
+  [],
+);
 hooks.deregister();
 console.log(
-  'Installed asymptotic entry and type-A character requests preserve data/model isolation',
+  'Installed asymptotic entry and type-A/G2 character requests preserve data/model isolation',
 );

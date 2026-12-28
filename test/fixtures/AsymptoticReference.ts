@@ -24,12 +24,12 @@ const standard = readFixture(
 );
 verifyKLInventory(kl);
 verifyCellsInventory(cell);
-function polynomial(terms: Polynomial, scale: number = 1): P {
+function polynomial(terms: Polynomial, scales: readonly number[] = [1]): P {
   return new P(
     terms.map(([powers, c]) => {
       const [n, d = '1'] = c.split('/');
       return {
-        powers: [['v', scale * powers.reduce((a, b) => a + b, 0)]],
+        powers: [['v', powers.reduce((a, b, i) => a + b * scales[i], 0)]],
         coefficient: new Rational(BigInt(n), BigInt(d)),
       };
     }),
@@ -45,10 +45,12 @@ function add(target: Vector, index: number, value: P): void {
 }
 /** All coefficients are derived by independent regular matrices and the actual
  * pinned Alvis formula (KL.jl:1190-1204), including its inverse output label. */
-export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
-  const k = kl.cases.find((c) => c.name === name + '-equal-standard');
-  const actions = cell.cases.find((c) => c.name === name + '-equal');
-  const t = standard.cases.find((c) => c.name === name + (name === 'G2' ? '-unequal' : '-equal'));
+export function asymptoticReference(name: 'A2' | 'A3' | 'B2' | 'G2', chamber: string = 'equal') {
+  const k = kl.cases.find((c) => c.name === name + '-' + chamber + '-standard');
+  const actions = cell.cases.find((c) => c.name === name + '-' + chamber);
+  const t = standard.cases.find(
+    (c) => c.name === name + (/^[BG]/.test(name) ? '-unequal' : '-equal'),
+  );
   assert(k !== undefined && actions !== undefined && t !== undefined && t.completeProducts);
   assert.deepEqual(k.basisWords, actions.basisWords);
   assert.deepEqual(k.basisWords, t.basisWords);
@@ -62,19 +64,21 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
     assert(i !== undefined);
     return i;
   }
-  const actionRows = actions.leftActions;
+  const actionRows = actions.leftActions,
+    weights = k.weights;
   const cp = k.cprime.map((terms) => new Map(terms.map(([i, c]) => [i, polynomial(c)])));
   function generator(s: number, vector: Vector): Vector {
     const result: Vector = new Map();
     for (const [j, c] of vector) {
       add(result, j, c.neg());
       for (const [i, p] of actionRows[j][s]) {
-        add(result, i, polynomial(p).mul(v).mul(c));
+        add(result, i, polynomial(p).mul(v.pow(weights[s])).mul(c));
       }
     }
     return result;
   }
-  const a = Array<number>(n).fill(0);
+  const a = Array<number>(n).fill(0),
+    products: Vector[] = [];
   for (let x = 0; x < n; x++) {
     for (let y = 0; y < n; y++) {
       const result: Vector = new Map();
@@ -88,6 +92,7 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
           add(result, z, p.mul(c));
         }
       }
+      products.push(result);
       for (const [z, p] of result) {
         for (const term of p.terms) {
           a[z] = Math.max(a[z], term.powers[0]?.[1] ?? 0);
@@ -102,10 +107,22 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
   const tProducts = new Map(
     t.products.map((p) => [
       p.left + ',' + p.right,
-      new Map(p.terms.map(([i, c]) => [i, polynomial(c, 2)])),
+      new Map(
+        p.terms.map(([i, c]) => [
+          i,
+          polynomial(
+            c,
+            t.variables.map((_, j) => 2 * weights[j]),
+          ),
+        ]),
+      ),
     ]),
   );
   function alvis(x: number, y: number): readonly (readonly [number, bigint])[] {
+    assert(
+      weights.every((d) => d === weights[0]),
+      'Pinned Alvis implementation is equal-parameter',
+    );
     const product = tProducts.get(x + ',' + y);
     assert(product !== undefined);
     const terms: (readonly [number, bigint])[] = [];
@@ -118,7 +135,8 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
         }
         s = s.add(value);
       }
-      const exponent = a[z] + words[x].length + words[y].length - W.N;
+      const weight = (w: Word): number => w.reduce((sum, s) => sum + weights[s], 0);
+      const exponent = a[z] + weight(words[x]) + weight(words[y]) - weight(w0);
       const coefficient = s.coefficient([['v', exponent]]).toBigInt();
       if (coefficient !== 0n) {
         terms.push([inverse[z], coefficient]);
@@ -126,5 +144,11 @@ export function asymptoticReference(name: 'A2' | 'A3' | 'G2') {
     }
     return terms.sort(([a], [b]) => a - b);
   }
-  return { W, words, a, position, alvis, sourceRevision: kl.source.revision };
+  function leading(x: number, y: number): readonly (readonly [number, bigint])[] {
+    return [...products[x * n + y]]
+      .map(([z, p]) => [z, p.coefficient([['v', a[z]]]).toBigInt()] as const)
+      .filter(([, c]) => c !== 0n)
+      .sort(([a], [b]) => a - b);
+  }
+  return { W, words, a, position, alvis, leading, sourceRevision: kl.source.revision };
 }

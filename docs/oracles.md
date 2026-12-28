@@ -5009,7 +5009,7 @@ The tests also check associativity on every A₂/G₂ basis triple, units
 on all three groups, the C/C′ leading-sign difference, a scaled normalized
 variable and independently scaled product components. A cell block's
 central unit is checked on its members. Invalid parents, nonintegral
-scalars, unsupported connected unequal weights and the finite product
+scalars, noncertified higher-rank unequal weights and the finite product
 budget are rejected.
 
 Native G₂ a/A arrays and both ordered virtual-character vectors at a
@@ -5020,10 +5020,37 @@ coefficient in a product with 2⁶⁰ rows, without enumerating that group.
 These are source comparisons and structural checks, not new Julia
 execution or independent verification of every supported large group.
 
+`test/hecke-asymptotic-unequal.test.ts` additionally compares all 768
+ordered products in the seven committed unequal B₂/G₂ KL/action cases,
+plus all 64 equal B₂ products. The independent adapter multiplies literal
+C′ expansions in the literal regular generator matrices before extracting
+the exact maximum. It does not apply the equal-parameter Alvis algorithm
+to unequal weights or call the production KL implementation.
+
+For each strict chamber and generator orientation,
+`DihedralAsymptoticReference.ts` uses the closed dihedral C′ formulas
+of Lusztig §§7.3–7.6 with separate u=v^small and d=v^(large−small).
+Every output support has a dominating exponent pair. The tests verify
+that certificate over both indeterminates before any specialization,
+establishing all positive weights in the chamber. Additional one-variable
+formal substitutions check the public implementation, including weights
+100 and 101. These are exact Laurent comparisons, not sampled q values.
+
+The unequal tests check signed full and cell units, central block
+projections, every B₂/G₂ basis associativity triple at weights [2,1],
+and all products in an unequal B₂/equal A₁ tensor. Independent normalized
+character traces use reflection eigenvalues and Cayley–Hamilton; their
+Schur elements come from character orthogonality. All native a/A values,
+least Schur coefficients and both vectors on every reduced group word
+are checked in the eight selected cases, in standard and normalized
+realizations. Explicit G₂ checks preserve the cubic determinant-root
+preference and its ordered row changes. Interleaved product frames and
+the sign-tensor identity A_w(E)=ca_w(E tensor sign) are tested exactly.
+
 `npm run test:hecke-asymptotic-package` checks the installed root, Hecke
 and dedicated entries, exact arithmetic, public declarations, a/A rows
 and native virtual vectors. A Node ESM load-hook consumer checks that the
-narrow entry and a type-A character request leave unrelated family data
+narrow entry and type-A/G₂ character requests leave unrelated family data
 and matrix providers unloaded. The [guide](hecke-asymptotic.md) supplies
 executable package examples and precise parameter/resource domains.
 

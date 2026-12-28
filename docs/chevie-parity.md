@@ -21,16 +21,16 @@ Jordan class of a finite reductive group.
 
 ## Hecke algebra, bases and cells
 
-| Chevie.jl operation                              | Existing TsChevie implementation                                                                             | Remaining public API                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion would extend the pinned source                                  |
-| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights     | Multivariate ordered weight groups                                                      |
-| `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients                                  |
-| `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                        | Implemented on the positive one-variable weight domain                                  |
-| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                                                     |
-| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                               | Same finite enumeration and weight domain as the cells                                  |
-| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges                                         |
-| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)     | J and named vectors: equal weights per component; weighted Schur endpoints are separate |
+| Chevie.jl operation                              | Existing TsChevie implementation                                                                             | Remaining public API                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion would extend the pinned source                                                                   |
+| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights     | Multivariate ordered weight groups                                                                                       |
+| `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients                                                                   |
+| `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                        | Implemented on the positive one-variable weight domain                                                                   |
+| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                                                                                      |
+| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                               | Same finite enumeration and weight domain as the cells                                                                   |
+| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges                                                                          |
+| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)     | J and weighted vectors: equal-weight or rank-two factors, with signed units; other weighted Schur endpoints are separate |
 
 The source comparisons and focused checks linked from the guides verify the
 stated operations and normalizations. This inventory does not infer coverage
@@ -121,11 +121,12 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Extend the [asymptotic facade](hecke-asymptotic.md) to additional certified
-   unequal-parameter cases, J character tables/representations and the Lusztig
-   homomorphism. The finite equal-parameter core computes exact a(z), all
-   leading constants, units and cell blocks within an explicit product budget.
-   Large-rank specialized algorithms remain separate from this finite scan.
+1. Continue the [asymptotic facade](hecke-asymptotic.md) with J character
+   tables/representations and the Lusztig homomorphism. The finite core now
+   includes every positive B₂/G₂ chamber and tensor products, with exact
+   a(z), leading constants, signed units and cell blocks. Higher-rank unequal
+   admission needs explicit theory and validation; F₄'s theory is known,
+   while its full finite scan and specialized algorithms remain separate.
 2. Assess arbitrary-sum inversion with explicit coefficient-ring, unit and
    resource contracts. The current single-term inverse remains available;
    the general operation would extend the pinned source.

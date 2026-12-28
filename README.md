@@ -58,7 +58,8 @@ q^3; q^2 + q; 1
 | `tschevie/hecke/cosets`         | [Generic coset traces and sparse preferred intertwiners](docs/hecke-cosets.md)                                                                                     |
 
 The [asymptotic entry](docs/hecke-asymptotic.md), `tschevie/hecke/asymptotic`,
-provides finite based rings, a/A invariants and leading-character vectors.
+provides finite asymptotic rings, a/A invariants and leading-character vectors,
+including signed units and every positive B₂/G₂ weight chamber.
 
 ## Find a character value
 

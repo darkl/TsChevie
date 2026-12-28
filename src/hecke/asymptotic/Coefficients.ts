@@ -27,14 +27,17 @@ export function laurentBounds(value: P, variable: string): Bounds {
     leading: value.coefficient([[variable, degree]]),
   };
 }
-/** Tensor products may have independent positive scales on their components.
- * Connected unequal weights need additional theory and are guarded separately. */
-export function requireComponentwiseEqual(basis: KazhdanLusztigBasis, operation: string): void {
+/** Certified factors: finite equal-parameter components and positive dihedral
+ * weights (Geck, 0711.2522, Proposition 5.1). Products inherit P1-P15. */
+export function requireAsymptoticDomain(basis: KazhdanLusztigBasis, operation: string): void {
   if (
-    basis.algebra.group.cartantype.some(([, frame]) =>
-      frame.some((s) => basis.weights[s] !== basis.weights[frame[0]]),
+    basis.algebra.group.cartantype.some(
+      ([, frame]) =>
+        frame.length > 2 && frame.some((s) => basis.weights[s] !== basis.weights[frame[0]]),
     )
   ) {
-    throw new RangeError(operation + ' requires equal weights within each irreducible component');
+    throw new RangeError(
+      operation + ' requires equal weights or a certified rank-two component on each factor',
+    );
   }
 }

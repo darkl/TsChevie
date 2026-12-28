@@ -262,10 +262,10 @@ semantics, preferred normalizations, root choices and supported domains.
 
 ## Asymptotic Hecke computation
 
-`hecke/asymptotic/` separates the finite based-ring computation from
+`hecke/asymptotic/` separates the finite asymptotic-ring computation from
 indexed character data. `Structure.ts` scans the existing C′ products
 for exact maximum degrees and leading coefficients. `Algebra.ts`
-exposes the based ring, distinguished unit and two-sided blocks;
+exposes the asymptotic ring, distinguished unit and two-sided blocks;
 `Element.ts` keeps sparse integral coordinates and parent checks.
 
 `Characters.ts` obtains native a/A endpoints from the existing
@@ -273,7 +273,8 @@ single-row Schur formulas in `Schur.ts`. Its named virtual-character
 vectors request the existing generic trace reducer only when used.
 `Factory.ts` keeps that character-data branch behind an asynchronous
 public entry. `Coefficients.ts` shares one-variable endpoint checks and
-the componentwise equal-weight domain guard without importing tables.
+the equal-weight/positive-dihedral factor certificate without importing tables.
+Signed distinguished coefficients are retained in full and cell-block units.
 The [guide](hecke-asymptotic.md) distinguishes element a-values,
 character endpoints and virtual-character vectors.
 

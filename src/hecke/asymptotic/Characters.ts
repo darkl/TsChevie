@@ -11,7 +11,7 @@ import type { WeylTableIndex } from '../weyl/Types.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import type { HeckeCosetTable } from '../cosets/Types.js';
 import { indexedSchur } from './Schur.js';
-import { laurentBounds, requireComponentwiseEqual } from './Coefficients.js';
+import { laurentBounds, requireAsymptoticDomain } from './Coefficients.js';
 import type {
   HeckeCharacterAsymptotics,
   HeckeCharacterAsymptoticsOptions,
@@ -65,7 +65,7 @@ export async function characterAsymptotics(
     })());
   }
   async function virtual(input: Word, kind: 'a' | 'A'): Promise<LusztigVirtualCharacter> {
-    requireComponentwiseEqual(basis, 'Lusztig virtual characters');
+    requireAsymptoticDomain(basis, 'Lusztig virtual characters');
     const word = standardBasisWord(basis.algebra.group, input),
       weight = basis.weight(word);
     const table = await traceTable(),

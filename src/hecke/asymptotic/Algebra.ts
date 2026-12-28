@@ -1,4 +1,4 @@
-// The finite equal-parameter based ring, in the positive C-prime convention.
+// The finite certified asymptotic ring, in the C-prime convention.
 // See MIT Chevie.jl KL.jl:1110–1215 and the normalization in docs/hecke-asymptotic.md.
 import type { Word } from '../../coxeter/Coxeter.js';
 import { integer } from '../../algebra/Rational.js';
@@ -14,9 +14,9 @@ import type {
   AsymptoticScalar,
 } from './Types.js';
 
-/** Finite crystallographic J from existing C-prime products. Equal positive
- * weights are required within each irreducible component; independent component
- * scales give the same tensor-product based ring. No unequal conjecture is used. */
+/** Finite crystallographic J from existing C-prime products. Each component
+ * has equal positive weights or rank at most two. The unequal dihedral theorem
+ * and equal-parameter theorem certify their tensor products; no conjecture is used. */
 export class AsymptoticHeckeAlgebra {
   readonly cells: KazhdanLusztigCells;
   readonly words: readonly Word[];
@@ -65,13 +65,11 @@ export class AsymptoticHeckeAlgebra {
   element(terms: readonly AsymptoticTermInput[]): AsymptoticHeckeElement {
     return new AsymptoticHeckeElement(this, terms);
   }
-  /** The full unit is the sum of distinguished involutions with positive signs. */
+  /** Full unit: sum of n_d t_d, with signed distinguished coefficients n_d=±1. */
   get one(): AsymptoticHeckeElement {
-    return (this.#one ??= this.element(
-      this.#structure.state.distinguished.map((word) => ({ word, coefficient: 1n })),
-    ));
+    return (this.#one ??= this.element(this.#structure.state.distinguished));
   }
-  /** Integer multiple of the full distinguished-involution unit. */
+  /** Integer multiple of the full signed distinguished-involution unit. */
   scalar(coefficient: AsymptoticScalar): AsymptoticHeckeElement {
     const n = integer(coefficient);
     if (n === 0n) {
@@ -87,12 +85,12 @@ export class AsymptoticHeckeAlgebra {
       throw new Error('The certified a-function must be constant on this cell');
     }
     const set = new Set(words.map((w) => this.wordIndex(w)));
-    const unit = this.#structure.state.distinguished.filter((w) => set.has(this.wordIndex(w)));
+    const unit = this.#structure.state.distinguished.filter((t) => set.has(this.wordIndex(t.word)));
     return Object.freeze({
       algebra: this,
       words,
       a,
-      one: this.element(unit.map((word) => ({ word, coefficient: 1n }))),
+      one: this.element(unit),
     });
   }
 }

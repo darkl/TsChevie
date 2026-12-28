@@ -1,10 +1,11 @@
 // Leading C-prime coefficients, with the normalization of MIT Chevie.jl KL.jl.
+// Unequal dihedral certification: Geck, arXiv:0711.2522, Proposition 5.1.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
 import { arrayLength, resourceBound } from '../characters/products/TableIndex.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { AsymptoticTerm, AsymptoticHeckeOptions } from './Types.js';
-import { laurentBounds, requireComponentwiseEqual } from './Coefficients.js';
+import { laurentBounds, requireAsymptoticDomain } from './Coefficients.js';
 
 interface Leading {
   readonly index: number;
@@ -14,7 +15,7 @@ interface Leading {
 interface State {
   readonly a: readonly number[];
   readonly products: readonly (readonly AsymptoticTerm[])[];
-  readonly distinguished: readonly Word[];
+  readonly distinguished: readonly AsymptoticTerm[];
 }
 /** Reuse full KL products; retain only candidate leading coefficients, not an
  * additional table of all Laurent coefficients. The maximum scans every x,y. */
@@ -28,7 +29,7 @@ export class AsymptoticStructure {
     position: (word: Word) => number,
     options: AsymptoticHeckeOptions,
   ) {
-    requireComponentwiseEqual(cells.basis, 'Asymptotic multiplication');
+    requireAsymptoticDomain(cells.basis, 'Asymptotic multiplication');
     const count = BigInt(cells.words.length) ** 2n;
     if (count > resourceBound(options.maximumProducts, 10000n)) {
       throw new RangeError('Asymptotic scan exceeds maximumProducts');
@@ -65,15 +66,19 @@ export class AsymptoticStructure {
           .map((t) => Object.freeze({ word: words[t.index], coefficient: t.coefficient })),
       ),
     );
-    const distinguished = words.filter((word, i) => {
+    const distinguished = words.flatMap((word, i): AsymptoticTerm[] => {
       const bounds = laurentBounds(basis.normalizedCoefficient([], word), basis.variable);
       if (a[i] !== -bounds.degree) {
-        return false;
+        return [];
       }
-      if (this.#position([...word].reverse()) !== i || !bounds.leading.equals(1)) {
-        throw new Error('Invalid distinguished involution in the equal-parameter domain');
+      const coefficient = bounds.leading.toBigInt();
+      if (
+        this.#position([...word].reverse()) !== i ||
+        (coefficient !== 1n && coefficient !== -1n)
+      ) {
+        throw new Error('Invalid signed distinguished involution in the certified domain');
       }
-      return true;
+      return [Object.freeze({ word, coefficient })];
     });
     this.#state = Object.freeze({
       a: Object.freeze(a),

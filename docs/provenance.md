@@ -1749,10 +1749,10 @@ and contributors; `LICENSES/Chevie.jl.txt` remains included.
 
 - [KL.jl, lines 1040–1100](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1040-L1100)
   defines `Lusztigaw` and `LusztigAw` as virtual-character coefficient
-  vectors. They use different powers of v and a length sign on ca*w.
+  vectors. They use different powers of v and a length sign on `ca_w`.
   The native G₂ examples anchor individual ordered rows.
-  The cited definitions are Lusztig, \_Characters of reductive groups
-  over a finite field* (1985), §§5.10.2 and 5.11.6.
+  The cited definitions are Lusztig, _Characters of reductive groups
+  over a finite field_ (1985), §§5.10.2 and 5.11.6.
 - [KL.jl, lines 1110–1215](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L1110-L1215)
   supplies the actual `AsymptoticAlgebra` multiplication algorithm and
   distinguished unit. Its Alvis formula labels an output by the inverse
@@ -1764,11 +1764,21 @@ and contributors; `LICENSES/Chevie.jl.txt` remains included.
   CRM Monograph Series **18** (2003), revised arXiv version (2014),
   §§13–15 and 18.3, gives the a-function, equal-parameter properties
   and associative J-ring with its distinguished unit. The API uses the
-  finite crystallographic equal-parameter theorem, not the unrestricted
-  unequal-parameter conjectures.
+  finite crystallographic equal-parameter theorem and the certified
+  dihedral extension, not unrestricted unequal-parameter conjectures.
+- Geck, [_On Iwahori–Hecke algebras with unequal parameters and Lusztig's
+  isomorphism theorem_](https://arxiv.org/abs/0711.2522), arXiv v4 (2009),
+  Proposition 5.1, proves P1–P15 for every positive dihedral weight function.
+  This certifies B₂/G₂ in both strict chambers and at equal weights.
+  The unit retains n_d=±1 as defined by Lusztig §14.1 and used in §18.3.
+  In particular Lusztig §7.5(e) gives the sign (−1)^(m/2−1) at the
+  larger-generator word of length m−1; the signs differ for m=4 and m=6.
+  The same paper's Proposition 5.2 establishes F₄, whose full asymptotic
+  scan has not been admitted or validated in this slice.
 
 The guide proves the C/C′ sign conversion and the extension to tensor
-factors with independent positive scales. Character a/A endpoints follow
+factors with independent positive scales and certified unequal factors.
+Character a/A endpoints follow
 by taking valuations and degrees of the existing Poincare/Schur ratio.
 It does not infer polynomial generic degrees or positivity for arbitrary
 unequal weights.
@@ -1780,6 +1790,16 @@ KL basis or conversion code. It separately applies the pinned Alvis
 formula; the production implementation instead scans C′ products and
 retains their leading terms. The [validation inventory](oracles.md#asymptotic-hecke-checks)
 records these exact comparisons and their scope.
+
+`test/fixtures/DihedralAsymptoticReference.ts` uses Lusztig §§7.3–7.6
+and the pinned two-variable standard products to certify every leading
+constant over each entire strict B₂/G₂ chamber. It does not run the
+production KL recursion. `DihedralCharactersReference.ts` reconstructs
+normalized traces by Cayley–Hamilton and Schur elements by the exact
+normalized-basis character norm. G₂'s root preference is taken from
+[weylg2.jl, lines 60–96](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L60-L96).
+The weighted ca_w/A_w extraction extends the equal-parameter source
+definitions; it does not assert a positive almost-character interpretation.
 
 ## Preferred ordinary Weyl extensions
 

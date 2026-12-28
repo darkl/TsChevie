@@ -6,17 +6,17 @@ Its character factory loads providers on demand.
 
 Three different quantities use similar names:
 
-| Operation                                | Meaning                                                                         | Current domain                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `J.a(word)`                              | Maximum degree of a C′ structure coefficient ending at that element             | Finite crystallographic groups, equal positive weights within each connected component |
-| `X.row(i).a`, `X.row(i).A`               | Generic-degree endpoints of a native character, obtained from its Schur element | The existing positive integral weighted KL domain and supported Schur providers        |
-| `X.lusztigaw(word)`, `X.lusztigAw(word)` | The virtual-character vectors ca_w and A_w of pinned CHEVIE                     | Equal positive weights within each connected component                                 |
+| Operation                                | Meaning                                                                         | Current domain                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `J.a(word)`                              | Maximum degree of a C′ structure coefficient ending at that element             | Finite crystallographic components with equal positive weights, or any positive rank-two weights |
+| `X.row(i).a`, `X.row(i).A`               | Generic-degree endpoints of a native character, obtained from its Schur element | The existing positive integral weighted KL domain and supported Schur providers                  |
+| `X.lusztigaw(word)`, `X.lusztigAw(word)` | Pinned ca_w/A_w and their weighted leading-trace extensions                     | The same certified component domains as J                                                        |
 
 The vectors are not scalar functions on group elements. Generic Hecke traces,
 ordinary Weyl character values and finite reductive ordinary values retain
 their separate [semantics](chevie-parity.md#three-character-calculations).
 
-## A finite based ring
+## A finite asymptotic ring
 
 ```ts
 import { Coxeter } from 'tschevie/coxeter';
@@ -74,7 +74,7 @@ gamma*(x,y,z) is the coefficient of t\_(z⁻¹); `structureConstants(x,y)`
 returns coefficients of the displayed output word itself.
 The a-values are not inferred from a degree or an assumed cell label.
 
-The positive C′ convention matters. For the native C convention,
+The C′ convention matters; unequal structure constants need not be positive. For the native C convention,
 
 `h^C_(x,y,z) = (−1)^(length(x)+length(y)−length(z)) h^C′_(x,y,z)`.
 
@@ -88,29 +88,69 @@ algorithm.
 For the unit, let Delta(w) be the negative of the highest v-exponent
 in the coefficient of the identity normalized Hecke basis element in
 C′\_w. The distinguished elements satisfy a(w)=Delta(w).
-In the finite equal-parameter domain they are involutions, their
-distinguished coefficient is +1, and
+They are involutions on the certified domains. If n_d is the coefficient
+of v^(−Delta(d)) in that identity coefficient, then
 
-`1_J = sum_(d distinguished) t_d`.
+`1_J = sum_(d distinguished) n_d t_d`, with `n_d = ±1`.
 
-Both the involution and coefficient conditions are checked. In particular,
+Both the involution and signed coefficient conditions are checked.
+Equal-parameter components have n_d=+1. Unequal components can have
+negative signs; `J.one` and `J.cell(word).one` include them. In particular,
 the identity-word basis element t_identity is generally not 1_J.
 
-These ring, unit and cell-block statements use the established finite
-equal-parameter theory: Lusztig, [Hecke algebras with unequal parameters](https://arxiv.org/abs/math/0208154),
-§§13–15 and 18.3. General unequal-parameter properties are not assumed.
+These ring, unit and cell-block statements use Lusztig's established finite
+equal-parameter theory, together with Geck's positive dihedral theorem:
+[0711.2522v4](https://arxiv.org/abs/0711.2522), Proposition 5.1. Lusztig,
+[Hecke algebras with unequal parameters](https://arxiv.org/abs/math/0208154),
+§§13–15 and 18.3, gives the definitions and signed unit. General
+unequal-parameter properties are not assumed.
 The existing default C′ left-cell quotient has the
 [sign-dual convention](hecke-cells.md); its ordinary character labels
 must not be used without that conversion to guess a(z).
 
+## Both strict rank-two chambers
+
+For I₂(m), with m=4 or 6, write a=L(small), b=L(large)>a.
+Let Gamma_w be the sum of v^(L(y)−L(w)) t_y over y≤w in Bruhat order.
+Lusztig's formulas, §§7.3–7.6, give C′\_w=Gamma_w for even length and
+
+`C′_(large,2k+1) = sum_(j=0..k) (−1)^j v^(j(a−b)) Gamma_(large,2k+1−2j)`,
+
+`C′_(small,2k+1) = Gamma_(small,2k+1) + v^(a−b) Gamma_(small,2k−1)`
+
+for odd length below m; the second formula starts at k=1.
+The longest element again has C′\_w=Gamma_w.
+For the large-starting word of length m−1, the identity coefficient's
+highest term comes from j=m/2−1, giving
+
+`Delta = (m/2)b − (m/2−1)a`, `n = (−1)^(m/2−1)`.
+
+It is distinguished. Its unit coefficient is therefore **−1 in B₂** and
+**+1 in G₂**. This follows directly from the coefficient definition;
+one must not use a uniform minus sign for both ranks. For example,
+with B₂ weights [2,1], `J.one.coefficient([0,1,0])` is −1n and
+`t_[0,1,0]^2 = −t_[0,1,0]`. The block's unit is −t\_[0,1,0].
+
+There is no ratio cutoff. To certify an entire strict chamber independently,
+the tests use u=v^a and d=v^(b−a) as separate indeterminates, the displayed
+closed basis formulas, and pinned generic T-products. For each output z,
+the union of all product supports has a monomial dominating every other
+one in both exponents. It is therefore the exact maximum for every a>0,
+b−a>0; equality in that degree occurs only at that monomial.
+The two-variable calculation establishes the chamber's a-value and every
+leading constant before any one-variable substitution. Exchanging the
+generators certifies the other strict chamber; equal weights use the
+established equal-parameter theorem.
+
 ## Products and resource bounds
 
-If components have weights d_i times their length functions, the C′
-basis and structure constants factor. Degrees add, and each component's
-maximum can be attained independently, giving
-a(z)=sum_i d_i a_i(z_i). The leading coefficients multiply. Thus J is the
-tensor product of the component based rings even when the d_i differ.
-This explains the componentwise, rather than global, equal-weight guard.
+The C′ basis and structure constants factor over connected components.
+Degrees add and each component's maximum can be attained independently,
+so a(z)=sum_i a_i(z_i). Leading coefficients multiply, as do the signed
+unit coefficients. Thus J is the tensor product of the certified component
+rings. Each component can have its own positive scale, and a rank-two
+component can have independent positive weights. The guard is applied to
+each component; a mixed product does not require a global common weight.
 
 The supplied `KazhdanLusztigCells` first obeys its existing
 `maximumElements` enumeration bound. `AsymptoticHeckeAlgebra` then checks
@@ -167,6 +207,12 @@ including G₂'s equal/cubic preference, follow the existing providers.
 Neither a matrix representation nor a full character vector is constructed
 to select a row.
 
+For equal weights the following vectors are the pinned ca_w and A_w.
+On certified unequal factors the API uses their **weighted leading-trace
+extensions**, with the same displayed extraction formulas. No assertion
+about positive almost characters, or an underlying reductive group,
+is made for those extensions. Negative coefficients are retained.
+
 For a reduced group word w let chi_E(t_w) denote its normalized generic
 trace. The pinned virtual coefficients are
 
@@ -183,18 +229,54 @@ They return indexed vectors with `coefficient(row)` and explicit
 Group words are reduced first, whereas the underlying trace reducer also
 supports arbitrary written T-products.
 
-Independent equal-parameter scales on product factors retain these
-definitions: normalized traces factor and each factor's endpoint bound
+For a strict rank-two chamber the character endpoints are explicit.
+Writing `N=(m/2)(a+b)`, their a-values are 0 for the trivial character,
+N for sign, a for the character negative only on the smaller generator,
+(m/2)b−(m/2−1)a for the one negative only on the larger generator,
+and b for every two-dimensional row. Also `A_E=N−a_(E tensor sign)`.
+For a two-dimensional row, put `c=chi(t_small t_large)`, with c=0 in B₂
+and c=±1 in G₂. Cayley–Hamilton gives
+`tr((ST)^k S)=F_k(c)tr(S)+F_(k−1)(c)tr(T)`, where `F_0=1`, `F_1=c`,
+`F_k=cF_(k−1)−F_(k−2)` and `F_(−1)=0`. Its leading coefficients,
+together with the one-dimensional monomials, determine every weighted
+vector throughout the chamber. In this domain A_w(E)=ca_w(E tensor sign).
+
+For the latter identity, the sign automorphism sends `t_s` to `−t_s^(-1)`.
+In these dihedral models its character is
+`chi_(E tensor sign)(t_w)=(-1)^length(w) chi_E(t_w)(v^(-1))`.
+The character-norm formula for Schur elements then gives
+`s_(E tensor sign)(v)=s_E(v^(-1))`. Taking endpoints proves
+`A_E=N−a_(E tensor sign)`, and extracting the displayed coefficients
+proves the identity between A_w and ca_w. The same assertions factor
+over products. This is a trace identity, without a positivity assertion.
+
+G₂ retains the pinned determinant-root preference: equal determinants
+use that determinant, cubic determinant pairs use the negative square,
+and the remaining monomial fallback has positive coefficient.
+For standard roots and weights [1,2], the two-dimensional ca\_[1,0,1]
+coefficients are [−1,+1] in native row order. They are [+1,−1] at
+weights [1,3]. Normalized roots have determinants −1,−1 and use the
+equal preference, giving [+1,−1] also for weights [1,2]. These are
+ordered root-sensitive generic labels: changing the ambient normalization
+can exchange their ordinary specializations. No silent relabeling occurs.
+
+Certified product factors retain the definitions: normalized traces factor and each factor's endpoint bound
 makes the extremal coefficient multiply. Rank zero has the single
 coefficient 1. The API is generic; it makes no singular-specialization
 irreducibility claim.
 
 ## Scope and validation
 
-Connected unequal-parameter J multiplication and named virtual vectors
-are guarded in this implementation. Known unequal cases need a separate
-certified extension; this is not a statement that every unequal case is
-mathematically open. The exact Schur endpoints remain available there.
+Connected unequal components of rank greater than two remain guarded
+for J and the weighted vectors. This is a software certificate boundary,
+not a claim that those cases are all mathematically open. In particular,
+Geck's Proposition 5.2 establishes P1–P15 for F₄; a full F₄ scan would
+require 1,327,104 ordered products and has not been validated here.
+For arbitrary unequal `B_n` in a chosen one-variable order, this facade
+does not assume P1–P15 or a conjectural equality with a representation-based
+replacement ring. P4/P8 justify its cell blocks, and P2/P3/P5/P6 justify
+the signed distinguished unit. These properties need a valid certificate
+before that domain is admitted. The exact Schur endpoints remain available.
 J character tables, representations, the Lusztig homomorphism and
 large-rank specialized multiplication algorithms remain separate work.
 
@@ -203,7 +285,10 @@ give precise conventions and citations.
 The [validation inventory](oracles.md#asymptotic-hecke-checks) distinguishes
 the existing Julia literal oracles, the independent Alvis calculation and
 the production C′-product calculation. It includes all A₂, A₃ and G₂
-structure constants and explicit native G₂ virtual-character vectors.
+structure constants and explicit native G₂ virtual-character vectors,
+all committed B₂/G₂ unequal leading products, signed block units,
+complete strict-chamber certificates and every reduced-word weighted
+vector in the selected pinned cases.
 
 `npm run test:hecke-asymptotic-package` runs the installed public
 contracts and ESM data-isolation checks. It does not run a browser build.
