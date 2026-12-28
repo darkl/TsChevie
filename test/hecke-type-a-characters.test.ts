@@ -181,7 +181,7 @@ it('supports the trivial group and rejects families awaiting a provider', () => 
   expect(trivial.classWords).toEqual([[]]);
   expect(trivial.value(0, 0).equals(1)).toBe(true);
   for (const W of [
-    new api.Coxeter('E', 6),
+    new api.Coxeter('E', 7),
     new api.Coxeter([
       [2, 0],
       [0, 2],

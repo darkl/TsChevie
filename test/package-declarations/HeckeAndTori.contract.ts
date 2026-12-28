@@ -204,3 +204,20 @@ const semisimpleCyclicFactors: readonly bigint[] = semisimpleTorus.invariants;
 semisimpleCatalog.classes.push(semisimpleClass);
 // @ts-expect-error Torus Smith factors are exact immutable bigints.
 semisimpleTorus.invariants.push(2n);
+const e6HeckeTable = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new Coxeter('E', 6)),
+);
+const e6HeckeRow = e6HeckeTable.rowParameters[0];
+if (e6HeckeRow.family !== 'E6' || e6HeckeRow.kind !== 'character') {
+  throw new Error('Expected native E6 character label');
+}
+const e6Character: import('tschevie/hecke').HeckeE6CharacterParameter = e6HeckeRow;
+const e6Degree: 1 | 6 | 10 | 15 | 20 | 24 | 30 | 60 | 64 | 80 | 81 | 90 = e6Character.degree;
+const e6Column = e6HeckeTable.columnParameters[0];
+if (e6Column.family !== 'E6' || e6Column.kind !== 'class') {
+  throw new Error('Expected native E6 class label');
+}
+const e6Class: import('tschevie').HeckeE6ClassParameter = e6Column;
+const e6Order: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12 = e6Class.order;
+// @ts-expect-error Native E6 character labels are immutable.
+e6Character.bInvariant = 0;

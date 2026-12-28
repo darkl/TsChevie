@@ -14,6 +14,7 @@ import { typeBCharacterProvider } from './TypeBCharacterProvider.js';
 import { typeDCharacterProvider } from './TypeDCharacterProvider.js';
 import { g2CharacterProvider } from './G2CharacterProvider.js';
 import { f4CharacterProvider } from './f4/F4CharacterProvider.js';
+import { e6CharacterProvider } from './e6/E6CharacterProvider.js';
 
 const providers: readonly HeckeCharacterProviderFactory[] = [
   typeACharacterProvider,
@@ -21,6 +22,7 @@ const providers: readonly HeckeCharacterProviderFactory[] = [
   typeDCharacterProvider,
   g2CharacterProvider,
   f4CharacterProvider,
+  e6CharacterProvider,
 ];
 
 function providerFor(
@@ -34,7 +36,7 @@ function providerFor(
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A, type-B/C, type-D, G2 or F4 component, or the trivial group',
+    'Hecke character tables currently support one type-A, type-B/C, type-D, G2, F4 or E6 component, or the trivial group',
   );
 }
 
@@ -46,6 +48,8 @@ function providerFor(
  * an exact root-product choice for its two-dimensional characters. F4 uses
  * native degree/b-invariant/prime labels and polynomial traces in independent
  * long/short ordered root pairs, without a splitting extension.
+ * E6 uses its 25 native degree/b-invariant labels and homogeneous traces
+ * in one common ordered root pair, without a splitting extension.
  * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,
@@ -128,7 +132,8 @@ export class HeckeCharacterTable {
    * as well to retain the native two-dimensional labels.
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
-   * Available for A/B/C/D/G2/F4 and the trivial group.
+   * E6 uses the aligned native cyclotomic products in q=-a/b.
+   * Available for A/B/C/D/G2/F4/E6 and the trivial group.
    * @throws RangeError for an unsupported Schur family, zero/nonmonomial
    * quadratic root, or an invalid/unavailable G2 splitting-ring root.
    */
@@ -177,8 +182,8 @@ export class HeckeCharacterTable {
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
  * Type A uses partitions; B/C and D use bipartitions with D split indices.
- * G2 and F4 use native exceptional labels. G2 needs its exact root-product
- * choice; F4 traces are polynomials in the ordered roots. classWords are minimal
+ * G2, F4 and E6 use native exceptional labels. G2 needs its exact root-product
+ * choice; F4 and E6 traces are polynomials in the ordered roots. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;
  * traces and Schur elements are computed independently on demand.
@@ -209,7 +214,7 @@ export function heckeCharacterTable(
  * Nonzero rational Laurent-monomial roots give exact coefficients, including at q=1.
  * Computes the frozen vector independently of character traces. Retain a
  * HeckeCharacterTable to reuse its cached vector or request individual rows.
- * @param algebra Type-A, type-B/C, type-D, G2 or F4 algebra, or the trivial algebra.
+ * @param algebra Type-A, type-B/C, type-D, G2, F4 or E6 algebra, or the trivial algebra.
  * @param options G2 root-product hint, with the same preferred conventions as character traces.
  * @returns One immutable polynomial per row; vanishing elements remain exact zeros.
  * @throws RangeError for an unsupported family, zero/nonmonomial quadratic root,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { execFileSync, type ExecFileSyncOptionsWithStringEncoding } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -72,84 +73,17 @@ export function checkPackagePaths(paths: readonly string[]): void {
     'dist/hecke/index.d.ts',
     'dist/unipotent/index.js',
     'dist/unipotent/index.d.ts',
-    'docs/classical-theory/elliptic-induction.md',
-    'docs/classical-theory/exceptional-slots.md',
-    'docs/classical-theory/faithful-uniform.md',
-    'docs/classical-theory/graph-values.md',
-    'docs/classical-theory/halfspin-cores.md',
-    'docs/classical-theory/mixtures.md',
-    'docs/classical-theory/ordinary-return.md',
-    'docs/classical-theory/ordinary-sources.md',
-    'docs/classical-theory/orthogonal-graph-pairs.md',
-    'docs/classical-theory/relative-signs.md',
-    'docs/classical-theory/signed-cuspidal.md',
-    'docs/classical-theory/signed-induction.md',
-    'docs/classical-theory/spinor-kernel.md',
-    'docs/classical-theory/staircase-cores.md',
-    'docs/coverage.md',
-    'docs/deligne-lusztig.md',
-    'docs/domino-spin.md',
-    'docs/graph-spin.md',
-    'docs/mixed-spin.md',
-    'docs/orthogonal-spin-return.md',
-    'docs/spin-assembly.md',
-    'docs/spin-character-catalog.md',
-    'docs/spin-class-catalog.md',
-    'docs/spin-class-fusion.md',
-    'docs/central-descent.md',
-    'docs/half-spin.md',
-    'docs/half-spin-classes.md',
-    'docs/quadratic-spin.md',
-    'docs/even-twisted-d-normalization.md',
-    'docs/faithful-spin.md',
-    'docs/green-algorithm.md',
-    'docs/green-values.md',
-    'docs/harish-chandra.md',
-    'docs/hecke-f4.md',
-    'docs/hecke-schur.md',
-    'docs/hecke.md',
-    'docs/icc.md',
-    'docs/mixed-classes.md',
-    'docs/oracles.md',
-    'docs/orthogonal-character-values.md',
-    'docs/orthogonal-line-polar.md',
-    'docs/orthogonal-line-steinberg.md',
-    'docs/orthogonal-outer-exchange.md',
-    'docs/orthogonal-outer-ordinary.md',
-    'docs/orthogonal-polar-duality.md',
-    'docs/orthogonal-similitudes.md',
-    'docs/outer-cuspidal-frobenius.md',
-    'docs/outer-orthogonal-traces.md',
-    'docs/even-outer-classes.md',
-    'docs/outer-principal-comparison.md',
-    'docs/paired-spin.md',
-    'docs/products.md',
-    'docs/projective-symplectic-classes.md',
-    'docs/provenance.md',
-    'docs/root-data.md',
-    'docs/signed-spin-induction.md',
-    'docs/sl3-split-labels.md',
-    'docs/so4-class-signs.md',
-    'docs/so8-minus-class-columns.md',
-    'docs/source-layout.md',
-    'docs/sp18-gelfand-graev-ordering.md',
-    'docs/spin-local-green.md',
-    'docs/split-sl-traces.md',
-    'docs/su3-split-labels.md',
-    'docs/symbolic-deligne-lusztig.md',
-    'docs/symbolic-symplectic.md',
-    'docs/symplectic-character-formulas.md',
-    'docs/symplectic-gelfand-graev-ordering.md',
-    'docs/symplectic-gggr-staircase.md',
-    'docs/testing.md',
-    'docs/torus-intersection.md',
-    'docs/triality-character-values.md',
-    'docs/type-a-character-values.md',
-    'docs/unipotent-characters.md',
-    'docs/unipotent-data.md',
-    'docs/unipotent-mixed-values.md',
-    'docs/unitary-clifford-traces.md',
   ]);
+
+  // The explicit publishing manifest owns the documentation list.
+  const manifest = parseJson(readFileSync(join(repository, 'package.json'), 'utf8'));
+  assert(isJsonObject(manifest) && Array.isArray(manifest.files));
+  for (const entry of manifest.files) {
+    assert(typeof entry === 'string');
+    if (entry.startsWith('docs/')) {
+      required.add(entry);
+    }
+  }
 
   const packed = new Set(paths);
   for (const path of required) {

@@ -1023,3 +1023,10 @@ const evenPrimaryCatalog = values.symplecticClassTypes(data.rootdatum('csp', 6),
 assert.equal(evenPrimaryCatalog.classCount(2), 30n);
 assert.equal(evenPrimaryCatalog.classCount(4), 120n);
 assert.equal(evenPrimaryCatalog.characteristic, 2);
+const exceptionalHecke = hecke.heckeCharacterTable(
+  new hecke.HeckeAlgebra(new core.Coxeter('E', 6), 1),
+);
+assert.equal(exceptionalHecke.family, 'E6');
+assert.equal(exceptionalHecke.value(3, 15).toString(), '4');
+assert.equal(exceptionalHecke.schurElement(3).toString(), '8640');
+assert.deepEqual(exceptionalHecke.classWords[15], [0]);

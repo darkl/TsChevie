@@ -85,6 +85,23 @@ export interface HeckeF4ClassParameter {
   readonly order: 1 | 2 | 3 | 4 | 6 | 8 | 12;
 }
 
+/** Native E6 character label, with degree and minimal fake-degree exponent. */
+export interface HeckeE6CharacterParameter {
+  readonly family: 'E6';
+  readonly kind: 'character';
+  /** Dimension of the corresponding ordinary Weyl character. */
+  readonly degree: 1 | 6 | 10 | 15 | 20 | 24 | 30 | 60 | 64 | 80 | 81 | 90;
+  readonly bInvariant: number;
+}
+
+/** E6 Weyl class, with the exact native T-word lift recorded by the table. */
+export interface HeckeE6ClassParameter {
+  readonly family: 'E6';
+  readonly kind: 'class';
+  readonly name: string;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12;
+}
+
 /** Root choices for exact character traces; other families retain their native conventions. */
 export interface HeckeCharacterTableOptions {
   /**
@@ -94,7 +111,7 @@ export interface HeckeCharacterTableOptions {
    * Choosing the other sign exchanges the two-dimensional rows while their
    * native labels stay fixed. The hint is snapshotted at construction and
    * validated when a two-dimensional trace or Schur element needs it.
-   * Types A/B/C/D/F4 compute their traces without this hint.
+   * Types A/B/C/D/F4/E6 compute their traces without this hint.
    */
   readonly rootProduct?: MultivariateInput;
 }
@@ -107,7 +124,9 @@ export type HeckeCharacterParameter =
   | HeckeG2CharacterParameter
   | HeckeG2ClassParameter
   | HeckeF4CharacterParameter
-  | HeckeF4ClassParameter;
+  | HeckeF4ClassParameter
+  | HeckeE6CharacterParameter
+  | HeckeE6ClassParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */

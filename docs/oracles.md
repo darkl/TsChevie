@@ -4535,3 +4535,19 @@ singular points, identifying the rational marks 2 and 11, respectively.
 See the [independent vector calculation and symbolic signs](orthogonal-character-values.md#ordering-the-two-so10-columns).
 The installed browser test selects a connected SO class, inspects typed
 coefficients and determinant arguments, and retains its two SO orientations.
+
+## E₆ Hecke source coefficients
+
+The checked source fixture in `test/fixtures/hecke-e6-source.json` retains
+all 625 unpooled `Pol` descriptors and 25 expanded Schur polynomials from
+Chevie.jl at `a0a6890387c924be4e12cf6857c9ede87456be10`. It records a
+literal-source extraction, without Julia execution. The generator verifies
+the SHA-256 digests of `weyle6.jl`, `util.jl` and `exceptio.jl`.
+
+The test-side Horner evaluator compares every coefficient with the runtime
+pool in normalized, two-root, Laurent, rational and polynomial cases.
+The two zero-root boundaries are checked separately. Independent checks
+use root matrices for exterior powers, permutation orders and reduced
+lengths, Weyl orthogonality, reflection eigenspace multiplicities and the
+symbolic standard-trace identity. See the [E₆ guide](hecke-e6.md) for
+regeneration and the coefficient domain.

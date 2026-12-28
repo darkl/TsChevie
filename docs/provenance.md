@@ -1352,3 +1352,15 @@ rational return labels, and the coupled unitary residue with and without
 a spinor twist. The height-three inverse Fourier check uses the positive
 B5 Green row in `classical-bc.json`. A separate comparison uses the
 singular-line permutation calculation on repeated mixed primaries.
+
+## E₆ Hecke character table and Schur elements
+
+The E₆ provider adapts the literal trace polynomials, character labels,
+class words and Schur factorizations of MIT Chevie.jl
+[weyle6.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl).
+The table is credited to Meinolf Geck, April 1992. The library credits
+Meinolf Geck and Jean Michel, Copyright (C) 1994–2001 The Chevie Team.
+The existing MIT license and notice are retained. The source-array fixture
+records the revision, SHA-256 digests and literal extraction method.
+The [E₆ guide](hecke-e6.md#reference-and-validation) identifies the source
+functions and independent checks.

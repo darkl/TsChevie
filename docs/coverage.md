@@ -142,6 +142,19 @@ trace against the separate character table. Weighted Weyl enumeration checks
 the four linear rows; group dimensions, paired-frame transport and independent
 lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-root-factor-models).
 
+### E₆ Hecke provider and remaining API inventory
+
+The [E₆ provider](hecke-e6.md) adds all 625 generic trace entries and all
+25 aligned standard-trace Schur elements. The exact source comparison is
+a literal-array extraction at the pinned Chevie.jl revision, with source
+digests and no Julia expression execution. Independent tests establish
+Weyl orthogonality, exterior-power traces, class-word lengths and orders,
+reflection multiplicities and the standard-trace identity symbolically.
+
+The [API inventory](chevie-parity.md) records the remaining Hecke, KL,
+cell and general table operations. It distinguishes those tasks from the
+completed finite reductive ordinary evaluator on its documented domains.
+
 ## Full unitary class catalog
 
 [`unitaryClassTypes`](mixed-classes.md#full-unitary-jordan-families) covers the full
