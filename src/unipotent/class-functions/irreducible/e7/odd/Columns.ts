@@ -5,6 +5,8 @@ import type { OddE7Domain } from './Domains.js';
 import { blockSign, quadraticSystem, quartet } from './QuadraticGreen.js';
 import { oddE7Green } from './Green.js';
 
+type Sign = 1 | -1;
+
 /** Coordinates on the connected return. A column can admit more than one scalar lift. */
 export interface OddE7Column {
   readonly domain: OddE7Domain;
@@ -16,10 +18,15 @@ export interface OddE7Column {
   readonly split: boolean;
   /** Active rational triples in lexicographic order in the local simple frame. */
   readonly triples: readonly (readonly number[])[];
-  /** Half-spin transports needed by the five primitive labels, on the lifting locus. */
+  /** Rational half-spin positions of the five primitive labels, on the lifting locus. */
   readonly halfSpin: 'lifting' | 'nonlifting' | 'both' | undefined;
   /** Central character on the active primitive difference, on the lifting locus. */
   readonly primitiveSector?: 1 | -1;
+  /** Local signs on the first lift, before the central line twist and Green multipliers. */
+  readonly primitiveSigns?: {
+    readonly lifting?: Sign;
+    readonly nonlifting?: Sign;
+  };
   /** Positive powers of the order-three component, starting at the inverse-stable mark. */
   readonly cubic?: 0 | 1 | 2;
   /** Power of the semisimple component from the Coxeter-cell origin in this coset. */
@@ -30,14 +37,38 @@ export interface OddE7Column {
   readonly tripleComparison?: 1 | -1;
 }
 
-function marked(item: OddE7Column, quadratic: 1 | -1): OddE7Column {
+function primitiveMarks(item: OddE7Column, quadratic: Sign) {
+  const position = item.halfSpin;
+  if (position === undefined || item.domain.liftingMultiplicity.isZero) {
+    return {};
+  }
   // The length-three primitive plane of the inducing D₄ has Witt
   // sign k. Shortening both five-chains preserves its determinant.
   const tau = ([1, -1] as const)[Number(item.domain.field.qMod12 % 4 === 3)];
+  // On the common support, s² fixes the first triple and negates
+  // both primitive characters. Elsewhere the first lift is free.
+  if ((item.triples.length !== 0) !== (item.coxeter !== undefined)) {
+    throw new Error('Unexpected intersection of the primitive and triple supports');
+  }
+  const lifting = ([1, 1, -1, -1] as const)[item.coxeter ?? 0];
+  // The connected block swap of §8.4 transports to the nonsquare
+  // rotation translate of the nonlifting reference in type A₇.
+  let nonlifting: Sign = 1;
+  if (position === 'both') {
+    nonlifting = -1;
+  }
+  const primitiveSigns = Object.freeze({
+    ...(position !== 'nonlifting' && { lifting }),
+    ...(position !== 'lifting' && { nonlifting }),
+  });
+  return { primitiveSector: (tau * quadratic) as Sign, primitiveSigns };
+}
+
+function marked(item: OddE7Column, quadratic: Sign): OddE7Column {
   return Object.freeze({
     ...item,
     quadratic,
-    ...(item.halfSpin !== undefined && { primitiveSector: (tau * quadratic) as 1 | -1 }),
+    ...primitiveMarks(item, quadratic),
     ...(item.triples.length === 2 && { tripleComparison: relativeTripleSign(item, quadratic) }),
   });
 }

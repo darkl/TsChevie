@@ -279,35 +279,59 @@ value. Off the following support these five differences vanish.
 | Two regular A₃ factors and A₁ (type 4) | `lifting`                 | The same Spin reference for both tori in A₁                             |
 | A₇ with partition 8 or 44 (type 5)     | `both`                    | The two four-blocks can be fixed or exchanged                           |
 
-Supply `halfSpin` for the first diagonal lift before scalar translation.
-Use the transports of the **same** element to the finite orbits of §4.
-The [half-spin convention](half-spin.md) fixes the reference in each
-position. In `lifting`, give the common sign of the two primitive lines
-of each (5,1) space as `positive` and `negative`. In `nonlifting`, give
-the sign over the quadratic extension as `primitive`. When both occur
-the product of the two signs equals `-primitive`. In each position
-`spinor` is the proper conjugator sign and `lift` is the kernel translate
-(1 or −1). The ambient option `lift` (0 or 1) conjugates the resulting
-class diagonally. A Coxeter index alone does not supply the two transports.
+On the lifting locus the selector returns `primitiveSector` and
+`primitiveSigns`. The sector is $\omega=\tau k$, with $k$ the full
+quadratic mark. A row in the other sector has zero difference.
+Read the signs at the first diagonal lift, before the scalar
+translation, central-line phase and Green factors. Passing
+`lift: 1` negates all of them.
 
-For example, on a regular type 4 representative with the indicated
-positive lifting marks, the difference in the simple group is 2q³.
-Here `c` is the column of that representative in `p`. The supplied
-transport fixes its comparison with the staircase reference.
+- On the regular type 4 product take the first triple positive.
+  For each sector choose the common staircase ordering positive
+  at the first Coxeter index in that sector. The resulting lifting
+  signs at indices 0, 1, 2, 3 are $+,+,-,-$. A step of two preserves
+  the triple and negates both primitive characters.
+- On the other supports there is no active triple. Choose the
+  first lift positive at the lifting position if present, otherwise
+  at the only nonlifting position.
+- On A₇ the two positions are in the same finite orbit. The connected
+  block interchange has trace 8 on the 56 minuscule weights. This
+  distinguishes the lift with the nonsquare rotation translate in
+  the classical comparison. The two signs are therefore $+,-$ on
+  both 8 and 44. The sign of the Green multiplier is separate.
+
+The proofs and the rotation calculation are in §§8.3–8.4 of the
+odd E₇ paper. Geck's Table 7 distinguishes the powers of the Coxeter
+mark. Its entries are identical on the two diagonal lifts at each
+power. Aligning an independently ordered staircase frame therefore
+requires a reference in that frame.
+
+To check such a comparison, supply `halfSpin` with either or both
+applicable positions. Use the [half-spin convention](half-spin.md#one-multiplicity-suffices)
+and one reference for the entire sector. In `lifting` give the common
+primitive sign on each (5,1) space as `positive` and `negative`.
+Their product must be $\omega$. In `nonlifting` give `primitive` over
+the quadratic extension, which must be $-\omega$. In each supplied
+position give the proper conjugator sign `spinor` and the kernel
+translate `lift` (1 or −1). The latter can be omitted if $\omega=1$.
+
+Set `halfSpin.referenceSign` to the sign in that frame at the positive
+Coxeter reference of the sector, defaulting to 1 for an aligned frame.
+Multiply this by `spinor`, by $\omega$ for a negative kernel translate
+and, for a lifting position, by `positive`. The result must equal the
+listed local sign. These inputs only check the chosen first lift.
+
+For example, in the simple group at three the sector of a descending
+row is positive, so its regular difference can contribute only at odd
+Coxeter indices.
 
 ```ts
 import { oddE7Catalog } from 'tschevie';
 
 const p = oddE7Catalog({ form: 'simple', qMod12: 3 });
 const r = p.characters.find((r) => r.label === '32111' && r.constituent === 1)!;
-function positiveDifference(c: (typeof p.columns)[number]) {
-  return r.expression(c, {
-    projection: 'difference',
-    halfSpin: { lifting: { positive: 1, negative: 1, lift: 1, spinor: 1 } },
-  });
-}
-const column = p.columns.find((c) => c.coxeter === 0)!;
-console.log(positiveDifference(column).specialize(3).toBigInt());
+const column = p.columns.find((c) => c.coxeter === 1)!;
+console.log(r.expression(column, { projection: 'difference' }).specialize(3).toBigInt());
 ```
 
 ```text

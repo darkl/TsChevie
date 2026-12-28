@@ -67,6 +67,7 @@ export type OrdinaryE7Return = Pick<
   | 'quadratic'
   | 'tripleComparison'
   | 'primitiveSector'
+  | 'primitiveSigns'
   | 'coxeter'
   | 'cubic'
 > & {
@@ -91,11 +92,9 @@ export type OrdinaryE7Mark =
       };
     };
 
-/** One necessary comparison for an odd E₇ pair. Answer the ID on this selection only. */
+/** A missing part of an optional transport check. Answer the ID on this selection only. */
 export interface OrdinaryE7ComparisonRequest {
-  readonly id:
-    | `lifting.${'positive' | 'negative' | 'spinor' | 'lift'}`
-    | `nonlifting.${'primitive' | 'spinor' | 'lift'}`;
+  readonly id: `lifting.${'positive' | 'spinor' | 'lift'}` | `nonlifting.${'spinor' | 'lift'}`;
   readonly kind: 'e7-lifting' | 'e7-nonlifting';
   readonly position: OrdinaryE7Return;
   readonly choices: readonly number[];
@@ -103,7 +102,7 @@ export interface OrdinaryE7ComparisonRequest {
 
 /** Gauss orientation (positive by default) and the comparisons requested by nextComparison. */
 export interface OrdinaryE7Choices {
-  /** Check the derived comparison of two triples or supply the D₆ primitive positions. */
+  /** Check the comparison of two triples or the D₆ primitive positions. */
   readonly transports?: OddE7Transports;
   /** Compute the simple-image translation on the two actual Lang classes. */
   readonly lang?: OddE7LangTransport;

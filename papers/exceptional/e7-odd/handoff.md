@@ -6,7 +6,8 @@
 [Differences](differences.tex) · [Two active triples](two-triples.md) ·
 [Folded coefficients](moments.tex) ·
 [Residual support](residual.tex) · [D₆ reduction](relative.tex) ·
-[Half-spin evaluation](half.tex) · [Two E₆ comparisons](comparison.tex) ·
+[Half-spin evaluation](half.tex) · [Primitive sectors](primitive-sector.tex) ·
+[Order-four transports](primitive-orientation.tex) · [Two E₆ comparisons](comparison.tex) ·
 [Counts](checks.tex)
 
 Use every odd prime power, with a separate branch at 3. The theory
@@ -100,7 +101,8 @@ different unipotent class.
   [the comparison in §6](two-triples.tex). The relative sign is the
   full parent quadratic mark times $\tau$ for type A and times
   $\tau^{(e+1)/2}$ for a D factor with smaller odd part $e$.
-  The primitive order-four systems retain their own transports.
+  The [primitive order-four comparison](primitive-orientation.tex)
+  uses the Coxeter index as well.
 
 - Use [greenTable and iccTable](../../../docs/green-values.md) with the
   [classical and Spin providers](../../../docs/green-algorithm.md) for
@@ -137,9 +139,11 @@ different unipotent class.
   $\log(\mu)/2+1/4$ modulo one, with $\kappa(\mu)=(-1)^{(q\eta-1)/2}$.
   Match `end` and `dualLift` by equality to $y$ modulo $X_0$,
   retaining orientation. Multiply `lifting` or `nonlifting` by the
-  central-line phase of §8.2. Use the transported `referenceLift`,
-  `spinor` and primitive signs, including the order-eight sign test
-  on the nonlifting coset. The two zero rows use $(J_1\pm J_2)/2$.
+  central-line phase of §8.2. Use $\omega=\tau k$ and the local signs
+  of §§8.3–8.4. The connected block swap in $A_7$ contributes a
+  minus sign before the Green factor. Match any external staircase
+  ordering at the first Coxeter index in the sector.
+  The two zero rows use $(J_1\pm J_2)/2$.
   The order-four eigenspace trace test in §8.2 decides which belongs
   to a named label. It distinguishes them by an odd multiple of $1/2$
   times a unit.

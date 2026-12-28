@@ -29,11 +29,12 @@ export function markedReturn(c: OddE7Column): OrdinaryE7Return {
     ...(coxeter !== undefined && { coxeter }),
     ...(halfSpin !== undefined && { halfSpin }),
     ...(c.primitiveSector !== undefined && { primitiveSector: c.primitiveSector }),
+    ...(c.primitiveSigns !== undefined && { primitiveSigns: c.primitiveSigns }),
   };
 }
 
-// The native induction reads just the comparisons in its support. Lazy access keeps
-// this test in one place, including the independent signs of the two D₆ positions.
+// The native induction reads only checks in its support. Request missing
+// coordinates only when a caller starts an external frame comparison.
 export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySelection): Prepared {
   const { e7 = {}, characterChart = 0, classChart = 0 } = s;
   const { gaussSign = 1 } = e7;
@@ -88,37 +89,72 @@ export function oddE7Value(r: OddE7Character, f: OddE7ClassFamily, s: OrdinarySe
     }
   }
   const signs = [1, -1] as const;
-  // The two positions of a common A₇ column have the same sector.
-  // The quadratic return has the opposite primitive sign.
-  function primitive(): 1 | -1 {
-    if (c.halfSpin !== 'both' || Object.hasOwn(answers, 'nonlifting.primitive')) {
-      return ask(c, 'e7-nonlifting', 'nonlifting.primitive', signs);
-    }
-    return (-ask(c, 'e7-lifting', 'lifting.positive', signs) *
-      ask(c, 'e7-lifting', 'lifting.negative', signs)) as 1 | -1;
+  type Sign = 1 | -1;
+  function supplied(id: string): boolean {
+    return Object.hasOwn(answers, id);
   }
-  const halfSpin: OddE7HalfSpinMarks = {
-    get lifting() {
-      return {
-        positive: ask(c, 'e7-lifting', 'lifting.positive', signs),
-        negative: ask(c, 'e7-lifting', 'lifting.negative', signs),
-        spinor: ask(c, 'e7-lifting', 'lifting.spinor', signs),
-        lift: ask(c, 'e7-lifting', 'lifting.lift', signs),
-      };
-    },
-    get nonlifting() {
-      return {
-        primitive: primitive(),
-        spinor: ask(c, 'e7-nonlifting', 'nonlifting.spinor', signs),
-        lift: ask(c, 'e7-nonlifting', 'nonlifting.lift', signs),
-      };
-    },
-  };
+  function position(name: 'lifting' | 'nonlifting', sector: Sign) {
+    const kind = `e7-${name}` as const;
+    const spinor = ask(c, kind, `${name}.spinor`, signs);
+    const id = `${name}.lift` as const;
+    if (sector === 1 && !supplied(id)) {
+      return { spinor };
+    }
+    return { spinor, lift: ask(c, kind, id, signs) };
+  }
+  function lifting(sector: Sign) {
+    let negative: Sign | undefined, positive: Sign;
+    if (supplied('lifting.negative')) {
+      negative = consume('lifting.negative', signs);
+    }
+    if (negative === undefined || supplied('lifting.positive')) {
+      positive = ask(c, 'e7-lifting', 'lifting.positive', signs);
+    } else {
+      positive = (sector * negative) as Sign;
+    }
+    return {
+      positive,
+      negative: negative ?? ((sector * positive) as Sign),
+      ...position('lifting', sector),
+    };
+  }
+  function comparisons(): OddE7HalfSpinMarks {
+    const sector = c.primitiveSector;
+    if (sector === undefined) {
+      throw new Error('Missing primitive E₇ sector');
+    }
+    const checkLifting = [
+      'lifting.positive',
+      'lifting.negative',
+      'lifting.spinor',
+      'lifting.lift',
+    ].some(supplied);
+    const checkNonlifting = ['nonlifting.primitive', 'nonlifting.spinor', 'nonlifting.lift'].some(
+      supplied,
+    );
+    if (
+      (checkLifting && c.halfSpin === 'nonlifting') ||
+      (checkNonlifting && c.halfSpin === 'lifting')
+    ) {
+      throw new RangeError('The requested E₇ comparison has no such D₆ position');
+    }
+    let primitive = -sector as Sign;
+    if (supplied('nonlifting.primitive')) {
+      primitive = consume('nonlifting.primitive', signs);
+    }
+    return {
+      ...(supplied('referenceSign') && { referenceSign: consume('referenceSign', signs) }),
+      ...(checkLifting && { lifting: lifting(sector) }),
+      ...(checkNonlifting && { nonlifting: { primitive, ...position('nonlifting', sector) } }),
+    };
+  }
   const expression = r.expression(c, {
     characterChart,
     classChart,
     gaussSign,
-    halfSpin,
+    get halfSpin() {
+      return comparisons();
+    },
     lift: f.lift,
     get tripleComparison() {
       if (c.tripleComparison !== undefined && !Object.hasOwn(answers, 'tripleComparison')) {

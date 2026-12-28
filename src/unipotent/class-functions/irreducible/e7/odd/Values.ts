@@ -26,7 +26,7 @@ export interface OddE7Options {
   readonly gaussSign?: 1 | -1;
   /** Optional consistency check against the relative sign derived from the column. */
   readonly tripleComparison?: 1 | -1;
-  /** Regular (5,1) transports for the primitive fourth-order comparison of §8. */
+  /** Check optional (5,1) transports against the ordered primitive signs of §8. */
   readonly halfSpin?: OddE7HalfSpinMarks;
   /** The parent, its torus projection, or the selected constituent minus its partner. */
   readonly projection?: 'parent' | 'uniform' | 'difference';

@@ -654,9 +654,11 @@ $bm/(2N)$ can change the sign. For instance the trivial connected row
 of the regular embedding at $b=2$ takes value $-1$ on the identity
 return with $m=2$ at $q=5$.
 
-Call `nextComparison(pair)` after choosing charts. Record each answer
-as `pair.e7.answers[request.id]` and repeat until it returns `null`.
-The request gives the relevant return in `position`.
+After choosing charts, a native odd E₇ pair evaluates without further
+comparisons. When checking partial external transports, call
+`nextComparison(pair)`. Record each answer as
+`pair.e7.answers[request.id]` and repeat until it returns `null`.
+The request identifies the relevant return in `position`.
 
 On a fixed split simple-image origin, `translation.bit` gives the computed
 action on the two lifts of `translation.origin`. Zero preserves them and
@@ -672,17 +674,24 @@ and checks the resulting bit. The [twisted conjugacy test](e7-odd.md#rational-cl
 needs the finite action on the component group. The action on simple
 roots alone can lose the translation of the origin.
 
-| Request         | Input                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `e7-lifting`    | Primitive signs on the two six-spaces, spinor sign and kernel translate of the lifting transport.      |
-| `e7-nonlifting` | Primitive sign over the quadratic field, spinor sign and kernel translate of the nonlifting transport. |
+Read `reference.primitiveSector` and `reference.primitiveSigns` for the
+[order-four systems](e7-odd.md#primitive-order-four-differences) on
+the lifting locus. The two local signs on A₇ are opposite. They refer
+to the first diagonal lift, before scalar translation. For an optional
+check, supply one or both applicable positions in `pair.e7.answers`.
 
-The two transports can both occur. Give their signs at the first lift
-before the scalar translation. On the common A₇ return, the selector
-derives the quadratic primitive sign as minus the product of the lifting
-signs. An explicit third sign is still checked for agreement. Set `pair.e7.gaussSign` independently to
-reverse the default positive Gauss orientation. See the [comparison
-conventions](e7-odd.md#ordering-a-split-restriction).
+| Position        | Comparison coordinates                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `e7-lifting`    | Give `lifting.positive` or `lifting.negative` and `lifting.spinor`. Their primitive product is fixed by the sector. |
+| `e7-nonlifting` | Give `nonlifting.spinor`. The quadratic-field sign `nonlifting.primitive` is minus the sector.                      |
+
+When the sector is negative, include the kernel sign `lifting.lift`
+or `nonlifting.lift` for each position being checked. Explicit redundant
+signs are checked. Use `answers.referenceSign` for the sign of the
+positive Coxeter reference in an independently ordered staircase
+frame. Its default is 1 for an aligned frame. An inconsistent check
+raises an error. Set `pair.e7.gaussSign` independently to reverse the
+default [Gauss orientation](e7-odd.md#ordering-a-split-restriction).
 
 When [matrix comparisons](#matrix-comparisons) are available, set
 `pair.e7.transports.fieldSize` to $q$. In `transports.lifting` use

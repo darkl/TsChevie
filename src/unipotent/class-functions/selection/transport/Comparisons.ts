@@ -165,8 +165,8 @@ function primitive(data: SpinJordanInput, q: bigint): Sign {
   return signs[0];
 }
 
-/** Apply the two independent D₆ transports before diagonal conjugation.
- * A missing position remains available for the ordinary comparison API. */
+/** Extract optional D₆ comparison data before diagonal conjugation.
+ * Both positions are checked in the same staircase frame. */
 export function e7TransportAnswers(
   data: OddE7Transports,
   residue: number,

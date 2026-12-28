@@ -20,15 +20,18 @@ import type { OddE7Term } from '../Values.js';
 interface Transport {
   /** Proper conjugator sign in the staircase frame. */
   readonly spinor: Sign;
-  /** Kernel translate relative to the positive Spin or half-spin reference. */
-  readonly lift: Sign;
+  /** Kernel translate. Required exactly when the sector is negative. */
+  readonly lift?: Sign;
 }
 
-/** Transport of the regular A₃ pair in the two rational D₆ positions of §8.
+/** Optional checks on the regular A₃ pair in the two rational D₆ positions of §8.
  * Use the marks of the first diagonal lift, before the ambient scalar translate.
  * The two primitive lines of each six-space have the same sign.
  */
 export interface OddE7HalfSpinMarks {
+  /** Sign of the positive Coxeter reference in this sector in the supplied
+   * staircase frame. Omit for a frame aligned with the catalogue. */
+  readonly referenceSign?: Sign;
   /** Rational Spin lift. Give the signs on the two (5,1) spaces. */
   readonly lifting?: Transport & {
     readonly positive: Sign;
@@ -74,25 +77,39 @@ function staircase(tau: Sign, omega: Sign, exchanged: boolean) {
   return value;
 }
 
-function transport(m: OddE7HalfSpinMarks | undefined, exchanged: boolean) {
-  if (exchanged) {
-    const b = m?.nonlifting;
-    if (b === undefined) {
-      throw new RangeError('Supply the nonlifting half-spin transport on the regular A₃ pair');
+function transport(t: Transport, sector: Sign): Sign {
+  if (t.lift === undefined && sector === 1) {
+    return checkedSign(t.spinor, 'Transporter spinor sign');
+  }
+  return spinWeight(t.spinor, checkedSign(t.lift, 'Kernel translate'), sector);
+}
+
+// Compare in one staircase frame for the whole sector, before either
+// the diagonal action or induction. External data cannot reorder a row.
+function checkTransports(c: OddE7Column, sector: Sign, marks: OddE7HalfSpinMarks): void {
+  const { lifting, nonlifting, referenceSign = 1 } = marks;
+  const origin = checkedSign(referenceSign, 'Staircase reference sign');
+  if (lifting === undefined && nonlifting === undefined && marks.referenceSign !== undefined) {
+    throw new RangeError('A staircase reference sign requires a transport');
+  }
+  if (lifting !== undefined) {
+    const positive = checkedSign(lifting.positive, 'Positive-space primitive sign');
+    const negative = checkedSign(lifting.negative, 'Negative-space primitive sign');
+    if (positive * negative !== sector) {
+      throw new RangeError('The lifting primitive signs disagree with the E₇ sector');
     }
-    const omega = -checkedSign(b.primitive, 'Quadratic-extension primitive sign') as Sign;
-    const sign = spinWeight(b.spinor, checkedSign(b.lift, 'Kernel translate'), omega);
-    return { omega, sign };
+    if (origin * positive * transport(lifting, sector) !== c.primitiveSigns?.lifting) {
+      throw new RangeError('The lifting transport disagrees with the first E₇ lift');
+    }
   }
-  const a = m?.lifting;
-  if (a === undefined) {
-    throw new RangeError('Supply the lifting half-spin transport on the regular A₃ pair');
+  if (nonlifting !== undefined) {
+    if (-checkedSign(nonlifting.primitive, 'Quadratic-extension primitive sign') !== sector) {
+      throw new RangeError('The nonlifting primitive sign disagrees with the E₇ sector');
+    }
+    if (origin * transport(nonlifting, sector) !== c.primitiveSigns?.nonlifting) {
+      throw new RangeError('The nonlifting transport disagrees with the first E₇ lift');
+    }
   }
-  const positive = checkedSign(a.positive, 'Positive-space primitive sign');
-  const negative = checkedSign(a.negative, 'Negative-space primitive sign');
-  const omega = (positive * negative) as Sign;
-  const sign = positive * spinWeight(a.spinor, checkedSign(a.lift, 'Kernel translate'), omega);
-  return { omega, sign };
 }
 
 // Ordinary rank-one column, also used on the compressed four-blocks.
@@ -203,27 +220,34 @@ export function primitiveDifference(
   const tau = signs[Number(r.domain.field.qMod12 % 4 === 3)];
   const { eta, axis, returns } = source(r.domain);
   const omega = (eta * tau) as Sign;
+  if (c.primitiveSector === undefined || c.primitiveSigns === undefined) {
+    throw new Error('Missing E₇ primitive mark');
+  }
+  if (marks !== undefined) {
+    checkTransports(c, c.primitiveSector, marks);
+  }
+  if (omega !== c.primitiveSector) {
+    return [];
+  }
   const H = c.domain;
   const target = targetLine(H);
   const free = H.type === 'A3+A3';
-  let sector: Sign | undefined;
   const terms: OddE7Term[] = [];
   for (const delta of returns) {
     if (free && lineSign(H, target) !== delta) {
       continue;
     }
     const { exchanged, green } = local(c, delta, tau);
-    const mark = transport(marks, exchanged);
-    if (sector !== undefined && sector !== mark.omega) {
-      throw new RangeError('The transported primitive signs must describe the same class');
+    let sign = c.primitiveSigns.lifting;
+    if (exchanged) {
+      sign = c.primitiveSigns.nonlifting;
     }
-    sector = mark.omega;
-    if (omega !== sector) {
-      continue;
+    if (sign === undefined) {
+      throw new Error('Missing E₇ staircase position');
     }
     let coefficient = staircase(tau, omega, exchanged)
       .mul(green)
-      .scale(mark.sign * (-1) ** lift);
+      .scale(sign * (-1) ** lift);
     if (returns.length === 2) {
       coefficient = coefficient.scale(half);
       if (delta === -1) {

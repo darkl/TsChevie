@@ -68,7 +68,7 @@ it('orders mixed semisimple restrictions and keeps the fourth-order comparison s
   expect(halves[0]).not.toEqual(halves[1]);
   const zero = rows.find((r) => r.domain.type === 'A5' && r.label === '321')!;
   const special = cover().columns.find((c) => c.coxeter === 0)!;
-  expect(() => zero.expression(special)).toThrow(/half-spin/);
+  expect(zero.expression(special).kind).toBe('irreducible');
   expect(zero.expression(c).kind).toBe('irreducible');
 }, 180000);
 

@@ -13,13 +13,18 @@ import {
 
 type Sign = 1 | -1;
 
-function marks(omega: Sign, spinor: Sign = 1): OddE7HalfSpinMarks {
+function marks(omega: Sign, spinor: Sign = -1): OddE7HalfSpinMarks {
   return {
     lifting: { positive: 1, negative: omega, lift: 1, spinor: 1 },
     nonlifting: { primitive: -omega as Sign, lift: 1, spinor },
   };
 }
-function ordered(r: OddE7Character, c: OddE7Column, halfSpin: OddE7HalfSpinMarks, lift: 0 | 1 = 0) {
+function ordered(
+  r: OddE7Character,
+  c: OddE7Column,
+  halfSpin: OddE7HalfSpinMarks = {},
+  lift: 0 | 1 = 0,
+) {
   return r.expression(c, { projection: 'difference', halfSpin, lift });
 }
 function core(omega: Sign) {
@@ -41,8 +46,6 @@ it.each(branches)(
     const tau = (-1) ** ((qMod12 - 1) / 2);
     for (const form of ['simply-connected', 'simple'] as const) {
       const g = oddE7Catalog({ form, qMod12 });
-      const regular = g.columns.find((c) => c.coxeter === 0)!;
-      const identity = g.columns.find((c) => c.label === '4,11,4+')!;
       const rows = g.characters.filter(zero);
       expect(new Set(rows.map((r) => r.label)).size).toBe(5);
       for (const r of rows) {
@@ -52,24 +55,40 @@ it.each(branches)(
         if (form === 'simple') {
           expect(omega).toBe(1);
         }
-        const m = marks(omega);
+        const j = Number(eta < 0);
+        const regular = g.columns.find((c) => c.coxeter === j)!;
+        const opposite = g.columns.find((c) => c.coxeter === j + 2)!;
+        const other = g.columns.find((c) => c.coxeter === 1 - j)!;
+        const identity = g.columns.find(
+          (c) => c.label.startsWith('4,11,4') && c.quadratic === eta,
+        )!;
         const first = core(omega).scale(r.constituent!);
         const cancels = r.label === '521' || r.label === 'χ23';
-        const delta = ordered(r, regular, m);
+        const delta = ordered(r, regular);
         const sum = Array.from(delta.terms).reduce((a, t) => a.add(t.coefficient), new Value([]));
         expect(sum, r.label).toEqual(first.scale(Number(!cancels)));
-        expect(Array.from(ordered(r, regular, marks(-omega as Sign)).terms)).toHaveLength(0);
+        expect(Array.from(ordered(r, other).terms)).toHaveLength(0);
+        const flipped = Array.from(ordered(r, opposite).terms);
+        expect(flipped).toEqual(
+          Array.from(delta.terms, ({ coefficient, theta }) => ({
+            coefficient: coefficient.scale(-1),
+            theta,
+          })),
+        );
+        expect(() => ordered(r, regular, { lifting: marks(-omega as Sign).lifting! })).toThrow(
+          /sector/,
+        );
         if (d.type === 'A5') {
           expect(Array.from(delta.terms)).toHaveLength(1);
           continue;
         }
         const b = d.defect(size);
         expect((-1) ** b).toBe(omega);
-        const second = ordered(r, identity, m);
+        const second = ordered(r, identity);
         const value = first.shift(Number(cancels));
         expect(second.polynomialValue(size, [b])).toEqual(value);
         expect(second.polynomialValue(size, [b], [size - 1])).toEqual(value.scale(omega));
-        expect(ordered(r, identity, m, 1).polynomialValue(size, [b])).toEqual(value.scale(-1));
+        expect(ordered(r, identity, {}, 1).polynomialValue(size, [b])).toEqual(value.scale(-1));
       }
     }
   },
@@ -81,9 +100,12 @@ it.each([3, 5, 7, 9] as const)(
   (size) => {
     const g = oddE7Catalog({ form: 'simply-connected', qMod12: size });
     const tau = (-1) ** ((size - 1) / 2);
-    const c = g.columns.find((c) => c.domain.type === 'A7' && c.label === '8+')!;
-    const v = g.columns.find((c) => c.domain.type === 'A7' && c.label === '44+')!;
     for (const omega of [1, -1] as const) {
+      const targets = g.columns.filter(
+        (c) => c.domain.type === 'A7' && c.quadratic === tau * omega,
+      );
+      const c = targets.find((c) => c.label.startsWith('8'))!;
+      const v = targets.find((c) => c.label.startsWith('44'))!;
       const mu = new Rational(Number(omega < 0), size - 1);
       const pair = halfSpinCharacter(size, {
         dimension: 12,
@@ -113,21 +135,20 @@ it.each([3, 5, 7, 9] as const)(
           r.domain.dimension === 0 &&
           (-1) ** r.domain.defect(size) === omega,
       )) {
-        // Both J's use the same finite orbit. In A7, exchanging the
-        // two GL4 blocks negates the regular-system Green function.
+        // Both J's use the same finite orbit. The connected swap has
+        // spinor comparison −1, in addition to the Green multiplier.
         const h = [r.domain.defect(size)];
         const first = r.label === '32111' || r.label === 'χ23';
         const unit = r.domain.type === 'A7' ? tau : 1;
         const x = a.scale(unit);
-        expect(ordered(r, c, marks(omega)).polynomialValue(size, h)).toEqual(
-          x.scale(Number(first)),
+        expect(ordered(r, c).polynomialValue(size, h)).toEqual(x.scale(tau * Number(!first)));
+        expect(ordered(r, v).polynomialValue(size, h)).toEqual(
+          x.scale(tau).shift(3 + Number(first)),
         );
-        expect(ordered(r, v, marks(omega)).polynomialValue(size, h)).toEqual(
-          x.shift(3 + Number(!first)),
+        expect(Array.from(ordered(r, v, marks(omega)).terms)).toEqual(
+          Array.from(ordered(r, v).terms),
         );
-        expect(ordered(r, c, marks(omega, -1)).polynomialValue(size, h)).toEqual(
-          x.scale(tau * Number(!first)),
-        );
+        expect(() => ordered(r, c, marks(omega, 1))).toThrow(/nonlifting/);
       }
     }
   },
@@ -141,14 +162,14 @@ it.each(branches)(
     const rows = g.characters.filter(
       (r) => zero(r) && r.domain.type === 'A5' && r.constituent === 1,
     );
-    const marked = g.columns.filter((c) => c.domain.type === 'A3+A3' && c.quadratic === 1);
-    const columns = marked.filter((c) => c.label === '4+' || c.label === '4,4+');
-    expect(columns).toEqual(marked.filter((c) => c.halfSpin !== undefined));
     expect(rows).toHaveLength(4);
-    expect(columns).toHaveLength(4);
     for (const r of rows) {
       const eta = (-1) ** Number(r.domain.centralizer.phi[0] !== 0);
       const omega = (eta * (-1) ** ((qMod12 - 1) / 2)) as Sign;
+      const marked = g.columns.filter((c) => c.domain.type === 'A3+A3' && c.quadratic === eta);
+      const columns = marked.filter((c) => ['4', '4,4'].includes(c.label.slice(0, -1)));
+      expect(columns).toEqual(marked.filter((c) => c.halfSpin !== undefined));
+      expect(columns).toHaveLength(4);
       // The five-root reversal has positive determinant. On its
       // perpendicular plane the determinant is ηδ. In the target
       // exchanging the two odd-rank factors has determinant −1.
@@ -157,19 +178,20 @@ it.each(branches)(
       for (const c of columns) {
         const twist = (-1) ** c.domain.centralizer.twistWord.length;
         const exchange = (-1) ** Number(c.halfSpin === 'nonlifting');
-        const terms = Array.from(ordered(r, c, marks(omega)).terms);
+        const terms = Array.from(ordered(r, c).terms);
         if (delta !== twist * exchange) {
           expect(terms).toHaveLength(0);
           continue;
         }
         active.push(c.halfSpin);
         expect(terms.map((t) => t.coefficient)).toEqual([core(omega), core(omega)]);
-        const translated = ordered(r, c, {
-          lifting: { positive: 1, negative: omega, lift: -1, spinor: 1 },
-          nonlifting: { primitive: -omega as Sign, lift: -1, spinor: 1 },
-        });
+        const reference =
+          c.halfSpin === 'lifting'
+            ? { lifting: { positive: 1, negative: omega, lift: -1, spinor: omega } as const }
+            : { nonlifting: { primitive: -omega as Sign, lift: -1, spinor: omega } as const };
+        const translated = ordered(r, c, reference, 1);
         expect(Array.from(translated.terms)).toEqual(
-          terms.map(({ coefficient, theta }) => ({ coefficient: coefficient.scale(omega), theta })),
+          terms.map(({ coefficient, theta }) => ({ coefficient: coefficient.scale(-1), theta })),
         );
         const [a, b] = terms.map((t) => t.theta.numerator[2][2]);
         expect(a.isZero).toBe(false);
@@ -194,8 +216,8 @@ it('keeps both central-line characters and the two possible rational positions a
   expect(pair).toHaveLength(2);
   const c = pair.find((c) => c.domain.centralizer.twistWord.length === 0)!;
   const other = pair.find((t) => t !== c)!;
-  expect(Array.from(ordered(r, other, marks(1)).terms)).toHaveLength(0);
-  const expression = ordered(r, c, marks(1));
+  expect(Array.from(ordered(r, other).terms)).toHaveLength(0);
+  const expression = ordered(r, c);
   const terms = Array.from(expression.terms);
   expect(terms).toHaveLength(2);
   for (const [i, t] of terms.entries()) {
@@ -215,14 +237,30 @@ it('checks the two transported primitive patterns and keeps parent evaluations i
   const g = oddE7Catalog({ form: 'simply-connected', qMod12: 5 });
   const r = g.characters.find((r) => zero(r) && r.label === 'χ22')!;
   const c = g.columns.find((c) => c.domain.type === 'A7' && c.label === '8+')!;
-  expect(() => r.expression(c)).toThrow(/half-spin/i);
-  expect(() => ordered(r, c, { lifting: marks(1).lifting! })).toThrow(/nonlifting/);
+  expect(r.expression(c).kind).toBe('irreducible');
+  expect(Array.from(ordered(r, c, { lifting: marks(1).lifting! }).terms)).toEqual(
+    Array.from(ordered(r, c).terms),
+  );
   expect(() =>
     ordered(r, c, { lifting: marks(1).lifting!, nonlifting: marks(-1).nonlifting! }),
-  ).toThrow(/primitive/);
+  ).toThrow(/sector/);
+  expect(() => ordered(r, c, { referenceSign: -1 })).toThrow(/reference/);
+  const reversed = {
+    referenceSign: -1,
+    lifting: { positive: 1, negative: 1, lift: 1, spinor: -1 },
+    nonlifting: marks(1, 1).nonlifting!,
+  } as const;
+  expect(Array.from(ordered(r, c, reversed).terms)).toEqual(Array.from(ordered(r, c).terms));
   expect(r.expression(c, { projection: 'parent' }).kind).toBe('parent');
   for (const form of ['regular', 'adjoint'] as const) {
     const a = oddE7Catalog({ form, qMod12: 5 });
+    const outside = a.columns.filter(
+      (x) => x.coxeter !== undefined && x.domain.liftingMultiplicity.isZero,
+    );
+    expect(outside).toHaveLength(4);
+    expect(
+      outside.every((x) => x.primitiveSigns === undefined && x.primitiveSector === undefined),
+    ).toBe(true);
     const row = a.characters.find(
       (r) => r.domain.component !== undefined && r.domain.type === 'E6' && r.label === 'χ22',
     )!;
@@ -233,14 +271,17 @@ it('checks the two transported primitive patterns and keeps parent evaluations i
 
 it('evaluates both individual constituents through the simple-group entry point at three', () => {
   const g = oddE7Catalog({ form: 'simple', qMod12: 3 });
-  const c = g.columns.find((c) => c.coxeter === 0)!;
   const rows = g.characters.filter((r) => zero(r) && r.label === '32111');
   expect(rows).toHaveLength(2);
   for (const r of rows) {
-    // The parent vanishes on all four regular products. Use this
-    // chart to test assembly conditional on the supplied Spin transport.
-    const value = r.expression(c, { halfSpin: marks(1) });
-    expect(value.kind).toBe('irreducible');
-    expect(value.polynomialValue(3)).toEqual(new Value([r.constituent!], 3));
+    // The parent vanishes on all four regular products. Only odd
+    // marks have trivial central sign at q=3.
+    for (const c of g.columns.filter((c) => c.coxeter !== undefined)) {
+      const value = r.expression(c);
+      expect(value.kind).toBe('irreducible');
+      expect(value.polynomialValue(3)).toEqual(
+        new Value([r.constituent! * [0, 1, 0, -1][c.coxeter!]], 3),
+      );
+    }
   }
 }, 180000);

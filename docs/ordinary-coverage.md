@@ -42,16 +42,16 @@ call `row.expression(column, options)` where options are supported, or
 `row.expression(column)`. Keep the domain and its conditions with the
 expression. A uniform projection alone can omit whole character differences.
 
-| Group                                            | Ordinary row and class families               | Branch or comparison                                                                                                                                                                                            |
-| ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [G₂](g2-character-values.md)                     | `splitG2Catalog`                              | Characteristic case and residue modulo three. Include the mixed quadratic and cubic marks.                                                                                                                      |
-| [²G₂](ree-g2.md)                                 | `reeG2Catalog`                                | Parity and torus starts, with the full fixed group at 3.                                                                                                                                                        |
-| [²B₂](suzuki.md)                                 | `suzukiCatalog`                               | Both exponent parities, including the full fixed group at 2. Use the two inverse regular marks and paired cyclic digits on the three tori.                                                                      |
-| [F₄](f4-semisimple.md#ordinary-character-values) | `splitF4OrdinaryCatalog`                      | Retain the signed Levi comparisons, flag, component generators and spin lifts. `splitF4Catalog` gives the underlying semisimple domains.                                                                        |
-| [²F₄](ree-f4.md)                                 | `reeF4Catalog`                                | Both parity branches. `reeF4Boundary()` gives fixed-field values for the full group at 2 and for its Tits subgroup separately.                                                                                  |
-| [E₆ and ²E₆](e6-odd.md)                          | `adjointE6JordanCatalog`, `cubicE6Catalog`    | Graph form, characteristic and residue modulo three. The [central forms](e6-cubic-even.md) include the simple image, algebraic cover and regular embedding.                                                     |
-| [E₇](e7-even.md)                                 | `evenE7Catalog`, [`oddE7Catalog`](e7-odd.md)  | At two both isogenies have the same finite points. In odd characteristic choose one of four forms. A fused class provides `family.column()` and a separate lift. An ordered split can require comparison marks. |
-| [E₈](e8-odd.md)                                  | [`evenE8Catalog`](e8-even.md), `oddE8Catalog` | Powers of two use the residue modulo 15. Odd fields use the residue modulo 60. Keep the actual embedded returns and component exponents.                                                                        |
+| Group                                            | Ordinary row and class families               | Branch or comparison                                                                                                                                                                                    |
+| ------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [G₂](g2-character-values.md)                     | `splitG2Catalog`                              | Characteristic case and residue modulo three. Include the mixed quadratic and cubic marks.                                                                                                              |
+| [²G₂](ree-g2.md)                                 | `reeG2Catalog`                                | Parity and torus starts, with the full fixed group at 3.                                                                                                                                                |
+| [²B₂](suzuki.md)                                 | `suzukiCatalog`                               | Both exponent parities, including the full fixed group at 2. Use the two inverse regular marks and paired cyclic digits on the three tori.                                                              |
+| [F₄](f4-semisimple.md#ordinary-character-values) | `splitF4OrdinaryCatalog`                      | Retain the signed Levi comparisons, flag, component generators and spin lifts. `splitF4Catalog` gives the underlying semisimple domains.                                                                |
+| [²F₄](ree-f4.md)                                 | `reeF4Catalog`                                | Both parity branches. `reeF4Boundary()` gives fixed-field values for the full group at 2 and for its Tits subgroup separately.                                                                          |
+| [E₆ and ²E₆](e6-odd.md)                          | `adjointE6JordanCatalog`, `cubicE6Catalog`    | Graph form, characteristic and residue modulo three. The [central forms](e6-cubic-even.md) include the simple image, algebraic cover and regular embedding.                                             |
+| [E₇](e7-even.md)                                 | `evenE7Catalog`, [`oddE7Catalog`](e7-odd.md)  | At two both isogenies have the same finite points. In odd characteristic choose one of four forms. A fused class provides `family.column()` and a separate lift. Its marks determine the ordered split. |
+| [E₈](e8-odd.md)                                  | [`evenE8Catalog`](e8-even.md), `oddE8Catalog` | Powers of two use the residue modulo 15. Odd fields use the residue modulo 60. Keep the actual embedded returns and component exponents.                                                                |
 
 ## What a caller can share
 
@@ -168,7 +168,9 @@ sum $-(q+1)$ and difference $q^2(q-1)$ in the chosen orientation.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also
-   computed. Fourth-order transports can still require marked inputs.
+   computed. The [fourth-order systems](e7-odd.md#primitive-order-four-differences)
+   use a common staircase ordering in each sector. Comparing an
+   external frame still requires its sign at the designated reference.
    A choice of primitive root, additive character or external generator
    fixes a convention.
 2. Check small-field orbit representatives in each residue branch and

@@ -12,7 +12,6 @@ import {
   q,
   type OrdinarySelection,
   type OrdinaryFamily,
-  type OrdinaryCharacterSelector,
   type OddE7Character,
   type OddE7ClassFamily,
 } from '../src/index.js';
@@ -187,24 +186,31 @@ it('selects the simple-image column intrinsically and checks a supplied Lang com
   }
 }, 180000);
 
-function collect(p: OrdinaryCharacterSelector, s: OrdinarySelection, negative: readonly string[]) {
-  const answers: Record<string, number> = {};
-  const marked = { ...s, e7: { answers } };
-  for (;;) {
-    const request = reload(p.nextComparison(reload(marked)));
-    if (request === null) {
-      break;
+it('uses the Coxeter index, central action and diagonal lift together on the simple image', () => {
+  for (const qMod12 of [3, 5] as const) {
+    const { p, row, column } = picker('simple', qMod12);
+    const r = row((r) => r.label === '32111' && r.constituent === 1);
+    for (const j of [0, 1, 2, 3]) {
+      const supported = j % 2 === Number(qMod12 === 3);
+      const sign = j < 2 ? 1 : -1;
+      for (const lift of [0, 1] as const) {
+        if (!supported && lift === 1) {
+          continue;
+        }
+        const target = column((c) => c.column().coxeter === j && c.lift === lift);
+        expect(target.item.marks).toMatchObject([
+          { reference: { coxeter: j, primitiveSigns: { lifting: sign } } },
+        ]);
+        const s = pair(r.item, target.item);
+        expect(p.nextComparison(s)).toBeNull();
+        const entry = p.specialize(s, { fieldSize: qMod12, character: [0], classCoordinates: [0] });
+        expect(entry).toEqual(
+          exact(new Value([Number(supported) * sign * (-1) ** lift], 3).evaluate(qMod12)),
+        );
+      }
     }
-    expect(Object.hasOwn(answers, request.id)).toBe(false);
-    expect(request.choices).toEqual([1, -1]);
-    let sign = 1;
-    if (negative.includes(request.id)) {
-      sign = -1;
-    }
-    answers[request.id] = sign;
   }
-  return marked;
-}
+}, 180000);
 
 it('keeps the two primitive transports separate from the relative triple comparison', () => {
   const { p, row, column } = picker('simply-connected', 5);
@@ -217,16 +223,36 @@ it('keeps the two primitive transports separate from the relative triple compari
   );
   const { item, c } = column((c) => c.column().halfSpin === 'both' && c.lift === 0);
   const selection = pair(primitive.item, item);
-  const marked = collect(p, selection, []);
-  expect(Object.keys(marked.e7.answers).sort()).toEqual([
-    'lifting.lift',
-    'lifting.negative',
-    'lifting.positive',
-    'lifting.spinor',
-    'nonlifting.lift',
-    'nonlifting.spinor',
+  const oppositeSector = column(
+    (x) => x.column().halfSpin === 'both' && x.column().quadratic === -1 && x.lift === 0,
+  );
+  const negativeSector = pair(primitive.item, oppositeSector.item);
+  const partial = { 'lifting.negative': -1, 'lifting.spinor': 1 };
+  expect(p.nextComparison({ ...negativeSector, e7: { answers: partial } })).toMatchObject({
+    id: 'lifting.lift',
+  });
+  expect(() =>
+    p.expression({ ...negativeSector, e7: { answers: { ...partial, 'lifting.lift': -1 } } }),
+  ).toThrow(/lifting transport/);
+  expect(
+    p.nextComparison({ ...negativeSector, e7: { answers: { ...partial, 'lifting.lift': 1 } } }),
+  ).toBeNull();
+  expect(item.marks).toMatchObject([
+    { reference: { primitiveSector: 1, primitiveSigns: { lifting: 1, nonlifting: -1 } } },
   ]);
-  const value = p.expression(marked, { limit: 2 }).value;
+  expect(p.nextComparison(selection)).toBeNull();
+  const marked = {
+    ...selection,
+    e7: { answers: { 'lifting.positive': 1, 'lifting.spinor': 1, 'nonlifting.spinor': -1 } },
+  };
+  expect(
+    p.nextComparison({ ...selection, e7: { answers: { 'lifting.positive': 1 } } }),
+  ).toMatchObject({ id: 'lifting.spinor' });
+  const value = p.expression(selection, { limit: 2 }).value;
+  expect(p.expression(marked, { limit: 2 }).value).toEqual(value);
+  expect(() => p.expression({ ...selection, e7: { answers: { 'nonlifting.spinor': 1 } } })).toThrow(
+    /nonlifting/,
+  );
   expect(() =>
     p.expression({
       ...selection,
@@ -254,10 +280,15 @@ it('keeps the two primitive transports separate from the relative triple compari
     reference: word,
     actual: word,
   };
+  // A quarter-turn on the final two unit vectors has spinor norm
+  // 2 modulo squares. It fixes each vector of the Clifford word.
+  const rotation = identity.map((r, i) =>
+    r.map((x, j) => (i < 10 ? x : Number(i === 10 && j === 11) - Number(i === 11 && j === 10))),
+  );
   const transports = {
     fieldSize: 5,
     lifting: { positive, negative: positive, transporter },
-    nonlifting: { transporter },
+    nonlifting: { transporter: { ...transporter, matrix: rotation } },
   };
   const derived = { ...selection, e7: { transports } };
   expect(p.nextComparison(derived)).toBeNull();
@@ -276,7 +307,7 @@ it('keeps the two primitive transports separate from the relative triple compari
     lift: 0,
     halfSpin: {
       lifting: { positive: 1, negative: 1, spinor: 1, lift: 1 },
-      nonlifting: { primitive: -1, spinor: 1, lift: 1 },
+      nonlifting: { primitive: -1, spinor: -1, lift: 1 },
     },
   });
   expect(value.terms.nextOffset).toBe(2);
@@ -296,7 +327,7 @@ it('keeps the two primitive transports separate from the relative triple compari
       ...selection,
       e7: { answers: { ...marked.e7.answers, 'nonlifting.primitive': 1 } },
     }),
-  ).toThrow(/same class/);
+  ).toThrow(/sector/);
 
   const folded = row(
     (r) =>
