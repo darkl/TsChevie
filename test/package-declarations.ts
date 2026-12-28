@@ -1,4 +1,5 @@
 // Compile these contracts against both the source tree and the installed npm package.
+import './package-declarations/Browser.contract.js';
 import './package-declarations/CentralAndOuter.contract.js';
 import './package-declarations/ClassicalQuotients.contract.js';
 import './package-declarations/HeckeAndTori.contract.js';

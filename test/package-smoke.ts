@@ -4,6 +4,18 @@ import * as core from 'tschevie/coxeter';
 import * as data from 'tschevie/rootdata';
 import * as values from 'tschevie/unipotent';
 import * as hecke from 'tschevie/hecke';
+import { greenTable as standaloneGreen } from 'tschevie/green';
+import { HeckeAlgebra as standaloneAlgebra } from 'tschevie/hecke/algebra';
+import { ordinarySelectionGroups as groups } from 'tschevie/ordinary/groups';
+import { loadOrdinaryCharacterSelector } from 'tschevie/ordinary';
+assert.equal(api.greenTable, standaloneGreen);
+assert.equal(api.HeckeAlgebra, standaloneAlgebra);
+assert.equal(api.ordinarySelectionGroups, groups);
+const linearGroup = { kind: 'gu', dimension: 2 } as const;
+assert.deepEqual(
+  (await loadOrdinaryCharacterSelector(linearGroup)).classes({ limit: 1 }),
+  api.ordinaryCharacterSelector(linearGroup).classes({ limit: 1 }),
+);
 assert.equal(api.Coxeter, core.Coxeter);
 assert.equal(api.HeckeAlgebra, hecke.HeckeAlgebra);
 assert.equal(api.KazhdanLusztigBasis, hecke.KazhdanLusztigBasis);

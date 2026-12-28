@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { join, resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { isJsonObject, parseJson } from '../test/fixtures/JsonValues.ts';
+import { buildPicker } from './browser/PickerBuild.ts';
 import { readPackageManifest } from './PackageManifest.ts';
 import { repository, withInstalledPackage } from './package-consumer.ts';
 
@@ -22,8 +23,8 @@ async function verifyBrowser(consumer: string): Promise<void> {
       return [name, '/package/' + entry.import.slice(2)];
     }),
   );
-  const modules = new Map<string, string>();
-  for (const [url, file] of [
+  const modules = new Map<string, string | Uint8Array>();
+  const native = [
     ['/smoke.js', 'test/browser-smoke.ts'],
     ['/browser/TrialityOrdinaryCharacters.js', 'test/browser/TrialityOrdinaryCharacters.ts'],
     ['/browser/TrialityCubicCenterCharacters.js', 'test/browser/TrialityCubicCenterCharacters.ts'],
@@ -46,7 +47,17 @@ async function verifyBrowser(consumer: string): Promise<void> {
       '/browser/ProjectiveSymplecticCharacters.js',
       'test/browser/ProjectiveSymplecticCharacters.ts',
     ],
-  ] as const) {
+  ] as const;
+  const picker = process.argv.includes('--picker') ? await buildPicker(consumer) : undefined;
+  let sources: readonly (readonly [string, string])[] = native;
+  if (picker) {
+    sources = [['/smoke.js', 'test/browser/Picker.ts']];
+    imports['tschevie/ordinary'] = '/picker.js';
+    for (const [file, bytes] of picker.assets) {
+      modules.set('/' + file, bytes);
+    }
+  }
+  for (const [url, file] of sources) {
     const source = await readFile(join(repository, file), 'utf8');
     modules.set(
       url,
@@ -64,17 +75,29 @@ async function verifyBrowser(consumer: string): Promise<void> {
 <script type="module">
 try {
   const { runBrowserSmoke } = await import('/smoke.js');
-  const { checks } = runBrowserSmoke();
+  const { checks } = await runBrowserSmoke();
   await fetch('/result', {method:'POST', body:JSON.stringify({ok:true, checks})});
 } catch (error) {
   await fetch('/result', {method:'POST', body:JSON.stringify({ok:false, error:String(error)})});
 }
 </script>`;
+  // Use the server log rather than in-page timing to catch unexpected downloads.
+  const requests: string[] = [];
+  const stages = new Map<string, readonly string[]>();
   let report: (body: string) => void = () => {};
   const result = new Promise<string>((resolveResult) => {
     report = resolveResult;
   });
   const serve = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    if (
+      picker &&
+      request.method === 'POST' &&
+      (request.url === '/listed' || request.url === '/linear')
+    ) {
+      stages.set(request.url, [...requests].sort());
+      response.end('recorded');
+      return;
+    }
     if (request.method === 'POST' && request.url === '/result') {
       let body = '';
       request.setEncoding('utf8');
@@ -93,6 +116,9 @@ try {
       return;
     }
     response.setHeader('Content-Type', 'text/javascript');
+    if (picker && request.url?.endsWith('.js') && request.url !== '/smoke.js') {
+      requests.push(request.url.slice(1));
+    }
     const module = modules.get(request.url ?? '/');
     if (module !== undefined) {
       response.end(module);
@@ -155,7 +181,28 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 89);
+    assert(Array.isArray(output.checks));
+    if (picker) {
+      const { initial, lazy } = picker.report;
+      const linear = [...initial.files, ...lazy.Linear.files].sort();
+      const combined = [...new Set([...linear, ...lazy.RationalTorus.files])].sort();
+      assert.deepEqual(
+        stages.get('/listed'),
+        initial.files,
+        'Eager fetch on menu or invalid request',
+      );
+      assert.deepEqual(stages.get('/linear'), linear, 'Unexpected provider loaded for GL₂');
+      assert.deepEqual(requests.sort(), combined, 'Unexpected or duplicate module fetch');
+      console.log('Packed split-browser checks passed:', output.checks.join(', '));
+      console.log(
+        'Cumulative JS requests after menu, GL₂, torus:',
+        initial.files.length,
+        linear.length,
+        combined.length,
+      );
+      return;
+    }
+    assert(output.checks.length === 89);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);

@@ -157,6 +157,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
+    "build:browser": "npm run build && node scripts/build-browser.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -290,6 +291,7 @@
     "fixtures:coupled-green": "node scripts/generate-coupled-green-fixtures.ts",
     "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts",
     "test:bundle": "node scripts/test-bundle.ts",
+    "test:browser:bundle": "node scripts/test-browser.ts --picker",
     "test:browser": "node scripts/test-browser.ts"
   },
   "devDependencies": {
