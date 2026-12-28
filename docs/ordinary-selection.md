@@ -937,8 +937,10 @@ integrality test at specialization.
 
 Use `spin.leviFrame: 'external'` to request the individual Levi
 comparisons for other origins. Explicit signs and compatible
-geometry take precedence over a default. A residual system on
-the nonlifting coset can still require a transported trace.
+geometry take precedence over a default. On the nonlifting
+half-spin coset the default also compares a nonempty staircase
+with its [calibrated rotation](half-spin.md#transporting-a-staircase).
+The sign changes exactly when the two killed volume indices differ.
 Keep the actual lift and spinor of the class in the selected frame.
 
 ### Maximal two-plane flags
@@ -1214,12 +1216,25 @@ fields the latter fuses image classes under the diagonal action
 (`volume: 0`) and adds a nonlifting coset (`volume: 1`). Omitting `volume`
 includes both. A stable row has two extensions distinguished by their
 `clifford` sign. A pair interchanged by the action induces a single row
-that vanishes on the nonlifting coset. The optional `coveringSign`
-filters rows by their central sign. At two omit these filters.
+that vanishes on the nonlifting coset. At odd characteristic,
+`coveringSign` filters rows by their central sign. Two further
+optional filters select the primary dimensions before expanding
+the free orbits.
+
+- `dualFixedRank` is the total rank of the two orthogonal factors
+  at the roots of the dual multiplier. It ranges from zero through
+  half the dimension. For nonsquare multiplier, Frobenius exchanges
+  the roots and an odd total gives an empty row stream.
+- With `volume: 1`, `fixedDimension` is the dimension of **one**
+  exchanged sign space over $\mathbb F_{q^2}$. Take an even integer
+  from zero through half the dimension. Zero leaves only the free
+  returns, including the order-four primary.
+
+At two omit the coset and central filters and both dimension filters.
 
 The following example selects a staircase row in dimension twelve and
-the negative lift of the $[5,1]$ return. The two filters open the
-faithful central sector and the nonlifting coset directly.
+the negative lift of the order-four $[5,1]$ return. Neither side
+has an orthogonal fixed factor in its semisimple spectrum.
 
 ```ts
 import { ordinaryCharacterSelector } from 'tschevie';
@@ -1232,7 +1247,9 @@ const group = ordinaryCharacterSelector({
   qMod8: 3,
   sector: 'split',
   coveringSign: -1,
+  dualFixedRank: 0,
   volume: 1,
+  fixedDimension: 0,
 });
 const row = group
   .characters()

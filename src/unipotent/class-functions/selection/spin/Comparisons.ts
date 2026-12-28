@@ -423,14 +423,21 @@ export class Comparisons {
   }
 
   /** Compare the local frames in the nonlifting quotient torus. */
-  torus(): HalfSpinTorusMarks {
+  torus(volumeIndex: 0 | 1): HalfSpinTorusMarks {
     return {
       complete: (flag) => this.#triangular({ triangular: flag }, flag, true),
       completeMaximal: (flag) => this.#flag({ maximal: flag }, flag),
       cut: (tuple) => this.#cut(tuple),
       family: (tuple) =>
         this.#select('maximal-family', tuple, signs, this.#tensor?.family(tuple.opposite)),
-      transportTuple: (tuple) => {
+      transportTuple: ({ residualVolume, ...tuple }) => {
+        if (residualVolume !== undefined) {
+          // Reversing the first positive chain takes the two rotation
+          // logarithms to one another up to −2e₁. The conjugating
+          // rotation has nonsquare spinor and fixes the covering lift.
+          const sign = ((-1) ** (residualVolume + volumeIndex)) as Sign;
+          return this.#transport({ torus: tuple }, [], sign, true);
+        }
         // The trace to F_q of a square line over F_{q²} is a plane
         // of nonsquare determinant. Its negative identity lifts with
         // spinor −1, independently of q modulo four.

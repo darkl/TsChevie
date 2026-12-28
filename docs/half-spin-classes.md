@@ -33,7 +33,11 @@ console.log(catalog.halfSpinCounts(quotient).total.evaluate(3).toBigInt());
 ## Choosing a representative
 
 Use `halfSpinFamilies(quotient, volume)` for symbolic classes. Omit
-`volume` to visit both cosets. For each entry of `capacities` require
+`volume` to visit both cosets. On the nonlifting coset an optional
+third argument restricts the dimension of one exchanged space over
+$\mathbb F_{q^2}$ before the free spectrum is expanded. The same
+restriction is the fourth argument to `halfSpinClasses`.
+For each entry of `capacities` require
 `available(q) >= required`. The number of classes is `multiplicity`.
 The product of `centralizerOrder` and `classSize` is `catalog.order()`,
 the order of $M$. In each coset the sum of `multiplicity` times
@@ -267,7 +271,9 @@ unitary unipotent centralizers at their return degrees. There is no
 determinant divisor because the two fixed factors are exchanged.
 
 Above one proper projection use the two signs of the rational
-transporter and of the covering translate. By
+transporter and of the covering translate. For a nonempty
+staircase the [ordered rotation frame](half-spin.md#transporting-a-staircase)
+fixes a common origin. By
 [Proposition 3 and its transfer calculation](classical-theory/spinor-kernel.md#half-spin-classes-including-those-without-a-rational-spin-lift),
 the centralizer changes them by $(-1,+1)$ if a free chain is odd,
 and by $(-a,-1)$ for each odd primitive line of character $a$ on

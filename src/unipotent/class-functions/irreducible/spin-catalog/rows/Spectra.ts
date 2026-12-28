@@ -58,6 +58,14 @@ export function fixedLabels(rank: number, even: boolean): readonly FixedLabel[] 
   return labels;
 }
 
+/** The two multiplier roots are exchanged for nonsquare multiplier.
+ * Their total rank then has even parity, handled by the empty stream. */
+export function checkDualFixedRank(dimension: number, rank?: number): void {
+  if (rank !== undefined && (!Number.isInteger(rank) || rank < 0 || rank > dimension / 2)) {
+    throw new RangeError('The dual fixed rank must be an integer between zero and the group rank');
+  }
+}
+
 interface FixedChoice {
   readonly first: FixedLabel;
   readonly second?: FixedLabel;
@@ -143,8 +151,10 @@ function* frames(
 export function* spinSpectra(
   domain: SpinDomain,
   signs: readonly Sign[],
+  dualFixedRank?: number,
 ): Generator<SpinSpectrum, void, undefined> {
   const { dimension, residue, form } = domain;
+  checkDualFixedRank(dimension, dualFixedRank);
   const rank = Math.floor(dimension / 2);
   const even = dimension % 2 === 0;
   const target = 1 - 2 * Number(form === 'nonsplit');
@@ -162,7 +172,7 @@ export function* spinSpectra(
 
   for (const coveringSign of signs) {
     const oppositeSign = (minus * coveringSign) as Sign;
-    for (let fixed = 0; fixed <= rank; fixed++) {
+    for (let fixed = dualFixedRank ?? 0; fixed <= (dualFixedRank ?? rank); fixed++) {
       for (const choice of fixedChoices(coveringSign, fixed, labels)) {
         const witt = choice.first.witt * (choice.second?.witt ?? 1);
         for (const profile of orbitProfiles(rank - fixed)) {

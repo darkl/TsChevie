@@ -598,3 +598,142 @@ actual scalar of $f_t$ at the transported reference.
 Use the induced regular type A systems on the free factors. This completes
 the evaluation in this pure series, without adding
 a second exceptional slot.
+
+\subsection{Transport of the staircase reference}\label{sec:hc-transport}
+
+The numerator of \eqref{eq:hc-local} compares two origins.
+The class must have one origin for every inducing word, whereas
+the test of Theorem~\ref{thm:hc-test} uses the volume of a
+particular residual quotient. These volumes can have different
+indices even on removing a single pair. We give the comparison
+also for the refinements of Sections~\ref{sec:mix-half}
+and~\ref{sec:assembly}.
+
+Keep odd $q$, the split group of rank $n$ even, and a nonzero
+signed position with a nonempty staircase as above. Write
+\[
+ N=T_k,\qquad n=N+2(m+r+j).
+\]
+Here $m$ is the two-quotient rank of the $x$ partition,
+$r$ is the common orthogonal rank for matching forks (zero
+when absent), and $4j$ is the free dimension. Thus $N$ and $r$
+are even. Take the same root coordinates and ordering of
+chains as in the lifting calculation. On the residual space
+let $R$ be the chosen lift of the simultaneous reflections,
+with primitive signs $1,\omega$ on their positive and
+negative lines respectively. Order the odd lengths as
+$\ell_i=2k-1-4(i-1)>0$, $1\le i\le t$. Orient each
+multiplicity plane so that its rotation coordinate is repeated
+$\ell_i$ times. Put
+\[
+ \gamma=\kappa(-1)\omega,\quad Q=q-\gamma,\quad
+ \tau_b=(1/2,\ldots,1/2)+b e_1,\qquad
+ Y_b=T(\tau_b/Q)R\quad (b=0,1),
+\]
+where $T(x)$ denotes the spin rotation of logarithm $x$,
+taken modulo the even-sum lattice. We specify only semisimple
+parts here. Use the same unipotent on the paired chains.
+
+\begin{prop}\label{prop:hc-transport}
+In lattice $X_\eta$ put
+\[
+ \rho=\eta+n/2,\qquad
+ \eta_0=\begin{cases}
+   \eta+j & r=0,\\
+   0 & r>0,
+ \end{cases}
+ \qquad \rho_0=\eta_0+N/2 \pmod 2 .
+\]
+Use indices in $\{0,1\}$. Take as class origin $Y_\rho$ on the
+residual chains, completed by the ordered chain and regular
+plane conventions of Propositions~\ref{prop:chain-frame}
+and~\ref{prop:tensorframe}. Use $Y_{\rho_0}$ for the
+calibration in $X_{\eta_0}$ on the residual factor. The
+transport multiplier in \eqref{eq:hc-local} is
+\begin{equation}\label{eq:hc-transport}
+                  (-1)^{\rho+\rho_0}.
+\end{equation}
+It is common to all contributing scalar tuples. Keep the
+calibration sign, class marks, flag comparisons and scalar
+characters separately.
+\end{prop}
+
+\begin{proof}
+In rank $d$ the volume of index $b$ has logarithm
+$h_d+b e_1$, with $h_d=(1/2,\ldots,1/2)$. Pairing with
+$h_d+\eta e_1$ gives the killed index $\eta+d/2$ modulo
+two. In the rotation torus the spin lattice is the even-sum
+lattice since every $\ell_i$ is odd. Frobenius acts by
+$q\gamma$. Hence the discrepancy of $Y_b$ is the volume of
+index $b$, since $q\gamma-1=\gamma Q$ and $R$ is rational.
+On each plane a rotation through half the indicated angle
+takes the old positive line to the new one. Its discrepancy
+under $F^2$ acts on that line by
+\[
+   (-1)^{(q+\gamma)/2}=-\omega ,
+\]
+since $(q^2-1)(\tau_b)_i/(2Q)$ is an odd multiple of
+$(q+\gamma)/4$. This gives exactly the primitive square
+classes of Proposition~\ref{prop:hc-core}.
+
+For the class origin, the charge on $W$ determines $k$ as
+in Proposition~\ref{prop:seed-transport}, and the common
+primitive character determines $\omega$. Thus the chosen
+residual chains do not depend on the row. Apply the ordered
+chain completion over $\F_{q^2}$ and its conjugate on $W^F$.
+Changing a proper completion contributes its spinor sign on
+$W$, by the trace calculation following \eqref{eq:hc-local}.
+An ambiguity given by negating one residual chain and its
+conjugate has spinor sign $\omega$ and changes the lift by
+$z$, as in Proposition~\ref{prop:hc-core}. Its joint character
+is one.
+
+The remaining regular planes use the common tensor model.
+On a doubled scalar $a$ use determinant root $a$. At $-1$
+this is the ordered volume of index zero on the four-space.
+The scalar discrepancy on the added planes is the product
+of these volumes, also on a negative return. Indeed signed
+permutations and their Lang corrections are in the lifting
+multiplicity group $\Sp(D)$ of Proposition~\ref{prop:tensorframe}.
+They act trivially on the residual space. This proves that
+the class origin has the required obstruction and that
+permuting the returning planes introduces no further scalar.
+
+For the inducing origin first remove the free dimension
+$4j$. Its lifted volume is the product just used, by the
+determinant root of Section~\ref{sec:assembly}. Thus the
+volume index persists and the lattice index changes by $j$.
+In the matching case put the end on the selected orthogonal
+spaces of Section~\ref{sec:mix-half}. In the selected frame
+the negator exchanges the two $r$-lists and inverts the
+remaining $x$ coordinates. In turns the lists are
+$0,1/2$ and all $x$ coordinates are $1/4$. Subtracting
+$h$ from the negator difference gives integral sum
+$-r-(N+2m)$, even. Thus the matching frame has lattice
+$X_0$ by the component test of Section~\ref{sec:half}.
+Removing the $r$ doubled scalars preserves this index since
+$r$ is even. Finally pairing $x$ with $-x$ in each removed
+pair inverts one coordinate. Each inversion changes the
+volume by $z$ and the rank drops by two, so the resulting
+lattice index stays $\eta_0$. The first marked coordinate
+can be kept on the residual part.
+
+If the two volume indices agree the origins now coincide.
+Otherwise identify the two residual frames by negating the
+first whole positive chain of $R$. This rational improper
+isometry interchanges the volumes. It fixes $R$ in the
+Clifford algebra since the negative volume is an even product
+orthogonal to this chain. It also fixes the unipotent.
+On rotation coordinates it negates the first entry, sending
+$\tau_{\rho_0}$ to $\tau_\rho-2e_1$. As $R$ inverts the
+connected rotation torus, the resulting lift is exactly
+\[
+ T(-e_1/Q)\,Y_\rho\,T(-e_1/Q)^{-1}.
+\]
+The conjugating rotation is rational in the vector group.
+Its lifting discrepancy is $z$ since the first coordinate
+occurs an odd number of times. It therefore has nonsquare
+spinor norm. This proves \eqref{eq:hc-transport}, including
+$Q=2$ where the shift by $-2e_1/Q$ is invisible on vectors
+but equals $z$ in spin.
+\end{proof}

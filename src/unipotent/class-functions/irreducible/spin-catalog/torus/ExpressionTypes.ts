@@ -78,6 +78,8 @@ export interface HalfSpinTorusPosition {
     readonly inverse: boolean;
   }[];
   readonly opposite: boolean;
+  /** Killed volume of the calibrated nonempty staircase, before transport. */
+  readonly residualVolume?: 0 | 1;
   readonly twist?: SpinDominoPosition['twist'];
   readonly refinement?: readonly number[];
   readonly paired?: {

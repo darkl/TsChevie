@@ -127,12 +127,14 @@ export interface SpinCharacterCatalog extends SpinDomain {
    * Multiplicities include central descent. Each stable image member occurs with both extensions.
    * @param quotient Weight-lattice index η for split type D of even rank at least four.
    * @param coveringSign Optional character of the remaining central involution.
+   * @param dualFixedRank Total rank of the orthogonal factors over the algebraic closure.
    * @example
    * const [family] = spinCharacterCatalog(8,3).halfSpinFamilies(0);
    * family.degree.evaluate(3).toString(); // '189540' */
   halfSpinFamilies(
     quotient: 0 | 1,
     coveringSign?: Sign,
+    dualFixedRank?: number,
   ): Generator<HalfSpinRowFamily, void, undefined>;
   /** Enumerate irreducibles on both cosets. Supply a pullback cocycle to name
    * both partners in unequal nonsquare packets. Otherwise the first member
@@ -234,8 +236,9 @@ export function spinCharacterCatalog(
   function* halfSpinFamilies(
     quotient: 0 | 1,
     coveringSign?: Sign,
+    dualFixedRank?: number,
   ): Generator<HalfSpinRowFamily, void, undefined> {
-    yield* fullFamilies(domain, quotientData(kernels, quotient), coveringSign);
+    yield* fullFamilies(domain, quotientData(kernels, quotient), coveringSign, dualFixedRank);
   }
 
   function* halfSpinRows(

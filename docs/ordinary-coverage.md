@@ -216,8 +216,10 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
    in the ordered residual frame. Mixed vector rows
    also use the [chain subgroup](mixed-spin.md#later-primitive-signs).
    Faithful unequal D pairs carry their [native diagonal index](spin-assembly.md#matching-unequal-nonsquare-returns).
-   A residual trace on the nonlifting coset can still require
-   a separate comparison.
+   On a nonlifting half-spin class the [staircase comparison](half-spin.md#transporting-a-staircase)
+   uses the killed volumes of the class and the calibrated residual
+   quotient. The ordered frame leaves the class spinor and lift as
+   rational labels modulo their joint stabilizer.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also

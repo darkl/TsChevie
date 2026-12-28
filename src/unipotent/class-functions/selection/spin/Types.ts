@@ -69,8 +69,8 @@ interface OddSpinBranch {
   readonly sector?: 'all' | 'split' | 'unsplit';
 }
 
-/** A finite central image or the full rational half-spin group. The two
- * optional filters on the full quotient open independent native streams. */
+/** A finite central image or the full rational half-spin group. The
+ * optional filters on the full quotient open native substreams. */
 export type SelectionSpinGroup =
   | (SpinTarget & (OddSpinBranch | { readonly characteristic: 2 }))
   | (HalfSpinFrame & {
@@ -83,8 +83,12 @@ export type SelectionSpinGroup =
         readonly kind: 'half-spin';
         /** Zero for the fused image and one for the nonlifting coset. */
         readonly volume?: 0 | 1;
+        /** Dimension of one exchanged sign space over F_{q²}, for volume one only. */
+        readonly fixedDimension?: number;
         /** Central sign of the row on the surviving covering involution. */
         readonly coveringSign?: Sign;
+        /** Total dual orthogonal rank at the two roots of the multiplier. */
+        readonly dualFixedRank?: number;
       });
 
 /** Marks on a comparison in a local position, with large integer and

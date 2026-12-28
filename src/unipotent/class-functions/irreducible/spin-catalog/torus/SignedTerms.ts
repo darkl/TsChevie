@@ -19,6 +19,7 @@ import { staircaseReturn } from '../../half-spin/HalfSpinStaircase.js';
 import { forkBranching, forkWeights } from '../../half-spin-forks/HalfSpinBranching.js';
 import { checkedSign } from '../../signed/SignedSpinDomain.js';
 import type { Sign } from '../../signed/SignedSpinTypes.js';
+import { dualVolumeIndex } from '../../spin-central/SpinCentre.js';
 import { exchangeSpectrum, type ExchangeSpectrum } from '../../spin-exchange/ExchangeSpectrum.js';
 import { staircaseShape } from '../../staircase/StaircaseOrder.js';
 import type { HalfSpinNonliftingFamily } from '../half-spin/ClassTypes.js';
@@ -159,6 +160,8 @@ function refined(ctx: Context): HalfSpinTorusTerm[] {
     }
   }
   const seed = target?.start.size ?? 0;
+  // Matching forks put the oriented end on the prefix. Without one,
+  // deleting free four-spaces preserves the volume and shifts the lattice.
   let eta: 0 | 1 = 0;
   if (r === 0) {
     eta = ((ctx.quotient + spectrum.rows.reduce((a, b) => a + b.degree * b.size, 0)) % 2) as 0 | 1;
@@ -198,7 +201,12 @@ function refined(ctx: Context): HalfSpinTorusTerm[] {
           }
           if (relativeRank > 0 || r > 0 || p.paired) {
             value = value.scale(
-              transport(marks, { ...tuple, scalars: p.scalars, opposite: false }),
+              transport(marks, {
+                ...tuple,
+                scalars: p.scalars,
+                opposite: false,
+                residualVolume: dualVolumeIndex(2 * seed, eta),
+              }),
             );
           }
         } else {

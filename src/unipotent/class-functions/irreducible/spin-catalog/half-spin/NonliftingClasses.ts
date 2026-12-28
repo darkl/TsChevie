@@ -83,13 +83,36 @@ interface Transfer {
   readonly vectorOrder: LaurentPolynomial;
 }
 
+/** Validate a restriction on the dimension of one of the two exchanged spaces. */
+export function checkFixedDimension(
+  dimension: number,
+  volume?: 0 | 1,
+  fixedDimension?: number,
+): void {
+  if (fixedDimension === undefined) {
+    return;
+  }
+  if (volume !== 1) {
+    throw new RangeError('A fixed dimension requires the nonlifting coset');
+  }
+  if (
+    !Number.isInteger(fixedDimension) ||
+    fixedDimension % 2 !== 0 ||
+    fixedDimension < 0 ||
+    fixedDimension > dimension / 2
+  ) {
+    throw new RangeError('The fixed dimension must be even, from zero to half the dimension');
+  }
+}
+
 /** The normalized negative-Frobenius spectrum before taking a central quotient. */
 export function* transferredSpectra(
   domain: SpinDomain,
   quotient: boolean,
+  fixedDimension?: number,
 ): Generator<Transfer, void, undefined> {
   const rank = domain.dimension / 2;
-  for (let m = 0; m <= rank; m += 2) {
+  for (let m = fixedDimension ?? 0; m <= (fixedDimension ?? rank); m += 2) {
     for (const { oppositeSize, coordinates, order } of orbitProfiles(rank - m)) {
       if (quotient && order < 0) {
         continue;
@@ -136,7 +159,7 @@ export function* transferredSpectra(
   }
 }
 
-function* spectra(domain: SpinDomain) {
+function* spectra(domain: SpinDomain, fixedDimension?: number) {
   const rank = domain.dimension / 2;
   for (const {
     profile,
@@ -148,7 +171,7 @@ function* spectra(domain: SpinDomain) {
     oppositeSize,
     volume,
     vectorOrder,
-  } of transferredSpectra(domain, true)) {
+  } of transferredSpectra(domain, true, fixedDimension)) {
     const { coordinates } = profile;
     let negation: Negation = 'distinct';
     if (order === 0) {
@@ -187,9 +210,10 @@ export function* nonliftingFamilies(
   domain: SpinDomain,
   kernel: HalfSpinKernel,
   order: RationalLaurentPolynomial,
+  fixedDimension?: number,
 ): Generator<HalfSpinNonliftingFamily, void, undefined> {
   const { quotient, volumeIndex } = kernel;
-  for (const { volume, representatives, data } of spectra(domain)) {
+  for (const { volume, representatives, data } of spectra(domain, fixedDimension)) {
     const orientation = { offset: (volume.offset + volumeIndex) % 2, weights: volume.weights };
     const classSize = valueQuotient([order], data.centralizerOrder);
     for (const marks of representatives) {

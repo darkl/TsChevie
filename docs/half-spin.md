@@ -181,6 +181,40 @@ $C_m$, including the regular twist denominator. The residual ratio
 is the sign from the following test times $2^{1-t/2}$, with
 $t=\lceil k/2\rceil$. The matching inversion phases cancel.
 
+### Transporting a staircase
+
+The [ordinary selector](ordinary-selection.md#returning-planes) uses
+the same ordered class for every row. Write $n=N+2(m+r+j)$, where
+$N=k(k+1)/2>0$ is the residual rank, $m$ the size of the
+two-quotient, $r$ the common orthogonal rank of matching forks
+(zero if absent), and $4j$ the free dimension. Reduce indices
+modulo two. The ambient killed volume has index $\rho=\eta+n/2$.
+The residual calibration uses $\eta_0=\eta+j$ without forks and
+$\eta_0=0$ with matching forks. Its volume has index
+$\rho_0=\eta_0+N/2$. The common transport sign is
+
+$$
+  (-1)^{\rho+\rho_0}.
+$$
+
+In the [rotation convention](#one-multiplicity-suffices) the class
+uses $\tau_\rho r_*$ on the residual chains, where $r_*$ denotes
+the simultaneous reflection and $\tau_b$ has rotation logarithm
+$(h_t+b e_1)/Q$. The induction uses $\tau_{\rho_0}r_*$.
+For unequal indices reverse the first positive chain. The logarithms
+then differ by $-2e_1/Q$. Conjugation by the rotation $-e_1/Q$
+realizes this difference on the lifts and has nonsquare spinor
+norm. When $Q=2$ the change is exactly the covering involution.
+See Proposition 13.5 in `papers/odd/spin/spin.pdf`.
+
+Thus a single removed $x$ pair changes the sign, while a free
+four-space alone preserves it. A matching prefix of rank two
+with $m=j=0$ gives $(-1)^\eta$. The lower-level quotient-torus
+callback receives `residualVolume` for these comparisons. Give
+an independent transport when using a different Levi origin.
+The rotation test, scalar phases and class marks still enter
+the value separately.
+
 ## Matching orthogonal forks
 
 For square multiplier use `halfSpinForkCharacter(q, label)` when

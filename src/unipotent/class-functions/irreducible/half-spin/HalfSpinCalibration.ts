@@ -5,6 +5,7 @@ import { Rational } from '../../../../algebra/Rational.js';
 import { triangularSpace } from '../elliptic/TriangularTargets.js';
 import { quadraticSigns } from '../signed/SignedSpinDomain.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+import { dualVolumeIndex } from '../spin-central/SpinCentre.js';
 import type { SpinFieldResidue } from '../spin-packets/PacketShape.js';
 import { staircaseCentralizer } from '../staircase/StaircaseOrder.js';
 import { rotationGreen, type RotationBlock } from './RotationGreen.js';
@@ -31,7 +32,7 @@ interface Sector {
   readonly field: bigint;
   readonly core: number;
   readonly omega: Sign;
-  readonly eta: number;
+  readonly eta: 0 | 1;
 }
 
 const cache = new Map<string, readonly [Polynomial, Polynomial]>();
@@ -169,7 +170,7 @@ export function rotationPolynomial(
   residue: SpinFieldResidue,
 ) {
   const space = triangularSpace(core, 0);
-  const rho = (eta + (core * (core + 1)) / 4) % 2;
+  const rho = dualVolumeIndex(core * (core + 1), eta);
   const field = BigInt(residue);
   const [a, b] = rotationSums({ core, omega, eta, field }, space.partition, rho, true);
   const trace = a.add(b.scale(dualLift)).toRationalPolynomial();
@@ -211,10 +212,9 @@ export function calibrate(sector: Sector, dualLift: Sign): HalfSpinCalibration {
   const { core, field, omega, eta } = sector;
   const space = triangularSpace(core, 0);
   const shape = space.partition;
-  const n = (core * (core + 1)) / 2;
   const t = shape.length;
   const D = staircaseCentralizer(space);
-  const rho = (eta + n / 2) % 2;
+  const rho = dualVolumeIndex(core * (core + 1), eta);
   const [a, b] = rotationSums(sector, shape, rho, false).map((p) => p.coefficient(0).toBigInt());
   const Q = field - BigInt(quadraticSigns(field).minus * omega);
   const rotationTrace = new Rational(a + BigInt(dualLift) * b, Q ** BigInt(t)).toBigInt();

@@ -50,7 +50,7 @@ export function nonlifting(
   const { degree } = row;
   const formula = row.nonliftingFormula(column);
   if (formula.kind === 'torus') {
-    const e = formula.expression(marks.torus());
+    const e = formula.expression(marks.torus(column.volumeIndex));
     return {
       degree,
       value: branches(

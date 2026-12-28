@@ -17,6 +17,8 @@ import { polynomial } from '../Exact.js';
 import { selector, type Entry } from '../Selection.js';
 import { evaluate } from './Values.js';
 import { dualVolumeIndex } from '../../irreducible/spin-central/SpinCentre.js';
+import { checkFixedDimension } from '../../irreducible/spin-catalog/half-spin/NonliftingClasses.js';
+import { checkDualFixedRank } from '../../irreducible/spin-catalog/rows/Spectra.js';
 import { orthogonalSelector } from '../orthogonal/Values.js';
 import {
   cyclicStarts,
@@ -104,7 +106,7 @@ function kernel(g: Group) {
 function* spectrum(g: Group): Generator<SpinRow, void, undefined> {
   const catalog = spinCharacterCatalog(g.dimension, g.qMod8, g.form);
   if (g.kind === 'half-spin') {
-    for (const rational of catalog.halfSpinFamilies(g.quotient, g.coveringSign)) {
+    for (const rational of catalog.halfSpinFamilies(g.quotient, g.coveringSign, g.dualFixedRank)) {
       yield { sources: rational.sources, member: rational.label.member, rational };
     }
     return;
@@ -282,7 +284,7 @@ function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
     }
     return;
   }
-  for (const f of data.halfSpinFamilies(g.quotient, g.volume)) {
+  for (const f of data.halfSpinFamilies(g.quotient, g.volume, g.fixedDimension)) {
     if (f.volume === 0) {
       yield projected(g, f.image, f);
       continue;
@@ -342,7 +344,7 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     }
   }
   if ('characteristic' in g) {
-    if ('volume' in g || 'coveringSign' in g) {
+    if ('volume' in g || 'coveringSign' in g || 'fixedDimension' in g || 'dualFixedRank' in g) {
       throw new RangeError('At two the central isogeny is bijective on rational points');
     }
     return orthogonalSelector(
@@ -356,6 +358,8 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     if (g.volume !== undefined && g.volume !== 0 && g.volume !== 1) {
       throw new RangeError('Choose the fused image (0) or the nonlifting coset (1)');
     }
+    checkFixedDimension(dimension, g.volume, g.fixedDimension);
+    checkDualFixedRank(dimension, g.dualFixedRank);
     if (g.coveringSign !== undefined && g.coveringSign !== 1 && g.coveringSign !== -1) {
       throw new RangeError('The covering sign must be 1 or −1');
     }

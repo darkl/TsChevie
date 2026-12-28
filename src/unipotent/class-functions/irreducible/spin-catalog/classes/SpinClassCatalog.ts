@@ -28,7 +28,7 @@ import { orbitCounts, type SpinClassCoordinate, type SpinOrbitCapacity } from '.
 import type { HalfSpinClassFamily, HalfSpinCatalogClass } from '../half-spin/ClassTypes.js';
 import { fusedFamilies, imageClass } from '../half-spin/DiagonalClasses.js';
 import { cyclicStarts, nonliftingClass } from '../half-spin/NegativeFrobenius.js';
-import { nonliftingFamilies } from '../half-spin/NonliftingClasses.js';
+import { checkFixedDimension, nonliftingFamilies } from '../half-spin/NonliftingClasses.js';
 import { checkedTuple, orbitTuples, type OrbitTuple } from '../OrbitStarts.js';
 import { classLabels, type ClassLabel } from './ClassLabels.js';
 import { countHalfSpinCosets, type HalfSpinClassCounts } from './HalfSpinCounts.js';
@@ -105,6 +105,7 @@ export interface SpinClassCatalog extends SpinDomain {
   /** Full rational half-spin class families for the lattice index η.
    * Set volume to 0 for the diagonally fused image, 1 for the nonlifting coset,
    * or omit it to visit both. The order of the full group is order().
+   * For volume one, fixedDimension selects one sign-space dimension over F_{q²}.
    * @example
    * const catalog = spinClassCatalog(8, 3);
    * const [f] = catalog.halfSpinFamilies(0, 1);
@@ -113,6 +114,7 @@ export interface SpinClassCatalog extends SpinDomain {
   halfSpinFamilies(
     quotient: 0 | 1,
     volume?: 0 | 1,
+    fixedDimension?: number,
   ): Generator<HalfSpinClassFamily, void, undefined>;
   /** Enumerate individual full rational classes in the selected coset or both.
    * The point uses the image or negative Frobenius frame according to volume.
@@ -124,6 +126,7 @@ export interface SpinClassCatalog extends SpinDomain {
     fieldSize: number | bigint,
     quotient: 0 | 1,
     volume?: 0 | 1,
+    fixedDimension?: number,
   ): Generator<HalfSpinCatalogClass, void, undefined>;
   /** Count classes on each rational half-spin coset. The `image` field counts
    * before fusion. The `fusedImage` and `nonlifting` fields count full-group classes.
@@ -301,17 +304,19 @@ export function spinClassCatalog(
   function* halfSpinFamilies(
     quotient: 0 | 1,
     volume?: 0 | 1,
+    fixedDimension?: number,
   ): Generator<HalfSpinClassFamily, void, undefined> {
     const target = { quotient };
     const kernel = quotientData(kernels, quotient);
     if (volume !== undefined && volume !== 0 && volume !== 1) {
       throw new RangeError('Use the lifting bit 0 or 1');
     }
+    checkFixedDimension(dimension, volume, fixedDimension);
     if (volume !== 1) {
       yield* fusedFamilies(kernel, families(target));
     }
     if (volume !== 0) {
-      yield* nonliftingFamilies(domain, kernel, order());
+      yield* nonliftingFamilies(domain, kernel, order(), fixedDimension);
     }
   }
 
@@ -319,9 +324,10 @@ export function spinClassCatalog(
     size: number | bigint,
     quotient: 0 | 1,
     volume?: 0 | 1,
+    fixedDimension?: number,
   ): Generator<HalfSpinCatalogClass, void, undefined> {
     const field = checkField(size, residue);
-    for (const family of halfSpinFamilies(quotient, volume)) {
+    for (const family of halfSpinFamilies(quotient, volume, fixedDimension)) {
       if (family.volume === 0) {
         for (const tuple of orbitTuples(family, 1, field)) {
           yield imageClass(family, resolve(family.image, tuple));

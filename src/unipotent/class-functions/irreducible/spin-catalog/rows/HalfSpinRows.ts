@@ -165,8 +165,9 @@ export function* fullFamilies(
   domain: SpinDomain,
   kernel: HalfSpinKernel,
   coveringSign?: Sign,
+  dualFixedRank?: number,
 ): Generator<HalfSpinRowFamily, void, undefined> {
-  for (const sources of quotientSources(domain, kernel.quotient, coveringSign)) {
+  for (const sources of quotientSources(domain, kernel.quotient, coveringSign, dualFixedRank)) {
     yield* expansions(kernel, sources);
   }
 }

@@ -174,6 +174,7 @@ export function* quotientSources(
   domain: SpinDomain,
   quotient: 0 | 1 | 'projectiveOmega',
   coveringSign?: Sign,
+  dualFixedRank?: number,
 ): Generator<readonly SpinCharacterFamily[], void, undefined> {
   let target: SpinCharacterTarget = 'projectiveOmega';
   if (quotient !== 'projectiveOmega') {
@@ -187,7 +188,7 @@ export function* quotientSources(
     signs = [1];
   }
   const select = familySelector(domain, target);
-  for (const spectrum of spinSpectra(domain, signs)) {
+  for (const spectrum of spinSpectra(domain, signs, dualFixedRank)) {
     const family = select(spectrum);
     if (!family) {
       continue;
