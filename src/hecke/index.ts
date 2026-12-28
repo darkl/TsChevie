@@ -67,3 +67,4 @@ export {
   type WGraphRepresentation,
   type WGraphRepresentationOptions,
 } from './wgraphs/Representation.js';
+export * from './weyl/index.js';

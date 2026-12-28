@@ -123,7 +123,8 @@
     "docs/hecke-schur.md",
     "docs/source-layout.md",
     "docs/mixed-classes.md",
-    "docs/torus-intersection.md"
+    "docs/torus-intersection.md",
+    "docs/weyl-characters.md"
   ],
   "exports": {
     ".": {
@@ -165,6 +166,10 @@
     "./hecke": {
       "types": "./dist/hecke/index.d.ts",
       "import": "./dist/hecke/index.js"
+    },
+    "./weyl": {
+      "types": "./dist/hecke/weyl/index.d.ts",
+      "import": "./dist/hecke/weyl/index.js"
     }
   },
   "scripts": {
@@ -310,7 +315,9 @@
     "test:hecke-f4-matrices-source": "node scripts/generate-hecke-f4-matrix-data.ts",
     "test:bundle": "node scripts/test-bundle.ts",
     "test:browser:bundle": "node scripts/test-browser.ts --picker",
-    "test:browser": "node scripts/test-browser.ts"
+    "test:browser": "node scripts/test-browser.ts",
+    "data:weyl-powers": "node scripts/generate-weyl-power-data.ts",
+    "test:weyl-package": "node scripts/test-weyl-package.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -154,3 +154,87 @@ export function indexedEvenSigned(n: number): {
 } {
   return signedAxis(n, true);
 }
+
+/** Native D conjugacy axis. Even negative-cycle count is imposed by a
+ * two-state count. An all-positive even partition contributes a second label. */
+export function indexedEvenSignedClasses(n: number): {
+  readonly size: bigint;
+  at(index: bigint): EvenSignedParameter;
+} {
+  const counts = partitionCounts(n, 2),
+    singles = partitionCounts(Math.floor(n / 2), 1);
+  function block(total: number, k: number, even: bigint, odd: bigint, split: bigint): bigint {
+    const all = counts[total][k];
+    let equal = 0n,
+      positiveEven = 0n;
+    if (total % 2 === 0) {
+      equal = singles[total / 2][Math.min(k, total / 2)];
+      positiveEven = singles[total / 2][Math.min(Math.floor(k / 2), total / 2)];
+    }
+    return even * ((all + equal) / 2n) + odd * ((all - equal) / 2n) + split * positiveEven;
+  }
+  const size = block(n, n, 1n, 0n, 1n);
+  function at(index: bigint): EvenSignedParameter {
+    if (index < 0n || index >= size) {
+      throw new RangeError('Index outside the even signed class axis');
+    }
+    const pair: [number[], number[]] = [[], []];
+    function select(
+      total: number,
+      even: bigint,
+      odd: bigint,
+      split: bigint,
+    ): readonly [number, boolean] {
+      if (total === 0) {
+        return [0, true];
+      }
+      let k = 1;
+      while (block(total, k, even, odd, split) <= index) {
+        k++;
+      }
+      index -= block(total, k - 1, even, odd, split);
+      for (let copies = 1; copies * k <= total; copies++) {
+        const rest = total - copies * k,
+          e = BigInt(Math.floor(copies / 2) + 1),
+          o = BigInt(Math.ceil(copies / 2));
+        const nextEven = even * e + odd * o,
+          nextOdd = even * o + odd * e,
+          nextSplit = split * BigInt(k % 2 === 0);
+        const width = block(rest, k - 1, nextEven, nextOdd, nextSplit);
+        if (index >= width) {
+          index -= width;
+          continue;
+        }
+        const [parity, eligible] = select(rest, nextEven, nextOdd, nextSplit);
+        for (let second = 0; second <= copies; second++) {
+          const p = (parity + second) % 2;
+          let count = even;
+          if (p !== 0) {
+            count = odd;
+          }
+          const special = eligible && second === 0 && k % 2 === 0;
+          if (special) {
+            count += split;
+          }
+          if (index >= count) {
+            index -= count;
+            continue;
+          }
+          pair[0].unshift(...Array<number>(copies - second).fill(k));
+          pair[1].unshift(...Array<number>(second).fill(k));
+          return [p, special];
+        }
+      }
+      throw new Error('Inconsistent even signed class count');
+    }
+    const [, split] = select(n, 1n, 0n, 1n);
+    if (split) {
+      if (index === 0n) {
+        return { partitions: pair, degeneracy: 0 };
+      }
+      return { partitions: pair, degeneracy: 1 };
+    }
+    return { partitions: pair };
+  }
+  return { size, at };
+}

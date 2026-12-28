@@ -4896,3 +4896,33 @@ and existing connected providers. They do not use a new Julia product fixture.
   A₁₉ × B₁₂ × D₁₂. Only selected entries of large products are evaluated.
 - `npm run test:hecke-products-package` checks both installed imports and
   the public declaration contracts after `npm run build`.
+
+## Ordinary Weyl class-function checks
+
+- `test/weyl-classical-axes.test.ts` compares indexed A, B and D axes with
+  native catalogs, including every split label in ranks 4 through 11 and
+  exact indexing beyond safe numeric positions in rank 400. No rank-400
+  Weyl elements or full catalog are constructed.
+- `test/weyl-power-maps.test.ts` computes conjugacy orbits independently
+  from simple root permutations for A₃, B₃, C₃, D₄, G₂ and F₄. It checks
+  every class size and every power up to twice the representative order.
+  These are group calculations rather than character-table lookup oracles.
+  All exceptional rows also satisfy exact degree-square, class-size,
+  norm and Frobenius–Schur identities. Powers satisfy order and composition
+  identities for zero, negative, prime and large bigint exponents.
+- `test/weyl-class-functions.test.ts` checks the ordered S₄ tensor square
+  in Chevie.jl's `Chars.jl` example, rational delta functions, the unit and
+  sparse operations on A₂⁴⁰. It never constructs the 3⁴⁰ Cartesian axes.
+- `test/weyl-class-functions-high-rank.test.ts` checks A₂₅ hook dimensions,
+  B₁₂ reflection traces from tableau contents and D₁₂ ordered split
+  differences, as well as explicit resource bounds and callback laziness.
+- `npm run test:weyl-package` exercises root, Hecke and Weyl installed
+  entry points and declaration contracts, including an E₈ native row.
+- `npm run data:weyl-powers -- --source <checkout> --check` independently
+  reruns the hash-checked source extraction. This verifies the generated
+  prime maps against the pinned source, not against a second table source.
+
+The [ordinary Weyl guide](weyl-characters.md) states coefficient domains,
+native labels, exact factorization and enumeration limits. Exceptional
+orthogonality and indicators are consistency checks; they do not constitute
+independent validation of every exceptional table entry.

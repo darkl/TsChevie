@@ -9,3 +9,4 @@ import './package-declarations/ProjectiveClasses.contract.js';
 import './package-declarations/QuadraticSpin.contract.js';
 import './package-declarations/Spin.contract.js';
 import './package-declarations/UnipotentValues.contract.js';
+import './package-declarations/WeylCharacters.contract.js';

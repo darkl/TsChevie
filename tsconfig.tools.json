@@ -10,6 +10,7 @@
     "types": ["node"],
     "paths": {
       "tschevie": ["./src/index.ts"],
+      "tschevie/weyl": ["./src/hecke/weyl/index.ts"],
       "tschevie/*": ["./src/*/index.ts"]
     },
     "lib": ["ES2023", "DOM", "DOM.Iterable"]

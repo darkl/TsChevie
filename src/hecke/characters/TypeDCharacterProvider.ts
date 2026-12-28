@@ -4,40 +4,21 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import { Rational } from '../../algebra/Rational.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
-import { evenSignedParameters } from '../../unipotent/classical/characters/ClassicalSymbols.js';
-import type { EvenSignedParameter } from '../../unipotent/classical/characters/ClassicalSymbols.js';
-import { partitionName } from '../../unipotent/classical/characters/PartitionNames.js';
+import {
+  evenSignedParameters,
+  type EvenSignedParameter,
+} from '../../unipotent/classical/characters/ClassicalSymbols.js';
+import { evenSignedParameter, evenSignedLabel } from './NativeClassical.js';
 import { partitionCentralizer } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { evenSignedClassWord } from '../../unipotent/type-d/EvenSignedWords.js';
-import type { HeckeCharacterProvider, HeckeEvenSignedParameter } from './HeckeCharacterTypes.js';
+import type { HeckeCharacterProvider } from './HeckeCharacterTypes.js';
 import { typeACharacterEvaluator } from './TypeACharacterValues.js';
 import { typeBCharacterEvaluator } from './TypeBCharacterValues.js';
 import { typeDSchurElement } from './TypeDSchurElements.js';
 import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 
-/** Native D metadata for a row or column in the identified fork order. */
-export function evenSignedParameter(p: EvenSignedParameter): HeckeEvenSignedParameter {
-  if (p.degeneracy === undefined) {
-    return Object.freeze({ family: 'D', bipartition: p.partitions });
-  }
-
-  return Object.freeze({ family: 'D', bipartition: p.partitions, degeneracy: p.degeneracy });
-}
-
-/** Native D name for the shared character and representation axis. */
-export function evenSignedLabel(p: EvenSignedParameter): string {
-  if (p.degeneracy !== undefined) {
-    let suffix = '+';
-    if (p.degeneracy === 1) {
-      suffix = '-';
-    }
-
-    return partitionName(p.partitions[0]) + suffix;
-  }
-
-  return p.partitions.map(partitionName).join('.');
-}
+export { evenSignedParameter, evenSignedLabel } from './NativeClassical.js';
 
 /**
  * Restrict H(B_n) at special roots (1,-1). On all-even positive classes the

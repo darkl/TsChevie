@@ -1,3 +1,4 @@
+import { checkWeylBundle } from './browser/WeylBundle.ts';
 import { buildPicker, reportSizes, type PickerBuild } from './browser/PickerBuild.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -347,6 +348,7 @@ await withInstalledPackage(async (consumer, pack) => {
   assert(!pack.files.some((file) => file.path.startsWith('browser-dist/')));
   checkPackedGraphs(consumer, pack);
   checkPicker(await buildPicker(consumer));
+  await checkWeylBundle(consumer);
   await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {
     const { sizes, files } = await namedBundle(consumer, path, bindings);

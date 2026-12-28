@@ -1668,3 +1668,36 @@ These are source-level comparisons. The TypeScript implementation reuses
 the connected providers and selects entries by exact mixed-radix indices.
 The [product checks](oracles.md#direct-product-table-checks) distinguish
 independent identities from comparisons with those providers.
+
+## Ordinary Weyl class functions
+
+The [ordinary Weyl facade](weyl-characters.md) follows MIT Chevie.jl at
+revision `a0a6890387c924be4e12cf6857c9ede87456be10`, copyright 2025
+Jean Michel and contributors, with the original Team notices retained
+in the generated files and `LICENSES/Chevie.jl.txt`.
+
+- [Scalar products and decompositions](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1250-L1293)
+  give the centralizer-weighted exact pairing and ordered Fourier coefficients.
+  TsChevie returns Rational scalar products and separates rational coefficients
+  from integral virtual-character decomposition.
+- [D class powers](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyld.jl#L60-L74)
+  retain the split index whenever the powered signed cycle type still splits.
+  TsChevie implements the general signed-cycle formula, using its existing
+  native minimal words and character formulas.
+- Exceptional prime power maps are extracted from
+  [G₂](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L39-L40),
+  [F₄](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L43-L46),
+  [E₆](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl#L31-L36),
+  [E₇](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L53) and
+  [E₈](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L86).
+  `scripts/generate-weyl-power-data.ts` checks the revision and each SHA-256
+  before reading literal arrays and identity ranges. It converts one-based
+  positions to zero-based indices and supports a deterministic `--check`.
+
+Ordinary exceptional entries reuse the generic providers at ordered roots
+(1,−1), with their native root normalization. Classical dimensions use hook
+products; values reuse Murnaghan–Nakayama and the established split-D
+correction. Indexed partition counts and factorized class-function arithmetic
+are TypeScript constructions around these formulas, not new character tables.
+The [validation notes](oracles.md#ordinary-weyl-class-function-checks)
+separate source comparisons, structural identities and independent group checks.

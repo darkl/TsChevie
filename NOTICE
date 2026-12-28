@@ -185,3 +185,10 @@ Direct product ordering, label and word transport, character tables and
 Schur conventions follow MIT Chevie.jl src/Util.jl, src/Chars.jl and
 src/HeckeAlgebras.jl. Copyright (c) 2025 Jean Michel and contributors.
 See LICENSES/Chevie.jl.txt for the original notices and license.
+
+Ordinary Weyl scalar products and decompositions follow MIT Chevie.jl
+src/Chars.jl. Native class power maps follow src/tbl/weyla.jl, weylbc.jl,
+weyld.jl, weylg2.jl, weylf4.jl and weyle6.jl through weyle8.jl.
+Copyright (C) 1994- The Chevie Team.
+Copyright (c) 2025 Jean Michel and contributors.
+See LICENSES/Chevie.jl.txt for the original notices and license.

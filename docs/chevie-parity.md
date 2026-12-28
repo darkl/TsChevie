@@ -10,7 +10,7 @@ The reference implementations are in `HeckeAlgebras.jl`, `KL.jl`,
 
 | Calculation                                    | Public entry                                              | Scope                                                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Ordinary characters of a Weyl group            | `heckeCharacterTable(new HeckeAlgebra(W, 1))`             | A, B/C, D, G₂, F₄, E₆, E₇, E₈, their direct products and the trivial group                                    |
+| Ordinary characters of a Weyl group            | [`weylCharacterTable(W)`](weyl-characters.md)             | A, B/C, D, G₂, F₄, E₆, E₇, E₈, their direct products and the trivial group                                    |
 | Generic Iwahori–Hecke traces                   | `HeckeCharacterTable`, `heckeCharacterTable`              | Those families on the supplied T-word lifts, with ordered roots and the stated splitting conditions           |
 | Ordinary characters of finite reductive groups | [Symbolic selectors and evaluator](ordinary-selection.md) | The documented [intrinsic input domains](ordinary-coverage.md), retaining rational marks and field conditions |
 
@@ -97,16 +97,21 @@ asserts generic-row irreducibility at every specialized parameter.
 ## General character-table operations
 
 Chevie.jl's `CharTable` and class functions support further operations.
-TsChevie supplies external tensor products of tables for direct products
-of Weyl groups and their Hecke algebras. A general public `CharTable(W)`
-interface for power maps, internal tensor product decompositions,
-arbitrary restriction and induction matrices or table fusion searches
-remains open. Internal Weyl and family Fourier matrices serve their own
-algorithms.
+TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
+all named crystallographic families, arbitrary products and the unit.
+They provide native class power maps, exact rational scalar products,
+internal tensor products and integral or rational decompositions.
+Classical labels and entries are selected on demand; factored operations
+avoid full Cartesian enumeration. The generic Hecke tables keep their
+separate trace semantics and existing synchronous API.
+
+Subgroup class fusion, arbitrary restriction and induction matrices,
+coset extensions and table-fusion searches remain open. Internal Weyl
+and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Add general character-table operations as separate tested interfaces.
+1. Add subgroup class fusion, restriction and induction, then assess general table-fusion searches.
    Arbitrary-sum inversion would extend the pinned source and needs its own
    coefficient-domain and resource design.
 2. Extend coefficient fields for splitting roots and, where possible,

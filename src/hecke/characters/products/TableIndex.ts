@@ -1,17 +1,17 @@
 // Cartesian convention of MIT Chevie.jl Util.jl, cart2lin and lin2cart.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { safeNumber } from '../../../algebra/Rational.js';
-import type { HeckeTableIndex } from '../HeckeCharacterTypes.js';
+type ExactIndex = number | bigint | readonly (number | bigint)[];
 
 function invalid(): never {
   throw new RangeError(
-    'Hecke table indices must be in range, with one safe integer per factor for tuple indices',
+    'Hecke table indices must be in range, with one exact integer per factor for tuple indices',
   );
 }
 
 /** Normalize either exact flat positions or factor tuples without rounding. */
 export function tableIndex(
-  index: HeckeTableIndex,
+  index: ExactIndex,
   sizes: readonly (number | bigint)[],
   count: bigint,
 ): bigint {
@@ -32,8 +32,12 @@ export function tableIndex(
   }
   let flat = 0n;
   for (const [k, size] of sizes.entries()) {
-    const component: number = index[k];
-    if (!Number.isSafeInteger(component) || component < 0 || component >= size) {
+    const component: number | bigint = index[k];
+    if (
+      (typeof component !== 'bigint' && !Number.isSafeInteger(component)) ||
+      component < 0 ||
+      component >= size
+    ) {
       return invalid();
     }
     flat = flat * BigInt(size) + BigInt(component);
@@ -42,18 +46,25 @@ export function tableIndex(
 }
 
 /** Decode an already checked position in Kronecker order, last component fastest. */
+export function exactFactorIndices(
+  index: bigint,
+  sizes: readonly (number | bigint)[],
+): readonly bigint[] {
+  const tuple = Array<bigint>(sizes.length);
+  for (let i = sizes.length - 1; i >= 0; i--) {
+    const radix = BigInt(sizes[i]);
+    tuple[i] = index % radix;
+    index /= radix;
+  }
+  return Object.freeze(tuple);
+}
+
+/** Numeric factor labels for the existing generic table providers. */
 export function factorIndices(
   index: bigint,
   sizes: readonly (number | bigint)[],
 ): readonly number[] {
-  const tuple = Array<number>(sizes.length);
-  for (let i = sizes.length - 1; i >= 0; i--) {
-    const radix = BigInt(sizes[i]);
-    // Factor labels have numeric positions even when the full index is a bigint.
-    tuple[i] = safeNumber(index % radix);
-    index /= radix;
-  }
-  return Object.freeze(tuple);
+  return Object.freeze(exactFactorIndices(index, sizes).map(safeNumber));
 }
 
 /** Check the actual length bound for a single dense JavaScript array. */

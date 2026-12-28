@@ -4,27 +4,13 @@ import {
   partitionCentralizer,
 } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { partitionName } from '../../unipotent/classical/characters/PartitionNames.js';
+import { typeAClassWord } from './NativeClassical.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { HeckeCharacterProvider, HeckePartitionParameter } from './HeckeCharacterTypes.js';
 import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 import { typeACharacterEvaluator } from './TypeACharacterValues.js';
 import { typeASchurElement } from './TypeASchurElements.js';
-
-/** CHEVIE's minimal representative: even, then odd zero-based offsets inside cycle blocks. */
-function classWord(partition: readonly number[], frame: readonly number[]): readonly number[] {
-  const result: number[] = [];
-  let offset = 0;
-  for (const part of partition) {
-    for (let parity = 0; parity < 2; parity++) {
-      for (let j = parity; j < part - 1; j += 2) {
-        result.push(frame[offset + j]);
-      }
-    }
-    offset += part;
-  }
-  return Object.freeze(result);
-}
 
 /** Select one irreducible type-A chain, retaining the caller's identified root frame. */
 export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvider | undefined {
@@ -54,7 +40,7 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     columnParameters: parameters,
     rowLabels: labels,
     columnLabels: labels,
-    classWords: Object.freeze(partitions.map((partition) => classWord(partition, frame))),
+    classWords: Object.freeze(partitions.map((partition) => typeAClassWord(partition, frame))),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
     ...cachedCharacterValues(partitions.length, () => {

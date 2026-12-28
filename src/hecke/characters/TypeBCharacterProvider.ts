@@ -1,3 +1,4 @@
+import { typeBClassWord } from './NativeClassical.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import {
   bipartitions,
@@ -10,34 +11,6 @@ import { cachedCharacterValues } from './CharacterValueCache.js';
 import { cachedSchurElements } from './SchurElementCache.js';
 import { typeBCharacterEvaluator } from './TypeBCharacterValues.js';
 import { typeBSchurElement } from './TypeBSchurElements.js';
-
-/** Native B lifts: negative cycles in ascending size, then positive cycles. */
-function classWord(cycles: Bipartition, frame: readonly number[]): readonly number[] {
-  const word: number[] = [];
-  let offset = 0;
-
-  for (const size of [...cycles[1]].reverse()) {
-    for (let j = offset; j >= 1; j--) {
-      word.push(frame[j]);
-    }
-
-    for (let j = 0; j < offset + size; j++) {
-      word.push(frame[j]);
-    }
-    offset += size;
-  }
-
-  for (const size of cycles[0]) {
-    for (let parity = 1; parity <= 2; parity++) {
-      for (let j = offset + parity; j < offset + size; j += 2) {
-        word.push(frame[j]);
-      }
-    }
-    offset += size;
-  }
-
-  return Object.freeze(word);
-}
 
 /** Select a single B/C Coxeter chain, with its special generator first in the identified frame. */
 export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvider | undefined {
@@ -67,7 +40,7 @@ export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     columnParameters: parameters,
     rowLabels: labels,
     columnLabels: labels,
-    classWords: Object.freeze(pairs.map((pair) => classWord(pair, frame))),
+    classWords: Object.freeze(pairs.map((pair) => typeBClassWord(pair, frame))),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
     ...cachedSchurElements(pairs.length, (row: number) =>
