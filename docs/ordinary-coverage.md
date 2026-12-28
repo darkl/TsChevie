@@ -146,6 +146,14 @@ For the [SO₅ cuspidal row](orthogonal-character-values.md#fixing-the-two-so₅
 `ordinary-spin-selection.test.ts` checks the ordered polynomials
 $(q\sigma-\epsilon)/2$ on both spinor norms and in all four odd
 residues against the parabolic restriction of Himstedt and Noeske.
+
+In characteristic two, `ordinary-gspin.test.ts` follows the
+[ordered mixed D₅ columns](orthogonal-character-values.md#ordering-the-two-so10-columns)
+through Spin and both central embeddings. Geck's twisted D₄
+normalization fixes the signs of the $q^2/2$ coefficients. The split
+singleton disappears at $q=2$. At $q=4$ the scalar and the
+two-centre coordinates give different third roots of unity.
+
 For the mixed primitive $(d,k)=(3,1)$ in Ω₁₁, `ordinary-spin-frames.test.ts`
 checks the lower signed terms and the ordinary sum on the starting
 class, then applies the algebraic integrality test in all four

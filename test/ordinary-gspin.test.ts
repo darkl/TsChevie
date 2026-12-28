@@ -218,6 +218,94 @@ it('derives regular embedding degrees, both cosets and the two D2 isomorphism co
   }
 }, 60000);
 
+// Geck §3.8(b), Prop. 3.9 and the negative cohook from D₅.
+// The sixth-power fixed-point count in even-so-ordinary-values
+// orders CTblLib O10+(2) columns 75,74 independently of these rows.
+it('retains the twisted D₄ sign and orbit bounds under both central embeddings at two', () => {
+  const symbols = ['0,1,2,4|', '0,1,2,3,4|1'];
+  for (const [d, target] of (
+    [{ kind: 'spin' }, { kind: 'gspin' }, { kind: 'regular-spin' }] as const
+  ).entries()) {
+    const p = ordinaryCharacterSelector({
+      ...target,
+      dimension: 10,
+      form: 'split',
+      characteristic: 2,
+    });
+    const rows = p
+      .characters({ limit: 1200 })
+      .items.filter(
+        (r) =>
+          r.inputs.length === d &&
+          r.marks.some((m) => m.kind === 'symbol' && symbols.includes(m.positive.join('|'))),
+      );
+    const columns = p
+      .classes({ limit: 1800 })
+      .items.filter(
+        (c) =>
+          c.domain.kind === 'orthogonal-class' &&
+          c.domain.plusOne?.rank === 4 &&
+          c.domain.plusOne.label.startsWith('62(') &&
+          c.domain.slots.length === 1,
+      );
+    expect(rows).toHaveLength(2);
+    expect(columns).toHaveLength(4);
+    for (const c of columns) {
+      if (c.domain.kind !== 'orthogonal-class' || !c.domain.plusOne) {
+        throw new Error('Missing fixed space');
+      }
+      const { form, label } = c.domain.plusOne;
+      const [capacity] = c.capacities;
+      expect(capacity.required).toBe(1);
+      if (form === 'split') {
+        expect(polynomial(capacity.available).equals(new Poly(q.sub(2), 2n))).toBe(true);
+        expect(p.multiplicity(c.id, 2)).toBe('0');
+        expect(p.multiplicity(c.id, 4)).toBe(String(3 ** d));
+        continue;
+      }
+      expect(polynomial(capacity.available).equals(new Poly(q, 2n))).toBe(true);
+      expect(p.multiplicity(c.id, 2)).toBe('1');
+      expect(p.multiplicity(c.id, 4)).toBe(String(2 * 3 ** d));
+      for (const [i, r] of rows.entries()) {
+        expect(
+          r.marks.some((m) => m.kind === 'symbol' && m.positive.join('|') === symbols[i]),
+        ).toBe(true);
+        const pair = { characterId: r.id, classId: c.id };
+        const { value } = p.expression(pair);
+        if (value.kind !== 'generic') {
+          throw new Error('Expected a fixed characteristic');
+        }
+        const sign = (-1) ** (i + Number(label === '62(11)'));
+        expect(value.terms.items).toHaveLength(1);
+        expect(
+          polynomial(value.terms.items[0].coefficient).equals(new Poly(q.pow(2).mul(sign), 2n)),
+        ).toBe(true);
+        for (const fieldSize of [2, 4]) {
+          const scalar = Number(fieldSize === 4);
+          const eigenvalues: Record<string, string> = { x1: '1/' + String(fieldSize + 1) };
+          const character: number[] = [],
+            classCoordinates: number[] = [];
+          let exponent = 0;
+          if (target.kind === 'gspin') {
+            eigenvalues.mu = scalar + '/3';
+            character.push(scalar);
+            exponent = 2 * scalar;
+          } else if (target.kind === 'regular-spin') {
+            character.push(scalar, 0);
+            classCoordinates.push(scalar, 0);
+            exponent = scalar;
+          }
+          const expected = CyclotomicNumber.rootOfUnity(3, exponent).mul(
+            (sign * fieldSize ** 2) / 2,
+          );
+          const v = p.specialize(pair, { fieldSize, character, classCoordinates, eigenvalues });
+          expect(v.a).toEqual(expected.toJSON());
+        }
+      }
+    }
+  }
+}, 15000);
+
 it('retains the triangular graph action on both central coordinates at two', () => {
   for (const form of ['split', 'nonsplit'] as const) {
     const s = ordinaryCharacterSelector({
