@@ -281,7 +281,7 @@
     "test:hecke-e8-package": "node scripts/test-hecke-package.ts E8",
     "test:hecke-products-package": "node scripts/test-hecke-package.ts products",
     "test:hecke-wgraphs-package": "node scripts/test-hecke-package.ts wgraphs",
-    "test:hecke-wgraphs-source": "node scripts/check-hecke-f4-wgraphs.ts",
+    "test:hecke-wgraphs-source": "node scripts/check-hecke-wgraphs.ts",
     "test:hecke-cells-package": "node scripts/test-hecke-package.ts cells",
     "fixtures:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-fixtures.ts",
     "data:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-data.ts",

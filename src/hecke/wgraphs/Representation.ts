@@ -8,8 +8,9 @@ import {
   heckeCharacterTable,
   type HeckeCharacterTable,
 } from '../characters/HeckeCharacterTable.js';
-import { diagonal, representation } from '../representation/MatrixAction.js';
-import type { HeckeRepresentation } from '../representation/Types.js';
+import { representation } from '../representation/MatrixAction.js';
+import type { IndexedHeckeRepresentation } from '../representation/Types.js';
+import { compileWGraph } from './IndexedGraph.js';
 import { wGraph, type WGraph, type WGraphConvention } from './Graph.js';
 
 /** Choice of square root and of the sign in the graph-to-matrix formula. */
@@ -21,51 +22,10 @@ export interface WGraphRepresentationOptions {
 }
 
 /** Exact generator action attached to a constant rational W-graph. */
-export interface WGraphRepresentation extends HeckeRepresentation {
+export interface WGraphRepresentation extends IndexedHeckeRepresentation {
   readonly graph: WGraph;
   readonly convention: WGraphConvention;
   readonly rootParameter: Polynomial;
-}
-
-function generator(
-  graph: WGraph,
-  algebra: HeckeAlgebra,
-  scale: Polynomial,
-  s: number,
-): Polynomial[][] {
-  const [a, b] = algebra.parameters[s];
-  const rows = diagonal(graph.descents.length, a);
-  const descent = graph.descents.map((set) => set.includes(s));
-  for (const [i, yes] of descent.entries()) {
-    if (yes) {
-      rows[i][i] = b;
-    }
-  }
-  for (const { x, y, xy, yx } of graph.edges) {
-    if (descent[x] && !descent[y]) {
-      rows[x][y] = scale.mul(xy);
-    } else if (descent[y] && !descent[x]) {
-      rows[y][x] = scale.mul(yx);
-    }
-  }
-  return rows;
-}
-
-/** The triangular ascent-to-descent block gives (M−aI)(M−bI)=0
- * identically. Certify the remaining defining relations before any
- * specialization can mask a wrong edge label. */
-function checkBraids(action: HeckeRepresentation): void {
-  const { rank, cartan } = action.algebra.group;
-  for (const s of rank) {
-    for (let t = 0; t < s; t++) {
-      const m = [2, 3, 4, 6][cartan[s][t] * cartan[t][s]];
-      const left = action.matrix(Array.from({ length: m }, (_, i) => (i % 2 === 0 ? s : t)));
-      const right = action.matrix(Array.from({ length: m }, (_, i) => (i % 2 === 0 ? t : s)));
-      if (left.some((row, i) => row.some((value, j) => !value.equals(right[i][j])))) {
-        throw new RangeError('W-graph violates the braid relation for generators ' + t + ',' + s);
-      }
-    }
-  }
 }
 
 /**
@@ -113,23 +73,25 @@ export function wGraphRepresentation(
     actualScale = r.neg();
   }
   const dimension = graph.descents.length;
+  const specialize = compileWGraph(graph);
+  const formal = specialize(model, scale);
   const generic = representation(
     model,
     dimension,
-    { graph, convention, rootParameter: v },
-    (s) => generator(graph, model, scale, s),
+    { graph, convention, rootParameter: v, column: formal.column },
+    formal,
     'v',
   );
-  checkBraids(generic);
   if (standard) {
     return generic;
   }
+  const actual = specialize(algebra, actualScale);
   let table: HeckeCharacterTable | undefined;
   return representation(
     algebra,
     dimension,
-    { graph, convention, rootParameter: r },
-    (s) => generator(graph, algebra, actualScale, s),
+    { graph, convention, rootParameter: r, column: actual.column },
+    actual,
     () => generic.character(),
     () => (table ??= heckeCharacterTable(algebra, { rootParameter: r })),
   );

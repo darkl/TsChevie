@@ -131,7 +131,7 @@ const limits: readonly [string, string, Sizes, RegExp][] = [
     'tschevie',
     'HeckeAlgebra',
     { raw: 12000, gzip: 4200, brotli: 4000 },
-    /\/(hecke\/characters|unipotent)\//,
+    /\/(hecke\/(characters|wgraphs)|unipotent)\//,
   ],
   ['tschevie', 'rootdatum,greenTable', { raw: 295000, gzip: 83000, brotli: 76000 }, /\/hecke\//],
   [

@@ -3,6 +3,8 @@ export type {
   HeckeRepresentation,
   HeckeRepresentationCharacter,
   HeckeRepresentationMatrix,
+  IndexedHeckeRepresentation,
+  HeckeRepresentationColumn,
 } from './representation/Types.js';
 export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';

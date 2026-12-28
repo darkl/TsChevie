@@ -104,6 +104,13 @@ const graphAction: import('tschevie/hecke').WGraphRepresentation = graphModule.w
   klParent,
   graph,
 );
+const sparseRepresentation: import('tschevie').IndexedHeckeRepresentation = graphAction;
+const sparseColumn: import('tschevie/hecke').HeckeRepresentationColumn =
+  sparseRepresentation.column(klElement, 0);
+// @ts-expect-error Sparse target entries are immutable.
+sparseColumn[0].row = 1;
+// @ts-expect-error A sparse image requires a source column.
+graphAction.column([0]);
 // @ts-expect-error The ordered basis is immutable.
 graphAction.graph.descents[0].push(1);
 // @ts-expect-error A C-prime quotient and a graph are distinct inputs.

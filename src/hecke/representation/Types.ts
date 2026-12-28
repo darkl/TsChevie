@@ -42,3 +42,15 @@ export interface HeckeRepresentation {
    */
   character(table?: HeckeCharacterTable): HeckeRepresentationCharacter;
 }
+
+/** One sparse column, in increasing target row order, omitting exact zeros. */
+export type HeckeRepresentationColumn = readonly {
+  readonly row: number;
+  readonly coefficient: MultivariateLaurentPolynomial;
+}[];
+
+/** A representation that can act on one basis vector without a dense matrix. */
+export interface IndexedHeckeRepresentation extends HeckeRepresentation {
+  /** Image of source under a written product or a same-parent linear combination. */
+  column(input: Word | HeckeElement, source: number): HeckeRepresentationColumn;
+}

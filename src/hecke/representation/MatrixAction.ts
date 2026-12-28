@@ -5,6 +5,7 @@ import type { Word } from '../../coxeter/Coxeter.js';
 import { HeckeElement } from '../HeckeElement.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
+import type { IndexedAction } from './IndexedAction.js';
 import { defaultTable, representationCharacter } from './Character.js';
 import type {
   HeckeRepresentation,
@@ -59,7 +60,7 @@ export function representation<T>(
   algebra: HeckeAlgebra,
   dimension: number,
   metadata: T,
-  build: (s: number) => Polynomial[][],
+  build: ((s: number) => Polynomial[][]) | IndexedAction,
   reference: string | (() => HeckeRepresentationCharacter),
   tableFor: () => HeckeCharacterTable = () => defaultTable(algebra),
 ): T & HeckeRepresentation {
@@ -77,7 +78,18 @@ export function representation<T>(
       return previous;
     }
 
-    const result = immutable(build(s));
+    let rows: Polynomial[][];
+    if (typeof build === 'function') {
+      rows = build(s);
+    } else {
+      rows = diagonal(dimension, zero);
+      for (let source = 0; source < dimension; source++) {
+        for (const { row, coefficient } of build.column([s], source)) {
+          rows[row][source] = coefficient;
+        }
+      }
+    }
+    const result = immutable(rows);
     matrices.set(s, result);
     return result;
   }
@@ -110,6 +122,9 @@ export function representation<T>(
   }
 
   function trace(input: Word | HeckeElement): Polynomial {
+    if (typeof build !== 'function') {
+      return build.trace(input);
+    }
     return matrix(input).reduce((sum, row, i) => sum.add(row[i]), zero);
   }
 

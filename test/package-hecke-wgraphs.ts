@@ -27,4 +27,13 @@ const quotient = core.wGraphRepresentation(S, cell);
 assert.deepEqual(quotient.generators, cells.leftCellRepresentation([0], 'sign-dual').generators);
 assert.equal(quotient.trace([0, 1]).toString(), '-v^2');
 assert.equal(hecke.wGraph, core.wGraph);
-console.log('Installed F4 W-graphs, Curtis duality and A2 cell conversion passed');
+const E = new core.HeckeAlgebra(new Coxeter('E', 6), v.pow(2));
+const e6: core.StoredWGraph = hecke.irreducibleWGraph(E.group, 18);
+assert.equal(e6.family, 'E6');
+const indexed: hecke.IndexedHeckeRepresentation = core.wGraphRepresentation(E, e6);
+const sparse: core.HeckeRepresentationColumn = indexed.column([3], 23);
+assert(sparse.find((e) => e.row === 35)?.coefficient.equals(v.neg()));
+assert.deepEqual(indexed.character().constituents, [18]);
+console.log(
+  'Installed F4 and E6 graphs, indexed action, Curtis duality and A2 cell conversion passed',
+);

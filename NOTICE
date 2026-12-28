@@ -127,6 +127,11 @@ column adjustment in src/tbl/util.jl, attributed to Meinolf Geck and Jean Michel
 1994-2012 The Chevie Team; Copyright (c) 2025 Jean Michel and contributors.
 The corresponding license is retained under LICENSES/Chevie.jl.txt.
 
+The E6 W-graphs are due to Hiroshi Naruse (July 1998), version 1.0,
+Copyright (C) December 2002, as credited in MIT Chevie.jl src/tbl/weyle6.jl.
+The compact lists and Curtis dual references retain the original ordering.
+See LICENSES/Chevie.jl.txt.
+
 E6 Hecke trace polynomials, labels, class words and Schur factorizations
 follow MIT Chevie.jl src/tbl/weyle6.jl, attributed to Meinolf Geck and Jean Michel.
 The table credits Meinolf Geck, April 1992. Copyright (C) 1994-2001 The Chevie Team;
