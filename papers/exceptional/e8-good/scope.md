@@ -2,13 +2,12 @@
 
 ## Conclusion
 
-For the families and isogenies below I found **no remaining unknown
-coefficient for an ordinary row and a supplied rational class in the
-stated coordinates**. This conclusion concerns the formulas in the
-combined papers, including the later comparisons cited here. It is a
-review of the reductions and their inputs. It does not certify a
-particular software release or amount to an independent verification
-of every proof.
+The [exceptional volume](../exceptional.pdf) and the [classical
+companions](../../README.md) give the coefficients for an ordinary row
+and a rational class in the coordinates below. The review identified
+no unresolved ordinary coefficient on these marked domains. The
+[coverage inventory](../../../docs/ordinary-coverage.md) describes
+the public evaluator and the limits of its independent validation.
 
 A row specifies the integral dual point, the ordered label on the
 centralizer and, where applicable, a central weight, a component or
@@ -53,17 +52,18 @@ label is trivial on the kernel.
 | [Split F₄](../f4/handoff.md) | Characteristic two uses relative induction and the smaller Green inverse. Odd characteristic uses the mixed involution, order-four and spin comparisons even at three. The split flag and the transported short-root action are part of the mark. |
 | [Ree F₄](../ree-f4/handoff.md) | Use the two parameter branches and all three Suzuki differences. The published supplements matter because the two generic files omit families. At $Q=2$ the full group has 29 rows. The Tits subgroup has 22, requiring five split differences and their marks. |
 | E₆ and ²E₆ | Use [adjoint even](../e6-adjoint-even/handoff.md), [cubic even](../e6-cubic-even/handoff.md) and [odd](../e6-odd/handoff.md). Keep the regular embedding, full adjoint group, simple image and simply connected group distinct for $\gcd(3,q-\varepsilon)=3$. The ordered triples and both central phases are fixed there. At three use the regular cubic system and the finite-point isomorphism. |
-| E₇ | The [even](../e7-even/handoff.md) finite points agree under the isogeny. The [odd](../e7-odd/handoff.md) formulas include the regular embedding, adjoint group, derived image and cover. [§1](../e7-odd/sign.tex) supplies the last relative sign at $E_7(a_4)$. [§9](../e7-odd/comparison.tex) resolves both rank-three comparisons for eight labels, including the separate support at three. |
+| E₇ | At [two](../e7-even/handoff.md) the simple image, cover and adjoint groups agree. The [regular embedding](../overview.tex) adds a split torus. For [odd fields](../e7-odd/handoff.md) use the [two-triple comparison](../e7-odd/two-triples.tex), the [central sector](../e7-odd/primitive-sector.tex) and the [primitive positions](../e7-odd/primitive-orientation.tex). [§9](../e7-odd/comparison.tex) resolves both rank-three comparisons for eight labels, including the separate support at three. |
 | E₈ | Use [two](../e8-even/handoff.md), [three and five](../e8-odd-bad/handoff.md), and [good characteristic](handoff.md). These include the non-Levi orders, actual mixed placements and all individual cuspidal phases. At good primes just one of the thirteen cuspidal almost rows is visible on pure unipotents. |
 
 ## What still requires work for other input conventions
 
 * **Recognition and transport.** A matrix, a word or a partition tuple
-  alone need not specify the reference displacement. In particular
-  [F₄ §9](../f4/checks.tex) leaves direct conversion from fixed Clifford
-  lifts to split flags and from determinant representatives to the
-  order-four mark without an ambient conjugator. The existing formulas
-  take the transported marks. Omitting them loses a sign or an exponent.
+  alone need not specify the reference displacement. For the comparisons
+  in [F₄ §9](../f4/checks.tex) the [selector](../../../docs/ordinary-selection.md#exceptional-torus-parameters)
+  can use an ordered flag frame or the commuting component permutations.
+  A determinant representative without a common component generator
+  can still leave the fourth-root phase ambiguous. Likewise the vector
+  partition alone cannot separate the central lifts over $531$.
 * **External numbering.** To compare with other tables one must align
   torus generators, repeated Jordan labels, central lifts and ordered
   conjugates. Equal degrees, equal class lengths and Gram matrices

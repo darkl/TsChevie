@@ -1,0 +1,329 @@
+\begin{abstract}
+A rational Jordan class carries both a semisimple orbit and a
+unipotent class in its rational centralizer. The torus pairing
+determines a projection of the character. We explain how to find
+and order the remaining terms, to pass to a central image and to
+retain the obstruction to lifting a class. The proofs are grouped
+by type and characteristic, with local equation and reference numbers.
+\end{abstract}
+\tableofcontents
+\clearpage
+\begingroup
+\renewcommand{\thetheorem}{\arabic{theorem}}
+\section*{How a marked value is determined}
+\pdfbookmark[0]{How a marked value is determined}{overview}
+The value at a regular semisimple element often reduces to a sum of
+roots of unity. At a mixed element the same semisimple parameter can
+place a torus in two different factors of a centralizer. The Green
+functions on the two factors may differ. There is a second loss of
+information if two irreducibles have the same scalar products with
+all torus inductions. Even the correct Green functions then give only
+their common projection. We explain how to keep these two questions
+separate.
+
+\paragraph{Input and conclusion.}
+Take the fixed points of a connected reductive group with the specified
+Frobenius or Steinberg endomorphism \(F\), and the indicated central
+form. Use an integral dual parameter, the ordered local unipotent
+label and, on descent, the constituent or extension. On the element
+side use a rational semisimple parameter \(s\) and a rational
+unipotent class \(u\) in its centralizer, including the component
+action. Supply the indicated lift, form, Lang class or comparison
+with a reference where required. Choose compatible roots of unity
+and additive characters. With these conventions the calculations
+below give individual ordinary values at \(su\). For a central image
+use the image rule below. For the Tits group use the split lifts in
+Part IV. We retain the entire fixed groups at the Suzuki and Ree
+boundary fields.
+
+The parts have local equation and bibliography numbers. A reference
+such as IX, Theorem~\ref{e7-odd-two-signs}, points to the numbered
+result in that part. The separate classical papers are called
+\emph{Isometries} and \emph{Spinor restrictions}. Classifications,
+Springer correspondences, Fourier matrices and published table
+entries retain their source attributions. The comparisons proved here
+put these inputs in compatible orders. No priority claim is made
+for a formula already implicit in a different parametrization.
+
+\subsection*{Tori, rational positions and the orthogonal complement}
+Use paired integral character and cocharacter lattices \(X,Y\) of a
+rational torus \(\T\). Write \(D=F-1\) on \(Y\), with \(F\) including
+the Weyl return and field action. Then the pairing of a character
+digit \(a\) and an element digit \(b\) is
+\[
+ X/D^{\mathsf t}X \ \times\ Y/DY\longrightarrow\mathbb C^\times,
+ \qquad (a,b)\longmapsto
+ \exp(2\pi\ii\,a^{\mathsf t}D^{-1}b).
+\]
+Indeed \(D^{-1}b\bmod Y\) is the fixed torsion point. The determinant
+is prime to the characteristic since some power of \(F\) is a field
+power on the lattice. Changing either representative adds an integer
+to the exponent. Integrality for every \(b\) forces
+\(D^{-\mathsf t}a\in X\), proving perfection by the equal indices.
+This also explains why a change of generators on one side alone can
+misidentify two complex conjugate rows.
+
+For \(G=\G^F,\ H=(C_{\G}(s)^\circ)^F\), write \(T=\T^F\).
+The Deligne--Lusztig character formula \cite[\S4]{DL} gives
+\[
+ R_T^G(\theta)(su)
+ =\sum_{t\in T\cap s^G}\theta(t)
+   \sum_{a\in C_G(s)/H}
+    Q^{H}_{\,{}^{a x_t}\!T}(u),
+ \qquad x_t t x_t^{-1}=s .
+\]
+Here \(a\) denotes a representative. For fixed \(t\) the transporters
+form \(C_G(s)x_t\). The \(H\)-cosets each contribute \(|H|\)
+identical terms by conjugacy of the tori in \(H\), cancelling the
+denominator. Changing \(x_t\) permutes the summands. For a proper
+inducing Levi the local system must move with the embedding. Each
+part gives its own comparison, including the sign of a return.
+
+\paragraph{What an ordered correction proves.}
+In the space of class functions, let \(P\) be orthogonal projection
+on the span of the torus inductions. Suppose \(B_i\) form an
+orthonormal basis for the required complement in the block under
+consideration and the ordered change of basis is known. With the
+scalar product linear in the first argument,
+\[
+ \chi(g)=(P\chi)(g)+\sum_i\langle\chi,B_i\rangle B_i(g).
+\]
+This follows by expanding \((1-P)\chi\). It is useful precisely
+because in many series the second sum is small. The substantive
+steps are to identify its support, determine the scalar of each
+function in the chosen rational frame and pair it with the correct
+row. Negating a basis function and its coefficient changes nothing.
+Negating only one can interchange two irreducibles. A Gram matrix
+alone cannot distinguish the two possibilities.
+
+\subsection*{Central fibres and the four forms of even-field \(E_7\)}
+For a central isogeny \(\widetilde{\G}\to\G\) write \(K\) for its
+kernel on geometric points. Given \(g\in G\), choose a geometric
+lift \(x\). The class of \(x^{-1}F(x)\) in \(K/(F-1)K\) is independent
+of the lift and is trivial exactly when a rational lift exists.
+Indeed multiplication of \(x\) by \(k\in K\) changes the discrepancy
+by \(k^{-1}F(k)\). In the image the kernel is \(K^F\). Classes fuse
+by its translations and precisely the rows trivial on it descend,
+by the central-image calculation in \emph{Isometries}, \S2. Outside
+the image a value on a rational lift is unavailable. In particular
+the extra cosets in cubic and quadratic descent require the
+constructions of Parts VI, VII and IX.
+
+\begin{proposition}\label{even-seven}
+Let \(q=2^f,\ f\geq1\) and let \(\G_{\rm sc}\) have split type
+\(E_7\). Write \(G_0=\G_{\rm sc}^F\). The adjoint fixed group and
+the image of \(G_0\) both identify with \(G_0\). For the split regular
+embedding \((\G_{\rm sc}\times\mathbf G_m)/\mu_2\), with the
+diagonal central kernel, the fixed group identifies with
+\(G_0\times\F_q^\times\). In a generator and dual generator of the
+last factor its ordinary entries are
+\[
+               \chi(g)\exp(2\pi\ii\,kj/(q-1)),
+      \qquad k,j\in\Z/(q-1)\Z .
+\]
+Each underlying row and class has \(q-1\) choices, the centralizer
+order gains the same factor and the degree and class size are
+unchanged.
+\end{proposition}
+\begin{proof}
+Both central isogenies have kernel scheme \(\mu_2\), with a single
+geometric point in characteristic two. Hence every geometric lift is
+unique and a lift of a fixed point is fixed. This proves the two
+identifications without a separability assumption. In the direct
+product each irreducible is an exterior tensor product and the
+centralizer is the product of the two centralizers. These facts give
+all assertions, including \(q=2\), when both digits are zero.
+\end{proof}
+
+For example, in the order of Part VIII with positive square root
+and \(\ii=\exp(2\pi\ii/4)\), the value of \(\chi_{76}\) on the
+regular class of positive Lang exponent one at Mizuno's \(y_1\)
+is \(-\ii q^{7/2}\) by \cite[\S5.11]{Hetz}. Multiply this entry by
+the displayed phase. Its rational centralizer in the regular
+embedding has order \(4q^7(q-1)\). In odd characteristic the
+geometric kernel has two points. The preceding direct product
+argument does not apply.
+
+\subsection*{Two twisted cases and their ordering data}
+\paragraph{Triality.}
+For \({}^3D_4(q)\) use the ordinary table of
+Deriziotis--Michler \cite[Theorem 4.3 and Table 4.4]{DM} and the
+transport of \emph{Isometries}, \S10. In either orientation \(F\)
+cycles the three nonidentity geometric central elements of
+\(\Spin_8\) at odd \(q\). At even \(q\) there is only the identity.
+For any stable subgroup of this centre \(F-1\) is therefore
+bijective. Applying the preceding discrepancy argument to the map
+from the simply connected factor times the connected central torus
+shows that their fixed points multiply directly. Indeed the kernel
+projects injectively to the centre of the first factor. This proves
+the rule for the adjoint and regular forms as well, with the torus
+paired on its actual lattice.
+
+In Spaltenstein's order \cite[\S1, Table 2]{Spal}, the missing unit
+vector is
+\[
+  A=\tfrac12\bigl(\rho_1-\rho_2+{}^3D_4[-1]-{}^3D_4[1]\bigr).
+\]
+Thus the four corrections are respectively \(A/2,-A/2,A/2,-A/2\).
+At even \(q\) its values on the split and twisted regular unipotents
+are \(q^2,-q^2\). At odd \(q\) the support instead has semisimple
+part an involution and both return factors regular. In the relative
+root parameters \(b_3,b_1\) of \(2\alpha+\beta,\beta\), respectively,
+the value is \(q^2\kappa_3(-b_3)\kappa_1(b_1)\), where \(\kappa_d\)
+is the quadratic character over \(\F_{q^d}\). See
+\emph{Isometries}, Proposition 10.2, for the proof matching the
+two signs to \(c_{2,3},c_{2,4}\). The minus sign inside \(\kappa_3\)
+is part of that comparison.
+
+\paragraph{Suzuki.}
+We record the full rank-one rule since a reversed torus order here
+propagates to all three Suzuki centralizers in Part IV. Use the
+ordinary and Green tables \cite{SzTable}. Put \(t=2^m,\ Q=2t^2\)
+with \(m\geq0\), and write \(d_0=Q-1,\ d_\pm=Q\pm2t+1\).
+In the order \(0,-,+\) put
+\[
+ H_0=\{1,-1\},\qquad H_\pm=\{1,-1,Q,-Q\},\qquad
+ (\epsilon_0,\epsilon_-,\epsilon_+)=(1,-1,-1).
+\]
+Take nonzero digits modulo \(d_a\) up to \(H_a\) for both regular
+classes and regular series. A modulus one has no such digit. The
+actions on nonzero digits are free since the moduli are odd and
+\(Q^2\equiv-1\bmod d_\pm\), using \(d_-d_+=Q^2+1\).
+Together with four fixed labels on either side this gives
+\(4+(d_0-1)/2+(d_-+d_+-2)/4=Q+3\) orbits.
+
+Write \(R_a(k)\) for the virtual torus row, allowing \(k=0\).
+On a regular digit \(j\) of the same torus its value is
+\(\sum_{h\in H_a}\exp(2\pi\ii hkj/d_a)\), and it is zero on
+the other regular tori. On the four remaining columns the values
+are independent of \(k\). In the order identity, involution,
+\(u_2,u_3=u_2^{-1}\) read the columns of
+\[
+ \begin{pmatrix}
+ Q^2+1&1&1&1\\
+ -(Q-1)d_+&1+2t&1&1\\
+ -(Q-1)d_-&1-2t&1&1
+ \end{pmatrix}.
+\]
+The ordinary rows for nonzero \(k\) are \(\epsilon_a R_a(k)\).
+For the other four rows multiply the column vector of \(R_a(0)\)
+by
+\[
+ \frac14\begin{pmatrix}
+ 2&1&1\\ 0&-1&1\\0&-1&1\\2&-1&-1
+ \end{pmatrix}
+ \quad\text{in the order }1,+,-,\St .
+\]
+Add \((0,\ii t,-\ii t,0)^{\mathsf t}\) at \(u_2\) and its
+negative at \(u_3\). Indeed substitution gives degrees
+\(1,t(Q-1),t(Q-1),Q^2\), the two middle entries \(-t\) at
+the involution, and their common values \(0,-1,1\) on the three
+regular tori. These are exactly the fixed rows of the cited ordinary
+table, including the indicated ordering of the conjugate pair.
+At \(Q=2\) the \(0,-\) series are empty and the remaining regular
+series gives one row of degree four. The split of the two middle rows
+survives at this field.
+
+\subsection*{Where the individual comparisons enter}
+\paragraph{Small rank and exceptional graph endomorphisms.}
+Part I, \S\S1--2, normalizes the four known cuspidal functions of
+split \(G_2\), using absolute traces in place of square and cube
+classes at the bad primes. Theorem~\ref{g2-all} treats the series
+with nonidentity dual parameter.
+II, Theorem~\ref{ree-g2-orderedvalues}, orders the small Ree values
+using the Sylow restriction and Gauss sum. In split \(F_4\) the
+relative sign, mixed evaluation and spin comparison are III,
+Theorems~\ref{f4-reltheorem} and~\ref{f4-double} and
+Proposition~\ref{f4-spin}. The argument uses a rational flag and a
+transported component action.
+
+For example, in the odd-characteristic frame of III,
+Theorem~\ref{f4-phase}, take the commuting semisimple and Frobenius
+images \(c,\gamma\) in the component group \(\mathfrak S_4\)
+at \(F_4(a_3)\). If \(c\) is a four-cycle its centralizer is
+\(\langle c\rangle\), since a commuting permutation is fixed by
+the image of one letter. Thus \(\gamma=c^j\) determines the
+exponent modulo four. Replacing \(c\) alone by its inverse
+interchanges the phases. If \(c\) is a double transposition,
+its centralizer is dihedral of order eight. The rotation sign in
+that theorem is positive on both central elements. It cannot
+distinguish the two central lifts over \(531\). In contrast, the
+first row of III, Proposition~\ref{f4-spin}, takes opposite
+nonzero values there, with absolute value \(2(2q^2+q)\). A flag
+in the stated frame suffices. An unmarked vector partition
+does not supply that flag.
+
+In IV, Theorem~\ref{ree-f4-thm:diff},
+the additional function on each Suzuki series is ordered by its
+imaginary part. The boundary calculation in IV uses the stored
+fusion and the ordered differences of the Tits table. These data
+cannot be recovered from the full-group class alone. The parameters
+of the small and large Ree groups are \(3^{2m+1}\) and \(2^{2m+1}\)
+respectively, with both parities of \(m\) and \(m=0\) included.
+
+\paragraph{Central forms.}
+V--VII treat both \(E_6\) and \({}^2E_6\). With
+\(\delta=1,-1\) respectively, the central distinction depends on
+\((3,q-\delta)\). V takes the adjoint construction of Geck and Hetz
+as input. VI, Proposition~\ref{e6-cubic-even-classes}, determines
+which classes split. In VI, \S\S4--6, match the inducing seeds
+by Theorem~\ref{e6-cubic-even-folded} and evaluate their differences.
+Theorem~\ref{e6-cubic-even-final} then assigns the two Fourier rows
+in each remaining pair. In odd characteristic use VII,
+Theorem~\ref{e6-odd-odd}, for the involution signs and retain the
+characteristic-three case, where there is no cubic obstruction.
+
+VIII, Theorem~\ref{e7-even-final}, and Proposition~\ref{even-seven}
+above give the even-field forms of \(E_7\). For odd \(q\) one must
+distinguish two tests. In IX, Theorem~\ref{e7-odd-two-signs}, the
+two active rational triples have a common positive origin. Their
+relative sign uses the full parent mark \(k\), including the transported
+\(D_4\) scalar. Put \(\tau=(-1)^{(q-1)/2}\). The comparison is
+\(k\) on the \(D_4\) partition \(53\) and the \(D_6\) partitions
+\(93,5322\), and \(\tau k\) on the other supports in that theorem.
+On the primitive order-four supports, IX, Proposition~\ref{e7-odd-sector-test},
+instead selects the sector \(\omega=\tau k\). The comparison of
+positions in IX, \S\ref{e7-odd-pr-orientation}, is needed in addition.
+Geck's Table 7 and Proposition 6.5 \cite{Geck} fix the indicated Coxeter
+order once the rows are named. The equal unipotent values in each pair
+cannot select a diagonal lift. This is a different support from the
+even-field regular example.
+
+\paragraph{Type \(E_8\).}
+X separates the mixed coordinates at two, including the two orders
+in Theorem~\ref{e8-even-jt}. XI treats three and five, with the signed
+orthogonal return of Proposition~\ref{e8-odd-bad-d8} and the integrality
+comparison in Theorem~\ref{e8-odd-bad-signs}. XII treats the fifth roots
+and the other cuspidal coordinates in good characteristic. Its
+\S\ref{e8-good-soc} orders the seven non-Levi cases by incidence.
+A pure restriction matrix of deficient rank cannot by itself justify
+any of these mixed comparisons.
+
+\paragraph{Extent of the conclusion.}
+These are evaluations on specified rational labels. A labelled family
+can be empty at a small field. Keep the congruences, exclusions and
+normalizer stabilizers before choosing its digits. A formula on that
+domain makes no assertion that arbitrary matrices have been reduced
+to the specified origins. The independent entry comparisons in the
+parts fix the rows and columns identified there. They do not verify
+all remaining entries by comparison with a second table.
+
+\begin{thebibliography}{9}
+\bibitem{DL} P. Deligne and G. Lusztig, Representations of reductive
+groups over finite fields, Ann. of Math. (2) 103 (1976), 103--161.
+\bibitem{DM} D. I. Deriziotis and G. O. Michler, Character table and
+blocks of finite simple triality groups, Trans. Amer. Math. Soc. 303
+(1987), 39--70, \href{https://doi.org/10.1090/S0002-9947-1987-0896007-9}{doi:10.1090/S0002-9947-1987-0896007-9}.
+\bibitem{Spal} N. Spaltenstein, Caract\`eres unipotents de
+\({}^3D_4(\F_q)\), Comment. Math. Helv. 57 (1982), \S1 and Table 2.
+\bibitem{SzTable} GenericCharacterTables.jl, revision
+\texttt{7b4e6e01d007}, \href{https://github.com/oscar-system/GenericCharacterTables.jl/blob/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables/2B2/2B2.jl}{ordinary}
+and \href{https://github.com/oscar-system/GenericCharacterTables.jl/blob/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Greenfunctions/2B2/2B2.jl}{Green} tables of type \({}^2B_2\).
+\bibitem{Hetz} J. Hetz, On the values of unipotent characters of finite
+Chevalley groups of type \(E_7\) in characteristic 2,
+\href{https://arxiv.org/abs/2003.04757}{arXiv:2003.04757}.
+\bibitem{Geck} M. Geck, On the computation of character values for
+finite Chevalley groups of exceptional type, Pure Appl. Math. Q. 21
+(2025), 275--325, \href{https://arxiv.org/abs/2105.00722}{arXiv:2105.00722}.
+\end{thebibliography}
+\endgroup

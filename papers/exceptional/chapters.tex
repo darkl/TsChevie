@@ -1,0 +1,101 @@
+% Shared mathematical notation of the proof chapters.
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Ad}{Ad}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\GU}{GU}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Sh}{Sh}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\Sz}{Sz}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\tr}{Tr}
+\newcommand{\Ag}{\mathbf A}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Cg}{\mathbf C}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\D}{\mathbf D}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\G}{\mathbf G}
+\newcommand{\HH}{\mathbf H}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\K}{\mathbf K}
+\newcommand{\Lvi}{\mathbf L}
+\newcommand{\M}{\mathbf M}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sg}{\mathbf S}
+\newcommand{\T}{\mathbf T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Zc}{\mathrm Z}
+\newcommand{\Zer}{Z^\circ}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\al}{\alpha}
+\newcommand{\bb}{\mathbb}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\epsi}{\epsilon}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\om}{\omega}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\wt}{\widetilde}
+
+% A citation number, like an equation number, is local to its proof.
+% Prefix every key, including every member of a multiple citation.
+\ExplSyntaxOn
+\clist_new:N \l_proof_keys_clist
+\cs_new_protected:Npn \proof_cite:nn #1#2
+  { \IfNoValueTF{#2}{\volumeCite{#1}}{\volumeCite[#2]{#1}} }
+\NewDocumentCommand{\localCite}{o m}
+  {
+    \clist_clear:N \l_proof_keys_clist
+    \clist_map_inline:nn {#2}
+      { \clist_put_right:Nx \l_proof_keys_clist {\proofID-##1} }
+    \exp_args:NV \proof_cite:nn \l_proof_keys_clist {#1}
+  }
+\ExplSyntaxOff
+
+% Each original source still builds alone. Keep its printed numbering
+% while giving each PDF destination and auxiliary label a distinct name.
+\makeatletter
+\newcommand{\proofchapter}[4][]{%
+  \clearpage
+  \begingroup
+  \def\proofID{#2}%
+  \setcounter{section}{0}\setcounter{equation}{0}%
+  \setcounter{table}{0}\setcounter{figure}{0}\setcounter{footnote}{0}%
+  \def\theHsection{#2.\arabic{section}}%
+  \def\theHequation{#2.\arabic{equation}}%
+  \def\theHtheorem{\theHsection.\arabic{theorem}}%
+  \def\theHtable{#2.\arabic{table}}%
+  \def\theHfigure{#2.\arabic{figure}}%
+  \let\volumeLabel\label
+  \let\volumeRef\ref
+  \let\volumeCite\cite
+  \let\volumeItem\bibitem
+  \def\label##1{\volumeLabel{#2-##1}}%
+  \let\ltx@label\label
+  \def\ref##1{\volumeRef{#2-##1}}%
+  \def\bibitem##1{\volumeItem{#2-##1}}%
+  \let\cite\localCite
+  \def\maketitle{\part{#4}\vspace{2.5em}}%
+  #1%
+  \import{#2/}{#3.tex}%
+  \clearpage
+  \endgroup
+}
+\makeatother

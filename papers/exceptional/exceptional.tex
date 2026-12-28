@@ -1,0 +1,42 @@
+% A single source build of the exceptional companion and its proofs.
+\ifdefined\pdfminorversion
+  \pdfminorversion=4
+  \pdfobjcompresslevel=0
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{import,docmute}
+\usepackage[hidelinks,bookmarksdepth=0,
+  pdftitle={Ordinary character values in exceptional groups of Lie type}]{hyperref}
+\input{chapters}
+\setcounter{tocdepth}{0}
+\setlength{\emergencystretch}{4em}
+\makeatletter
+\renewcommand{\l@part}{\@dottedtocline{0}{0pt}{2.4em}}
+\makeatother
+\title{Ordinary character values in exceptional groups of Lie type\\[5pt]
+\large Rational classes, marked induction and central descent}
+\author{}\date{}
+\begin{document}
+\maketitle
+\input{overview}
+\proofchapter[\renewcommand{\U}{\mathbf U}\renewcommand{\e}{\varepsilon}]
+  {g2}{g2}{\texorpdfstring{Split \(G_2\) and the four cuspidal coordinates}{Split G2 and the four cuspidal coordinates}}
+\proofchapter{ree-g2}{ree}{\texorpdfstring{Ordered values for \({}^2G_2\)}{Ordered values for 2G2}}
+\proofchapter{f4}{f4}{\texorpdfstring{Rational induction and involution marks in \(F_4\)}{Rational induction and involution marks in F4}}
+\proofchapter{ree-f4}{ree-f4}{\texorpdfstring{Suzuki series, \({}^2F_4\) and the boundary field}{Suzuki series, 2F4 and the boundary field}}
+\proofchapter{e6-adjoint-even}{e6}{\texorpdfstring{Adjoint \(E_6\) and \({}^2E_6\) at two}{Adjoint E6 and 2E6 at two}}
+\proofchapter{e6-cubic-even}{cubic}{Cubic descent for both forms at two}
+\proofchapter{e6-odd}{odd}{Involutions and cubic descent in odd characteristic}
+\proofchapter{e7-even}{even}{\texorpdfstring{Mixed classes in \(E_7\) at two}{Mixed classes in E7 at two}}
+\proofchapter{e7-odd}{odd7}{\texorpdfstring{Relative signs and central descent in odd \(E_7\)}{Relative signs and central descent in odd E7}}
+\proofchapter{e8-even}{even8}{\texorpdfstring{Mixed values in \(E_8\) at two}{Mixed values in E8 at two}}
+\proofchapter[\renewcommand{\St}{\mathrm{St}}]
+  {e8-odd-bad}{odd8}{\texorpdfstring{\(E_8\) at three and five}{E8 at three and five}}
+\proofchapter[\renewcommand{\St}{\mathrm{St}}]
+  {e8-good}{good8}{\texorpdfstring{\(E_8\) in good characteristic}{E8 in good characteristic}}
+\end{document}
