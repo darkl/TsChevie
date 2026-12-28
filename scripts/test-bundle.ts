@@ -176,7 +176,11 @@ async function checkGraphSplit(consumer: string): Promise<void> {
   const block = /\/wgraphs\/(e7|e8)\/(?:data\d+\/)?Block(\d+)\.js$/;
   const sync = await namedBundle(consumer, 'tschevie/hecke', 'irreducibleWGraph');
   assert(!sync.files.some((path) => block.test(path)));
-  for (const binding of ['spechtRepresentation', 'bipartitionRepresentation']) {
+  for (const binding of [
+    'spechtRepresentation',
+    'bipartitionRepresentation',
+    'evenSignedRepresentation',
+  ]) {
     const model = await namedBundle(consumer, 'tschevie/hecke', binding);
     assert(!model.files.some((path) => path.includes('/wgraphs/')));
   }

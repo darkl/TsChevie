@@ -3439,6 +3439,32 @@ The B₃₆ case accesses selected columns of a 9,075,135,300-dimensional
 module. It exercises indexing beyond the JavaScript array limit without
 requesting a dense matrix.
 
+## Indexed D models
+
+`test/hecke-even-signed.test.ts` compares the dimension, label and split
+index of every ordered D₄ through D₈ model with the
+[pinned native tables](#type-d-hecke-character-tables). It checks all
+2,000 D₄ and D₅ class traces across those cases coefficient by coefficient,
+including the [generic specialization at zero](#direct-zero-parameter-discrepancy).
+The fixture comes from the native character routine. The action uses
+[restriction and cyclic generation](hecke-even-signed.md) without that routine.
+
+The two 40-dimensional D₆ models `21+` and `21-` undergo quadratic and
+braid checks on every column with two independent roots. All six split
+class lifts are compared for each model. At Weyl roots, the direct fold
+for these same shapes is checked on every class against the native group
+table, exercising the swap of the two internal tableaux.
+D₈ covers all ten split lifts
+on both `4+` and `4-`, and the two lifts of cycle type $2^4$ on `22-`
+of degree 140. The D₄ parabolic averages locate the trivial line at
+the specified fork without a character table. A transported D₅ case
+compares every generator column with the corresponding B product.
+
+Additional checks cover permuted split diagrams, either zero root,
+opposite and coincident roots, products and the low-rank identifications.
+The D₃₆ opposite-root case checks sparse columns and the relations at
+both ends of a 4,537,567,650-dimensional basis for each sign.
+
 ## W-graph checks
 
 The stored F₄, E₆, E₇ and E₈ graphs and the class traces have distinct sources

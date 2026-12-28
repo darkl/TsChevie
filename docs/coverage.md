@@ -61,12 +61,14 @@ F₄, E₆, E₇ and E₈ graphs, independent of cell enumeration.
 
 [`heckeRepresentation`](hecke-representations.md) selects these graphs,
 arbitrary-rank type-A Specht modules, [B/C bipartition modules](hecke-bipartitions.md),
-the unit and their tensor products.
+[D constituents](hecke-even-signed.md), the unit and their tensor products.
 It preserves the ambient generator frame and independent root choices.
-[`spechtRepresentation`](hecke-representations.md#the-polynomial-specht-action)
-and [`bipartitionRepresentation`](hecke-bipartitions.md) also accept
-shapes directly. The [type A](oracles.md#indexed-hecke-models) and
-[B/C](oracles.md#indexed-b-and-c-models) checks compare matrix traces
+[`spechtRepresentation`](hecke-representations.md#the-polynomial-specht-action),
+[`bipartitionRepresentation`](hecke-bipartitions.md) and
+[`evenSignedRepresentation`](hecke-even-signed.md) also accept shapes
+directly. The [type A](oracles.md#indexed-hecke-models),
+[B/C](oracles.md#indexed-b-and-c-models) and [D](oracles.md#indexed-d-models)
+checks compare matrix traces
 with pinned class values. The [W-graph checks](oracles.md#w-graph-checks)
 distinguish matrix calculations from certified E₈ table entries.
 
@@ -1662,7 +1664,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                                                                                           |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |
-| Further computations             | General character-table operations, indexed D, G₂ and unequal F₄ representations, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                                                           |
+| Further computations             | General character-table operations, indexed G₂ and unequal F₄ representations, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                                                              |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

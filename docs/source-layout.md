@@ -137,6 +137,10 @@ the factor frames shared with the table in `characters/products/Factors.ts`.
 `representation/type-a` supplies tableau ranking, Garnir straightening
 and the Specht module. `representation/type-b` indexes binary shuffles
 and couples two Specht actions through the [special generator](hecke-bipartitions.md#the-generator-rule).
+`representation/type-d` restricts that action at special roots $(1,-1)$.
+`EvenSigned.ts` handles fork labels and the opposite-root fold.
+`SplitBasis.ts` constructs the [polynomial lattice](hecke-even-signed.md#polynomial-columns-at-arbitrary-roots)
+for two equal shapes.
 `Character.ts` evaluates class lifts, identifies single E₈ rows with a
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
 Weyl scalar products for general decompositions. Models with known

@@ -820,6 +820,27 @@ the generic identification by group specialization and gives the exact
 rank-two intertwiner. No specialization of a fraction with a vanishing
 content difference is required.
 
+## Type D matrix models
+
+The [D dispatcher](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyld.jl#L145-L151)
+exchanges adjacent split indices before calling the imprimitive
+$G(2,2,n)$ routine. The [restriction and orbit projection](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/cmplximp.jl#L2026-L2085)
+use special roots $(1,-1)$, a conjugate first generator and the cyclic
+permutation of equal diagrams. The native
+[class lifts](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyld.jl#L35-L57)
+and [difference formula](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyld.jl#L82-L128)
+fix the row and column signs. The MIT credits for these sources are
+recorded with the [D character table](#type-d-hecke-character-tables).
+
+TsChevie uses the polynomial B model above. The
+[split construction](hecke-even-signed.md#restriction-and-the-sign)
+identifies the sign by a group trace, deforms a parabolic line and
+closes it under the generators with shifted polynomial degrees.
+It gives an alternative to projecting the source's content-ratio
+matrices and avoids divisions by specialized parameters. The
+[validation](oracles.md#indexed-d-models) compares characters in
+their native order. Matrix bases can differ from Chevie.jl.
+
 ## W-graph sources
 
 The [catalog and converter](hecke-wgraphs.md) follow MIT Chevie.jl

@@ -88,6 +88,16 @@ it('verifies the D6 split generators, both fork ends and every oriented class pa
   }
 }, 30000);
 
+it('folds both D6 shape 21 rows with nontrivial internal tableaux at Weyl roots', async () => {
+  const c = reference('D6-equal');
+  const H = new HeckeAlgebra(new Coxeter(c.cartan), 1);
+  for (const label of ['21+', '21-']) {
+    const row = c.rowLabels.indexOf(label);
+    const R = await heckeRepresentation(H, row);
+    expect(c.classWords.map((word) => String(R.trace(word)))).toEqual(c.groupValues[row]);
+  }
+});
+
 it('reconstructs both D8 split orientations, including a 140-dimensional lattice', async () => {
   const c = reference('D8-equal');
   const H = signedHeckeParent(api, c);
@@ -208,6 +218,7 @@ it('matches the split D4 traces after a fork transport, including either zero ro
         }
       }
       for (const R of [positive, negative]) {
+        checkGraphRelations(R, ['0,1', '1,2', '1,3']);
         expect(R.character().values).toEqual(table.values[table.rowLabels.indexOf(R.label)]);
       }
     }
