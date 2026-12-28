@@ -21,16 +21,16 @@ Jordan class of a finite reductive group.
 
 ## Hecke algebra, bases and cells
 
-| Chevie.jl operation                              | Existing TsChevie implementation                                                                         | Remaining public API                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis` and `T` for finite crystallographic inputs                       | General inversion and further bases                              |
-| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights | Multivariate ordered weight groups                               |
-| `KLPol`                                          | C′ coefficients are accessible with `basis(w).coefficient(y)`                                            | A direct classical P(y,w) facade with its variable normalization |
-| `Cbasis`, `Dpbasis`, `Dbasis`                    | C′ is implemented                                                                                        | C and dual-basis providers and conversions                       |
-| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                              |
-| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                           | Same finite enumeration and weight domain as the cells           |
-| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)         | Unequal-weight cell graphs retain Laurent edges                  |
-| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                      |
+| Chevie.jl operation                              | Existing TsChevie implementation                                                                             | Remaining public API                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion                                |
+| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights     | Multivariate ordered weight groups                     |
+| `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients |
+| `Cbasis`, `Dpbasis`, `Dbasis`                    | C and C′, with sparse coordinates, expansion and inverse transitions                                         | D and D′ providers and conversions                     |
+| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                    |
+| `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                               | Same finite enumeration and weight domain as the cells |
+| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges        |
+| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | No corresponding public facade                                                                               | a/A functions and asymptotic multiplication            |
 
 These findings come from exported methods. The multiplication, bar, C′
 and preorder algorithms already implement their stated operations.
@@ -106,7 +106,7 @@ algorithms.
 
 ## Ordered remaining work
 
-1. Add the KL polynomial facade, bases, conversions and general table
+1. Add the dual D/D′ bases and conversions, then general character-table
    operations as separate tested interfaces.
 2. Extend coefficient fields for splitting roots and, where possible,
    the five direct F₄ models beyond their current unit domains.

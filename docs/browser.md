@@ -173,11 +173,11 @@ then at most one E₇ or E₈ block.
 
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
-| Dispatcher                          |           4 | 510,052 | 150,086 | 135,665 |
-| Dispatcher and direct G₂ formulas   |           5 | 510,952 | 150,629 | 136,157 |
-| Dispatcher and direct F₄ formulas   |           5 | 518,589 | 153,148 | 138,552 |
-| Dispatcher and largest E₇ selection |           6 | 552,596 | 164,585 | 149,346 |
-| Dispatcher and largest E₈ selection |           6 | 726,018 | 284,562 | 269,574 |
+| Dispatcher                          |           4 | 510,422 | 150,199 | 135,771 |
+| Dispatcher and direct G₂ formulas   |           5 | 511,322 | 150,744 | 136,264 |
+| Dispatcher and direct F₄ formulas   |           5 | 518,959 | 153,261 | 138,658 |
+| Dispatcher and largest E₇ selection |           6 | 552,966 | 164,698 | 149,452 |
+| Dispatcher and largest E₈ selection |           6 | 726,388 | 284,675 | 269,680 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block

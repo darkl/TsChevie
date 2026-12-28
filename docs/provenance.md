@@ -724,6 +724,35 @@ for unequal-parameter algorithms. Formal upstream notices accompany the
 exporter and [MIT notice](../LICENSES/Chevie.jl.txt). See the
 [exact inventory](oracles.md#kazhdanlusztig-c-prime-and-bar).
 
+## KL polynomials, conversions and inversion
+
+The ordinary polynomials and recursion are from D. A. Kazhdan and
+G. Lusztig, “Representations of Coxeter groups and Hecke algebras,”
+Inventiones Mathematicae 53 (1979), 165–184. The C/C′ convention follows
+G. Lusztig, Characters of Reductive Groups over a Finite Field,
+Annals of Mathematics Studies 107, Princeton University Press (1985),
+§5.1, as cited by the pinned CHEVIE source.
+
+The ordinary normalization follows [KLPol and Cpbasis](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L225-L348).
+The implementation extracts the polynomial from the existing C′
+coefficients. The source's ordinary recursion is used as an independent
+identity in the tests.
+
+The [C basis and triangular transitions](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L352-L485)
+fix the signed coefficient involution and the common Laurent-unit diagonal.
+The [alternating involution](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1134-L1155)
+and [single-term inverse](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1111-L1128)
+use the same quadratic convention. The pinned long-word inverse branch
+does not carry the input scalar into its recursive factors. TsChevie
+inverts that scalar explicitly before reversing the word, and validates
+both inverse identities with independent generic parameters.
+
+The [guide](hecke-kl.md) gives the formulas, proofs and domains. The
+[validation inventory](oracles.md#kl-polynomials-and-basis-conversions)
+distinguishes native C′ coefficients, their exact polynomial extraction,
+the C normalization and the independent recurrence and product checks.
+MIT Chevie.jl and the original credits remain in [NOTICE](../NOTICE).
+
 ## Kazhdan–Lusztig cells
 
 The cell implementation independently combines exact C′ triangular substitution,

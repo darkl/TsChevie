@@ -127,6 +127,11 @@ this canonical representation in both Julia and TypeScript.
 
 ## Bar involution and Kazhdan–Lusztig basis
 
+The [polynomial and conversion guide](hecke-kl.md) covers
+`kazhdanLusztigPolynomial(W,y,w)`, the C basis, sparse coordinates in both
+bases and exact single-standard-term inversion. The weighted C′ engine
+below supplies the common construction for all of these operations.
+
 Choose a named Laurent variable v and positive integer weights L(s), constant
 across odd braid edges. The two supported normalizations are:
 
@@ -686,7 +691,7 @@ installed consumers read committed exact fixtures without Julia.
 | Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                        |
 | Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                       |
 | Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                        |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                |
+| KL polynomials and C/C′   | Exact ordinary P(y,w), sparse C/C′ conversions and all current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations             |
 | Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                      |
 | Character tables          | A, B/C and irreducible D in arbitrary rank, G₂ over a splitting Laurent ring, F₄ in independent long/short pairs, E₆ in a common ordered pair, E₇ and E₈ over their splitting Laurent rings. All use native labels and exact class-word lifts.    |
 | Schur elements            | A, B/C and irreducible D in arbitrary rank, G₂ with its character root choice, F₄ with independent long/short ratios, and E₆, E₇ and E₈ with a common ratio. All use nonzero monomial roots, the standard trace and lazy access by row or vector. |
@@ -694,7 +699,7 @@ installed consumers read committed exact fixtures without Julia.
 | Left-cell representations | Ordered quotient matrices for both normalizations, written-product and element traces, explicit sign dual and certified class-lift decompositions for the same weighted cells.                                                                    |
 | W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆, E₇ and E₈ catalogs with sparse actions and exact traces.                                                                                                        |
 | Indexed representations   | A, B/C and D in arbitrary rank, direct G₂ and F₄ models on their stated domains, E₆–E₈ graphs with an exact splitting root, the empty diagram and their tensor products.                                                                          |
-| Further layers            | Further coefficient extensions and F₄ integral models, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                           |
+| Further layers            | Further coefficient extensions and F₄ integral models, dual-basis conversions, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                    |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

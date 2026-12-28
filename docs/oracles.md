@@ -3313,6 +3313,34 @@ is explicit; routine tests and both installed-fixture entry points use only the
 committed coefficients. See the [Hecke guide](hecke.md#bar-involution-and-kazhdanlusztig-basis)
 for normalization and runnable examples.
 
+## KL polynomials and basis conversions
+
+`test/hecke-kl-polynomials.test.ts` compares all 6,256 ordinary P(y,w)
+entries derived from the pinned equal-weight C′ coefficients in both
+ambient normalizations. No field-size substitution is involved. Independent
+controls include the $3412$ and $4231$ examples in $S_4$, the original
+classical KL recurrence on every comparable pair in A₃ and B₃, common
+weight rescaling, transported generators, interleaved products and lazy
+queries in E₈. Unequal weights are tested through their normalized
+Laurent coefficients.
+
+`test/hecke-kl-conversions.test.ts` uses all 536 native basis elements
+across the equal and unequal cases. It compares every C coefficient
+with the source's signed-bar formula applied to the committed native C′
+coefficients, checks bar invariance and inverts the sparse C and C′
+transitions on every standard basis element. Cross-family conversions,
+simple C products, zero elements and exact rational and extra-variable
+coefficients provide further controls.
+
+`test/hecke-inverses.test.ts` multiplies both sides of generic inverse
+identities with four independent roots and a large exact rational
+coefficient. It includes scalars, simple and longer words, reversal order,
+irrelevant singular generators and the stated unit and support guards.
+The [source notes](provenance.md#kl-polynomials-conversions-and-inversion)
+record the scalar omission in the pinned native long-word branch.
+The existing complete bar, C′, cell and left-cell fixtures also exercise
+the shared inversion and conversion routines.
+
 ## Kazhdan–Lusztig cells and preorders
 
 `hecke-cells.json` pins the same MIT reference revision and coefficient dependency

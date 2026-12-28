@@ -120,8 +120,11 @@ handles normalized Laurent coefficients. `HeckeBar.ts` computes semilinear bar
 images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
 corrections reuse the same standard multiplication kernel. Both computations
 cache only the supports they encounter.
-`hecke/cells` groups the finite cell computations: `CellActions.ts` converts
-simple products to exact C′ coordinates, `CellPreorder.ts` supplies iterative
+`KazhdanLusztigConversions.ts` supplies the signed coefficient involution
+and sparse triangular conversions for C and C′. The public polynomial facade
+extracts ordinary P(y,w) from the existing equal-weight engine.
+`hecke/cells` reuses the same coordinates for simple products.
+`CellPreorder.ts` supplies iterative
 strongly connected components and reachability, and `KazhdanLusztigCells.ts`
 keeps enumeration, inversion and immutable public indices together.
 `CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.

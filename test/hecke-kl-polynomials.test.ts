@@ -91,6 +91,27 @@ it('treats a common weight as q=v^(2d), leaving unequal coefficients in the actu
   }
 });
 
+it('rescales a nonconstant S4 polynomial exactly in an alternate Laurent variable', () => {
+  const W = new Coxeter('A', 3),
+    u = P.variable('u');
+  for (const normalization of ['standard', 'normalized'] as const) {
+    const pair =
+      normalization === 'standard'
+        ? ([u.pow(6), -1] as const)
+        : ([u.pow(3), u.pow(-3).neg()] as const);
+    const K = new KazhdanLusztigBasis(
+      new HeckeAlgebra(
+        W,
+        W.rank.map(() => pair),
+      ),
+      [3, 3, 3],
+      { normalization, variable: 'u' },
+    );
+    expect(K.polynomial([], [1, 0, 2, 1]).coefficients).toEqual([1n, 1n]);
+    expect(K.normalizedCoefficient([], [1, 0, 2, 1])).toEqual(u.pow(-12).add(u.pow(-6)));
+  }
+});
+
 it('preserves transported frames and factors over interleaved unequal-weight components', () => {
   const W = new Coxeter('A', 3),
     order = [2, 0, 1];
