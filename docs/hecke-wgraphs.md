@@ -98,7 +98,13 @@ the representation behaves synchronously. E₇ data are partitioned into
 six ES modules and E₈ into 42. With code splitting a request loads one
 data block. Each literal and its dual, when present, share the same
 source. Only the requested graph is expanded. A named import of the
-synchronous selector excludes these blocks.
+synchronous selector excludes these blocks. The [browser guide](browser.md#indexed-hecke-transfer-costs)
+reports the transfer cost of selecting one graph.
+
+Compact edge blocks share their immutable rational weights. Converting
+the same graph under another convention reuses its frozen descent and
+edge arrays. Supplying replacement arrays or changing the group triggers
+a fresh validation. The generic braid checks apply in either convention.
 
 A `WGraphRepresentation` implements `IndexedHeckeRepresentation`.
 A column is an immutable list of nonzero `{ row, coefficient }` entries

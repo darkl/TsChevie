@@ -27,8 +27,10 @@ report. Two independent commands use a fresh installation of the current
 build. Neither runs the exhaustive suite.
 
 - `npm run test:bundle` checks minified, gzip and Brotli budgets, named
-  imports and the static dependency set of each dynamic entry. It needs
-  no browser.
+  imports and the static dependency set of each dynamic entry. It compares
+  all 65 packed E₈ graph literals with the generated TypeScript, checks
+  all 48 E₇ and E₈ split points, and reports the [indexed dispatcher and
+  graph costs](browser.md#indexed-hecke-transfer-costs). It needs no browser.
 - `npm run test:browser:bundle` serves the split output to Chromium over
   loopback. The server compares the requested JavaScript files with the
   bundler's dependency graph after each selection, counting shared files

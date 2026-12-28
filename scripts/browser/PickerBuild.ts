@@ -1,10 +1,14 @@
 import { relative, resolve, sep } from 'node:path';
 import { build } from 'esbuild';
-import { contributors, production, sizes, type Sizes } from './BundleMetrics.ts';
-
-interface Transfer extends Sizes {
-  readonly files: readonly string[];
-}
+import {
+  closure,
+  contributors,
+  production,
+  sizes,
+  transfer,
+  type Sizes,
+  type Transfer,
+} from './BundleMetrics.ts';
 
 export interface BundleReport {
   readonly initial: Transfer;
@@ -16,33 +20,6 @@ export interface PickerBuild {
   readonly assets: ReadonlyMap<string, Uint8Array>;
   readonly inputs: ReadonlyMap<string, readonly string[]>;
   readonly report: BundleReport;
-}
-
-/** Follow static ESM imports only. Shared dependencies count once per cold selection. */
-function closure(entry: string, imports: ReadonlyMap<string, readonly string[]>): Set<string> {
-  const files = new Set([entry]);
-  for (const file of files) {
-    const children = imports.get(file);
-    if (!children) {
-      throw new Error('Unresolved browser chunk ' + file);
-    }
-    for (const child of children) {
-      files.add(child);
-    }
-  }
-  return files;
-}
-
-function transfer(files: Set<string>, chunks: Readonly<Record<string, Sizes>>): Transfer {
-  let raw = 0,
-    gzip = 0,
-    brotli = 0;
-  for (const file of files) {
-    raw += chunks[file].raw;
-    gzip += chunks[file].gzip;
-    brotli += chunks[file].brotli;
-  }
-  return { raw, gzip, brotli, files: [...files].sort() };
 }
 
 /** Build the same public entry in the checkout and in a fresh npm installation. */

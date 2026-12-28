@@ -105,8 +105,7 @@ specifier in a browser.
 A direct import of `/vendor/tschevie/picker.js` also works. Keep cached
 entry files and their referenced chunks available together during updates.
 The hashed chunks can be cached across selections. Avoid preloading the
-whole directory. The npm package includes the source, ESM, declarations
-and documentation, with no second copy of the browser build.
+whole directory. The browser build stays outside the npm package.
 
 ## Measure transfer costs
 
@@ -126,19 +125,19 @@ shaking. Each row starts with an empty browser cache.
 
 | Selection                                | JS requests |   Bytes |    gzip |  Brotli |
 | ---------------------------------------- | ----------: | ------: | ------: | ------: |
-| Picker only                              |           2 |  16,043 |   5,511 |   5,288 |
-| Orthogonal plane                         |           8 |  57,484 |  19,335 |  18,520 |
-| Suzuki                                   |          12 |  70,119 |  24,673 |  23,568 |
-| Rational torus                           |          12 |  74,759 |  26,286 |  25,141 |
-| GL or GU                                 |          19 | 136,003 |  49,405 |  47,317 |
-| Ree F₄                                   |          18 | 154,245 |  51,928 |  49,816 |
-| Determinant family                       |          27 | 192,112 |  71,911 |  69,207 |
-| E₈                                       |          31 | 431,273 | 144,190 | 137,593 |
-| E₇                                       |          39 | 543,928 | 185,699 | 177,975 |
-| Orthogonal or Spin in characteristic two |          41 | 649,923 | 211,566 | 200,760 |
-| Spin, odd q                              |          40 | 840,534 | 280,866 | 265,574 |
-| GSpin, odd q                             |          41 | 844,823 | 283,027 | 267,631 |
-| Regular Spin embedding, odd q            |          43 | 854,563 | 287,640 | 272,085 |
+| Picker only                              |           2 |  16,043 |   5,515 |   5,287 |
+| Orthogonal plane                         |           8 |  57,484 |  19,339 |  18,519 |
+| Suzuki                                   |          12 |  70,119 |  24,677 |  23,567 |
+| Rational torus                           |          12 |  74,759 |  26,290 |  25,140 |
+| GL or GU                                 |          19 | 136,046 |  49,413 |  47,333 |
+| Ree F₄                                   |          18 | 154,288 |  51,940 |  49,827 |
+| Determinant family                       |          27 | 192,155 |  71,920 |  69,219 |
+| E₈                                       |          31 | 431,316 | 144,201 | 137,609 |
+| E₇                                       |          39 | 543,971 | 185,714 | 177,988 |
+| Orthogonal or Spin in characteristic two |          41 | 649,966 | 211,583 | 200,772 |
+| Spin, odd q                              |          40 | 840,577 | 280,882 | 265,582 |
+| GSpin, odd q                             |          41 | 844,866 | 283,043 | 267,638 |
+| Regular Spin embedding, odd q            |          43 | 854,606 | 287,649 | 272,085 |
 
 In characteristic two, Spin, Ω, PΩ, half-spin and its image use the
 rational SO classes. GSpin uses GSO, and the regular Spin embedding
@@ -159,3 +158,32 @@ After `npm run build`, run `npm run test:bundle` for installed-package size
 limits and import checks. Use `npm run test:browser:bundle` for a separate
 [Chromium check](testing.md#packed-browser-check) of actual module requests,
 exact GL₂, torus and Spin₃ values, and cache reuse.
+
+## Indexed Hecke transfer costs
+
+The same installed-package check retains only `heckeRepresentation` from
+`tschevie/hecke/representation` in a separate consumer. These figures
+exclude application code and the ordinary picker. The dispatcher includes
+the character-table providers used by synchronous `character()` calls.
+A and B/C selection needs no stored graphs. Loading an exceptional graph
+adds the catalog module, which includes the small F₄ and E₆ graphs,
+then at most one E₇ or E₈ block.
+
+| Selection                           | JS requests |   Bytes |    gzip |  Brotli |
+| ----------------------------------- | ----------: | ------: | ------: | ------: |
+| Dispatcher                          |           2 | 504,062 | 147,285 | 132,633 |
+| Dispatcher and largest E₇ selection |           4 | 546,573 | 161,774 | 146,301 |
+| Dispatcher and largest E₈ selection |           4 | 719,995 | 281,751 | 266,529 |
+
+The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
+8,500 to 127,792 for E₈. The two cold totals include the largest block
+by gzip size in each family. A literal and its Curtis dual share a block.
+An application that needs only standard multiplication can import
+`HeckeAlgebra` from `tschevie/hecke/algebra` and avoid the trace tables.
+
+The npm archive includes all providers, declarations, guides and
+sources for debugging. The 42 generated E₈ data modules account for
+2,673,748 unpacked bytes including their declarations. They contain
+the 65 encoded literals in the emitted ESM with the original attribution.
+The package omits the duplicate TypeScript strings and their maps.
+Use a repository checkout for rebuilding or regenerating catalogs.

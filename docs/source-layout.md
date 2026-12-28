@@ -1,8 +1,9 @@
 # Source layout
 
-The synchronous public API lives at `tschevie`, `tschevie/coxeter`,
+The main public entry points are `tschevie`, `tschevie/coxeter`,
 `tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`.
-The narrower `tschevie/green` and `tschevie/hecke/algebra` entries expose
+The narrower `tschevie/green`, `tschevie/hecke/algebra` and
+`tschevie/hecke/representation` entries expose
 the same functions and constructors as the corresponding broad entry.
 `tschevie/ordinary/groups` lists field templates. `tschevie/ordinary`
 also exposes the [on-demand selector](browser.md). Import these public
@@ -24,7 +25,15 @@ declarations and plain data may be pruned. The audit retains calls,
 constructor invocations, assignments and static initializers. Providers
 are reached through explicit value imports. A bare import fails the build
 so a new dependency on load order must be checked before changing that
-contract. Native ESM execution and the source package are unchanged.
+contract.
+
+The package includes source files for the JavaScript and declaration
+maps. The E₈ [W-graph blocks](browser.md#indexed-hecke-transfer-costs)
+contain only generated string constants. Their compiled modules carry
+the payloads and attribution. The manifest excludes the duplicate
+TypeScript literals, and `scripts/build.ts` removes the corresponding
+map references and files from the compiler output. The graph router
+and decoder retain their sources and maps.
 
 ## Root-datum construction
 
@@ -140,8 +149,9 @@ equal-weight cell extraction and the stored F₄, E₆, E₇ and E₈ graphs.
 when they belong to the same group. `Compact.ts` lifts each fan block's
 weights once. `IndexedGraph.ts` compiles the active edges and evaluates
 one column at a time. `Representation.ts` checks ordered roots and applies
-the chosen convention. `LazyCatalog.ts` loads the E₇ and E₈ data in blocks that keep dual
-pairs together. `e8/Decode.ts` restores the selected compact literal.
+the chosen convention. `LazyCatalog.ts` loads the E₇ and E₈ data in
+blocks that keep dual pairs together. `e8/Decode.ts` restores the
+selected compact literal.
 `hecke/characters` keeps the character-table provider boundary separate:
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,

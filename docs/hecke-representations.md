@@ -6,7 +6,9 @@ model by its zero-based [character row](hecke.md). For type A, the synchronous
 [`bipartitionRepresentation(H, [lambda, mu])`](hecke-bipartitions.md).
 All three functions are exported by `tschevie/hecke/representation`, `tschevie/hecke`
 and `tschevie`. With browser code splitting, the focused entry keeps all
-stored graph data out of the initial dependency tree.
+stored graph data out of the initial dependency tree. The
+[transfer measurements](browser.md#indexed-hecke-transfer-costs) include the
+trace tables used by synchronous `character()` calls.
 
 | Diagram              | Model                                                   | Ordered roots                                    |
 | -------------------- | ------------------------------------------------------- | ------------------------------------------------ |

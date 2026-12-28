@@ -1,9 +1,19 @@
 import { buildPicker, reportSizes, type PickerBuild } from './browser/PickerBuild.ts';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { mayInitialize } from './browser/ModuleEffects.ts';
-import { withInstalledPackage } from './package-consumer.ts';
+import { repository, withInstalledPackage, type PackedPackage } from './package-consumer.ts';
 import { build } from 'esbuild';
-import { production, contributors, namedBundle, type Sizes } from './browser/BundleMetrics.ts';
+import {
+  closure,
+  production,
+  contributors,
+  namedBundle,
+  sizes,
+  transfer,
+  type Sizes,
+} from './browser/BundleMetrics.ts';
 
 assert.equal(mayInitialize('barrel.js', "export * from './provider.js'"), false);
 for (const code of [
@@ -29,7 +39,7 @@ function budget(label: string, sizes: Sizes, limit: Sizes): void {
 function checkPicker({ report, inputs }: PickerBuild): void {
   const { initial, lazy } = report;
   reportSizes(report);
-  budget('Picker', initial, { raw: 18000, gzip: 6400, brotli: 6100 });
+  budget('Picker', initial, { raw: 17000, gzip: 5600, brotli: 5500 });
   budget('Rational torus', lazy.RationalTorus, { raw: 65000, gzip: 22000, brotli: 21500 });
   budget('GL/U', lazy.Linear, { raw: 135000, gzip: 48000, brotli: 46000 });
   budget('Ree F₄', lazy['exceptional/ReeF4'], { raw: 210000, gzip: 74000, brotli: 70000 });
@@ -119,6 +129,47 @@ function checkPicker({ report, inputs }: PickerBuild): void {
   }
 }
 
+/** All literal payloads must survive packing, once each. Compare the bytes
+ * inside the template literals independently of the TypeScript emit layout. */
+function checkPackedGraphs(consumer: string, pack: PackedPackage): void {
+  const blocks = pack.files.filter(({ path }) =>
+    /\/hecke\/wgraphs\/e8\/data\d+\/Block\d+\./.test(path),
+  );
+  const paths = new Set(blocks.map(({ path }) => path));
+  const installed = join(consumer, 'node_modules/tschevie');
+  function literals(file: string): string[] {
+    const contents = readFileSync(file, 'utf8');
+    assert(contents.includes('LICENSES/Chevie.jl.txt'));
+    return [...contents.matchAll(/export const row(\d+)(?:: string)? = `([^`]+)`;/g)].map(
+      ([, row, data]) => row + '=' + data.replace(/\s/g, ''),
+    );
+  }
+  let rows = 0;
+  for (const { path } of blocks) {
+    assert(path.startsWith('dist/'), 'Duplicate source payload in ' + path);
+    assert(!path.endsWith('.map'));
+    assert(!readFileSync(join(installed, path), 'utf8').includes('sourceMappingURL='));
+    if (path.endsWith('.js')) {
+      assert(paths.has(path.replace(/\.js$/, '.d.ts')));
+      const data = literals(join(installed, path));
+      assert.deepEqual(
+        data,
+        literals(join(repository, path.replace(/^dist\//, 'src/').replace(/\.js$/, '.ts'))),
+      );
+      rows += data.length;
+    }
+  }
+  assert.equal(rows, 65);
+  assert.equal(blocks.length, 84);
+  console.log(
+    'E8 W-graphs',
+    rows,
+    'literals,',
+    blocks.reduce((n, x) => n + x.size, 0),
+    'unpacked bytes including declarations',
+  );
+}
+
 /** The synchronous catalog must shake out every E7 and E8 graph. With splitting
  * enabled, each literal and its dual must live in one lazy entry only. */
 async function checkGraphSplit(consumer: string): Promise<void> {
@@ -129,19 +180,9 @@ async function checkGraphSplit(consumer: string): Promise<void> {
     const model = await namedBundle(consumer, 'tschevie/hecke', binding);
     assert(!model.files.some((path) => path.includes('/wgraphs/')));
   }
-  await checkGraphEntry(
-    consumer,
-    block,
-    "export {loadIrreducibleWGraph} from 'tschevie/hecke'",
-    false,
-  );
+  await checkGraphEntry(consumer, block, 'tschevie/hecke', false);
   for (const name of ['tschevie', 'tschevie/hecke', 'tschevie/hecke/representation']) {
-    await checkGraphEntry(
-      consumer,
-      block,
-      'export {heckeRepresentation} from ' + JSON.stringify(name),
-      true,
-    );
+    await checkGraphEntry(consumer, block, name, true);
   }
   console.log('E7 and E8 W-graph data isolated in 6 and 42 independent lazy entries');
 }
@@ -149,14 +190,15 @@ async function checkGraphSplit(consumer: string): Promise<void> {
 async function checkGraphEntry(
   consumer: string,
   block: RegExp,
-  contents: string,
-  excludeCatalog: boolean,
+  name: string,
+  dispatcher: boolean,
 ): Promise<void> {
-  const { metafile } = await build({
+  const binding = dispatcher ? 'heckeRepresentation' : 'loadIrreducibleWGraph';
+  const { metafile, outputFiles } = await build({
     ...production,
     absWorkingDir: consumer,
     stdin: {
-      contents,
+      contents: 'export {' + binding + '} from ' + JSON.stringify(name),
       resolveDir: consumer,
       sourcefile: 'graphs.ts',
     },
@@ -170,30 +212,27 @@ async function checkGraphEntry(
   const blocks: string[] = [];
   // A named dispatcher import also excludes both small synchronous catalogs.
   // Check all static dependencies, including shared chunks.
-  const visited = new Set<string>();
-  function checkInitial(path: string): void {
-    if (visited.has(path)) {
-      return;
-    }
-    visited.add(path);
+  const imports = new Map(
+    outputs.map(([path, output]) => [
+      path,
+      output.imports.filter((i) => i.kind !== 'dynamic-import').map((i) => i.path),
+    ]),
+  );
+  const entry = outputs.find(([, out]) => out.entryPoint === 'graphs.ts');
+  assert(entry);
+  const initial = closure(entry[0], imports);
+  for (const path of initial) {
     const output = metafile.outputs[path];
     assert.deepEqual(
       contributors(output).filter(
         (file) =>
           block.test(file) ||
-          (excludeCatalog && /\/wgraphs\/(F4Data|E6Data|Catalog|LazyCatalog|e7\/|e8\/)/.test(file)),
+          (dispatcher && /\/wgraphs\/(F4Data|E6Data|Catalog|LazyCatalog|e7\/|e8\/)/.test(file)),
       ),
       [],
     );
-    for (const item of output.imports) {
-      if (item.kind !== 'dynamic-import') {
-        checkInitial(item.path);
-      }
-    }
   }
-  const entry = outputs.find(([, out]) => out.entryPoint === 'graphs.ts');
-  assert(entry);
-  checkInitial(entry[0]);
+  const data = new Map<string, string[]>();
   for (const [path, output] of outputs) {
     const files = contributors(output).filter((file) => block.test(file));
     if (files.length !== 0) {
@@ -203,6 +242,9 @@ async function checkGraphEntry(
       const match = block.exec(files[0]);
       assert(match);
       blocks.push(match[1] + '/' + match[2]);
+      const filesInFamily = data.get(match[1]) ?? [];
+      filesInFamily.push(path);
+      data.set(match[1], filesInFamily);
     }
   }
   const expected = [
@@ -210,6 +252,42 @@ async function checkGraphEntry(
     ...Array.from({ length: 42 }, (_, i) => 'e8/' + i),
   ];
   assert.deepEqual(blocks.sort(), expected.sort());
+  if (name === 'tschevie/hecke/representation') {
+    const chunks: Record<string, Sizes> = {};
+    for (const file of outputFiles) {
+      chunks[relative(consumer, file.path).split(sep).join('/')] = sizes(file.contents);
+    }
+    const { raw, gzip, brotli } = transfer(initial, chunks);
+    const start = { raw, gzip, brotli };
+    budget('Indexed dispatcher', start, { raw: 525000, gzip: 153000, brotli: 138000 });
+    console.log('Indexed dispatcher', start);
+    const catalog = outputs.find(([, out]) => out.entryPoint?.endsWith('/wgraphs/LazyCatalog.js'));
+    assert(catalog);
+    const cold = new Set([...initial, ...closure(catalog[0], imports)]);
+    for (const [family, paths] of data) {
+      const sorted = paths.sort((x, y) => chunks[x].gzip - chunks[y].gzip);
+      const largest = sorted[sorted.length - 1];
+      const limit =
+        family === 'e7'
+          ? { raw: 26000, gzip: 8600, brotli: 8400 }
+          : { raw: 200000, gzip: 132000, brotli: 132000 };
+      for (const file of sorted) {
+        budget(family + ' graph block', chunks[file], limit);
+      }
+      const { files, ...total } = transfer(new Set([...cold, largest]), chunks);
+      console.log(
+        family,
+        'graph block gzip',
+        chunks[sorted[0]].gzip,
+        'to',
+        chunks[largest].gzip,
+        'bytes, largest cold load',
+        files.length,
+        'requests',
+        total,
+      );
+    }
+  }
 }
 
 const limits: readonly [string, string, Sizes, RegExp][] = [
@@ -239,6 +317,7 @@ const limits: readonly [string, string, Sizes, RegExp][] = [
 await withInstalledPackage(async (consumer, pack) => {
   console.log('Package bytes', pack.size, 'packed,', pack.unpackedSize, 'unpacked');
   assert(!pack.files.some((file) => file.path.startsWith('browser-dist/')));
+  checkPackedGraphs(consumer, pack);
   checkPicker(await buildPicker(consumer));
   await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {

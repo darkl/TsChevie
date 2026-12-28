@@ -7,6 +7,42 @@ export interface Sizes {
   readonly brotli: number;
 }
 
+/** Combined cost of the distinct JavaScript responses needed for an entry. */
+export interface Transfer extends Sizes {
+  readonly files: readonly string[];
+}
+
+/** Follow static ESM imports only. Shared dependencies count once per cold selection. */
+export function closure(
+  entry: string,
+  imports: ReadonlyMap<string, readonly string[]>,
+): Set<string> {
+  const files = new Set([entry]);
+  for (const file of files) {
+    const children = imports.get(file);
+    if (!children) {
+      throw new Error('Unresolved browser chunk ' + file);
+    }
+    for (const child of children) {
+      files.add(child);
+    }
+  }
+  return files;
+}
+
+/** Sum independent response sizes over a static closure. */
+export function transfer(files: Set<string>, chunks: Readonly<Record<string, Sizes>>): Transfer {
+  let raw = 0,
+    gzip = 0,
+    brotli = 0;
+  for (const file of files) {
+    raw += chunks[file].raw;
+    gzip += chunks[file].gzip;
+    brotli += chunks[file].brotli;
+  }
+  return { raw, gzip, brotli, files: [...files].sort() };
+}
+
 export const production = {
   bundle: true,
   format: 'esm',
