@@ -1,3 +1,4 @@
+import { checkInverseBundle } from './browser/InverseBundle.ts';
 import { checkAsymptoticBundle } from './browser/AsymptoticBundle.ts';
 import { checkWeylBundle } from './browser/WeylBundle.ts';
 import { buildPicker, reportSizes, type PickerBuild } from './browser/PickerBuild.ts';
@@ -343,6 +344,7 @@ await withInstalledPackage(async (consumer, pack) => {
   checkPicker(await buildPicker(consumer));
   await checkWeylBundle(consumer);
   await checkAsymptoticBundle(consumer);
+  await checkInverseBundle(consumer);
   await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {
     const { sizes, files } = await namedBundle(consumer, path, bindings);

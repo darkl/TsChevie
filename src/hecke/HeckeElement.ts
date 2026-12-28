@@ -84,7 +84,8 @@ export class HeckeElement {
   /**
    * Invert one nonzero standard-basis term c T_w by reversing its generators.
    * The coefficient c and each encountered quadratic determinant a_s b_s
-   * must be Laurent units. Sums are outside this method's domain.
+   * must be Laurent units. Use the lazy invertHeckeElement facade for bounded
+   * inversion of sums; this synchronous single-term path remains available.
    * @throws RangeError for a nonsingleton support or a nonunit coefficient.
    */
   inverse(): HeckeElement {

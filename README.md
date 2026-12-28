@@ -54,7 +54,7 @@ q^3; q^2 + q; 1
 | `tschevie/ordinary/groups`      | [Group templates and field conditions](docs/ordinary-selection.md)                                                                                                 |
 | `tschevie/green`                | [Green and unipotent value tables](docs/green-values.md)                                                                                                           |
 | `tschevie/hecke/representation` | [Indexed representations and products](docs/hecke-representations.md), [B/C modules](docs/hecke-bipartitions.md), [D constituents](docs/hecke-even-signed.md)      |
-| `tschevie/hecke/algebra`        | [Standard-basis Hecke arithmetic](docs/hecke.md)                                                                                                                   |
+| `tschevie/hecke/algebra`        | [Standard-basis arithmetic](docs/hecke.md) and [bounded Laurent-ring inversion](docs/hecke-inversion.md)                                                           |
 | `tschevie/hecke/cosets`         | [Generic coset traces and sparse preferred intertwiners](docs/hecke-cosets.md)                                                                                     |
 
 The [asymptotic entry](docs/hecke-asymptotic.md), `tschevie/hecke/asymptotic`,

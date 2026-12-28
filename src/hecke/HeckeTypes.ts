@@ -21,3 +21,16 @@ export interface HeckeTerm {
   readonly word: Word;
   readonly coefficient: MultivariateLaurentPolynomial;
 }
+
+/** Limits for the general finite-sum inverse over the rational Laurent ring.
+ * The existing single-term inverse does not enumerate or spend these allowances. */
+export interface HeckeInverseOptions {
+  /** Maximum support-parabolic order before enumeration. Default 64.
+   * This is a computation limit, independent of parameter values or the ambient order. */
+  readonly maximumElements?: number | bigint;
+  /** Maximum coefficient/word work. Default 1000000. Polynomial additions and
+   * negations charge their input terms; multiplication charges monomial pairs
+   * before convolution. Enumeration and input visits also spend allowance.
+   * This does not bound rational bit complexity or total elapsed time. */
+  readonly maximumOperations?: number | bigint;
+}

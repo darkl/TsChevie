@@ -130,6 +130,7 @@
     "docs/hecke-cosets.md",
     "docs/hecke-asymptotic.md",
     "docs/hecke-lusztig-map.md",
+    "docs/hecke-inversion.md",
     "docs/hecke-asymptotic-modules.md"
   ],
   "exports": {
@@ -333,6 +334,7 @@
     "data:weyl-powers": "node scripts/generate-weyl-power-data.ts",
     "data:weyl-cosets": "node scripts/generate-weyl-coset-data.ts",
     "test:weyl-package": "node scripts/test-weyl-package.ts",
+    "test:hecke-inverse-package": "node scripts/test-hecke-package.ts inverse",
     "test:hecke-asymptotic-package": "node scripts/test-hecke-package.ts asymptotic",
     "test:hecke-cosets-package": "node scripts/test-hecke-cosets-package.ts",
     "data:hecke-cosets": "node scripts/generate-hecke-coset-fixtures.ts",

@@ -21,18 +21,18 @@ Jordan class of a finite reductive group.
 
 ## Hecke algebra, bases and cells
 
-| Chevie.jl operation                              | Existing TsChevie implementation                                                                             | Remaining public API                                                                                         |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion would extend the pinned source                                                       |
-| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights     | Multivariate ordered weight groups                                                                           |
-| `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients                                                       |
-| `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                        | Implemented on the positive one-variable weight domain                                                       |
-| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                                                                          |
-| `character(LeftCell)` and representations        | [Left-cell quotient columns, matrices, traces and exact decompositions](hecke-cells.md)                      | Same finite enumeration and weight domain as the cells                                                       |
-| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges                                                              |
-| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)     | J and weighted vectors: equal-weight, positive rank-two/F₄ factors; full F₄ cell construction remains costly |
-| Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                              | Same certified J domain; full parent cells and a separate computational order allowance                      |
-| `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                              | Leading traces and bounded phi_1 inversion; same certificates and existing generic-model domains             |
+| Chevie.jl operation                              | Existing TsChevie implementation                                                                                                          | Remaining public API                                                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T`, synchronous single-term `.inverse()` and [bounded finite-sum inversion](hecke-inversion.md) | Finite sums extend the pinned single-term source; exact Laurent units, support-parabolic and coefficient-work limits |
+| Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights                                  | Multivariate ordered weight groups                                                                                   |
+| `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)                               | Unequal weights retain normalized Laurent coefficients                                                               |
+| `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                                                     | Implemented on the positive one-variable weight domain                                                               |
+| `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders                                         | Existing enumeration budget applies                                                                                  |
+| `character(LeftCell)` and representations        | [Left-cell quotient columns, matrices, traces and exact decompositions](hecke-cells.md)                                                   | Same finite enumeration and weight domain as the cells                                                               |
+| `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)                                          | Unequal-weight cell graphs retain Laurent edges                                                                      |
+| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)                                  | J and weighted vectors: equal-weight, positive rank-two/F₄ factors; full F₄ cell construction remains costly         |
+| Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                                                           | Same certified J domain; full parent cells and a separate computational order allowance                              |
+| `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                                                           | Leading traces and bounded phi_1 inversion; same certificates and existing generic-model domains                     |
 
 The source comparisons and focused checks linked from the guides verify the
 stated operations and normalizations. This inventory does not infer coverage
@@ -125,18 +125,15 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Assess arbitrary-sum inversion with explicit coefficient-ring, unit and
-   resource contracts. The current single-term inverse remains available;
-   the general operation would extend the pinned source.
-2. Assess a general Weyl subgroup normalizer facade. Existing relative
+1. Assess a general Weyl subgroup normalizer facade. Existing relative
    Weyl computations inside finite reductive algorithms are narrower.
-3. Assess general table-fusion searches, nonreflection subgroup embeddings
+2. Assess general table-fusion searches, nonreflection subgroup embeddings
    and compatible coset fusion/twistings beyond the certified ordinary
    [root-reflection interface](weyl-fusion.md). These need additional
    constraints or explicit faithfulness and action certificates.
-4. Extend coefficient fields and, where possible, the five direct F₄ models
+3. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
-5. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
+4. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
    Characters and indexed models now use the existing leading vectors and
    bounded phi_1 inversion. Full F₄ word cells and models remain unverified;
    higher-rank unequal cases still need certificates. Generic phi inversion,

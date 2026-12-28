@@ -753,6 +753,31 @@ distinguishes native C′ coefficients, their exact polynomial extraction,
 the C normalization and the independent recurrence and product checks.
 MIT Chevie.jl and the original credits remain in [NOTICE](../NOTICE).
 
+## Finite-sum Hecke inversion
+
+The [finite-sum facade](hecke-inversion.md) extends the pinned source:
+[HeckeAlgebras.jl, lines 1111–1128](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1111-L1128)
+rejects nonsingleton T-support. Its existing single-term formula is retained,
+with the scalar correction described above. No general upstream inverse or
+rational-function coefficient field is claimed.
+
+The extension uses the classical Cayley–Hamilton/Faddeev–LeVerrier identities
+for left multiplication on a finite free algebra over the rational Laurent
+ring. The guide gives the recurrence, determinant-unit criterion and
+support-parabolic projection proof. These are algebraic arguments, independent
+of generic character tables, splitting choices or semisimplicity.
+All T-products still use the attributed standard-basis kernel. Its optional
+coefficient-operation adapter permits term-work checks before convolution;
+the default polynomial operations are unchanged.
+
+The independent reference reads the existing literal pinned standard-basis
+products and their unchanged source digests. It checks candidates in both
+orders without calling the production multiplication or inverse. Elementary
+`1+uN` units with N²=0 supply exact expected polynomial inverses, including
+zero-root and unequal-parameter cases. The
+[oracle inventory](oracles.md#finite-sum-hecke-inversion) records the supported
+comparison cases and distinguishes them from structural high-rank checks.
+
 ## D/D′ dual bases and canonical trace
 
 The [native D and D′ definitions](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L486-L582)

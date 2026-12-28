@@ -4989,6 +4989,47 @@ The [guide](weyl-cosets.md) gives exact action and normalization conventions.
 The preferred-extension tests concern ordinary representations; generic
 Hecke coset traces remain separate.
 
+## Finite-sum Hecke inversion
+
+`test/hecke-sum-inverse.test.ts` checks exact Laurent inverses and nonunits.
+`HeckeInverseReference.ts` reads the unchanged pinned
+`hecke-standard-basis.json` data, verifies its source inventory and multiplies
+coefficient vectors using its literal full product tables. It calls neither
+production Hecke multiplication nor the new inverse.
+
+Eight complete cases cover A₂ equal/zero/rational roots, unequal B₂/G₂,
+four-root and Laurent B₂, and A₃. Their noncommuting elements
+`N=(T_s−a_s) X (T_s−b_s)` satisfy N²=0 by the quadratic relation.
+The tests verify that equality against the literal source products and compare
+the algorithm's output with the exact inverse `(1+uN)^(-1)=1−uN`.
+Both product orders are checked through the independent tables.
+A₂ and four-root B₂ also test products with a nontrivial monomial norm.
+These are symbolic coefficient equalities, not polynomial fits at sampled q.
+
+Further cases check repeated nonunit roots, nilpotent zero roots, rational
+units, zero divisors and a nonzero nonunit determinant. The explicit
+`(T+2)(q+1−T)=q+2` identity distinguishes generic rational-function inversion
+from the Laurent-ring contract. A constant exact specialization provides a
+separate rational-unit example.
+
+An unequal B₃ quadratic-derived inverse checks full support at order 48;
+it is not presented as a new complete upstream B₃ inverse fixture.
+An A₂ edge inside E₈ exercises support reduction at allowance six, while
+full E₈ support is rejected before enumeration. Reordered B₂ generators,
+interleaved products, rank zero, zero allowances on the existing single-term
+path, and finite-work exhaustion exercise public contracts. None requires a
+large ambient-group scan or new Julia execution.
+
+`npm run test:hecke-inverse-package` checks root, Hecke and algebra exports,
+public options/types, exact two-sided identities and the retained synchronous
+method. Its load-hook consumer proves that single-term use leaves the finite
+module unloaded and that sum inversion loads no character or representation data.
+Targeted production ESM checks follow initial and finite-call static chunk
+closures, preserve the existing named algebra and group-metadata budgets,
+and exclude unrelated providers from the actual cold-load responses.
+The [guide](hecke-inversion.md) supplies executable installed examples and
+the precise mathematical/ring/resource domain.
+
 ## Asymptotic Hecke checks
 
 `test/hecke-asymptotic.test.ts` compares all 756 ordered products of

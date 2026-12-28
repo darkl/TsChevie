@@ -262,6 +262,16 @@ The [ordinary coset guide](weyl-cosets.md) and
 [generic coset guide](hecke-cosets.md) document the different value
 semantics, preferred normalizations, root choices and supported domains.
 
+## Finite Hecke inversion
+
+The general [finite-sum inverse](hecke-inversion.md) is isolated in
+`hecke/inversion/`. Its factory keeps the synchronous single-term path,
+then loads `Finite.ts` only for a sum. The finite calculation restricts
+to the support parabolic and applies a matrix-free Faddeev–LeVerrier recurrence.
+`Budget.ts` supplies the checked coefficient operations to the existing
+`StandardBasis.ts` kernel, charging before polynomial convolutions. Regular
+traces are computed directly; no character provider or matrix catalog is used.
+
 ## Asymptotic Hecke computation
 
 `hecke/asymptotic/` separates the finite asymptotic-ring computation from

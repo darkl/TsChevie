@@ -5,6 +5,18 @@ import type { Coxeter, Word } from '../coxeter/Coxeter.js';
 import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeParameters, HeckeTerm, HeckeTermInput } from './HeckeTypes.js';
 
+/** Coefficient operations used by the bounded finite-sum inverse.
+ * Default multiplication retains the same exact polynomial operations. */
+export interface HeckeCoefficientArithmetic {
+  add(left: Polynomial, right: Polynomial): Polynomial;
+  mul(left: Polynomial, right: Polynomial): Polynomial;
+  neg(value: Polynomial): Polynomial;
+}
+const standardArithmetic: HeckeCoefficientArithmetic = {
+  add: (a, b) => a.add(b),
+  mul: (a, b) => a.mul(b),
+  neg: (a) => a.neg(),
+};
 interface BasisState {
   readonly key: string;
   readonly word: Word;
@@ -67,8 +79,13 @@ function transition(W: Coxeter, current: BasisState, s: number): BasisState {
   return next;
 }
 
-function collect(result: Map<string, Entry>, basis: BasisState, coefficient: Polynomial): void {
-  const value = coefficient.add(result.get(basis.key)?.coefficient ?? 0);
+function collect(
+  result: Map<string, Entry>,
+  basis: BasisState,
+  coefficient: Polynomial,
+  arithmetic: HeckeCoefficientArithmetic,
+): void {
+  const value = arithmetic.add(coefficient, result.get(basis.key)?.coefficient ?? Polynomial.of(0));
   if (value.isZero) {
     result.delete(basis.key);
   } else {
@@ -98,10 +115,11 @@ function entries(terms: Map<string, Entry>): readonly HeckeTerm[] {
 export function normalizeHeckeTerms(
   W: Coxeter,
   terms: readonly HeckeTermInput[],
+  arithmetic: HeckeCoefficientArithmetic = standardArithmetic,
 ): readonly HeckeTerm[] {
   const result = new Map<string, Entry>();
   for (const term of terms) {
-    collect(result, state(W, term.word), Polynomial.of(term.coefficient));
+    collect(result, state(W, term.word), Polynomial.of(term.coefficient), arithmetic);
   }
   return entries(result);
 }
@@ -115,21 +133,22 @@ function byWord(
   initial: BasisState,
   coefficient: Polynomial,
   word: Word,
+  arithmetic: HeckeCoefficientArithmetic,
 ): Map<string, Entry> {
   let result = new Map<string, Entry>();
-  collect(result, initial, coefficient);
+  collect(result, initial, coefficient, arithmetic);
   for (const s of word) {
     const next = new Map<string, Entry>();
     const [a, b] = parameters[s];
-    const sum = a.add(b);
-    const product = a.mul(b).neg();
+    const sum = arithmetic.add(a, b);
+    const product = arithmetic.neg(arithmetic.mul(a, b));
     for (const entry of result.values()) {
       const target = transition(W, entry.state, s);
       if (target.word.length > entry.state.word.length) {
-        collect(next, target, entry.coefficient);
+        collect(next, target, entry.coefficient, arithmetic);
       } else {
-        collect(next, entry.state, entry.coefficient.mul(sum));
-        collect(next, target, entry.coefficient.mul(product));
+        collect(next, entry.state, arithmetic.mul(entry.coefficient, sum), arithmetic);
+        collect(next, target, arithmetic.mul(entry.coefficient, product), arithmetic);
       }
     }
     result = next;
@@ -143,6 +162,7 @@ export function multiplyHeckeTerms(
   parameters: HeckeParameters,
   left: readonly HeckeTerm[],
   right: readonly HeckeTerm[],
+  arithmetic: HeckeCoefficientArithmetic = standardArithmetic,
 ): readonly HeckeTerm[] {
   const result = new Map<string, Entry>();
   for (const a of left) {
@@ -151,11 +171,12 @@ export function multiplyHeckeTerms(
         W,
         parameters,
         state(W, a.word),
-        a.coefficient.mul(b.coefficient),
+        arithmetic.mul(a.coefficient, b.coefficient),
         b.word,
+        arithmetic,
       );
       for (const entry of product.values()) {
-        collect(result, entry.state, entry.coefficient);
+        collect(result, entry.state, entry.coefficient, arithmetic);
       }
     }
   }
@@ -169,5 +190,5 @@ export function heckeWord(
   word: Word,
 ): readonly HeckeTerm[] {
   W.wordtoperm(word);
-  return entries(byWord(W, parameters, state(W, []), Polynomial.of(1), word));
+  return entries(byWord(W, parameters, state(W, []), Polynomial.of(1), word, standardArithmetic));
 }
