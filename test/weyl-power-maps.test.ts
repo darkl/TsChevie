@@ -4,21 +4,11 @@ import { blockDiagonal } from '../src/algebra/Matrix.js';
 import { gcd } from '../src/algebra/Rational.js';
 import { weylCharacterTable } from '../src/hecke/weyl/index.js';
 
-type Permutation = readonly number[];
-const key = (p: Permutation): string => p.join(',');
-const compose = (a: Permutation, b: Permutation): Permutation => a.map((i) => b[i]);
-function power(p: Permutation, k: number): Permutation {
-  let result: Permutation = p.map((_, i) => i),
-    base = p;
-  while (k > 0) {
-    if (k % 2 === 1) {
-      result = compose(result, base);
-    }
-    base = compose(base, base);
-    k = Math.floor(k / 2);
-  }
-  return result;
-}
+import {
+  rootConjugacyClasses,
+  permutationPower as power,
+  permutationKey as key,
+} from './fixtures/WeylConjugacy.ts';
 
 /** Independent root-permutation conjugation, bounded to groups of order at most 1152. */
 it.each([
@@ -33,28 +23,7 @@ it.each([
   async (family, rank) => {
     const W = new Coxeter(family, rank),
       T = await weylCharacterTable(W);
-    const classes = new Map<string, bigint>();
-    for (const c of T.columns()) {
-      const representative = W.wordtoperm(c.word),
-        queue: Permutation[] = [representative];
-      const orbit = new Set([key(representative)]);
-      for (let i = 0; i < queue.length; i++) {
-        for (const s of W.permgens) {
-          const conjugate = compose(compose(s, queue[i]), s),
-            k = key(conjugate);
-          if (!orbit.has(k)) {
-            orbit.add(k);
-            queue.push(conjugate);
-          }
-        }
-      }
-      expect(BigInt(orbit.size)).toBe(c.classSize);
-      for (const k of orbit) {
-        expect(classes.has(k)).toBe(false);
-        classes.set(k, c.index);
-      }
-    }
-    expect(BigInt(classes.size)).toBe(T.order);
+    const classes = rootConjugacyClasses(W, T.columns());
     for (const c of T.columns()) {
       const p = W.wordtoperm(c.word);
       for (let k = 0; k <= 2 * Number(c.order); k++) {

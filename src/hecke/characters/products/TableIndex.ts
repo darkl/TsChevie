@@ -1,6 +1,6 @@
 // Cartesian convention of MIT Chevie.jl Util.jl, cart2lin and lin2cart.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
-import { safeNumber } from '../../../algebra/Rational.js';
+import { integer, safeNumber } from '../../../algebra/Rational.js';
 type ExactIndex = number | bigint | readonly (number | bigint)[];
 
 function invalid(): never {
@@ -65,6 +65,18 @@ export function factorIndices(
   sizes: readonly (number | bigint)[],
 ): readonly number[] {
   return Object.freeze(exactFactorIndices(index, sizes).map(safeNumber));
+}
+
+/** Validate an explicit nonnegative exact bound without rounding. */
+export function resourceBound(value: number | bigint | undefined, fallback: bigint): bigint {
+  let result = fallback;
+  if (value !== undefined) {
+    result = integer(value);
+  }
+  if (result < 0n) {
+    throw new RangeError('Resource bounds must be nonnegative integers');
+  }
+  return result;
 }
 
 /** Check the actual length bound for a single dense JavaScript array. */

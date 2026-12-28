@@ -124,7 +124,8 @@
     "docs/source-layout.md",
     "docs/mixed-classes.md",
     "docs/torus-intersection.md",
-    "docs/weyl-characters.md"
+    "docs/weyl-characters.md",
+    "docs/weyl-fusion.md"
   ],
   "exports": {
     ".": {

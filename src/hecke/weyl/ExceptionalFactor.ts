@@ -1,5 +1,5 @@
 import { gcd } from '../../algebra/Rational.js';
-import { Coxeter } from '../../coxeter/Coxeter.js';
+import { Coxeter, type Word } from '../../coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../HeckeAlgebra.js';
 import { ProductVector } from '../characters/products/TableIndex.js';
 import type {
@@ -7,6 +7,7 @@ import type {
   HeckeCharacterProviderFactory,
   HeckeFactorParameter,
 } from '../characters/HeckeCharacterTypes.js';
+import { exceptionalClassLookup } from './ExceptionalClasses.js';
 import type { WeylFactor } from './Factor.js';
 
 interface PowerData {
@@ -53,6 +54,7 @@ function factor(
   for (const [j, s] of group.cartantype[0][1].entries()) {
     generators[s] = frame[j];
   }
+  const lookup = exceptionalClassLookup(group, provider.classWords);
   const rows = new ProductVector(size, (index) => {
     const i = Number(index),
       parameter = provider.rowParameters[i];
@@ -89,6 +91,16 @@ function factor(
     trivial: 0n,
     row: (i: bigint) => rows.at(i),
     column: (j: bigint) => columns.at(j),
+    classOf: (word: Word) =>
+      lookup(
+        word.map((s) => {
+          const local = generators.indexOf(s);
+          if (local < 0) {
+            throw new RangeError('Generator is outside the exceptional component');
+          }
+          return local;
+        }),
+      ),
     rowIndex: (p: HeckeFactorParameter) => locate(provider.rowParameters, p),
     classIndex: (p: HeckeFactorParameter) => locate(provider.columnParameters, p),
     value(i: bigint, j: bigint): bigint {

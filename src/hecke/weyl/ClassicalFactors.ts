@@ -1,3 +1,4 @@
+import type { Word } from '../../coxeter/Coxeter.js';
 import {
   factorial,
   partitionCentralizer,
@@ -5,7 +6,14 @@ import {
 } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 import { signedCharacter } from '../../unipotent/classical/characters/SignedCharacters.js';
 import { evenSignedCharacterValue } from '../../unipotent/type-d/EvenSignedCharacters.js';
-import { evenSignedClassWord } from '../../unipotent/type-d/EvenSignedWords.js';
+import {
+  signedImageCycles,
+  signedWordImage,
+} from '../../unipotent/classical/characters/SignedWords.js';
+import {
+  evenSignedWordClass,
+  evenSignedClassWord,
+} from '../../unipotent/type-d/EvenSignedWords.js';
 import { typeAHookLengths } from '../../unipotent/type-a/TypeADegrees.js';
 import { partitionName } from '../../unipotent/classical/characters/PartitionNames.js';
 import type {
@@ -88,6 +96,8 @@ function typeA(frame: readonly number[]): WeylFactor {
     trivial: axis.size - 1n,
     row: (i: bigint) => rows.at(i),
     column: (i: bigint) => columns.at(i),
+    classOf: (word: Word) =>
+      locatePartition(axis, signedImageCycles(signedWordImage([-1, ...frame], word)).partitions[0]),
     rowIndex: locate,
     classIndex: locate,
     value: (i: bigint, j: bigint) =>
@@ -179,6 +189,16 @@ function signed(frame: readonly number[], even: boolean): WeylFactor {
     trivial,
     row: (i: bigint) => rows.at(i),
     column: (i: bigint) => columns.at(i),
+    classOf(word: Word): bigint {
+      if (even) {
+        const p = evenSignedWordClass(
+          n,
+          word.map((s) => frame.indexOf(s)),
+        );
+        return locateSigned(columnAxis, p.partitions, p.degeneracy);
+      }
+      return locateSigned(columnAxis, signedImageCycles(signedWordImage(frame, word)).partitions);
+    },
     rowIndex: (p: HeckeFactorParameter) => locate(rowAxis, p),
     classIndex: (p: HeckeFactorParameter) => locate(columnAxis, p),
     value(i: bigint, j: bigint): bigint {

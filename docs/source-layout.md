@@ -221,6 +221,14 @@ caches. `FunctionModel.ts` keeps factored terms, known irreducible pairings,
 the common centralizer-weighted rational sum and explicit enumeration bounds.
 It does not share a pairing with the Hecke algebra's canonical trace:
 ordinary scalar products and generic trace duality have different semantics.
+`ExceptionalClasses.ts` implements the pinned complete exceptional class
+keys, rejecting collisions; classical recognition reuses the signed-word
+algorithms. `fusion/Embedding.ts` checks paired Cartan entries and the full
+root action. `fusion/ClassFusion.ts` caches transported class images and
+fibers, with inverse root transport for equal-order embeddings.
+`fusion/Factory.ts` loads the root machinery only when an embedding is
+requested. Restriction and induction return ordinary rational class
+functions; they do not load unrelated family catalogs or coset tables.
 See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
 
 ## Unipotent computation

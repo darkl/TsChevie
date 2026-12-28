@@ -108,6 +108,8 @@ export interface WeylCharacterTable {
   value(row: WeylTableIndex, column: WeylTableIndex): bigint;
   /** Class containing g^exponent, including negative and zero exponents. */
   power(column: WeylTableIndex, exponent: number | bigint): bigint;
+  /** Recognize a written Weyl word exactly, including native split D classes. */
+  classOf(word: Word): bigint;
   /** Explicit dense power-map request. Prefer power() for large axes. */
   powerMap(exponent: number | bigint): readonly bigint[];
   /** Select an irreducible ordinary character as a lazy class function. */

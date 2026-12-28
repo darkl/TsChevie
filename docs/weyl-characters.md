@@ -44,6 +44,7 @@ The API does not identify Galois-related generic rows.
 | -------------------------------------------------- | -------------------------------------------------------------- |
 | `T.row(i)`, `T.column(j)`                          | One native label, degree or class metadata                     |
 | `T.rowIndex(parameter)`, `T.classIndex(parameter)` | Exact inverse native position                                  |
+| `T.classOf(word)`                                  | Exact native class of a written reflection word                |
 | `T.value(i,j)`                                     | Ordinary character value as a bigint                           |
 | `T.character(i)`                                   | An irreducible class function                                  |
 | `T.constant(c)`                                    | A constant rational class function                             |
@@ -172,6 +173,6 @@ a source comparison, not an independent table oracle.
 This interface covers rational class functions on the supported finite
 crystallographic Weyl groups. It does not assert irreducibility at
 singular generic Hecke parameters or provide noncrystallographic and
-complex reflection-group tables. Subgroup fusion, restriction, induction,
-coset extensions and arbitrary table-fusion searches remain separate
-[parity tasks](chevie-parity.md#ordered-remaining-work).
+complex reflection-group tables. [Embedded reflection-subgroup fusion, restriction and induction](weyl-fusion.md)
+use actual root images. Coset extensions and arbitrary table-fusion searches
+remain separate [parity tasks](chevie-parity.md#ordered-remaining-work).

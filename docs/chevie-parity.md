@@ -107,13 +107,13 @@ Classical labels and entries are selected on demand; factored operations
 avoid full Cartesian enumeration. The generic Hecke tables keep their
 separate trace semantics and existing synchronous API.
 
-| Pinned operation                              | Current facade                                                 | Domain or remaining work                                                     |
-| --------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                      | All supported crystallographic families, products and rank zero              |
-| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose` | Exact rational values; integral virtual-character decomposition              |
-| Internal character tensor products            | `WeylClassFunction.tensor`                                     | Pointwise ordinary product, retaining factorization                          |
-| `fusion_conjugacy_classes`, `induction_table` | No general ordinary Weyl subgroup facade                       | Embedded subgroup fusion and branching remain open                           |
-| Coset character extensions                    | No general ordinary Weyl coset table facade                    | Root-datum cosets and finite reductive twisted characters have separate APIs |
+| Pinned operation                              | Current facade                                                         | Domain or remaining work                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                              | All supported crystallographic families, products and rank zero              |
+| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`         | Exact rational values; integral virtual-character decomposition              |
+| Internal character tensor products            | `WeylClassFunction.tensor`                                             | Pointwise ordinary product, retaining factorization                          |
+| `fusion_conjugacy_classes`, `induction_table` | [Certified root embeddings, lazy fusion and branching](weyl-fusion.md) | Crystallographic reflection subgroups; general fusion searches remain open   |
+| Coset character extensions                    | No general ordinary Weyl coset table facade                            | Root-datum cosets and finite reductive twisted characters have separate APIs |
 
 The existing Harish–Chandra and Lusztig maps operate on finite reductive
 characters. They do not supply the ordinary Weyl subgroup operations in this
@@ -121,10 +121,9 @@ table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
 ## Ordered remaining work
 
-1. Add class fusion for explicitly embedded Weyl subgroups, beginning with
-   standard parabolics and named classical embeddings. Restriction is pullback
-   along that fusion; induction follows by exact scalar products and Frobenius
-   reciprocity. General table-fusion searches need additional constraints.
+1. Assess general table-fusion searches and nonreflection subgroup embeddings
+   beyond the certified [root-reflection interface](weyl-fusion.md). These
+   require additional constraints or an explicit faithfulness certificate.
 2. Add preferred coset character extensions with explicit diagram actions and
    normalization choices. Existing root-datum cosets provide the group action,
    not the missing character table.

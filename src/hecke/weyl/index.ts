@@ -12,3 +12,6 @@ export type {
   WeylConstituent,
   WeylClassFunctionOptions,
 } from './Types.js';
+
+export { weylClassFusion, weylSubgroupFusion } from './fusion/Factory.js';
+export type { WeylClassFusion, WeylFusionEntry, WeylFusionOptions } from './fusion/Types.js';

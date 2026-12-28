@@ -90,6 +90,12 @@ Michel and contributors. The matrix conversion in Chars.jl credits Jean
 Michel (2003) and work of Geck, Marin, Alvis, Naruse, Howlett and Yin.
 See LICENSES/Chevie.jl.txt for the original notices and license.
 
+Ordinary Weyl class recognition and embedded subgroup induction follow the
+native ClassParameter algorithms in MIT Chevie.jl src/tbl/weyl*.jl and
+src/Chars.jl. Copyright (C) 1994- The Chevie Team.
+Copyright (c) 2025 Jean Michel and contributors.
+See LICENSES/Chevie.jl.txt for the original notices and license.
+
 Type-A Specht modules use the Garnir relations of MIT Chevie.jl
 src/Murphy.jl and the normalization of src/tbl/weyla.jl. The original
 murphy.g is Copyright (C) July 1998 Andrew Mathas. Copyright (c) 2025

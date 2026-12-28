@@ -41,6 +41,18 @@ assert.deepEqual(
   [...unit.constant(3).decompose()].map((c) => c.multiplicity),
   [3n],
 );
+const fusion: ordinary.WeylClassFusion = await ordinary.weylSubgroupFusion(T, [0, 2]);
+assert.equal(root.weylSubgroupFusion, ordinary.weylSubgroupFusion);
+assert.equal(hecke.weylClassFusion, ordinary.weylClassFusion);
+assert.deepEqual(fusion.images, [0n, 1n, 1n, 2n]);
+assert.equal(T.classOf([0, 1, 2]), T.classIndex({ family: 'A', partition: [4] }));
+assert.equal(fusion.inductionCoefficient(3, 4), 1n);
+const induced = fusion.induce(fusion.source.constant(1));
+assert(induced.degree.equals(6));
+assert.deepEqual(
+  [...induced.decompose()].map((c) => c.label),
+  ['22', '31', '4'],
+);
 console.log(
   'Installed ordinary Weyl tables, power maps, rational scalar products and exact tensor decompositions passed',
 );

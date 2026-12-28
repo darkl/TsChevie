@@ -1,4 +1,5 @@
-import { Rational, integer } from '../../algebra/Rational.js';
+import { Rational } from '../../algebra/Rational.js';
+import { resourceBound as bound } from '../characters/products/TableIndex.js';
 import type { WeylFactor } from './Factor.js';
 import type { WeylCharacterTable, WeylClassFunctionOptions, WeylTableIndex } from './Types.js';
 
@@ -19,16 +20,6 @@ export interface TensorTerm {
 }
 
 /** Resource checks apply only to enumeration, not known irreducible pairings. */
-export function bound(value: number | bigint | undefined, fallback: bigint): bigint {
-  let result = fallback;
-  if (value !== undefined) {
-    result = integer(value);
-  }
-  if (result < 0n) {
-    throw new RangeError('Class-function resource bounds must be nonnegative integers');
-  }
-  return result;
-}
 export function checkClasses(size: bigint, options: WeylClassFunctionOptions): void {
   if (size > bound(options.maxClasses, 1_000_000n)) {
     throw new RangeError(

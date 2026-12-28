@@ -37,3 +37,27 @@ void parameter;
 void scalar;
 void coefficients;
 void constituents;
+
+const fusion: import('tschevie/hecke').WeylClassFusion = await (
+  await import('tschevie/weyl')
+).weylSubgroupFusion(table, [0]);
+const image: bigint = fusion.image(1);
+const coefficient: bigint = fusion.inductionCoefficient(0, 1);
+const restricted: WeylClassFunction = fusion.restrict(table.character(1));
+const induced: WeylClassFunction = fusion.induce(fusion.source.constant(1), {
+  maxSourceClasses: 100n,
+});
+const wordClass: bigint = table.classOf([0, 1]);
+// @ts-expect-error Embedded roots are immutable.
+fusion.simpleRootImages.push(0);
+// @ts-expect-error Root indices are numeric, not written generator words.
+(await import('tschevie/weyl')).weylClassFusion(table, table, [[0]]);
+// @ts-expect-error Restriction takes an ordinary class function.
+fusion.restrict([1, 2, 3]);
+// @ts-expect-error Class recognition accepts numeric generator indices.
+table.classOf(['0']);
+void image;
+void coefficient;
+void restricted;
+void induced;
+void wordClass;

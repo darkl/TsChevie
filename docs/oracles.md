@@ -4927,3 +4927,31 @@ The [ordinary Weyl guide](weyl-characters.md) states coefficient domains,
 native labels, exact factorization and enumeration limits. Exceptional
 orthogonality and indicators are consistency checks; they do not constitute
 independent validation of every exceptional table entry.
+
+## Embedded Weyl fusion checks
+
+- `test/weyl-word-classes.test.ts` recognizes every native class word and
+  its simple conjugates in A, B/C, D, G₂, F₄ and E₆–E₈, with transported
+  D frames, products, the unit and invalid-input checks.
+- `test/fixtures/WeylConjugacy.ts` independently constructs actual
+  conjugacy orbits from simple root permutations, bounded to group order 1152. It uses no cycle signature or character values.
+  `test/weyl-fusion-conjugacy.test.ts` compares parabolic and nonparabolic
+  D₄, B₄, G₂ and F₄ embeddings with those orbits and checks power
+  compatibility, centralizers and class intersections. It separately tests
+  the explicitly based standard B₄/D₄ split-class merger.
+- The same test fuses E₇ into E₈ without enumerating either group and checks
+  that the eight-dimensional reflection character restricts to the
+  seven-dimensional reflection character plus the trivial character.
+- `test/weyl-branching-source.test.ts` compares all coefficients of four
+  native and transported D₄/A₃ matrices in the existing pinned
+  `harish-chandra-d.json` fixture's independently exported
+  `principalWeylInduction` fields. These are ordinary Weyl matrices.
+- `test/weyl-branching.test.ts` checks the ordered A₁×A₁→A₃ induction
+  matrix printed in pinned `Chars.jl`, Frobenius reciprocity, the two
+  D fork permutation characters, lazy fibers and a 40-factor isomorphism.
+  `test/weyl-fusion.test.ts` also checks A₉×A₉ in A₁₉, derived subsystem
+  bases, existing root-data subcosets and asynchronous input snapshots.
+
+No large Weyl group is enumerated. Native exceptional signature comparisons
+are source comparisons; the small conjugacy orbits and reflection-space
+restriction identity provide separate checks.

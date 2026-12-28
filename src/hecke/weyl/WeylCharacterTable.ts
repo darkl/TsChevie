@@ -1,4 +1,4 @@
-import type { Coxeter } from '../../coxeter/Coxeter.js';
+import type { Coxeter, Word } from '../../coxeter/Coxeter.js';
 import { Rational, integer } from '../../algebra/Rational.js';
 import { lcm } from '../../algebra/Rational.js';
 import {
@@ -19,6 +19,7 @@ import type {
 } from './Types.js';
 import type { WeylFactor } from './Factor.js';
 import type { FunctionContext } from './FunctionModel.js';
+import { checkedWord } from './Words.js';
 import { characterFunction, constantFunction, callbackFunction } from './ClassFunction.js';
 
 function unitParameter(): HeckeFactorParameter {
@@ -176,6 +177,15 @@ class OrdinaryTable implements WeylCharacterTable {
     const indices = this.#tuple(this.#index(column)),
       k = integer(exponent);
     return this.#index(this.#factors.map((factor, i) => factor.power(indices[i], k)));
+  }
+  classOf(word: Word): bigint {
+    const input = checkedWord(word, this.group.rank.length);
+    return this.#index(
+      this.#factors.map((f, k) => {
+        const frame = this.group.cartantype[k][1];
+        return f.classOf(input.filter((s) => frame.includes(s)));
+      }),
+    );
   }
   powerMap(exponent: number | bigint): readonly bigint[] {
     const k = integer(exponent);

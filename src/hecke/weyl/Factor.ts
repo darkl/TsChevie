@@ -1,3 +1,4 @@
+import type { Word } from '../../coxeter/Coxeter.js';
 import type { HeckeFactorParameter } from '../characters/HeckeCharacterTypes.js';
 import type { WeylCharacterRow, WeylClassColumn } from './Types.js';
 
@@ -14,4 +15,5 @@ export interface WeylFactor {
   classIndex(parameter: HeckeFactorParameter): bigint;
   value(row: bigint, column: bigint): bigint;
   power(column: bigint, exponent: bigint): bigint;
+  classOf(word: Word): bigint;
 }

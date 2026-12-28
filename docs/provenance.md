@@ -1701,3 +1701,40 @@ correction. Indexed partition counts and factorized class-function arithmetic
 are TypeScript constructions around these formulas, not new character tables.
 The [validation notes](oracles.md#ordinary-weyl-class-function-checks)
 separate source comparisons, structural identities and independent group checks.
+
+## Embedded Weyl fusion and branching
+
+The [fusion interface](weyl-fusion.md) uses actual embedded root reflections
+and the existing positive subsystem base and reflection-word algorithms.
+The paired Cartan matrix and an injective, equivariant map of every source
+root certify the embedding. Class images use transported representatives.
+
+The native class recognizers follow MIT Chevie.jl at
+`a0a6890387c924be4e12cf6857c9ede87456be10`, copyright 2025 Jean Michel
+and contributors, with the original Team notices and
+`LICENSES/Chevie.jl.txt` retained:
+
+- [G₂](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L51-L54)
+  separates the two reflection types; TsChevie uses the equivalent two root
+  orbits, retaining the paired frame.
+- [F₄](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L129-L134)
+  uses permutation cycles on the long and short root orbits.
+- [E₆](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl#L310-L312)
+  and [E₈](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L2819-L2821)
+  use cycles on all roots.
+- [E₇](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L692-L701)
+  additionally uses cycles of the central negative-root permutation times w
+  to resolve the collisions. TsChevie checks distinct keys for every native
+  class before returning a label.
+
+Classical recognition reuses `SignedWords.ts` and `EvenSignedWords.ts`.
+The signed-cycle parity retains the two D classes, and actual root images
+retain the source fork or triality frame.
+
+[Native induction](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1793-L1879)
+has parent-character rows and subgroup-character columns.
+TsChevie computes source-class sums entrywise and supplies lazy pullback and
+centralizer-weighted induction on rational ordinary functions.
+The [guide](weyl-fusion.md#restriction-induction-and-cost) proves the weighting
+and Frobenius reciprocity. These operations do not extend the domain to generic
+Hecke conjugacy or to preferred coset character extensions.
