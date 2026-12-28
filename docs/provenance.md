@@ -789,6 +789,26 @@ contain 15 literal graphs and 10 integer references to Curtis duals.
 These references are one-based in the source. Public row indices and
 ambient generator indices are zero-based.
 
+The [E₆ list and converter](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl#L326-L356)
+credit Hiroshi Naruse for the July 1998 calculation, version 1.0 of
+December 2002. The 15 literal graphs and 10 dual references include
+asymmetric edge pairs with a zero in one direction. The
+[E₇ list](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L734-L737)
+was sent by Bob Howlett in December 2003. Its source cites R. B. Howlett
+and Y. Yin, [Computational construction of irreducible W-graphs for types
+E₆ and E₇](https://doi.org/10.1016/j.jalgebra.2008.12.018), J. Algebra
+321 (2009), 2055–2067. The [E₇ row resolver and converter](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L2854-L2870)
+resolve 30 literals and 30 dual references. In E₆ each dual follows
+its source. In E₇ a reference can point forward, as in one-based row
+59 referring to row 60. The table converters for both families take
+v=r/(−b) and scale the result by −b.
+
+The sparse action implements the same matrix rule by propagating
+columns with integer polynomial coefficients after clearing edge
+denominators. The [homogeneous substitution](hecke-wgraphs.md#catalogs-and-sparse-actions)
+also handles zero parameters. The ordered trace controls come from
+separately tabulated character polynomials.
+
 Jean Michel's [compact matrix rule and duality](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1514-L1609)
 give the repetition count and the two ordered entries of each edge.
 The [F₄ table branch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L295-L306) uses

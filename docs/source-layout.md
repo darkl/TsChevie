@@ -122,8 +122,11 @@ actions and handles the two generator conventions.
 [left cells](hecke-cells.md) and [W-graphs](hecke-wgraphs.md).
 `Character.ts` evaluates class lifts, takes exact Weyl scalar products
 componentwise and checks the Laurent expansion in the specified table.
+`IndexedAction.ts` extends sparse word columns and traces to algebra elements.
 `hecke/wgraphs` separates graph data and duality, the compact format,
-equal-weight cell extraction, the stored F₄ catalog and matrix conversion.
+equal-weight cell extraction and the stored F₄, E₆ and E₇ graphs.
+`IndexedGraph.ts` compiles the active edges and evaluates one column at a
+time. `LazyCatalog.ts` loads the E₇ data in blocks that keep dual pairs together.
 `hecke/characters` keeps the character-table provider boundary separate:
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,

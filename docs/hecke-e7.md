@@ -3,7 +3,9 @@
 The E₇ provider preserves all 60 native character labels and 60 ordered
 class-word lifts. Its two degree-512 rows require a splitting root on
 nine class columns. Entrywise access evaluates the other 3,582 values
-over the base ring.
+over the base ring. The [stored E₇ graphs](hecke-wgraphs.md#catalogs-and-sparse-actions)
+use the same row order. Pass the same `rootParameter` to
+`wGraphRepresentation` and `heckeCharacterTable` to compare their traces.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';

@@ -3,8 +3,9 @@
 A W-graph gives a basis, a set of simple descents at each vertex and
 two rational weights for each edge. It can encode a module much more
 compactly than a list of matrices. TsChevie accepts user graphs, computes
-graphs of equal-weight left cells, and supplies the complete stored F₄
-catalog of Hiroshi Naruse. All operations are available from
+graphs of equal-weight left cells, and supplies the F₄ and E₆ catalogs
+of Hiroshi Naruse and the E₇ catalog supplied by Bob Howlett.
+All operations are available from
 `tschevie/hecke` and `tschevie`.
 
 ## A stored representation
@@ -42,10 +43,85 @@ F4 4 16
 
 The two displayed entries of the double edge have different weights.
 Rows are targets and columns are sources. `graph.parameter` and
-`graph.label` are the native character labels. For 10 of the 25 rows,
-`graph.dualOf` gives the zero-based index of the graph used to obtain
-the row by Curtis duality. The other 15 rows use literal graphs.
-This lookup needs no cell enumeration.
+`graph.label` are the native character labels. For a graph obtained
+by Curtis duality, `graph.dualOf` gives the zero-based index of the
+literal graph. It can be larger than `graph.index`. The ordering of
+literal graphs and their duals is independent of the compression used
+in the character tables.
+
+## Catalogs and sparse actions
+
+The catalogs use a common ordered parameter pair. Neither graph
+selection nor conversion enumerates the group.
+
+| Table             | Literal graphs | Curtis duals | Row indices | Entry point                                    |
+| ----------------- | -------------: | -----------: | ----------- | ---------------------------------------------- |
+| [F₄](hecke-f4.md) |             15 |           10 | 0–24        | `irreducibleWGraph` or `loadIrreducibleWGraph` |
+| [E₆](hecke-e6.md) |             15 |           10 | 0–24        | `irreducibleWGraph` or `loadIrreducibleWGraph` |
+| [E₇](hecke-e7.md) |             30 |           30 | 0–59        | `await loadIrreducibleWGraph(W, i)`            |
+
+Use `R.column(input, j)` to act on a single basis vector. In the
+E₆ example the edge from vertex 23 to vertex 35 has weight −1.
+The second example selects the Curtis dual of E₇ row 59.
+
+```ts
+import {
+  Coxeter,
+  HeckeAlgebra,
+  MultivariateLaurentPolynomial as P,
+  irreducibleWGraph,
+  loadIrreducibleWGraph,
+  wGraphRepresentation,
+} from 'tschevie';
+
+const W = new Coxeter('E', 6);
+const H = new HeckeAlgebra(W, P.variable('v').pow(2));
+const R = wGraphRepresentation(H, irreducibleWGraph(W, 18));
+const entry = R.column([3], 23).find((x) => x.row === 35);
+console.log(R.dimension, String(entry?.coefficient));
+
+const graph = await loadIrreducibleWGraph(new Coxeter('E', 7), 58);
+console.log(graph.family, graph.parameter.degree, graph.dualOf);
+```
+
+```text
+90 -v
+E7 512 59
+```
+
+The asynchronous loader returns a `Promise<StoredWGraph>`. Once loaded,
+the representation behaves synchronously. E₇ data are partitioned into
+six ES modules. With code splitting, selecting one row loads the block
+containing both members of its dual pair. Only the requested graph is
+expanded. A named import of the synchronous selector excludes these blocks.
+
+A `WGraphRepresentation` implements `IndexedHeckeRepresentation`.
+A column is an immutable list of nonzero `{ row, coefficient }` entries
+in increasing row order. A written product acts from right to left on
+the source vector. Repeated letters are retained. An element of the
+same Hecke algebra acts by linearity.
+
+Conversion indexes active edges by generator and source. For a word of
+length ℓ, the action propagates one column at a time. At each step the
+universal diagonal factors are −1 and v², and an active edge contributes
+vμ. If D clears the graph weights, multiplying each step by D gives
+integer coefficient vectors of degree at most 2ℓ. For e in {0,1}, the
+term c v^(2k+e) then contributes
+
+```text
+c a^k (−b)^(ℓ−k−e) (εr)^e / D^ℓ.
+```
+
+Here ε is the conversion sign below. This follows from r²=−ab and the
+common scaling of the ℓ factors. The bound on degree gives k+e≤ℓ, so
+neither quadratic root occurs in a denominator. For a trace, diagonal
+coefficients are summed before this substitution.
+
+For n vertices the working vectors require at most O(n(ℓ+1)) integer
+coefficients per word. Time depends on the support reached along the
+word. `column`, `trace`, braid validation and `character` avoid dense
+representation matrices. Calling `generator`, `generators` or `matrix`
+explicitly requests dense matrices with n² entries each.
 
 ## Input, conversion and duality
 
@@ -89,15 +165,19 @@ M_s e_y = a e_y + ε r sum_{x with s in I(x)} μ(x,y) e_x    otherwise.
 The default `convention` depends on the graph's origin. Both signs
 are available as explicit conversion options.
 
-| Graph source         | Convention |   ε | Pinned Chevie.jl call                   |
-| -------------------- | ---------- | --: | --------------------------------------- |
-| Stored or user graph | `'table'`  |  +1 | F₄ table converter with argument r/(−b) |
-| Computed left cell   | `'cell'`   |  −1 | Hecke converter with argument r/b       |
+| Graph source         | Convention |   ε | Pinned Chevie.jl call                      |
+| -------------------- | ---------- | --: | ------------------------------------------ |
+| Stored or user graph | `'table'`  |  +1 | F₄, E₆ and E₇ table converters with r/(−b) |
+| Computed left cell   | `'cell'`   |  −1 | Hecke converter with argument r/b          |
 
 The scalar factor −b in both reference calls explains the opposite
 edge signs. Changing the sign of r changes every active edge and
 leaves the diagonal fixed. The two signs of the edges need not give
-the same ordered matrices.
+the same ordered matrices. For E₆ the ordered traces lie in the
+base ring even though the matrix entries can involve r. For E₇ the
+two choices exchange the degree-512 characters on nine class words.
+The graph index and its stored label stay fixed. Use the same
+`rootParameter` in the [E₇ table](hecke-e7.md) and the graph action.
 
 `dualWGraph(graph)` complements all descent sets and sends
 μ(x,y) to −μ(y,x). An active edge thus reverses direction and changes
@@ -154,8 +234,8 @@ table uses the chosen r for root-sensitive factors. An explicitly
 supplied table must have compatible splitting choices. No claim of
 irreducibility at a singular specialization follows.
 
-Generator matrices use quadratic space in the number of vertices.
-Character decomposition visits the full list of conjugacy classes.
+Character decomposition visits every class word. For a single value
+use `R.trace(word)` or the corresponding entry in the ordered table.
 See the [provider inventory](chevie-parity.md#w-graphs-and-representation-providers),
 [source conventions](provenance.md#w-graph-sources) and
 [exact comparisons](oracles.md#w-graph-checks).

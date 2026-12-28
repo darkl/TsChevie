@@ -3391,16 +3391,18 @@ runtime imports and declaration contracts.
 
 ## W-graph checks
 
-The stored F₄ graph literals and the class traces have distinct sources
+The stored F₄, E₆ and E₇ graphs and the class traces have distinct sources
 within the [pinned Chevie.jl revision](provenance.md#w-graph-sources).
 The optional source comparison reads the specified Git object directly
 and checks every node, edge block and dual reference. It requires no
-running Julia session.
+running Julia session. Append `--write-e7` after the checkout path to
+regenerate the six E₇ graph modules from the pinned arrays.
 
 ```sh
 npm run test:hecke-wgraphs-source -- /path/to/Chevie.jl
 npm run build
 npm run test:hecke-wgraphs-package
+npm run test:hecke-e7-wgraph-characters
 ```
 
 `test/hecke-wgraph-f4.test.ts` evaluates all 25 graphs on all 25 native
@@ -3412,6 +3414,33 @@ multiplicities. Character traces alone cannot detect a simultaneous
 change of basis. The tests anchor the two directions on the double edge
 of source row 17, the negative transpose in row 20, and generator
 transport under a permutation of the diagram.
+
+`test/hecke-wgraph-e6.test.ts` compares the 625 E₆ class-lift traces
+at q=v² with the unpooled [Geck polynomials](#e₆-hecke-source-coefficients).
+It checks all 25 ordered constituents, the generator frame and the
+two signs of r on one-way edges of the degree-90 graph. Dense Laurent
+multiplication checks 150 quadratic and 375 braid relations separately
+from the indexed braid validator, with the diagram bonds specified
+independently.
+
+`test/hecke-wgraph-e7.test.ts` checks all E₇ labels, degrees, duals,
+formal braids and simple-reflection traces. It tests both signs of r
+on the two degree-512 graphs and transports the reflection graph.
+On the degree-512 literal, a separate Laurent product of the public
+generator columns checks all seven quadratic and 21 braid relations
+on every basis vector. The first edge and its dual fix the orientation.
+The separate `test:hecke-e7-wgraph-characters` command computes all
+3,600 graph traces at (v²,−1) and r=v. It certifies each ordered
+constituent, then evaluates the 18 entries that change at r=−v.
+The comparison table is independently checked against the
+[native character tuples](#e₇-hecke-source-coefficients-and-root-branches).
+These comparisons test two constructions in the same pinned source.
+
+`test/hecke-wgraph-sparse.test.ts` compares streamed columns and traces
+with dense products for asymmetric rational weights and tests an
+8,192-dimensional direct sum without materializing its matrices.
+`npm run test:bundle` checks that the installed synchronous selector
+excludes the E₇ graph modules and each lazy entry contains one block.
 
 `test/hecke-wgraph.test.ts` compares all matrices and character values
 with the sign-dual quotients in rank zero, A₁, A₃, G₂ and A₁ × A₁.

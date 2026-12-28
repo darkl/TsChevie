@@ -1,7 +1,9 @@
 # E₆ Hecke character tables and Schur elements
 
 The E₆ provider returns the 25 generic irreducible traces on the 25 native
-CHEVIE class-word lifts through the existing facade.
+CHEVIE class-word lifts. The [stored E₆ graphs](hecke-wgraphs.md#catalogs-and-sparse-actions)
+use the same row order. Their matrix entries can require a root r with
+r²=−ab even though every trace polynomial here lies in the base ring.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';

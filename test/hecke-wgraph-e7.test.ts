@@ -68,3 +68,67 @@ it('uses the ambient E7 generator frame and also serves the synchronous catalogs
   }
   await expect(loadIrreducibleWGraph(new Coxeter('E', 8), 0)).rejects.toThrow(/catalog/);
 });
+
+it('satisfies all quadratic and braid relations on the 512-dimensional generator columns', async () => {
+  const graph = await loadIrreducibleWGraph(W, 59);
+  const R = wGraphRepresentation(H, graph);
+  // The first two one-based vertices in the literal have descents {4}
+  // and {1,4}. The first unit edge changes direction in the Curtis dual.
+  const dual = wGraphRepresentation(H, await loadIrreducibleWGraph(W, 58));
+  expect(R.column([0], 0)).toContainEqual({ row: 1, coefficient: v });
+  expect(dual.column([0], 1)).toContainEqual({ row: 0, coefficient: v.neg() });
+
+  // Public generator columns only. Multiply with the general Laurent
+  // arithmetic, independently of the integer-vector product and validator.
+  const basis = Array.from({ length: R.dimension }, (_, i) => i);
+  const matrices = W.rank.map((s) => basis.map((j) => R.column([s], j)));
+  type Vector = Map<number, P>;
+  function apply(s: number, x: Vector): Vector {
+    const y: Vector = new Map();
+    for (const [j, c] of x) {
+      for (const { row, coefficient } of matrices[s][j]) {
+        const value = coefficient.mul(c).add(y.get(row) ?? 0);
+        if (value.isZero) {
+          y.delete(row);
+        } else {
+          y.set(row, value);
+        }
+      }
+    }
+    return y;
+  }
+  function same(x: Vector, y: Vector): boolean {
+    return x.size === y.size && [...x].every(([row, c]) => y.get(row)?.equals(c));
+  }
+  const q = v.pow(2);
+  const bonds = ['0,2', '1,3', '2,3', '3,4', '4,5', '5,6'];
+  for (const j of basis) {
+    const e: Vector = new Map([[j, P.of(1)]]);
+    const vectors = W.rank.map((s) => apply(s, e));
+    for (const t of W.rank) {
+      // T_t² e_j = (q−1) T_t e_j + q e_j. With indeterminate q
+      // the resulting diagonal is 1 or q² and no entry vanishes.
+      const square: Vector = new Map();
+      for (const [i, c] of vectors[t]) {
+        square.set(i, c.mul(q.sub(1)));
+      }
+      square.set(j, (square.get(j) ?? P.of(0)).add(q));
+      if (!same(apply(t, vectors[t]), square)) {
+        throw new Error('Quadratic relation for ' + t + ' at column ' + j);
+      }
+      for (let s = 0; s < t; s++) {
+        const st = apply(s, vectors[t]),
+          ts = apply(t, vectors[s]);
+        let equal: boolean;
+        if (bonds.includes(s + ',' + t)) {
+          equal = same(apply(s, ts), apply(t, st));
+        } else {
+          equal = same(st, ts);
+        }
+        if (!equal) {
+          throw new Error('Braid relation for ' + s + ',' + t + ' at column ' + j);
+        }
+      }
+    }
+  }
+}, 20000);
