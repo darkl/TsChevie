@@ -13,7 +13,9 @@ Part I begins with rational transport, base change and determinant restriction. 
 
 Part II starts with the evaluation theorem. Sections 2–3 separate the type A factors and identify the cases where the two exceptional eigenvalue types interact. Sections 4–8 derive the signed induction matrices, their sources, the relative signs and their evaluation. Sections 9–10 compute the ordinary sums and determine the matching. Sections 11–15 address the extra central coordinates and both cosets in a split half-spin group. The common inputs from Part I are the small-field argument in Section 2, determinant traces in Section 3, the Fourier slice in Section 5 and the orthogonal normalization in Section 6.
 
-The characteristic-two outer orthogonal problem is separate. The nonsplit Green traces and nonprincipal coefficients needed to separate individual extensions there remain open in this treatment.
+The [characteristic-two outer orthogonal calculation](../even/README.md) gives the nonsplit Green traces and the nonprincipal coefficients of the ordered extensions in Theorems 7.1 and 8.1. Its Section 10 separates the connected graph twist, the outer coset and the scalar factor of a similitude.
+
+For a joint reading, start with the central-image calculation in I, §2, and the conversion of primitive forms in I, §6.2. Part II, §§7–8, constructs a common frame for the ordinary sums, the differences and the subgroup tests. Section 13 compares the two killed volumes on a nonlifting class. The end of §15 checks both central images in dimension four by the two rank-one models.
 
 ## Longer proofs and supplementary calculations
 
