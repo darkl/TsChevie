@@ -1314,8 +1314,9 @@ second argument to `expression` to continue a long sum. Each branch has
 its own end marker. Keep successive pages in order to reuse the running
 torus iterator. Seeking backwards replays the sum.
 
-Type A, symplectic and orthogonal selectors expand the expression before
-paging its terms. Use
+Type A, symplectic, orthogonal and Spin selectors expand the expression
+before paging its terms. This includes the odd-dimensional SO shortcut
+and both cosets of the full rational half-spin groups. Use
 `ordinaryCharacterSelector(group, { maximumTerms: 250000 })` to adjust
 the default limit of 100,000 terms. A larger budget preserves the family
 IDs, so a worker can retry the same selection. An insufficient budget

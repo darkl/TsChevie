@@ -30,6 +30,7 @@ function projected(
   column: SpinClassFamily | HalfSpinImageFamily,
   marks: Comparisons,
   selection: OrdinarySelection,
+  maximumTerms?: number,
 ): HalfSpinImageFormula {
   const { member, rational } = row;
   const { dimension, residue } = source;
@@ -46,7 +47,7 @@ function projected(
         return marks.diagonal();
       },
     };
-    return imageFormula(rational, source, column, choices, comparisons);
+    return imageFormula(rational, source, column, choices, comparisons, maximumTerms);
   }
   const {
     projection,
@@ -60,7 +61,7 @@ function projected(
     lift,
     ...(dimension % 2 !== 0 && { column: { ...fixed, ...selection.columns } }),
   };
-  return restrictionFormula(source, [member], point, comparisons);
+  return restrictionFormula(source, [member], point, comparisons, maximumTerms);
 }
 
 function restrictions(formula: HalfSpinImageFormula): readonly FaithfulSpinPacketTerm[] {
@@ -93,6 +94,7 @@ function lifting(
   column: SpinClassFamily | HalfSpinImageFamily,
   marks: Comparisons,
   selection: OrdinarySelection,
+  maximumTerms?: number,
 ): Prepared {
   let family: SpinClassFamily;
   if ('volume' in column) {
@@ -100,7 +102,9 @@ function lifting(
   } else {
     family = column;
   }
-  const formulas = row.sources.map((s) => projected(row, s, column, marks, selection));
+  const formulas = row.sources.map((s) =>
+    projected(row, s, column, marks, selection, maximumTerms),
+  );
   const alternatives = formulas.map((f) => {
     let encode = encodeTerms(f.source, family);
     if (f.kind === 'packet') {
@@ -141,7 +145,12 @@ function lifting(
 }
 
 /** Prepare a marked image or nonlifting value and check all supplied position keys. */
-export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySelection): Prepared {
+export function evaluate(
+  row: SpinRow,
+  column: SpinColumn,
+  selection: OrdinarySelection,
+  maximumTerms?: number,
+): Prepared {
   const source = row.sources[0];
   let alternateMinus = false;
   if (selection.columns?.minusOne !== undefined && !('volume' in column)) {
@@ -154,9 +163,9 @@ export function evaluate(row: SpinRow, column: SpinColumn, selection: OrdinarySe
     if (!row.rational) {
       throw new Error('Expected the full quotient');
     }
-    value = nonlifting(row.rational, column, marks);
+    value = nonlifting(row.rational, column, marks, maximumTerms);
   } else {
-    value = lifting(row, column, marks, selection);
+    value = lifting(row, column, marks, selection, maximumTerms);
   }
   return withComparisonField(value, marks.finish());
 }

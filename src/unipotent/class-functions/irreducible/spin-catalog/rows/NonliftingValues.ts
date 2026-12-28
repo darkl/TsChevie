@@ -34,6 +34,7 @@ type VectorFormula = Extract<HalfSpinNonliftingFormula, { kind: 'vector' }>;
 export function nonliftingFormula(
   family: HalfSpinRowFamily,
   column: HalfSpinNonliftingFamily,
+  maximumTerms?: number,
 ): HalfSpinNonliftingFormula {
   const { label, sources } = family;
   if (label.kind === 'induced') {
@@ -66,6 +67,7 @@ export function nonliftingFormula(
     source.source.rows[label.member],
     column,
     possibleOrientations(column.orientation),
+    maximumTerms,
   );
   return { kind: 'vector', source, sign: label.sign, scalar, branches };
 }
@@ -171,12 +173,13 @@ export function nonliftingValue(
   row: HalfSpinCharacterRow,
   column: HalfSpinNonliftingClass,
   marks: HalfSpinRowMarks,
+  prepared?: HalfSpinNonliftingFormula,
 ): Polynomial {
   const { label, degree } = row.family;
   if (label.kind === 'extension' && degree.equals(1)) {
     return new Polynomial([label.sign]);
   }
-  const formula = nonliftingFormula(row.family, column.family);
+  const formula = prepared ?? nonliftingFormula(row.family, column.family);
   switch (formula.kind) {
     case 'zero':
       return new Polynomial([]);

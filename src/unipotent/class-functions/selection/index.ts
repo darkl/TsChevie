@@ -120,12 +120,7 @@ export function ordinaryCharacterSelector(
 
   const { maximumTerms } = limits;
   if (maximumTerms !== undefined) {
-    if (
-      !('fieldIndex' in group) &&
-      !['gl', 'gu', 'sp', 'gsp', 'psp', 'pgsp', 'orthogonal', 'gspin', 'regular-spin'].includes(
-        group.kind,
-      )
-    ) {
+    if (!('dimension' in group) && !('rank' in group)) {
       throw new RangeError('maximumTerms applies to type A, symplectic and orthogonal expansions');
     }
     enumerationBudget(maximumTerms, 'maximumTerms');
@@ -173,7 +168,7 @@ export function ordinaryCharacterSelector(
     case 'pomega':
     case 'half-spin':
     case 'half-spin-image':
-      return spin(group);
+      return spin(group, maximumTerms);
     case 'plane':
     case 'suzuki':
       return orbital(group);

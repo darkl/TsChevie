@@ -14,6 +14,37 @@ function realCoefficients(p: OrdinaryPolynomial) {
 
 const base = { kind: 'spin', sector: 'unsplit', dimension: 6, qMod8: 3, form: 'split' } as const;
 
+it('reopens the same symbolic families after a native orthogonal expansion reaches its budget', () => {
+  const frame = { dimension: 5, form: 'split', qMod8: 3 } as const;
+  const groups: OrdinaryGroup[] = [
+    { kind: 'so-odd', rank: 2 },
+    { kind: 'spin', ...frame },
+    { kind: 'omega', ...frame },
+    { kind: 'pomega', dimension: 6, form: 'split', characteristic: 2 },
+    {
+      kind: 'half-spin',
+      dimension: 8,
+      form: 'split',
+      qMod8: 3,
+      quotient: 0,
+      volume: 1,
+      coveringSign: -1,
+    },
+  ];
+  for (const group of groups) {
+    const limited = ordinaryCharacterSelector(group, { maximumTerms: 1 });
+    const pair = {
+      characterId: limited.characters({ limit: 1 }).items[0].id,
+      classId: limited.classes({ limit: 1 }).items[0].id,
+    };
+    expect(() => limited.expression(pair, { limit: 1 })).toThrow(/maximumTerms/);
+    const full = ordinaryCharacterSelector(group, { maximumTerms: 1000 });
+    const page = full.expression(pair, { limit: 1 });
+    expect(page).toEqual(ordinaryCharacterSelector(group).expression(pair, { limit: 1 }));
+    expect(page.value).toMatchObject({ kind: 'generic', terms: { nextOffset: 1 } });
+  }
+});
+
 function identity(dimension: number, lift: number) {
   return (c: OrdinaryFamily) =>
     c.marks.some((m) => m.kind === 'lift' && m.lift === lift) &&

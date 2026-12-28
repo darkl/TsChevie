@@ -296,13 +296,14 @@ export function* oddColumns(
   }
 }
 
-function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>) {
+function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>, maximumTerms?: number) {
   const datum = rootdatum('so', 2 * group.rank + 1);
   return selector(
     group,
     () => reciprocalRows(group),
     () => oddColumns(group),
-    (row, column) => primary(orthogonalCharacterExpression(datum, orthogonalRow(row), column)),
+    (row, column) =>
+      primary(orthogonalCharacterExpression(datum, orthogonalRow(row), column, maximumTerms)),
   );
 }
 
@@ -310,5 +311,5 @@ export function reciprocal(group: Group, maximumTerms?: number) {
   if (group.kind === 'sp') {
     return symplectic(group, maximumTerms);
   }
-  return oddOrthogonal(group);
+  return oddOrthogonal(group, maximumTerms);
 }

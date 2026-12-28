@@ -60,6 +60,7 @@ export function imageFormula(
   column: HalfSpinImageFamily,
   marks: HalfSpinRowMarks,
   comparisons?: Pick<HalfSpinRowMarks, 'calibrationPoint'>,
+  maximumTerms?: number,
 ): HalfSpinImageFormula {
   const { residue } = family;
   const {
@@ -95,7 +96,10 @@ export function imageFormula(
     // On a spinor-fixed column all differences vanish. In particular an
     // unequal induction takes one half-sum from each pair for either cocycle.
     if (together || action(-spinor as Sign, lift)) {
-      const spectrum = exchangeSpectrum(data.label, residue);
+      const spectrum = exchangeSpectrum(
+        { ...data.label, ...(maximumTerms !== undefined && { maximumTerms }) },
+        residue,
+      );
       const { ordinary } = packetPoint(spectrum.order, point);
       const { sums, substitute } = exchangeOrdinary(spectrum, ordinary);
       const averages = packetRows(
@@ -112,7 +116,13 @@ export function imageFormula(
       return { kind: 'sum', source, terms };
     }
   }
-  return restrictionFormula(source, members(family, source, marks), point, comparisons);
+  return restrictionFormula(
+    source,
+    members(family, source, marks),
+    point,
+    comparisons,
+    maximumTerms,
+  );
 }
 
 /** Evaluate one or more ordered members on a marked Spin class before any
@@ -122,10 +132,16 @@ export function restrictionFormula(
   indices: readonly number[],
   point: SignedSpinPacketPoint,
   comparisons?: Pick<HalfSpinRowMarks, 'calibrationPoint'>,
+  maximumTerms?: number,
 ): HalfSpinImageFormula {
   const { source: data, dimension, residue, form } = source;
   if (data.kind === 'paired') {
-    const expression = signedSpinPacketExpression(data.label, point, residue, comparisons);
+    const expression = signedSpinPacketExpression(
+      { ...data.label, ...(maximumTerms !== undefined && { maximumTerms }) },
+      point,
+      residue,
+      comparisons,
+    );
     return { kind: 'packet', source, expression, members: indices };
   }
   const frame = {
@@ -142,10 +158,10 @@ export function restrictionFormula(
   const summands = indices.map((i) => {
     if (data.kind === 'vector') {
       return vectorSpinCharacterExpression(
-        orthogonalCharacterExpression(group, data.rows[i], ordinary.vector),
+        orthogonalCharacterExpression(group, data.rows[i], ordinary.vector, maximumTerms),
       );
     }
-    return faithfulGSpinCharacterExpression(group, data.rows[i], ordinary);
+    return faithfulGSpinCharacterExpression(group, data.rows[i], ordinary, maximumTerms);
   });
   return { kind: 'ordinary', source, summands };
 }

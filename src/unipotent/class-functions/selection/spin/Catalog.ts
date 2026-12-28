@@ -329,7 +329,7 @@ function* columns(g: Group): Generator<Entry<SpinColumn>, void, undefined> {
 }
 
 /** Resolve the central isogeny and characteristic before opening the two catalogs. */
-export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
+export function spin(g: SelectionSpinGroup, maximumTerms?: number): OrdinaryCharacterSelector {
   const { dimension, form } = g;
   if (g.kind === 'half-spin' || g.kind === 'half-spin-image') {
     if (
@@ -349,7 +349,7 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     }
     return orthogonalSelector(
       { kind: 'orthogonal', group: 'SO', dimension, form, characteristic: 2 },
-      undefined,
+      maximumTerms,
       g,
     );
   }
@@ -371,6 +371,6 @@ export function spin(g: SelectionSpinGroup): OrdinaryCharacterSelector {
     g,
     () => rows(g),
     () => columns(g),
-    evaluate,
+    (r, c, pair) => evaluate(r, c, pair, maximumTerms),
   );
 }

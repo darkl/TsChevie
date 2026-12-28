@@ -3,6 +3,10 @@ import { quadraticSigns } from '../../irreducible/signed/SignedSpinDomain.js';
 import { vectorPhaseTerms } from '../../irreducible/spin-exchange/ExchangeOrdinary.js';
 import type { HalfSpinNonliftingFamily } from '../../irreducible/spin-catalog/half-spin/ClassTypes.js';
 import type { HalfSpinRowFamily } from '../../irreducible/spin-catalog/rows/HalfSpinRowTypes.js';
+import {
+  nonliftingFormula,
+  nonliftingValue,
+} from '../../irreducible/spin-catalog/rows/NonliftingValues.js';
 import type {
   HalfSpinTorusTerm,
   HalfSpinLogarithm,
@@ -46,11 +50,15 @@ export function nonlifting(
   row: HalfSpinRowFamily,
   column: HalfSpinNonliftingFamily,
   marks: Comparisons,
+  maximumTerms?: number,
 ): Prepared {
   const { degree } = row;
-  const formula = row.nonliftingFormula(column);
+  const formula = nonliftingFormula(row, column, maximumTerms);
   if (formula.kind === 'torus') {
-    const e = formula.expression(marks.torus(column.volumeIndex));
+    const e = formula.expression({
+      ...marks.torus(column.volumeIndex),
+      ...(maximumTerms !== undefined && { maximumTerms }),
+    });
     return {
       degree,
       value: branches(
@@ -71,7 +79,7 @@ export function nonlifting(
   function specialize({ fieldSize, coordinates, character }: NativePoint) {
     const r = row.specialize(fieldSize, character);
     const c = column.specialize(fieldSize, coordinates);
-    return r.value(c).evaluate(fieldSize);
+    return nonliftingValue(r, c, {}, formula).evaluate(fieldSize);
   }
   if (formula.kind === 'zero') {
     return {

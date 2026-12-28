@@ -368,7 +368,7 @@ export interface OrdinaryExpression {
 
 /** Worker limits are independent of the mathematical family and its replay key. */
 export interface OrdinarySelectorOptions {
-  /** Positive safe integer bound on the native type A or symplectic expansion, including divisor traces. */
+  /** Positive safe integer bound on native type A, symplectic, orthogonal and Spin expansions. */
   readonly maximumTerms?: number;
 }
 
