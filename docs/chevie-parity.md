@@ -21,20 +21,23 @@ Jordan class of a finite reductive group.
 
 ## Hecke algebra, bases and cells
 
-| Chevie.jl operation                               | Existing TsChevie implementation                                                                         | Remaining public API                                              |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `hecke`, `Tbasis` and multiplication              | `HeckeAlgebra`, `HeckeElement`, `basis` and `T` for finite crystallographic inputs                       | General inversion and further bases                               |
-| Bar and `Cpbasis`                                 | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights | Multivariate ordered weight groups                                |
-| `KLPol`                                           | C′ coefficients are accessible with `basis(w).coefficient(y)`                                            | A direct classical P(y,w) facade with its variable normalization  |
-| `Cbasis`, `Dpbasis`, `Dbasis`                     | C′ is implemented                                                                                        | C and dual-basis providers and conversions                        |
-| `left_cells` and preorders                        | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                               |
-| `character(LeftCell)` and representations         | Exact C′ generator action coefficients                                                                   | Packaged quotient representation matrices and character alignment |
-| `Wgraph`, stored `WGraphs`, `HeckeRepresentation` | No public W-graph or representation provider                                                             | Vertices, descent labels, edges, matrices and provider metadata   |
-| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`     | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                       |
+| Chevie.jl operation                               | Existing TsChevie implementation                                                                         | Remaining public API                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `hecke`, `Tbasis` and multiplication              | `HeckeAlgebra`, `HeckeElement`, `basis` and `T` for finite crystallographic inputs                       | General inversion and further bases                              |
+| Bar and `Cpbasis`                                 | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights | Multivariate ordered weight groups                               |
+| `KLPol`                                           | C′ coefficients are accessible with `basis(w).coefficient(y)`                                            | A direct classical P(y,w) facade with its variable normalization |
+| `Cbasis`, `Dpbasis`, `Dbasis`                     | C′ is implemented                                                                                        | C and dual-basis providers and conversions                       |
+| `left_cells` and preorders                        | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders        | Existing enumeration budget applies                              |
+| `character(LeftCell)` and representations         | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                           | Same finite enumeration and weight domain as the cells           |
+| `Wgraph`, stored `WGraphs`, `HeckeRepresentation` | Left-cell modules are available from the quotient action                                                 | Vertices, descent labels, edges, matrices and provider metadata  |
+| `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`     | No corresponding public facade                                                                           | a/A functions and asymptotic multiplication                      |
 
 These findings come from exported methods. The multiplication, bar, C′
 and preorder algorithms already implement their stated operations.
-Representation interfaces can reuse the existing cell actions.
+The default left-cell module uses C′ coordinates. Its explicit
+`'sign-dual'` twist matches the equal-weight descent matrix convention
+after basis alignment. The [source notes](provenance.md#left-cell-matrices-and-characters)
+distinguish those matrices from cached character lists.
 
 ## Character and Schur providers
 
@@ -72,8 +75,7 @@ algorithms.
 
 ## Ordered remaining work
 
-1. Expose cell quotient matrices and characters, then W-graphs and
-   representations using the existing actions.
+1. Add W-graph catalogs and converters, then more general Hecke representations.
 2. Add the KL polynomial facade, bases, conversions and general table
    operations as separate tested interfaces.
 3. Assess a/A functions, asymptotic algebras and wider reflection-group

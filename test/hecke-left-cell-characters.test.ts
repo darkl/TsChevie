@@ -6,6 +6,8 @@ import {
   HeckeAlgebra,
   type KazhdanLusztigCellRepresentation,
 } from '../src/hecke/index.js';
+import { blockDiagonal } from '../src/algebra/Matrix.js';
+import { cellCharacter } from '../src/hecke/cells/CellCharacter.js';
 import { cellExample } from './hecke/CellExample.js';
 
 /** Diagonal of left multiplication in the T basis, independent of C-prime coordinates. */
@@ -160,4 +162,29 @@ it('aligns product cells with the original interleaved class words and rightmost
   expect(chi.table.column(5).word).toEqual([0, 2, 1]);
   expect(chi.values[5].equals(P.variable('v').pow(8).neg())).toBe(true);
   expect(C.leftCellRepresentation([0, 1], 'sign-dual').character().constituents).toEqual([2]);
+});
+
+it('accounts for a nonlinear first row in the componentwise scalar product and checks the generic lift', () => {
+  // Exercise the decomposition independently of cell enumeration using a known
+  // sum with multiplicities. The first row of D4 has degree three.
+  const v = P.variable('v');
+  const W = new Coxeter(blockDiagonal(new Coxeter('D', 4).cartan, new Coxeter('D', 2).cartan));
+  const table = heckeCharacterTable(new HeckeAlgebra(W, v.pow(2)));
+  expect(table.factorSizes).toEqual([13, 2, 2]);
+  expect(table.value(0, 0).equals(3)).toBe(true);
+  const positions = new Map(table.classWords.map((w, i) => [w.join(','), i]));
+  const trace = (w: Word): P => {
+    const j = positions.get(w.join(','));
+    if (j === undefined) {
+      throw new Error('Unknown product word');
+    }
+    return table
+      .value([0, 0, 1], j)
+      .mul(2)
+      .add(table.value([1, 1, 0], j));
+  };
+  expect(cellCharacter(table, 'v', trace).constituents).toEqual([1, 1, 6]);
+  // The perturbation is invisible at v=1. It must fail the Laurent certificate.
+  expect(() => cellCharacter(table, 'v', (w) => trace(w).add(v.sub(1)))).toThrow(/expansion/);
+  expect(() => cellCharacter(table, 'v', (w) => trace(w).neg())).toThrow(/multiplicities/);
 });

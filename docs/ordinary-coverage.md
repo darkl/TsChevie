@@ -312,4 +312,5 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
 The [remaining CHEVIE APIs](coverage.md#remaining-gaps) have separate
 dependencies. Examples include further generalized and two-variable Green functions,
 coupled central products, normalizers beyond bounded enumeration and
-further Hecke tables, cell representations and W-graphs.
+general Hecke representations and W-graphs. The [left-cell quotients](hecke-cells.md)
+are available on the positive-weight finite enumeration domain.

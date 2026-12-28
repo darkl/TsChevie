@@ -3362,6 +3362,33 @@ inventory; ordinary tests and both installed-fixture entry points run without
 Julia. The [Hecke guide](hecke.md#cells-and-preorders) documents the convention
 and gives an executable example.
 
+## Left-cell quotient checks
+
+For the 15 cases above, `verify-hecke-cells.ts` removes the affine
+generator shift and scale from every public left-cell matrix. It checks
+the resulting C′ block against the native action on the same group
+elements, using root permutations to align the source order. These are
+2,194 coefficients per normalization, including zeros. The reference
+data are the pinned C′ products, independent of the public matrix code.
+
+`test/hecke-left-cell-representations.test.ts` checks the A₁ quotient,
+both ordered A₂ matrices, the explicit sign dual, written products,
+linear combinations, the unit and the parent and enumeration guards.
+`test/hecke-left-cell-characters.test.ts` checks unequal B₂ in standard
+and normalized coordinates. For every basis word w it sums the cell
+traces and compares against the sum over x of the coefficient of Tₓ
+in T_w Tₓ. This regular trace is different from the standard symmetrizing
+trace, which simply takes the identity coefficient of T_w. The tests
+also check quadratic and braid relations, reordered generators, direct
+products, the [G₂ source discrepancy](provenance.md#left-cell-matrices-and-characters)
+and both available sign choices for an unequal G₂ root product.
+
+A known sum of D₄ × A₁ × A₁ rows tests multiplicities and a first row
+of degree three without requiring cell enumeration. Adding v−1 leaves
+the ordinary specialization unchanged and must fail the generic check.
+After a library build, `npm run test:hecke-cells-package` tests installed
+runtime imports and declaration contracts.
+
 ## Type-A Hecke character tables
 
 `hecke-type-a-characters.json` contains complete native `CharTable(hecke(W,roots))`

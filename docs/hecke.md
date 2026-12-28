@@ -5,7 +5,8 @@ crystallographic group supported by `Coxeter`. Its coefficients are rational
 multivariate Laurent polynomials, so independent unequal parameters remain
 symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
 an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
-left, right and two-sided cells and their preorders. `HeckeCharacterTable`
+left, right and two-sided cells, their preorders, and [left-cell representations
+and characters](hecke-cells.md). `HeckeCharacterTable`
 provides exact A, B/C, D, G₂, F₄, E₆, E₇ and E₈ character traces, including
 [direct products](hecke-products.md). Import from `tschevie` or `tschevie/hecke`.
 
@@ -306,6 +307,14 @@ uses the supplied weights and Coxeter frame uniformly across finite families.
 The [cell oracle inventory](oracles.md#kazhdanlusztig-cells-and-preorders)
 records native exact actions, equal-parameter cell controls and unequal-weight
 comparisons.
+
+### Left-cell quotients
+
+`cells.leftCellRepresentation(w)` gives matrices and traces in the
+parent normalization. The [left-cell guide](hecke-cells.md) explains
+the basis order, the sign-dual convention and the character expansion
+on the ordered table. Quotient construction reuses the simple actions
+for both equal and unequal weights.
 
 ## Type-A character tables
 
@@ -664,7 +673,8 @@ installed consumers read committed exact fixtures without Julia.
 | Character tables          | A, B/C and irreducible D in arbitrary rank, G₂ over a splitting Laurent ring, F₄ in independent long/short pairs, E₆ in a common ordered pair, E₇ and E₈ over their splitting Laurent rings. All use native labels and exact class-word lifts.    |
 | Schur elements            | A, B/C and irreducible D in arbitrary rank, G₂ with its character root choice, F₄ with independent long/short ratios, and E₆, E₇ and E₈ with a common ratio. All use nonzero monomial roots, the standard trace and lazy access by row or vector. |
 | Direct products           | Ordered character and class tuples, ambient words, traces and Schur elements for any combination of the supported components. Single positions accept tuples or exact flat indices.                                                               |
-| Further layers            | Cell representations and characters, W-graphs, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                           |
+| Left-cell representations | Ordered quotient matrices for both normalizations, written-product and element traces, explicit sign dual and certified class-lift decompositions for the same weighted cells.                                                                    |
+| Further layers            | W-graphs, general representations, basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                               |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native
@@ -675,8 +685,8 @@ involutivity, Bruhat support and strictly negative normalized lower powers.
 
 The [E₆ guide](hecke-e6.md) describes the 25 native trace rows, transported
 class words and aligned Schur elements in a common ordered pair. The
-[parity inventory](chevie-parity.md) lists the remaining cell representations,
-W-graphs and character-table operations.
+[parity inventory](chevie-parity.md) lists the remaining representation,
+W-graph and character-table operations.
 
 ## E₇ character tables
 

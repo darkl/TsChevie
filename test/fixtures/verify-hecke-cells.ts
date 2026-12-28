@@ -139,6 +139,33 @@ export function verifyCellsCase(
     }
   }
 
+  // Recover the within-cell C-prime block from the public quotient matrices.
+  // The reference columns are native Chevie.jl products, with an independent
+  // group enumeration and a sparse support including strict lower cells.
+  for (const cell of cells.leftCells) {
+    const representation = cells.leftCellRepresentation(cell[0]);
+    assert.equal(representation.cell, cell);
+    const indices = cell.map(position);
+    for (const [s, matrix] of representation.generators.entries()) {
+      const shift = basis.algebra.parameters[s][1];
+      const scale = v.pow(normalization === 'standard' ? -c.weights[s] : 0);
+      for (const [j, source] of indices.entries()) {
+        const expected = new Map(c.leftActions[source][s]);
+        for (const [i, target] of indices.entries()) {
+          let entry = matrix[i][j];
+          if (i === j) {
+            entry = entry.sub(shift);
+          }
+          assert.deepEqual(
+            entry.mul(scale).toCanonical([c.variable]),
+            expected.get(target) ?? [],
+            `${c.name} ${normalization} left quotient (${source},${s}) at ${target}`,
+          );
+        }
+      }
+    }
+  }
+
   const partitions = { left: c.leftCells, right: c.rightCells, 'two-sided': c.twoSidedCells };
   const relations = {
     left: c.leftPreorder,

@@ -95,6 +95,11 @@ simple products to exact C′ coordinates, `CellPreorder.ts` supplies iterative
 strongly connected components and reachability, and `KazhdanLusztigCells.ts`
 keeps enumeration, inversion and immutable public indices together.
 `CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.
+`CellRepresentation.ts` takes the within-cell blocks of the cached left
+actions and handles the two generator conventions. `CellCharacter.ts`
+evaluates class lifts, takes exact Weyl scalar products componentwise
+and checks the Laurent expansion in the specified table. See the
+[left-cell guide](hecke-cells.md).
 `hecke/characters` keeps the character-table provider boundary separate:
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,

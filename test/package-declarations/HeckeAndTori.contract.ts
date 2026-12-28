@@ -72,6 +72,26 @@ cellData.action('two-sided', 0, []);
 // @ts-expect-error C-prime coefficients retain their exact Laurent type.
 const approximateCellCoefficient: number = cellTerms[0].coefficient;
 
+const cellConvention: import('tschevie/hecke').KazhdanLusztigCellConvention = 'sign-dual';
+const quotient: import('tschevie').KazhdanLusztigCellRepresentation =
+  cellData.leftCellRepresentation([], cellConvention);
+const matrix: import('tschevie/hecke').HeckeRepresentationMatrix = quotient.generator(0);
+const wordMatrix: import('tschevie').HeckeRepresentationMatrix = quotient.matrix([0, 0]);
+const elementTrace: typeof heckeParameter = quotient.trace(klElement);
+const cellCharacter: import('tschevie/hecke').KazhdanLusztigCellCharacter = quotient.character();
+const constituents: readonly number[] = cellCharacter.constituents;
+const cellTrace: typeof heckeParameter = cellCharacter.values[0];
+// @ts-expect-error Only the two indicated generator conventions are available.
+cellData.leftCellRepresentation([0], 'descent');
+// @ts-expect-error Matrix entries are immutable.
+matrix[0][0] = heckeParameter;
+// @ts-expect-error Signed generator matrices retain exact coefficients.
+const approximateEntry: number = quotient.generators[0][0][0];
+// @ts-expect-error Ordered multiplicities are immutable.
+cellCharacter.multiplicities[0] = 0;
+// @ts-expect-error Character expansion takes a table, not a generator word.
+quotient.character([0]);
+
 const heckeCharacters: import('tschevie/hecke').HeckeCharacterTable = (
   await import('tschevie')
 ).heckeCharacterTable(klParent);

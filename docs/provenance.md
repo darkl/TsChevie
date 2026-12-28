@@ -738,6 +738,45 @@ use `src/tbl/weyla.jl` (Jean Michel & Goetz Pfeiffer, 1994–2001) and
 See the [oracle methodology](oracles.md#kazhdanlusztig-cells-and-preorders) for
 the separate equal and unequal reference paths.
 
+## Left-cell matrices and characters
+
+The [quotient calculation](hecke-cells.md#why-the-projected-matrices-act)
+uses the C′ multiplication coefficients above. The comparison below uses
+MIT Chevie.jl at `a0a6890387c924be4e12cf6857c9ede87456be10`.
+
+1. [Representation dispatch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L729-L751)
+   calls the graph converter. [Graph construction](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L988-L1018)
+   sorts vertices by left descent sets. TsChevie keeps the original
+   left-cell order, so matrix comparison requires the same permutation
+   of both axes.
+2. The [Hecke conversion](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L827-L834)
+   applies the scalar −b and passes r/b to the
+   [matrix rule](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1581-L1600).
+   Here r²=−ab. With the positive parameter root the result has
+   diagonal b on a descent and a otherwise, and entries −r μ for edges
+   into a descent. This agrees with the explicit `'sign-dual'` matrices.
+   The converter rejects unequal parameters. Weighted matrices here
+   come directly from the quotient, including nonconstant edge terms.
+3. [Character computation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L625-L635)
+   can decompose matrix traces or use a character already set by
+   [the representative loader](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L775-L807).
+   The two sources of labels need separate checks.
+
+In G₂, the [stored representatives](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L211-L215)
+give rows 3,5,6 for the one-based root images (5,8), the second
+simple reflection t in the pinned frame. The [example in KL.jl](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L609-L623)
+prints the same list. The cell (t,st,tst,stst,tstst) has three
+t-descents and two ascents. At q=v² the descent rule therefore gives
+trace 2q−3 on t. The [ordered G₂ table](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L67-L82)
+has trace 3q−2 on t for rows 3,5,6 and 2q−3 for rows 4,5,6. The
+[class words](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L42-L48)
+put t in the second column. Thus the first list matches the C′ quotient
+for this cell and the second matches the descent matrices. The discrepancy
+is already visible at q=1. These are source and coefficient comparisons,
+with no inference that a cached list is a fresh matrix decomposition.
+TsChevie returns zero-based indices and checks the full expansion on
+the original generic class lifts.
+
 ## Type-A Hecke characters
 
 The implementation expresses the broken-border-strip Murnaghan–Nakayama rule

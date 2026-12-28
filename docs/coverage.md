@@ -48,8 +48,15 @@ A₁/A₂/A₃/B₂/G₂/B₃ in both realizations. Equal-parameter partitions a
 match native `left_cells`; unequal partitions use the pinned native C′ products.
 Independent controls include inversion, A₃ tableau sizes and a 64-element
 commuting product. The complete enumeration uses the existing configurable
-`allwords` budget. Cell representations, W-graphs, further Hecke character families and
-general basis inversion are further layers.
+`allwords` budget.
+
+The [left-cell quotient](hecke-cells.md) provides ordered matrices,
+element and written-word traces, and certified generic character
+decompositions in either normalization. The sign-dual convention is
+explicit. All within-cell matrix blocks are compared against the pinned
+simple actions. Independent checks include the unequal B₂ regular trace,
+the G₂ reflection labels, interleaved factors and the empty diagram.
+W-graph catalogs and general representation converters are separate layers.
 
 `HeckeCharacterTable` and `heckeCharacterTable` supply arbitrary-rank type-A
 character tables with partition labels and CHEVIE minimal class representatives,
@@ -1639,7 +1646,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients, uncertified factor cycles and unsupported return providers. Character, class and value coverage is tracked separately                                                                                           |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the integral Ree isogenies for G₂ and F₄ are covered above |
 | Root data and Frobenius          | Standalone fundamental-group/minuscule metadata, subtorus complements, general class-type enumeration, mixed classes with uncertified rational-component actions or p-components, general Suzuki/Ree descent outside the ²G₂ catalog, arbitrary finite-field specializations and downstream Frobenius dispatch               |
-| Further computations             | Hecke character tables beyond A, B/C, D, G₂ and F₄; further character tables, cell representations and W-graphs, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                            |
+| Further computations             | General character-table operations, W-graph catalogs and converters, Hecke representations beyond left cells, normalizer methods beyond bounded Weyl enumeration and complex reflection groups                                                                                                                               |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,
