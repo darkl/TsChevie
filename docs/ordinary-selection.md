@@ -109,7 +109,7 @@ the memory and indexing costs of any explicit cyclotomic conductor.
 | `tits`                                                                   | The derived subgroup of ²F₄(2), with ordered restrictions and their marked class lifts.                                                                                                                  |
 | `triality` with `isogeny`, `characteristic` and optional `orientation`   | [Both triality orientations and central tori](#triality-and-central-tori). Choose `adjoint`, `simply-connected`, `regular` or a based `lattice`.                                                         |
 | `e6` with `form`, `isogeny`, `characteristic`, `qMod3`                   | `split` or `twisted` and `adjoint`, `simple`, `simply-connected` or `regular`. Use 0 for odd characteristic and 2 for even. At powers of three give `qMod3: 0`.                                          |
-| `e7` with `isogeny` and `characteristic`                                 | At two choose `adjoint` or `simply-connected` and give `qMod3`. For [odd E₇](#odd-e₇-and-fused-classes) choose any of the four central forms and give `qMod12`.                                          |
+| `e7` with `isogeny` and `characteristic`                                 | Choose any of the four central forms. Give `qMod3` at two and `qMod12` for [odd E₇](#odd-e₇-and-fused-classes).                                                                                          |
 | `e8`                                                                     | Give `qMod15` for powers of two or `qMod60` for odd fields. The congruence determines the rational returns.                                                                                              |
 
 Use `items` from `classes` and `characters` to render separate lists. Keep
@@ -622,6 +622,11 @@ keep the involution sign or the regular Lang exponent at three.
 At two both [E₇ lattices](e7-even.md) use the same finite group with
 different ambient coordinates. A `component` mark of order three
 selects a cubic unipotent return separately from its torus chart.
+The `simple` and `regular` options use the simply connected lattice.
+For `regular` the domain's `splitScalar` names the final digit,
+`kCentre` on the character and `jCentre` on the class. Use these
+digits modulo $q-1$ after the chart exclusions. The phase already
+includes their pairing. Both digits are zero at $q=2$.
 
 ### Odd E₇ and fused classes
 

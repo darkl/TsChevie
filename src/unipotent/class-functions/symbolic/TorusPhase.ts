@@ -86,6 +86,31 @@ export function constantPhase<P extends Entry>(
   return Object.freeze({ numerator, denominator: one });
 }
 
+/** Append one cyclic factor to an affine phase. Its exponent is
+ * (a + step k)(b + step j) / period in the two new digits.
+ * The offsets encode the central congruences on a coupled lift. */
+export function appendCyclicPhase(
+  t: PolynomialChart<LaurentPolynomial>,
+  period: LaurentPolynomial,
+  a: number = 0,
+  b: number = 0,
+  step: number = 1,
+): PolynomialChart<LaurentPolynomial> {
+  const k = t.numerator.length;
+  const l = t.numerator[0].length;
+  const numerator = Array.from({ length: k + 1 }, (_, i) =>
+    Array.from({ length: l + 1 }, (_, j) => {
+      const left = Number(i === 0) * a + Number(i === k) * step;
+      const right = Number(j === 0) * b + Number(j === l) * step;
+      return (t.numerator[i]?.[j] ?? ZERO).mul(period).add(t.denominator.mul(left * right));
+    }),
+  );
+  return Object.freeze({
+    numerator: freezePolynomialMatrix(numerator),
+    denominator: t.denominator.mul(period),
+  });
+}
+
 /** Homogeneous coordinates for an affine Smith chart, including its translation. */
 export function affineColumn(values: Residues): bigint[] {
   return [1n, ...values.map(integer)];

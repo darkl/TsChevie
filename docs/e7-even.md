@@ -28,6 +28,21 @@ parameters, pass the **character tuple first** and the class tuple second.
 
 ## Choosing the parameters
 
+The [ordinary selector](ordinary-selection.md#exceptional-torus-parameters)
+offers all four central forms. The centre of simply connected E₇ is
+$\mu_2$. In characteristic two its group of rational points is trivial
+and its first flat cohomology is $\mathbb F_q^\times/(\mathbb F_q^\times)^2=1$.
+Thus the simple image has the same points, and the regular group
+$(E_{7,\mathrm{sc}}\times\mathbb G_m)/\mu_2$ on rational points
+is the direct product with $\mathbb F_q^\times$. In this convention
+use the scalar itself on the product before taking the quotient.
+Multiply row and class multiplicities and centralizer orders by
+$q-1$, leave degrees unchanged, and add $kj/(q-1)$ turns to each
+phase. Here $k,j$ are the last character and class digits.
+The regular unipotent value of $\chi_{76}$ at the positive Lang
+generator, $-i q^{7/2}$ in the order of Hetz §5.11, acquires
+exactly this scalar character.
+
 The default `isogeny` is `'adjoint'`. Use `'simply-connected'` for the
 other lattice. The central isogeny gives a bijection on points in
 characteristic two. It exchanges the roles of the two integral lattices

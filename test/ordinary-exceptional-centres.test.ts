@@ -152,6 +152,60 @@ it('preserves the two E7 affine chart choices and the independent cubic mark at 
   expect(g.normalizer(c.id, { limit: 1 }).items).toHaveLength(1);
 }, 120000);
 
+// Hetz §5.11 fixes the sign of χ76 on the positive regular Lang
+// generator. The split scalar pairs independently with that generator.
+it('retains the even E₇ order-four orientation in the simple image and regular embedding', () => {
+  for (const qMod3 of [1, 2] as const) {
+    for (const isogeny of ['simple', 'regular'] as const) {
+      const p = ordinaryCharacterSelector({ kind: 'e7', isogeny, characteristic: 2, qMod3 });
+      const r = select(p.characters, label('E7', 'χ76'));
+      const c = select(p.classes, label('E7', 'E7:y1@1'));
+      const pair = { characterId: r.id, classId: c.id };
+      const regular = isogeny === 'regular';
+      const period = regular ? q.sub(1) : q.pow(0);
+      expect(integral(r.multiplicity!)).toEqual(period);
+      expect(integral(c.multiplicity!)).toEqual(period);
+      expect(integral(c.centralizerOrder!)).toEqual(q.pow(7).mul(4).mul(period));
+      expect(r.inputs.length).toBe(Number(regular));
+      expect(c.inputs.length).toBe(Number(regular));
+      let sum = new CyclotomicHalfPolynomial([]);
+      for (const t of terms(p.expression(pair))) {
+        if (t.phase.kind !== 'affine') {
+          throw new Error('Expected an affine E₇ phase');
+        }
+        const { numerator, denominator } = t.phase;
+        expect(numerator.length).toBe(1 + Number(regular));
+        for (const [i, line] of numerator.entries()) {
+          for (const [j, n] of line.entries()) {
+            const target = i === 1 && j === 1 ? integral(denominator) : q.sub(q);
+            expect(integral(n).mul(period)).toEqual(target);
+          }
+        }
+        sum = sum.add(unpack(t.coefficient));
+      }
+      const v = new CyclotomicHalfPolynomial([CyclotomicNumber.rootOfUnity(4, 3)], 3.5);
+      expect(sum).toEqual(v);
+      if (regular) {
+        const fieldSize = qMod3 === 1 ? 4 : 2;
+        const digit = fieldSize - 2;
+        const z = CyclotomicNumber.rootOfUnity(fieldSize - 1, digit * digit);
+        const actual = p.specialize(pair, {
+          fieldSize,
+          character: [digit],
+          classCoordinates: [digit],
+        });
+        const expected = v.scale(z).evaluate(fieldSize);
+        expect(actual.a).toEqual(expected.a.toJSON());
+        expect(actual.b).toEqual(expected.b.toJSON());
+        expect(actual.radicand).toBe(String(expected.radicand));
+        expect(() =>
+          p.specialize(pair, { fieldSize, character: [fieldSize - 1], classCoordinates: [0] }),
+        ).toThrow(/central/);
+      }
+    }
+  }
+}, 120000);
+
 // Convert an integral chart numerator or denominator to Z[q] and keep
 // the coefficient in Q(sqrt(q),zeta) throughout the phase comparison.
 function integral(p: OrdinaryPolynomial) {

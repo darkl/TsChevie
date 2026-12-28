@@ -52,7 +52,7 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
         if (
           group.characteristic !== 2 ||
           'qMod12' in group ||
-          !['adjoint', 'simply-connected'].includes(group.isogeny) ||
+          !centralForms.includes(group.isogeny) ||
           ![1, 2].includes(group.qMod3)
         ) {
           throw new RangeError(
@@ -339,7 +339,7 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
       add({ kind: 'e6', form, isogeny, characteristic: 0, qMod3: 0 });
     }
   }
-  for (const isogeny of ['adjoint', 'simply-connected'] as const) {
+  for (const isogeny of centralForms) {
     for (const qMod3 of [1, 2] as const) {
       add({ kind: 'e7', isogeny, characteristic: 2, qMod3 });
     }

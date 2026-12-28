@@ -1,11 +1,11 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as Cyc } from '../../../../../algebra/CyclotomicNumber.js';
-import { q, ZERO } from '../../../../../algebra/LaurentPolynomial.js';
+import { q } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import {
   affineColumn,
   TorusSum,
-  freezePolynomialMatrix,
+  appendCyclicPhase,
   torusEvaluation,
 } from '../../../symbolic/TorusPhase.js';
 import type { E6Weight, E6Character } from '../Jordan.js';
@@ -42,31 +42,7 @@ function extend(
     period = N;
     step = 1;
   }
-  const k = t.numerator.length,
-    l = t.numerator[0].length;
-  const numerator = Array.from({ length: k + 1 }, (_, i) =>
-    Array.from({ length: l + 1 }, (_, j) => {
-      let a = 0,
-        b = 0;
-      if (i === 0) {
-        a = -r.residue;
-      }
-      if (j === 0) {
-        b = delta * c.residue;
-      }
-      if (i === k) {
-        a = step;
-      }
-      if (j === l) {
-        b = step;
-      }
-      return (t.numerator[i]?.[j] ?? ZERO).mul(period).add(t.denominator.mul(a * b));
-    }),
-  );
-  return Object.freeze({
-    numerator: freezePolynomialMatrix(numerator),
-    denominator: t.denominator.mul(period),
-  });
+  return appendCyclicPhase(t, period, -r.residue, delta * c.residue, step);
 }
 
 function differences(row: E6Weight, c: CubicE6Class, j: number, y: E6Chart, add: E6Sink) {

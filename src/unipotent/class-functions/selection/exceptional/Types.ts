@@ -23,10 +23,10 @@ export type OrdinaryE6Group = {
   | { readonly characteristic: 0; readonly qMod3: E6Third }
 );
 
-/** The two E₇ lattices at q = 2^f. */
+/** Both E₇ lattices, their common simple group and the split regular embedding at q = 2^f. */
 export interface OrdinaryEvenE7Group {
   readonly kind: 'e7';
-  readonly isogeny: 'adjoint' | 'simply-connected';
+  readonly isogeny: OddE7Form;
   readonly characteristic: 2;
   readonly qMod3: 1 | 2;
 }
@@ -117,6 +117,8 @@ export interface OrdinaryExceptionalCentre extends OrdinaryCentreDomain {
   readonly armOrder: 1 | 2 | 3;
   readonly componentOrder: 1 | 2 | 3;
   readonly quadratic?: OrdinaryE7Scalar;
+  /** Final independent scalar digit on the even E₇ regular embedding, modulo q−1. */
+  readonly splitScalar?: 'kCentre' | 'jCentre';
   readonly component?: OrdinaryRationalMatrix;
   readonly excludedStabilizers: readonly OrdinaryRationalMatrix[];
   readonly charts: readonly (OrdinaryChart & { readonly isolatedCoset?: E6Third })[];
