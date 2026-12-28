@@ -4,8 +4,12 @@ import { MultivariateLaurentPolynomial as P } from '../../../algebra/Multivariat
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { heckeRepresentation } from '../../representation/Dispatcher.js';
 import { cachedGenerator, generatorAction } from '../../representation/TableauAction.js';
-import { checkSource, immutableColumn, type Column } from '../../representation/Columns.js';
-import { diagonal } from '../../representation/MatrixAction.js';
+import {
+  checkSource,
+  immutableColumn,
+  matrixFromColumns,
+  type Column,
+} from '../../representation/Columns.js';
 import type {
   HeckeRepresentationColumn,
   HeckeRepresentationMatrix,
@@ -77,13 +81,7 @@ export async function asymptoticModel(
     return immutableColumn(result);
   }
   function matrix(input: AsymptoticModuleInput): HeckeRepresentationMatrix {
-    const rows = diagonal(dimension, P.of(0));
-    for (let j = 0; j < dimension; j++) {
-      for (const t of column(input, j)) {
-        rows[t.row][j] = t.coefficient;
-      }
-    }
-    return Object.freeze(rows.map((row) => Object.freeze(row)));
+    return matrixFromColumns(dimension, (source) => column(input, source));
   }
   function trace(input: AsymptoticModuleInput): P {
     let value = P.of(0);

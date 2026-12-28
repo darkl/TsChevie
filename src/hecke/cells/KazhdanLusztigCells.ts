@@ -14,6 +14,7 @@ import type {
   KazhdanLusztigCellsOptions,
   KazhdanLusztigCellTerm,
   KazhdanLusztigPreorder,
+  KazhdanLusztigParabolic,
 } from './CellTypes.js';
 
 /** Runtime container check without weakening a readonly numeric list to any[]. */
@@ -34,10 +35,7 @@ export class KazhdanLusztigCells {
   /** Complete breadth-first group enumeration, with canonical reduced words and identity first. */
   readonly words: readonly Word[];
   readonly #indices = new Map<string, number>();
-  readonly #parabolics = new Map<
-    string,
-    { readonly cells: KazhdanLusztigCells; readonly generators: Word }
-  >();
+  readonly #parabolics = new Map<string, KazhdanLusztigParabolic>();
   readonly #inverses: readonly number[];
   readonly #left = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #right = new Map<string, readonly KazhdanLusztigCellTerm[]>();
@@ -76,10 +74,12 @@ export class KazhdanLusztigCells {
    * Only the subgroup is enumerated; no parent or subgroup cells are computed.
    * @throws RangeError for repeated or invalid simple-generator indices.
    */
-  parabolic(generators: Word): { readonly cells: KazhdanLusztigCells; readonly generators: Word } {
+  parabolic(generators: Word): KazhdanLusztigParabolic {
     if (
       !generatorArray(generators) ||
-      generators.some((s) => !Number.isSafeInteger(s) || s < 0 || s >= this.basis.weights.length)
+      Array.from(generators).some(
+        (s) => !Number.isSafeInteger(s) || s < 0 || s >= this.basis.weights.length,
+      )
     ) {
       throw new RangeError('Require valid simple-generator indices');
     }
@@ -111,6 +111,14 @@ export class KazhdanLusztigCells {
     });
     this.#parabolics.set(key, result);
     return result;
+  }
+
+  /** Canonical position in words after reducing a group word. This lookup does
+   * not construct actions or cell partitions. J and parabolic reducers reuse
+   * this exact enumeration axis.
+   * @throws RangeError for an invalid word or a missing enumerated element. */
+  wordIndex(word: Word): number {
+    return this.#position(word);
   }
 
   #position(word: Word): number {

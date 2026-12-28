@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { build, type BuildOptions, type Metafile } from 'esbuild';
 
@@ -95,4 +96,14 @@ export async function namedBundle(
     sizes: sizes(result.outputFiles[0].contents),
     files: contributors(Object.values(result.metafile.outputs)[0]),
   };
+}
+
+/** Enforce the same raw and independent-response compression limits in bundle checks. */
+export function assertBudget(label: string, actual: Sizes, limit: Sizes): void {
+  for (const key of ['raw', 'gzip', 'brotli'] as const) {
+    assert(
+      actual[key] <= limit[key],
+      label + ' ' + key + ' exceeds ' + limit[key] + ' bytes, measured ' + actual[key],
+    );
+  }
 }

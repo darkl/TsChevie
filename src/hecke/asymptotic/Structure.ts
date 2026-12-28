@@ -3,7 +3,6 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
 import { resourceBound } from '../characters/products/TableIndex.js';
-import { standardBasisWord } from '../StandardBasis.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { AsymptoticTerm, AsymptoticHeckeOptions } from './Types.js';
 import { laurentBounds, hasAsymptoticDomain, requireAsymptoticDomain } from './Coefficients.js';
@@ -71,15 +70,7 @@ export class AsymptoticStructure {
       this.#parabolics.set(key, false);
       return undefined;
     }
-    const indices = new Map(local.cells.words.map((w, i) => [w.join(','), i]));
-    const position = (word: Word): number => {
-      const w = standardBasisWord(local.cells.basis.algebra.group, word);
-      const i = indices.get(w.join(','));
-      if (i === undefined) {
-        throw new Error('Missing parabolic basis word');
-      }
-      return i;
-    };
+    const position = (word: Word): number => local.cells.wordIndex(word);
     const result = {
       structure: restrictedStructure(local.cells, position, this.#budget),
       generators: local.generators,
@@ -110,7 +101,10 @@ export class AsymptoticStructure {
     if (local !== undefined) {
       const move = (w: Word): number => local.position(w.map((s) => local.generators.indexOf(s)));
       const result = local.structure.product(move(words[x]), move(words[y]));
-      return Object.freeze(
+      if (result.length === 0) {
+        return this.#zero;
+      }
+      const transported = Object.freeze(
         result.map((t) =>
           Object.freeze({
             word: words[this.#position(t.word.map((s) => local.generators[s]))],
@@ -118,6 +112,8 @@ export class AsymptoticStructure {
           }),
         ),
       );
+      this.#products.set(key, transported);
+      return transported;
     }
     const state = this.state;
     if (state.blocks[x] !== state.blocks[y]) {

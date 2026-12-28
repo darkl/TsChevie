@@ -125,19 +125,19 @@ shaking. Each row starts with an empty browser cache.
 
 | Selection                                | JS requests |   Bytes |    gzip |  Brotli |
 | ---------------------------------------- | ----------: | ------: | ------: | ------: |
-| Picker only                              |           2 |  16,043 |   5,515 |   5,287 |
-| Orthogonal plane                         |           8 |  57,484 |  19,339 |  18,519 |
-| Suzuki                                   |          12 |  70,119 |  24,677 |  23,567 |
-| Rational torus                           |          12 |  74,759 |  26,290 |  25,140 |
-| GL or GU                                 |          19 | 136,046 |  49,413 |  47,333 |
-| Ree F₄                                   |          18 | 154,288 |  51,940 |  49,827 |
-| Determinant family                       |          27 | 192,155 |  71,920 |  69,219 |
-| E₈                                       |          31 | 431,316 | 144,201 | 137,609 |
-| E₇                                       |          39 | 543,971 | 185,714 | 177,988 |
-| Orthogonal or Spin in characteristic two |          41 | 649,966 | 211,583 | 200,772 |
-| Spin, odd q                              |          40 | 840,577 | 280,882 | 265,582 |
-| GSpin, odd q                             |          41 | 844,866 | 283,043 | 267,638 |
-| Regular Spin embedding, odd q            |          43 | 854,606 | 287,649 | 272,085 |
+| Picker only                              |           2 |  16,043 |   5,511 |   5,291 |
+| Orthogonal plane                         |           8 |  57,484 |  19,335 |  18,523 |
+| Suzuki                                   |          12 |  70,119 |  24,673 |  23,571 |
+| Rational torus                           |          12 |  74,759 |  26,286 |  25,144 |
+| GL or GU                                 |          19 | 136,046 |  49,409 |  47,344 |
+| Ree F₄                                   |          18 | 154,288 |  51,937 |  49,834 |
+| Determinant family                       |          27 | 192,155 |  71,908 |  69,220 |
+| E₈                                       |          31 | 431,316 | 144,199 | 137,612 |
+| E₇                                       |          39 | 543,971 | 185,704 | 178,002 |
+| Orthogonal or Spin in characteristic two |          41 | 649,966 | 211,577 | 200,792 |
+| Spin, odd q                              |          40 | 840,577 | 280,868 | 265,599 |
+| GSpin, odd q                             |          41 | 844,866 | 283,029 | 267,658 |
+| Regular Spin embedding, odd q            |          43 | 854,606 | 287,638 | 272,106 |
 
 In characteristic two, Spin, Ω, PΩ, half-spin and its image use the
 rational SO classes. GSpin uses GSO, and the regular Spin embedding
@@ -175,12 +175,12 @@ then at most one E₇ or E₈ block.
 
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
-| Named KL API                        |           1 |  21,784 |   6,775 |   6,548 |
-| Dispatcher                          |           4 | 511,096 | 150,404 | 136,001 |
-| Dispatcher and direct G₂ formulas   |           5 | 511,996 | 150,948 | 136,494 |
-| Dispatcher and direct F₄ formulas   |           5 | 519,633 | 153,464 | 138,889 |
-| Dispatcher and largest E₇ selection |           6 | 553,640 | 164,903 | 149,682 |
-| Dispatcher and largest E₈ selection |           6 | 727,062 | 284,880 | 269,910 |
+| Named KL API                        |           1 |  21,648 |   6,745 |   6,512 |
+| Dispatcher                          |           4 | 511,268 | 150,430 | 136,060 |
+| Dispatcher and direct G₂ formulas   |           5 | 512,168 | 150,974 | 136,554 |
+| Dispatcher and direct F₄ formulas   |           5 | 519,805 | 153,489 | 138,946 |
+| Dispatcher and largest E₇ selection |           6 | 553,812 | 164,929 | 149,741 |
+| Dispatcher and largest E₈ selection |           6 | 727,234 | 284,906 | 269,969 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block
@@ -194,3 +194,29 @@ sources for debugging. The 42 generated E₈ data modules account for
 the 65 encoded literals in the emitted ESM with the original attribution.
 The package omits the duplicate TypeScript strings and their maps.
 Use a repository checkout for rebuilding or regenerating catalogs.
+
+## Asymptotic entries
+
+The [asymptotic kernel](hecke-asymptotic.md) can be retained separately as
+`AsymptoticHeckeAlgebra` and `lusztigHomomorphism`. The asynchronous
+[J character/model facade](hecke-asymptotic-modules.md) has its own split
+points. Initial imports contain algebra and coefficient operations;
+character tables, cell construction and model catalogs load on request.
+The character-table module's static closure excludes the matrix dispatcher
+and stored graphs. Selecting a representation loads its model adapter.
+For a root named import under the same settings:
+
+| Retained entry    | Minified bytes |  gzip | Brotli |
+| ----------------- | -------------: | ----: | -----: |
+| J kernel          |         18,231 | 5,767 |  5,603 |
+| J factory initial |         15,988 | 6,618 |  6,208 |
+
+The kernel is one bundle; the factory figure sums independently compressed
+initial responses from a split build. Neither figure includes the caller's
+construction of its weighted basis and cell engine.
+
+`npm run test:bundle` checks both the root and narrow asymptotic entries
+against raw/gzip/Brotli limits and examines their contributing modules.
+These checks complement the installed load-hook tests without running
+group cells or a browser. The [computation allowances](hecke-asymptotic.md#computation-allowances)
+limit actual algebra queries separately from transfer size.

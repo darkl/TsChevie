@@ -170,6 +170,8 @@ parent order before loading a model or constructing full cells.
 Characters do not require that linear solve. `maxTraceStates` retains
 the existing generic trace-reduction budget.
 
+The [allowance summary](hecke-asymptotic.md#computation-allowances) distinguishes
+the parent-order, leading-product and linear-system budgets.
 The rational inverse has quadratic storage and cubic arithmetic cost;
 the entry allowance does not bound all intermediate memory or cell costs.
 Full ambient cells and signed units are still needed for the model.

@@ -2,7 +2,6 @@
 // See MIT Chevie.jl KL.jl:1110–1215 and the normalization in docs/hecke-asymptotic.md.
 import type { Word } from '../../coxeter/Coxeter.js';
 import { integer } from '../../algebra/Rational.js';
-import { standardBasisWord } from '../StandardBasis.js';
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
 import { AsymptoticStructure } from './Structure.js';
 import { AsymptoticHeckeElement } from './Element.js';
@@ -22,7 +21,6 @@ export class AsymptoticHeckeAlgebra {
   readonly cells: KazhdanLusztigCells;
   readonly words: readonly Word[];
   readonly zero: AsymptoticHeckeElement;
-  readonly #indices: ReadonlyMap<string, number>;
   readonly #structure: AsymptoticStructure;
   #one: AsymptoticHeckeElement | undefined;
   /** Validate the product budget without computing cells or Hecke products. */
@@ -32,19 +30,13 @@ export class AsymptoticHeckeAlgebra {
     }
     this.cells = cells;
     this.words = cells.words;
-    this.#indices = new Map(this.words.map((w, i) => [w.join(','), i]));
     this.#structure = new AsymptoticStructure(cells, (w) => this.wordIndex(w), options);
     this.zero = new AsymptoticHeckeElement(this, []);
     Object.freeze(this);
   }
   /** Canonical index in cells.words. A word is a group element and is reduced first. */
   wordIndex(word: Word): number {
-    const w = standardBasisWord(this.cells.basis.algebra.group, word),
-      i = this.#indices.get(w.join(','));
-    if (i === undefined) {
-      throw new RangeError('A word is absent from the finite enumeration');
-    }
-    return i;
+    return this.cells.wordIndex(word);
   }
   /** Exact max degree of h_(x,y,w), obtained as min Delta on the left cell.
    * P12 permits a smaller certified parabolic for the supplied word. */

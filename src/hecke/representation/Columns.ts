@@ -1,6 +1,6 @@
-import type { MultivariateLaurentPolynomial as P } from '../../algebra/MultivariateLaurentPolynomial.js';
+import { MultivariateLaurentPolynomial as P } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
-import type { HeckeRepresentationColumn } from './Types.js';
+import type { HeckeRepresentationColumn, HeckeRepresentationMatrix } from './Types.js';
 
 /** Sparse intermediate indexed by target row. */
 export type Column = ReadonlyMap<number, P>;
@@ -25,4 +25,41 @@ export function columnMap(
   scalar: MultivariateInput = 1,
 ): Column {
   return new Map(column.map(({ row, coefficient }) => [row, coefficient.mul(scalar)]));
+}
+
+/** Mutable diagonal matrix for assembling an action before freezing its rows.
+ * Dense requests retain the array-length guard; sparse columns avoid allocation. */
+export function diagonal(n: number, entry: P): P[][] {
+  if (n > 0xffffffff) {
+    throw new RangeError(
+      'Dense matrix dimension exceeds the array length limit. Use column or trace',
+    );
+  }
+  const zero = P.of(0);
+  return Array.from({ length: n }, (_, i) => {
+    const row = Array<P>(n).fill(zero);
+    row[i] = entry;
+    return row;
+  });
+}
+/** Freeze an assembled matrix and its rows without changing coefficient objects. */
+export function immutableMatrix(rows: P[][]): HeckeRepresentationMatrix {
+  for (const row of rows) {
+    Object.freeze(row);
+  }
+  return Object.freeze(rows);
+}
+/** Shared exact projection from sparse target rows to dense source columns.
+ * Hecke generators and J actions keep the same ordered basis and zero entries. */
+export function matrixFromColumns(
+  dimension: number,
+  image: (source: number) => HeckeRepresentationColumn,
+): HeckeRepresentationMatrix {
+  const rows = diagonal(dimension, P.of(0));
+  for (let source = 0; source < dimension; source++) {
+    for (const { row, coefficient } of image(source)) {
+      rows[row][source] = coefficient;
+    }
+  }
+  return immutableMatrix(rows);
 }

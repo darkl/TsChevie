@@ -2,7 +2,9 @@
 
 Import from `tschevie/hecke/asymptotic`, `tschevie/hecke` or `tschevie`.
 The narrow entry also exports the existing `KazhdanLusztigBasis` constructor.
-Its character factory loads providers on demand.
+Its character factories load providers on demand. The
+[J module facade](hecke-asymptotic-modules.md) transposes leading entries into
+character rows and provides rational indexed actions.
 
 Three different quantities use similar names:
 
@@ -164,6 +166,21 @@ rings. Each component can have its own positive scale, and a rank-two
 component can have independent positive weights. The guard is applied to
 each component; a mixed product does not require a global common weight.
 
+### Computation allowances
+
+| Operation                      | Option                 | Default | Counted work                                                        |
+| ------------------------------ | ---------------------- | ------: | ------------------------------------------------------------------- |
+| Cell engine                    | `maximumElements`      |  100000 | Finite group order before enumeration                               |
+| J multiplication               | `maximumProducts`      |   10000 | Distinct evaluated KL products, shared with parabolic reducers      |
+| H→J map and J character facade | `maximumElements`      |     100 | Already enumerated full parent order                                |
+| J model solve                  | `maximumLinearEntries` |   10000 | Square of the parent order, before the rational solve               |
+| Generic trace reduction        | `maxTraceStates`       |  100000 | Newly visited states and intermediate T-support per local reduction |
+
+The two `maximumElements` options belong to different constructors/factories.
+The product and linear-entry allowances count different operations even though
+their defaults coincide. None changes the mathematical certificate or bounds
+all cell, polynomial and matrix costs.
+
 The supplied `KazhdanLusztigCells` obeys its existing `maximumElements`
 enumeration bound. `maximumProducts` now limits **distinct requested KL
 products**, rather than requiring room for the group's entire square at
@@ -175,7 +192,9 @@ multiplication is rejected before its KL product is evaluated.
 
 An actual product uses the existing `basis.basis`, standard multiplication
 and sparse `basis.coordinates`; its coefficients are extracted at the
-certified a-values. Only requested leading products are retained.
+certified a-values. Only requested leading products are retained. Nonzero
+parabolic results are cached after transport into the parent axis; certified
+zeros share an empty result.
 P8 ensures that products in different two-sided blocks vanish.
 Metadata construction still requires simple-generator cell actions,
 C′ expansions and the relevant cell partitions. Those costs are separate

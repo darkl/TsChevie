@@ -162,6 +162,8 @@ Weyl scalar products for general decompositions. Models with known
 constituents check their ordered class traces in the full Laurent ring.
 `MatrixAction.ts` validates generator words in the ambient frame, extends sparse
 columns and traces to algebra elements, and builds dense matrices on request.
+Its indexed generator matrices and the J model adapter share the frozen
+column projection in `Columns.ts`.
 `hecke/wgraphs` separates graph data and duality, the compact format,
 equal-weight cell extraction and the stored F₄, E₆, E₇ and E₈ graphs.
 `Graph.ts` shares the frozen descent and edge arrays across conversions
@@ -266,8 +268,9 @@ semantics, preferred normalizations, root choices and supported domains.
 indexed character data. `Structure.ts` uses certified left-cell Delta minima
 for exact a-values and signed units, and caches requested leading products.
 P8 discards separate blocks; P12 permits smaller certified standard parabolics.
-`Algebra.ts`
-exposes the asymptotic ring, distinguished unit and two-sided blocks;
+`Algebra.ts` exposes the asymptotic ring, distinguished unit and two-sided blocks.
+It and the parabolic reducers reuse `KazhdanLusztigCells.wordIndex` and the
+cell engine's single canonical axis instead of constructing parallel index maps;
 `Element.ts` keeps sparse integral coordinates and parent checks.
 `LaurentElement.ts` extends those coordinates to the fixed weighted Laurent
 ring; `SparseTerms.ts` shares normalization and bilinear multiplication with

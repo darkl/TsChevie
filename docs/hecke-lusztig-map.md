@@ -132,6 +132,8 @@ outside its proper parabolic.
 Before requesting cells, `maximumElements` checks the already enumerated
 parent order, with default 100. This is a resource allowance, not a q bound
 or an extra mathematical hypothesis. It can be raised explicitly.
+The [allowance summary](hecke-asymptotic.md#computation-allowances) distinguishes
+this limit from the cell engine's enumeration bound.
 Full F₄ construction was not verified in this slice; its default rejection
 is intentional given the [measured cell cost](hecke-asymptotic.md#certified-proper-parabolics).
 Raising the allowance does not establish an independent validation of that case.

@@ -41,12 +41,13 @@ it('derives every a-value and signed unit without spending the multiplication bu
 });
 it('charges distinct computed products, reuses cached entries and skips separate blocks', () => {
   const J = new AsymptoticHeckeAlgebra(cells('B', 2, [1, 2]), { maximumProducts: 1 });
-  expect(J.structureConstants([0], [0])).toEqual([{ word: [0], coefficient: 1n }]);
-  expect(J.structureConstants([0, 0, 0], [0])).toEqual([{ word: [0], coefficient: 1n }]);
+  const cached = J.structureConstants([0], [0]);
+  expect(cached).toEqual([{ word: [0], coefficient: 1n }]);
+  expect(J.structureConstants([0, 0, 0], [0])).toBe(cached);
   expect(J.structureConstants([0], [1])).toEqual([]);
   expect(() => J.structureConstants([1], [1])).toThrow(/maximumProducts/);
   expect(J.one.coefficient([1, 0, 1])).toBe(-1n);
-  expect(J.structureConstants([0], [0])).toEqual([{ word: [0], coefficient: 1n }]);
+  expect(J.structureConstants([0], [0])).toBe(cached);
 });
 it('restricts the existing weighted cell engine with explicit ordered generator embeddings', () => {
   const C = cells('F', 4, [1, 1, 2, 2]),
@@ -55,9 +56,20 @@ it('restricts the existing weighted cell engine with explicit ordered generator 
   expect(local.cells.basis.weights).toEqual([2, 1]);
   expect(local.cells.words.length).toBe(8);
   expect(C.parabolic([2, 1])).toBe(local);
+  const J = new AsymptoticHeckeAlgebra(C);
+  for (const [i, word] of local.cells.words.entries()) {
+    expect(local.cells.wordIndex(word)).toBe(i);
+    const ambient = word.map((s) => local.generators[s]);
+    expect(C.words[C.wordIndex(ambient)]).toEqual(J.words[J.wordIndex(ambient)]);
+  }
+  expect(C.wordIndex([2, 2, 1])).toBe(C.wordIndex([1]));
+  expect(() => C.wordIndex([4])).toThrow();
   expect(C.parabolic([]).cells.words).toEqual([[]]);
   expect(() => C.parabolic([1, 1])).toThrow(/distinct/);
   expect(() => C.parabolic([4])).toThrow(/generator/);
+  const holes = Array<number>(2);
+  holes[0] = 1;
+  expect(() => C.parabolic(holes)).toThrow(/Require valid simple-generator indices/);
 });
 it('computes actual small-support F4 leading products through the public facade with a tiny budget', () => {
   const C = cells('F', 4, [1, 1, 2, 2]),

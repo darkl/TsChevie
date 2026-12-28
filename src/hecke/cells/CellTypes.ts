@@ -1,3 +1,4 @@
+import type { KazhdanLusztigCells } from './KazhdanLusztigCells.js';
 import type { IndexedHeckeRepresentation } from '../representation/Types.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { KazhdanLusztigTerm } from '../KazhdanLusztigTypes.js';
@@ -33,4 +34,12 @@ export interface KazhdanLusztigCellRepresentation extends IndexedHeckeRepresenta
   readonly cell: KazhdanLusztigCell;
   /** The C-prime quotient or the representation obtained by twisting its generators. */
   readonly convention: KazhdanLusztigCellConvention;
+}
+
+/** Weighted standard-parabolic engine with its ordered embedding into the parent. */
+export interface KazhdanLusztigParabolic {
+  /** Local generator indices, roots and weights belong to this restricted engine. */
+  readonly cells: KazhdanLusztigCells;
+  /** Local-to-parent simple-generator map in the caller's supplied order. */
+  readonly generators: Word;
 }

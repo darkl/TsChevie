@@ -58,6 +58,11 @@ and st, their traces are 2, v²−1 and −v². This is the row labelled `21`.
 
 ## Selecting and evaluating a module
 
+The complete group axis is `cells.words`. `cells.wordIndex(word)` reduces a
+group word and returns its position in that array without computing cell
+actions or relations. The asymptotic algebra reuses the same axis. Column
+source indices refer to the selected quotient's `cell` array.
+
 - Any representative of the same left cell selects the same cached
   representation for a given convention. `cell` is the ordered list of
   canonical group words and `dimension` is its length.
@@ -167,9 +172,11 @@ a separate regular-trace check over the full standard basis.
 
 ## Standard parabolics
 
-`cells.parabolic(generators)` returns `{cells, generators}`, where the
+`cells.parabolic(generators)` returns a `KazhdanLusztigParabolic` with
+`{cells, generators}`, where the
 returned generator list maps local indices into the parent. Input order
 is preserved; repeated or invalid simple-generator indices are rejected.
+Arrays with unfilled slots are rejected before subgroup construction.
 The restricted engine inherits ordered quadratic roots, weights, Laurent
 variable and normalization. It enumerates only the subgroup and computes
 its actions/cells lazily. Repeating the same request returns the cached

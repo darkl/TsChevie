@@ -16,8 +16,15 @@ import type {
 
 type Input = Word | HeckeElement;
 export type { Column } from './Columns.js';
-import { checkSource, immutableColumn, type Column } from './Columns.js';
-export { checkSource, immutableColumn } from './Columns.js';
+import {
+  checkSource,
+  immutableColumn,
+  diagonal,
+  immutableMatrix as immutable,
+  matrixFromColumns,
+  type Column,
+} from './Columns.js';
+export { checkSource, immutableColumn, diagonal } from './Columns.js';
 /** Shared word and element operations on providers supporting sparse columns. */
 export type IndexedAction = Pick<IndexedHeckeRepresentation, 'column' | 'trace'>;
 
@@ -88,27 +95,6 @@ export function indexedAction<G>(
 const zero = Polynomial.of(0);
 const one = Polynomial.of(1);
 
-/** Mutable diagonal matrix for assembling an action before freezing its rows. */
-export function diagonal(n: number, entry: Polynomial): Polynomial[][] {
-  if (n > 0xffffffff) {
-    throw new RangeError(
-      'Dense matrix dimension exceeds the array length limit. Use column or trace',
-    );
-  }
-  return Array.from({ length: n }, (_, i) => {
-    const row = Array<Polynomial>(n).fill(zero);
-    row[i] = entry;
-    return row;
-  });
-}
-
-function immutable(rows: Polynomial[][]): Matrix {
-  for (const row of rows) {
-    Object.freeze(row);
-  }
-  return Object.freeze(rows);
-}
-
 /** Add a scalar multiple of a row, skipping exact zeros in a sparse action. */
 function addRow(target: Polynomial[], source: readonly Polynomial[], factor: Polynomial): void {
   for (const [j, x] of source.entries()) {
@@ -158,18 +144,12 @@ export function representation<T>(
       return previous;
     }
 
-    let rows: Polynomial[][];
+    let result: Matrix;
     if (typeof build === 'function') {
-      rows = build(s);
+      result = immutable(build(s));
     } else {
-      rows = diagonal(dimension, zero);
-      for (let source = 0; source < dimension; source++) {
-        for (const { row, coefficient } of build.column([s], source)) {
-          rows[row][source] = coefficient;
-        }
-      }
+      result = matrixFromColumns(dimension, (source) => build.column([s], source));
     }
-    const result = immutable(rows);
     matrices.set(s, result);
     return result;
   }

@@ -1,3 +1,4 @@
+import { checkAsymptoticBundle } from './browser/AsymptoticBundle.ts';
 import { checkWeylBundle } from './browser/WeylBundle.ts';
 import { buildPicker, reportSizes, type PickerBuild } from './browser/PickerBuild.ts';
 import assert from 'node:assert/strict';
@@ -7,6 +8,7 @@ import { mayInitialize } from './browser/ModuleEffects.ts';
 import { repository, withInstalledPackage, type PackedPackage } from './package-consumer.ts';
 import { build } from 'esbuild';
 import {
+  assertBudget as budget,
   closure,
   production,
   contributors,
@@ -27,15 +29,6 @@ for (const code of [
   assert.equal(mayInitialize('effect.js', code), true, code);
 }
 assert.throws(() => mayInitialize('bare.js', "import './register.js'"), /audit/);
-
-function budget(label: string, sizes: Sizes, limit: Sizes): void {
-  for (const key of ['raw', 'gzip', 'brotli'] as const) {
-    assert(
-      sizes[key] <= limit[key],
-      label + ' ' + key + ' exceeds ' + limit[key] + ' bytes, measured ' + sizes[key],
-    );
-  }
-}
 
 function checkPicker({ report, inputs }: PickerBuild): void {
   const { initial, lazy } = report;
@@ -349,6 +342,7 @@ await withInstalledPackage(async (consumer, pack) => {
   checkPackedGraphs(consumer, pack);
   checkPicker(await buildPicker(consumer));
   await checkWeylBundle(consumer);
+  await checkAsymptoticBundle(consumer);
   await checkGraphSplit(consumer);
   for (const [path, bindings, limit, forbidden] of limits) {
     const { sizes, files } = await namedBundle(consumer, path, bindings);

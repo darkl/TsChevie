@@ -15,6 +15,13 @@ const W = new Coxeter('A', 2),
 const B = new asymptotic.KazhdanLusztigBasis(H, [1, 1]);
 const options: asymptotic.AsymptoticHeckeOptions = { maximumProducts: 36n };
 const J = new asymptotic.AsymptoticHeckeAlgebra(new hecke.KazhdanLusztigCells(B), options);
+const local: hecke.KazhdanLusztigParabolic = J.cells.parabolic([1, 0]);
+assert.deepEqual(local.generators, [1, 0]);
+assert.equal(local.cells.wordIndex([0, 0, 1]), local.cells.wordIndex([1]));
+assert.equal(J.wordIndex([0, 0, 1]), J.cells.wordIndex([1]));
+const holeFrame = Array<number>(2);
+holeFrame[0] = 0;
+assert.throws(() => J.cells.parabolic(holeFrame), RangeError);
 const x: asymptotic.AsymptoticHeckeElement = J.basis([0]);
 const terms: readonly asymptotic.AsymptoticTerm[] = J.structureConstants([0], [0, 1]);
 assert.equal(terms.length, 1);
@@ -97,6 +104,8 @@ assert.equal(jr.specialization.index, 1n);
 assert.equal(character.value([0]), 1n);
 assert.equal(model.dimension, 2);
 assert(model.trace(J.one).equals(2));
+const dense = model.matrix(J.one);
+assert(Object.isFrozen(dense) && dense.every((row) => Object.isFrozen(row)));
 assert.deepEqual(
   model.column([0], 0).map((t) => [t.row, t.coefficient.toString()]),
   model.matrix([0]).flatMap((r, i) => (r[0].isZero ? [] : [[i, r[0].toString()]])),

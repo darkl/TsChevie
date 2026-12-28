@@ -19,6 +19,7 @@ export type {
   KazhdanLusztigCellsOptions,
   KazhdanLusztigCellTerm,
   KazhdanLusztigPreorder,
+  KazhdanLusztigParabolic,
 } from './cells/CellTypes.js';
 export {
   HeckeCharacterTable,
