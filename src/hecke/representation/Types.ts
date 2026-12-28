@@ -15,7 +15,7 @@ export interface HeckeRepresentationCharacter {
   readonly values: readonly MultivariateLaurentPolynomial[];
   /**
    * When present, these zero-based columns were computed from the action
-   * and certify a unique E8 row. The remaining values come from the table.
+   * and certify the E8 factor(s). Other values use certified table entries.
    * When absent, every column was traced from the representation.
    */
   readonly matrixColumns?: readonly number[];
@@ -43,8 +43,8 @@ export interface HeckeRepresentation {
   /** Trace from the action itself, including when character() uses a table certificate. */
   trace(input: Word | HeckeElement): MultivariateLaurentPolynomial;
   /**
-   * Certify the expansion by exact class traces. An E8 single-row certificate
-   * records the separating lifts in matrixColumns. Other expansions use all lifts.
+   * Certify the expansion by exact class traces. For an E8 certificate or a product
+   * involving it, matrixColumns lists the lifts computed entirely by matrix actions.
    * An explicit table must have the same parent and compatible splitting choices.
    */
   character(table?: HeckeCharacterTable): HeckeRepresentationCharacter;

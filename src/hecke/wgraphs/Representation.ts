@@ -3,7 +3,7 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
 import { HeckeAlgebra } from '../HeckeAlgebra.js';
-import { commonRootParameter } from '../characters/SplittingRoot.js';
+import { graphRoot } from './Root.js';
 import {
   heckeCharacterTable,
   type HeckeCharacterTable,
@@ -47,22 +47,13 @@ export function wGraphRepresentation(
   const convention = options.convention ?? input.convention;
   const graph = wGraph(input.group, input.descents, input.edges, convention);
   const v = Polynomial.variable('v');
-  const pair = algebra.parameters[0] ?? ([Polynomial.of(1), Polynomial.of(-1)] as const);
-  if (algebra.parameters.some(([a, b]) => !a.equals(pair[0]) || !b.equals(pair[1]))) {
-    throw new RangeError('Constant W-graph conversion requires equal ordered parameters');
-  }
-  let hint: Polynomial | undefined;
-  if (options.rootParameter !== undefined) {
-    hint = Polynomial.of(options.rootParameter);
-  }
-  const r = commonRootParameter(pair, hint);
-  if (r === undefined) {
-    throw new RangeError('Use squared parameters or supply an exact rootParameter with r² = −ab');
-  }
+  const r = graphRoot(algebra, options.rootParameter);
 
   // A generic model with the same ordered root choice also handles b=0:
   // each entry is polynomial in a,b,r modulo r²+ab.
-  const standard = pair[0].equals(v.pow(2)) && pair[1].equals(-1) && r.equals(v);
+  const pair = algebra.parameters[0];
+  const standard =
+    pair !== undefined && pair[0].equals(v.pow(2)) && pair[1].equals(-1) && r.equals(v);
   let model = algebra;
   if (!standard) {
     model = new HeckeAlgebra(algebra.group, v.pow(2));

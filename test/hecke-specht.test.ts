@@ -5,6 +5,7 @@ import {
   MultivariateLaurentPolynomial as P,
   spechtRepresentation,
   heckeCharacterTable,
+  heckeRepresentation,
 } from '../src/index.js';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import { checkGraphRelations } from './fixtures/HeckeGraphRelations.ts';
@@ -129,9 +130,14 @@ it('checks the generators on all 42 tableaux of shape (5,5) independently of str
   checkGraphRelations(R, ['0,1', '1,2', '2,3', '3,4', '4,5', '5,6', '6,7', '7,8']);
 });
 
-it('selects sparse basis columns above the array length bound by corner counts', () => {
+it('selects sparse basis columns above the array length bound by corner counts', async () => {
   const group = new Coxeter('A', 39);
   const R = spechtRepresentation(new HeckeAlgebra(group), [20, 20]);
+  // p(40)=37338. The penultimate shape is the reflection representation.
+  const reflection = await heckeRepresentation(R.algebra, 37336);
+  expect(reflection.parameter).toEqual({ family: 'A', partition: [39, 1] });
+  expect(reflection.dimension).toBe(39);
+  await expect(heckeRepresentation(R.algebra, 37338)).rejects.toThrow(RangeError);
   expect(R.dimension).toBe(6564120420);
   expect(R.trace([])).toEqual(P.of(6564120420));
   const odd = Array.from({ length: 20 }, (_, i) => 2 * i + 1);

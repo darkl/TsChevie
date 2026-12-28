@@ -1,8 +1,8 @@
 // Tensor products in the order of MIT Chevie.jl Chars.jl and HeckeAlgebras.jl.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../../algebra/MultivariateLaurentPolynomial.js';
-import { Coxeter, type Word } from '../../../coxeter/Coxeter.js';
-import { HeckeAlgebra } from '../../HeckeAlgebra.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type {
   HeckeCharacterProvider,
   HeckeCharacterRow,
@@ -14,6 +14,7 @@ import type {
   HeckeSchurElements,
 } from '../HeckeCharacterTypes.js';
 import { arrayLength, factorIndices, ProductVector } from './TableIndex.js';
+import { heckeFactors, productRow } from './Factors.js';
 
 type ConnectedProvider = (
   algebra: HeckeAlgebra,
@@ -25,53 +26,20 @@ interface Factor {
   readonly generators: Word;
 }
 
-/** Apply common defaults, then a positional override for each connected diagram. */
-function rootChoices(
-  options: HeckeCharacterTableOptions,
-  count: number,
-): readonly HeckeFactorOptions[] {
-  const { factors, ...defaults } = options;
-  if (factors === undefined) {
-    return Array.from({ length: count }, () => defaults);
-  }
-  if (!Array.isArray(factors) || factors.length !== count) {
-    throw new RangeError('Supply one factor option per component in cartantype order');
-  }
-  return Array.from(factors, (choice: HeckeFactorOptions) => {
-    if (choice === null || typeof choice !== 'object' || Array.isArray(choice)) {
-      throw new RangeError('Every factor option must be a root-choice record');
-    }
-    return { ...defaults, ...choice };
-  });
-}
-
-/**
- * Restrict the original generator pairs to each identified diagram. Transport
- * through both frames so diagram automorphisms cannot silently exchange split
- * labels, even when the ambient simple generators are interleaved.
- */
+/** Build the tensor provider in the shared ambient generator frame. */
 export function characterProvider(
   algebra: HeckeAlgebra,
   options: HeckeCharacterTableOptions,
   connected: ConnectedProvider,
 ): HeckeCharacterProvider | ProductCharacterProvider {
-  const components = algebra.group.cartantype;
-  const choices = rootChoices(options, components.length);
-  if (components.length <= 1) {
-    return connected(algebra, choices[0] ?? {});
+  const parts = heckeFactors(algebra, options);
+  if (parts.length === 1) {
+    return connected(algebra, parts[0].options);
   }
-  const factors = components.map(([type, frame], i) => {
-    const local = new Coxeter(type, frame.length);
-    const generators = Array<number>(frame.length);
-    for (const [j, s] of local.cartantype[0][1].entries()) {
-      generators[s] = frame[j];
-    }
-    const H = new HeckeAlgebra(
-      local,
-      generators.map((s) => algebra.parameters[s]),
-    );
-    return { provider: connected(H, choices[i]), generators };
-  });
+  const factors = parts.map((part) => ({
+    provider: connected(part.algebra, part.options),
+    generators: part.generators,
+  }));
   return new ProductCharacterProvider(factors);
 }
 
@@ -116,17 +84,13 @@ export class ProductCharacterProvider {
     const tuples = new ProductVector(this.size, (i) => factorIndices(i, this.factorSizes));
     this.#rows = new ProductVector(this.size, (i) => {
       const indices = tuples.at(i);
-      return Object.freeze({
-        label: factors.map(({ provider }, k) => provider.rowLabels[indices[k]]).join(','),
-        parameter: Object.freeze({
-          family: 'product' as const,
-          kind: 'character' as const,
-          indices,
-          factors: Object.freeze(
-            factors.map(({ provider }, k) => provider.rowParameters[indices[k]]),
-          ),
-        }),
-      });
+      return productRow(
+        indices,
+        factors.map(({ provider }, k) => ({
+          label: provider.rowLabels[indices[k]],
+          parameter: provider.rowParameters[indices[k]],
+        })),
+      );
     });
     this.#columns = new ProductVector(this.size, (j) => {
       const indices = tuples.at(j);
