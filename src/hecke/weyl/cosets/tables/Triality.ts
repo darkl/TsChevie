@@ -12,7 +12,7 @@ import {
   trialityParameters,
   trialityRestrictions,
   trialityClassSizes,
-} from './NativeData.js';
+} from './TrialityData.js';
 import { wrongParameter, type LocalAxes } from './Axes.js';
 import type { WeylCosetFactorParameter } from './Types.js';
 

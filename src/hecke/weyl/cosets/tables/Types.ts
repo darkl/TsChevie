@@ -17,6 +17,7 @@ export interface WeylCosetProductParameter {
   readonly indices: readonly (number | bigint)[];
   readonly factors: readonly WeylCosetFactorParameter[];
 }
+/** Native local label or a tuple of labels over component cycles. */
 export type WeylCosetParameter = WeylCosetFactorParameter | WeylCosetProductParameter;
 /** A native preferred row, linked to its unchanged underlying ordinary row. */
 export interface WeylCosetRow {

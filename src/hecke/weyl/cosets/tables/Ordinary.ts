@@ -61,7 +61,7 @@ export async function ordinaryAxes(
     frame = factor.algebra.group.cartantype[0][1];
   let words: readonly Word[] | undefined;
   if (family === '2E6') {
-    const { twistedE6Words } = await import('./NativeData.js');
+    const { twistedE6Words } = await import('./E6Data.js');
     words = twistedE6Words.map((w) => Object.freeze(w.map((s) => frame[s])));
   }
   function parameter(p: ReturnType<typeof table.row>['parameter']): WeylCosetFactorParameter {
