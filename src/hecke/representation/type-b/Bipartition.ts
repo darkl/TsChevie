@@ -6,7 +6,7 @@ import { partitionName } from '../../../unipotent/classical/characters/Partition
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { HeckeBipartitionParameter } from '../../characters/HeckeCharacterTypes.js';
 import { indexedBipartitions } from '../Partitions.js';
-import { tableauModel } from '../TableauAction.js';
+import { generatorModel } from '../TableauAction.js';
 import type { IndexedHeckeRepresentation } from '../Types.js';
 import { bipartitionGenerator } from './Action.js';
 import { BitableauBasis, type StandardBitableau } from './Bitableaux.js';
@@ -46,7 +46,7 @@ export function bipartitionRepresentation(
     algebra.parameters[frame[0]],
     algebra.parameters[frame[1]],
   );
-  return tableauModel(
+  return generatorModel(
     algebra,
     frame,
     basis.dimension,

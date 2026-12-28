@@ -1,27 +1,38 @@
 import { readFileSync } from 'node:fs';
 import type { JsonSchema } from './JsonSchema.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type { CanonicalMultivariatePolynomial } from '../../src/algebra/MultivariateTypes.js';
 
-type SignedCase = OracleFixtureMap[
-  | 'hecke-type-b-characters.json'
-  | 'hecke-type-d-characters.json']['cases'][number];
+interface HeckeOracleParameters {
+  readonly variables: readonly string[];
+  readonly cartan: readonly (readonly number[])[];
+  readonly parameters: readonly (readonly CanonicalMultivariatePolynomial[])[];
+}
+
+/** Decode exact oracle coefficients in their declared variable order. */
+export function oraclePolynomial(
+  api: FixtureAPI,
+  variables: readonly string[],
+  terms: CanonicalMultivariatePolynomial,
+): import('../../src/index.js').MultivariateLaurentPolynomial {
+  return new api.MultivariateLaurentPolynomial(
+    terms.map(([powers, coefficient]) => {
+      const [n, d = '1'] = coefficient.split('/');
+      return {
+        powers: variables.map((name, i) => [name, powers[i]] as const),
+        coefficient: new api.Rational(BigInt(n), BigInt(d)),
+      };
+    }),
+  );
+}
 
 /** Recover the exact ordered roots in the ambient oracle frame. */
 export function signedHeckeParent(
   api: FixtureAPI,
-  c: SignedCase,
+  c: HeckeOracleParameters,
 ): import('../../src/index.js').HeckeAlgebra {
-  const polynomial = (terms: SignedCase['parameters'][number][number]) =>
-    new api.MultivariateLaurentPolynomial(
-      terms.map(([powers, coefficient]) => {
-        const [n, d = '1'] = coefficient.split('/');
-        return {
-          powers: c.variables.map((name, i) => [name, powers[i]] as const),
-          coefficient: new api.Rational(BigInt(n), BigInt(d)),
-        };
-      }),
-    );
+  const polynomial = (terms: CanonicalMultivariatePolynomial) =>
+    oraclePolynomial(api, c.variables, terms);
   const W = new api.Coxeter(c.cartan);
   return new api.HeckeAlgebra(
     W,

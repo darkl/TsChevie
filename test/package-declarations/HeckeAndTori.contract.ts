@@ -119,6 +119,11 @@ if (selectedModel.kind === 'specht') {
   graphModule.evenSignedRepresentation(heckeAlgebra, [[2], [2]], 2);
   // @ts-expect-error The generic parameter is immutable.
   signed.parameter.bipartition[0].push(1);
+} else if (selectedModel.kind === 'explicit') {
+  const formula: import('tschevie/hecke').ExplicitHeckeRepresentation = selectedModel;
+  const degree: number = formula.parameter.degree;
+  // @ts-expect-error Direct exceptional formulas have native exceptional parameters.
+  const shape: readonly number[] = formula.parameter.partition;
 } else if (selectedModel.kind === 'wgraph') {
   const stored: import('tschevie').StoredWGraph = selectedModel.graph;
 } else {

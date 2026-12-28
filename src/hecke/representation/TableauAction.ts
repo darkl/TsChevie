@@ -92,13 +92,14 @@ function tableauAction(
 }
 
 /** A generic label with a certified full sweep of the ordered class lifts. */
-export function tableauModel<T extends { readonly label: string }>(
+export function generatorModel<T extends { readonly label: string }>(
   algebra: HeckeAlgebra,
   frame: Word,
   dimension: number,
   generator: GeneratorColumn,
   metadata: T,
   axisSize: () => bigint,
+  selectTable: () => HeckeCharacterTable = () => defaultTable(algebra),
 ): T & IndexedHeckeRepresentation {
   const action = tableauAction(algebra, frame, dimension, generator);
   let ordered: HeckeCharacterTable | undefined;
@@ -106,7 +107,7 @@ export function tableauModel<T extends { readonly label: string }>(
     if (ordered === undefined) {
       // Refuse impossible dense axes before enumerating any partitions.
       arrayLength(axisSize());
-      ordered = defaultTable(algebra);
+      ordered = selectTable();
     }
     return ordered;
   }

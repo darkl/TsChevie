@@ -1,5 +1,6 @@
 // Ordered models and products as in MIT Chevie.jl HeckeAlgebras.jl:622–658.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+import type { ExplicitHeckeRepresentation } from './Explicit.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type {
@@ -24,6 +25,7 @@ import { evenSignedRepresentation, type EvenSignedRepresentation } from './type-
 
 /** A single ordered generic model, with the empty diagram included in type A. */
 export type ConnectedHeckeModel =
+  | (ExplicitHeckeRepresentation & { readonly kind: 'explicit'; readonly index: bigint })
   | (SpechtRepresentation & { readonly kind: 'specht'; readonly index: bigint })
   | (BipartitionRepresentation & { readonly kind: 'bipartition'; readonly index: bigint })
   | (EvenSignedRepresentation & { readonly kind: 'evenSigned'; readonly index: bigint })
@@ -121,6 +123,21 @@ function provider({ algebra, options }: HeckeFactor): Provider {
       },
     };
   }
+  if (family === 'G') {
+    return {
+      size: 6n,
+      async select(row: bigint): Promise<ConnectedHeckeModel> {
+        const { g2Representation } = await import('./exceptional/G2.js');
+        const action = g2Representation(algebra, Number(row), options);
+        return indexed(action, row, {
+          kind: 'explicit' as const,
+          rootProduct: action.rootProduct,
+          label: action.label,
+          parameter: action.parameter,
+        });
+      },
+    };
+  }
   if (family !== 'F' && family !== 'E') {
     throw new RangeError('No indexed Hecke representation provider for type ' + family);
   }
@@ -147,7 +164,8 @@ function provider({ algebra, options }: HeckeFactor): Provider {
  * Select a generic model by its ordered character row, last component fastest.
  * Type A uses polynomial Specht modules. B and C use shuffles of two such
  * modules with independent special and chain roots. D uses their restriction,
- * retaining both labels for equal diagrams. F4 and E6–E8 use stored graphs,
+ * retaining both labels for equal diagrams. G2 uses direct polynomial
+ * matrices with the table rootProduct convention. F4 and E6–E8 use stored graphs,
  * requiring equal ordered parameters within each graph and an exact square
  * root r of −ab (rootParameter). Factors may choose independently. The empty
  * diagram accepts 0 or []. Selection never requests a dense generator matrix.

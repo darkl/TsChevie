@@ -80,10 +80,25 @@ for (const [i, sign] of [
 assert.deepEqual(first.character().constituents, [7]);
 assert.deepEqual(second.character().constituents, [8]);
 
+const G = new core.HeckeAlgebra(new Coxeter('G', 2), [
+  [a.pow(2), -1],
+  [b.pow(2), -1],
+]);
+const dihedral: models.HeckeModel = await models.heckeRepresentation(G, 4, {
+  rootProduct: a.mul(b).neg(),
+});
+assert.equal(dihedral.kind, 'explicit');
+const formulas: core.ExplicitHeckeRepresentation = dihedral;
+assert.equal(formulas.parameter.family, 'G2');
+assert(formulas.trace([0, 1]).equals(a.mul(b)));
+assert.deepEqual(formulas.character().constituents, [4]);
+
 const E = new core.HeckeAlgebra(new Coxeter('E', 8), a.pow(2));
 const exceptional = await models.heckeRepresentation(E, 61n, { rootParameter: a.neg() });
 assert.equal(exceptional.kind, 'wgraph');
 assert.equal(exceptional.graph.family, 'E8');
 const col = core.heckeCharacterTable(E).column(105);
 assert(exceptional.trace(col.word).equals(a.pow(7)));
-console.log('Installed Specht, bipartition, split D, unit, product and on-demand E8 models passed');
+console.log(
+  'Installed Specht, bipartition, split D, G2 formulas, unit, product and on-demand E8 models passed',
+);

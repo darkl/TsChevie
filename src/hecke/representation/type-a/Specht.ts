@@ -5,7 +5,7 @@ import { MultivariateLaurentPolynomial as P } from '../../../algebra/Multivariat
 import { partitionName } from '../../../unipotent/classical/characters/PartitionNames.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { HeckePartitionParameter } from '../../characters/HeckeCharacterTypes.js';
-import { tableauModel } from '../TableauAction.js';
+import { generatorModel } from '../TableauAction.js';
 import type { IndexedHeckeRepresentation } from '../Types.js';
 import { spechtGenerator } from './Garnir.js';
 import { indexedPartitions } from '../Partitions.js';
@@ -41,7 +41,7 @@ export function spechtRepresentation(
   const parameter = Object.freeze({ family: 'A' as const, partition: basis.shape });
   const label = partitionName(basis.shape);
   const roots = algebra.parameters[0] ?? ([P.of(1), P.of(-1)] as const);
-  return tableauModel(
+  return generatorModel(
     algebra,
     components[0]?.[1] ?? [],
     basis.dimension,

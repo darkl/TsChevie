@@ -15,7 +15,7 @@ import { indexedEvenSigned } from '../Partitions.js';
 import {
   applyGenerator,
   cachedGenerator,
-  tableauModel,
+  generatorModel,
   type Column,
   type GeneratorColumn,
 } from '../TableauAction.js';
@@ -140,7 +140,7 @@ export function evenSignedRepresentation(
     data = { partitions, degeneracy };
     generator = split(algebra, basis, degeneracy);
   }
-  return tableauModel(
+  return generatorModel(
     algebra,
     frame,
     dimension,

@@ -121,7 +121,15 @@ export function tensorModel(
   function tableFor(): HeckeCharacterTable {
     arrayLength(size);
     return (table ??= heckeCharacterTable(algebra, {
-      factors: models.map((m) => (m.kind === 'wgraph' ? { rootParameter: m.rootParameter } : {})),
+      factors: models.map((m) => {
+        if (m.kind === 'wgraph') {
+          return { rootParameter: m.rootParameter };
+        }
+        if (m.kind === 'explicit' && m.rootProduct !== undefined) {
+          return { rootProduct: m.rootProduct };
+        }
+        return {};
+      }),
     }));
   }
   return representation(

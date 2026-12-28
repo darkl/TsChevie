@@ -11,6 +11,7 @@ export function checkGraphRelations(
   bonds: readonly string[],
   basis: readonly number[] = Array.from({ length: R.dimension }, (_, i) => i),
   doubleBonds: readonly string[] = [],
+  tripleBonds: readonly string[] = [],
 ): void {
   const W = R.algebra.group;
   const matrices = W.rank.map(() => new Map<number, HeckeRepresentationColumn>());
@@ -63,7 +64,12 @@ export function checkGraphRelations(
         const st = apply(s, vectors[t]),
           ts = apply(t, vectors[s]);
         let equal: boolean;
-        if (doubleBonds.includes(s + ',' + t)) {
+        if (tripleBonds.includes(s + ',' + t)) {
+          equal = same(
+            apply(s, apply(t, apply(s, apply(t, st)))),
+            apply(t, apply(s, apply(t, apply(s, ts)))),
+          );
+        } else if (doubleBonds.includes(s + ',' + t)) {
           equal = same(apply(s, apply(t, st)), apply(t, apply(s, ts)));
         } else if (bonds.includes(s + ',' + t)) {
           equal = same(apply(s, ts), apply(t, st));
