@@ -14,7 +14,8 @@ import { triality } from './triality/Catalog.js';
 import { regularSpin } from './spin/RegularSpin.js';
 import { generalSpin } from './spin/GeneralSpin.js';
 import { spin } from './spin/Catalog.js';
-import { orbital } from './Orbit.js';
+import { plane } from './Plane.js';
+import { suzuki } from './exceptional/Suzuki.js';
 import { splitG2 } from './exceptional/G2.js';
 import { reeG2 } from './exceptional/ReeG2.js';
 import { reeF4 } from './exceptional/ReeF4.js';
@@ -37,7 +38,8 @@ const providers: Providers<OrdinaryCharacterSelector> = {
   regularSpin,
   generalSpin,
   spin,
-  orbital,
+  plane,
+  suzuki,
   splitG2,
   reeG2,
   reeF4,

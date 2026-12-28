@@ -13,7 +13,8 @@ interface NativeProviders {
   readonly regularSpin: typeof import('./spin/RegularSpin.js').regularSpin;
   readonly generalSpin: typeof import('./spin/GeneralSpin.js').generalSpin;
   readonly spin: typeof import('./spin/Catalog.js').spin;
-  readonly orbital: typeof import('./Orbit.js').orbital;
+  readonly plane: typeof import('./Plane.js').plane;
+  readonly suzuki: typeof import('./exceptional/Suzuki.js').suzuki;
   readonly splitG2: typeof import('./exceptional/G2.js').splitG2;
   readonly reeG2: typeof import('./exceptional/ReeG2.js').reeG2;
   readonly reeF4: typeof import('./exceptional/ReeF4.js').reeF4;
@@ -153,8 +154,9 @@ export function dispatch<T>(
     case 'half-spin-image':
       return providers.spin(group, maximumTerms);
     case 'plane':
+      return providers.plane(group);
     case 'suzuki':
-      return providers.orbital(group);
+      return providers.suzuki(group);
     case 'g2':
       return providers.splitG2(group);
     case 'ree-g2':

@@ -30,11 +30,12 @@ function checkPicker({ report, inputs }: PickerBuild): void {
   reportSizes(report);
   budget('Picker', initial, { raw: 18000, gzip: 6400, brotli: 6100 });
   budget('Rational torus', lazy.RationalTorus, { raw: 65000, gzip: 22000, brotli: 21500 });
-  budget('GL/U', lazy.Linear, { raw: 175000, gzip: 58000, brotli: 54000 });
+  budget('GL/U', lazy.Linear, { raw: 135000, gzip: 48000, brotli: 46000 });
+  budget('Ree F₄', lazy['exceptional/ReeF4'], { raw: 210000, gzip: 74000, brotli: 70000 });
   budget('E₈', lazy['exceptional/E8'], { raw: 455000, gzip: 151000, brotli: 144000 });
   assert.equal(
     Object.keys(lazy).length,
-    20,
+    21,
     'Each provider and the determinant menu need split points',
   );
   function sources(files: readonly string[]): string[] {
@@ -47,7 +48,24 @@ function checkPicker({ report, inputs }: PickerBuild): void {
     ),
     [],
   );
-  const linear = sources(lazy.Linear.files);
+  for (const key of ['Plane', 'exceptional/Suzuki']) {
+    const family = sources(lazy[key].files);
+    assert.deepEqual(
+      family.filter((file) => /(ReeF4|F4Green|G2Provider)/.test(file)),
+      [],
+    );
+    const other = key === 'Plane' ? 'Suzuki' : 'OrthogonalPlane';
+    assert(!family.some((file) => file.includes('/torus-families/' + other + '.js')));
+  }
+  for (const key of ['exceptional/ReeF4', 'exceptional/Tits']) {
+    assert.deepEqual(
+      sources(lazy[key].files).filter((file) =>
+        /ClassProviders|G2Provider|\/UnipotentCharacters\.js/.test(file),
+      ),
+      [],
+    );
+  }
+  const linear = sources([...lazy.Linear.files, ...lazy['type-a/Catalog'].files]);
   assert.deepEqual(
     linear.filter((file) =>
       /\/(hecke|exceptional|spin|orthogonal|symplectic)\/|\/irreducible\/(?!type-a\/|CharacterPhases\.js)/.test(
@@ -62,6 +80,14 @@ function checkPicker({ report, inputs }: PickerBuild): void {
         file.includes('/selection/') &&
         Object.keys(lazy).some((other) => file.endsWith('/selection/' + other + '.js')),
     );
+    // Some classical selectors restrict another selector. Independent
+    // families must never include one another's entry modules.
+    if (
+      key.startsWith('exceptional/') ||
+      ['Plane', 'Linear', 'RationalTorus', 'triality/Catalog'].includes(key)
+    ) {
+      assert.equal(providers.length, 1, key + ' retained a second provider');
+    }
     assert(
       providers.some((file) => file.endsWith('/selection/' + key + '.js')),
       key + ' provider missing',

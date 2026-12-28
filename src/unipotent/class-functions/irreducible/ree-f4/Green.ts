@@ -2,10 +2,10 @@ import { suzukiDirection, suzukiGreen } from '../torus-families/SuzukiLocal.js';
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber as C } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { unipotentCharacters } from '../../../UnipotentCharacters.js';
+import { ReeF4UnipotentFamily } from '../../../exceptional/ReeF4Provider.js';
+import { reeF4UnipotentCharacterProvider } from '../../../exceptional/ReeF4UnipotentCharacters.js';
 import { reeF4CharacterData } from '../../../exceptional/ReeF4Characters.js';
-import { root2 } from '../../../exceptional/ReeF4Green.js';
-import { greenTable, unipotentClasses, unipotentValues } from '../../../green/ValueTables.js';
+import { root2 } from '../../../exceptional/ReeField.js';
 import type { ReeF4ClassFamily } from './Catalog.js';
 import type { ReeF4Domain } from './Parameters.js';
 import { group } from './Tori.js';
@@ -19,10 +19,19 @@ const b = Q.add(one);
 const c = Q.shift(1).add(d.scale(-1));
 
 function providers() {
-  const uc = unipotentClasses(group, 2);
-  const V = unipotentValues(uc, { exact: true });
-  const R = greenTable(uc, { exact: true });
-  const U = unipotentCharacters(group);
+  // The ambient Frobenius here is always the pinned Ree isogeny. Read
+  // the same exact rows, sizes and labels used by the general table assembler
+  // directly from its characteristic-two family, before choosing Q.
+  const provider = new ReeF4UnipotentFamily(group).valueProvider();
+  const { columnNames } = provider;
+  const V = {
+    columnNames,
+    rowNames: provider.unipotentRowNames,
+    cardClass: provider.classSizes,
+    scalar: provider.exactTable('unipotent'),
+  };
+  const R = { columnNames, scalar: provider.exactTable('green') };
+  const U = reeF4UnipotentCharacterProvider(group.W);
   return { V, R, U };
 }
 let tables: ReturnType<typeof providers> | undefined;

@@ -1,7 +1,7 @@
 import { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { ONE, q as t, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeF4Green.js';
+import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeField.js';
 
 export const field = t.pow(2).mul(2);
 export const split = field.sub(1);

@@ -1,7 +1,7 @@
 import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { fieldParameter } from '../../../../rootdata/ReeFrobenius.js';
-import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeF4Green.js';
+import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeField.js';
 import { valueQuotient } from '../../../green/factorization/GreenPolynomials.js';
 import {
   familyByLabel,

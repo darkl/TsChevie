@@ -1,3 +1,4 @@
+import type { TorusOrbitDomain } from '../irreducible/torus-families/Orbits.js';
 import type { NativePoint } from './Exact.js';
 import type { OrdinaryPageRequest } from './Types.js';
 import type { CyclotomicHalfInput } from '../../../algebra/CyclotomicHalfPolynomial.js';
@@ -127,7 +128,7 @@ type Row<C> = {
   readonly degree: CyclotomicHalfInput;
   expression(c: C): TorusFormula;
 };
-export type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
+type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
 
 /** Pass both translate indices to a native affine torus sum. */
 export function affineValue<C>(
@@ -183,4 +184,20 @@ export function torusCatalog<C extends Column, R extends Row<C>>(
     }
   }
   return selector(group, rows, columns, prepare);
+}
+
+/** Plane and Suzuki catalogs share cyclic markings and distinct orbit actions. */
+export function cyclicFamily(series: 'plane' | 'suzuki') {
+  return function family({ domain: d }: { domain: TorusOrbitDomain }, prefix: string): Parameters {
+    return {
+      series,
+      inputs: residues(d, prefix),
+      multiplicity: polynomial(d.multiplicity),
+      domain: {
+        kind: 'cyclic',
+        actions: d.actions.map(matrix),
+        ...(d.excludeKernel !== undefined && { excludeKernel: d.excludeKernel.map(polynomial) }),
+      },
+    };
+  };
 }

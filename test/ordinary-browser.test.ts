@@ -68,3 +68,19 @@ it('uses the same validation and snapshots the request before crossing the impor
     ordinaryCharacterSelector({ kind: 'torus', frobenius: [[1]] }).classes({ limit: 1 }),
   );
 });
+
+it('opens independently split plane, Suzuki, Ree F₄ and Tits providers in native order', async () => {
+  const menu = ordinarySelectionGroups();
+  for (const kind of ['plane', 'suzuki', 'ree-f4', 'tits'] as const) {
+    const choice = menu.find((c) => c.group.kind === kind);
+    if (!choice) {
+      throw new Error('Missing group ' + kind);
+    }
+    const lazy = await loadOrdinaryCharacterSelector(choice.group);
+    const direct = ordinaryCharacterSelector(choice.group);
+    const characterId = lazy.characters({ limit: 1 }).items[0].id;
+    const classId = lazy.classes({ limit: 1 }).items[0].id;
+    const pair = { characterId, classId };
+    expect(lazy.expression(pair)).toStrictEqual(direct.expression(pair));
+  }
+}, 30000);

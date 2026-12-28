@@ -14,7 +14,7 @@ import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { wordMatrix } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { reeF4CharacterData } from '../../../exceptional/ReeF4Characters.js';
-import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeF4Green.js';
+import { reeF4FieldPolynomial as inField } from '../../../exceptional/ReeField.js';
 import { freezePolynomialMatrix } from '../../symbolic/TorusPhase.js';
 
 /** A maximal torus in the long-first integral Ree frame, indexed in Green row order. */

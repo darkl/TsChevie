@@ -3,7 +3,7 @@ import type { CyclotomicHalfPolynomial as Value } from '../../../../algebra/Cycl
 import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { identity, type Matrix } from '../../../../algebra/Matrix.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { root2 } from '../../../exceptional/ReeF4Green.js';
+import { root2 } from '../../../exceptional/ReeField.js';
 import {
   constantPhase,
   freezePolynomialMatrix,

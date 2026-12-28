@@ -1,5 +1,5 @@
 import { CyclotomicNumber as C } from '../../../../algebra/CyclotomicNumber.js';
-import { root2 } from '../../../exceptional/ReeF4Green.js';
+import { root2 } from '../../../exceptional/ReeField.js';
 import { reeF4Catalog, type ReeF4ClassFamily, type ReeF4CharacterFamily } from './Catalog.js';
 import { imaginary } from './Green.js';
 import type { ReeF4Domain } from './Parameters.js';
