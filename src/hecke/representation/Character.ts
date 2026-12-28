@@ -8,12 +8,12 @@ import {
   heckeCharacterTable,
   type HeckeCharacterTable,
 } from '../characters/HeckeCharacterTable.js';
-import type { KazhdanLusztigCellCharacter } from './CellTypes.js';
+import type { HeckeRepresentationCharacter } from './Types.js';
 
 const tables = new WeakMap<HeckeAlgebra, HeckeCharacterTable>();
 
-/** Share the ordered default table across cells of one parent. */
-export function cellTable(algebra: HeckeAlgebra): HeckeCharacterTable {
+/** Share the ordered default table across representations of one parent. */
+export function defaultTable(algebra: HeckeAlgebra): HeckeCharacterTable {
   let table = tables.get(algebra);
   if (table === undefined) {
     table = heckeCharacterTable(algebra);
@@ -78,7 +78,7 @@ function innerProducts(
   return Object.freeze(
     vector.map((x) => {
       if (x < 0n || x % divisor !== 0n) {
-        throw new Error('Cell specialization does not give nonnegative integral multiplicities');
+        throw new Error('Weyl specialization does not give nonnegative integral multiplicities');
       }
       return safeNumber(x / divisor);
     }),
@@ -89,20 +89,27 @@ function innerProducts(
  * Specialization determines candidate multiplicities. Certify the expansion
  * on every ordered lift by equality in the original Laurent polynomial ring.
  */
-export function cellCharacter(
+export function representationCharacter(
   table: HeckeCharacterTable,
-  variable: string,
+  reference: string | (() => HeckeRepresentationCharacter),
   trace: (word: Word) => Polynomial,
-): KazhdanLusztigCellCharacter {
+): HeckeRepresentationCharacter {
   const values = Object.freeze(
     Array.from({ length: safeNumber(table.size) }, (_, j) => trace(table.column(j).word)),
   );
-  const multiplicities = innerProducts(table, values, variable);
+  // Cell parameters specialize directly at v=1. Other ordered graph roots
+  // can be singular or multivariate. Use their universal model in that case.
+  let multiplicities: readonly number[];
+  if (typeof reference === 'string') {
+    multiplicities = innerProducts(table, values, reference);
+  } else {
+    multiplicities = reference().multiplicities;
+  }
   const constituents = Object.freeze(multiplicities.flatMap((m, i) => Array<number>(m).fill(i)));
   for (const [j, value] of values.entries()) {
     const sum = constituents.reduce((acc, i) => acc.add(table.value(i, j)), Polynomial.of(0));
     if (!sum.equals(value)) {
-      throw new Error('Cell character expansion failed at class column ' + j);
+      throw new Error('Hecke character expansion failed at class column ' + j);
     }
   }
   return Object.freeze({ table, values, multiplicities, constituents });

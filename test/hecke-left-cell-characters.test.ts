@@ -7,7 +7,7 @@ import {
   type KazhdanLusztigCellRepresentation,
 } from '../src/hecke/index.js';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
-import { cellCharacter } from '../src/hecke/cells/CellCharacter.js';
+import { representationCharacter } from '../src/hecke/representation/Character.js';
 import { cellExample } from './hecke/CellExample.js';
 
 /** Diagonal of left multiplication in the T basis, independent of C-prime coordinates. */
@@ -183,8 +183,12 @@ it('accounts for a nonlinear first row in the componentwise scalar product and c
       .mul(2)
       .add(table.value([1, 1, 0], j));
   };
-  expect(cellCharacter(table, 'v', trace).constituents).toEqual([1, 1, 6]);
+  expect(representationCharacter(table, 'v', trace).constituents).toEqual([1, 1, 6]);
   // The perturbation is invisible at v=1. It must fail the Laurent certificate.
-  expect(() => cellCharacter(table, 'v', (w) => trace(w).add(v.sub(1)))).toThrow(/expansion/);
-  expect(() => cellCharacter(table, 'v', (w) => trace(w).neg())).toThrow(/multiplicities/);
+  expect(() => representationCharacter(table, 'v', (w) => trace(w).add(v.sub(1)))).toThrow(
+    /expansion/,
+  );
+  expect(() => representationCharacter(table, 'v', (w) => trace(w).neg())).toThrow(
+    /multiplicities/,
+  );
 });

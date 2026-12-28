@@ -1,9 +1,13 @@
 export * from './algebra/index.js';
+export type {
+  HeckeRepresentation,
+  HeckeRepresentationCharacter,
+  HeckeRepresentationMatrix,
+} from './representation/Types.js';
 export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';
 export type {
-  HeckeRepresentationMatrix,
   KazhdanLusztigActionSide,
   KazhdanLusztigCell,
   KazhdanLusztigCellCharacter,
@@ -45,3 +49,19 @@ export type {
   HeckeCharacterValues,
   HeckeSchurElements,
 } from './characters/HeckeCharacterTypes.js';
+export {
+  wGraph,
+  dualWGraph,
+  type WGraph,
+  type WGraphConvention,
+  type WGraphEdge,
+  type WGraphEdgeInput,
+} from './wgraphs/Graph.js';
+export { wGraphFromChevie, toChevieWGraph, type ChevieWGraph } from './wgraphs/Compact.js';
+export { leftCellWGraph, type LeftCellWGraph } from './wgraphs/CellGraph.js';
+export { irreducibleWGraph, type StoredWGraph } from './wgraphs/Catalog.js';
+export {
+  wGraphRepresentation,
+  type WGraphRepresentation,
+  type WGraphRepresentationOptions,
+} from './wgraphs/Representation.js';

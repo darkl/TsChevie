@@ -92,6 +92,27 @@ cellCharacter.multiplicities[0] = 0;
 // @ts-expect-error Character expansion takes a table, not a generator word.
 quotient.character([0]);
 
+const graphModule = await import('tschevie/hecke');
+const cellGraph: import('tschevie').LeftCellWGraph = graphModule.leftCellWGraph(cellData, []);
+const compact: import('tschevie/hecke').ChevieWGraph = graphModule.toChevieWGraph(cellGraph);
+const graph: import('tschevie').WGraph = graphModule.wGraphFromChevie(
+  klParent.group,
+  compact,
+  'cell',
+);
+const graphAction: import('tschevie/hecke').WGraphRepresentation = graphModule.wGraphRepresentation(
+  klParent,
+  graph,
+);
+// @ts-expect-error The ordered basis is immutable.
+graphAction.graph.descents[0].push(1);
+// @ts-expect-error A C-prime quotient and a graph are distinct inputs.
+graphModule.wGraphRepresentation(klParent, quotient);
+// @ts-expect-error A Laurent coefficient cannot be a constant graph weight.
+graphModule.wGraph(klParent.group, [[0], []], [{ x: 0, y: 1, xy: klVariable }]);
+// @ts-expect-error The cell basis convention is separate from the graph edge sign.
+graphModule.wGraphRepresentation(klParent, graph, { convention: 'cprime' });
+
 const heckeCharacters: import('tschevie/hecke').HeckeCharacterTable = (
   await import('tschevie')
 ).heckeCharacterTable(klParent);

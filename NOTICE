@@ -115,6 +115,12 @@ MIT Chevie.jl src/tbl/weylg2.jl, attributed to Meinolf Geck and Jean Michel,
 with Copyright (c) 2025 Jean Michel and contributors. The independent matrix
 checks retain the same notices under LICENSES/Chevie.jl.txt.
 
+The equal-parameter F4 W-graphs are due to Hiroshi Naruse (January 1998),
+as credited in MIT Chevie.jl src/tbl/weylf4.jl. The compact format, Curtis
+duality and graph conversion follow src/Chars.jl, src/HeckeAlgebras.jl and
+src/KL.jl. Copyright (C) 1994-2012 The Chevie Team. Copyright (c) 2025
+Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+
 F4 Hecke character polynomials, Schur factor models, labels, class words and
 matrix controls follow MIT Chevie.jl src/tbl/weylf4.jl and the homogeneous
 column adjustment in src/tbl/util.jl, attributed to Meinolf Geck and Jean Michel. Copyright (C)
