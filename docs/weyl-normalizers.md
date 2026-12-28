@@ -132,11 +132,11 @@ there are at most |Φ⁺| steps. Zero roots never cross a sign wall.
 For parabolic H this transports its positive base to a standard subset I.
 
 For standard I, use the pinned CHEVIE parabolic category. At an object J
-and s outside J put d=w*J w*(J∪{s}), where w_K is the longest element
-of W_K. Then J acted on by d is another positive standard base J′.
-Store path transporters t_J from I. The Schreier loops
+and s outside J put `d = w_J w_(J∪{s})`, where `w_K` is the longest element
+of `W_K`. Then J acted on by d is another positive standard base J′.
+Store path transporters `t_J` from I. The Schreier loops
 
-t*J d t*(J′)⁻¹
+`t_J d t_(J′)⁻¹`
 
 generate its positive-base stabilizer. Indeed, chamber galleries in
 the restricted Coxeter arrangement on Fix(W_I) use these rank-one
@@ -150,10 +150,10 @@ generated group. Ambient simple roots form a faithful permutation base;
 orbit–stabilizer multiplies the successive point-orbit sizes.
 The count of standard-subset objects is not the full subgroup-conjugacy index.
 
-Arbitrary and conjugate parabolics are supported. CHEVIE's stronger
-`relative_group` construction requires a distinguished subset to give
-a Coxeter presentation of the quotient on the fixed space. The normalizer
-facade does not infer that structure for every quotient.
+Arbitrary and conjugate parabolics are supported. For a distinguished
+standard subset, [`weylRelativeGroup`](weyl-relative.md) uses these same
+arrows to construct a Coxeter presentation of the quotient. A stable subset
+also supports `weylRelativeCoset` and its rational lifts.
 
 ## Other reflection subgroups and products
 
@@ -192,8 +192,8 @@ conclusion. No rank or q cutoff is added.
 
 This is a normalizer inside W. It does not enlarge W by diagram
 automorphisms, construct a normalizer character table, or handle arbitrary
-nonreflection subgroup embeddings. Existing `twistings` keeps its separate
-finite limits. No general twisted-subspets claim is made.
+nonreflection subgroup embeddings. For [rational twistings](rational-twistings.md)
+the same based quotient is used with its induced Frobenius.
 
 See [source attribution](provenance.md#reflection-subgroup-normalizers)
 and [independent validation](oracles.md#reflection-subgroup-normalizer-checks).

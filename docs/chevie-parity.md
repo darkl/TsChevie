@@ -148,12 +148,17 @@ Parabolics use standard-subset galleries and Schreier point-stabilizer chains;
 nonparabolic inputs use bounded conjugate-subsystem orbits. Ambient components
 are factored independently. No ambient Weyl-group scan is required.
 
-The complement is determined by the embedded simple base; its diagram action
-can have a kernel. This operation does not automatically present every quotient
-as a reflection group. Pinned `relative_group` has a stronger distinguished-
-subset hypothesis, and existing `twistings` keeps its separate finite limits.
-General nonreflection normalizers and normalizers in larger diagram-extension
-groups remain outside this facade.
+The complement is determined by the embedded simple base. Its diagram action
+can have a kernel. General nonreflection normalizers and normalizers in
+larger diagram-extension groups remain outside this facade.
+
+[`weylRelativeGroup` and `weylRelativeCoset`](weyl-relative.md) implement
+the distinguished standard-parabolic cases of `relative_group` and
+`relative_coset`. They provide the relative Cartan matrix, ordered generator
+lifts, inverse and quotient maps. A stable base gives the induced Frobenius
+and a lift of each native relative column to the original lattices, without
+listing the quotient. Other normalizer quotients retain their based actions
+without an inferred Coxeter presentation.
 
 ## Rational twistings and reflection subcosets
 
@@ -170,7 +175,8 @@ shortcuts, not extra rational markings.
 
 This covers the fixed-subgroup `twisting_elements`/`twistings` operation.
 The synchronous `twistings` retains its previous enumeration contract.
-Large nonempty quotients are still listed within a separate quotient bound.
+Nonempty subsystems in this catalog still use a separate quotient bound.
+The distinguished relative table offers indexed access under the hypotheses above.
 A Levi interpretation requires a parabolic subsystem; formal reflection
 subcosets do not assert reductive realizability in every characteristic.
 
@@ -183,10 +189,10 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Extend relative-group and subspet operations beyond fixed embedded-subgroup
-   twistings. General table-only fusion searches and non-Weyl
-   finite-group/table frontends remain separate operations; compatible
-   class powers alone do not certify a homomorphism.
+1. Add the [one-argument `twistings(W)` operation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Cosets.jl#L505-L546)
+   for diagram automorphisms preserving the specified lattice, including
+   component permutations and isogeny restrictions. General table-only fusion
+   searches and non-Weyl finite-group frontends remain separate operations.
 2. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
 3. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.

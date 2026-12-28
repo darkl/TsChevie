@@ -187,8 +187,10 @@ integer bit complexity, canonical word descent and existing native
 table-provider construction are outside that counter. Increasing a bound
 changes the computation allowance, not the mathematical equivalence.
 Maximal-torus axes do not use the quotient-enumeration bound.
-A large nonempty quotient can still exceed it: there is no claim of an
-indexed relative character-table provider for every quotient C.
+For a stable distinguished standard subset the
+[relative coset table](weyl-relative.md) indexes rational forms without
+enumerating C. It uses native relative labels. Other nonempty subsystems
+can still exceed the quotient bound.
 
 The [21-case native fixture](oracles.md#rational-form-enumeration)
 supplies 53 forms, with quotient orders, twisted centralizers and full
@@ -213,6 +215,6 @@ the unchanged root-construction budget and the catalog's initial and
 fixed-subgroup dynamic closures, and verifies actual lazy loading. It
 does not run a full browser or exhaustive project suite.
 
-Further work includes compatible fusion of reflection subcosets,
-relative reflection-group presentations under their stronger hypotheses,
-and noncrystallographic/complex reflection-group domains.
+Use [`weylSubcosetFusion`](weyl-coset-fusion.md) on a catalog entry's
+`subcoset` to fuse its classes into the parent, restrict preferred rows
+or compute signed induction coefficients.

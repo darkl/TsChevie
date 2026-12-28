@@ -1,5 +1,5 @@
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
-import { weylCharacterTable } from '../WeylCharacterTable.js';
+import { weylCharacterTable } from '../TableFactory.js';
 import type { WeylCharacterTable } from '../Types.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { checkedWord } from '../Words.js';

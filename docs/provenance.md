@@ -1813,7 +1813,7 @@ equivalent set action for finite real reflection groups.
 
 Parabolic generators use the
 [standard-parabolic category in CoxGroups.jl, lines 665–691](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/CoxGroups.jl#L665-L691),
-with arrows w*J w*(J∪{s}) in written row-action order and Schreier loops
+with arrows `w_J w_(J∪{s})` in written row-action order and Schreier loops
 for its vertex stabilizer. This is the finite parabolic groupoid
 construction associated with Howlett's normalizer theorem
 (R. B. Howlett, “Normalizers of parabolic subgroups of reflection groups”,
@@ -1825,7 +1825,10 @@ orbit–stabilizer directly to root sets. Neither enumerates ambient W.
 
 The [stronger relative_group API in Eigenspaces.jl, lines 394–448](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Eigenspaces.jl#L394-L448)
 requires a distinguished subset for its relative Coxeter presentation.
-The new facade does not infer such a presentation for an arbitrary quotient.
+The [relative group and coset guide](weyl-relative.md#scope-and-checks)
+records the two pinned definitions, the induced based action and the
+independent root-permutation checks. The [fusion guide](weyl-coset-fusion.md#references-and-checks)
+documents the common-parent convention and preferred induction comparison.
 The chamber-stabilizer complement uses the existing attributed positive-base
 descent. It preserves actions invisible on the subgroup roots, and its
 normalization is relative to the actual chosen base.

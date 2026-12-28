@@ -54,3 +54,6 @@ export type {
   WeylNormalizerFactorization,
   WeylStandardParabolic,
 } from './normalizers/Types.js';
+
+export { weylRelativeGroup, weylRelativeCoset } from './relative/Factory.js';
+export type { WeylRelativeGroup, WeylRelativeCoset } from './relative/Factory.js';

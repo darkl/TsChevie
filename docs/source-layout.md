@@ -253,6 +253,10 @@ The generic bounded root-permutation work and Schreier order chain live in
 `coxeter/PermutationGroup.ts`, also used by the normalizer algorithms.
 The [word-map guide](weyl-word-fusion.md) states the kernel-averaging semantics.
 
+`fusion/CosetFusion.ts` certifies the based Frobenius offset on the full
+lattice. It uses the same class transport, inverse fibers and adjoint for
+[compatible coset inclusions](weyl-coset-fusion.md).
+
 ## Reflection-subgroup normalizers
 
 `hecke/weyl/normalizers/` shares the paired embedding and subsystem
@@ -266,6 +270,11 @@ before either algorithm. `Normalizer.ts` retains full root actions,
 based complements, split factorization and source-word conjugation.
 The [guide](weyl-normalizers.md) explains the independent bounds and
 the kernel of the action on the subsystem diagram.
+
+`hecke/weyl/relative/Relative.ts` uses the standard-parabolic arrows
+directly for [distinguished relative systems](weyl-relative.md). It
+computes the quotient Cartan matrix, verifies the induced diagram action
+and lifts relative words to `subspets` without loading a character table.
 
 ## Weyl and Hecke cosets
 

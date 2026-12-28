@@ -117,15 +117,17 @@ export interface ParabolicArrow {
   readonly target: { readonly simple: readonly number[]; readonly transporter: Permutation };
   readonly loop: Permutation;
 }
-/** Shared lazy groupoid traversal for normalizers and exact parabolic transport. */
-export function* parabolicArrows(
+/** Outgoing arrows at one standard base. A return arrow is its own inverse
+ * and gives the relative simple reflection of a distinguished parabolic. */
+export function* parabolicSteps(
   W: Coxeter,
   simple: readonly number[],
-  work: NormalizerWork,
-): Generator<ParabolicArrow, void, undefined> {
-  const first = [...simple].sort((a, b) => a - b),
-    objects = new Map<string, { simple: readonly number[]; transporter: Permutation }>(),
-    longest = new Map<string, Word>();
+  longest: Map<string, Word> = new Map<string, Word>(),
+): Generator<
+  { readonly index: number; readonly action: Permutation; readonly target: readonly number[] },
+  void,
+  undefined
+> {
   function long(indices: readonly number[]): Word {
     const ordered = [...indices].sort((a, b) => a - b),
       key = ordered.join(',');
@@ -136,20 +138,34 @@ export function* parabolicArrows(
     }
     return word;
   }
+  for (const index of W.rank) {
+    if (simple.includes(index)) {
+      continue;
+    }
+    const action = W.wordtoperm([...long(simple), ...long([...simple, index])]),
+      target = simple.map((r) => action[r]).sort((a, b) => a - b);
+    if (target.some((r) => r >= W.rank.length)) {
+      throw new Error('A parabolic category arrow did not return a positive simple base');
+    }
+    yield { index, action, target };
+  }
+}
+
+/** Shared lazy groupoid traversal for normalizers and exact parabolic transport. */
+export function* parabolicArrows(
+  W: Coxeter,
+  simple: readonly number[],
+  work: NormalizerWork,
+): Generator<ParabolicArrow, void, undefined> {
+  const first = [...simple].sort((a, b) => a - b),
+    objects = new Map<string, { simple: readonly number[]; transporter: Permutation }>(),
+    longest = new Map<string, Word>();
   work.object(1, 'parabolicObjects');
   objects.set(first.join(','), { simple: first, transporter: identityAction(W) });
   for (const object of objects.values()) {
-    for (const s of W.rank) {
-      if (object.simple.includes(s)) {
-        continue;
-      }
-      const d = W.wordtoperm([...long(object.simple), ...long([...object.simple, s])]),
-        target = object.simple.map((r) => d[r]).sort((a, b) => a - b),
-        key = target.join(',');
-      if (target.some((r) => r >= W.rank.length)) {
-        throw new Error('A parabolic category arrow did not return a positive simple base');
-      }
-      const transported = work.compose(object.transporter, d);
+    for (const { action, target } of parabolicSteps(W, object.simple, longest)) {
+      const key = target.join(','),
+        transported = work.compose(object.transporter, action);
       let next = objects.get(key);
       if (next === undefined) {
         work.object(objects.size + 1, 'parabolicObjects');

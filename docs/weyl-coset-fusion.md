@@ -28,8 +28,9 @@ on the trivial preferred source row. Coefficients on cosets are signed.
 ## Inputs and conventions
 
 Use `await weylSubcosetFusion(L)` for an embedded
-[`subspets`](root-data.md#embedded-reflection-subcosets) or the
-`subcoset` of a [rational twisting](rational-twistings.md). The target
+[`subspets`](root-data.md#embedded-reflection-subcosets), the
+`subcoset` of a [rational twisting](rational-twistings.md) or a
+[relative coset lift](weyl-relative.md). The target
 is the immediate parent. To reuse tables or go directly to a larger
 parent, use `await weylCosetFusion(source, target)` with two
 [`weylCosetTable` results](weyl-cosets.md#native-coset-tables).
@@ -50,10 +51,9 @@ The resulting `embedding` retains the underlying ordinary group fusion.
 The reduced `twistWord` represents t and can differ from the supplied
 word of a subcoset whose chamber was normalized. For a source word x,
 `imageWord(x)` represents i(x)t in the target frame. Indeed
-i(x)Ψ = i(x)tΦ as actual matrices. Conjugation by H on the left coset
-of matrices maps to conjugation by i(H), so the image is well defined
-on H-conjugacy classes. Homogeneous root coordinates, a displayed
-diagram type or a match of orders alone would omit the central action.
+i(x)Ψ = i(x)tΦ as actual matrices. Conjugation by H on HΨ maps to
+conjugation by i(H), so the image is well defined on H-conjugacy classes.
+Root permutations, diagram types and orders alone can miss the central action.
 
 ## Indexed calculations
 
