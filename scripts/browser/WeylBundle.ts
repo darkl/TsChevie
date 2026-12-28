@@ -51,7 +51,12 @@ export async function checkWeylBundle(consumer: string): Promise<void> {
     assert(output, suffix);
     return closure(output[0], imports);
   }
-  const classical = new Set([...initialFiles, ...selected('/weyl/ClassicalFactors.js')]);
+  const runtime = selected('/weyl/WeylCharacterTable.js');
+  const classical = new Set([
+    ...initialFiles,
+    ...runtime,
+    ...selected('/weyl/ClassicalFactors.js'),
+  ]);
   assert(
     !sources(classical).some((p) =>
       /\/(?:characters\/(?:e[678]|f4|G2)|wgraphs\/|weyl\/data\/)/.test(p),
@@ -74,6 +79,7 @@ export async function checkWeylBundle(consumer: string): Promise<void> {
       'CharacterProvider.js';
     const files = new Set([
       ...initialFiles,
+      ...runtime,
       ...shared,
       ...selected(providerPath),
       ...selected('/weyl/data/' + family + 'Powers.js'),

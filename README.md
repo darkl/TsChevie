@@ -42,19 +42,19 @@ q^3; q^2 + q; 1
 
 ## Explore the library
 
-| Import                          | Start here                                                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tschevie`                      | The full API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                                         |
-| `tschevie/coxeter`              | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                                            |
-| `tschevie/rootdata`             | [Root data, Frobenius and rational tori](docs/root-data.md), [torus intersections](docs/torus-intersection.md)                                                |
-| `tschevie/weyl`                 | [Ordinary Weyl class functions](docs/weyl-characters.md), [subgroup fusion and branching](docs/weyl-fusion.md)                                                |
-| `tschevie/hecke`                | [Bases, cells and tables](docs/hecke.md), [W-graphs](docs/hecke-wgraphs.md), [products](docs/hecke-products.md), [Schur](docs/hecke-schur.md)                 |
-| `tschevie/unipotent`            | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md)                  |
-| `tschevie/ordinary`             | [Load a character selector on demand](docs/browser.md#open-a-family-on-demand)                                                                                |
-| `tschevie/ordinary/groups`      | [Group templates and field conditions](docs/ordinary-selection.md)                                                                                            |
-| `tschevie/green`                | [Green and unipotent value tables](docs/green-values.md)                                                                                                      |
-| `tschevie/hecke/representation` | [Indexed representations and products](docs/hecke-representations.md), [B/C modules](docs/hecke-bipartitions.md), [D constituents](docs/hecke-even-signed.md) |
-| `tschevie/hecke/algebra`        | [Standard-basis Hecke arithmetic](docs/hecke.md)                                                                                                              |
+| Import                          | Start here                                                                                                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tschevie`                      | The full API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                                             |
+| `tschevie/coxeter`              | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                                                |
+| `tschevie/rootdata`             | [Root data, Frobenius and rational tori](docs/root-data.md), [torus intersections](docs/torus-intersection.md)                                                    |
+| `tschevie/weyl`                 | [Ordinary Weyl class functions](docs/weyl-characters.md), [subgroup fusion and branching](docs/weyl-fusion.md), [preferred coset extensions](docs/weyl-cosets.md) |
+| `tschevie/hecke`                | [Bases, cells and tables](docs/hecke.md), [W-graphs](docs/hecke-wgraphs.md), [products](docs/hecke-products.md), [Schur](docs/hecke-schur.md)                     |
+| `tschevie/unipotent`            | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md)                      |
+| `tschevie/ordinary`             | [Load a character selector on demand](docs/browser.md#open-a-family-on-demand)                                                                                    |
+| `tschevie/ordinary/groups`      | [Group templates and field conditions](docs/ordinary-selection.md)                                                                                                |
+| `tschevie/green`                | [Green and unipotent value tables](docs/green-values.md)                                                                                                          |
+| `tschevie/hecke/representation` | [Indexed representations and products](docs/hecke-representations.md), [B/C modules](docs/hecke-bipartitions.md), [D constituents](docs/hecke-even-signed.md)     |
+| `tschevie/hecke/algebra`        | [Standard-basis Hecke arithmetic](docs/hecke.md)                                                                                                                  |
 
 ## Find a character value
 

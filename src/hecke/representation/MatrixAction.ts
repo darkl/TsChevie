@@ -20,6 +20,23 @@ export type Column = ReadonlyMap<number, Polynomial>;
 /** Shared word and element operations on providers supporting sparse columns. */
 export type IndexedAction = Pick<IndexedHeckeRepresentation, 'column' | 'trace'>;
 
+/** Validate a source index before visiting any sparse action. */
+export function checkSource(source: number, dimension: number): void {
+  if (!Number.isSafeInteger(source) || source < 0 || source >= dimension) {
+    throw new RangeError('Source column outside the representation basis');
+  }
+}
+
+/** Freeze sorted sparse entries in the common public column format. */
+export function immutableColumn(image: Column): HeckeRepresentationColumn {
+  return Object.freeze(
+    [...image]
+      .filter(([, coefficient]) => !coefficient.isZero)
+      .sort(([i], [j]) => i - j)
+      .map(([row, coefficient]) => Object.freeze({ row, coefficient })),
+  );
+}
+
 function checkGenerator(s: number, rank: number): void {
   if (!Number.isSafeInteger(s) || s < 0 || s >= rank) {
     throw new RangeError('An action requires a valid simple-generator index');
@@ -67,14 +84,8 @@ export function indexedAction<G>(
     return entries;
   }
   function column(input: Input, source: number): HeckeRepresentationColumn {
-    if (!Number.isSafeInteger(source) || source < 0 || source >= dimension) {
-      throw new RangeError('Source column outside the representation basis');
-    }
-    const entries = [...image(input, source)]
-      .filter(([, coefficient]) => !coefficient.isZero)
-      .sort(([i], [j]) => i - j)
-      .map(([row, coefficient]) => Object.freeze({ row, coefficient }));
-    return Object.freeze(entries);
+    checkSource(source, dimension);
+    return immutableColumn(image(input, source));
   }
   function trace(input: Input): Polynomial {
     if (!(input instanceof HeckeElement)) {

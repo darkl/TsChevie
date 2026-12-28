@@ -3,6 +3,7 @@ import * as root from 'tschevie';
 import * as hecke from 'tschevie/hecke';
 import * as ordinary from 'tschevie/weyl';
 import { Coxeter } from 'tschevie/coxeter';
+import { spets } from 'tschevie/rootdata';
 
 assert.equal(ordinary.weylCharacterTable, root.weylCharacterTable);
 assert.equal(ordinary.weylCharacterTable, hecke.weylCharacterTable);
@@ -56,3 +57,16 @@ assert.deepEqual(
 console.log(
   'Installed ordinary Weyl tables, power maps, rational scalar products and exact tensor decompositions passed',
 );
+
+assert.equal(ordinary.weylCosetCharacters, root.weylCosetCharacters);
+assert.equal(ordinary.weylCosetCharacters, hecke.weylCosetCharacters);
+const preferred: ordinary.WeylCosetCharacters = await ordinary.weylCosetCharacters(
+  spets(new Coxeter('D', 4).datum, [1, 3, 2, 0]),
+);
+const extension: ordinary.PreferredWeylExtension = preferred.extension(10);
+assert.equal(extension.trace([0]), 1n);
+const model: ordinary.PreferredWeylModel = await extension.model();
+assert.equal(model.traceCoset([0, 2]).toString(), '0');
+assert.equal(model.character().constituents[0], 10);
+assert.equal(model.phiColumn(0).length > 0, true);
+console.log('Installed preferred ordinary coset extensions and sparse intertwiners passed');

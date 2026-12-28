@@ -1738,3 +1738,32 @@ centralizer-weighted induction on rational ordinary functions.
 The [guide](weyl-fusion.md#restriction-induction-and-cost) proves the weighting
 and Frobenius reciprocity. These operations do not extend the domain to generic
 Hecke conjugacy or to preferred coset character extensions.
+
+## Preferred ordinary Weyl extensions
+
+The [coset interface](weyl-cosets.md) follows MIT Chevie.jl at
+`a0a6890387c924be4e12cf6857c9ede87456be10`, copyright 2025 Jean Michel
+and contributors, with original Team notices and
+`LICENSES/Chevie.jl.txt` retained.
+
+- [Cosets.jl, lines 194–248](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Cosets.jl#L194-L248)
+  specifies preferred extensions, descent of scalars and the unique rational
+  triality extension.
+- [weyl2a.jl, lines 70–97](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2a.jl#L70-L97)
+  supplies the partition sign and longest-element intertwiner.
+- [weyl2d.jl, lines 46–74](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2d.jl#L46-L74)
+  selects the ordered preferred B bipartition. Its
+  [matrix construction](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2d.jl#L263-L271)
+  restricts B and takes the special generator as Phi.
+- [weyl3d4.jl, lines 17–84](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl3d4.jl#L17-L84)
+  provides native words, restriction indices and seven preferred traces.
+  TsChevie instead constructs triality through a certified F4 root
+  embedding and rational existing models; no new table is interpolated.
+- [weyl2e6.jl, lines 269–276](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2e6.jl#L269-L276)
+  fixes the a-value sign of the longest-element intertwiner.
+  Its native a-list is checked against the existing Schur valuations.
+
+The guide proves the sparse component contraction and explains the rational
+triality normalization. These implement the cited conventions, with no
+claim of new preferred-extension theory. The action is the normalized
+forward diagram permutation; additional central action inflates trivially.

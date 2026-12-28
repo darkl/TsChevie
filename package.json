@@ -125,7 +125,8 @@
     "docs/mixed-classes.md",
     "docs/torus-intersection.md",
     "docs/weyl-characters.md",
-    "docs/weyl-fusion.md"
+    "docs/weyl-fusion.md",
+    "docs/weyl-cosets.md"
   ],
   "exports": {
     ".": {

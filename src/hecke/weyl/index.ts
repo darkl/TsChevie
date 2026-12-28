@@ -1,4 +1,4 @@
-export { weylCharacterTable } from './WeylCharacterTable.js';
+export { weylCharacterTable } from './TableFactory.js';
 export type {
   WeylCharacterTable,
   WeylCharacterRow,
@@ -15,3 +15,11 @@ export type {
 
 export { weylClassFusion, weylSubgroupFusion } from './fusion/Factory.js';
 export type { WeylClassFusion, WeylFusionEntry, WeylFusionOptions } from './fusion/Types.js';
+
+export { weylCosetCharacters } from './cosets/Factory.js';
+export type {
+  WeylCosetCharacters,
+  WeylPreferredLabel,
+  PreferredWeylExtension,
+  PreferredWeylModel,
+} from './cosets/Types.js';

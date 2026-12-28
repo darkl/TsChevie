@@ -140,6 +140,7 @@ See [provenance](provenance.md#embedded-weyl-fusion-and-branching) and
 [validation](oracles.md#embedded-weyl-fusion-checks) for exact sources and
 independent tests. Supported embeddings use actual target root reflections
 and the same paired Cartan matrix. Arbitrary nonreflection homomorphisms,
-free fusion searches, preferred coset character extensions and wider
-reflection-group domains remain separate work. A `RootDatumSubcoset`
+free fusion searches and wider reflection-group domains remain separate
+work. [Preferred coset extensions](weyl-cosets.md) use an explicit based
+diagram action. A `RootDatumSubcoset`
 input does not supply a coset character extension.

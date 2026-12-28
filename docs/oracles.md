@@ -4955,3 +4955,36 @@ independent validation of every exceptional table entry.
 No large Weyl group is enumerated. Native exceptional signature comparisons
 are source comparisons; the small conjugacy orbits and reflection-space
 restriction identity provide separate checks.
+
+## Preferred Weyl extension checks
+
+- `test/weyl-coset-preferred.test.ts` checks all ordinary A rows in ranks
+  2, 3 and 5, all preferred 2D rows and coset classes in ranks 4–6,
+  both exchanged D split constituents, and a degree-23760 D12 trace.
+  The 2D data reuse the pinned-source signed-character recursion;
+  this comparison is not an independent character algorithm.
+- `test/weyl-coset-triality.test.ts` compares all 49 ordered preferred
+  3D4 values and native ordinary restriction indices from the pinned source.
+  Every value is independently traced from the constructed F4 matrix
+  model as well. Weighted orthogonality is a consistency check.
+  The actual four-dimensional root action anchors the orientation;
+  inverse triality is checked on inverse words.
+- `test/weyl-coset-models.test.ts` checks every stable row of A3 and
+  three based D4 actions: generator involutions, braids, Phi order,
+  the exact intertwining equation, ordinary ordered character certification
+  and matrix-derived coset traces.
+- `test/weyl-coset-geometry.test.ts` compares all exterior powers of the
+  actual D4/D5 reflection matrices, using Newton identities instead of
+  signed-character recursions or source tables. It also checks all three
+  D4 involutions with the actual reflection action.
+- `test/weyl-coset-products.test.ts` checks descent of scalars with
+  nontrivial return action, rank zero, D2/D3, transported D4 frames,
+  central-lattice action and all 25 E6 native a-value signs.
+  The E6 reflection trace is anchored to the actual root action.
+- `test/package-weyl.ts` exercises the installed root, Hecke and Weyl
+  entries and the sparse triality model. The lightweight installed ESM
+  budget check retains ordinary family isolation.
+
+The [guide](weyl-cosets.md) gives exact action and normalization conventions.
+These tests cover entrywise preferred extensions, not unimplemented native
+coset class recognition, dense coset tables or generic Hecke coset traces.

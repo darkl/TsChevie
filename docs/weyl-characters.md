@@ -174,5 +174,6 @@ This interface covers rational class functions on the supported finite
 crystallographic Weyl groups. It does not assert irreducibility at
 singular generic Hecke parameters or provide noncrystallographic and
 complex reflection-group tables. [Embedded reflection-subgroup fusion, restriction and induction](weyl-fusion.md)
-use actual root images. Coset extensions and arbitrary table-fusion searches
-remain separate [parity tasks](chevie-parity.md#ordered-remaining-work).
+use actual root images. [Preferred coset extensions](weyl-cosets.md) select
+invariant ordinary rows for normalized based diagram actions. Arbitrary
+table-fusion searches remain separate [parity work](chevie-parity.md#ordered-remaining-work).
