@@ -57,7 +57,7 @@ const coordinates: readonly import('tschevie').KazhdanLusztigTerm[] = klBasis.co
 );
 const expanded: typeof cBasis = klBasis.expand(coordinates, convention);
 const inverse: typeof cBasis = klElement.inverse();
-// @ts-expect-error C and C-prime are the supported KL conventions.
+// @ts-expect-error Only the named KL conventions are supported.
 klBasis.basis([0], 'dual');
 // @ts-expect-error Polynomial coefficients are immutable exact integers.
 polynomial.coefficients[0] = 1;

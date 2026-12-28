@@ -187,7 +187,7 @@ export class KazhdanLusztigBasis {
   }
   /**
    * Return the canonical trace-dual to the specified native basis label.
-   * For each family, tracePairing(basis(x,family), dualBasis(y,family))
+   * For each family, algebra.tracePairing(basis(x,family), dualBasis(y,family))
    * is delta(x,y). This inverts y before selecting the native partner:
    * C pairs with D, and C-prime with D-prime, in either direction.
    * @throws RangeError for invalid words, conventions or unsafe weights.

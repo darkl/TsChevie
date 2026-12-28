@@ -121,7 +121,9 @@ images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
 corrections reuse the same standard multiplication kernel. Both computations
 cache only the supports they encounter.
 `KazhdanLusztigConversions.ts` supplies the signed coefficient involution
-and sparse triangular conversions for C and C′. The public polynomial facade
+and sparse triangular conversions for all four bases.
+`KazhdanLusztigDual.ts` computes cached longest complements and the
+semilinear transport for the native D/D′ labels. The public polynomial facade
 extracts ordinary P(y,w) from the existing equal-weight engine.
 `hecke/cells` reuses the same coordinates for simple products.
 `CellPreorder.ts` supplies iterative

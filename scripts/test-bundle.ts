@@ -314,6 +314,12 @@ async function checkGraphEntry(
 
 const limits: readonly [string, string, Sizes, RegExp][] = [
   [
+    'tschevie/hecke',
+    'KazhdanLusztigBasis,kazhdanLusztigPolynomial',
+    { raw: 26000, gzip: 8200, brotli: 7800 },
+    /\/(hecke\/(characters|wgraphs|representation)|unipotent)\//,
+  ],
+  [
     'tschevie',
     'ordinarySelectionGroups',
     { raw: 12500, gzip: 4500, brotli: 4200 },

@@ -73,7 +73,8 @@ src/Cosets.jl, src/Uch.jl, src/Symbols.jl and src/tbl/weyl2d.jl, retaining
 Frank Luebeck (C) 1994-2001 under the same Chevie.jl MIT license.
 
 Weighted Hecke bar, C/C-prime basis conventions, polynomial normalization,
-sparse triangular conversions, single-T-term inversion and exact oracles
+D/D-prime longest-element transport, canonical trace, sparse triangular
+conversions, single-T-term inversion and exact oracles
 also follow Chevie.jl src/KL.jl and src/HeckeAlgebras.jl under the same MIT
 license, retaining the credits to Andrew Mathas for the original basis work
 and Francois Digne and Jean Michel for unequal-parameter algorithms.

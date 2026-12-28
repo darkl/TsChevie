@@ -128,8 +128,8 @@ this canonical representation in both Julia and TypeScript.
 ## Bar involution and Kazhdan–Lusztig basis
 
 The [polynomial and conversion guide](hecke-kl.md) covers
-`kazhdanLusztigPolynomial(W,y,w)`, the C basis, sparse coordinates in both
-bases and exact single-standard-term inversion. The weighted C′ engine
+`kazhdanLusztigPolynomial(W,y,w)`, all four bases, sparse coordinates
+and exact single-standard-term inversion. The weighted C′ engine
 below supplies the common construction for all of these operations.
 
 Choose a named Laurent variable v and positive integer weights L(s), constant
@@ -699,7 +699,7 @@ installed consumers read committed exact fixtures without Julia.
 | Left-cell representations | Ordered quotient matrices for both normalizations, written-product and element traces, explicit sign dual and certified class-lift decompositions for the same weighted cells.                                                                    |
 | W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆, E₇ and E₈ catalogs with sparse actions and exact traces.                                                                                                        |
 | Indexed representations   | A, B/C and D in arbitrary rank, direct G₂ and F₄ models on their stated domains, E₆–E₈ graphs with an exact splitting root, the empty diagram and their tensor products.                                                                          |
-| Further layers            | Further coefficient extensions and F₄ integral models, dual-basis conversions, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                    |
+| Further layers            | Further coefficient extensions and F₄ integral models, arbitrary-sum inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                   |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

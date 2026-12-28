@@ -163,7 +163,9 @@ exact GL₂, torus and Spin₃ values, and cache reuse.
 
 The same installed-package check retains only `heckeRepresentation` from
 `tschevie/hecke/representation` in a separate consumer. These figures
-exclude application code and the ordinary picker. The dispatcher includes
+exclude application code and the ordinary picker. The named KL API was also measured in an independent consumer retaining
+`KazhdanLusztigBasis` and `kazhdanLusztigPolynomial`. It includes no
+character or graph providers. The dispatcher includes
 the character-table providers used by synchronous `character()` calls.
 A, B/C and D selection needs no stored graphs. Direct G₂ and F₄ formulas
 load independently, without either formula family loading the other.
@@ -173,11 +175,12 @@ then at most one E₇ or E₈ block.
 
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
-| Dispatcher                          |           4 | 510,422 | 150,199 | 135,771 |
-| Dispatcher and direct G₂ formulas   |           5 | 511,322 | 150,744 | 136,264 |
-| Dispatcher and direct F₄ formulas   |           5 | 518,959 | 153,261 | 138,658 |
-| Dispatcher and largest E₇ selection |           6 | 552,966 | 164,698 | 149,452 |
-| Dispatcher and largest E₈ selection |           6 | 726,388 | 284,675 | 269,680 |
+| Named KL API                        |           1 |  21,784 |   6,775 |   6,548 |
+| Dispatcher                          |           4 | 511,096 | 150,404 | 136,001 |
+| Dispatcher and direct G₂ formulas   |           5 | 511,996 | 150,948 | 136,494 |
+| Dispatcher and direct F₄ formulas   |           5 | 519,633 | 153,464 | 138,889 |
+| Dispatcher and largest E₇ selection |           6 | 553,640 | 164,903 | 149,682 |
+| Dispatcher and largest E₈ selection |           6 | 727,062 | 284,880 | 269,910 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block

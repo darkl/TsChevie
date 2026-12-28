@@ -79,7 +79,7 @@ polynomials multiply as well when expressed in a common $q$.
 
 `K.basis(w)` continues to return C′. Use `K.basis(w, 'c')` for C.
 Both are returned as ordinary `HeckeElement` objects in the original
-parent algebra. There are two separate lazy caches.
+parent algebra. Basis elements are cached lazily by label and convention.
 
 In normalized coordinates the C formula is
 
@@ -109,10 +109,157 @@ In particular $C_s=t_s-v^{L(s)}$ and
 $C'_s=t_s+v^{-L(s)}$. The C simple product satisfies
 $C_s^2=-(v^{L(s)}+v^{-L(s)})C_s$.
 
+## Canonical trace and native dual labels
+
+`H.trace(h)` is the coefficient of $T_1$. The bilinear form
+`H.tracePairing(h, k)` computes $\tau(hk)$ without expanding the product.
+For arbitrary ordered quadratic roots put
+$Q_x=\prod_{s\text{ in }x}(-a_sb_s)$. Then
+
+$
+ \tau(T_xT_y)=\delta_{x,y^{-1}}Q_x.
+$
+
+The standard generator multiplication verifies that the form on the
+right satisfies $B(T_xT_s,T_y)=B(T_x,T_sT_y)$. Starting with
+$B(1,T_y)=\delta_{1,y}$ proves the displayed formula by induction.
+It is symmetric since $Q_x=Q_{x^{-1}}$. This also proves the trace
+property $\tau(hk)=\tau(kh)$. The implementation matches inverse-word
+supports and caches $Q_x$ for the terms reached. It works at singular
+parameters too, where the form may degenerate. Both arguments must
+belong to the same parent algebra.
+
+In either weighted KL normalization,
+$\tau(t_xt_y)=\delta_{x,y^{-1}}$. The form is perfect over the Laurent
+ring. Let $\alpha$ be the coefficient-linear anti-involution
+$\alpha(t_x)=t_{x^{-1}}$. Thus
+$\tau(t_x\alpha(t_y))=\delta_{x,y}$.
+
+The native `'d'` and `'dprime'` conventions retain CHEVIE's literal
+word labels. Their canonical trace-duality relation uses inverse words.
+`K.dualBasis(w, family)` supplies that inversion.
+
+| Native family | Native symbol | Canonical trace-dual at label $w$ |
+| ------------- | ------------- | --------------------------------- |
+| `'c'`         | $C_w$         | $D_{w^{-1}}$                      |
+| `'cprime'`    | $C'_w$        | $D'_{w^{-1}}$                     |
+| `'d'`         | $D_w$         | $C_{w^{-1}}$                      |
+| `'dprime'`    | $D'_w$        | $C'_{w^{-1}}$                     |
+
+For the returned dual, $\tau(B_x B_y^\vee)=\delta_{x,y}$.
+This distinction matters already for non-involutions in A₂.
+
+```ts
+import {
+  Coxeter,
+  HeckeAlgebra,
+  KazhdanLusztigBasis,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie';
+
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('A', 2), v.pow(2));
+const K = new KazhdanLusztigBasis(H, [1, 1]);
+const c = K.basis([0, 1], 'c');
+console.log(String(H.tracePairing(c, K.basis([0, 1], 'd'))));
+console.log(String(H.tracePairing(c, K.dualBasis([0, 1], 'c'))));
+const coordinates = K.coordinates(H.generator(0), 'dprime');
+console.log(K.expand(coordinates, 'dprime').equals(H.generator(0)));
+```
+
+```text
+0
+1
+true
+```
+
+## D and D′ by longest-element transport
+
+Let $w_0$ be the longest element. It reverses Bruhat order and satisfies
+$L(w_0z)=L(w_0)-L(z)$. Define the semilinear map
+
+$
+ \beta\left(\sum_z f_z(v)t_z\right)
+   =\sum_z\overline{f_z(v)}\,t_{w_0z}.
+$
+
+Applying it twice gives the identity. In standard $T$ coordinates its factor is
+$v^{-L(w_0)}$ times the inverted coefficient. The native formulas are
+
+$
+ D_w=\beta(C'_{w_0w}),\qquad D'_w=\beta(C_{w_0w}).
+$
+
+Equivalently $D'_w=(-1)^{\ell(w)}\operatorname{alt}(D_w)$.
+This is exactly the [pinned source convention](provenance.md#dd-dual-bases-and-canonical-trace).
+The implementation complements the source support and transports its
+coefficients, reusing the existing C/C′ engine. No second KL recursion
+is introduced.
+
+Both D families have leading term $t_w$ and support $x\ge w$. Their
+other coefficients lie in $v\mathbb Z[v]$ for D and in
+$v^{-1}\mathbb Z[v^{-1}]$ for D′. D and D′ generally are not bar
+invariant. The same formulas apply to all supported positive unequal
+weights and both ambient normalizations.
+
+The longest element is computed by root operations without enumerating
+$W$, and complements and basis elements are cached only when requested.
+A longest-index dual is a single term. A dual near the identity can have
+very large support, and so can an upper-triangular coordinate conversion.
+
+### Why these are the trace-dual bases
+
+For any normalized basis vector, length additivity gives
+
+$
+ t_{w_0}=t_{w_0z}t_{z^{-1}},\qquad
+ \beta(t_z)=t_{w_0}\overline{t_z}.
+$
+
+Since C and C′ are bar invariant, the formulas above become
+$D_y=t_{w_0}C'_{w_0y}$ and $D'_y=t_{w_0}C_{w_0y}$.
+Inversion preserves the canonical C/C′ construction, so
+$\alpha(C'_z)=C'_{z^{-1}}$ and likewise for C. Consequently
+
+$
+ \tau(C_x\alpha(D_y))
+  =[t_{w_0}]\bigl(C_xC'_{y^{-1}w_0}\bigr).
+$
+
+Indeed $\alpha(D_y)=C'_{y^{-1}w_0}t_{w_0}$, and only $t_{w_0}$
+pairs nontrivially with $t_{w_0}$ under $\tau$. The product in brackets
+is bar invariant. Since bar is triangular with leading coefficient one
+on $t_{w_0}$, its top coefficient is fixed by coefficient inversion.
+
+On the other hand, the left side is the dot product of the normalized
+coefficients of $C_x$ and $D_y$. Both have leading coefficient one and
+strictly positive powers below or above their respective diagonals.
+Hence it belongs to $\delta_{x,y}+v\mathbb Z[v]$. A Laurent polynomial
+fixed by inversion and having this form must equal $\delta_{x,y}$.
+Switching C and C′ gives the same argument with strictly negative
+powers and proves
+$\tau(C'_x\alpha(D'_y))=\delta_{x,y}$.
+
+Finally $t_{w_0}t_s=t_{\sigma(s)}t_{w_0}$ for the diagram involution
+$\sigma(s)=w_0sw_0$. This follows from the two standard simple-generator
+multiplication rules at the common lower word $w_0s$. The weights
+are preserved because $\sigma(s)$ is conjugate to $s$. Conjugating the
+canonical bases therefore gives
+$t_{w_0}C'_z=C'_{w_0zw_0}t_{w_0}$ and the corresponding C identity.
+It follows that $\alpha(D_y)=D_{y^{-1}}$ and
+$\alpha(D'_y)=D'_{y^{-1}}$. This proves the inverse-word labels in
+the table and the exact delta pairing of `dualBasis`. Symmetry proves
+the reciprocal dualities in the other two rows.
+
+For products, the longest element, normalized standard basis and
+canonical trace factor over the components. The same holds for C/C′,
+hence for both D families and their trace-duals. This preserves
+independent component weights and arbitrary transported generator frames.
+
 ## Sparse conversion and products
 
 `K.coordinates(h, family)` converts a `HeckeElement` in the same parent
-to C or C′ coordinates. The default family is `'cprime'`. It returns
+to C, C′, D or D′ coordinates. The default family is `'cprime'`. It returns
 immutable `KazhdanLusztigTerm` records with `word` and `coefficient`.
 `K.expand(terms, family)` maps those coordinates back to the standard
 basis. Coefficients may include additional central Laurent variables.
@@ -144,17 +291,19 @@ true
 These are linear coordinates. A `word` in a term labels a group element,
 so `[s,s]` labels the identity. To multiply simple KL elements, use
 `K.basis([s], family).mul(K.basis([s], family))` and then convert.
-To change between C and C′, expand with the source family and take
+To change between any two families, expand with the source family and take
 coordinates in the target family.
 
-The two transition matrices have support $y\le w$ and the same
-diagonal $v^{-L(w)}$ in standard mode or $1$ in normalized mode.
-Given a nonzero residual, take a term of maximal length, divide by
-this Laurent-unit diagonal and subtract the corresponding basis element.
-All new support has strictly smaller length. The process terminates
-and gives a unique expansion. This is sparse triangular inversion over
-the coefficient ring. It needs no dense inverse or enumeration of $W$.
-The cell algorithms use this same conversion routine.
+All four transition matrices have the same diagonal $v^{-L(w)}$ in
+standard mode or $1$ in normalized mode. For C/C′, remove a residual
+term of maximal length. For D/D′, remove one of minimal length.
+Divide by the Laurent-unit diagonal and subtract the corresponding
+basis element. Every new term has strictly smaller length in the first
+case or strictly larger length in the second. Since lengths are bounded
+by $\ell(w_0)$, this terminates and gives a unique expansion.
+This is sparse triangular inversion over the coefficient ring. It needs
+no dense inverse or enumeration of $W$. The cell algorithms use this
+same conversion routine.
 
 ## Inverting standard terms
 

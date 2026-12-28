@@ -753,6 +753,29 @@ distinguishes native C′ coefficients, their exact polynomial extraction,
 the C normalization and the independent recurrence and product checks.
 MIT Chevie.jl and the original credits remain in [NOTICE](../NOTICE).
 
+## D/D′ dual bases and canonical trace
+
+The [native D and D′ definitions](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/KL.jl#L486-L582)
+use the longest-element beta transport of C′ and C respectively.
+The [standard-coordinate beta formula](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1158-L1170)
+inverts coefficients and complements the word on the left, with factor
+$v^{-L(w_0)}$ in standard normalization. The implementation preserves
+these literal labels and the prime/sign convention.
+
+For the bilinear trace form $\tau(hk)$ the partner of native $C_x$
+is $D_{x^{-1}}$, and the partner of $C'_x$ is $D'_{x^{-1}}$.
+The [normalization proof](hecke-kl.md#why-these-are-the-trace-dual-bases)
+derives this from standard trace orthogonality, the longest transport
+and the positive/negative triangular coefficient conditions.
+`dualBasis` makes the inverse-word correction explicit while `basis`
+retains native word labels. The source's C/C′/D/D′ terminology follows
+Lusztig's 1985 book, §5.1, cited above.
+
+The [tests](oracles.md#dd-dual-bases-and-trace-pairings) use the committed
+native C′ coefficients and separately anchor both documented B₂ dual
+examples, exact trace deltas and the upper triangular inversions.
+No new direct native D export or full-group enumeration is implied.
+
 ## Kazhdan–Lusztig cells
 
 The cell implementation independently combines exact C′ triangular substitution,

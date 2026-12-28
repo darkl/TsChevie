@@ -23,10 +23,10 @@ Jordan class of a finite reductive group.
 
 | Chevie.jl operation                              | Existing TsChevie implementation                                                                             | Remaining public API                                   |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion                                |
+| `hecke`, `Tbasis` and multiplication             | `HeckeAlgebra`, `HeckeElement`, `basis`, `T` and single-term `.inverse()` for finite crystallographic inputs | Arbitrary-sum inversion would extend the pinned source |
 | Bar and `Cpbasis`                                | `HeckeBar`, `KazhdanLusztigBasis.bar` and `.basis` for compatible positive integral one-variable weights     | Multivariate ordered weight groups                     |
 | `KLPol`                                          | [`kazhdanLusztigPolynomial`](hecke-kl.md) and `KazhdanLusztigBasis.polynomial` return exact ordinary P(y,w)  | Unequal weights retain normalized Laurent coefficients |
-| `Cbasis`, `Dpbasis`, `Dbasis`                    | C and C′, with sparse coordinates, expansion and inverse transitions                                         | D and D′ providers and conversions                     |
+| `Cbasis`, `Dpbasis`, `Dbasis`                    | C, C′, D and D′ with sparse transitions, canonical trace and inverse-word dual labels                        | Implemented on the positive one-variable weight domain |
 | `left_cells` and preorders                       | `KazhdanLusztigCells` gives simple actions, left/right/two-sided cells and element/cell preorders            | Existing enumeration budget applies                    |
 | `character(LeftCell)` and representations        | [Left-cell quotient matrices, traces and exact decompositions](hecke-cells.md)                               | Same finite enumeration and weight domain as the cells |
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)             | Unequal-weight cell graphs retain Laurent edges        |
@@ -106,8 +106,9 @@ algorithms.
 
 ## Ordered remaining work
 
-1. Add the dual D/D′ bases and conversions, then general character-table
-   operations as separate tested interfaces.
+1. Add general character-table operations as separate tested interfaces.
+   Arbitrary-sum inversion would extend the pinned source and needs its own
+   coefficient-domain and resource design.
 2. Extend coefficient fields for splitting roots and, where possible,
    the five direct F₄ models beyond their current unit domains.
 3. Assess a/A functions, asymptotic algebras and wider reflection-group

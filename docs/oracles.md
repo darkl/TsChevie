@@ -3341,6 +3341,35 @@ record the scalar omission in the pinned native long-word branch.
 The existing complete bar, C′, cell and left-cell fixtures also exercise
 the shared inversion and conversion routines.
 
+## D/D′ dual bases and trace pairings
+
+`test/hecke-dual-bases.test.ts` compares both native dual bases on all
+536 labels of the committed C′ fixture. Its reference applies the
+pinned beta and signed-alt formulas to those native coefficients,
+separately from the implementation's normalized coefficient transport.
+The B₂ source examples for D coordinates of a simple T element and
+the cube of a D′ element anchor the native labels and Laurent signs.
+
+The canonical trace form is checked on 6,248 delta entries in both
+orders for complete A₂, B₂, G₂, A₃ and B₃ examples with equal or unequal
+weights. Direct standard-basis multiplication also checks the rank-two
+pairings. A non-involution in A₂ distinguishes the literal native label
+from the inverse-word trace-dual label.
+
+All four basis families undergo exact coordinate round trips with
+rational coefficients and extra Laurent variables in both ambient
+normalizations. Other checks cover upper pivot order, transported frames,
+products with independent weights, the unit group and a single-term
+longest-index E₈ dual without enumeration.
+
+`test/hecke-trace.test.ts` independently compares all 144 pairings of
+the G₂ standard basis under each of three parameter choices, including
+independent polynomial roots and degenerate specializations.
+Linearity, symmetry and parent identity are checked explicitly.
+The [source notes](provenance.md#dd-dual-bases-and-canonical-trace)
+and [proof](hecke-kl.md#canonical-trace-and-native-dual-labels)
+record the normalization.
+
 ## Kazhdan–Lusztig cells and preorders
 
 `hecke-cells.json` pins the same MIT reference revision and coefficient dependency

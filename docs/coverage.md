@@ -51,9 +51,11 @@ commuting product. The complete enumeration uses the existing configurable
 `allwords` budget.
 
 The [KL polynomial and conversion API](hecke-kl.md) gives exact ordinary
-P(y,w), normalized unequal-weight coefficients, both C/C′ bases and sparse
+P(y,w), normalized unequal-weight coefficients, C/C′/D/D′ bases and sparse
 triangular conversions. Single-standard-term inversion retains its
 explicit Laurent-unit domain.
+The canonical trace and inverse-word dual accessor specify the exact
+trace-duality normalization, including non-involution labels.
 
 The [left-cell quotient](hecke-cells.md) provides ordered matrices,
 element and written-word traces, and certified generic character
