@@ -123,17 +123,31 @@ The existing Harish–Chandra and Lusztig maps operate on finite reductive
 characters. They do not supply the ordinary Weyl subgroup operations in this
 table. Internal Weyl and family Fourier matrices serve their own algorithms.
 
+## Reflection-subgroup normalizers
+
+[`weylSubgroupNormalizer` and `weylNormalizer`](weyl-normalizers.md)
+supply exact normalizer and quotient orders, based complement generators,
+faithful ambient root actions, split factorization and source-word conjugation.
+Parabolics use standard-subset galleries and Schreier point-stabilizer chains;
+nonparabolic inputs use bounded conjugate-subsystem orbits. Ambient components
+are factored independently. No ambient Weyl-group scan is required.
+
+The complement is determined by the embedded simple base; its diagram action
+can have a kernel. This operation does not automatically present every quotient
+as a reflection group. Pinned `relative_group` has a stronger distinguished-
+subset hypothesis, and existing `twistings` keeps its separate finite limits.
+General nonreflection normalizers and normalizers in larger diagram-extension
+groups remain outside this facade.
+
 ## Ordered remaining work
 
-1. Assess a general Weyl subgroup normalizer facade. Existing relative
-   Weyl computations inside finite reductive algorithms are narrower.
-2. Assess general table-fusion searches, nonreflection subgroup embeddings
+1. Assess general table-fusion searches, nonreflection subgroup embeddings
    and compatible coset fusion/twistings beyond the certified ordinary
    [root-reflection interface](weyl-fusion.md). These need additional
    constraints or explicit faithfulness and action certificates.
-3. Extend coefficient fields and, where possible, the five direct F₄ models
+2. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
-4. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
+3. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
    Characters and indexed models now use the existing leading vectors and
    bounded phi_1 inversion. Full F₄ word cells and models remain unverified;
    higher-rank unequal cases still need certificates. Generic phi inversion,

@@ -19,7 +19,7 @@ export async function weylClassFusion(
     import('./Embedding.js'),
     import('./ClassFusion.js'),
   ]);
-  return new EmbeddedFusion(source, target, fusionEmbedding(source, target, roots));
+  return new EmbeddedFusion(source, target, fusionEmbedding(source.group, target.group, roots));
 }
 
 /**
@@ -38,28 +38,11 @@ export async function weylSubgroupFusion(
   if ('length' in input) {
     selection = Object.freeze(Array.from(input));
   }
-  const [{ Coxeter }, { rootSubsystem }, { RootDatumSubcoset }, { equalMatrices }] =
-    await Promise.all([
-      import('../../../coxeter/Coxeter.js'),
-      import('../../../rootdata/RootSubsystem.js'),
-      import('../../../rootdata/RootDatumSubcoset.js'),
-      import('../../../algebra/Matrix.js'),
-    ]);
-  let roots: readonly number[], cartan: readonly (readonly number[])[];
-  if (selection instanceof RootDatumSubcoset) {
-    if (
-      !equalMatrices(selection.parent.W.cartan, target.group.cartan) ||
-      !equalMatrices(selection.parent.W.rootdec, target.group.datum.rootdec)
-    ) {
-      throw new RangeError('The embedded subsystem parent must match the target based root system');
-    }
-    roots = selection.simpleRootIndices;
-    cartan = selection.W.cartan;
-  } else {
-    const subsystem = rootSubsystem(target.group.datum, selection);
-    roots = subsystem.simpleRootIndices;
-    cartan = subsystem.W.cartan;
-  }
-  const source = await weylCharacterTable(new Coxeter(cartan));
-  return weylClassFusion(source, target, roots);
+  const [{ subgroupEmbedding }, { EmbeddedFusion }] = await Promise.all([
+    import('./Embedding.js'),
+    import('./ClassFusion.js'),
+  ]);
+  const data = subgroupEmbedding(target.group, selection),
+    source = await weylCharacterTable(data.group);
+  return new EmbeddedFusion(source, target, data.embedding);
 }

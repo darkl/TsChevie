@@ -34,3 +34,12 @@ export type {
   WeylCosetPower,
   WeylCosetPowerMap,
 } from './cosets/tables/Types.js';
+
+export { weylNormalizer, weylSubgroupNormalizer } from './normalizers/Factory.js';
+export type {
+  WeylNormalizer,
+  WeylNormalizerOptions,
+  WeylNormalizerElement,
+  WeylNormalizerFactorization,
+  WeylStandardParabolic,
+} from './normalizers/Types.js';

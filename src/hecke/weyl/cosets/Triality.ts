@@ -42,7 +42,11 @@ export async function trialityLocal(factor: CosetFactor, theta: Word): Promise<L
   frame.forEach((s, j) => {
     images[s] = subsystem.simpleRootIndices[sf[j]];
   });
-  const fusion = new EmbeddedFusion(source, target, fusionEmbedding(source, target, images));
+  const fusion = new EmbeddedFusion(
+    source,
+    target,
+    fusionEmbedding(source.group, target.group, images),
+  );
   // Solve B M = theta(B) in the faithful reflection space; certify M in W(F4).
   const basis = images.map((r) => G.roots[r]);
   const transform = rationalMultiply(

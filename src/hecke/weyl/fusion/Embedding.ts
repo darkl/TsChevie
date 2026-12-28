@@ -1,6 +1,9 @@
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { reflectionWord } from '../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import type { WeylCharacterTable } from '../Types.js';
+import { Coxeter } from '../../../coxeter/Coxeter.js';
+import { equalMatrices } from '../../../algebra/Matrix.js';
+import { rootSubsystem } from '../../../rootdata/RootSubsystem.js';
+import { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
 
 export interface FusionEmbedding {
   readonly simpleRootImages: readonly number[];
@@ -12,14 +15,8 @@ export interface FusionEmbedding {
 /** Equal paired Cartan matrices identify the faithful reflection actions
  * on the image span. Verify the full intertwining map on roots by generator
  * orbits as well. No Weyl elements or class catalogs are enumerated. */
-export function fusionEmbedding(
-  source: WeylCharacterTable,
-  target: WeylCharacterTable,
-  roots: readonly number[],
-): FusionEmbedding {
-  const H = source.group,
-    G = target.group,
-    W = G.datum;
+export function fusionEmbedding(H: Coxeter, G: Coxeter, roots: readonly number[]): FusionEmbedding {
+  const W = G.datum;
   if (roots.length !== H.rank.length) {
     throw new RangeError('Supply one target root per source simple generator');
   }
@@ -67,11 +64,11 @@ export function fusionEmbedding(
   if (queue.length !== H.roots.length || new Set(images).size !== images.length) {
     throw new RangeError('The proposed root action is not an injective subsystem embedding');
   }
-  if (target.order % source.order !== 0n) {
+  if (G.orderBigInt % H.orderBigInt !== 0n) {
     throw new Error('A certified Weyl subgroup order must divide its parent order');
   }
   let inverseGenerators: readonly Word[] | undefined;
-  if (source.order === target.order) {
+  if (H.orderBigInt === G.orderBigInt) {
     inverseGenerators = Object.freeze(
       G.rank.map((s) => {
         const r = images.indexOf(s);
@@ -88,4 +85,28 @@ export function fusionEmbedding(
     generatorImages,
     inverseGenerators,
   });
+}
+
+/** Derive the existing canonical paired subgroup without loading any tables. */
+export function subgroupEmbedding(
+  target: Coxeter,
+  input: readonly number[] | RootDatumSubcoset,
+): { readonly group: Coxeter; readonly embedding: FusionEmbedding } {
+  let roots: readonly number[], cartan: readonly (readonly number[])[];
+  if (input instanceof RootDatumSubcoset) {
+    if (
+      !equalMatrices(input.parent.W.cartan, target.cartan) ||
+      !equalMatrices(input.parent.W.rootdec, target.datum.rootdec)
+    ) {
+      throw new RangeError('The embedded subsystem parent must match the target based root system');
+    }
+    roots = input.simpleRootIndices;
+    cartan = input.W.cartan;
+  } else {
+    const subsystem = rootSubsystem(target.datum, input);
+    roots = subsystem.simpleRootIndices;
+    cartan = subsystem.W.cartan;
+  }
+  const group = new Coxeter(cartan);
+  return { group, embedding: fusionEmbedding(group, target, roots) };
 }

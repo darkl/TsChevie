@@ -1764,6 +1764,38 @@ The [guide](weyl-fusion.md#restriction-induction-and-cost) proves the weighting
 and Frobenius reciprocity. These operations do not extend the domain to generic
 Hecke conjugacy or to preferred coset character extensions.
 
+## Reflection-subgroup normalizers
+
+The [normalizer facade](weyl-normalizers.md) follows the actual pinned
+[`normalizer` definition in PermRoot.jl, lines 1715–1733](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/PermRoot.jl#L1715-L1733):
+stabilize the subgroup's reflections. Its full root subsystem gives the
+equivalent set action for finite real reflection groups.
+
+Parabolic generators use the
+[standard-parabolic category in CoxGroups.jl, lines 665–691](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/CoxGroups.jl#L665-L691),
+with arrows w*J w*(J∪{s}) in written row-action order and Schreier loops
+for its vertex stabilizer. This is the finite parabolic groupoid
+construction associated with Howlett's normalizer theorem
+(R. B. Howlett, “Normalizers of parabolic subgroups of reflection groups”,
+J. London Math. Soc. (2) 21 (1980), 62–80).
+The [guide](weyl-normalizers.md#parabolic-algorithm) explains the gallery
+argument and the exact point-stabilizer order calculation.
+The generic nonparabolic path instead applies ordinary Schreier
+orbit–stabilizer directly to root sets. Neither enumerates ambient W.
+
+The [stronger relative_group API in Eigenspaces.jl, lines 394–448](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Eigenspaces.jl#L394-L448)
+requires a distinguished subset for its relative Coxeter presentation.
+The new facade does not infer such a presentation for an arbitrary quotient.
+The chamber-stabilizer complement uses the existing attributed positive-base
+descent. It preserves actions invisible on the subgroup roots, and its
+normalization is relative to the actual chosen base.
+
+Exact normalizer orders and split preferred root actions reuse the unchanged
+21-case pinned `twistings.json` source inventory. Independent small root-set
+stabilizers, ordered D fork actions and large structural cases are distinguished
+in the [validation inventory](oracles.md#reflection-subgroup-normalizer-checks).
+No new Julia output is fitted or assumed.
+
 ## Asymptotic algebra and leading characters
 
 The [asymptotic facade](hecke-asymptotic.md) uses the existing weighted

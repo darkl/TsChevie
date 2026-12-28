@@ -234,6 +234,20 @@ requested. Restriction and induction return ordinary rational class
 functions; they do not load unrelated family catalogs or coset tables.
 See the [ordinary Weyl guide](weyl-characters.md) for labels and domains.
 
+## Reflection-subgroup normalizers
+
+`hecke/weyl/normalizers/` shares the paired embedding and subsystem
+construction in `fusion/Embedding.ts`; no character values are loaded.
+`Parabolic.ts` uses an integral annihilator and dominant-face descent,
+then the standard-parabolic category. `PermutationWork.ts` supplies
+the common orbit/work bounds and exact Schreier order chain.
+`SubsystemOrbit.ts` computes general root-set stabilizers through their
+conjugate-subsystem orbits. `Construction.ts` factors ambient components
+before either algorithm. `Normalizer.ts` retains full root actions,
+based complements, split factorization and source-word conjugation.
+The [guide](weyl-normalizers.md) explains the independent bounds and
+the kernel of the action on the subsystem diagram.
+
 ## Weyl and Hecke cosets
 
 `hecke/weyl/cosets/` decomposes based diagram actions into component cycles
