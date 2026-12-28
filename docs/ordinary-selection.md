@@ -918,10 +918,18 @@ the [diagonal action](half-spin-classes.md#diagonal-action-on-the-image)
 and the pullback by the standard nonsquare similitude. See
 Proposition 7.7 and Corollary 7.8 in `papers/odd/spin/spin.pdf`.
 
-When the covering kernel acts trivially, a mixed word can also
-have a nonempty triangular seed. The selector uses the ordered
-frame on each seed and the same regular plane on every added
-summand. It constructs [the chain subgroup](mixed-spin.md#later-primitive-signs)
+With a nonempty triangular seed the residual lift stays fixed
+while the added planes are permuted. A volume translate uses
+the translated lift. The opposite position reverses the family
+on an enlarged empty end and contributes the covering character
+on the kernel. This includes the regular residual three-space
+in odd dimension. On the second primitive pattern of a faithful
+D return, complete the flag with the scaled primitive forms.
+The selector uses [the ordered diagonal action](spin-assembly.md#matching-unequal-nonsquare-returns)
+on the result. See Propositions 8.5 and 8.6 in `papers/odd/spin/spin.pdf`.
+
+For a mixed vector word the selector also constructs
+[the chain subgroup](mixed-spin.md#later-primitive-signs)
 from the two lists of lengths, keeping the two occurrences of
 any common length distinct. The symbolic expression retains the
 ordinary sum, lower terms and leading coefficient for the finite
@@ -929,9 +937,8 @@ integrality test at specialization.
 
 Use `spin.leviFrame: 'external'` to request the individual Levi
 comparisons for other origins. Explicit signs and compatible
-geometry take precedence over a default. A larger faithful residual
-seed or a residual system on the nonlifting coset can still require
-a transported trace.
+geometry take precedence over a default. A residual system on
+the nonlifting coset can still require a transported trace.
 Keep the actual lift and spinor of the class in the selected frame.
 
 ### Maximal two-plane flags
@@ -1124,7 +1131,7 @@ maximal isotropic space as `reference`. For multiplier $\mu$, scaling
 this space by $\mu$ and fixing an isotropic complement gives $h_0$.
 Changing the complement changes $h_0$ by a unipotent isometry. The
 spinor sign of $hh_0^{-1}$ is therefore $(-1)^j$ independently of this
-choice. The selector [computes the pure defect-zero case directly](spin-assembly.md#matching-unequal-nonsquare-returns).
+choice. The selector [computes the cocycle in its own ordered frame](spin-assembly.md#matching-unequal-nonsquare-returns).
 
 In dimensions divisible by four, if the spinor comparison is unique,
 the input can instead be the two Jordan operators with `first` for a

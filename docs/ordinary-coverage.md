@@ -154,6 +154,16 @@ normalization fixes the signs of the $q^2/2$ coefficients. The split
 singleton disappears at $q=2$. At $q=4$ the scalar and the
 two-centre coordinates give different third roots of unity.
 
+For the faithful residual three-space, `ordinary-spin-residual.test.ts`
+checks both lifts over $(3),(2,2)$ in each odd residue modulo eight.
+At three the eight Spin₇ rows of degrees 560, 1456, 13104 and 15120
+match CTblLib 1.3.11, `ctoorth1.tbl`, projective rows 3, 2, 5, 6, 19,
+20, 22 and 23 of `O7(3)` on columns 38, 39, 47, 48, 28, 29 and 32.
+One choice of generators and lifts serves for the entire block.
+Columns 69 and 71 of `2.O7(3)` square to 39 and 41, over 28 and 29.
+The same test checks the scaled empty end in D₅ and the unequal
+return on both half-spin lattices in D₄ using the symbolic formulas.
+
 For the mixed primitive $(d,k)=(3,1)$ in Ω₁₁, `ordinary-spin-frames.test.ts`
 checks the lower signed terms and the ordinary sum on the starting
 class, then applies the algebraic integrality test in all four
@@ -203,11 +213,11 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
    maximal frame can instead use one operator, as for the Spin₉
    split marks. [Returning planes](ordinary-selection.md#returning-planes)
    have common cut origins, automatic end signs and regular traces
-   when at most one residual dimension remains. Mixed vector rows
-   also use the ordered triangular seeds and [chain subgroup](mixed-spin.md#later-primitive-signs).
-   A larger faithful residual system, a residual trace on the
-   nonlifting coset and some diagonal cocycles can still require
-   separate comparisons.
+   in the ordered residual frame. Mixed vector rows
+   also use the [chain subgroup](mixed-spin.md#later-primitive-signs).
+   Faithful unequal D pairs carry their [native diagonal index](spin-assembly.md#matching-unequal-nonsquare-returns).
+   A residual trace on the nonlifting coset can still require
+   a separate comparison.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also

@@ -75,16 +75,19 @@ export function splitCompletions(
   const chains = new Map<SignedSpinFixed, ReturnType<typeof chainFlagModel>>();
   return {
     q,
-    mark(flag: PairedSpinFlag, subgroup?: readonly SignedSpinFixed[]) {
+    mark(flag: PairedSpinFlag, subgroup?: readonly SignedSpinFixed[], current?: SignedSpinFixed) {
       const model = models.get(flag.primary);
       if (model && subgroup === undefined) {
+        if (current && model.block.signs.join() !== current.signs.join()) {
+          throw new RangeError('Use a comparison for the scaled primary of this diagonal pullback');
+        }
         used.add(flag.primary);
         return model.complete(flag.columns);
       }
       if (flagFrame === 'external') {
         return;
       }
-      let target = fixed.get(flag.primary);
+      let target = current ?? fixed.get(flag.primary);
       let qMod8 = residue;
       if (subgroup !== undefined) {
         target = subgroup[flag.primary];

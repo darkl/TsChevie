@@ -137,7 +137,10 @@ export function describe(
 ): SpinSelectionMark {
   const { source, coveringSign } = f;
   if (source.kind === 'paired') {
-    const { label } = source;
+    let { label } = source;
+    if (source.orderedCocycle !== undefined) {
+      label = { ...label, diagonalCocycle: source.orderedCocycle };
+    }
     const [a, b] = label.symbol;
     const pair = Math.floor(member / 2),
       spinor = (1 - 2 * (member % 2)) as 1 | -1;

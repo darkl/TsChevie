@@ -38,6 +38,16 @@ export function tensorFrame(
     // primary factors all identify with J₂ tensor the identity.
     cut: 1 as const,
     pullback,
+    // The ordered seed is kept pointwise on twisting the added
+    // planes. On a translated assignment take its volume translate,
+    // already evaluated by the central character in the word.
+    seed(opposite: boolean): PairedSpinTransport {
+      let family: Sign = 1;
+      if (opposite) {
+        family = -1;
+      }
+      return { sign: 1, positiveFamily: family, negativeFamily: family };
+    },
     regular(end: Sign, opposite: boolean, test?: MixedSpinTest): PairedSpinTransport {
       const primary = test?.primary ?? image?.projection.primary;
       if (!primary) {

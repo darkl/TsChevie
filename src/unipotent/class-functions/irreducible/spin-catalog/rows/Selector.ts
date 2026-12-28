@@ -21,6 +21,7 @@ import {
   type SpinCentralCondition,
   type VolumeFormula,
 } from '../../spin-central/SpinConditions.js';
+import { orderedReturnCocycle } from '../../spin-central/ReturnAction.js';
 import { packetCentre } from '../../spin-central/SpinOrbits.js';
 import {
   exchangeSpectrum,
@@ -53,6 +54,8 @@ export type SpinCharacterSource =
   | {
       readonly kind: 'paired';
       readonly label: SignedSpinPacketLabel;
+      /** Unscaled h for the native ordered chains, before any external comparison. */
+      readonly orderedCocycle?: 0 | 1;
       readonly centre: SpinCentralCharacter;
     }
   | (OrdinaryChart & {
@@ -148,6 +151,10 @@ function select(
     const label = { symbol: first.rows, coveringSign, ...end, blocks, exceptional };
     const { order, volume, factors } = exchangeSpectrum(label, residue);
     const centre = packetCentre(order, volume);
+    if ('diagonal' in order && !order.equal) {
+      const orderedCocycle = orderedReturnCocycle(order);
+      return { factors, source: { kind: 'paired', label, centre, orderedCocycle } };
+    }
     return { factors, source: { kind: 'paired', label, centre } };
   }
 

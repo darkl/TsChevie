@@ -37,7 +37,9 @@ const one = new Polynomial([1]);
 export interface MixedComparisons<P> {
   transportTuple(tuple: MixedSpinPosition<P>): PairedSpinTransport;
   readonly complete: NonNullable<MixedSpinPoint['complete']>;
-  readonly completeVacuum: NonNullable<MixedSpinPoint['completeVacuum']>;
+  /** A diagonal pullback can change the primitive signs of the
+   * vacant primary. Complete its flag on the current form. */
+  completeVacuum(flag: PairedSpinFlag, block?: SignedSpinFixed): { spinor: Sign; family: Sign };
 }
 
 /** Shared numeric and symbolic marks in the prescribed eigenvalue frame. */
@@ -161,7 +163,7 @@ function assignment<P>(
           if (point.comparisons === undefined) {
             throw new RangeError('Supply the proper completion and family for the empty seed');
           }
-          return point.comparisons.completeVacuum(flag);
+          return point.comparisons.completeVacuum(flag, block);
         },
       },
       count,

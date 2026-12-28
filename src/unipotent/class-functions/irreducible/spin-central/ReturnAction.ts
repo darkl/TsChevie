@@ -1,5 +1,25 @@
+import { initialRank } from '../mixed/MixedSpinOrder.js';
 import type { ReturnShape } from '../orthogonal-return/OrthogonalReturnOrder.js';
 import type { Sign } from '../signed/SignedSpinTypes.js';
+
+/** Compare the unscaled h of (32.2) with the V₀ reference. On a
+ * positive-defect seed take h of cocycle V₀, possible since the
+ * two primitive patterns have disjoint supports. At defect zero
+ * use the stabilizing component on the initial orientation.
+ * Each c or x plane changes the cocycle by z. The free scalar
+ * tori extend the residual volume without a change of index. */
+export function orderedReturnCocycle(order: ReturnShape): 0 | 1 {
+  const { firstIndex, symbol, relativeRank, sector, volume } = order;
+  const planes = symbol.rank - initialRank(firstIndex) + relativeRank;
+  let parity = planes % 2;
+  if (firstIndex === 0 && sector.beta.mul((-1) ** volume).toBigInt() === -1n) {
+    parity = 1 - parity;
+  }
+  if (parity === 0) {
+    return 0;
+  }
+  return 1;
+}
 
 /** Images of the rows (Δ+, Δ−, HΔ+, HΔ−) under pullback by a proper
  * nonsquare similitude. Indices are zero-based in the same packet. */

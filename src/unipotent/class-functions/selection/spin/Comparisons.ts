@@ -1,4 +1,5 @@
 import { geometricSign } from '../transport/Comparisons.js';
+import type { SignedSpinFixed } from '../../irreducible/signed/SignedSpinTypes.js';
 import { triangularFlagSign } from '../transport/ChainFlags.js';
 import type { QuadraticSpinFlag } from '../../irreducible/elliptic/TriangularTargets.js';
 import type { SpinCharacterFamily } from '../../irreducible/spin-catalog/rows/SpinCharacterCatalog.js';
@@ -19,7 +20,7 @@ import type {
 } from '../../irreducible/paired/PairedSpinTypes.js';
 import type { SpinColumn } from './Catalog.js';
 import { splitCompletions } from './Split.js';
-import { tensorFrame } from './Tensor.js';
+import { imageColumn, tensorFrame } from './Tensor.js';
 import { subgroupSpinor } from './Subgroup.js';
 import type {
   ConnectedComparison,
@@ -66,29 +67,6 @@ type Kind = SpinComparisonRequest['kind'];
 type Sign = 1 | -1;
 const signs = [1, -1] as const;
 
-// In the all-positive c word the selected maximal space has end
-// e=β₀κ(−1)^r. Scaling it centralizes the inducing GL Levi. H acts
-// there by +1, hence (32.2) gives (−1)^j=e(−κ(−1))^r=β₀(−1)^r.
-// This argument uses the two formal vacua, with no other returns.
-function vacuumCocycle({ source, dimension }: SpinCharacterFamily): 0 | 1 | undefined {
-  if (source.kind !== 'paired' || !source.centre.volumes) {
-    return;
-  }
-  const { symbol, blocks, exceptional } = source.label;
-  if (
-    symbol[0].length !== symbol[1].length ||
-    (blocks?.length ?? 0) !== 0 ||
-    (exceptional?.length ?? 0) !== 0
-  ) {
-    return;
-  }
-  const beta = source.centre.volumes[0].toBigInt();
-  if (beta * (-1n) ** BigInt(dimension / 4) === -1n) {
-    return 1;
-  }
-  return 0;
-}
-
 /** Resolve only actual contributing positions. A repeated flag uses one answer.
  * The key includes its rational position, with the outer subgroup test when present. */
 export class Comparisons {
@@ -97,6 +75,8 @@ export class Comparisons {
   readonly #source: SpinCharacterFamily;
   readonly #split: ReturnType<typeof splitCompletions>;
   readonly #tensor: ReturnType<typeof tensorFrame>;
+  readonly #diagonal: 0 | 1 | undefined;
+  readonly #scaledSpinor: Sign | undefined;
   #fieldSize: bigint | undefined;
   constructor(
     source: SpinCharacterFamily,
@@ -107,6 +87,21 @@ export class Comparisons {
     this.#source = source;
     this.#split = splitCompletions(column, source.residue, input, alternateMinus);
     this.#tensor = tensorFrame(column, source.coveringSign, input.leviFrame);
+    const image = imageColumn(column);
+    const data = source.source;
+    if (image && data.kind === 'paired' && data.orderedCocycle !== undefined) {
+      const { symbol, blocks, exceptional } = data.label;
+      const positive = symbol[0].length !== symbol[1].length;
+      const vacuum = !positive && (blocks?.length ?? 0) === 0 && (exceptional?.length ?? 0) === 0;
+      if (this.#tensor || vacuum) {
+        this.#diagonal = data.orderedCocycle;
+      }
+      if (this.#tensor && positive) {
+        // The second class origin is the inverse V₀ translate.
+        // The h used for HΔ can differ by a nonsquare spinor.
+        this.#scaledSpinor = (image.marks.spinor * (-1) ** data.orderedCocycle) as Sign;
+      }
+    }
     this.#fieldSize = this.#split.q;
     for (const key of Object.keys(input)) {
       if (
@@ -239,8 +234,13 @@ export class Comparisons {
     return this.#select('flag-spinor', position, signs, sign);
   }
 
-  #flag(position: unknown, flag: PairedSpinFlag, subgroup?: MixedSpinTest) {
-    const mark = this.#split.mark(flag, subgroup?.primary);
+  #flag(
+    position: unknown,
+    flag: PairedSpinFlag,
+    subgroup?: MixedSpinTest,
+    current?: SignedSpinFixed,
+  ) {
+    const mark = this.#split.mark(flag, subgroup?.primary, current);
     const sign = this.#select('flag-spinor', position, signs, mark?.spinor);
     const family = () => this.#select('flag-family', position, signs, mark?.family);
     return {
@@ -293,15 +293,17 @@ export class Comparisons {
     seeded: boolean = false,
   ): PairedSpinTransport {
     let mark: PairedSpinTransport | undefined;
-    // A vector packet uses the two ordered triangular origins.
-    // Faithful residual systems can have a separate scalar.
-    const vectorSeed = seeded && this.#source.coveringSign === 1;
-    if (this.#planes(degrees) || vectorSeed) {
+    // A nonempty seed fixes the lift on its negative space. On the
+    // empty side the opposite placement reverses the family. Its
+    // central sign is already in the covering-position coefficient.
+    if (seeded) {
+      mark = this.#tensor?.seed(opposite);
+    } else if (this.#planes(degrees)) {
       mark = this.#tensor?.regular(end, opposite, subgroup);
     }
     const select = (kind: Kind, preset?: Sign) => this.#select(kind, data, signs, preset);
     return {
-      sign: this.#transport(data, degrees, mark?.sign, vectorSeed),
+      sign: this.#transport(data, degrees, mark?.sign, seeded),
       get positiveFamily() {
         return select('positive-family', mark?.positiveFamily);
       },
@@ -327,13 +329,14 @@ export class Comparisons {
           tuple.end === undefined,
         ),
       complete: (flag) => this.#triangular({ subgroup, triangular: flag }, flag),
-      completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }, flag, subgroup),
+      completeVacuum: (flag, block) =>
+        this.#flag({ subgroup, vacuum: flag }, flag, subgroup, block),
     };
   }
 
   /** All placements are indexed in the native symbolic four-set frame. */
   image(): NonNullable<HalfSpinRowMarks['image']> {
-    const { conjugateSpinor, conjugateLift } = this.#choices;
+    const { conjugateSpinor = this.#scaledSpinor, conjugateLift } = this.#choices;
     return {
       ...(conjugateSpinor !== undefined && { conjugateSpinor }),
       ...(conjugateLift !== undefined && { conjugateLift }),
@@ -363,19 +366,23 @@ export class Comparisons {
             tuple.twist.cycles.map((c) => c.degree),
             tuple.opposite,
             end,
+            undefined,
+            this.#source.dimension % 4 === 3,
           ),
       },
       staircaseTransport: (tuple) =>
-        this.#transport({ staircase: tuple }, [
-          ...this.#cycles(tuple.primaries, tuple.sourceCycles),
-          ...tuple.cycles.flat(),
-        ]),
+        this.#transport(
+          { staircase: tuple },
+          [...this.#cycles(tuple.primaries, tuple.sourceCycles), ...tuple.cycles.flat()],
+          1,
+          true,
+        ),
     };
   }
 
   /** The pullback action for two unequal pairs is independent of the central kernel. */
   diagonal(): 0 | 1 {
-    const intrinsic = vacuumCocycle(this.#source);
+    const intrinsic = this.#diagonal;
     const value = this.#select(
       'diagonal-cocycle',
       {},
@@ -383,7 +390,7 @@ export class Comparisons {
       this.#choices.diagonalCocycle ?? intrinsic,
     );
     if (intrinsic !== undefined && value !== intrinsic) {
-      throw new RangeError('The diagonal cocycle disagrees with the formal vacuum');
+      throw new RangeError('The diagonal cocycle disagrees with the ordered inducing frame');
     }
     return value;
   }

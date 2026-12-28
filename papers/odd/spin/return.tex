@@ -834,3 +834,178 @@ as above. Thus normalization by the distinguished
 row gives exactly the displayed ratios by orthogonal
 expansion. At $m=0$ the starting value is used directly.
 \end{proof}
+
+\subsection{Comparisons on a nonempty seed}\label{sec:seed-transport}
+
+The sum in \eqref{eq:pos} compares an actual inducing tuple with
+the references for the local Green functions. A comparison made
+independently at each scalar position would leave many apparent
+choices of sign, especially on the faithful rows. We specify a
+common convention. We use $V_0$ in the ordered coordinates of
+Corollary~\ref{cor:tensor-diagonal} and $V_1=zV_0$, allowing
+$V_0^2=z$ in odd rank. The origin of a difference fixes its order.
+
+\begin{prop}\label{prop:seed-transport}
+In odd characteristic use the two terminal indices
+of \eqref{eq:mix-match}, with $i>0$, and the actual covering
+character $\omega$. Use the ordered chain frames of
+Section~\ref{sec:chain-frame}, the lifted block scalars of
+Section~\ref{sec:ind} and the following residual references.
+\begin{enumerate}
+\item In B put the odd space first on the positive eigenvalue,
+using primitive signs $1,\omega$ on the positive and negative
+spaces in the square determinant model. Use one marked lift
+of the negative volume. This includes the regular residual
+three-space, with the regular pinning of \eqref{eq:gr-block}.
+\item In D with $\omega=-1$ put the larger seed at the positive
+eigenvalue with primitive signs $1,-1$. On interchanging the
+eigenvalues take the actual volume translate, retaining the
+primitive forms. For equal indices take the two origins related
+by the diagonal action of cocycle $V_0$. For unequal indices
+use the inverse of that action to define the origin with the
+larger primitive sign negative.
+\item In D with $\omega=1$ the even projection uses the positive
+primitive signs. For a single pure orientation use
+\eqref{eq:core-mark} on the two patterns.
+\end{enumerate}
+In these conventions the extra transported scalar is one.
+Keep the residual value, including the volume or diagonal scalar,
+the scalar characters on the blocks, the regular traces and the
+local flag comparisons. If one seed is empty but its space is
+occupied, its first family is positive and the second negative.
+The second position has the additional factor $\omega$.
+\end{prop}
+
+\begin{proof}
+First cut each sign space in the frame of
+Proposition~\ref{prop:chain-frame}. Its charge
+$c=\#P-\#N$ fixes the index $2|c|-[c>0]$, also for charge
+zero. The ordered half and the unpaired middle lines identify
+the space, modulo the unipotent radical, with the triangular
+space and the indicated number of extra hyperbolic pairs.
+Group the latter by twos. Their orders can be changed by
+permutations of whole two-planes, of determinant one on the
+half. All the added planes, including the linear and unitary
+summands, can now use the common model $U\otimes D$ of
+Proposition~\ref{prop:tensorframe}, perpendicular to the
+two seeds. Thus there is one origin for the class before
+choosing a word. The charge and the dimension recover the
+residual spaces, independently of which cycles occupy them.
+
+The scalar permutations and their Lang corrections lie in
+$\Sp(D)$, which lifts to spin and fixes both seeds pointwise.
+The lifted scalar torus on a pair has determinant root $a$
+at $aI_2$. In particular its value at $-1$ is the volume
+in the ordered half. Equivalently the spin half determinant
+of the two logarithms $b,b$ is $b$. Inversion and reduction
+on this doubled list introduce no further sign. The product
+with the chosen residual lift gives the reference at every
+scalar position. Changing a proper completion on a nonempty
+seed by one chain reversal corrects the determinant as in
+Proposition~\ref{prop:chain-frame}. The remaining ambiguity
+uses an even number of chain reversals. By \eqref{eq:joint-sign}
+their spinor character times the covering character on the
+change of lift equals one.
+
+In B the odd positive space has primitive sign one on the
+support, since the paired and negative determinants are square.
+In D with unequal seeds the larger space on the first line
+of \eqref{eq:nr-start} has primitive sign one, including after
+volume translation. Consequently a restoring square reflection
+can be taken there. It changes the negative volume by $z$
+exactly when that space is negative. This accounts for the
+restoring factor $\nu(w)\kappa(-1)^l$ on the translated
+assignment. In case of an enlarged empty seed reflect also in
+a square line of the enlarged space. The two reflections
+together are proper with spinor one. They reverse the empty
+end and the negative volume, giving exactly the stated second
+term. The calculation of the flag on that end must use the
+primitive form \emph{after} any diagonal pullback.
+
+For clarity about the lift convention, $V_0$ adds a half turn
+to every coordinate. Reducing the old negative coordinates
+to zero changes the lift by $z^{\dim W_-/2}$ in the ordered
+frame, with $W_-$ the old negative space. Free multiplicities
+are even on the support. On the residual assignment this
+exponent is $T_j/2$ modulo two. When both seeds are nonempty,
+a reversal of one chain on each side changes the negative
+lift by $z$ and the spinor by $\omega$. Thus the translated
+reference can equally be recorded with the reduced lift by
+using this adjustment of the proper frame. For $j=0$ the
+exponent is even. When $i=j$ and $\omega=-1$, the two rules
+agree on the mark since the component value on $V_0$ is
+the central value there, as computed below. In all cases the
+comparison with an independently specified Clifford element
+still uses its actual lift and proper spinor. This proves the
+assertion.
+\end{proof}
+
+\subsection{The diagonal class of a return}\label{sec:ordered-diagonal}
+
+At unequal orthogonal rows the two possible matchings on a
+half-spin image have the same degree. We can distinguish them
+before choosing an element. Let $\omega=-1$ in type D and
+use the notation of \eqref{eq:nr-h}. Write $\beta_0$ for
+the central value on $V_0$ of the $c,x$ part alone, omitting
+all free factors. At positive defect choose the initial $h$
+of cocycle $V_0$ on the residual space. This is an ordering
+choice, possible by Lang's theorem and the disjoint supports
+in \eqref{eq:nr-start}. At defect zero retain the order
+specified by the two symbol rows.
+
+\begin{prop}\label{prop:ordered-diagonal}
+For the unscaled $h$ in \eqref{eq:nr-h} write its cocycle as
+$V_b$. In the preceding frame
+\[
+ (-1)^b=(-1)^{l+m}
+ \begin{cases}
+       \beta_0&d=0,\\
+       1&d>0.
+ \end{cases}
+\]
+An additional free selection in its ordered Levi leaves $b$
+unchanged. In particular pullback by the diagonal class of
+$V_\rho$ takes the two differences in order to
+\[
+  (-1)^{b+\rho}(-\kappa(-1))^l(-1)^m
+                 \bigl(H\Delta,(-1)^a\Delta\bigr).
+\]
+\end{prop}
+
+\begin{proof}
+At defect zero the starting orientation has central value
+$\beta_0$, since each $K$ preserves the sector. At a positive
+core $a_0=T_k$ is even. In the first orientation with $a_0$
+coordinates $1/4$, the negator inverts them all. Pairing its
+difference with the half weight gives $(-1)^{a_0/2}$.
+The Frobenius difference has sum
+$a_0(-\kappa(-1)q-1)/4$, of the same parity. Reversal of
+one coordinate reverses both signs. Thus \eqref{eq:core-mark}
+has eigenvalue $\beta_0$ at $V_0$. To make $h$ act positively
+one must take the initial index with $(-1)^b=\beta_0$.
+The two formal vacua give exactly the same rule by their
+reflection convention.
+
+On an inserted four-space write $h=A\otimes 1$ with $\det A$
+the common nonsquare multiplier. After dividing by a square
+root of the multiplier this lies in the plane $\SL_2$.
+Its lift has Lang discrepancy equal to the image of $-I$
+of that $\SL_2$. On the chosen isotropic two-plane the
+determinant is identically one, so the lifted half determinant
+is one. The ordered volume has half determinant $-1$ there.
+Thus this discrepancy is $z$ times the ordered volume. The
+multiplicity twists commute with the plane group, also on
+lifting since these groups are connected. Every added letter
+therefore contributes one to the index, explaining $l+m$.
+The restoring reflections in the $K$ already occur in the
+commutation calculation of \eqref{eq:nr-h}.
+
+For a free selection the lifted scalar torus contains its
+ordered volume, as in Section~\ref{sec:assembly}. Lang in
+that torus gives the extension of the diagonal representative
+with just this volume discrepancy. It centralizes the whole
+free Levi, contributing no sign on its ordered difference.
+The volume indices consequently add with free index zero.
+Finally changing the cocycle by $z$ acts by minus on both
+differences. Apply \eqref{eq:nr-h} and $H^2=(-1)^a$.
+\end{proof}
