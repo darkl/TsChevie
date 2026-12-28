@@ -13,6 +13,8 @@ import {
   heckeIntegers as numbers,
   heckeIntegerRows as matrix,
   heckeStrings as strings,
+  heckePolynomialRows,
+  type HeckeLiteralPolynomial,
   sourceCyclotomic as cyclotomic,
 } from './oracles/HeckeLiteralSource.ts';
 assert(
@@ -35,26 +37,10 @@ const classWords = matrix(parseJson(literal(':classwords =>').replaceAll('Int[]'
 const classOrders = numbers(parseJson(literal(':orders=>')));
 const classSizes = numbers(parseJson(literal(':classes=>')));
 const schurModels = matrix(parseJson(literal('chevieset(:E6, :CycPolSchurElements,')));
-interface PolynomialDescriptor {
-  readonly coefficients: readonly string[];
-  readonly valuation: number;
-}
-const descriptors: PolynomialDescriptor[] = [];
-const tableIndices = literal('Vector{Pol{Int64}}').replace(
-  /Pol\(\s*(?:\[([\d,\s-]*)\]\s*(?:,\s*(-?\d+))?)?\s*\)/g,
-  (_whole: string, text: string | undefined, shift: string | undefined): string => {
-    // Pol() is the indeterminate q in Chevie's polynomial library.
-    // Pol([0]) is the zero polynomial.
-    const c = text === undefined ? [0, 1] : numbers(parseJson('[' + text + ']'));
-    const p = new LaurentPolynomial(c.map(BigInt), Number(shift ?? 0));
-    descriptors.push({ coefficients: p.coefficients.map(String), valuation: p.valuation });
-    return String(descriptors.length - 1);
-  },
-);
-assert(/^[\d,\s[\]]+$/.test(tableIndices), 'Unrecognized expression in polynomial matrix');
-const normalized = matrix(parseJson(tableIndices)).map((row) => row.map((i) => descriptors[i]));
+type PolynomialDescriptor = HeckeLiteralPolynomial;
+const normalized = heckePolynomialRows(source, 'Vector{Pol{Int64}}');
 assert.equal(normalized.length, 25);
-assert.equal(descriptors.length, 625);
+assert.equal(normalized.flat().length, 625);
 assert(normalized.every((row) => row.length === 25));
 for (const v of [rowParameters, columnLabels, classWords, classSizes, classOrders, schurModels]) {
   assert.equal(v.length, 25);

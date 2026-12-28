@@ -1,22 +1,7 @@
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { WeylCosetCharacters } from './Types.js';
-import type { CosetContext } from './Context.js';
 import type { WeylCosetTable } from './tables/Types.js';
 
-async function construct(
-  coset: RootDatumCoset,
-): Promise<{ readonly characters: WeylCosetCharacters; readonly context: CosetContext }> {
-  const [{ Coxeter }, { weylCharacterTable }, { cosetContext }, { preferredCharacters }] =
-    await Promise.all([
-      import('../../../coxeter/Coxeter.js'),
-      import('../WeylCharacterTable.js'),
-      import('./Orbits.js'),
-      import('./Characters.js'),
-    ]);
-  const ordinary = await weylCharacterTable(new Coxeter(coset.W.cartan));
-  const context = await cosetContext(coset, ordinary);
-  return { context, characters: preferredCharacters(coset, context) };
-}
 /**
  * Load preferred ordinary extensions of invariant Weyl rows for the normalized
  * diagram action of a root-datum coset. Traces are exact and entrywise; matrices
@@ -24,7 +9,8 @@ async function construct(
  * from the diagram quotient. Unsupported noncrystallographic actions are rejected.
  */
 export async function weylCosetCharacters(coset: RootDatumCoset): Promise<WeylCosetCharacters> {
-  return (await construct(coset)).characters;
+  const { cosetData } = await import('./Data.js');
+  return (await cosetData(coset)).characters;
 }
 /**
  * Load native ordered twisted classes and preferred character rows, with exact
@@ -32,8 +18,9 @@ export async function weylCosetCharacters(coset: RootDatumCoset): Promise<WeylCo
  * and indexed by component cycles; no Cartesian catalog or Weyl group is enumerated.
  */
 export async function weylCosetTable(coset: RootDatumCoset): Promise<WeylCosetTable> {
+  const { cosetData } = await import('./Data.js');
   const [{ context, characters }, { nativeCosetTable }] = await Promise.all([
-    construct(coset),
+    cosetData(coset),
     import('./tables/Table.js'),
   ]);
   return nativeCosetTable(context, characters, weylCosetTable);

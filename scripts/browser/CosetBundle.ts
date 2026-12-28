@@ -52,6 +52,7 @@ export async function checkCosetBundle(consumer: string): Promise<void> {
       ...selected('/coxeter/Coxeter.js'),
       ...selected('/weyl/WeylCharacterTable.js'),
       ...selected('/cosets/Orbits.js'),
+      ...selected('/cosets/Data.js'),
       ...selected('/cosets/Characters.js'),
       ...selected('/weyl/ClassicalFactors.js'),
     ]);

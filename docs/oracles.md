@@ -4989,6 +4989,61 @@ The [guide](weyl-cosets.md) gives exact action and normalization conventions.
 The preferred-extension tests concern ordinary representations; generic
 Hecke coset traces remain separate.
 
+## Generic Hecke coset checks
+
+`test/hecke-coset-source.test.ts` compares every one of the 625
+ordered ²E₆ values with the literal v-polynomials from pinned Chevie.jl
+`a0a6890387c924be4e12cf6857c9ede87456be10`. It checks class words,
+row labels and all preferred a-signs as well. The negative root is
+checked on a selected column for every row. These are exact symbolic
+coefficient comparisons with independently stored source expressions,
+not fresh Julia execution or a claim of a second literature oracle.
+
+Regenerate or check this fixture with:
+
+```sh
+npm run data:hecke-cosets -- --source <pinned-checkout> --check
+```
+
+The extractor verifies the revision and SHA-256 digests of both
+`weyl2e6.jl` and `weyle6.jl`; it accepts only literal polynomial
+vectors and reuses the ordinary E₆ source parser.
+The runtime table does not import this fixture.
+
+The same test compares all native ²D₄ values with the existing separately
+exported Julia B4 oracle at the exact required special-node parameter
+Q=1, leaving the chain parameter q symbolic. All ²D₄/²D₅ entries
+are also compared with the B restriction recursion; those latter checks
+verify plumbing and ordering rather than supply an independent oracle.
+
+`test/hecke-coset-classical.test.ts` checks the three literal ordered
+²A₂ rows on both roots, a nonmonomial common factor, independent
+physical roots in different cycles, the even full-twist normalization
+at Q=−1, and polynomial ²D specializations with zero or repeated roots.
+`test/hecke-coset-models.test.ts` checks every stable A3 row and every
+native D4 row for the standard and an alternate fork transposition:
+quadratic and braid relations, the diagram intertwining relation,
+Phi's finite order, all native matrix-derived coset traces, ordinary
+specialization and underlying character certificates. It also covers
+a transported D₄ frame, unequal B2 parameters in a swapped cycle,
+opposition returns, rank zero, bigint axes and a high-rank degree
+outside the safe matrix-dimension range.
+
+The ²E₆ source test separately compares actual sparse matrices of
+degrees 6 and 20 on selected columns and checks all generator/Phi
+relations in degree 6. These are matrix-derived diagonal sums, not
+table-backed `traceCoset` shortcuts. A B2 example distinguishes
+generic T-word traces on ordinary-conjugate group words and checks
+the reduction budget.
+
+`npm run test:hecke-cosets-package` exercises the installed root,
+Hecke and dedicated coset entries, declaration contracts, a source
+²E₆ value and sparse intertwiners. A separate Node ESM load-hook
+consumer proves that importing the factory and evaluating classical
+²A/²D traces do not load representation dispatchers, graph catalogs
+or exceptional polynomial payloads. This is an import-isolation check;
+it does not remeasure browser bundle sizes.
+
 ## Native Weyl coset table checks
 
 - `test/weyl-coset-axes.test.ts` compares every preferred and odd-cycle D

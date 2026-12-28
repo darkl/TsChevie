@@ -26,7 +26,7 @@ export { evenSignedParameter, evenSignedLabel } from './NativeClassical.js';
  * This homogenizes (q+1)^k chi_A(q^2), q=-a/b, without parameter division.
  * Matching constituent/class indices choose the positive difference.
  */
-function characterEvaluator(
+export function typeDCharacterEvaluator(
   a: Polynomial,
   b: Polynomial,
 ): (character: EvenSignedParameter, cycle: EvenSignedParameter) => Polynomial {
@@ -95,7 +95,7 @@ export function typeDCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
       typeDSchurElement(data.characters[row], algebra.parameters[frame[0]]),
     ),
     ...cachedCharacterValues(data.characters.length, () => {
-      const entry = characterEvaluator(...algebra.parameters[frame[0]]);
+      const entry = typeDCharacterEvaluator(...algebra.parameters[frame[0]]);
       return (i, j) => entry(data.characters[i], data.classes[j]);
     }),
   });

@@ -83,3 +83,40 @@ export function sourceCyclotomic(d: number): LaurentPolynomial {
   cyclotomics.set(d, value);
   return value;
 }
+
+/** Exact coefficient vector with the source's initial variable exponent. */
+export interface HeckeLiteralPolynomial {
+  readonly coefficients: readonly string[];
+  readonly valuation: number;
+}
+/** Read a literal matrix of Pol([...],valuation), without evaluating Julia. */
+export function heckePolynomialRows(
+  source: string,
+  marker: string,
+): readonly (readonly HeckeLiteralPolynomial[])[] {
+  const entries: HeckeLiteralPolynomial[] = [];
+  const encoded = heckeLiteral(source, marker).replace(
+    /Pol\(\s*(?:\[([\d,\s-]*)\]\s*(?:,\s*(-?\d+))?)?\s*\)/g,
+    (_all: string, coefficients: string | undefined, shift: string | undefined): string => {
+      let values: number[] = [0, 1];
+      if (coefficients !== undefined) {
+        const parsed: unknown = JSON.parse('[' + coefficients + ']');
+        values = heckeIntegers(parsed);
+      }
+      const polynomial = new LaurentPolynomial(values.map(BigInt), Number(shift ?? 0));
+      entries.push({
+        coefficients: polynomial.coefficients.map(String),
+        valuation: polynomial.valuation,
+      });
+      return String(entries.length - 1);
+    },
+  );
+  assert(/^[\d,\s[\]]+$/.test(encoded), 'Unrecognized literal polynomial matrix');
+  const parsed: unknown = JSON.parse(encoded);
+  return heckeIntegerRows(parsed).map((row) =>
+    row.map((i) => {
+      assert(entries[i] !== undefined);
+      return entries[i];
+    }),
+  );
+}

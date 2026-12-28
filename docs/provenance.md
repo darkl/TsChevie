@@ -1768,6 +1768,52 @@ triality normalization. These implement the cited conventions, with no
 claim of new preferred-extension theory. The action is the normalized
 forward diagram permutation; additional central action inflates trivially.
 
+## Generic Hecke coset traces
+
+The [generic interface](hecke-cosets.md) follows MIT Chevie.jl at
+`a0a6890387c924be4e12cf6857c9ede87456be10`, copyright 2025 Jean Michel
+and contributors; the original Chevie Team notices and
+`LICENSES/Chevie.jl.txt` are retained.
+
+- [weyl2a.jl, lines 70–95](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2a.jl#L70-L95)
+  gives the preferred partition sign, parameter-inverse trace formula and
+  normalized longest-element intertwiner.
+- [weyl2d.jl, lines 263–271](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2d.jl#L263-L271)
+  restricts the preferred B model with special ordered roots (+1,−1),
+  taking its special generator as Phi. Native ordered pairs and odd
+  cycle words are shared with the ordinary provider.
+- [weyl2e6.jl, lines 229–276](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2e6.jl#L229-L276)
+  explains the a-sign and inverse-parameter trace construction and gives
+  the stored preferred v-polynomial table. The runtime uses the existing
+  ordinary E₆ Hecke trace provider, not this stored twisted table.
+- [HeckeAlgebras.jl, lines 838–887](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L838-L887)
+  documents the central full-twist scalars. For one reflection class
+  the guide derives κ=N(d+t)/d from the reflection multiplicities.
+- [HeckeAlgebras.jl, lines 1177–1260](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/HeckeAlgebras.jl#L1177-L1260)
+  provides class-polynomial reduction by cyclic shifts and quadratic
+  descent. TsChevie caches its sparse coefficients independently of the
+  chosen row and uses the inverse diagram generator in twisted descent.
+
+The finite Coxeter Red-Min and strong-conjugacy input is established
+literature: Geck–Pfeiffer, _On the irreducible characters of Hecke algebras_,
+Adv. Math. **102** (1993), 79–94; Geck–Kim–Pfeiffer,
+_Minimal length elements in twisted conjugacy classes of finite Coxeter
+groups_, J. Algebra **229** (2000), 570–600,
+doi:10.1006/jabr.1999.8253; and He–Nie,
+_Minimal length elements of finite Coxeter groups_, Duke Math. J.
+**161** (2012), 2945–2967, doi:10.1215/00127094-1902382.
+The implementation does not claim new preferred-extension or Red-Min theory.
+
+`scripts/generate-hecke-coset-fixtures.ts` checks the pinned revision and
+both ²E₆/E₆ source hashes before reading the 625 literal polynomials,
+class words, labels and preferred a-signs. The fixture is test data,
+excluded from the package; no new twisted polynomial table is shipped.
+The [validation inventory](oracles.md#generic-hecke-coset-checks)
+separates this source comparison from the independent B4 oracle and
+actual sparse-matrix tests. Generic triality is deferred: the ordinary
+F₄ root embedding is not being assumed to define a generic Hecke
+embedding.
+
 ## Native twisted Weyl classes and powers
 
 The [native table interface](weyl-cosets.md#native-coset-tables) uses the same

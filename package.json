@@ -126,7 +126,8 @@
     "docs/torus-intersection.md",
     "docs/weyl-characters.md",
     "docs/weyl-fusion.md",
-    "docs/weyl-cosets.md"
+    "docs/weyl-cosets.md",
+    "docs/hecke-cosets.md"
   ],
   "exports": {
     ".": {
@@ -164,6 +165,10 @@
     "./hecke/representation": {
       "types": "./dist/hecke/representation/index.d.ts",
       "import": "./dist/hecke/representation/index.js"
+    },
+    "./hecke/cosets": {
+      "types": "./dist/hecke/cosets/index.d.ts",
+      "import": "./dist/hecke/cosets/index.js"
     },
     "./hecke": {
       "types": "./dist/hecke/index.d.ts",
@@ -320,7 +325,9 @@
     "test:browser": "node scripts/test-browser.ts",
     "data:weyl-powers": "node scripts/generate-weyl-power-data.ts",
     "data:weyl-cosets": "node scripts/generate-weyl-coset-data.ts",
-    "test:weyl-package": "node scripts/test-weyl-package.ts"
+    "test:weyl-package": "node scripts/test-weyl-package.ts",
+    "test:hecke-cosets-package": "node scripts/test-hecke-cosets-package.ts",
+    "data:hecke-cosets": "node scripts/generate-hecke-coset-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

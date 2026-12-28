@@ -1,16 +1,11 @@
 import type { LocalAxes } from './tables/Axes.js';
 // Preferred longest-element extensions: MIT Chevie.jl weyl2a.jl and weyl2e6.jl.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
+import { columnMap } from '../../representation/Columns.js';
+export { columnMap } from '../../representation/Columns.js';
 import { longestperm, type Word } from '../../../coxeter/Coxeter.js';
-import type { HeckeRepresentationColumn } from '../../representation/Types.js';
-import type { Column } from '../../representation/MatrixAction.js';
 import type { CosetFactor, LocalExtension, LocalModel, LocalProvider } from './Context.js';
 import type { WeylPreferredLabel } from './Types.js';
-
-/** Reuse the indexed column format without asking for a dense matrix. */
-export function columnMap(column: HeckeRepresentationColumn, sign: bigint = 1n): Column {
-  return new Map(column.map(({ row, coefficient }) => [row, coefficient.mul(sign)]));
-}
 
 /** Identity or inner opposition, with the exact native preferred sign. */
 export function baseLocal(

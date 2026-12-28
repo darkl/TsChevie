@@ -68,3 +68,5 @@ export {
   type WGraphRepresentationOptions,
 } from './wgraphs/Representation.js';
 export * from './weyl/index.js';
+
+export * from './cosets/index.js';

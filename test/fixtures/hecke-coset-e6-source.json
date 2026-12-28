@@ -1,0 +1,5287 @@
+{
+  "schema": "chevie-hecke-coset-2e6-v1",
+  "source": {
+    "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
+    "url": "https://github.com/darkl/Chevie.jl",
+    "license": "MIT",
+    "notice": "Copyright (C) 1994-2001 The Chevie Team; Frank Luebeck and Jean Michel; copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.",
+    "method": "literal-source-extraction",
+    "sourceFiles": [
+      {
+        "path": "src/tbl/weyl2e6.jl",
+        "sha256": "13dd673d2e1cef9a5049f88ce2038abfb9983e7c0b238dd507660d9f45caae13"
+      },
+      {
+        "path": "src/tbl/weyle6.jl",
+        "sha256": "c8296e8aea6f67e6e3d0314f1fa5072eb3ac51c5ade9b08dfdaa09080626afab"
+      }
+    ]
+  },
+  "classWords": [
+    [
+      0,
+      1,
+      2,
+      0,
+      3,
+      1,
+      2,
+      0,
+      3,
+      2,
+      4,
+      3,
+      1,
+      2,
+      0,
+      3,
+      2,
+      4,
+      3,
+      1,
+      5,
+      4,
+      3,
+      1,
+      2,
+      0,
+      3,
+      2,
+      4,
+      3,
+      1,
+      5,
+      4,
+      3,
+      2,
+      0
+    ],
+    [],
+    [
+      2,
+      3,
+      2,
+      4,
+      3,
+      2
+    ],
+    [
+      0,
+      1,
+      3,
+      2,
+      0,
+      4,
+      3,
+      2,
+      5,
+      4,
+      3,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      3,
+      2,
+      0,
+      4,
+      3,
+      2,
+      0,
+      5,
+      4,
+      3,
+      2,
+      0
+    ],
+    [
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      5,
+      4,
+      3,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    [
+      0,
+      3,
+      1,
+      2,
+      0,
+      3,
+      2,
+      4,
+      3,
+      1,
+      2,
+      0,
+      3,
+      5,
+      4,
+      3,
+      2,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      3,
+      4,
+      3,
+      1,
+      2,
+      0,
+      3,
+      4
+    ],
+    [
+      3,
+      1,
+      4,
+      3,
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      0,
+      1,
+      4,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      2,
+      0,
+      3,
+      2,
+      0,
+      4,
+      3,
+      2,
+      0,
+      5,
+      4,
+      3,
+      2,
+      0
+    ],
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      1,
+      2,
+      3,
+      2,
+      4,
+      3,
+      2
+    ],
+    [
+      0,
+      2,
+      3,
+      2,
+      4,
+      3,
+      2
+    ],
+    [
+      0,
+      2,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      1,
+      4,
+      3
+    ],
+    [
+      0,
+      4,
+      3
+    ],
+    [
+      0,
+      1,
+      3
+    ]
+  ],
+  "rowParameters": [
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      36
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      25
+    ],
+    [
+      20,
+      10
+    ],
+    [
+      15,
+      5
+    ],
+    [
+      15,
+      17
+    ],
+    [
+      15,
+      4
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      20,
+      2
+    ],
+    [
+      20,
+      20
+    ],
+    [
+      24,
+      6
+    ],
+    [
+      24,
+      12
+    ],
+    [
+      30,
+      3
+    ],
+    [
+      30,
+      15
+    ],
+    [
+      60,
+      8
+    ],
+    [
+      80,
+      7
+    ],
+    [
+      90,
+      8
+    ],
+    [
+      60,
+      5
+    ],
+    [
+      60,
+      11
+    ],
+    [
+      64,
+      4
+    ],
+    [
+      64,
+      13
+    ],
+    [
+      81,
+      6
+    ],
+    [
+      81,
+      10
+    ]
+  ],
+  "columnLabels": [
+    "A_0",
+    "4A_1",
+    "2A_1",
+    "3A_2",
+    "A_2",
+    "2A_2",
+    "D_4(a_1)",
+    "A_3+A_1",
+    "A_4",
+    "E_6(a_2)",
+    "D_4",
+    "A_5+A_1",
+    "A_2+2A_1",
+    "E_6(a_1)",
+    "E_6",
+    "A_1",
+    "3A_1",
+    "A_3+2A_1",
+    "A_3",
+    "A_2+A_1",
+    "2A_2+A_1",
+    "A_5",
+    "D_5",
+    "A_4+A_1",
+    "D_5(a_1)"
+  ],
+  "aValues": [
+    0,
+    36,
+    7,
+    1,
+    25,
+    7,
+    3,
+    15,
+    3,
+    15,
+    2,
+    20,
+    6,
+    12,
+    3,
+    15,
+    7,
+    7,
+    7,
+    5,
+    11,
+    4,
+    13,
+    6,
+    10
+  ],
+  "normalized": [
+    [
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 72
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 32
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 28
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 32
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 30
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-10"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "4",
+          "0",
+          "-3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "4",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-2",
+          "0",
+          "-1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 60
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 26
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 22
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 30
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 26
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "5"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-20"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "-4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "7"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "6",
+          "0",
+          "-4"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-6",
+          "0",
+          "2"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-4"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "10"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-15"
+        ],
+        "valuation": 48
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "5"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-15"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-6"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-3"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "10"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-15"
+        ],
+        "valuation": 48
+      },
+      {
+        "coefficients": [
+          "-7"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "-2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-4"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-3"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "-9",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-5"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-15"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "-7"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "-4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "4"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9",
+          "0",
+          "-5"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "20"
+        ],
+        "valuation": 54
+      },
+      {
+        "coefficients": [
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 22
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "9",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "20"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "4"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-9"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "24"
+        ],
+        "valuation": 42
+      },
+      {
+        "coefficients": [
+          "8"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "4",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "6"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "2",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2",
+          "0",
+          "3"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "4"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-10",
+          "0",
+          "9"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "24"
+        ],
+        "valuation": 30
+      },
+      {
+        "coefficients": [
+          "8"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "4",
+          "0",
+          "-6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "6"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4",
+          "0",
+          "2",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-9",
+          "0",
+          "10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-30"
+        ],
+        "valuation": 48
+      },
+      {
+        "coefficients": [
+          "10"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "4",
+          "0",
+          "-6",
+          "0",
+          "0",
+          "0",
+          "3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "-2"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-5",
+          "0",
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "4"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "3"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-15",
+          "0",
+          "9",
+          "0",
+          "0",
+          "0",
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "7"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-3",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-3",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-30"
+        ],
+        "valuation": 24
+      },
+      {
+        "coefficients": [
+          "10"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "0",
+          "0",
+          "-6",
+          "0",
+          "4",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "-2"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "2"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-5",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "5",
+          "0",
+          "0",
+          "0",
+          "-9",
+          "0",
+          "15"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-7",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-60"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "-12"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "3",
+          "0",
+          "-8",
+          "0",
+          "3",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "4",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-4"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "6",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "4",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "4",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "9",
+          "0",
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "5",
+          "0",
+          "-9"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "6",
+          "0",
+          "-6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "6",
+          "0",
+          "-6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-80"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "16"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "-6",
+          "0",
+          "8",
+          "0",
+          "-6",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "10"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4",
+          "0",
+          "10",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-8",
+          "0",
+          "3"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-8",
+          "0",
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-6",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-6",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-4",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-9",
+          "0",
+          "15",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-15",
+          "0",
+          "9"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-8",
+          "0",
+          "8"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-8",
+          "0",
+          "8"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2",
+          "0",
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-3",
+          "0",
+          "3",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-90"
+        ],
+        "valuation": 36
+      },
+      {
+        "coefficients": [
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "4",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-9"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-6",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "6",
+          "0",
+          "-3"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-4",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-9",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-2"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-60"
+        ],
+        "valuation": 42
+      },
+      {
+        "coefficients": [
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-6"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-4",
+          "0",
+          "4",
+          "0",
+          "-1"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "6",
+          "0",
+          "-2"
+        ],
+        "valuation": 14
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-4",
+          "0",
+          "2"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5"
+        ],
+        "valuation": 18
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-3"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-60"
+        ],
+        "valuation": 30
+      },
+      {
+        "coefficients": [
+          "4"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-6"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "4",
+          "0",
+          "-4",
+          "0",
+          "4"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "6",
+          "0",
+          "-1"
+        ],
+        "valuation": 10
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-4"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "5"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "-1"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "1",
+          "0",
+          "-1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "64"
+        ],
+        "valuation": 45
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-8"
+        ],
+        "valuation": 15
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-2",
+          "0",
+          "4",
+          "0",
+          "-2"
+        ],
+        "valuation": 17
+      },
+      {
+        "coefficients": [
+          "-2",
+          "0",
+          "4",
+          "0",
+          "-4"
+        ],
+        "valuation": 15
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 9
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 19
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 5
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "16"
+        ],
+        "valuation": 15
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 5
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 5
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 3
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "-64"
+        ],
+        "valuation": 27
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "8"
+        ],
+        "valuation": 9
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-4",
+          "0",
+          "2",
+          "0",
+          "-4"
+        ],
+        "valuation": 9
+      },
+      {
+        "coefficients": [
+          "4",
+          "0",
+          "-4",
+          "0",
+          "2"
+        ],
+        "valuation": 9
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 7
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 9
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 3
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "16"
+        ],
+        "valuation": 15
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "valuation": 5
+      },
+      {
+        "coefficients": [
+          "-2"
+        ],
+        "valuation": 5
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 3
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "81"
+        ],
+        "valuation": 40
+      },
+      {
+        "coefficients": [
+          "9"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "4",
+          "0",
+          "-9",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 20
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-5",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5",
+          "0",
+          "9",
+          "0",
+          "0",
+          "0",
+          "-5"
+        ],
+        "valuation": 12
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      }
+    ],
+    [
+      {
+        "coefficients": [
+          "81"
+        ],
+        "valuation": 32
+      },
+      {
+        "coefficients": [
+          "9"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "-9",
+          "0",
+          "4",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3"
+        ],
+        "valuation": 16
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-5",
+          "0",
+          "2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 8
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "3"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "1",
+          "0",
+          "-2",
+          "0",
+          "1"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "5",
+          "0",
+          "0",
+          "0",
+          "-9",
+          "0",
+          "5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-10"
+        ],
+        "valuation": 6
+      },
+      {
+        "coefficients": [
+          "-3",
+          "0",
+          "6"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-6",
+          "0",
+          "3"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "3",
+          "0",
+          "-3"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "2",
+          "0",
+          "-1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "-1",
+          "0",
+          "3",
+          "0",
+          "-2"
+        ],
+        "valuation": 0
+      },
+      {
+        "coefficients": [
+          "-1"
+        ],
+        "valuation": 4
+      },
+      {
+        "coefficients": [
+          "1"
+        ],
+        "valuation": 2
+      },
+      {
+        "coefficients": [
+          "2",
+          "0",
+          "-3",
+          "0",
+          "1"
+        ],
+        "valuation": 2
+      }
+    ]
+  ]
+}

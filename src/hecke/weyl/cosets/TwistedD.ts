@@ -2,7 +2,7 @@ import type { LocalAxes } from './tables/Axes.js';
 // Preferred extensions in MIT Chevie.jl tbl/weyl2d.jl, IsPreferred and
 // HeckeRepresentation. Copyright (c) 2025 Jean Michel and contributors.
 // See LICENSES/Chevie.jl.txt.
-import { Coxeter, type Word } from '../../../coxeter/Coxeter.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import {
   comparePartitions,
@@ -15,57 +15,15 @@ import {
   signedWordImage,
   signedImageCycles,
 } from '../../../unipotent/classical/characters/SignedWords.js';
-import { weylCharacterTable } from '../WeylCharacterTable.js';
+import { dFrame } from './DFrame.js';
 import { characterImage } from './CharacterAction.js';
 import { columnMap } from './BaseLocal.js';
 import type { CosetFactor, LocalProvider, LocalExtension, LocalModel } from './Context.js';
 
-/** Native relabeling taking a D4 transposition to the standard fork swap. */
-function forkFrame(native: Word): Word {
-  const r = native.map((_, i) => i);
-  if (native[0] === 1 && native[1] === 0 && native.slice(2).every((s, i) => s === i + 2)) {
-    return r;
-  }
-  if (native.length !== 4 || native[2] !== 2) {
-    throw new RangeError('A twisted D provider requires a fork involution');
-  }
-  const moved = [0, 1, 3].filter((s) => native[s] !== s);
-  if (moved.length !== 2 || native[moved[0]] !== moved[1] || native[moved[1]] !== moved[0]) {
-    throw new RangeError('A twisted D4 provider requires a transposition');
-  }
-  r[moved[0]] = 0;
-  r[moved[1]] = 1;
-  r[[0, 1, 3].find((s) => !moved.includes(s))!] = 3;
-  return r;
-}
-
 /** Ordinary B_n restriction, with the source's beta-set preference on the extension. */
 export async function twistedDLocal(factor: CosetFactor, theta: Word): Promise<LocalProvider> {
-  const frame = factor.algebra.group.cartantype[0][1],
-    n = frame.length;
-  // r maps original local generators to standard native D generators.
-  const native = frame.map((s) => frame.indexOf(theta[s]));
-  const r = forkFrame(native);
-  const standard = await weylCharacterTable(new Coxeter('D', n));
-  const sf = standard.group.cartantype[0][1];
-  const toStandard = Array<number>(n),
-    toOriginal = Array<number>(n);
-  for (const [i, s] of frame.entries()) {
-    toStandard[s] = sf[r[i]];
-    toOriginal[sf[r[i]]] = s;
-  }
-  const b = new Coxeter('B', n),
-    bf = b.cartantype[0][1],
-    algebra = new HeckeAlgebra(b, 1);
-  function embed(word: Word): Word {
-    return word.flatMap((s) => {
-      const i = sf.indexOf(s);
-      if (i === 0) {
-        return [bf[0], bf[1], bf[0]];
-      }
-      return [bf[i]];
-    });
-  }
+  const { standard, toStandard, toOriginal, b, bf, embed } = await dFrame(factor, theta);
+  const algebra = new HeckeAlgebra(b, 1);
   const cache = new Map<bigint, LocalExtension>();
   let axes: Promise<LocalAxes> | undefined;
   return {

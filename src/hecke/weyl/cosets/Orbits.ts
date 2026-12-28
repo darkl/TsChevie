@@ -99,6 +99,7 @@ export async function cosetContext(
     orbits.push(
       Object.freeze({
         components: Object.freeze(components),
+        returnDiagram: Object.freeze(theta),
         base,
         pullbacks: Object.freeze(pullbacks.map((p) => Object.freeze(p))),
         provider: await localProvider(base, theta),

@@ -1,3 +1,4 @@
+import type { CosetLocalAction } from '../../representation/CosetAction.js';
 import type { LocalAxes } from './tables/Axes.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
@@ -10,11 +11,7 @@ export interface CosetFactor {
   readonly table: WeylCharacterTable;
   readonly generators: Word;
 }
-export interface LocalModel {
-  readonly dimension: number;
-  generator(s: number, source: number): Column;
-  phi(source: number): Column;
-}
+export type LocalModel = CosetLocalAction;
 export interface LocalExtension {
   readonly family: WeylPreferredLabel['family'];
   readonly label: string;
@@ -27,6 +24,7 @@ export interface LocalProvider {
   extension(row: bigint): LocalExtension;
 }
 export interface CosetOrbit {
+  readonly returnDiagram: Word;
   readonly components: readonly number[];
   readonly base: CosetFactor;
   /** One target-local to base-local generator map per component of this cycle. */

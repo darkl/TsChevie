@@ -15,27 +15,11 @@ import type {
 } from './Types.js';
 
 type Input = Word | HeckeElement;
-/** Sparse intermediate, indexed by target row. */
-export type Column = ReadonlyMap<number, Polynomial>;
+export type { Column } from './Columns.js';
+import { checkSource, immutableColumn, type Column } from './Columns.js';
+export { checkSource, immutableColumn } from './Columns.js';
 /** Shared word and element operations on providers supporting sparse columns. */
 export type IndexedAction = Pick<IndexedHeckeRepresentation, 'column' | 'trace'>;
-
-/** Validate a source index before visiting any sparse action. */
-export function checkSource(source: number, dimension: number): void {
-  if (!Number.isSafeInteger(source) || source < 0 || source >= dimension) {
-    throw new RangeError('Source column outside the representation basis');
-  }
-}
-
-/** Freeze sorted sparse entries in the common public column format. */
-export function immutableColumn(image: Column): HeckeRepresentationColumn {
-  return Object.freeze(
-    [...image]
-      .filter(([, coefficient]) => !coefficient.isZero)
-      .sort(([i], [j]) => i - j)
-      .map(([row, coefficient]) => Object.freeze({ row, coefficient })),
-  );
-}
 
 function checkGenerator(s: number, rank: number): void {
   if (!Number.isSafeInteger(s) || s < 0 || s >= rank) {

@@ -1,10 +1,10 @@
+import { exceptionalHeckeProvider } from '../characters/ExceptionalProvider.js';
 import { gcd } from '../../algebra/Rational.js';
 import { Coxeter, type Word } from '../../coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../HeckeAlgebra.js';
 import { ProductVector } from '../characters/products/TableIndex.js';
 import type {
   HeckeCharacterProvider,
-  HeckeCharacterProviderFactory,
   HeckeFactorParameter,
 } from '../characters/HeckeCharacterTypes.js';
 import { exceptionalClassLookup } from './ExceptionalClasses.js';
@@ -137,49 +137,21 @@ export async function exceptionalWeylFactor(
   type: string,
   frame: readonly number[],
 ): Promise<WeylFactor> {
-  let create: HeckeCharacterProviderFactory, powers: PowerData;
+  const local = new Coxeter(type, frame.length);
+  const provider = await exceptionalHeckeProvider(new HeckeAlgebra(local, 1));
+  let powers: PowerData;
   if (type === 'G' && frame.length === 2) {
-    const [p, d] = await Promise.all([
-      import('../characters/G2CharacterProvider.js'),
-      import('./data/G2Powers.js'),
-    ]);
-    create = p.g2CharacterProvider;
-    powers = d;
+    powers = await import('./data/G2Powers.js');
   } else if (type === 'F' && frame.length === 4) {
-    const [p, d] = await Promise.all([
-      import('../characters/f4/F4CharacterProvider.js'),
-      import('./data/F4Powers.js'),
-    ]);
-    create = p.f4CharacterProvider;
-    powers = d;
+    powers = await import('./data/F4Powers.js');
   } else if (type === 'E' && frame.length === 6) {
-    const [p, d] = await Promise.all([
-      import('../characters/e6/E6CharacterProvider.js'),
-      import('./data/E6Powers.js'),
-    ]);
-    create = p.e6CharacterProvider;
-    powers = d;
+    powers = await import('./data/E6Powers.js');
   } else if (type === 'E' && frame.length === 7) {
-    const [p, d] = await Promise.all([
-      import('../characters/e7/E7CharacterProvider.js'),
-      import('./data/E7Powers.js'),
-    ]);
-    create = p.e7CharacterProvider;
-    powers = d;
+    powers = await import('./data/E7Powers.js');
   } else if (type === 'E' && frame.length === 8) {
-    const [p, d] = await Promise.all([
-      import('../characters/e8/E8CharacterProvider.js'),
-      import('./data/E8Powers.js'),
-    ]);
-    create = p.e8CharacterProvider;
-    powers = d;
+    powers = await import('./data/E8Powers.js');
   } else {
     throw new RangeError('Unsupported finite crystallographic Weyl component');
-  }
-  const local = new Coxeter(type, frame.length),
-    provider = create(new HeckeAlgebra(local, 1), {});
-  if (provider === undefined) {
-    throw new Error('Missing ordinary specialization of a Weyl provider');
   }
   return factor(local, frame, provider, powers);
 }
