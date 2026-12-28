@@ -111,13 +111,27 @@ The following comparisons concern the actual separating Levi.
 
 For a later exterior primitive the selector uses the [finite test
 of Section 30](classical-theory/mixtures.md#computing-305).
-Supply `calibrationPoint(request)` on the label for the connected
+The [ordinary selector](ordinary-selection.md#returning-planes)
+constructs the subgroup marks in the common plane frame. In the
+lower-level character API supply `calibrationPoint(request)` for the connected
 SO columns and local frame comparisons at $bu$. The request gives
 the chain lengths, every individual eigenvalue of $b$ and the
 resulting primaries. A repeated length gives two independent
 positions. A swap of these positions changes the mark by $\kappa(2)$.
 On the starting support the mark is fixed by the ordered chains.
 On other classes the comparison must be with the same chain model.
+
+Proposition 7.9 of the Spin paper (`papers/odd/spin/spin.pdf`)
+gives the comparison. Number the larger seed's chains first and
+sort each seed by decreasing length. On each eigenspace match the
+odd lengths congruent to 1 and 3 modulo four in descending order.
+Put matched chains first in each residue list and retain the
+remaining chains in order of decreasing terminal index, positive
+space first on a tie. If $e$ counts inversions of the two lists
+of original indices, the spinor is $\kappa(2)^{e+I_++I_-}$ with
+the two local frame exponents of §7.10. On the chains $7,3,1$
+the spinors in binary order are $\kappa(2),1,\kappa(2),1$.
+The central character on a translated assignment is separate.
 
 For a symbolic packet pass `{ calibrationPoint }` as the fourth argument.
 Each entry of a chain comparison in `packet.primitiveComparisons` retains

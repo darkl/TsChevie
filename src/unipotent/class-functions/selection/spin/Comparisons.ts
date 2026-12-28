@@ -20,6 +20,7 @@ import type {
 import type { SpinColumn } from './Catalog.js';
 import { splitCompletions } from './Split.js';
 import { tensorFrame } from './Tensor.js';
+import { subgroupSpinor } from './Subgroup.js';
 import type {
   ConnectedComparison,
   SpinComparisonRequest,
@@ -29,11 +30,20 @@ import type {
 
 /** In B the primitive determinants determine the positive Green column.
  * A negative very-even fork has two representatives of one vector orbit.
- * Choose the first as the covering reference unless explicitly changed. */
-export function connected(primary: SignedSpinPacketPoint['primary'], residue: number) {
+ * Choose the first as the covering reference unless explicitly changed.
+ * The D packet normally infers its columns in the proper frame. Its
+ * calibration subgroup records both columns and has only odd chains. */
+export function connected(
+  primary: SignedSpinPacketPoint['primary'],
+  residue: number,
+  frame: 'class' | 'subgroup' = 'class',
+) {
   const comparisons: ConnectedComparison[] = [];
   const column: { plusOne?: string; minusOne?: string } = {};
-  if (primary.some((block) => 'eigenvalue' in block && primaryBlockSize(block) % 2 !== 0)) {
+  if (
+    frame === 'subgroup' ||
+    primary.some((block) => 'eigenvalue' in block && primaryBlockSize(block) % 2 !== 0)
+  ) {
     for (const block of primary) {
       if (!('eigenvalue' in block)) {
         continue;
@@ -262,14 +272,14 @@ export class Comparisons {
     return residual === 0 || residual === 1;
   }
 
-  #transport(data: unknown, degrees: readonly number[], sign?: Sign) {
+  #transport(data: unknown, degrees: readonly number[], sign?: Sign, seeded: boolean = false) {
     let planes: readonly number[] | undefined;
     let preset = this.#choices.transport;
     if (this.#planes(degrees)) {
       planes = degrees;
-      if (this.#tensor !== undefined) {
-        preset ??= sign ?? 1;
-      }
+    }
+    if (this.#tensor !== undefined && (planes || seeded)) {
+      preset ??= sign ?? 1;
     }
     return this.#select('transport', data, signs, preset, undefined, planes);
   }
@@ -280,14 +290,18 @@ export class Comparisons {
     opposite: boolean,
     end: Sign = 1,
     subgroup?: MixedSpinTest,
+    seeded: boolean = false,
   ): PairedSpinTransport {
     let mark: PairedSpinTransport | undefined;
-    if (this.#planes(degrees)) {
+    // A vector packet uses the two ordered triangular origins.
+    // Faithful residual systems can have a separate scalar.
+    const vectorSeed = seeded && this.#source.coveringSign === 1;
+    if (this.#planes(degrees) || vectorSeed) {
       mark = this.#tensor?.regular(end, opposite, subgroup);
     }
     const select = (kind: Kind, preset?: Sign) => this.#select(kind, data, signs, preset);
     return {
-      sign: this.#transport(data, degrees, mark?.sign),
+      sign: this.#transport(data, degrees, mark?.sign, vectorSeed),
       get positiveFamily() {
         return select('positive-family', mark?.positiveFamily);
       },
@@ -310,6 +324,7 @@ export class Comparisons {
           tuple.opposite,
           tuple.end,
           subgroup,
+          tuple.end === undefined,
         ),
       complete: (flag) => this.#triangular({ subgroup, triangular: flag }, flag),
       completeVacuum: (flag) => this.#flag({ subgroup, vacuum: flag }, flag, subgroup),
@@ -373,19 +388,31 @@ export class Comparisons {
     return value;
   }
 
-  /** Retain chain identities and the independent spinor comparison at each subgroup element. */
+  /** Keep both copies of a repeated length in the testing subgroup. */
   subgroup(
     test: MixedSpinTest,
     residue: number,
   ): MixedSpinTestMarks & {
     readonly comparisons: MixedComparisons<ExchangedSpinStart>;
   } {
-    const { column, comparisons } = connected(test.primary, residue);
+    const { column, comparisons } = connected(test.primary, residue, 'subgroup');
     for (const { slot, choices } of comparisons) {
       column[slot] = this.#select('subgroup-column', { test, slot }, choices, column[slot]);
     }
-    const spinor = this.#select('subgroup-spinor', test, signs);
-    return { column, spinor, comparisons: this.#mixed(test) };
+    let native: Sign | undefined;
+    if (this.#tensor !== undefined) {
+      native = subgroupSpinor(test, residue);
+    }
+    const spinor = this.#select('subgroup-spinor', test, signs, native);
+    const local = this.#mixed(test);
+    // The subgroup fixes the representative in the ordered chain
+    // model, including its actual completion above an empty seed.
+    return {
+      column,
+      spinor,
+      comparisons: local,
+      ...(native !== undefined && { completeVacuum: local.completeVacuum }),
+    };
   }
 
   /** Compare the local frames in the nonlifting quotient torus. */

@@ -27,6 +27,49 @@ function packet(row: OrdinaryFamily): boolean {
   return row.marks.some((m) => m.kind === 'packet' && m.label.exceptional?.join() === '2,2');
 }
 
+// CTblLib O8+(3), rows 68–71. The two regular supports switch
+// under the Cayley mark. The external triality numbering remains free.
+it('orders all four graph rows by the two disjoint marked supports', () => {
+  const p = ordinaryCharacterSelector({ ...ambient, kind: 'omega' });
+  const rows = p
+    .characters({ limit: 1000 })
+    .items.filter((r) =>
+      r.marks.some((m) => m.kind === 'packet' && m.label.symbol.join('|') === '2|0'),
+    );
+  expect(rows).toHaveLength(4);
+  const columns = p
+    .classes({ limit: 5000 })
+    .items.filter(
+      (c) =>
+        c.marks.some(
+          (m) => m.kind === 'cayley' && m.eigenvalue === 1 && m.partition.join() === '7,1',
+        ) && c.marks.some((m) => m.kind === 'lift' && m.spinor === 1),
+    );
+  expect(columns).toHaveLength(2);
+  for (const c of columns) {
+    const mark = c.marks.find((m) => m.kind === 'cayley')!;
+    const active = 1 - mark.signs[0];
+    for (const [i, r] of rows.entries()) {
+      const pair = { characterId: r.id, classId: c.id };
+      const { value } = p.expression(pair);
+      if (value.kind !== 'generic') {
+        throw new Error('Expected a single frame');
+      }
+      const expected = Polynomial.of(q.add(1)).scale(new Rational(1, 4));
+      let coefficient = expected;
+      if (i === active) {
+        coefficient = coefficient.add(Polynomial.of(q.neg()));
+      }
+      expect(value.terms.items).toEqual([
+        { coefficient: polynomial(coefficient), phase: { kind: 'spin', powers: [] } },
+      ]);
+      expect(p.specialize(pair, { fieldSize: 3 }).a).toEqual(
+        CyclotomicNumber.of(coefficient.evaluate(3).toBigInt()).toJSON(),
+      );
+    }
+  }
+}, 20000);
+
 // CTblLib 1.3.11, ctoorth2.tbl, O8+(3). The six order-nine classes
 // with centralizer 2916 are columns 58–63. Use the triality ordering
 // 60,63,58,61,59,62 and degree-23400 rows 33,30,34,31. The table

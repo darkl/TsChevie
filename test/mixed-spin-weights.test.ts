@@ -4,6 +4,8 @@ import { bipartitions } from '../src/unipotent/classical/characters/ClassicalSym
 import { signedCycleCentralizer } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import { mixedOrder } from '../src/unipotent/class-functions/irreducible/mixed/MixedSpinOrder.js';
 import { chainSubgroup } from '../src/unipotent/class-functions/irreducible/mixed/MixedSpinCalibration.js';
+import { subgroupSpinor } from '../src/unipotent/class-functions/selection/spin/Subgroup.js';
+import { connected } from '../src/unipotent/class-functions/selection/spin/Comparisons.js';
 
 const { ClassicalSymbol, CyclotomicNumber, Rational } = api;
 
@@ -31,6 +33,7 @@ it('keeps the two length-one chains distinct on the calibration subgroup', () =>
     ]);
     const two = (-1) ** ((field * field - 1) / 8);
     expect(active.map((x) => x.mark)).toEqual([two, 1]);
+    expect(active.map((x) => subgroupSpinor(x, field % 8))).toEqual([two, 1]);
     expect(active[0].primary).toEqual(active[1].primary);
   }
 });
@@ -46,7 +49,23 @@ it('retains both translates of a later D primitive with two repeated lengths', (
   for (const a of active) {
     const opposite = active.find((b) => b.eigenvalues.every((x, j) => x === -a.eigenvalues[j]));
     expect(opposite?.mark).toBe(a.mark);
+    expect(subgroupSpinor(a, 5)).toBe(a.mark);
   }
+});
+
+// The first later D line for core 3 is d=4. Its chains 13,9,5,1
+// split here into two rank-seven spaces, with a (9,5) transposition
+// past the shortest chain. The two swaps preserve the spinor.
+it('supplies both D columns for a noncentral chain subgroup element', () => {
+  const order = mixedOrder(5, parameter([[0, 1, 2, 3], []], 3));
+  const entries = [...chainSubgroup(order, 4, 1)];
+  const test = entries.find((x) => x.eigenvalues.join() === '1,-1,-1,1')!;
+  expect(test.lengths).toEqual([13, 9, 5, 1]);
+  expect(subgroupSpinor(test, 5)).toBe(1);
+  expect(connected(test.primary, 5, 'subgroup')).toEqual({
+    column: { plusOne: '(13,1)(2)', minusOne: '95(2)' },
+    comparisons: [],
+  });
 });
 
 interface MatrixColumn {

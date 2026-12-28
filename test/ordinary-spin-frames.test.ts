@@ -91,13 +91,13 @@ function first(
   }
 }
 
-it('serializes the four primitive chain tests and replays the selected subgroup comparison', () => {
+function primitivePair(qMod8: 1 | 3 | 5 | 7) {
   const p = ordinaryCharacterSelector({
     kind: 'omega',
     dimension: 11,
     form: 'split',
     sector: 'split',
-    qMod8: 1,
+    qMod8,
   });
   const r = first(p.characters, (r) =>
     r.marks.some(
@@ -118,8 +118,65 @@ it('serializes the four primitive chain tests and replays the selected subgroup 
           m.signs.join() === '1,1',
       ) && c.marks.some((m) => m.kind === 'lift' && m.spinor === 1),
   );
+  return { p, pair: { characterId: r.id, classId: c.id } };
+}
+
+// The primitive (d,k)=(3,1) tests the actual chains 7,3,1.
+// Pairing 1 with 7, then 1 with 3, differs by a single exchange
+// of N chains. The lower coefficients retain that relative spinor.
+for (const [qMod8, fieldSize, delta, two] of [
+  [1, 9, 1, 1],
+  [3, 3, -1, -1],
+  [5, 5, 1, -1],
+  [7, 7, -1, 1],
+] as const) {
+  it(
+    'orders the Ω₁₁ primitive by the intrinsic chain subgroup at residue ' + qMod8,
+    () => {
+      const { p, pair } = primitivePair(qMod8);
+      const { value } = p.expression(pair);
+      if (value.kind !== 'generic') {
+        throw new Error('Expected one branch');
+      }
+      const test = value.terms.items.flatMap((t) =>
+        t.phase.kind === 'spin' ? (t.phase.primitive?.tests ?? []) : [],
+      )[0];
+      if (test.kind !== 'chain') {
+        throw new Error('Expected the chain subgroup');
+      }
+      let phase = CyclotomicNumber.of(1);
+      if (delta === -1) {
+        phase = CyclotomicNumber.rootOfUnity(4);
+      }
+      const power = (sign: number, d: number) => polynomial(new Polynomial([phase.mul(sign)], d));
+      expect(test.entries.map((e) => e.lower.map((t) => t.coefficient))).toEqual([
+        [power(delta * two, 3.5)],
+        [power(delta, 1.5)],
+        [power(-two, 1.5)],
+        [],
+      ]);
+      expect(test.entries[3].leading).toEqual(power(1, 3.5));
+      expect(test.entries[3].ordinary).toEqual(
+        polynomial(Polynomial.of(q.add(q.pow(2).mul(delta))).scale(new Rational(-delta * two, 2))),
+      );
+      const expected = new Polynomial([new Rational(-delta * two, 4), 0, new Rational(-two, 4)], 1)
+        .add(new Polynomial([phase.mul(new Rational(-1, 2))], 3.5))
+        .evaluate(fieldSize);
+      const actual = p.specialize(pair, { fieldSize });
+      expect(actual.a).toEqual(expected.a.toJSON());
+      expect(actual.b).toEqual(expected.b.toJSON());
+    },
+    20000,
+  );
+}
+
+it('serializes the four primitive chain tests and replays the selected subgroup comparison', () => {
+  const { p, pair } = primitivePair(1);
   const answers: Record<string, number | string> = {};
-  const selection = { characterId: r.id, classId: c.id, spin: { transport: 1 as const, answers } };
+  const selection = {
+    ...pair,
+    spin: { transport: 1 as const, leviFrame: 'external' as const, answers },
+  };
   const requests: string[] = [];
   for (let i = 0; i < 12; i++) {
     const request = p.nextComparison(selection);
@@ -260,49 +317,6 @@ it('keeps both D6 determinant cuts independent of the lifting obstruction and th
     { order: 8, coefficients: ['0', '14', '0', '-14'] },
   ]);
 }, 45000);
-
-// CTblLib O8+(3), rows 68–71. The two regular supports switch
-// under the Cayley mark. This does not pick an external triality numbering.
-it('orders all four graph rows by the two disjoint marked supports', () => {
-  const p = ordinaryCharacterSelector({ ...frame, kind: 'omega', sector: 'split' });
-  const rows = p
-    .characters({ limit: 1000 })
-    .items.filter((r) =>
-      r.marks.some((m) => m.kind === 'packet' && m.label.symbol.join('|') === '2|0'),
-    );
-  expect(rows).toHaveLength(4);
-  const columns = p
-    .classes({ limit: 5000 })
-    .items.filter(
-      (c) =>
-        c.marks.some(
-          (m) => m.kind === 'cayley' && m.eigenvalue === 1 && m.partition.join() === '7,1',
-        ) && c.marks.some((m) => m.kind === 'lift' && m.spinor === 1),
-    );
-  expect(columns).toHaveLength(2);
-  for (const c of columns) {
-    const mark = c.marks.find((m) => m.kind === 'cayley')!;
-    const active = 1 - mark.signs[0];
-    for (const [i, r] of rows.entries()) {
-      const pair = { characterId: r.id, classId: c.id };
-      const { value } = p.expression(pair);
-      if (value.kind !== 'generic') {
-        throw new Error('Expected a single frame');
-      }
-      const expected = Polynomial.of(q.add(1)).scale(new Rational(1, 4));
-      let coefficient = expected;
-      if (i === active) {
-        coefficient = coefficient.add(Polynomial.of(q.neg()));
-      }
-      expect(value.terms.items).toEqual([
-        { coefficient: polynomial(coefficient), phase: { kind: 'spin', powers: [] } },
-      ]);
-      expect(p.specialize(pair, { fieldSize: 3 }).a).toEqual(
-        CyclotomicNumber.of(coefficient.evaluate(3).toBigInt()).toJSON(),
-      );
-    }
-  }
-}, 20000);
 
 // The based unitary torus in the Julia oracle uses signed cycles
 // |1,1 and 2|. The ordinary sum has coefficient −1/2 on each.

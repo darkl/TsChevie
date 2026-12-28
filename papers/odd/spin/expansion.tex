@@ -802,3 +802,102 @@ The negative Witt sign is $ab$ and the normalized long
 primitive has sign $ab\sigma$. In particular changing the
 spinor of the proper transporter cannot compensate for using
 the wrong ambient normalization.
+
+\subsection{Comparing all the chain tests}\label{sec:chain-tests}
+The positions in \eqref{eq:mix-int} have a common origin. Choosing
+a representative separately at each position would lose the
+linear character of a swap of equal chains. Here is a direct
+calculation of the missing comparisons.
+
+Use $\omega=1$ on the vector kernel. Work on the nonzero
+support with primitive signs positive, as in the integral test.
+For an ordinary mixed word with nonempty residual seed, take
+the tensor model of Section~\ref{sec:tensorframe} on the added
+planes, perpendicular to the two ordered triangular spaces.
+Use on each fixed primary the frame of
+Section~\ref{sec:chain-frame}. Complete the two frames jointly
+as follows. Read the unpaired tails in order of decreasing
+terminal index, positive space first on a tie. Pair the remaining
+middle vectors of opposite residues in list order across the
+two spaces. As for the internal pairs, place the two tails and
+then the middle sum for each such pair, before the final unpaired
+tails. The factors $2^I$ are taken separately on the two
+primaries, before this interleaving. Use the same convention
+on the residual spaces, before insertion of the planes.
+
+This gives simultaneous origins with regular comparison $+1$.
+Indeed the charge $c=\#P-\#N$ on each primary fixes its terminal
+index $2|c|-[c>0]$. Hence the two residual spaces and their
+order are fixed for any contributing word. A square chain
+reflection in a nonempty seed can correct properness. If the
+other seed is empty and enlarged, use its first maximal family
+and reverse that family at the second covering position, correcting
+properness on the nonempty seed. Both reflections cost spinor
+one. The twists and permutations on the added planes are made
+in the multiplicity group, fixing both seeds pointwise. This is
+the argument of Proposition~\ref{prop:tensorframe}, now on an
+orthogonal summand. The primitive scalar on the residual tuple,
+including any central translate, is still supplied by
+\eqref{eq:mix-main}. This construction uses the trivial action
+of $z$ and does not prescribe a comparison for a faithful
+residual character.
+
+\begin{prop}\label{prop:chain-subgroup}
+In \eqref{eq:mix-int} number the individual chains of the larger
+seed followed by those of the smaller, decreasing within each.
+At $b$ make the $P,N$ lists separately on its two eigenspaces.
+An odd length repeated on one side kills the signed part.
+Otherwise form two permutations of the original lists of
+indices by the following rule.
+\begin{enumerate}
+\item In each residue list put the entries of the internally
+matched pairs first, in the order of the two terminal spaces
+above and in decreasing order within each.
+\item Append the remaining entries of each list in the same
+order of spaces, again decreasing within each.
+\end{enumerate}
+If $e$ is the sum of the inversion counts and $I_+,I_-$ the
+local exponents of Section~\ref{sec:chain-frame}, the spinor
+comparison at $bu$ is
+\[
+                       \kappa(2)^{e+I_++I_-}.
+\]
+In this computation use the actual ordered flag also on a
+primary with empty terminal seed.
+\end{prop}
+
+\begin{proof}
+On the original two triangular spaces there are no internal
+pairs and both exponents vanish. With the signs of $b$ imposed,
+compare the two frames by performing the prescribed permutations
+of the original indices, keeping the vectors of each chain
+with it. After these permutations the first available pairs
+are exactly the internal pairs and then the cross pairs.
+An internal pair occupies an even number of frame vectors,
+so exchanging whole pairs does not affect the comparison.
+
+Each exchange within a residue costs $\kappa(2)$ by the
+middle reflection and tail calculation in
+Proposition~\ref{prop:chain-frame}, including an exchange of
+equal lengths. A determinant correction by a whole chain
+has square spinor. The remaining changes of basis contribute
+the two displayed powers of $2$. To see compatibility with
+the flag calculation, observe that the unpaired counts in
+both spaces stay fixed at every step. The lengths of their
+tails have fixed parity, even in $P$ and odd in $N$.
+Consequently interleaving their tails and middle sums costs
+the same permutation sign at both ends of a completion.
+The removed planes themselves contribute two basis vectors
+each. The local flag comparisons therefore still multiply
+in the joint order. This proves the formula. In type D the
+central scalar for a translated starting assignment remains
+separate, as in the proof of Theorem~\ref{thm:mix}.
+\end{proof}
+
+For example $(d,k)=(3,1)$ gives chains $7,3,1$. On the four
+sign tuples $+++,-+-,+--,--+$ the spinors are respectively
+$\kappa(2),1,\kappa(2),1$. The first tuple has $I_+=1$.
+The third matches $1$ with $3$ instead of $7$ and exchanges
+the two entries of $N$. This is a test on a single subgroup,
+so changing just one of these signs is not a change of the
+common origin.

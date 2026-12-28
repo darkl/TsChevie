@@ -887,9 +887,9 @@ $(-1,1,-1)$ at $531$ gives `531(11,2)` in the
 Call `nextComparison(selection)` after choosing the connected columns.
 A request gives a local position, an ID and its choices. Write the
 chosen value to `selection.spin.answers[request.id]` and repeat
-until the result is `null`. Keep these answers with this pair. For
-example, a chain test can need several subgroup spinor signs, each
-with its own connected column. Use `spin.transport` only when one
+until the result is `null`. Keep these answers with this pair. In
+an external frame, a chain test can need several subgroup spinor
+signs, each with its own connected column. Use `spin.transport` only when one
 sign applies to every transported reference. Individual answers take
 precedence. The [primitive sign tests](mixed-spin.md#later-primitive-signs)
 remain polynomial until specialization. An `absoluteGauss` factor uses
@@ -918,11 +918,20 @@ the [diagonal action](half-spin-classes.md#diagonal-action-on-the-image)
 and the pullback by the standard nonsquare similitude. See
 Proposition 7.7 and Corollary 7.8 in `papers/odd/spin/spin.pdf`.
 
+When the covering kernel acts trivially, a mixed word can also
+have a nonempty triangular seed. The selector uses the ordered
+frame on each seed and the same regular plane on every added
+summand. It constructs [the chain subgroup](mixed-spin.md#later-primitive-signs)
+from the two lists of lengths, keeping the two occurrences of
+any common length distinct. The symbolic expression retains the
+ordinary sum, lower terms and leading coefficient for the finite
+integrality test at specialization.
+
 Use `spin.leviFrame: 'external'` to request the individual Levi
 comparisons for other origins. Explicit signs and compatible
-geometry take precedence over a default. A larger residual seed
-can still require a transported trace. Subgroup tests ordering
-primitive differences can require a separate spinor comparison.
+geometry take precedence over a default. A larger faithful residual
+seed or a residual system on the nonlifting coset can still require
+a transported trace.
 Keep the actual lift and spinor of the class in the selected frame.
 
 ### Maximal two-plane flags

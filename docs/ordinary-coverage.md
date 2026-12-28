@@ -103,7 +103,7 @@ For a browser client, keep the following operations separate.
   both ambient charts and its root conditions. On a stable half-spin
   extension keep the volume kernel and the sign of the square root.
 - For [later exterior lines](mixed-spin.md#later-primitive-signs)
-  pass the marked subgroup at construction. The packet records the
+  the selector constructs the marked subgroup. The packet records the
   ordinary and signed comparison polynomials. Evaluate divisibility
   or algebraic integrality at the selected field. Keep each chain in its
   original position, including chains of equal length.
@@ -140,12 +140,17 @@ marked domains they describe. Three distinct checks apply to the software.
 | [E₈(2)](e8-even.md)                                                               | `e8-green.test.ts` compares a 39 by 39 Fourier block to Chevie.jl and the 146 pure entries of Lübeck's smallest nontrivial character in order. `e8-catalog.test.ts` checks mixed centralizer and value pairs, including multisets for ambiguous labels. `ordinary-selection.test.ts` checks individual anchors and Steinberg polynomials. The available external character comparison covers one row. |
 | [E₇ at two](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/E72.html?LANG=en) | `ordinary-exceptional-centres.test.ts` checks the four constituent degrees in the E₆ parabolic permutation character, the generic index, and their sum on the three regular order-91 classes and nine regular classes of the torus of order 171. The 56 weights give independent sums of 2 and 0. The test does not identify four individual rows in an external table.                               |
 | [Triality](triality-character-values.md)                                          | `triality-labels.test.ts` and `triality-ordinary-toral.test.ts` combine generic coefficients, marked ATLAS words, power maps and selected CTblLib rows at elements of orders 13 and 28. Arbitrary torus generators still need a pairing convention.                                                                                                                                                   |
-| [Central covers](e6-cubic-even.md)                                                | `e6-cubic-values.test.ts` compares ordered pure triples and mixed differences with the projective sectors of ²E₆(2). `ordinary-spin-frames.test.ts` checks four graph rows against O₈⁺(3). `ordinary-gspin.test.ts` checks GL₂ and GL₂ product principal series including the mixed order-four column. Degree totals alone do not determine extension signs.                                          |
+| [Central covers](e6-cubic-even.md)                                                | `e6-cubic-values.test.ts` compares ordered pure triples and mixed differences with the projective sectors of ²E₆(2). `ordinary-spin-embeddings.test.ts` checks four graph rows against O₈⁺(3). `ordinary-gspin.test.ts` checks GL₂ and GL₂ product principal series including the mixed order-four column. Degree totals alone do not determine extension signs.                                      |
 
 For the [SO₅ cuspidal row](orthogonal-character-values.md#fixing-the-two-so₅-labels),
 `ordinary-spin-selection.test.ts` checks the ordered polynomials
 $(q\sigma-\epsilon)/2$ on both spinor norms and in all four odd
 residues against the parabolic restriction of Himstedt and Noeske.
+For the mixed primitive $(d,k)=(3,1)$ in Ω₁₁, `ordinary-spin-frames.test.ts`
+checks the lower signed terms and the ordinary sum on the starting
+class, then applies the algebraic integrality test in all four
+branches. This checks the construction within the chosen chain
+frame. It does not identify externally numbered Ω₁₁ rows.
 For marked transports, `ordinary-regular-trace.test.ts` compares the
 degree-ten pair of Ω₅(3) with rows 5 and 6 of CTblLib 1.3.11,
 `U4(2)`, on the two order-twelve classes with centralizer 12.
@@ -190,9 +195,11 @@ $(3,2,2,2,2,1)$ and $(7,5,3,1)$.
    maximal frame can instead use one operator, as for the Spin₉
    split marks. [Returning planes](ordinary-selection.md#returning-planes)
    have common cut origins, automatic end signs and regular traces
-   when at most one residual dimension remains. Larger seeds, the
-   comparison at a primitive subgroup test and some diagonal
-   cocycles still need separate treatment.
+   when at most one residual dimension remains. Mixed vector rows
+   also use the ordered triangular seeds and [chain subgroup](mixed-spin.md#later-primitive-signs).
+   A larger faithful residual system, a residual trace on the
+   nonlifting coset and some diagonal cocycles can still require
+   separate comparisons.
    For [two active E₇ triples](e7-odd.md#two-active-triples) the
    full quadratic mark determines the comparison. The [central action
    on simple-image lifts](e7-odd.md#rational-class-families) is also
