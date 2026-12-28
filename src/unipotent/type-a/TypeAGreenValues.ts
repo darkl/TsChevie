@@ -1,6 +1,6 @@
 import type { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
-import { integralLeviPolynomialPower } from '../levi/shared/LeviCharacters.js';
+import { integralLeviPolynomialPower } from '../levi/shared/LeviPowers.js';
 import { typeAEnnola } from './TypeADegrees.js';
 import { typeAValueData } from './TypeAValues.js';
 

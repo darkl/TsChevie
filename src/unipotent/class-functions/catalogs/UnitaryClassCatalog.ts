@@ -1,4 +1,4 @@
-import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -10,17 +10,15 @@ import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.j
 import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
 import {
   generalLinearClassParameter,
-  linearCentralizerOrder,
   linearClassCounts,
   linearOrbitCounter,
   linearProfileData,
   linearPrimaryProfiles,
   linearProfileName,
-  unitaryReturnSign,
 } from '../GeneralLinearClasses.js';
 import type { SymbolicElement } from '../symbolic/SymbolicElementTypes.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
+import { markUnitaryPrimary, unitaryCentralizerOrder } from './UnitaryPrimary.js';
+export { markUnitaryPrimary, unitaryCentralizerOrder };
 import { primaryMultiplicity, realizableProfiles } from './PrimaryCounting.js';
 
 /** A single orbit of nonzero eigenvalues under x ↦ x^(−q). */
@@ -110,32 +108,6 @@ export interface NumericUnitaryClassInfo
   readonly centralizerOrder: bigint;
   /** Size of each individual class. */
   readonly classSize: bigint;
-}
-
-/** Assign formal orbit representatives and their unitary field constraints in profile order. */
-export function markUnitaryPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
-  const one = symbolicConstant(1);
-  const primary = profile.primary.map((block, index) =>
-    Object.freeze({
-      ...block,
-      element: symbolicCycleElement(
-        'x' + (index + 1),
-        block.degree,
-        unitaryReturnSign(block.degree),
-        one,
-      ),
-    }),
-  );
-  return Object.freeze({ kind: 'unitary', primary: Object.freeze(primary) });
-}
-
-/** Product of the linear and unitary centralizer factors in the full group. */
-export function unitaryCentralizerOrder(profile: UnitaryClassProfile): LaurentPolynomial {
-  let order = ONE;
-  for (const block of profile.primary) {
-    order = order.mul(linearCentralizerOrder(block, unitaryReturnSign(block.degree)));
-  }
-  return order;
 }
 
 /**

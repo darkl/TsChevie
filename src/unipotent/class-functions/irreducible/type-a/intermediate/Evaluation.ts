@@ -2,7 +2,7 @@ import type { CyclotomicHalfPolynomial as Polynomial } from '../../../../../alge
 import { equalMatrices } from '../../../../../algebra/Matrix.js';
 import type { Rational } from '../../../../../algebra/Rational.js';
 import { rootdatum } from '../../../../../rootdata/RootDatumConstructors.js';
-import { markUnitaryPrimary } from '../../../catalogs/UnitaryClassCatalog.js';
+import { markUnitaryPrimary } from '../../../catalogs/UnitaryPrimary.js';
 import { projectiveParameter } from '../../../catalogs/projective/ScalarStabilizer.js';
 import type { GeneralLinearClassType } from '../../../DeligneLusztigTypes.js';
 import { generalLinearCharacterExpression } from '../GeneralLinearCharacter.js';

@@ -1,5 +1,10 @@
 import { ONE, q, type LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
-import { typeAEnnola } from './TypeADegrees.js';
+import {
+  typeAEnnola,
+  typeADegreeBounds,
+  typeAHookProduct,
+  type TypeADegreeBounds,
+} from './TypeADegrees.js';
 
 const cache = new Map<number, LaurentPolynomial>();
 
@@ -44,4 +49,15 @@ export function unitaryOrderProduct(size: number): LaurentPolynomial {
   }
 
   return product;
+}
+
+/** One split unipotent hook degree, without enumerating the other partitions of n.
+ * Pass the upper degree bound A to typeAEnnola for the unitary form. */
+export function typeAPartitionDegree(
+  parts: readonly number[],
+): TypeADegreeBounds & { readonly degree: LaurentPolynomial } {
+  const n = parts.reduce((sum, part) => sum + part, 0);
+  const { a, A } = typeADegreeBounds(parts);
+  const degree = typeAOrderProduct(n).divExact(typeAHookProduct(parts)).mul(q.pow(a));
+  return { a, A, degree };
 }

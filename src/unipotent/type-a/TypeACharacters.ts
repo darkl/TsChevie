@@ -3,9 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Generic degrees are computed independently from the type A hook formula.
 import { partitionName } from '../classical/characters/PartitionNames.js';
-import { typeADegreeBounds, typeAHookProduct } from './TypeADegrees.js';
-import { typeAOrderProduct } from './TypeAProducts.js';
-import { q } from '../../algebra/LaurentPolynomial.js';
+import { typeAPartitionDegree } from './TypeAProducts.js';
 import { freezeMatrix } from '../../algebra/Matrix.js';
 import { Rational } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
@@ -37,14 +35,9 @@ function characterData(n: number): UnipotentCharacterProvider<PartitionCharacter
     return cached;
   }
 
-  const numerator = typeAOrderProduct(n);
-
   const characters = Object.freeze(
     integerPartitions(n).map((parts): UnipotentCharacter<PartitionCharacterParameter> => {
-      const denominator = typeAHookProduct(parts);
-
-      const { a, A } = typeADegreeBounds(parts);
-      const degree = numerator.divExact(denominator).mul(q.pow(a));
+      const { a, A, degree } = typeAPartitionDegree(parts);
       let name = partitionName(parts);
 
       if (n === 1) {

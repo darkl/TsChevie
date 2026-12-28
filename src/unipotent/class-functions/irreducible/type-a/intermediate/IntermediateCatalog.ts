@@ -11,7 +11,7 @@ import {
   addClassCounts,
   scaleClassCount,
 } from '../../../catalogs/projective/ProjectiveTraceCounts.js';
-import { unitaryCentralizerOrder } from '../../../catalogs/UnitaryClassCatalog.js';
+import { unitaryCentralizerOrder } from '../../../catalogs/UnitaryPrimary.js';
 import {
   generalLinearOrder,
   generalLinearCentralizerOrder,

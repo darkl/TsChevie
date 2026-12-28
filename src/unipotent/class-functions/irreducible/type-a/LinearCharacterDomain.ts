@@ -1,15 +1,17 @@
-import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational, integer } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { typeAOrderProduct, unitaryOrderProduct } from '../../../type-a/TypeAProducts.js';
+import { typeAEnnola } from '../../../type-a/TypeADegrees.js';
+import {
+  typeAPartitionDegree,
+  typeAOrderProduct,
+  unitaryOrderProduct,
+} from '../../../type-a/TypeAProducts.js';
 import {
   integralLeviPolynomialPower,
   rationalLeviPolynomialPower,
-} from '../../../levi/shared/LeviCharacters.js';
+} from '../../../levi/shared/LeviPowers.js';
 import { valueProduct } from '../../../green/factorization/GreenPolynomials.js';
 import { scalarStabilizer } from '../../catalogs/projective/ScalarStabilizer.js';
 import type {
@@ -89,26 +91,15 @@ export function linearCharacterDomain(
   const values: ValuePolynomial[] = [];
   for (const f of factors) {
     const m = size(f.partition);
-    let model: 'gl' | 'u' = 'gl';
+    const { degree: split, A } = typeAPartitionDegree(f.partition);
+    let rowDegree = split;
     let product = typeAOrderProduct(m);
+    // The return is unitary exactly for odd orbits under inverse Frobenius.
     if (step === -1 && f.degree % 2 !== 0) {
-      model = 'u';
+      rowDegree = typeAEnnola(split, A);
       product = unitaryOrderProduct(m);
     }
     denominator = denominator.mul(integralLeviPolynomialPower(product, f.degree));
-    const row = unipotentCharacters(rootdatum(model, m)).characters.find(
-      (c) =>
-        c.parameter.kind === 'partition' && c.parameter.parts.join(',') === f.partition.join(','),
-    );
-    if (!row) {
-      throw new Error('Missing a GL unipotent partition degree');
-    }
-    let rowDegree: ValuePolynomial;
-    if (row.degree instanceof CyclotomicHalfPolynomial) {
-      rowDegree = row.degree.toRationalPolynomial();
-    } else {
-      rowDegree = row.degree;
-    }
     values.push(rationalLeviPolynomialPower(rowDegree, f.degree));
   }
   let numerator = typeAOrderProduct(n);
