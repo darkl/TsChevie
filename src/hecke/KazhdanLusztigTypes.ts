@@ -1,3 +1,5 @@
+import type { HeckeTerm } from './HeckeTypes.js';
+
 /** Coordinates of the ambient standard basis in the one-variable weight convention. */
 export type HeckeNormalization = 'standard' | 'normalized';
 
@@ -11,3 +13,9 @@ export interface KazhdanLusztigOptions {
    */
   readonly normalization?: HeckeNormalization;
 }
+
+/** Bar-invariant KL basis, with C-prime as the established default. */
+export type KazhdanLusztigConvention = 'cprime' | 'c';
+
+/** A coordinate in C or C-prime, labeled by a canonical reduced group word. */
+export type KazhdanLusztigTerm = HeckeTerm;

@@ -82,6 +82,30 @@ export class HeckeElement {
   }
 
   /**
+   * Invert one nonzero standard-basis term c T_w by reversing its generators.
+   * The coefficient c and each encountered quadratic determinant a_s b_s
+   * must be Laurent units. Sums are outside this method's domain.
+   * @throws RangeError for a nonsingleton support or a nonunit coefficient.
+   */
+  inverse(): HeckeElement {
+    if (this.terms.length !== 1) {
+      throw new RangeError('Inversion requires a nonzero single standard-basis term');
+    }
+    const { word, coefficient } = this.terms[0];
+    let result = this.algebra.scalar(coefficient.pow(-1));
+    for (let i = word.length - 1; i >= 0; i--) {
+      const s = word[i],
+        [a, b] = this.algebra.parameters[s];
+      const inverse = this.algebra
+        .scalar(a.add(b))
+        .sub(this.algebra.generator(s))
+        .scale(a.mul(b).pow(-1));
+      result = result.mul(inverse);
+    }
+    return result;
+  }
+
+  /**
    * Raise to a nonnegative integer power, with exponent zero equal to T_1.
    * @throws RangeError for a negative, fractional or unsafe exponent.
    */

@@ -42,6 +42,18 @@ const unit = new core.KazhdanLusztigCells(
 ).leftCellRepresentation([]);
 assert.deepEqual(unit.generators, []);
 assert(unit.character().values[0].equals(1));
+const S4 = new Coxeter('A', 3);
+assert.equal(hecke.kazhdanLusztigPolynomial, core.kazhdanLusztigPolynomial);
+assert.deepEqual(hecke.kazhdanLusztigPolynomial(S4, [], [1, 0, 2, 1]).coefficients, [1n, 1n]);
+const c = basis.basis([0], 'c');
+assert(c.equals(H.generator(0).scale(v.pow(-1)).sub(v)));
+const coords: readonly hecke.KazhdanLusztigTerm[] = basis.coordinates(H.T([0, 1, 0]), 'c');
+assert(basis.expand(coords, 'c').equals(H.T([0, 1, 0])));
+assert(basis.expand(basis.coordinates(c), 'cprime').equals(c));
+const inverse = H.T([0, 1]).scale(v.pow(3)).inverse();
+assert(inverse.mul(H.T([0, 1]).scale(v.pow(3))).equals(H.one));
+assert(weighted.basis.normalizedCoefficient([1], [0, 1, 0]).variables.every((x) => x === 'v'));
+assert.throws(() => weighted.basis.polynomial([], [0, 1]), /equal weights/);
 console.log(
   'Installed left-cell matrices, written products, weighted characters and both imports passed',
 );

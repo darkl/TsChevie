@@ -1,6 +1,6 @@
 import type { HeckeRepresentation } from '../representation/Types.js';
 import type { Word } from '../../coxeter/Coxeter.js';
-import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
+import type { KazhdanLusztigTerm } from '../KazhdanLusztigTypes.js';
 
 /** Side on which a simple C-prime element multiplies. */
 export type KazhdanLusztigActionSide = 'left' | 'right';
@@ -14,12 +14,7 @@ export type KazhdanLusztigCellPartition = readonly KazhdanLusztigCell[];
 export type KazhdanLusztigPreorder = readonly (readonly boolean[])[];
 
 /** Exact coefficient of C'_word, rather than a coefficient in the standard T basis. */
-export interface KazhdanLusztigCellTerm {
-  /** Canonical reduced group word labeling the target C-prime element. */
-  readonly word: Word;
-  /** Exact Laurent coefficient in the original weighted basis variable. */
-  readonly coefficient: MultivariateLaurentPolynomial;
-}
+export type KazhdanLusztigCellTerm = KazhdanLusztigTerm;
 
 /** Enumeration budget for finite-group cell construction. */
 export interface KazhdanLusztigCellsOptions {

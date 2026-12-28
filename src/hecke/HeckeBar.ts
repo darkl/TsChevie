@@ -1,4 +1,3 @@
-import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/MultivariateLaurentPolynomial.js';
 import type { Word } from '../coxeter/Coxeter.js';
 import type { HeckeElement } from './HeckeElement.js';
 import { barCoefficient } from './WeightedParameters.js';
@@ -12,16 +11,9 @@ export class HeckeBar {
 
   constructor(context: WeightedHeckeContext) {
     this.#context = context;
-    const { algebra, variable, weights, normalization } = context;
-    const v = Polynomial.variable(variable);
+    const { algebra } = context;
     this.#images.set('', algebra.one);
-    this.#inverses = weights.map((a, s) => {
-      if (normalization === 'normalized') {
-        return algebra.generator(s).sub(v.pow(a).sub(v.pow(-a)));
-      }
-      const qInverse = v.pow(-2 * a);
-      return algebra.generator(s).scale(qInverse).add(qInverse.sub(1));
-    });
+    this.#inverses = algebra.group.rank.map((s) => algebra.generator(s).inverse());
   }
 
   #image(word: Word): HeckeElement {

@@ -46,6 +46,25 @@ new (await import('tschevie')).KazhdanLusztigBasis(klParent, [1], { normalizatio
 // @ts-expect-error C-prime elements retain their exact algebra type.
 const klApproximation: number = klElement;
 
+const polynomial: import('tschevie').LaurentPolynomial = (
+  await import('tschevie/hecke')
+).kazhdanLusztigPolynomial(heckeAlgebra.group, [], [0]);
+const cBasis: import('tschevie/hecke').HeckeElement = klBasis.basis([0], 'c');
+const convention: import('tschevie').KazhdanLusztigConvention = 'c';
+const coordinates: readonly import('tschevie').KazhdanLusztigTerm[] = klBasis.coordinates(
+  cBasis,
+  convention,
+);
+const expanded: typeof cBasis = klBasis.expand(coordinates, convention);
+const inverse: typeof cBasis = klElement.inverse();
+// @ts-expect-error C and C-prime are the supported KL conventions.
+klBasis.basis([0], 'dual');
+// @ts-expect-error Polynomial coefficients are immutable exact integers.
+polynomial.coefficients[0] = 1;
+// @ts-expect-error Coordinates remain immutable.
+coordinates.push({ word: [], coefficient: heckeParameter });
+// @ts-expect-error Inversion is an operation on this element without an argument.
+klElement.inverse(1);
 const cellOptions: import('tschevie').KazhdanLusztigCellsOptions = { maximumElements: 8 };
 const cellData: import('tschevie/hecke').KazhdanLusztigCells = new (
   await import('tschevie')

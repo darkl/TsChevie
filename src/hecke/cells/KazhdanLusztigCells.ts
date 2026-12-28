@@ -1,7 +1,6 @@
 import { allwords, type Word } from '../../coxeter/Coxeter.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
 import { standardBasisWord } from '../StandardBasis.js';
-import { cprimeCoordinates } from './CellActions.js';
 import { leftCellRepresentation } from './CellRepresentation.js';
 import { CellPreorder } from './CellPreorder.js';
 import type {
@@ -109,8 +108,7 @@ export class KazhdanLusztigCells {
 
     let result: readonly KazhdanLusztigCellTerm[];
     if (side === 'left') {
-      result = cprimeCoordinates(
-        this.basis,
+      result = this.basis.coordinates(
         this.basis.basis([generator]).mul(this.basis.basis(this.words[index])),
       );
     } else {

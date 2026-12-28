@@ -1,7 +1,12 @@
 export * from './algebra/index.js';
 export * from './representation/index.js';
-export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
-export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
+export { KazhdanLusztigBasis, kazhdanLusztigPolynomial } from './KazhdanLusztigBasis.js';
+export type {
+  HeckeNormalization,
+  KazhdanLusztigOptions,
+  KazhdanLusztigConvention,
+  KazhdanLusztigTerm,
+} from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';
 export type {
   KazhdanLusztigActionSide,
