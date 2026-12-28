@@ -194,3 +194,8 @@ export function safeNumber(n: bigint): number {
 
   return result;
 }
+
+/** Common order of two subgroups of a cyclic group. */
+export function common(a: number, b: number): number {
+  return Number(gcd(integer(a), integer(b)));
+}

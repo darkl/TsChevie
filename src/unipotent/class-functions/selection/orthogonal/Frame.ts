@@ -1,3 +1,4 @@
+import { names } from './Names.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -5,7 +6,6 @@ import type { OrdinaryOrthogonalGroup } from './Types.js';
 
 export type Datum = RootDatum | RootDatumCoset;
 export type Sign = 1 | -1;
-export const names = ['SO', 'O', 'GSO', 'GO', 'PSO', 'PGO', 'PSO-image', 'PO-image'] as const;
 
 /** The SO vector frame locates the two forks, including for an adjoint target. */
 export interface Frame {

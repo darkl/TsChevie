@@ -1,78 +1,19 @@
-import { finiteField } from '../../../../algebra/FiniteField.js';
+import { condition, typeAForm } from './Fields.js';
+import { groupKey } from '../Field.js';
 import { intermediateTypeACatalog } from '../../irreducible/type-a/intermediate/IntermediateCatalog.js';
-import { common } from '../../irreducible/type-a/intermediate/OrbitProfiles.js';
-import type {
-  IntermediateTypeABranch,
-  IntermediateTypeAForm,
-} from '../../irreducible/type-a/intermediate/CatalogTypes.js';
+import type { IntermediateTypeABranch } from '../../irreducible/type-a/intermediate/CatalogTypes.js';
 import {
   intermediateTypeAPresentation,
   type IntermediateTypeAPresentationOptions,
 } from '../../irreducible/type-a/intermediate/CentralPresentation.js';
 import type { OrdinarySelectorOptions } from '../Types.js';
 import { integer } from '../Exact.js';
-import type { OrdinaryTypeAGroup, OrdinaryTypeAField, OrdinaryTypeARequest } from './Types.js';
+import type { OrdinaryTypeAGroup, OrdinaryTypeAChoice, OrdinaryTypeARequest } from './Types.js';
 
 /** Named series, central presentation or based root datum to resolve before choosing a field. */
 export type OrdinaryTypeAInput =
   | OrdinaryTypeARequest
   | Parameters<typeof intermediateTypeAPresentation>[0];
-
-// Odd field indices force characteristic two. A defect in the central
-// attachment can also force a prime. Visit its finite power orbit modulo
-// 2n without selecting a field or imposing a bound on the exponent.
-export function* powerOrbit(
-  modulus: number,
-  p: number,
-): Generator<{ power: number; exponent: 0 | 1 | 2 | 3 }, void, undefined> {
-  const seen = new Set<string>();
-  const period = BigInt(modulus);
-  const prime = BigInt(p);
-  let power = Number(prime % period);
-  let exponent: 0 | 1 | 2 | 3 = 1;
-  while (!seen.has(power + ',' + exponent)) {
-    yield { power, exponent };
-    seen.add(power + ',' + exponent);
-    power = Number((BigInt(power) * prime) % period);
-    exponent = ((exponent + 1) % 4) as 0 | 1 | 2 | 3;
-  }
-}
-
-function attainable(modulus: number, step: number, index: number, p: number) {
-  for (const { power } of powerOrbit(modulus, p)) {
-    if (common(modulus, power - step) === index) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function condition(d: IntermediateTypeABranch): OrdinaryTypeAField | undefined {
-  const { dimension, step, fieldIndex: index, requiredPrimePart } = d;
-  const modulus = 2 * dimension;
-  let characteristic: 'odd' | number = 'odd';
-  if (index % 2 === 1) {
-    characteristic = 2;
-  }
-  if (requiredPrimePart > 1) {
-    const p = finiteField(requiredPrimePart, 0).characteristic;
-    if ((p === 2) !== (index % 2 === 1)) {
-      return undefined;
-    }
-    characteristic = p;
-  }
-  if (characteristic !== 'odd' && !attainable(modulus, step, index, characteristic)) {
-    return undefined;
-  }
-  return Object.freeze({
-    kind: 'determinant',
-    characteristic,
-    modulus,
-    step,
-    index,
-    requiredPrimePart,
-  });
-}
 
 function catalog(input: OrdinaryTypeAInput, options?: IntermediateTypeAPresentationOptions) {
   if (!('kind' in input)) {
@@ -99,10 +40,7 @@ function catalog(input: OrdinaryTypeAInput, options?: IntermediateTypeAPresentat
       }),
     };
   }
-  let form: IntermediateTypeAForm = 'linear';
-  if (kind === 'su' || kind === 'psu' || kind === 'pgu') {
-    form = 'unitary';
-  }
+  const form = typeAForm(input);
   let kernelOrder = 1;
   if (kind === 'pgl' || kind === 'pgu') {
     kernelOrder = dimension;
@@ -129,10 +67,17 @@ function group(
   return Object.freeze({ kind, dimension, fieldIndex });
 }
 
-export function typeABranches(
+/**
+ * List attainable determinant branches for a named group, central presentation or based datum.
+ * A datum uses intermediateTypeAPresentation, including the actual central Frobenius.
+ * Recompute the menu after changing dimension, isogeny or attachment.
+ * @example
+ * ordinaryTypeABranches({kind:'psu',dimension:3}).map(b=>b.group.fieldIndex); // [1, 2, 3, 6]
+ */
+export function ordinaryTypeABranches(
   input: OrdinaryTypeAInput,
-  options?: IntermediateTypeAPresentationOptions,
-) {
+  options?: Omit<IntermediateTypeAPresentationOptions, 'maximumTerms'>,
+): readonly OrdinaryTypeAChoice[] {
   const { kind, catalog: data } = catalog(input, options);
   return data.fieldIndices.flatMap((index) => {
     const branch = data.branch(index);
@@ -140,7 +85,8 @@ export function typeABranches(
     if (field === undefined) {
       return [];
     }
-    return [{ group: group(kind, branch), field }];
+    const choice = group(kind, branch);
+    return [{ group: choice, field, id: groupKey(choice) }];
   });
 }
 

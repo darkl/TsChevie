@@ -3,7 +3,7 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { IntermediateTypeAExpression } from '../../irreducible/type-a/IntermediateTypeAExpression.js';
 import { common } from '../../irreducible/type-a/intermediate/OrbitProfiles.js';
 import { quadraticTraceUnit } from '../../irreducible/type-a/ordered/LinearTraceGauss.js';
-import { powerOrbit } from './Branches.js';
+import { powerOrbit } from './Fields.js';
 import type { OrdinaryTypeAField, OrdinaryGaussCondition } from './Types.js';
 
 type Alternative = OrdinaryGaussCondition['alternatives'][number];

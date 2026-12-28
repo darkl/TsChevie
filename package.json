@@ -134,6 +134,22 @@
       "types": "./dist/unipotent/index.d.ts",
       "import": "./dist/unipotent/index.js"
     },
+    "./ordinary": {
+      "types": "./dist/ordinary/index.d.ts",
+      "import": "./dist/ordinary/index.js"
+    },
+    "./ordinary/groups": {
+      "types": "./dist/ordinary/groups/index.d.ts",
+      "import": "./dist/ordinary/groups/index.js"
+    },
+    "./green": {
+      "types": "./dist/green/index.d.ts",
+      "import": "./dist/green/index.js"
+    },
+    "./hecke/algebra": {
+      "types": "./dist/hecke/algebra/index.d.ts",
+      "import": "./dist/hecke/algebra/index.js"
+    },
     "./hecke": {
       "types": "./dist/hecke/index.d.ts",
       "import": "./dist/hecke/index.js"

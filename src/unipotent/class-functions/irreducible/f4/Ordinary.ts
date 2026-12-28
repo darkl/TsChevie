@@ -1,3 +1,5 @@
+import { f4Characteristic } from './Fields.js';
+export { f4Characteristic };
 import type { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { splitF4Catalog, type SplitF4Catalog, type F4CharacterSeries } from './Catalog.js';
@@ -45,17 +47,6 @@ export interface SplitF4OrdinaryCatalog {
     column: F4JordanClass,
     comparison?: F4ClassComparison,
   ): CyclotomicHalfPolynomial;
-}
-
-/** Bad-prime branch of the split group, with zero denoting p>3. */
-export function f4Characteristic(field: SplitF4Field): PrimeBranch {
-  if (field.qMod12 % 2 === 0) {
-    return 2;
-  }
-  if (field.qMod12 % 3 === 0) {
-    return 3;
-  }
-  return 0;
 }
 
 function find<T extends F4JordanClass | F4CharacterFamily>(

@@ -1,3 +1,5 @@
+import { residues } from './Fields.js';
+export { residues };
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { ONE, type LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import { spets } from '../../../../rootdata/RootDatumCoset.js';
@@ -17,7 +19,6 @@ import { action, closure, conjugacy } from './Weyl.js';
 
 export const group = spets(ambient);
 export const width = ambient.orderBigInt;
-export const residues = [1, 2, 4, 8] as const;
 
 /** Denominator for all finite centre marks and the associated field branches. */
 export function centreBranches(odd: boolean) {

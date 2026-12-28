@@ -4,10 +4,6 @@ import type { CyclotomicHalfInput } from '../../../algebra/CyclotomicHalfPolynom
 import type { Matrix } from '../../../algebra/Matrix.js';
 import { q } from '../../../algebra/LaurentPolynomial.js';
 import type { TorusEvaluation } from '../symbolic/TorusPhase.js';
-import { splitG2Catalog } from '../irreducible/g2/Catalog.js';
-import { orthogonalPlaneCatalog } from '../irreducible/torus-families/OrthogonalPlane.js';
-import type { TorusOrbitDomain } from '../irreducible/torus-families/Orbits.js';
-import { suzukiCatalog } from '../irreducible/torus-families/Suzuki.js';
 import { polynomial } from './Exact.js';
 import { selector, phasePages, type Prepared, type Entry } from './Selection.js';
 import type {
@@ -131,7 +127,7 @@ type Row<C> = {
   readonly degree: CyclotomicHalfInput;
   expression(c: C): TorusFormula;
 };
-type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
+export type Parameters = Omit<Entry<never>, 'native' | 'label' | 'centralizerOrder' | 'degree'>;
 
 /** Pass both translate indices to a native affine torus sum. */
 export function affineValue<C>(
@@ -187,52 +183,4 @@ export function torusCatalog<C extends Column, R extends Row<C>>(
     }
   }
   return selector(group, rows, columns, prepare);
-}
-
-export function orbital(group: Extract<OrdinaryGroup, { kind: 'plane' | 'suzuki' }>) {
-  function family({ domain: d }: { domain: TorusOrbitDomain }, prefix: string): Parameters {
-    return {
-      series: group.kind,
-      inputs: residues(d, prefix),
-      multiplicity: polynomial(d.multiplicity),
-      domain: {
-        kind: 'cyclic',
-        actions: d.actions.map(matrix),
-        ...(d.excludeKernel !== undefined && { excludeKernel: d.excludeKernel.map(polynomial) }),
-      },
-    };
-  }
-  if (group.kind === 'suzuki') {
-    const data = suzukiCatalog(group);
-    return torusCatalog(group, () => data, family);
-  }
-  const data = orthogonalPlaneCatalog(group);
-  return torusCatalog(group, () => data, family);
-}
-
-export function splitG2(group: Extract<OrdinaryGroup, { kind: 'g2' }>) {
-  const data = splitG2Catalog(group);
-  return torusCatalog(
-    group,
-    () => data,
-    (entry, prefix) => {
-      const d = entry.domain;
-      const marks = [];
-      if ('mark' in entry && entry.mark !== undefined) {
-        marks.push(entry.mark);
-      }
-      return {
-        series: d.series,
-        inputs: residues(d, prefix),
-        multiplicity: polynomial(d.multiplicity),
-        marks,
-        domain: {
-          kind: 'root-torus',
-          chart: chart(d),
-          exclusions: rationalMatrix(d.exclusions),
-          actions: d.actions.map(rationalMatrix),
-        },
-      };
-    },
-  );
 }

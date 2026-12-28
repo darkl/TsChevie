@@ -1,22 +1,4 @@
-export { HeckeAlgebra } from './HeckeAlgebra.js';
-export { HeckeElement } from './HeckeElement.js';
-export type {
-  HeckeAlgebraInput,
-  HeckeParameterPair,
-  HeckeParameters,
-  HeckeTerm,
-  HeckeTermInput,
-} from './HeckeTypes.js';
-export { MultivariateLaurentPolynomial } from '../algebra/MultivariateLaurentPolynomial.js';
-export type {
-  CanonicalMultivariatePolynomial,
-  LaurentPowers,
-  MultivariateInput,
-  MultivariatePolynomialData,
-  MultivariateScalar,
-  MultivariateTerm,
-  MultivariateTermInput,
-} from '../algebra/MultivariateTypes.js';
+export * from './algebra/index.js';
 export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
 export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 export { KazhdanLusztigCells } from './cells/KazhdanLusztigCells.js';

@@ -1,3 +1,5 @@
+import { divisors } from '../../../algebra/Divisors.js';
+export { divisors };
 import { ONE, q, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -47,16 +49,6 @@ export function determinantCount(sign: 1 | -1, entries: DeterminantCountTerm[]):
       return sum;
     },
   });
-}
-
-export function divisors(n: number): number[] {
-  const result: number[] = [];
-  for (let d = 1; d <= n; d++) {
-    if (n % d === 0) {
-      result.push(d);
-    }
-  }
-  return result;
 }
 
 // Newton's identities choose r distinct orbits carrying equal powers.

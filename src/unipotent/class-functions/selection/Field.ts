@@ -1,18 +1,17 @@
-import { names as orthogonalForms } from './orthogonal/Frame.js';
-import { typeABranches, resolveTypeA, type OrdinaryTypeAInput } from './type-a/Branches.js';
-import type { IntermediateTypeAPresentationOptions } from '../irreducible/type-a/intermediate/CentralPresentation.js';
-import type { OrdinaryTypeAChoice } from './type-a/Types.js';
-import { residues as evenResidues } from '../irreducible/e8/Bases.js';
+import { divisors } from '../../../algebra/Divisors.js';
+import { condition, typeAForm } from './type-a/Fields.js';
+import type { OrdinaryTypeAGroup, OrdinaryTypeARequest } from './type-a/Types.js';
+import { names as orthogonalForms } from './orthogonal/Names.js';
+import { residues as evenResidues } from '../irreducible/e8/Fields.js';
 import type { OrdinaryField, OrdinaryGroup } from './Types.js';
-import { f4Characteristic } from '../irreducible/f4/Ordinary.js';
-import { f4Residues } from '../irreducible/f4/Parameters.js';
+import { f4Characteristic, f4Residues } from '../irreducible/f4/Fields.js';
 import { oddPrime, oddResidues } from '../irreducible/e8/odd/Fields.js';
 
 const odd7Residues = [1, 3, 5, 7, 9, 11] as const;
 const centralForms = ['adjoint', 'simply-connected', 'regular', 'simple'] as const;
 export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
   if ('fieldIndex' in group) {
-    return resolveTypeA(group).field;
+    throw new RangeError('A determinant family must pass its resolved field to the selector');
   }
   let characteristic: Extract<OrdinaryField, { kind: 'prime-power' }>['characteristic'] = 'any';
   const residues: { modulus: number; residue: number }[] = [];
@@ -155,7 +154,7 @@ export function fieldDomain(group: OrdinaryGroup): OrdinaryField {
         characteristic = 'odd';
         residues.push({ modulus: 60, residue: group.qMod60 });
       } else {
-        if (![1, 2, 4, 8].includes(group.qMod15)) {
+        if (!evenResidues.includes(group.qMod15)) {
           throw new RangeError('Select a power of two modulo 15');
         }
         characteristic = 2;
@@ -191,22 +190,40 @@ export function groupKey(group: OrdinaryGroup): string {
   return 'ordinary/v1/' + encodeURIComponent(JSON.stringify(group, Object.keys(group).sort()));
 }
 
-/**
- * List attainable determinant branches for a named group, central presentation or based datum.
- * A datum uses intermediateTypeAPresentation, including the actual central Frobenius.
- * Recompute the menu after changing dimension, isogeny or attachment.
- * @example
- * ordinaryTypeABranches({kind:'psu',dimension:3}).map(b=>b.group.fieldIndex); // [1, 2, 3, 6]
- */
-export function ordinaryTypeABranches(
-  input: OrdinaryTypeAInput,
-  options?: Omit<IntermediateTypeAPresentationOptions, 'maximumTerms'>,
-): readonly OrdinaryTypeAChoice[] {
-  return typeABranches(input, options).map(({ group, field }) => ({
-    group,
-    field,
-    id: groupKey(group),
-  }));
+// These templates have no attached central torus. Test the very same
+// determinant conditions as the full catalog without constructing its
+// class counts, lifts, or any character values.
+function* determinantTemplates(
+  group:
+    | Exclude<OrdinaryTypeARequest, { kind: 'type-a' }>
+    | { kind: 'type-a'; dimension: number; form: 'linear' | 'unitary'; kernelOrder: number },
+): Generator<OrdinaryGroupChoice, void, undefined> {
+  const { kind, dimension } = group;
+  let step: 1 | -1 = 1;
+  if (typeAForm(group) === 'unitary') {
+    step = -1;
+  }
+  for (const fieldIndex of divisors(2 * dimension)) {
+    const field = condition({ dimension, step, fieldIndex, requiredPrimePart: 1 });
+    if (field === undefined) {
+      continue;
+    }
+    let template: OrdinaryTypeAGroup;
+    if (kind === 'type-a') {
+      template = Object.freeze({
+        kind,
+        dimension,
+        form: group.form,
+        kernelOrder: group.kernelOrder,
+        fieldIndex,
+        kernelCoordinates: Object.freeze([]),
+        frobenius: Object.freeze([]),
+      });
+    } else {
+      template = Object.freeze({ kind, dimension, fieldIndex });
+    }
+    yield { group: template, field, id: groupKey(template) };
+  }
 }
 
 /**
@@ -232,13 +249,13 @@ export function ordinarySelectionGroups(): readonly OrdinaryGroupChoice[] {
     add({ kind, dimension: 1 }, dimension);
   }
   for (const kind of ['sl', 'su', 'psl', 'psu', 'pgl', 'pgu'] as const) {
-    for (const choice of ordinaryTypeABranches({ kind, dimension: 3 })) {
+    for (const choice of determinantTemplates({ kind, dimension: 3 })) {
       choices.push({ ...choice, size: dimension });
     }
   }
   for (const form of ['linear', 'unitary'] as const) {
     const request = { kind: 'type-a', dimension: 4, form, kernelOrder: 2 } as const;
-    for (const choice of ordinaryTypeABranches(request)) {
+    for (const choice of determinantTemplates(request)) {
       choices.push({ ...choice, size: { key: 'dimension', minimum: 2, step: 2 } });
     }
   }

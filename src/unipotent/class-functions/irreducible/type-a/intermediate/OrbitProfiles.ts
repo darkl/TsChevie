@@ -1,5 +1,6 @@
+export { common };
 import { q } from '../../../../../algebra/LaurentPolynomial.js';
-import { gcd, modularInverse, integer, Rational } from '../../../../../algebra/Rational.js';
+import { common, modularInverse, integer, Rational } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import { moduloOne } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { divisors } from '../../../catalogs/DeterminantCounts.js';
@@ -17,11 +18,6 @@ import type {
   IntermediateTypeAPrimary as Primary,
   IntermediateTypeAProfile as Profile,
 } from './CatalogTypes.js';
-
-/** Common order of two subgroups of a cyclic group. */
-export function common(a: number, b: number): number {
-  return Number(gcd(integer(a), integer(b)));
-}
 
 function compare(a: Primary, b: Primary): number {
   if (a.degree !== b.degree) {
