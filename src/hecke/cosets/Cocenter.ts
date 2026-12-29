@@ -122,6 +122,12 @@ export class TraceReduction {
     this.#memo.set(key, result);
     return result;
   }
+  /** Sparse minimal-class expansion for the standard basis label at w.
+   * Return an iterator so callers cannot mutate the shared reduction map. */
+  basisTerms(word: Word): IterableIterator<[bigint, P], void, undefined> {
+    const w = standardBasisWord(this.#algebra.group, word);
+    return this.#reduce(w, { used: 0n }).entries();
+  }
   /** Evaluate a written product or a same-parent standard-basis sum. */
   trace(input: Word | HeckeElement, minimum: (column: bigint) => P): P {
     let element: HeckeElement;

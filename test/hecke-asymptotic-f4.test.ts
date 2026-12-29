@@ -1,11 +1,14 @@
 import { expect, it } from 'vitest';
 import { classWords, leadingCharacters, checkF4Map } from './fixtures/F4LusztigReference.ts';
+import { checkF4Models } from './fixtures/F4JReference.ts';
 import { Coxeter, type Word } from '../src/coxeter/Coxeter.js';
+import { Rational } from '../src/algebra/Rational.js';
 import { HeckeAlgebra } from '../src/hecke/HeckeAlgebra.js';
 import { MultivariateLaurentPolynomial as P } from '../src/algebra/MultivariateLaurentPolynomial.js';
 import {
   KazhdanLusztigBasis,
   AsymptoticHeckeAlgebra,
+  asymptoticCharacterTable,
   heckeCharacterAsymptotics,
   lusztigHomomorphism,
   AsymptoticLaurentElement,
@@ -163,7 +166,7 @@ it('transports the F4 parabolic values and invariant rows through a reversed Car
 
 /** Reverse all four nodes and switch to normalized generators. Neither
  * image computation needs an integral J multiplication allowance. */
-function checkTransport(J: AsymptoticHeckeAlgebra): void {
+async function checkTransport(J: AsymptoticHeckeAlgebra): Promise<void> {
   const C = J.cells,
     W = C.basis.algebra.group;
   const R = new Coxeter([...W.cartan].reverse().map((r) => [...r].reverse()));
@@ -196,6 +199,12 @@ function checkTransport(J: AsymptoticHeckeAlgebra): void {
       expect(y.equals(expected)).toBe(true);
     }
   }
+  const table = await asymptoticCharacterTable(transported, { maximumElements: 1152 });
+  const high = await table.representation(24);
+  expect(high.matrix(reverse([0, 2, 3, 2]))[0][0].equals(new Rational(1, 3))).toBe(true);
+  const d = reverse([2, 1, 2]);
+  expect(table.value(4, d)).toBe(-1n);
+  expect((await table.representation(4)).trace(d).equals(-1)).toBe(true);
 }
 
 /** Specialize the public sign-dual quotient columns at v=1 and trace the
@@ -234,13 +243,13 @@ it.each([
   [2, 3],
   [1, 3],
 ] as const)(
-  'certifies full F4 cells, signed unit and Lusztig map at (%i,%i)',
+  'certifies full F4 cells, signed unit, Lusztig map and all J models at (%i,%i)',
   async (a, b) => {
     const { table } = await axes;
     const B = basis(table.group, a, b);
     const C = new KazhdanLusztigCells(B);
     const J = new AsymptoticHeckeAlgebra(C, { maximumProducts: 0 });
-    const leading = leadingCharacters(table, B, a, b);
+    const leading = leadingCharacters(table, C, a, b);
     const characters = new Map<Word, readonly bigint[]>();
     const expected: { word: Word; coefficient: bigint }[] = [];
     let involutions = 0;
@@ -330,8 +339,9 @@ it.each([
       );
     }
     checkF4Map(C, leading);
+    await checkF4Models(J, ring, leading);
     if (a === 1 && b === 2) {
-      checkTransport(J);
+      await checkTransport(J);
     }
   },
   30000,

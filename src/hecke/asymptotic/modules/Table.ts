@@ -4,7 +4,7 @@ import { MultivariateLaurentPolynomial as P } from '../../../algebra/Multivariat
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { resourceBound } from '../../characters/products/TableIndex.js';
 import type { WeylTableIndex } from '../../weyl/Types.js';
-import { characterAsymptotics, asymptoticTraces, leadingTraceCoefficient } from '../Characters.js';
+import { characterAsymptotics, asymptoticTraces } from '../Characters.js';
 import { moduleTerms } from '../LaurentElement.js';
 import type {
   LusztigHomomorphism,
@@ -71,7 +71,7 @@ export async function asymptoticTable(
     let result = entries.get(i);
     if (result === undefined) {
       const w = algebra.words[i];
-      result = leadingTraceCoefficient(phi.basis, w, traces.trace(label.index, w), -label.a, true);
+      result = traces.coefficient(label.index, w, -label.a, true);
       entries.set(i, result);
     }
     return result;

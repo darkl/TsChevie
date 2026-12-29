@@ -9,7 +9,7 @@ import { exactFactorIndices, resourceBound } from '../characters/products/TableI
 import { weylCharacterTable } from '../weyl/WeylCharacterTable.js';
 import type { WeylTableIndex } from '../weyl/Types.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
-import type { HeckeCosetTable } from '../cosets/Types.js';
+import { Rational } from '../../algebra/Rational.js';
 import { indexedSchur } from './Schur.js';
 import { laurentBounds, requireAsymptoticDomain } from './Coefficients.js';
 import type {
@@ -20,35 +20,82 @@ import type {
   LusztigVirtualCoefficient,
 } from './Types.js';
 
-/** Shared lazy generic trace table with the native source splitting conventions. */
+interface LeadingTraces {
+  value(row: bigint, column: bigint): P;
+  coefficient(row: bigint, word: Word, exponent: number, lengthSign: boolean): bigint;
+}
+
+/** Index the powers of one native lift only on first use. */
+function powers(value: P, variable: string): ReadonlyMap<number, Rational> {
+  if (value.variables.some((v) => v !== variable)) {
+    throw new Error('Expected a trace in the weighted Laurent variable');
+  }
+  return new Map(value.terms.map((t) => [t.powers[0]?.[1] ?? 0, t.coefficient]));
+}
+/** Native generic traces shared by the virtual vectors and transposed J table.
+ * On a connected diagram, contract the cached class polynomials at just
+ * one exponent instead of expanding every product for every row. */
 export async function asymptoticTraces(
   basis: KazhdanLusztigBasis,
   maxTraceStates: bigint,
-): Promise<HeckeCosetTable> {
-  const [{ heckeCosetTable }, { spets }] = await Promise.all([
+): Promise<LeadingTraces> {
+  const [{ heckeCosetTable }, { spets }, { TraceReduction }] = await Promise.all([
     import('../cosets/Factory.js'),
     import('../../rootdata/RootDatumCoset.js'),
+    import('../cosets/Cocenter.js'),
   ]);
-  return heckeCosetTable(basis.algebra, spets(basis.algebra.group.datum), { maxTraceStates });
-}
-/** Leading normalized trace shared by virtual vectors and transposed J characters.
- * Dagger C-prime has top term (-1)^length(w) t_w and lower positive powers,
- * which cannot contribute at the least character exponent -a_E. */
-export function leadingTraceCoefficient(
-  basis: KazhdanLusztigBasis,
-  word: Word,
-  value: P,
-  exponent: number,
-  lengthSign: boolean,
-): bigint {
-  let trace = value;
-  if (basis.normalization === 'standard') {
-    trace = trace.mul(P.variable(basis.variable).pow(-basis.weight(word)));
+  const { algebra, variable } = basis;
+  const table = await heckeCosetTable(algebra, spets(algebra.group.datum), { maxTraceStates });
+  // Preserve independent local budgets and factorized traces on products.
+  let reductions: InstanceType<typeof TraceReduction> | undefined;
+  if (algebra.group.cartantype.length === 1) {
+    reductions = new TraceReduction(algebra, table.ordinary, algebra.group.rank, maxTraceStates);
   }
-  if (lengthSign && word.length % 2 !== 0) {
-    trace = trace.neg();
+  const lifts = new Map<bigint, Map<bigint, ReadonlyMap<number, Rational>>>();
+  function extract(row: bigint, word: Word, exponent: number): Rational {
+    if (reductions === undefined) {
+      return table.trace(row, word).coefficient([[variable, exponent]]);
+    }
+    let columns = lifts.get(row);
+    if (columns === undefined) {
+      columns = new Map<bigint, ReadonlyMap<number, Rational>>();
+      lifts.set(row, columns);
+    }
+    let result = Rational.of(0);
+    for (const [j, p] of reductions.basisTerms(word)) {
+      let values = columns.get(j);
+      if (values === undefined) {
+        values = powers(table.value(row, j), variable);
+        columns.set(j, values);
+      }
+      for (const term of p.terms) {
+        const c = values.get(exponent - (term.powers[0]?.[1] ?? 0));
+        if (c !== undefined) {
+          result = result.add(c.mul(term.coefficient));
+        }
+      }
+    }
+    return result;
   }
-  return trace.coefficient([[basis.variable, exponent]]).toBigInt();
+  return {
+    value: (row: bigint, column: bigint) => table.value(row, column),
+    coefficient(row: bigint, word: Word, exponent: number, lengthSign: boolean): bigint {
+      // u_w = v^-L(w) T_w in standard mode. Dagger C-prime contributes
+      // the ordinary length sign, even for unequal positive weights.
+      let power = exponent;
+      if (basis.normalization === 'standard') {
+        power += basis.weight(word);
+      }
+      if (!Number.isSafeInteger(power)) {
+        throw new RangeError('Trace exponent exceeds safe integer precision');
+      }
+      const n = extract(row, word, power).toBigInt();
+      if (lengthSign && word.length % 2 !== 0) {
+        return -n;
+      }
+      return n;
+    },
+  };
 }
 /** Native row endpoints; no enumeration of group elements or a full character axis. */
 export async function characterAsymptotics(
@@ -66,7 +113,7 @@ export async function characterAsymptotics(
   );
   const total = basis.weight(basis.algebra.group.permtoword(longestperm(basis.algebra.group)));
   const rows = new Map<bigint, HeckeCharacterAInvariants>();
-  let traces: Promise<HeckeCosetTable> | undefined;
+  let traces: Promise<LeadingTraces> | undefined;
   function row(index: WeylTableIndex): HeckeCharacterAInvariants {
     const label = ordinary.row(index),
       previous = rows.get(label.index);
@@ -85,7 +132,7 @@ export async function characterAsymptotics(
     rows.set(label.index, result);
     return result;
   }
-  function traceTable(): Promise<HeckeCosetTable> {
+  function traceTable(): Promise<LeadingTraces> {
     return (traces ??= asymptoticTraces(basis, maxTraceStates));
   }
   async function virtual(input: Word, kind: 'a' | 'A'): Promise<LusztigVirtualCharacter> {
@@ -103,13 +150,7 @@ export async function characterAsymptotics(
       if (kind === 'a') {
         exponent = -label.a;
       }
-      const result = leadingTraceCoefficient(
-        basis,
-        word,
-        table.trace(label.index, word),
-        exponent,
-        kind === 'a',
-      );
+      const result = table.coefficient(label.index, word, exponent, kind === 'a');
       cache.set(label.index, result);
       return result;
     }

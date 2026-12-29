@@ -3,14 +3,12 @@
 import assert from 'node:assert/strict';
 import { Rational } from '../../src/algebra/Rational.js';
 import type { WeylCharacterTable } from '../../src/hecke/weyl/Types.js';
-import { TraceReduction } from '../../src/hecke/cosets/Cocenter.js';
 import type { Word } from '../../src/coxeter/Coxeter.js';
 import { MultivariateLaurentPolynomial as P } from '../../src/algebra/MultivariateLaurentPolynomial.js';
 import {
   AsymptoticHeckeAlgebra,
   AsymptoticLaurentElement,
   lusztigHomomorphism,
-  type KazhdanLusztigBasis,
   type LusztigHomomorphism,
 } from '../../src/hecke/asymptotic/index.js';
 import type { KazhdanLusztigCells } from '../../src/hecke/cells/KazhdanLusztigCells.js';
@@ -29,11 +27,72 @@ interface Leading {
 }
 type CharacterLookup = (w: Word) => Leading;
 
-/** Keep the native row as a formal tag through cyclic-shift reduction.
- * Geck, Lemma 3.7 recovers the signed unit from these leading traces. */
+type Coefficient = (exponent: number) => readonly bigint[];
+
+/** A separate trace calculation on the unweighted group word axis. For
+ * sy and ys of the same length, cyclicity gives equal traces. Otherwise,
+ * writing x for the longer neighbour and z for the shorter, cyclicity and
+ * the quadratic relation give tr(T_x) = (q_s-1) tr(T_y) + q_s tr(T_z).
+ * Propagate these equations from all minimal lifts. No production cocenter
+ * reduction, generic representation or cell coefficients enter this check. */
+function traceEquations(
+  C: KazhdanLusztigCells,
+  table: WeylCharacterTable,
+  minimal: readonly Coefficient[],
+): ReadonlyMap<Word, Coefficient> {
+  const read = new Map<Word, Coefficient>();
+  const links = new Map(C.words.map((w) => [w, new Set<Word>()]));
+  for (const y of C.words) {
+    const j = Number(table.classOf(y));
+    if (classWords[j].length === y.length) {
+      read.set(y, minimal[j]);
+    }
+    for (const s of table.group.rank) {
+      const left = C.words[C.wordIndex([s, ...y])],
+        right = C.words[C.wordIndex([...y, s])];
+      if (left.length === right.length) {
+        links.get(left)!.add(right);
+        links.get(right)!.add(left);
+        continue;
+      }
+      const [x, z] = left.length > right.length ? [left, right] : [right, left];
+      if (read.has(x)) {
+        continue;
+      }
+      const shift = 2 * C.basis.weights[s];
+      const cache = new Map<number, readonly bigint[]>();
+      read.set(x, (k: number): readonly bigint[] => {
+        const previous = cache.get(k);
+        if (previous !== undefined) {
+          return previous;
+        }
+        const low = read.get(z)!(k - shift);
+        const down = read.get(y)!(k - shift);
+        const same = read.get(y)!(k);
+        const result = low.map((v, i) => v + down[i] - same[i]);
+        cache.set(k, result);
+        return result;
+      });
+    }
+  }
+  const queue = [...read.keys()];
+  for (const x of queue) {
+    for (const z of links.get(x)!) {
+      if (!read.has(z)) {
+        read.set(z, read.get(x)!);
+        queue.push(z);
+      }
+    }
+  }
+  assert.equal(read.size, C.words.length);
+  return read;
+}
+
+/** Shift each literal row by Geck's a_E so one power L(w) suffices
+ * for all rows. Lemma 3.7 then recovers the signed unit. */
 export function leadingCharacters(
   table: WeylCharacterTable,
-  B: KazhdanLusztigBasis,
+  C: KazhdanLusztigCells,
   a: number,
   b: number,
 ): CharacterLookup {
@@ -43,40 +102,28 @@ export function leadingCharacters(
     classWords,
   );
   const rows = f4GeckRows.map((_, i) => f4GeckInvariant(i, a, b));
-  const projection = classWords.map(
-    (_, j) =>
-      new P(
-        input.values.flatMap((row, i) =>
-          row[j].map(([[l, r], n]) => ({
-            powers: [
-              ['v', rows[i].a + 2 * (a * l + b * r)],
-              ['row', i],
-            ] as const,
-            coefficient: BigInt(n),
-          })),
-        ),
-      ),
-  );
-  const trace = new TraceReduction(B.algebra, table, table.group.rank, 100000n);
+  const zero = rows.map(() => 0n);
+  const minimal = classWords.map((_, j): Coefficient => {
+    const coefficients = new Map<number, bigint[]>();
+    for (const [i, row] of input.values.entries()) {
+      for (const [[l, r], n] of row[j]) {
+        const k = rows[i].a + 2 * (a * l + b * r);
+        const value = coefficients.get(k) ?? [...zero];
+        value[i] += BigInt(n);
+        coefficients.set(k, value);
+      }
+    }
+    return (k: number) => coefficients.get(k) ?? zero;
+  });
+  const trace = traceEquations(C, table, minimal);
   const cache = new Map<Word, Leading>();
   return (w: Word): Leading => {
     const previous = cache.get(w);
     if (previous !== undefined) {
       return previous;
     }
-    const polynomial = trace.trace(B.algebra.basis(w), (j) => projection[Number(j)]);
     const sign = w.length % 2 === 0 ? 1n : -1n;
-    const weight = B.weight(w);
-    const values = rows.map(
-      (_, i) =>
-        sign *
-        polynomial
-          .coefficient([
-            ['v', weight],
-            ['row', i],
-          ])
-          .toBigInt(),
-    );
+    const values = trace.get(w)!(C.basis.weight(w)).map((c) => c * sign);
     const sum = rows.reduce((s, { f }, i) => s.add(new Rational(values[i], f)), Rational.of(0));
     const result = { coefficient: sum.toBigInt(), values };
     cache.set(w, result);
