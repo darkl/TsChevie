@@ -124,19 +124,23 @@ Removing negative subsystem-simple images computes it. This uses the
 complete ambient root action: an element of C can fix every root of R
 while acting nontrivially on its central complement.
 
-**Transport.** A form exists exactly when R and R to the power Φ⁻¹ are
-W-conjugate. For parabolics, standardize R by p, obtaining I. Put
-q=ΦpΦ⁻¹, so q standardizes R to the power Φ⁻¹ to I to the power Φ⁻¹.
-The shared Howlett parabolic groupoid searches for d with
-I to the power d equal to I to the power Φ⁻¹. Then
-t=pdq⁻¹ satisfies R to the power tΦ equal to R. Removing its H-left
-descents makes tΦ based. The groupoid arrows are
-w*J w*(J∪{s}), as in the pinned parabolic-category implementation.
-For nonparabolics, a Schreier root-set orbit finds an exact transporter;
-no invariant collision is used as a conjugacy test. Ambient Weyl elements
-cannot permute distinct Cartan components, so both searches factor by
-ambient components even when Φ cycles them. Exhaustion proves
-nonexistence; hitting a resource bound raises an error instead.
+**Transport.** A form exists exactly when R and its image under Φ⁻¹
+are W-conjugate. In each ambient factor independently, standardize a
+parabolic part of R and leave a nonparabolic part unchanged. Write p
+for the product of these changes. The normalizer calculation already
+records a path from the resulting object to every object in its orbit.
+For a parabolic part these are standard subsets connected by Howlett
+arrows `w_J w_(J∪{s})`. Other parts use full root sets and simple
+reflections.
+
+Read off the path d to the Φ⁻¹ image of this object in each factor.
+This works even when Φ permutes factors, because W acts separately
+in each factor and Φ preserves parabolicity. A full nonparabolic root
+set contains negative roots and cannot match a standard simple subset.
+If any target is absent there is no form. Exceeding an orbit bound
+raises an error instead. Otherwise put q = ΦpΦ⁻¹. In row-action order
+`R p d = R p Φ⁻¹`, so `t = p d q⁻¹` satisfies `R t Φ = R`.
+Removing H-left descents makes tΦ based.
 
 **Twisted classes.** Fix α=tΦ. Every based candidate is uniquely cα,
 c∈C. With β(h)=αhα⁻¹, conjugation by h sends c to
@@ -147,8 +151,8 @@ their inverse steps. Consequently every class occurs once, its stabilizer
 has order |C| divided by the orbit size, and the class sizes sum to |C|.
 Changing the initial transporter only changes coordinates on the same
 candidate set; the final ambient-shortlex representatives are unchanged.
-An optional `options.transporter` is a validated computational shortcut,
-not an additional rational marking or a choice of preferred class.
+An optional `options.transporter` bypasses the path lookup. The same
+root and chamber checks apply, and the canonical classes are unchanged.
 
 ## Full lattice orders
 

@@ -39,7 +39,9 @@ function reflectedIndex(
   return index;
 }
 
-function canonicalBase(W: RootDatum, roots: readonly number[]): number[] {
+/** Positive simple roots of an already closed subsystem, in ambient order.
+ * Normalizers already know the full roots and need no second orbit closure. */
+export function positiveSubsystemBase(W: RootDatum, roots: readonly number[]): number[] {
   const positive = roots.filter((i) => i < W.N).sort((a, b) => a - b);
   const positiveKeys = new Set(positive.map((i) => rootKey(W.roots[i])));
   const simple: number[] = [];
@@ -99,7 +101,7 @@ export function rootSubsystem(W: RootDatum, generators: readonly number[]): Root
   if (generators.every((i) => i < W.semisimpleRank)) {
     simple = [...new Set(generators)];
   } else {
-    simple = canonicalBase(W, roots);
+    simple = positiveSubsystemBase(W, roots);
   }
 
   const R = new RootDatum(

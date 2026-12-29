@@ -1,12 +1,8 @@
 // Rational forms follow Chevie.jl src/Cosets.jl, twistings/twisting_elements.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { lcm } from '../../algebra/Rational.js';
-import { Coxeter, type Word } from '../../coxeter/Coxeter.js';
-import {
-  composePermutation,
-  inversePermutation,
-  permutationOrder,
-} from '../../coxeter/WeylEnumeration.js';
+import { Coxeter, type Permutation, type Word } from '../../coxeter/Coxeter.js';
+import { composePermutation, permutationOrder } from '../../coxeter/WeylEnumeration.js';
 import { checkedWord } from '../../coxeter/Words.js';
 import { resourceBound } from '../../hecke/characters/products/TableIndex.js';
 import { normalizerConstruction } from '../../hecke/weyl/normalizers/Construction.js';
@@ -16,7 +12,6 @@ import type { RootDatumCoset } from '../RootDatumCoset.js';
 import { rootSubsystem } from '../RootSubsystem.js';
 import { preservePositiveBase } from '../semisimple/geometric/SemisimpleWeyl.js';
 import { TwistingsCatalog, type TwistingCatalogData } from './Catalog.js';
-import { basedTransporter } from './Transport.js';
 import { relativeTwistedClasses } from './Quotient.js';
 import type { RationalTwistings, RationalTwistingsOptions } from './Types.js';
 
@@ -31,8 +26,9 @@ export async function constructTwistings(
     work = new NormalizerWork(options, 'Rational twistings'),
     W = new Coxeter(parent.W.cartan),
     generators = Object.freeze(W.rank.map((s) => Object.freeze([s])));
+  let supplied: Word | undefined;
   if (options.transporter !== undefined) {
-    checkedWord(options.transporter, W.rank.length, 'Twisting transporter');
+    supplied = checkedWord(options.transporter, W.rank.length, 'Twisting transporter');
   }
   const embedding = {
     parent,
@@ -52,13 +48,7 @@ export async function constructTwistings(
       size: table.size,
       convention: 'ambient-native-coset',
       transporter: Object.freeze([]),
-      computation: Object.freeze({
-        operations: 0n,
-        parabolicObjects: 0,
-        subsystemObjects: 0,
-        pointObjects: 0,
-        quotientElements: 0,
-      }),
+      computation: Object.freeze({ ...work.snapshot(), quotientElements: 0 }),
       column: (index) => {
         const c = table.column(index);
         return Object.freeze({
@@ -75,18 +65,38 @@ export async function constructTwistings(
       },
     });
   }
-  const normalizer = normalizerConstruction(W, subsystem.rootInclusion, options, work),
-    t = basedTransporter(
-      W,
-      parent,
-      subsystem.rootInclusion,
-      subsystem.simpleRootIndices,
-      normalizer.standardParabolic,
-      options.transporter,
-      work,
-    );
-  let relative: ReturnType<typeof relativeTwistedClasses> | undefined;
-  if (t !== undefined) {
+  const included = new Set(subsystem.rootInclusion),
+    inversePhi = work.inverse(parent.phi);
+  // Use precisely the same H-left descent for the chosen transporter
+  // and later class recognition, including nontrivial connected factors.
+  function basedPart(p: Permutation): Permutation {
+    const alpha = composePermutation(p, parent.phi);
+    if (!subsystem.rootInclusion.every((r) => included.has(alpha[r]))) {
+      throw new RangeError('wF must normalize the selected reflection subsystem');
+    }
+    const positive = preservePositiveBase(W.datum, subsystem.simpleRootIndices, alpha);
+    if (
+      !subsystem.simpleRootIndices.every((r) => subsystem.simpleRootIndices.includes(positive[r]))
+    ) {
+      throw new Error('A normalized twisting transporter lost its positive simple base');
+    }
+    return composePermutation(positive, inversePhi);
+  }
+  let action: { readonly phi: Permutation; readonly inversePhi: Permutation } | undefined;
+  if (supplied === undefined) {
+    action = { phi: parent.phi, inversePhi };
+  }
+  const normalizer = normalizerConstruction(W, subsystem.rootInclusion, work, action);
+  let candidate = normalizer.transporter;
+  if (supplied !== undefined) {
+    candidate = W.wordtoperm(supplied);
+  }
+  let relative: ReturnType<typeof relativeTwistedClasses> | undefined,
+    transporter: Word | undefined;
+  if (candidate !== undefined) {
+    work.take(2 * parent.phi.length);
+    const t = basedPart(candidate);
+    transporter = Object.freeze(W.permtoword(t));
     relative = relativeTwistedClasses(
       W,
       normalizer.generators,
@@ -97,13 +107,7 @@ export async function constructTwistings(
       work,
     );
   }
-  let transporter: Word | undefined;
-  if (t !== undefined) {
-    transporter = Object.freeze(W.permtoword(t));
-  }
-  const inversePhi = inversePermutation(parent.phi),
-    included = new Set(subsystem.rootInclusion),
-    classes = relative?.classes ?? [],
+  const classes = relative?.classes ?? [],
     data: TwistingCatalogData = {
       ...embedding,
       normalizerOrder: subsystem.W.orderBigInt * normalizer.quotientOrder,
@@ -114,10 +118,7 @@ export async function constructTwistings(
       convention: 'normalizer-shortlex',
       transporter,
       computation: Object.freeze({
-        operations: work.operations,
-        parabolicObjects: work.parabolicObjects,
-        subsystemObjects: work.subsystemObjects,
-        pointObjects: work.pointObjects,
+        ...work.snapshot(),
         quotientElements: relative?.elements ?? 0,
       }),
       column: (index) => {
@@ -131,16 +132,11 @@ export async function constructTwistings(
         });
       },
       locate: (word: Word): bigint => {
-        const p = W.wordtoperm(checkedWord(word, W.rank.length, 'Twisting word')),
-          alpha = composePermutation(p, parent.phi);
-        if (!subsystem.rootInclusion.every((r) => included.has(alpha[r]))) {
-          throw new RangeError('wF must normalize the selected reflection subsystem');
-        }
+        const wordPart = basedPart(W.wordtoperm(checkedWord(word, W.rank.length, 'Twisting word')));
         if (relative === undefined) {
           throw new RangeError('This reflection subsystem has no rational forms');
         }
-        const positive = preservePositiveBase(W.datum, subsystem.simpleRootIndices, alpha);
-        return relative.classOf(composePermutation(positive, inversePhi));
+        return relative.classOf(wordPart);
       },
       locateParameter: (p) => {
         if (p.kind !== 'normalizer') {

@@ -49,9 +49,10 @@ and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
 constructs the resulting embedded lattice actions.
 
 `rootdata/twistings/Factory.ts` adds an indexed asynchronous catalog.
-`Transport.ts` shares parabolic arrows and subsystem orbits with the
-normalizer; `Quotient.ts` computes twisted classes in its based complement.
-`Construction.ts` selects these or native maximal-torus coset axes, and
+`Construction.ts` uses the normalizer's paths for transport and shares
+chamber descent between transport and class recognition.
+`Quotient.ts` computes twisted classes in the based complement.
+Maximal tori use the native coset axes. In either case
 `Catalog.ts` caches individual entries and their optional subcosets.
 `CosetOrder.ts` checks ambient-word or same-datum power origins before
 deriving an exact full-lattice order. `coxeter/RootComponents.ts` and
@@ -264,9 +265,10 @@ construction in `fusion/Embedding.ts`; no character values are loaded.
 `Parabolic.ts` uses an integral annihilator and dominant-face descent,
 then the standard-parabolic category. `PermutationWork.ts` supplies
 local statistics and bounds through the shared permutation work counter.
-`SubsystemOrbit.ts` computes general root-set stabilizers through their
-conjugate-subsystem orbits. `Construction.ts` factors ambient components
-before either algorithm. `Normalizer.ts` retains full root actions,
+`Construction.ts` selects a standard parabolic or a full root set
+independently in each ambient factor. `Orbit.ts` computes stabilizers
+and transporters together by Schreier paths on the selected objects.
+`Normalizer.ts` retains full root actions,
 based complements, split factorization and source-word conjugation.
 The [guide](weyl-normalizers.md) explains the independent bounds and
 the kernel of the action on the subsystem diagram.

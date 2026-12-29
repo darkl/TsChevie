@@ -4,7 +4,7 @@ import {
   preservePositiveBase,
   reflectionWord,
 } from '../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { rootSubsystem } from '../../../rootdata/RootSubsystem.js';
+import { NormalizerWork } from './PermutationWork.js';
 import type { FusionEmbedding } from '../fusion/Embedding.js';
 import { checkedWord } from '../Words.js';
 import { normalizerConstruction } from './Construction.js';
@@ -43,16 +43,17 @@ export class ReflectionNormalizer implements WeylNormalizer {
     this.rootImages = data.rootImages;
     this.generatorImages = data.generatorImages;
     this.#positions = new Map(data.rootImages.map((r, i) => [r, i]));
-    this.#canonicalBase = rootSubsystem(W.datum, data.rootImages).simpleRootIndices;
     const identity = W.wordtoperm([]);
     this.#toCanonical = preservePositiveBase(W.datum, data.simpleRootImages, identity);
     this.#fromCanonical = inversePermutation(this.#toCanonical);
-    const result = normalizerConstruction(W, data.rootImages, options);
+    this.#canonicalBase = Object.freeze(data.simpleRootImages.map((r) => this.#toCanonical[r]));
+    const work = new NormalizerWork(options),
+      result = normalizerConstruction(W, data.rootImages, work);
     this.quotientOrder = result.quotientOrder;
     this.order = H.orderBigInt * result.quotientOrder;
     this.isParabolic = result.isParabolic;
     this.standardParabolic = result.standardParabolic;
-    this.computation = result.computation;
+    this.computation = work.snapshot();
     this.complementGenerators = Object.freeze(
       result.generators.map((word) =>
         this.#element(
@@ -93,7 +94,9 @@ export class ReflectionNormalizer implements WeylNormalizer {
     return this.#normalizes(this.#permutation(word));
   }
   project(word: Word): WeylNormalizerElement {
-    const p = this.#permutation(word);
+    return this.#project(this.#permutation(word));
+  }
+  #project(p: Permutation): WeylNormalizerElement {
     if (!this.#normalizes(p)) {
       throw new RangeError('The ambient word does not normalize the embedded reflection subgroup');
     }
@@ -107,11 +110,9 @@ export class ReflectionNormalizer implements WeylNormalizer {
     );
   }
   decompose(word: Word): WeylNormalizerFactorization {
-    const complement = this.project(word),
-      h = composePermutation(
-        this.#permutation(word),
-        inversePermutation(complement.rootPermutation),
-      ),
+    const p = this.#permutation(word),
+      complement = this.#project(p),
+      h = composePermutation(p, inversePermutation(complement.rootPermutation)),
       local = this.rootImages.map((r) => {
         const index = this.#positions.get(h[r]);
         if (index === undefined) {

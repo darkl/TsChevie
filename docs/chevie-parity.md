@@ -165,8 +165,9 @@ without an inferred Coxeter presentation.
 [`rationalTwistings`](rational-twistings.md) classifies every rational
 form of a fixed embedded reflection subgroup on the documented finite
 crystallographic root-datum domain, subject to explicit computation bounds.
-It reuses parabolic/root-set transport and the based normalizer quotient;
-ambient Weyl enumeration is not required. Nonempty subsystems retain
+Each factor uses its own parabolic or root-set orbit. The same traversal
+supplies both normalizer generators and a path to the required Frobenius
+image without enumerating the ambient Weyl group. Nonempty subsystems retain
 ambient-shortlex quotient labels. Maximal tori use native twisted coset
 axes and their lazy product indexing. Entries provide quotient class
 sizes/centralizers, recognition and on-demand `subspets` with the full

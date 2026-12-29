@@ -6,7 +6,7 @@ import {
   isIdentityPermutation,
 } from '../../../coxeter/PermutationGroup.js';
 import { resourceBound } from '../../characters/products/TableIndex.js';
-import type { WeylNormalizerOptions } from './Types.js';
+import type { WeylNormalizer, WeylNormalizerOptions } from './Types.js';
 
 /** The shared finite permutation work counter, with local subsystem statistics. */
 export class NormalizerWork extends PermutationGroupWork {
@@ -21,7 +21,15 @@ export class NormalizerWork extends PermutationGroupWork {
       label,
     );
   }
-  object(size: number, kind: 'parabolicObjects' | 'subsystemObjects' | 'pointObjects'): void {
+  snapshot(): WeylNormalizer['computation'] {
+    return Object.freeze({
+      operations: this.operations,
+      parabolicObjects: this.parabolicObjects,
+      subsystemObjects: this.subsystemObjects,
+      pointObjects: this.pointObjects,
+    });
+  }
+  object(size: number, kind: 'parabolicObjects' | 'subsystemObjects'): void {
     this.checkOrbit(size);
     this[kind]++;
   }

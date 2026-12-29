@@ -3,14 +3,9 @@
 import type { Coxeter, Permutation, Word } from '../../../coxeter/Coxeter.js';
 import { integerKernel } from '../../../algebra/IntegerLattice.js';
 import { parabolicLongestWord } from '../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import {
-  generatedOrder,
-  identityAction,
-  isIdentity,
-  type NormalizerWork,
-} from './PermutationWork.js';
+import { identityAction, type NormalizerWork } from './PermutationWork.js';
 
-interface Position {
+export interface ParabolicPosition {
   readonly isParabolic: boolean;
   readonly simple: readonly number[];
   readonly transporter: Permutation;
@@ -23,7 +18,7 @@ export function parabolicPosition(
   roots: readonly number[],
   base: readonly number[],
   work: NormalizerWork,
-): Position {
+): ParabolicPosition {
   const kernel = integerKernel(
       base.map((r) => W.roots[r]),
       W.rank.length,
@@ -84,39 +79,7 @@ export function parabolicPosition(
     transporter,
   };
 }
-interface CategoryResult {
-  readonly generators: readonly Permutation[];
-  readonly order: bigint;
-}
-/** Schreier loops of the Howlett parabolic groupoid generate the entire
- * positive-base stabilizer. They need not form a Coxeter system: the stronger
- * distinguished-subset condition of CHEVIE relative_group is not assumed. */
-export function parabolicComplement(
-  W: Coxeter,
-  simple: readonly number[],
-  work: NormalizerWork,
-): CategoryResult {
-  if (simple.length === 0) {
-    return { generators: W.permgens, order: W.orderBigInt };
-  }
-  if (simple.length === W.rank.length) {
-    return { generators: [], order: 1n };
-  }
-  const generators = new Map<string, Permutation>();
-  for (const { loop } of parabolicArrows(W, simple, work)) {
-    if (!isIdentity(loop)) {
-      generators.set(loop.join(','), loop);
-    }
-  }
-  const result = [...generators.values()];
-  return { generators: result, order: generatedOrder(W, result, work) };
-}
 
-/** One arrow in the finite standard-parabolic groupoid, with its Schreier loop. */
-export interface ParabolicArrow {
-  readonly target: { readonly simple: readonly number[]; readonly transporter: Permutation };
-  readonly loop: Permutation;
-}
 /** Outgoing arrows at one standard base. A return arrow is its own inverse
  * and gives the relative simple reflection of a distinguished parabolic. */
 export function* parabolicSteps(
@@ -148,32 +111,5 @@ export function* parabolicSteps(
       throw new Error('A parabolic category arrow did not return a positive simple base');
     }
     yield { index, action, target };
-  }
-}
-
-/** Shared lazy groupoid traversal for normalizers and exact parabolic transport. */
-export function* parabolicArrows(
-  W: Coxeter,
-  simple: readonly number[],
-  work: NormalizerWork,
-): Generator<ParabolicArrow, void, undefined> {
-  const first = [...simple].sort((a, b) => a - b),
-    objects = new Map<string, { simple: readonly number[]; transporter: Permutation }>(),
-    longest = new Map<string, Word>();
-  work.object(1, 'parabolicObjects');
-  objects.set(first.join(','), { simple: first, transporter: identityAction(W) });
-  for (const object of objects.values()) {
-    for (const { action, target } of parabolicSteps(W, object.simple, longest)) {
-      const key = target.join(','),
-        transported = work.compose(object.transporter, action);
-      let next = objects.get(key);
-      if (next === undefined) {
-        work.object(objects.size + 1, 'parabolicObjects');
-        next = { simple: target, transporter: transported };
-        objects.set(key, next);
-      }
-      const loop = work.compose(transported, work.inverse(next.transporter));
-      yield { target: next, loop };
-    }
   }
 }

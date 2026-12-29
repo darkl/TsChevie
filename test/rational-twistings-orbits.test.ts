@@ -108,3 +108,44 @@ it('does not collapse the centralizer kernel invisible on the subsystem base', a
   ]);
   expect([...T.entries()].map((e) => e.order)).toEqual([1n, 2n, 3n]);
 });
+
+it('reuses the two parabolic objects of a moved A7 factor beside a nonparabolic G2 subsystem', async () => {
+  const W = api.coxgroup('A', 7).product(api.coxgroup('G', 2)),
+    parent = api.spets(W, [6, 5, 4, 3, 2, 1, 0, 7, 8]),
+    roots = [0, 1, 3, 4, 5, 6, 7, W.generators[8][7]],
+    T = await api.rationalTwistings(parent, roots, { maximumObjects: 2 });
+  // Exchange blocks of sizes 3 and 5 in S8. Their distinct sizes leave no
+  // relative permutations. The long A2 in G2 has a quotient of order two.
+  const exchange = [2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4];
+  expect(T.isParabolic).toBe(false);
+  expect(T.quotientOrder).toBe(2n);
+  expect(T.size).toBe(2n);
+  expect(T.classOf(exchange)).toBe(0n);
+  expect(T.classOf([...exchange, 8])).toBe(1n);
+  expect(T.computation.parabolicObjects).toBe(2);
+  expect(T.computation.subsystemObjects).toBe(1);
+  const supplied = await api.rationalTwistings(parent, roots, { transporter: exchange });
+  expect(T.toArray().map((c) => c.word)).toEqual(supplied.toArray().map((c) => c.word));
+  expect(T.toArray().map((c) => c.order)).toEqual([2n, 2n]);
+});
+
+it('does not repeat the normalizer orbit to locate a transporter', async () => {
+  const G = api.rootdatum('u', 5),
+    T = await api.rationalTwistings(G, [0]);
+  // A1 has four standard positions in A4. Transport to the opposite end
+  // uses the paths already found during the normalizer computation.
+  expect(T.computation.parabolicObjects).toBe(4);
+  expect(T.computation.subsystemObjects).toBe(0);
+  expect(T.size).toBe(3n);
+});
+
+it('rejects a cycle interchanging a full component and a proper full-rank subsystem', async () => {
+  const G = api.coxgroup('G', 2),
+    W = G.product(G),
+    parent = api.spets(W, [2, 3, 0, 1]);
+  const T = await api.rationalTwistings(parent, [0, 1, 2, W.generators[3][2]]);
+  expect(T.isParabolic).toBe(false);
+  expect(T.transporter).toBeUndefined();
+  expect(T.size).toBe(0n);
+  expect(T.quotientOrder).toBe(2n);
+});
