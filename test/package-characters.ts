@@ -4,6 +4,8 @@ import {
   CyclotomicNumber as C,
   ordinaryCharacterTable,
   ordinaryClassFusion,
+  possibleOrdinaryClassFusions,
+  type OrdinaryFusionSearchResult,
   type OrdinaryCharacterTable,
   type OrdinaryClassFusion,
   type OrdinaryClassFunction,
@@ -12,6 +14,7 @@ import {
 assert.equal(root.ordinaryCharacterTable, ordinaryCharacterTable);
 assert.equal(root.ordinaryClassFusion, ordinaryClassFusion);
 assert.equal(root.CyclotomicNumber, C);
+assert.equal(root.possibleOrdinaryClassFusions, possibleOrdinaryClassFusions);
 
 // Embed C3 = <g²> in C6 = <g>. Restricting character k reduces k modulo three.
 const z = C.rootOfUnity(3);
@@ -51,4 +54,23 @@ assert(f.value('g2').equals(z.mul(2)));
 assert(f.value('g1').isZero);
 assert(F.restrict(G.character('x2')).scalarProduct(H.character('dual')).equals(1));
 assert.throws(() => ordinaryClassFusion(H, G, [2, 0, 2]), RangeError);
+const candidates: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(H, G);
+assert.equal(candidates.complete, true);
+assert.deepEqual(
+  candidates.fusions.map((m) => m.images),
+  [
+    [2n, 0n, 4n],
+    [4n, 0n, 2n],
+  ],
+);
+const one = root.possibleOrdinaryClassFusions(H, G, { partial: [undefined, 0, 'g2'] });
+assert.deepEqual(
+  one.fusions.map((m) => m.images),
+  [F.images],
+);
+assert.equal(one.fusions[0].inductionCoefficient('lambda', 'x4'), 1n);
+const limited = possibleOrdinaryClassFusions(H, G, { maxResults: 1n });
+assert.equal(limited.complete, false);
+assert.equal(limited.limit, 'maxResults');
+console.log('Installed bounded class-fusion search and partial constraints passed');
 console.log('Installed complex C3 to C6 restriction, induction and ordered coefficients passed');

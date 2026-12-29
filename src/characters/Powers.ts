@@ -1,5 +1,5 @@
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
-import { gcd, integer, Rational } from '../algebra/Rational.js';
+import { gcd, integer, Rational, safeNumber } from '../algebra/Rational.js';
 import { checkList, classImages } from './Axis.js';
 import type { OrdinaryCharacterTable, OrdinaryClassColumn, OrdinaryPowerInput } from './Types.js';
 
@@ -70,6 +70,42 @@ function residue(k: bigint, n: bigint): bigint {
   return ((k % n) + n) % n;
 }
 
+/** Necessary conditions for a proposed power class, even when the table
+ * supplies no map for the exponent. A scalar action has eigenvalue x/d
+ * of order dividing twice its represented cyclotomic order. */
+export function powerCandidate(
+  table: OrdinaryCharacterTable,
+  c: OrdinaryClassColumn,
+  d: OrdinaryClassColumn,
+  exponent: bigint,
+): boolean {
+  const k = residue(exponent, c.order);
+  const divisor = gcd(c.order, k);
+  if (
+    d.order !== c.order / divisor ||
+    d.centralizer % c.centralizer !== 0n ||
+    (divisor === 1n && c.centralizer !== d.centralizer)
+  ) {
+    return false;
+  }
+  for (const row of table.rows()) {
+    const x = table.value(row.index, c.index);
+    const y = table.value(row.index, d.index);
+    if (divisor === 1n) {
+      if (!unitValue(x, c.order, k).equals(y)) {
+        return false;
+      }
+    } else if (row.degree === 1n || c.classSize === 1n) {
+      const root = x.div(row.degree);
+      const reduced = safeNumber(k % (2n * BigInt(root.order)));
+      if (!root.pow(reduced).mul(row.degree).equals(y)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 /** Partial power information indexed by actual class and reduced exponent. */
 export class PowerMaps {
   readonly exponents: readonly bigint[];
@@ -101,8 +137,8 @@ export class PowerMaps {
         const d = table.column(images[Number(c.index)]);
         const k = residue(exponent, c.order),
           divisor = gcd(c.order, k);
-        if (d.order !== c.order / divisor || d.centralizer % c.centralizer !== 0n) {
-          throw new RangeError('Power map violates orders or centralizer inclusion');
+        if (!powerCandidate(table, c, d, k)) {
+          throw new RangeError('Power map violates orders, centralizers or character values');
         }
         const known = this.#known[Number(c.index)],
           previous = known.get(k);
@@ -112,7 +148,7 @@ export class PowerMaps {
         if (divisor === 1n) {
           // For each fixed order n, raising to a unit mod n is invertible
           // even if the supplied rows do not distinguish the n-classes.
-          if (unitImages.has(d.index) || !this.#matches(c, d, k)) {
+          if (unitImages.has(d.index)) {
             throw new RangeError('Coprime powers must permute classes by the Galois action');
           }
           unitImages.add(d.index);
@@ -135,20 +171,6 @@ export class PowerMaps {
     }
   }
 
-  /** Compare all supplied coordinates. Equal class sizes alone never fix a label. */
-  #matches(c: OrdinaryClassColumn, d: OrdinaryClassColumn, k: bigint): boolean {
-    if (c.order !== d.order || c.centralizer !== d.centralizer) {
-      return false;
-    }
-    for (const row of this.#table.rows()) {
-      const x = this.#table.value(row.index, c.index);
-      if (!unitValue(x, c.order, k).equals(this.#table.value(row.index, d.index))) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   /** Resolve a unique unit-power column. Partial rows can leave ties. */
   image(c: OrdinaryClassColumn, exponent: bigint): bigint | undefined {
     const k = residue(exponent, c.order),
@@ -159,7 +181,7 @@ export class PowerMaps {
     }
     let result: bigint | undefined;
     for (const d of this.#table.columns()) {
-      if (this.#matches(c, d, k)) {
+      if (powerCandidate(this.#table, c, d, k)) {
         if (result !== undefined) {
           return undefined;
         }

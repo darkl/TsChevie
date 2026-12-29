@@ -1,10 +1,16 @@
-import { ordinaryCharacterTable, ordinaryClassFusion, type OrdinaryClassInput } from 'tschevie';
+import {
+  possibleOrdinaryClassFusions,
+  ordinaryCharacterTable,
+  ordinaryClassFusion,
+  type OrdinaryClassInput,
+} from 'tschevie';
 import type {
   CyclotomicNumber,
   OrdinaryCharacterTable,
   OrdinaryCharacterRow,
   OrdinaryClassColumn,
   OrdinaryConstituent,
+  OrdinaryFusionSearchResult,
 } from 'tschevie/characters';
 
 const T: OrdinaryCharacterTable = ordinaryCharacterTable({
@@ -17,6 +23,16 @@ const column: OrdinaryClassColumn = T.column('e');
 const exact: CyclotomicNumber = T.value(row.index, column.index);
 const terms: readonly OrdinaryConstituent[] = T.constant(exact).decompose();
 const f = ordinaryClassFusion(T, T, ['e']);
+const search: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(T, T, {
+  partial: [['e', 0n]],
+  maxWork: 100n,
+});
+// @ts-expect-error Candidate arrays are immutable.
+search.fusions.push(f);
+// @ts-expect-error Limits require exact integer arguments.
+possibleOrdinaryClassFusions(T, T, { maxNodes: '100' });
+// @ts-expect-error Each alternative is an exact class index or label.
+possibleOrdinaryClassFusions(T, T, { partial: [[true]] });
 // @ts-expect-error Each class needs its size or its centralizer.
 const missingSize: OrdinaryClassInput = { label: 'e', order: 1 };
 // @ts-expect-error No implicit approximation.

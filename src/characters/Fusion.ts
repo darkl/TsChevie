@@ -3,47 +3,83 @@
 import { classFibers, inducedValue } from '../algebra/ClassSums.js';
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { classImages } from './Axis.js';
+import { powerCandidate } from './Powers.js';
 import { Table } from './Table.js';
 import type {
   OrdinaryClassFunction,
+  OrdinaryClassColumn,
   OrdinaryClassFusion,
   OrdinaryCharacterTable,
   OrdinaryTableIndex,
 } from './Types.js';
 
-/** Multiplicities of genuine restrictions are nonnegative integers. */
-function multiplicity(value: C): bigint {
+/** Mathematical rejection of one map. Search must propagate unrelated input
+ * or arithmetic errors instead of treating them as an impossible embedding. */
+export class FusionConflict extends RangeError {}
+
+/** A subgroup image preserves element order and embeds the centralizer. */
+export function compatibleClass(c: OrdinaryClassColumn, d: OrdinaryClassColumn): boolean {
+  return c.order === d.order && d.centralizer % c.centralizer === 0n;
+}
+
+/** Include inversion even when neither table supplies an explicit power list. */
+export function fusionExponents(
+  source: OrdinaryCharacterTable,
+  target: OrdinaryCharacterTable,
+): ReadonlySet<bigint> {
+  return new Set([...source.powerExponents, ...target.powerExponents, -1n]);
+}
+
+/** Reject structural lookalikes before consulting their axes. */
+export function checkTables(source: OrdinaryCharacterTable, target: OrdinaryCharacterTable): void {
+  if (!(source instanceof Table) || !(target instanceof Table)) {
+    throw new RangeError('Expected ordinary character tables');
+  }
+}
+
+type Operation = 'Restriction' | 'Induction';
+
+/** Multiplicities of genuine characters are nonnegative integers. */
+function multiplicity(value: C, operation: Operation): bigint {
   if (
     !value.isRational ||
     value.toRational().denominator !== 1n ||
     value.toRational().numerator < 0n
   ) {
-    throw new RangeError('Restriction requires nonnegative integral multiplicities');
+    throw new FusionConflict(operation + ' requires nonnegative integral multiplicities');
   }
   return value.toBigInt();
 }
 
-/** Use every available row and the known trivial character. If the subgroup
- * axis is partial, the unaccounted degree must support the residual norm. */
-function checkRestriction(value: OrdinaryClassFunction): void {
-  let degree = value.degree.toBigInt(),
-    norm = multiplicity(value.scalarProduct(value));
-  let seenTrivial = false;
-  for (const c of value.coefficients()) {
-    const m = multiplicity(c.multiplicity);
-    norm -= m * m;
-    degree -= m * c.degree;
-    if (c.degree === 1n && value.table.character(c.index).values.every((x) => x.equals(1))) {
-      seenTrivial = true;
+/** Include the trivial character even if its row is missing. */
+function* knownCharacters(
+  table: OrdinaryCharacterTable,
+): Generator<OrdinaryClassFunction, void, undefined> {
+  let haveTrivial = table.isComplete;
+  for (const row of table.rows()) {
+    const f = table.character(row.index);
+    if (row.degree === 1n && f.values.every((x) => x.equals(1))) {
+      haveTrivial = true;
     }
+    yield f;
   }
-  if (!seenTrivial && !value.table.isComplete) {
-    const m = multiplicity(value.scalarProduct(value.table.constant(1)));
+  if (!haveTrivial) {
+    yield table.constant(1);
+  }
+}
+
+/** A residual sum of unknown irreducibles of degree D has integral norm
+ * between 1 and D² if D is positive, and zero norm exactly when D is zero. */
+function checkCharacter(value: OrdinaryClassFunction, operation: Operation): void {
+  let degree = value.degree.toBigInt(),
+    norm = multiplicity(value.scalarProduct(value), operation);
+  for (const row of knownCharacters(value.table)) {
+    const m = multiplicity(value.scalarProduct(row), operation);
     norm -= m * m;
-    degree -= m;
+    degree -= m * row.degree.toBigInt();
   }
   if (degree < 0n || norm < 0n || norm > degree * degree || (norm === 0n) !== (degree === 0n)) {
-    throw new RangeError('Restriction has inconsistent residual degree and norm');
+    throw new FusionConflict(operation + ' has inconsistent residual degree and norm');
   }
 }
 
@@ -59,43 +95,78 @@ class Fusion implements OrdinaryClassFusion {
     target: OrdinaryCharacterTable,
     images: readonly OrdinaryTableIndex[],
   ) {
-    if (
-      !(source instanceof Table) ||
-      !(target instanceof Table) ||
-      target.order % source.order !== 0n
-    ) {
-      throw new RangeError('Expected ordinary tables with subgroup order dividing target order');
+    checkTables(source, target);
+    if (target.order % source.order !== 0n) {
+      throw new FusionConflict('The subgroup order must divide the target order');
+    }
+    if (source.order === target.order && source.classCount !== target.classCount) {
+      throw new FusionConflict('Equal group orders require a bijection of classes');
     }
     this.source = source;
     this.target = target;
     this.subgroupIndex = target.order / source.order;
     this.images = classImages(source, target, images);
     this.#fibers = classFibers(source.classCount, (j) => this.image(j));
-    const exponents = new Set([...source.powerExponents, ...target.powerExponents, -1n]);
     for (const c of source.columns()) {
       const d = target.column(this.image(c.index));
-      if (c.order !== d.order || d.centralizer % c.centralizer !== 0n) {
-        throw new RangeError('Fusion violates element orders or centralizer inclusion');
-      }
-      for (const k of exponents) {
-        const i = source.knownPower(c.index, k),
-          j = target.knownPower(d.index, k);
-        if (i !== undefined && j !== undefined && this.image(i) !== j) {
-          throw new RangeError('Fusion does not commute with a known class power');
-        }
+      if (!compatibleClass(c, d)) {
+        throw new FusionConflict('Fusion violates element orders or centralizer inclusion');
       }
     }
     for (const [i, fiber] of this.#fibers) {
       const total = fiber.reduce((n, j) => n + source.column(j).classSize, 0n);
       if (total > target.column(i).classSize) {
-        throw new RangeError('Fusion fiber exceeds the size of its target class');
+        throw new FusionConflict('Fusion fiber exceeds the size of its target class');
       }
     }
+    for (const k of fusionExponents(source, target)) {
+      this.#checkPower(k);
+    }
     for (const row of target.rows()) {
-      checkRestriction(this.restrict(target.character(row.index)));
+      checkCharacter(this.restrict(target.character(row.index)), 'Restriction');
+    }
+    // With a full target axis, Frobenius reciprocity has already checked
+    // every induced coordinate. Otherwise test the residual norm as well.
+    if (!target.isComplete) {
+      for (const row of knownCharacters(source)) {
+        checkCharacter(this.induce(row), 'Induction');
+      }
     }
     Object.freeze(this);
   }
+  /** All source classes over d force the same d^k. If the source power is
+   * unknown, the required target fiber must contain a possible power class. */
+  #checkPower(k: bigint): void {
+    for (const [d, fiber] of this.#fibers) {
+      let required = this.target.knownPower(d, k);
+      const pending: OrdinaryClassColumn[] = [];
+      for (const i of fiber) {
+        const p = this.source.knownPower(i, k);
+        if (p === undefined) {
+          pending.push(this.source.column(i));
+          continue;
+        }
+        const j = this.image(p);
+        if (required === undefined) {
+          if (!powerCandidate(this.target, this.target.column(d), this.target.column(j), k)) {
+            throw new FusionConflict('Fusion forces an impossible target power');
+          }
+          required = j;
+        } else if (required !== j) {
+          throw new FusionConflict('Fusion does not commute with a class power');
+        }
+      }
+      if (required !== undefined) {
+        const candidates = this.preimages(required);
+        for (const c of pending) {
+          if (!candidates.some((i) => powerCandidate(this.source, c, this.source.column(i), k))) {
+            throw new FusionConflict('No possible source power in the required fiber');
+          }
+        }
+      }
+    }
+  }
+
   image(sourceClass: OrdinaryTableIndex): bigint {
     return this.images[Number(this.source.column(sourceClass).index)];
   }

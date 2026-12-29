@@ -147,3 +147,32 @@ export interface OrdinaryClassFusion {
   /** Multiplicity of the target row in induction of the source row. */
   inductionCoefficient(sourceRow: OrdinaryTableIndex, targetRow: OrdinaryTableIndex): bigint;
 }
+
+/** One fixed target, an allowed list of targets, or a free source column. */
+export type OrdinaryFusionChoice = OrdinaryTableIndex | readonly OrdinaryTableIndex[] | undefined;
+
+/** Finite bounds and optional image constraints for the supplied table axes. */
+export interface OrdinaryFusionSearchOptions {
+  /** One entry per source class. A list gives alternatives, an empty list forbids all. */
+  readonly partial?: readonly OrdinaryFusionChoice[];
+  /** Maximum states visited, including the initial domains. Defaults to 10,000. */
+  readonly maxNodes?: number | bigint;
+  /** Maximum number of retained compatible maps. Defaults to 128. */
+  readonly maxResults?: number | bigint;
+  /** Logical work units for initialization, filtering and exact final checks. Defaults to 1,000,000. */
+  readonly maxWork?: number | bigint;
+}
+
+/** Table-compatible candidates in deterministic search order. Even a complete
+ * list gives necessary conditions only and carries no embedding certificate. */
+export interface OrdinaryFusionSearchResult {
+  readonly fusions: readonly OrdinaryClassFusion[];
+  /** True exactly when the entire constrained search finished. */
+  readonly complete: boolean;
+  /** Bound which interrupted the search, or undefined on completion. */
+  readonly limit: 'maxNodes' | 'maxResults' | 'maxWork' | undefined;
+  /** Visited search states, including rejected states. */
+  readonly nodes: bigint;
+  /** Charged logical work units. */
+  readonly work: bigint;
+}
