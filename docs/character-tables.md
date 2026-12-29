@@ -6,7 +6,8 @@ irreducible character values of a finite group. The synchronous
 It loads no group or character catalogs. The package root exposes the same API.
 For computation from a Cartan diagram, see [ordinary Weyl tables](weyl-characters.md).
 For the action of a single element, see [cyclic restriction and eigenvalue
-multiplicities](cyclic-restriction.md).
+multiplicities](cyclic-restriction.md). For symmetric, exterior and other
+polynomial representations, see [Schur functors](schur-functors.md).
 
 ## Class and character axes
 
@@ -270,7 +271,9 @@ completions without changing the table.
 [`ordinaryCyclicRestriction`](cyclic-restriction.md) composes supplied
 maps on one cyclic subgroup and uses Galois conjugation to recover the
 restricted character. This can determine eigenvalue multiplicities even
-when some class labels remain ambiguous.
+when some class labels remain ambiguous. [Schur functors](schur-functors.md#partial-powers-and-replay)
+use the same power traces and can give a character even when a missing
+trace cancels from the result.
 
 Fusion compares all exponents supplied on either table, inversion and
 generators of the unit actions visible on the character values. All

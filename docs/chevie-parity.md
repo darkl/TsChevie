@@ -130,6 +130,11 @@ labels. Only completed, consistent searches can report forced entries.
 maps on one cyclic subgroup. It preserves the `char_powers_class` trace
 order and computes the counts of the roots in `eigen` by exact Fourier
 inversion. Missing traces remain explicit.
+[`ordinarySchurFunctor`](schur-functors.md) uses those traces in the
+Jacobi–Trudi identities. It follows the centralizer normalization in
+Chevie.jl's [`schur_functor`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1327-L1368).
+An individual entry can be determined by cancellation even when the
+entire cyclic spectrum is unavailable.
 
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
@@ -147,6 +152,7 @@ with generic T-word traces and explicit preferred intertwiners.
 | `scalar_product`, `decompose`                        | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                                     | Exact rational values; integral virtual-character decomposition                                 |
 | Internal character tensor products                   | `WeylClassFunction.tensor`                                                                                         | Pointwise ordinary product, retaining factorization                                             |
 | `CharTable`, complex scalar products and `decompose` | [Supplied data](character-tables.md), including partial rows and class powers                                      | Exact cyclotomic coordinates and signed integral expansions                                     |
+| `schur_functor`                                      | [Schur, symmetric and exterior powers](schur-functors.md), including `ordinarySchurEntry`                          | Ordinary characters on supplied tables with explicit trace dependencies and work limits         |
 | Supplied subgroup fusions and `induction_table`      | [`ordinaryClassFusion`](character-tables.md#restriction-and-induction)                                             | Necessary compatibility checks on the supplied class images and available rows                  |
 | `fusion_conjugacy_classes`, `induction_table`        | [Root embeddings](weyl-fusion.md) and [certified arbitrary word maps](weyl-word-fusion.md), sharing lazy branching | All supported Weyl sources and targets, including explicit kernels with deflation and induction |
 | Ordinary Weyl coset tables                           | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables)                      | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers           |
@@ -230,22 +236,25 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Use the cyclic traces and indexed type A character values to implement
-   Chevie.jl [`schur_functor`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1327-L1368),
-   including symmetric and exterior powers. Only the powers occurring in
-   the character formula need determined traces.
-2. Prioritize practical E₇ and E₈ left-cell recognition. Start with star
-   operations and generalized τ-invariants, checking the exact hypotheses
-   for comparison with representative cells. Relative KL polynomials,
-   constructible characters and involution models are related targets.
+1. Prioritize practical E₇ and E₈ left-cell recognition. Compare generalized
+   τ-invariants of two words by following common right star operations.
+   A mismatch of right descent sets witnesses inequality. Exhausting all
+   reachable pairs proves equality of the invariants. An interrupted
+   comparison leaves the answer open. In equal-parameter E₈,
+   [Geck–Halls, Definition 5.5 and Theorem 6.4](https://arxiv.org/pdf/1401.6804#page=14)
+   also require equal, independently certified word a-values for the
+   left-cell criterion. E₇ needs its own justification. Relative KL
+   polynomials, constructible characters and involution models are related
+   targets.
    An independent reference is Meinolf Geck's
    [PyCox 1.6180](https://github.com/geckmf/PyCox/blob/750a004cbc6090ff43676397b15f77e64a0a1215/chv1r6180.py#L15273-L15694)
    and the [published algorithms](https://doi.org/10.1112/S1461157012001064).
    The [PyCox source](https://github.com/geckmf/PyCox/blob/750a004cbc6090ff43676397b15f77e64a0a1215/chv1r6180.py#L1-L17)
-   is GPL-3.0-or-later. This inventory uses it for comparison only.
-3. Extend coefficient fields for Schur elements at nonmonomial roots and
+   is GPL-3.0-or-later. It serves only as an external oracle. Its code
+   and representative data remain outside the package.
+2. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
-4. Extend [J computation](hecke-asymptotic-modules.md) to additional
+3. Extend [J computation](hecke-asymptotic-modules.md) to additional
    unequal-parameter domains when the required certificates are available.
    Arbitrary unequal B_n remains outside the present certificate.
    The generic inverse of phi, the right-hand variant of the map and

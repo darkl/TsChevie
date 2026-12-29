@@ -4962,11 +4962,18 @@ and existing connected providers. They do not use a new Julia product fixture.
   root represented in the field of 15th roots, ambiguous C₁₆ labels,
   undetermined and inconsistent squares on D₈ × C₂ and a character of
   degree 2⁸⁴. See [cyclic restriction](cyclic-restriction.md) for conventions.
+- `test/ordinary-schur.test.ts` compares all 30 partitions of weights zero
+  through six on the degree-four ATLAS A₅ row with the
+  [Frobenius sum](schur-functors.md#character-formula) evaluated by
+  Murnaghan–Nakayama. Both degree-three rotations have separate checks.
+  Direct two-dimensional eigenvalue formulas check complex orientations on
+  C₃ and C₁₂ ⋊ C₂. Partial rows on C₆ × C₆ and D₈ × C₂ test cancellation
+  of missing powers and replay of the dihedral square map.
 - After `npm run build`, `npm run test:characters-package` checks the
-  installed C₃ to C₆ branching, the induced spectrum, C₆ prime powers
-  and declarations. It checks size limits and module isolation for cyclic
-  restriction and both searches through the root and `tschevie/characters`
-  imports.
+  installed C₃ to C₆ branching, the induced spectrum and Schur characters,
+  C₆ prime powers and declarations. It checks size limits and module
+  isolation for cyclic restriction, Schur functors and both searches
+  through the root and `tschevie/characters` imports.
 
 ## Ordinary Weyl class-function checks
 
