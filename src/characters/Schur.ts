@@ -7,9 +7,10 @@ import { resourceBound } from '../coxeter/Computation.js';
 import { checkList } from './Axis.js';
 import { checkCharacter } from './ClassFunction.js';
 import { JacobiTrudi } from './JacobiTrudi.js';
-import { allowance, PowerSource, PowerTraces, type Charge } from './PowerTraces.js';
+import { PowerSource, PowerTraces } from './PowerTraces.js';
 import { checkCharacterValue } from './Powers.js';
 import type {
+  Charge,
   OrdinaryCharacterTable,
   OrdinaryClassColumn,
   OrdinaryClassFunction,
@@ -103,18 +104,12 @@ class SchurEvaluation {
     request: Request,
     options: OrdinarySchurOptions,
   ) {
-    const charge = allowance(resourceBound(options.maxWork, 4000000n));
     this.#maxTerms = resourceBound(options.maxTerms, 4096n);
     if (this.#maxTerms === 0n) {
       throw new RangeError('maxTerms must be positive');
     }
-    this.#source = new PowerSource(
-      table,
-      character,
-      resourceBound(options.maxOrder, 65536n),
-      charge,
-      'Schur functor',
-    );
+    this.#source = new PowerSource(table, character, options, 'Schur functor');
+    const charge = this.#source.charge;
     const parts = partition(request, resourceBound(options.maxWeight, 256n), charge);
     this.#dimension = dimension(parts, this.#source.character.degree.toBigInt(), charge);
     this.#dual = parts.length > (parts[0] ?? 0);

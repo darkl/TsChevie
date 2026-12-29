@@ -243,14 +243,17 @@ The exact named-variable coefficient ring lives in
 
 `src/characters/` validates finite class and character axes and uses
 `algebra/ClassSums.ts` for the pairings and induction sums shared with
-Weyl tables. `Powers.ts` checks class powers and generates the relevant
+Weyl tables. `Axis.ts` indexes classes by order on first use.
+`ClassFunction.ts` checks integral coordinates, Adams operations and
+residual norms. `Powers.ts` checks power cycles and generates the relevant
 unit actions from the cyclotomic fields. `Fusion.ts` validates supplied maps
 and complete candidates. `MapSearch.ts` shares the bounded traversal,
-image constraints and power propagation between `FusionSearch.ts` and
+image constraints and power comparisons between `FusionSearch.ts` and
 `PowerSearch.ts`. `PrimeCharacters.ts` tests kernels, cyclotomic
 congruences and the cyclic eigenspaces of tensor powers.
-`PowerTraces.ts` follows powers of one generator and resolves Galois
-translates of divisor traces. `CyclicRestriction.ts` exposes these
+`PowerTraces.ts` validates character inputs and work limits for cyclic
+restriction and Schur functors. It follows powers of one generator and
+resolves Galois translates of divisor traces. `CyclicRestriction.ts` exposes these
 traces and uses `CyclicSpectrum.ts` for the
 [Fourier transform](cyclic-restriction.md#exact-fourier-inversion)
 by Ramanujan sums. `Schur.ts` shares the traces and calls

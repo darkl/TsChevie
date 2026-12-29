@@ -1,5 +1,8 @@
 import type { CyclotomicNumber, CyclotomicNumberInput } from '../algebra/CyclotomicNumber.js';
 
+/** Reserve logical work before a scan, allocation or batch of exact operations. */
+export type Charge = (cost: bigint) => void;
+
 /** An exact zero-based position or the exact label on the requested axis. */
 export type OrdinaryTableIndex = number | bigint | string;
 

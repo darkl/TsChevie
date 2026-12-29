@@ -154,6 +154,13 @@ export class Table implements OrdinaryCharacterTable {
   }
 }
 
+/** Reject structural lookalikes before using table identity, caches or ordered axes. */
+export function checkTable(table: OrdinaryCharacterTable): void {
+  if (!(table instanceof Table)) {
+    throw new RangeError('Expected an ordinary character table');
+  }
+}
+
 /** Construct an ordinary finite-group character table from ordered data.
  * All classes and any subset of irreducible rows may be supplied. The checks
  * are necessary consistency tests, with no inference of an underlying group.

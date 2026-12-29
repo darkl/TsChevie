@@ -58,6 +58,18 @@ const G = ordinaryCharacterTable({
 const F: OrdinaryClassFusion = ordinaryClassFusion(H, G, ['g4', 'g0', 'g2']);
 const f: OrdinaryClassFunction = F.induce(H.character('lambda'));
 assert.equal(H.identity, 1n);
+// Even when every row is withheld, inversion cannot fix the two
+// nonidentity elements of an abelian group of order three.
+assert.throws(
+  () =>
+    ordinaryCharacterTable({
+      order: H.order,
+      columns: [...H.columns()],
+      rows: [],
+      powerMaps: [{ exponent: -1, images: [0, 1, 2] }],
+    }),
+  /power orbit/,
+);
 assert.equal(G.power('g5', 2), 4n);
 const cubes: OrdinaryPowerSearchResult = possibleOrdinaryPowerMaps(G, 3);
 assert.equal(cubes.status, 'unique');

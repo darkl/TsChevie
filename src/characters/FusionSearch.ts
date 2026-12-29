@@ -6,14 +6,15 @@ import {
   commute,
   fixed,
   imageConstraints,
+  powerConstraints,
   refine,
   searchClassMaps,
-  type Charge,
   type Domains,
   type MapProblem,
   type PowerConstraint,
 } from './MapSearch.js';
 import type {
+  Charge,
   OrdinaryCharacterTable,
   OrdinaryClassColumn,
   OrdinaryClassFusion,
@@ -61,7 +62,7 @@ class FusionDomains implements MapProblem<OrdinaryClassFusion> {
   readonly exponents: ReadonlySet<bigint>;
   readonly #source: readonly OrdinaryClassColumn[];
   readonly #target: readonly OrdinaryClassColumn[];
-  readonly #powers: PowerConstraint[] = [];
+  readonly #powers: readonly PowerConstraint[];
   readonly #linearSource: readonly Linear[];
   readonly #linearTarget: readonly Linear[];
   readonly #charge: Charge;
@@ -78,7 +79,7 @@ class FusionDomains implements MapProblem<OrdinaryClassFusion> {
     charge(source.classCount + target.classCount);
     this.#source = [...source.columns()];
     this.#target = [...target.columns()];
-    const byOrder = classesByOrder(this.#target);
+    const byOrder = classesByOrder(target);
     const relevant = new Set<number>();
     this.initial = this.#source.map((c, i) => {
       const choices = allowed[i] ?? byOrder.get(c.order) ?? [];
@@ -102,22 +103,10 @@ class FusionDomains implements MapProblem<OrdinaryClassFusion> {
     });
     this.exponents = comparisonExponents(source, target, charge);
     this.#cost = finalCost(source, target, BigInt(this.exponents.size));
-    for (const k of this.exponents) {
-      charge(source.classCount + BigInt(relevant.size));
-      const power = new Map<number, bigint>();
-      for (const j of relevant) {
-        const image = target.knownPower(j, k);
-        if (image !== undefined) {
-          power.set(j, image);
-        }
-      }
-      for (const [from, c] of this.#source.entries()) {
-        const to = source.knownPower(c.index, k);
-        if (to !== undefined) {
-          this.#powers.push({ from, to: Number(to), power });
-        }
-      }
-    }
+    this.#powers = powerConstraints(source, this.exponents, charge, {
+      table: target,
+      columns: relevant,
+    });
     if (source.isComplete) {
       this.#linearSource = linearRows(source);
       this.#linearTarget = linearRows(target);

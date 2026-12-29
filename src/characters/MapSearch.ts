@@ -1,6 +1,7 @@
 import { resourceBound } from '../coxeter/Computation.js';
 import { checkList, MapConflict } from './Axis.js';
 import type {
+  Charge,
   OrdinaryCharacterTable,
   OrdinaryMapChoice,
   OrdinaryMapLimits,
@@ -10,12 +11,46 @@ import type {
 /** One domain per source column. Replace sets on refinement so sibling nodes
  * can share unchanged domains. All indices come from the finite dense axes. */
 export type Domains = ReadonlySet<number>[];
-export type Charge = (cost: bigint) => void;
 
 export interface PowerConstraint {
   readonly from: number;
   readonly to: number;
   readonly power: ReadonlyMap<number, bigint>;
+}
+
+/** Compile the commuting squares once per search. A prime map has the
+ * same table on both axes. Fusion only needs target powers on columns
+ * reachable from an initial domain. Unknown powers impose no equality. */
+export function powerConstraints(
+  source: OrdinaryCharacterTable,
+  exponents: ReadonlySet<bigint>,
+  charge: Charge,
+  target?: { readonly table: OrdinaryCharacterTable; readonly columns: ReadonlySet<number> },
+): readonly PowerConstraint[] {
+  const constraints: PowerConstraint[] = [];
+  for (const k of exponents) {
+    charge(source.classCount + BigInt(target?.columns.size ?? 0));
+    const power = new Map<number, bigint>();
+    if (target !== undefined) {
+      for (const j of target.columns) {
+        const image = target.table.knownPower(j, k);
+        if (image !== undefined) {
+          power.set(j, image);
+        }
+      }
+    }
+    for (const c of source.columns()) {
+      const from = Number(c.index);
+      const to = source.knownPower(c.index, k);
+      if (to !== undefined) {
+        if (target === undefined) {
+          power.set(from, to);
+        }
+        constraints.push({ from, to: Number(to), power });
+      }
+    }
+  }
+  return constraints;
 }
 
 /** Resolve all input labels up front. Repeated choices have set semantics. */

@@ -82,11 +82,10 @@ export class ClassFunction implements OrdinaryClassFunction {
     const result: OrdinaryConstituent[] = [];
     let norm = 0n;
     for (const term of this.coefficients()) {
-      const c = term.multiplicity;
-      if (!c.isRational || c.toRational().denominator !== 1n) {
+      const multiplicity = integralCoordinate(term.multiplicity);
+      if (multiplicity === undefined) {
         throw new RangeError('Virtual characters require integral multiplicities');
       }
-      const multiplicity = c.toBigInt();
       norm += multiplicity * multiplicity;
       result.push(Object.freeze({ ...term, multiplicity }));
     }
@@ -105,16 +104,46 @@ type Operation =
   | 'Schur functor'
   | 'Cyclic restriction';
 
+/** Signed coordinates may be negative, but must lie in the rational integers. */
+function integralCoordinate(value: C): bigint | undefined {
+  if (value.isRational && value.toRational().denominator === 1n) {
+    return value.toBigInt();
+  }
+  return undefined;
+}
+
 /** Multiplicities of genuine characters are nonnegative integers. */
 function multiplicity(value: C, operation: Operation): bigint {
-  if (
-    !value.isRational ||
-    value.toRational().denominator !== 1n ||
-    value.toRational().numerator < 0n
-  ) {
+  const count = integralCoordinate(value);
+  if (count === undefined || count < 0n) {
     throw new MapConflict(operation + ' requires nonnegative integral multiplicities');
   }
-  return value.toBigInt();
+  return count;
+}
+
+/** The Adams operation gives a virtual character, so its supplied
+ * coordinates and norm must be integral. When it is a known genuine
+ * character, the stronger multiplicity and residual checks suffice. */
+export function checkedAdams(
+  character: OrdinaryClassFunction,
+  images: readonly bigint[],
+  genuine: boolean = false,
+): OrdinaryClassFunction {
+  const table = character.table;
+  const psi = table.classFunction(images.map((j) => character.value(j)));
+  if (genuine) {
+    checkCharacter(psi, 'Adams operation');
+    return psi;
+  }
+  for (const row of table.rows()) {
+    if (integralCoordinate(psi.multiplicity(row.index)) === undefined) {
+      throw new MapConflict('Power map has nonintegral Adams coefficients');
+    }
+  }
+  if (integralCoordinate(psi.scalarProduct(psi)) === undefined) {
+    throw new MapConflict('Power map has nonintegral Adams norm');
+  }
+  return psi;
 }
 
 /** Include the trivial character even if its row is missing. */

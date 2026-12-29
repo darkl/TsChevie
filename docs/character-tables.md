@@ -245,6 +245,9 @@ constraints. A logical unit can involve exact field arithmetic, so wall
 time depends on the fields. If a limit prevents further exploration,
 `complete` is false and `limit` names that option. Every returned map has
 passed validation. An empty interrupted result is inconclusive.
+Each table shares its index of classes by element order across operations.
+Reusing the index preserves the traversal order and charges the same
+logical work for scanning the axes.
 
 Search completeness concerns the specified table constraints. It is
 independent of `H.isComplete` and `G.isComplete`, which refer to character
@@ -258,8 +261,19 @@ An optional `powerMaps` entry such as `{ exponent: 2, images: [0, 0, 3, 2] }`
 gives the entire square map for A₄ in the order above. Exponents reduce
 modulo each element order. The table checks orders, centralizers, determined
 compositions and integrality of the supplied Adams operations against the
-known rows. Coprime powers permute the classes of each order and apply
+supplied rows. Coprime powers permute the classes of each order and apply
 the corresponding Galois substitution to each character value.
+
+Even with no character rows, the cycle lengths of this permutation are
+constrained. Suppose powering by k returns the class of g after r steps.
+Write n for the order of g and s for the class size. Conjugation then
+realizes the exponent kʳ on ⟨g⟩. Its order divides the order of
+`N(⟨g⟩)/C(g)`, which divides s. Hence `k^(rs) ≡ 1 mod n`.
+For instance, squaring on the nonidentity classes of C₅
+requires a four-cycle. Two disjoint transpositions would force 4 ≡ 1
+modulo 5. Both the table constructor and the prime search check this
+condition. Classes whose order drops can feed into a cycle and are
+excluded from its length.
 
 `knownPower(c, k)` returns a supplied image, an elementary power (zero or
 one modulo the element order), or the unique matching coprime image.
@@ -371,10 +385,8 @@ unknown exponents simultaneously.
   The search compares such factorizations, propagates known p² images
   and commutation, and checks pairwise compositions of the proposed,
   supplied, inverse and visible unit actions wherever determined. It
-  follows p-power iterates to the first repeated class. If g returns to
-  its class after r steps, raising to pʳ acts on ⟨g⟩ through
-  `N(⟨g⟩)/C(g)`. Its order divides the class size s, so
-  `p^(rs) ≡ 1 mod n`.
+  follows p-power iterates to the first repeated class and checks
+  the [cycle lengths](#power-maps-and-practical-limits) of the unit actions.
 - Each class of roots x contributes `|C(y)|/|C(x)|` solutions to xᵖ = y
   for a fixed y, by equivariance. If p divides |C(y)|, the total must be
   divisible by p. When p divides the order of y, multiplication by a

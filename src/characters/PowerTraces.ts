@@ -3,19 +3,20 @@
 import type { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { divisors } from '../algebra/Divisors.js';
 import { gcd, integer } from '../algebra/Rational.js';
+import { resourceBound } from '../coxeter/Computation.js';
 import { classesByOrder } from './Axis.js';
 import { checkCharacter, ClassFunction } from './ClassFunction.js';
 import { canReturn, checkCharacterValue, powerCandidate, residue, unitValue } from './Powers.js';
-import { Table } from './Table.js';
+import { checkTable } from './Table.js';
 import type {
+  Charge,
   OrdinaryCharacterRow,
   OrdinaryCharacterTable,
   OrdinaryClassColumn,
   OrdinaryClassFunction,
+  OrdinaryCyclicOptions,
   OrdinaryTableIndex,
 } from './Types.js';
-
-export type Charge = (cost: bigint) => void;
 
 /** Reserve logical work before allocating arrays or traversing class and field axes. */
 export function allowance(maximum: bigint): Charge {
@@ -36,20 +37,19 @@ export class PowerSource {
   readonly additional: boolean;
   readonly charge: Charge;
   readonly maxOrder: bigint;
+  readonly maxWork: bigint;
   #orders?: ReadonlyMap<bigint, readonly number[]>;
 
   constructor(
     table: OrdinaryCharacterTable,
     character: OrdinaryTableIndex | OrdinaryClassFunction,
-    maxOrder: bigint,
-    charge: Charge,
+    options: OrdinaryCyclicOptions,
     operation: 'Cyclic restriction' | 'Schur functor',
   ) {
-    if (!(table instanceof Table)) {
-      throw new RangeError('Expected an ordinary character table');
-    }
-    this.maxOrder = maxOrder;
-    this.charge = charge;
+    checkTable(table);
+    this.maxWork = resourceBound(options.maxWork, 4000000n);
+    this.maxOrder = resourceBound(options.maxOrder, 65536n);
+    this.charge = allowance(this.maxWork);
     if (typeof character !== 'object') {
       this.character = table.character(character);
       this.row = table.row(character);
@@ -59,7 +59,7 @@ export class PowerSource {
     if (!(character instanceof ClassFunction) || character.table !== table) {
       throw new RangeError('Expected an ordinary character on this table');
     }
-    charge(table.classCount * (table.rowCount + 3n));
+    this.charge(table.classCount * (table.rowCount + 3n));
     this.additional = checkCharacter(character, operation) !== 0n;
     for (const c of table.columns()) {
       checkCharacterValue(character.value(c.index), c);
@@ -72,7 +72,7 @@ export class PowerSource {
     if (this.#orders === undefined) {
       const T = this.character.table;
       this.charge(T.classCount);
-      this.#orders = classesByOrder([...T.columns()]);
+      this.#orders = classesByOrder(T);
     }
     return this.#orders.get(order) ?? [];
   }

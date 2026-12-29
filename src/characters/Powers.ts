@@ -1,8 +1,14 @@
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { includePeriod } from '../algebra/Divisors.js';
 import { gcd, integer, lcm, Rational, safeNumber } from '../algebra/Rational.js';
-import { checkList, classImages, MapConflict } from './Axis.js';
-import type { OrdinaryCharacterTable, OrdinaryClassColumn, OrdinaryPowerInput } from './Types.js';
+import { checkList, classesByOrder, classImages, MapConflict } from './Axis.js';
+import { checkedAdams } from './ClassFunction.js';
+import type {
+  Charge,
+  OrdinaryCharacterTable,
+  OrdinaryClassColumn,
+  OrdinaryPowerInput,
+} from './Types.js';
 
 /** Substitute zeta_m^k in this power-basis representative. This is a field
  * automorphism for units. For a nonunit prime p, only its residue modulo p
@@ -88,7 +94,7 @@ export function canReturn(c: OrdinaryClassColumn, p: bigint, steps: bigint): boo
     return true;
   }
   let exponent = steps * c.classSize,
-    base = p % c.order,
+    base = residue(p, c.order),
     value = 1n;
   while (exponent > 0n) {
     if (exponent % 2n !== 0n) {
@@ -98,6 +104,35 @@ export function canReturn(c: OrdinaryClassColumn, p: bigint, steps: bigint): boo
     base = (base * base) % c.order;
   }
   return value === 1n;
+}
+
+/** After checking element orders, the classes whose order is preserved
+ * must form disjoint cycles. Each cycle also has to close in the cyclic
+ * normalizer quotient. Check it once, ignoring nonunit paths into it. */
+export function checkPowerCycles(
+  table: OrdinaryCharacterTable,
+  exponent: bigint,
+  images: readonly bigint[],
+): void {
+  const visited = new Set<bigint>();
+  for (const c of table.columns()) {
+    if (visited.has(c.index) || table.column(images[Number(c.index)]).order !== c.order) {
+      continue;
+    }
+    let j = c.index,
+      length = 0n;
+    while (!visited.has(j)) {
+      visited.add(j);
+      j = images[Number(j)];
+      length++;
+    }
+    if (j !== c.index) {
+      throw new MapConflict('Coprime powers must permute classes by the Galois action');
+    }
+    if (!canReturn(c, exponent, length)) {
+      throw new MapConflict('The cyclic normalizer cannot realize this power orbit');
+    }
+  }
 }
 
 /** Necessary conditions for a proposed power class, even when the table
@@ -144,7 +179,7 @@ export function powerCandidate(
 export function comparisonExponents(
   source: OrdinaryCharacterTable,
   target: OrdinaryCharacterTable,
-  charge?: (cost: bigint) => void,
+  charge?: Charge,
 ): ReadonlySet<bigint> {
   const result = new Set([...source.powerExponents, ...target.powerExponents, -1n]);
   let exponent = 1n;
@@ -220,11 +255,9 @@ export class PowerMaps {
         throw new RangeError('Duplicate power exponent');
       }
       const images = classImages(table, table, map.images);
-      const unitImages = new Set<bigint>();
       for (const c of table.columns()) {
         const d = table.column(images[Number(c.index)]);
-        const k = residue(exponent, c.order),
-          divisor = gcd(c.order, k);
+        const k = residue(exponent, c.order);
         if (!powerCandidate(table, c, d, k)) {
           throw new RangeError('Power map violates orders, centralizers or character values');
         }
@@ -233,22 +266,17 @@ export class PowerMaps {
         if (previous !== undefined && previous !== d.index) {
           throw new RangeError('Conflicting images of the same power');
         }
-        if (divisor === 1n) {
-          // For each fixed order n, raising to a unit mod n is invertible
-          // even if the supplied rows do not distinguish the n-classes.
-          if (unitImages.has(d.index)) {
-            throw new RangeError('Coprime powers must permute classes by the Galois action');
-          }
-          unitImages.add(d.index);
-        }
         known.set(k, d.index);
       }
+      checkPowerCycles(table, exponent, images);
       supplied.set(exponent, images);
     }
     this.exponents = Object.freeze([...supplied.keys()]);
     checkCompositions(table, new Set([...this.exponents, -1n]), (c, k) => this.image(c, k));
     for (const images of supplied.values()) {
-      checkAdams(table, images);
+      for (const row of table.rows()) {
+        checkedAdams(table.character(row.index), images);
+      }
     }
   }
 
@@ -261,7 +289,8 @@ export class PowerMaps {
       return previous;
     }
     let result: bigint | undefined;
-    for (const d of this.#table.columns()) {
+    for (const j of classesByOrder(this.#table).get(c.order) ?? []) {
+      const d = this.#table.column(j);
       if (powerCandidate(this.#table, c, d, k)) {
         if (result !== undefined) {
           return undefined;
@@ -303,23 +332,6 @@ export function checkCompositions(
         // The reversed pair and any other factorization must agree here.
         composites.set(k, left);
       }
-    }
-  }
-}
-
-/** Adams operations of integral powers preserve virtual characters.
- * Their signed coordinates and squared norm must be integers. */
-export function checkAdams(table: OrdinaryCharacterTable, images: readonly bigint[]): void {
-  for (const row of table.rows()) {
-    const psi = table.classFunction(images.map((j) => table.value(row.index, j)));
-    for (const { multiplicity } of psi.coefficients()) {
-      if (!multiplicity.isRational || multiplicity.toRational().denominator !== 1n) {
-        throw new MapConflict('Power map has nonintegral Adams coefficients');
-      }
-    }
-    const norm = psi.scalarProduct(psi);
-    if (!norm.isRational || norm.toRational().denominator !== 1n) {
-      throw new MapConflict('Power map has nonintegral Adams norm');
     }
   }
 }

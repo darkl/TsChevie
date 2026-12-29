@@ -5,17 +5,24 @@ import {
   commute,
   fixed,
   imageConstraints,
+  powerConstraints,
   refine,
   searchClassMaps,
-  type Charge,
   type Domains,
   type MapProblem,
   type PowerConstraint,
 } from './MapSearch.js';
 import { PrimeCharacters } from './PrimeCharacters.js';
-import { canReturn, checkCompositions, comparisonExponents, powerCandidate } from './Powers.js';
-import { Table } from './Table.js';
+import {
+  canReturn,
+  checkCompositions,
+  checkPowerCycles,
+  comparisonExponents,
+  powerCandidate,
+} from './Powers.js';
+import { checkTable } from './Table.js';
 import type {
+  Charge,
   OrdinaryCharacterTable,
   OrdinaryClassColumn,
   OrdinaryPowerEntry,
@@ -89,7 +96,7 @@ function permute(domains: Domains, units: readonly number[], charge: Charge): bo
   return changed;
 }
 
-/** Compare successive p-powers with known residues and test the first return. */
+/** Compare successive p-powers with known residues up to the first repeated class. */
 function checkIterates(
   table: OrdinaryCharacterTable,
   c: OrdinaryClassColumn,
@@ -97,26 +104,20 @@ function checkIterates(
   images: Images,
   charge: Charge,
 ): void {
-  const seen = new Map<bigint, bigint>();
+  const seen = new Set<bigint>();
   const residues = new Map<bigint, bigint>();
-  let step = 0n,
-    j = c.index,
+  let j = c.index,
     k = 1n % c.order;
   for (;;) {
     charge(1n);
-    const previous = seen.get(j);
     const determined = table.knownPower(c.index, k) ?? residues.get(k);
     if (determined !== undefined && determined !== j) {
       throw new MapConflict('Inconsistent iterate of the proposed power');
     }
-    if (previous !== undefined) {
-      if (!canReturn(table.column(j), p, step - previous)) {
-        throw new MapConflict('The cyclic normalizer cannot realize this power orbit');
-      }
+    if (seen.has(j)) {
       return;
     }
-    seen.set(j, step);
-    step++;
+    seen.add(j);
     residues.set(k, j);
     j = images[Number(j)];
     k = (k * p) % c.order;
@@ -159,7 +160,7 @@ class PowerDomains implements MapProblem<Images> {
   readonly #characters: PrimeCharacters;
   readonly #units: number[] = [];
   readonly #square = new Map<number, number>();
-  readonly #links: PowerConstraint[] = [];
+  readonly #links: readonly PowerConstraint[];
   readonly #tests: ReadonlySet<bigint>;
 
   constructor(
@@ -174,7 +175,7 @@ class PowerDomains implements MapProblem<Images> {
     charge(table.classCount);
     this.#classes = [...table.columns()];
     this.#characters = new PrimeCharacters(table, p, charge);
-    const byOrder = classesByOrder(this.#classes);
+    const byOrder = classesByOrder(table);
     this.initial = this.#classes.map((c, i) => {
       let order = c.order;
       if (order % p === 0n) {
@@ -211,19 +212,7 @@ class PowerDomains implements MapProblem<Images> {
       return domain;
     });
     const tests = new Set(comparisonExponents(table, table, charge));
-    for (const k of tests) {
-      charge(table.classCount);
-      const power = new Map<number, bigint>();
-      for (const [i, c] of this.#classes.entries()) {
-        const image = table.knownPower(c.index, k);
-        if (image !== undefined) {
-          power.set(i, image);
-        }
-      }
-      for (const [from, to] of power) {
-        this.#links.push({ from, to: Number(to), power });
-      }
-    }
+    this.#links = powerConstraints(table, tests, charge);
     tests.add(p);
     this.#tests = tests;
   }
@@ -258,7 +247,8 @@ class PowerDomains implements MapProblem<Images> {
   finish(images: Images): Images {
     const T = this.#table,
       p = this.#p;
-    this.#charge(T.classCount * (1n + BigInt(this.#tests.size) ** 2n));
+    this.#charge(T.classCount * (2n + BigInt(this.#tests.size) ** 2n));
+    checkPowerCycles(T, p, images);
     checkFibers(this.#classes, p, images);
     for (const c of this.#classes) {
       checkIterates(T, c, p, images, this.#charge);
@@ -301,9 +291,7 @@ export function possibleOrdinaryPowerMaps(
   prime: number | bigint,
   options: OrdinaryPowerSearchOptions = {},
 ): OrdinaryPowerSearchResult {
-  if (!(table instanceof Table)) {
-    throw new RangeError('Expected an ordinary character table');
-  }
+  checkTable(table);
   const exponent = integer(prime);
   if (safeNumber(exponent) < 2 || primePower(exponent).exponent !== 1) {
     throw new RangeError('Power search requires a prime exponent');

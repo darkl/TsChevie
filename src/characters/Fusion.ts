@@ -5,7 +5,7 @@ import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { checkCharacter, knownCharacters } from './ClassFunction.js';
 import { classImages, MapConflict } from './Axis.js';
 import { comparisonExponents, powerCandidate } from './Powers.js';
-import { Table } from './Table.js';
+import { checkTable } from './Table.js';
 import type {
   OrdinaryClassFunction,
   OrdinaryClassColumn,
@@ -21,9 +21,8 @@ export function compatibleClass(c: OrdinaryClassColumn, d: OrdinaryClassColumn):
 
 /** Reject structural lookalikes before consulting their axes. */
 export function checkTables(source: OrdinaryCharacterTable, target: OrdinaryCharacterTable): void {
-  if (!(source instanceof Table) || !(target instanceof Table)) {
-    throw new RangeError('Expected ordinary character tables');
-  }
+  checkTable(source);
+  checkTable(target);
 }
 
 /** A supplied class inclusion with frozen fibers on the two named axes. */

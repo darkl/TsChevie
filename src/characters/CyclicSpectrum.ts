@@ -1,13 +1,14 @@
 import type { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { includePeriod } from '../algebra/Divisors.js';
 import { lcm } from '../algebra/Rational.js';
+import type { Charge } from './Types.js';
 
 /** Sum the traces of x times zeta_r^(-j), for all j mod r, over the
  * embeddings of Q(zeta_r). A value in that field may still be represented
  * in Q(zeta_m) with m not dividing r. Trace upstairs in the common field
  * of order L and divide by its relative degree. No polynomial of order L
  * or matrix of Fourier coefficients is needed. */
-function conjugateSums(x: CyclotomicNumber, r: bigint, charge: (cost: bigint) => void): bigint[] {
+function conjugateSums(x: CyclotomicNumber, r: bigint, charge: Charge): bigint[] {
   const m = BigInt(x.order),
     L = lcm(r, m);
   charge(r + m);
@@ -70,7 +71,7 @@ export function cyclicSpectrum(
   n: bigint,
   representatives: ReadonlyMap<bigint, CyclotomicNumber>,
   degree: bigint,
-  charge: (cost: bigint) => void,
+  charge: Charge,
 ): readonly bigint[] {
   charge(n * (BigInt(representatives.size) + 2n));
   const result = Array<bigint>(Number(n)).fill(0n);

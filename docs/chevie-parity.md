@@ -125,7 +125,9 @@ of the completeness of either character axis and gives no embedding certificate.
 [`possibleOrdinaryPowerMaps`](character-tables.md#searching-for-prime-power-maps)
 uses the GAP3 [`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878)
 convention of one prime exponent at a time. Whole maps keep the original
-labels. Only completed, consistent searches can report forced entries.
+labels. Supplied and proposed maps share the
+[cyclic normalizer test](character-tables.md#power-maps-and-practical-limits).
+Only completed, consistent searches can report forced entries.
 [`ordinaryCyclicRestriction`](cyclic-restriction.md) composes supplied
 maps on one cyclic subgroup. It preserves the `char_powers_class` trace
 order and computes the counts of the roots in `eigen` by exact Fourier

@@ -4956,6 +4956,9 @@ and existing connected providers. They do not use a new Julia product fixture.
   squares. An inflated dihedral character on D₈ × C₂ rules out a proposed
   square via an exterior-square multiplicity. The rotation pairs in the
   dihedral group of order 14 admit both orientations of one three-cycle.
+  Replaying all six C₅ square maps checks agreement with the constructor,
+  which also rejects a permutation of impossible cycle type. On C₁₄ the
+  exponent −12 checks signed residues and order drops into three-cycles.
 - `test/ordinary-cyclic-restriction.test.ts` checks both ATLAS A₅ rotation
   classes and compares the two diagonal eigenvalues on C₁₂ in C₁₂ ⋊ C₂
   with an independent direct Fourier sum. Separate cases use a third

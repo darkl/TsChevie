@@ -126,11 +126,12 @@ it('detects an impossible supplied square by cyclic tensor symmetrisation on D8 
 });
 
 it('requires coprime powers to permute classes with consistent iterates', () => {
-  const T = table({
+  const data = {
     order: 5,
     columns: [1, 5, 5, 5, 5].map((order, i) => ({ label: 'z' + i, order, classSize: 1 })),
     rows: [],
-  });
+  };
+  const T = table(data);
   // Any labeling of the four generators gives a 4-cycle for squaring.
   const all = powers(T, 2);
   expect(all.complete).toBe(true);
@@ -143,8 +144,35 @@ it('requires coprime powers to permute classes with consistent iterates', () => 
       j = Number(m[j]);
     }
     expect([orbit.size, j]).toEqual([4, 1]);
+    const replay = table({ ...data, powerMaps: [{ exponent: 2, images: m }] });
+    expect(powers(replay, 2).maps).toEqual([m]);
   }
-  expect(powers(T, 2, { partial: [0, 2, 1, 4, 3] }).status).toBe('inconsistent');
+  // Two transpositions are a permutation, but g^4 cannot equal g for
+  // a generator of C5. The same obstruction applies to a supplied map.
+  const twoPairs = [0, 2, 1, 4, 3];
+  expect(powers(T, 2, { partial: twoPairs }).status).toBe('inconsistent');
+  expect(() => table({ ...data, powerMaps: [{ exponent: 2, images: twoPairs }] })).toThrow(
+    /orbit/i,
+  );
+});
+
+it('checks signed power cycles only at orders preserved by the power', () => {
+  // On C14 raising to -12 is squaring. The involution dies, every
+  // generator enters an order-seven class, and 2 has order three mod 7.
+  const indices = Array.from({ length: 14 }, (_, i) => i);
+  const images = indices.map((i) => (2 * i) % 14);
+  const T = table({
+    order: 14,
+    columns: indices.map((i) => ({
+      label: 'x' + i,
+      order: [1, 2, 7, 14].find((n) => (i * n) % 14 === 0) ?? 0,
+      classSize: 1,
+    })),
+    rows: [],
+    powerMaps: [{ exponent: -12, images }],
+  });
+  expect(T.powerMap(2)).toEqual(images.map(BigInt));
+  expect(powers(T, 2).maps).toEqual([images.map(BigInt)]);
 });
 
 it('respects the cyclic normalizer action on the three rotation classes of D14', () => {

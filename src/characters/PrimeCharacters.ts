@@ -1,10 +1,10 @@
 import type { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { Rational, safeNumber } from '../algebra/Rational.js';
 import { MapConflict } from './Axis.js';
-import { checkCharacter } from './ClassFunction.js';
-import type { Charge } from './MapSearch.js';
-import { checkAdams, substituteRoot } from './Powers.js';
+import { checkCharacter, checkedAdams } from './ClassFunction.js';
+import { substituteRoot } from './Powers.js';
 import type {
+  Charge,
   OrdinaryCharacterTable,
   OrdinaryClassFunction,
   OrdinaryClassColumn,
@@ -91,13 +91,12 @@ export class PrimeCharacters {
     const T = this.#table,
       p = this.#p;
     this.#charge(3n * T.classCount * T.rowCount * (T.rowCount + 2n));
-    checkAdams(T, images);
     for (const row of this.#rows) {
       const f = row.character;
-      const psi = T.classFunction(images.map((j) => f.value(j)));
-      if (T.order % p !== 0n || f.degree.equals(1)) {
-        // A Galois conjugate or a power of a linear character is irreducible.
-        checkCharacter(psi, 'Adams operation');
+      // A Galois conjugate or a power of a linear character is irreducible.
+      const genuine = T.order % p !== 0n || f.degree.equals(1);
+      const psi = checkedAdams(f, images, genuine);
+      if (genuine) {
         continue;
       }
       if (row.tensor === undefined) {

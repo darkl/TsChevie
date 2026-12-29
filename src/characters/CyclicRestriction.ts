@@ -2,7 +2,6 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { integer } from '../algebra/Rational.js';
-import { resourceBound } from '../coxeter/Computation.js';
 import { cyclicSpectrum } from './CyclicSpectrum.js';
 import { residue } from './Powers.js';
 import { allowance, PowerSource, PowerTraces } from './PowerTraces.js';
@@ -27,8 +26,8 @@ class Restriction implements OrdinaryCyclicRestriction {
   readonly #spectrum: readonly bigint[] | undefined;
   #values?: readonly C[];
 
-  constructor(source: PowerSource, generator: OrdinaryClassColumn, maxWork: bigint) {
-    this.#maxWork = maxWork;
+  constructor(source: PowerSource, generator: OrdinaryClassColumn) {
+    this.#maxWork = source.maxWork;
     this.row = source.row;
     this.generator = generator;
     this.order = generator.order;
@@ -112,13 +111,6 @@ export function ordinaryCyclicRestriction(
   column: OrdinaryTableIndex,
   options: OrdinaryCyclicOptions = {},
 ): OrdinaryCyclicRestriction {
-  const maxWork = resourceBound(options.maxWork, 4000000n);
-  const source = new PowerSource(
-    table,
-    character,
-    resourceBound(options.maxOrder, 65536n),
-    allowance(maxWork),
-    'Cyclic restriction',
-  );
-  return new Restriction(source, table.column(column), maxWork);
+  const source = new PowerSource(table, character, options, 'Cyclic restriction');
+  return new Restriction(source, table.column(column));
 }

@@ -2,8 +2,8 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { Rational } from '../algebra/Rational.js';
-import type { Charge, PowerTraces } from './PowerTraces.js';
-import type { OrdinaryClassColumn, OrdinarySchurEntry } from './Types.js';
+import type { PowerTraces } from './PowerTraces.js';
+import type { Charge, OrdinaryClassColumn, OrdinarySchurEntry } from './Types.js';
 
 type Polynomial = ReadonlyMap<bigint, C>;
 type Matrix = readonly (readonly Polynomial[])[];

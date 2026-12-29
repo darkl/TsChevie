@@ -10,16 +10,23 @@ import type {
  * or arithmetic errors instead of treating them as an impossible map. */
 export class MapConflict extends RangeError {}
 
-/** Index candidate targets once, retaining their native order within each bucket. */
-export function classesByOrder(
-  columns: readonly OrdinaryClassColumn[],
-): ReadonlyMap<bigint, readonly number[]> {
+type OrderIndex = ReadonlyMap<bigint, readonly number[]>;
+const orderIndices = new WeakMap<OrdinaryCharacterTable, OrderIndex>();
+
+/** Index one immutable class axis on first use. Powers, fusions and cyclic
+ * traces share the native positions without keeping the table alive. */
+export function classesByOrder(table: OrdinaryCharacterTable): OrderIndex {
+  const known = orderIndices.get(table);
+  if (known !== undefined) {
+    return known;
+  }
   const groups = new Map<bigint, number[]>();
-  for (const [j, c] of columns.entries()) {
+  for (const c of table.columns()) {
     const bucket = groups.get(c.order) ?? [];
-    bucket.push(j);
+    bucket.push(Number(c.index));
     groups.set(c.order, bucket);
   }
+  orderIndices.set(table, groups);
   return groups;
 }
 
