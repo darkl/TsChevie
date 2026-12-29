@@ -14,6 +14,12 @@ export type { RootDatumCosetOrigin } from './CosetOrder.js';
 export { RootDatumSubcoset, subspets, reflection_subcoset } from './RootDatumSubcoset.js';
 export { twistings } from './Twistings.js';
 export type { TwistingsOptions } from './Twistings.js';
+export { diagramTwistings } from './twistings/Diagram.js';
+export type {
+  DiagramTwisting,
+  DiagramTwistings,
+  DiagramTwistingOptions,
+} from './twistings/Diagram.js';
 export { rationalTwistings } from './twistings/Factory.js';
 export type {
   RationalTwistings,

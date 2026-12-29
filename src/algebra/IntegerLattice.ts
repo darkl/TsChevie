@@ -175,7 +175,8 @@ export function rowHermite(
   return toNumbers(bigRowHermite(toBig(matrix), columns));
 }
 
-function bigRowHermite(matrix: readonly (readonly bigint[])[], columns: number): BigMatrix {
+/** Internal exact basis for lattice orbits before conversion to public safe entries. */
+export function bigRowHermite(matrix: readonly (readonly bigint[])[], columns: number): BigMatrix {
   const a = matrix.map((row) => [...row]);
   let k = 0;
 

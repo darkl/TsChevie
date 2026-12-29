@@ -1,4 +1,4 @@
-import { multiply, type Matrix } from '../algebra/Matrix.js';
+import { bigMultiply, toBig, multiply, type Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from './RootDatum.js';
 
 const rootPositions = new WeakMap<Matrix, ReadonlyMap<string, number>>();
@@ -50,4 +50,16 @@ export function rootRowPermutation(
 
     return index;
   });
+}
+
+/** Test the actual rational central subspace on its integral basis.
+ * Keep products in bigint even for a nontrivial action in a sheared basis. */
+export function fixesCentralCharacters(W: RootDatum, matrix: Matrix): boolean {
+  if (W.rank === W.semisimpleRank) {
+    return true;
+  }
+  const basis = toBig(W.centralCharacters.basis);
+  return bigMultiply(basis, toBig(matrix)).every((row, i) =>
+    row.every((x, j) => x === basis[i][j]),
+  );
 }

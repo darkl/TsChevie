@@ -6,6 +6,7 @@ import { RootDatumCoset, spets } from './RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from './RootDatumSubcoset.js';
 import { rootSubsystem } from './RootSubsystem.js';
 import { embeddedTwistingRoots } from './twistings/Selection.js';
+import { diagramTwistings } from './twistings/Diagram.js';
 import { twistingWords } from './TwistingClasses.js';
 
 /** Resource budget for exact ambient Weyl-group enumeration. */
@@ -13,6 +14,16 @@ export interface TwistingsOptions {
   /** Maximum ambient Weyl-group order; checked before enumeration. Defaults to 100000. */
   readonly maximumElements?: number;
 }
+
+/**
+ * List all lattice-preserving diagram actions on a standalone datum, fixing
+ * central characters pointwise. The normalized cosets are ordered by their
+ * forward simple images. Distinct conjugate diagram actions remain distinct.
+ * @throws RangeError for proper embedded data, exhausted stabilizer bounds
+ * or over 10000 forms. Use diagramTwistings for indexed access and bounds.
+ * @example twistings(coxgroup('D',4)).map(T=>T.order); // [1,2,2,3,3,2]
+ */
+export function twistings(input: RootDatum): readonly RootDatumCoset[];
 
 /**
  * Enumerate rational forms of an embedded reflection subgroup, up to normalizer conjugacy.
@@ -29,8 +40,20 @@ export interface TwistingsOptions {
 export function twistings(
   input: RootDatum | RootDatumCoset,
   roots: readonly number[] | RootDatum,
+  options?: TwistingsOptions,
+): readonly RootDatumSubcoset[];
+
+export function twistings(
+  input: RootDatum | RootDatumCoset,
+  roots?: readonly number[] | RootDatum,
   options: TwistingsOptions = {},
-): readonly RootDatumSubcoset[] {
+): readonly RootDatumCoset[] {
+  if (roots === undefined) {
+    if (!(input instanceof RootDatum) || arguments.length !== 1) {
+      throw new RangeError('One-argument twistings requires a standalone RootDatum');
+    }
+    return diagramTwistings(input).toArray();
+  }
   let parent: RootDatumCoset;
 
   if (input instanceof RootDatum) {

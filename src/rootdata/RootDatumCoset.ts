@@ -3,11 +3,9 @@
 // Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import {
   equalMatrices,
-  fractions,
   freezeMatrix,
   identity,
   integerInverse,
-  inverse,
   matrixPower,
   multiply,
   rationalMultiply,
@@ -16,10 +14,10 @@ import {
   validateMatrix,
   type Matrix,
 } from '../algebra/Matrix.js';
-import { integer, safeNumber } from '../algebra/Rational.js';
+import { Rational, integer, safeNumber } from '../algebra/Rational.js';
 import { permutationOrder, permutationPower } from '../coxeter/WeylEnumeration.js';
 import { verifiedCosetOrder, type RootDatumCosetOrigin } from './CosetOrder.js';
-import { rootRowPermutation } from './RootActions.js';
+import { fixesCentralCharacters, rootRowPermutation } from './RootActions.js';
 import { RootDatum } from './RootDatum.js';
 import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 
@@ -51,7 +49,7 @@ export class RootDatumCoset {
    * Normalize the action by Weyl reflections so it preserves the positive chamber.
    * @throws RangeError if roots and paired coroots are not preserved, the matrix is not unimodular,
    * or an unrecognized central action exceeds the standalone 1024-step order search.
-   * A verified ambient/power origin removes that search; semisimple actions use their root order.
+   * A verified ambient/power origin removes that search; actions fixing central characters use their root order.
    */
   constructor(W: RootDatum, input: Matrix = identity(W.rank), origin?: RootDatumCosetOrigin) {
     validateMatrix(input, W.rank);
@@ -104,7 +102,7 @@ export class RootDatumCoset {
     this.phi = Object.freeze(p);
     if (certifiedOrder !== undefined) {
       this.orderBigInt = certifiedOrder(this.F);
-    } else if (W.semisimpleRank === W.rank) {
+    } else if (fixesCentralCharacters(W, this.F)) {
       this.orderBigInt = permutationOrder(this.phi);
     } else {
       let power = identity(W.rank),
@@ -179,14 +177,12 @@ export function diagramMatrix(W: RootDatum, permutation: readonly number[]): num
     return identity(W.rank);
   }
 
-  const delta = W.simpleroots.map((r, i) => r.map((x, j) => W.simpleroots[permutation[i]][j] - x));
-  const correction = rationalMultiply(
-    rationalMultiply(
-      fractions(transpose(W.simplecoroots)),
-      transpose(inverse(fractions(W.cartan))),
-    ),
-    fractions(delta),
+  // Fundamental coweights extract the simple-root coordinates of the
+  // root-span projection. The remaining central character is fixed.
+  const delta = W.simpleroots.map((r, i) =>
+    r.map((x, j) => new Rational(BigInt(W.simpleroots[permutation[i]][j]) - BigInt(x))),
   );
+  const correction = rationalMultiply(transpose(W.coweights), delta);
 
   return correction.map((row, i) =>
     row.map((x, j) => safeNumber(x.add(i === j ? 1 : 0).toBigInt())),

@@ -9,6 +9,15 @@ export interface RootSubsystem {
   readonly rootInclusion: readonly number[];
 }
 
+// A subsystem carries the parent's lattices. Its diagram symmetries need
+// not extend to that parent, even when the subsystem has the same rank.
+const embedded = new WeakSet<RootDatum>();
+
+/** Distinguish an actual proper embedding from a standalone paired datum. */
+export function isProperSubsystem(W: RootDatum): boolean {
+  return embedded.has(W);
+}
+
 function rootKey(root: readonly number[]): string {
   return root.join(',');
 }
@@ -123,6 +132,9 @@ export function rootSubsystem(W: RootDatum, generators: readonly number[]): Root
     throw new Error('Canonical subsystem base lost generated roots');
   }
 
+  if (R.N !== W.N || isProperSubsystem(W)) {
+    embedded.add(R);
+  }
   return Object.freeze({
     W: R,
     simpleRootIndices: Object.freeze(simple),
