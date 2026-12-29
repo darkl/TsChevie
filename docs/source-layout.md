@@ -239,6 +239,16 @@ Trace access evaluates the four-root polynomials on demand.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 
+## Supplied ordinary tables
+
+`src/characters/` validates finite class and character axes and uses
+`algebra/ClassSums.ts` for the pairings and induction sums shared with
+Weyl tables. `Powers.ts` checks class powers and generates the relevant
+unit actions from the cyclotomic fields. `Fusion.ts` checks supplied maps
+and complete candidates from the search. `FusionDomains.ts` propagates
+constraints and `FusionSearch.ts` bounds the depth-first traversal.
+See [supplied ordinary tables](character-tables.md) for the public API.
+
 ## Ordinary Weyl class functions
 
 `hecke/weyl/WeylCharacterTable.ts` loads connected providers on demand and

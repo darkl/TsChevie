@@ -20,7 +20,10 @@ it('keeps both C3 orientations in A4 and exposes the exact branching on each map
     [3n, 0n, 2n],
   ]);
   for (const f of result.fusions) {
-    const label = f.image('g') === 2n ? 'omega' : 'bar';
+    let label = 'bar';
+    if (f.image('g') === 2n) {
+      label = 'omega';
+    }
     expect(
       f
         .induce(H.character('lambda'))
@@ -216,6 +219,63 @@ it('propagates linear restrictions and injectivity before enumerating all comple
   );
 });
 
+it('uses unit powers detected by cyclotomic rows even without supplied maps', () => {
+  const indices = Array.from({ length: 11 }, (_, j) => j);
+  const T = table({
+    order: 11,
+    columns: indices.map((j) => ({ label: 'u' + j, order: j === 0 ? 1 : 11, classSize: 1 })),
+    rows: [{ label: 'faithful', values: indices.map((j) => C.rootOfUnity(11, j)) }],
+  });
+  // Both f and f - id permute F11. This preserves inversion and makes the
+  // pulled-back row orthogonal to the known row, yet f(2) differs from 2f(1).
+  const f = [0, 2, 5, 7, 10, 3, 8, 1, 4, 6, 9];
+  expect(new Set(f.map((j, i) => (j + 11 - i) % 11)).size).toBe(11);
+  expect(T.knownPower(1, 2)).toBe(2n);
+  expect(() => ordinaryClassFusion(T, T, f)).toThrow(/power/);
+  const choices = search(T, T, { maxNodes: 11 });
+  expect(choices.complete).toBe(true);
+  expect(choices.fusions.map((m) => m.images)).toEqual(
+    indices.slice(1).map((k) => indices.map((j) => BigInt((k * j) % 11))),
+  );
+});
+
+it('combines the independent unit actions modulo eight and three', () => {
+  const indices = Array.from({ length: 24 }, (_, j) => j);
+  const T = table({
+    order: 24,
+    columns: indices.map((j) => ({
+      label: 'a' + j,
+      classSize: 1,
+      order: [1, 2, 3, 4, 6, 8, 12, 24].find((d) => (j * d) % 24 === 0) ?? 0,
+    })),
+    rows: [{ label: 'z', values: indices.map((j) => C.rootOfUnity(24, j)) }],
+  });
+  // Fix one generator and all non-generators. The remaining seven labels
+  // follow by the order-eight, noncyclic unit group of Z/24.
+  const partial = indices.map((j) => (j !== 1 && T.column(j).order === 24n ? undefined : j));
+  const r = search(T, T, { partial, maxNodes: 1 });
+  expect(r.complete).toBe(true);
+  expect(r.fusions.map((m) => m.images)).toEqual([indices.map(BigInt)]);
+});
+
+it('checks a fixed map within a linear budget and stops before a large open scan', () => {
+  const indices = Array.from({ length: 128 }, (_, i) => i);
+  const E = table({
+    order: 128,
+    columns: indices.map((i) => ({ label: 'v' + i, order: i === 0 ? 1 : 2, classSize: 1 })),
+    rows: [],
+  });
+  const maxWork = 4096;
+  expect(search(E, E, { maxWork })).toMatchObject({
+    complete: false,
+    limit: 'maxWork',
+    fusions: [],
+  });
+  const prescribed = search(E, E, { partial: indices, maxWork });
+  expect(prescribed.complete).toBe(true);
+  expect(prescribed.fusions[0].images).toEqual(indices.map(BigInt));
+});
+
 it('propagates a supplied power cycle even with no characters and a tight node bound', () => {
   const indices = Array.from({ length: 7 }, (_, i) => i);
   const C7 = table({
@@ -276,9 +336,11 @@ it('preserves the four compatible C16 relabelings until a faithful row distingui
     expect(result.complete).toBe(true);
     const squares = (j: number): string[] =>
       result.fusions.map((f) => G.column(f.image(H.power(names[j], 2))).label);
-    expect(squares(1).sort()).toEqual(
-      (faithful ? [2] : [2, 6, 10, 14]).map((j) => names[j]).sort(),
-    );
+    const expected = [names[2]];
+    if (!faithful) {
+      expected.push(names[6], names[10], names[14]);
+    }
+    expect(squares(1).sort()).toEqual(expected.sort());
     expect([...new Set(squares(4))]).toEqual([names[8]]);
     for (const f of result.fusions) {
       const b = positions[Number(f.image(names[2]))] / 2;

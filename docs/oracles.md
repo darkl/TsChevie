@@ -4938,6 +4938,22 @@ and existing connected providers. They do not use a new Julia product fixture.
 - `npm run test:hecke-products-package` checks both installed imports and
   the public declaration contracts after `npm run build`.
 
+## Supplied ordinary table checks
+
+- `test/ordinary-character-table.test.ts` uses C₃, A₄ and the ordered ATLAS
+  A₅ values to check Hermitian coefficients, partial expansions, subgroup
+  induction and reciprocity. The [table guide](character-tables.md) gives
+  the pinned references and conventions.
+- `test/ordinary-fusion-search.test.ts` checks the Klein four embeddings
+  in S₄, linear maps on C₂³, the order-three orientations in A₄ and
+  coprime actions on cyclic groups. For C₁₆ the supplied odd and fourth
+  powers and four quotient characters allow four alignments of the
+  order-eight classes. A faithful row reduces these to one. Separate
+  cases check interruption by each budget and contradictory partial maps.
+- After `npm run build`, `npm run test:characters-package` checks the
+  installed C₃ to C₆ branching and search, declarations, size limits and
+  module isolation through the root and `tschevie/characters` imports.
+
 ## Ordinary Weyl class-function checks
 
 - `test/weyl-classical-axes.test.ts` compares indexed A, B and D axes with

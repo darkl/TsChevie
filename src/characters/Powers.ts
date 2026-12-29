@@ -1,5 +1,5 @@
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
-import { gcd, integer, Rational, safeNumber } from '../algebra/Rational.js';
+import { gcd, integer, lcm, Rational, safeNumber } from '../algebra/Rational.js';
 import { checkList, classImages } from './Axis.js';
 import type { OrdinaryCharacterTable, OrdinaryClassColumn, OrdinaryPowerInput } from './Types.js';
 
@@ -104,6 +104,82 @@ export function powerCandidate(
     }
   }
   return true;
+}
+
+/** Record prime powers of a represented field period. Each period divides
+ * the order of a dense cyclotomic representation already present in the input. */
+function includePeriod(period: bigint, moduli: Map<bigint, bigint>): void {
+  for (let p = 2n; p <= period; p++) {
+    if (period % p !== 0n) {
+      continue;
+    }
+    let power = 1n;
+    while (period % p === 0n) {
+      period /= p;
+      power *= p;
+    }
+    if (power > (moduli.get(p) ?? 1n)) {
+      moduli.set(p, power);
+    }
+  }
+}
+
+/** Generate the unit actions visible on both axes. For a class of order n,
+ * a coordinate presented in Q(zeta_m) depends on k modulo gcd(m,n). The
+ * units at each relevant prime power act independently by CRT. Taking
+ * 1 + j times the prime-to-p part of the source exponent fixes all other
+ * components. Only dense field periods are scanned, never the group order. */
+export function fusionExponents(
+  source: OrdinaryCharacterTable,
+  target: OrdinaryCharacterTable,
+  charge?: (cost: bigint) => void,
+): ReadonlySet<bigint> {
+  const result = new Set([...source.powerExponents, ...target.powerExponents, -1n]);
+  let exponent = 1n;
+  for (const c of source.columns()) {
+    exponent = lcm(exponent, c.order);
+  }
+  const periods = new Set<bigint>();
+  for (const table of [source, target]) {
+    charge?.(table.classCount * table.rowCount);
+    for (const row of table.rows()) {
+      for (const [j, x] of table.character(row.index).values.entries()) {
+        if (!x.isRational) {
+          const n = table.column(j).order;
+          if (exponent % n === 0n) {
+            periods.add(gcd(n, BigInt(x.order)));
+          }
+        }
+      }
+    }
+  }
+  const moduli = new Map<bigint, bigint>();
+  for (const m of periods) {
+    charge?.(m);
+    includePeriod(m, moduli);
+  }
+  for (const [p, m] of moduli) {
+    let step = exponent;
+    while (step % p === 0n) {
+      step /= p;
+    }
+    charge?.(3n * m);
+    const subgroup = new Set([1n]);
+    for (let j = 1n; j < m; j++) {
+      const k = 1n + j * step;
+      const unit = k % m;
+      if (unit % p === 0n || subgroup.has(unit)) {
+        continue;
+      }
+      result.add(k);
+      // Set iteration visits new entries too, closing under multiplication
+      // by this unit. Each successful enlargement at least doubles the size.
+      for (const t of subgroup) {
+        subgroup.add((t * unit) % m);
+      }
+    }
+  }
+  return result;
 }
 
 /** Partial power information indexed by actual class and reduced exponent. */

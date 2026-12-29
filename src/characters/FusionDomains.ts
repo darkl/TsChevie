@@ -1,6 +1,7 @@
 import type { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { checkList } from './Axis.js';
-import { compatibleClass, FusionConflict, fusionExponents } from './Fusion.js';
+import { compatibleClass, FusionConflict } from './Fusion.js';
+import { fusionExponents } from './Powers.js';
 import type { OrdinaryCharacterTable, OrdinaryClassColumn, OrdinaryFusionChoice } from './Types.js';
 
 /** One domain per source column. Replace sets on refinement so sibling nodes
@@ -12,7 +13,7 @@ type Charge = (cost: bigint) => void;
 interface PowerConstraint {
   readonly from: number;
   readonly to: number;
-  readonly power: readonly (bigint | undefined)[];
+  readonly power: ReadonlyMap<number, bigint>;
 }
 
 /** Resolve all input labels up front. Repeated choices have set semantics. */
@@ -20,7 +21,7 @@ export function imageConstraints(
   source: OrdinaryCharacterTable,
   target: OrdinaryCharacterTable,
   partial: readonly OrdinaryFusionChoice[] | undefined,
-): readonly (ReadonlySet<number> | undefined)[] {
+): readonly (readonly number[] | undefined)[] {
   if (partial === undefined) {
     return [];
   }
@@ -30,11 +31,11 @@ export function imageConstraints(
       return undefined;
     }
     if (typeof choice !== 'object') {
-      return new Set([Number(target.column(choice).index)]);
+      return [Number(target.column(choice).index)];
     }
-    const values = choice;
-    checkList(values, 'allowed fusion images');
-    return new Set(Array.from(values, (d) => Number(target.column(d).index)));
+    checkList(choice, 'allowed fusion images');
+    const allowed = new Set(Array.from(choice, (d) => Number(target.column(d).index)));
+    return [...allowed].sort((a, b) => a - b);
   });
 }
 
@@ -81,6 +82,7 @@ function linearRows(table: OrdinaryCharacterTable): Linear[] {
 /** Shared data and propagation for a fixed pair of ordinary tables. */
 export class FusionDomains {
   readonly initial: Domains;
+  readonly exponents: ReadonlySet<bigint>;
   readonly #source: readonly OrdinaryClassColumn[];
   readonly #target: readonly OrdinaryClassColumn[];
   readonly #powers: PowerConstraint[] = [];
@@ -91,25 +93,33 @@ export class FusionDomains {
   constructor(
     source: OrdinaryCharacterTable,
     target: OrdinaryCharacterTable,
-    allowed: readonly (ReadonlySet<number> | undefined)[],
+    allowed: readonly (readonly number[] | undefined)[],
     charge: Charge,
   ) {
     this.#charge = charge;
     charge(source.classCount + target.classCount);
     this.#source = [...source.columns()];
     this.#target = [...target.columns()];
+    const byOrder = new Map<bigint, number[]>();
+    for (const [j, d] of this.#target.entries()) {
+      const bucket = byOrder.get(d.order) ?? [];
+      bucket.push(j);
+      byOrder.set(d.order, bucket);
+    }
+    const relevant = new Set<number>();
     this.initial = this.#source.map((c, i) => {
-      const subset = allowed[i],
-        domain = new Set<number>();
-      charge(target.classCount);
-      for (const [j, d] of this.#target.entries()) {
+      const choices = allowed[i] ?? byOrder.get(c.order) ?? [];
+      const domain = new Set<number>();
+      charge(BigInt(choices.length));
+      for (const j of choices) {
+        const d = this.#target[j];
         if (
-          (subset === undefined || subset.has(j)) &&
           compatibleClass(c, d) &&
           c.classSize <= d.classSize &&
           (source.order !== target.order || c.classSize === d.classSize)
         ) {
           domain.add(j);
+          relevant.add(j);
         }
       }
       if (domain.size === 0) {
@@ -117,9 +127,16 @@ export class FusionDomains {
       }
       return domain;
     });
-    for (const k of fusionExponents(source, target)) {
-      charge(source.classCount + target.classCount);
-      const power = this.#target.map((d) => target.knownPower(d.index, k));
+    this.exponents = fusionExponents(source, target, charge);
+    for (const k of this.exponents) {
+      charge(source.classCount + BigInt(relevant.size));
+      const power = new Map<number, bigint>();
+      for (const j of relevant) {
+        const image = target.knownPower(j, k);
+        if (image !== undefined) {
+          power.set(j, image);
+        }
+      }
       for (const [from, c] of this.#source.entries()) {
         const to = source.knownPower(c.index, k);
         if (to !== undefined) {
@@ -171,7 +188,7 @@ export class FusionDomains {
       let unknown = false;
       if (
         refine(domains, from, (j) => {
-          const image = power[j];
+          const image = power.get(j);
           if (image === undefined) {
             unknown = true;
             return true;

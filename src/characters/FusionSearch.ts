@@ -1,5 +1,5 @@
 import { resourceBound } from '../coxeter/Computation.js';
-import { checkTables, FusionConflict, ordinaryClassFusion } from './Fusion.js';
+import { checkTables, Fusion, FusionConflict } from './Fusion.js';
 import { fixed, FusionDomains, imageConstraints, type Domains } from './FusionDomains.js';
 import type {
   OrdinaryCharacterTable,
@@ -51,12 +51,15 @@ class Budget {
 
 /** Charge class terms for a complete validation, including one potential
  * trivial row, norms and the extra induction checks on partial target data. */
-function finalCost(source: OrdinaryCharacterTable, target: OrdinaryCharacterTable): bigint {
+function finalCost(
+  source: OrdinaryCharacterTable,
+  target: OrdinaryCharacterTable,
+  powers: bigint,
+): bigint {
   const h = source.classCount,
     g = target.classCount;
   const r = source.rowCount,
     s = target.rowCount;
-  const powers = BigInt(source.powerExponents.length + target.powerExponents.length + 1);
   let total = h * (powers + 1n) + h * s * (r + 2n);
   if (!target.isComplete) {
     total += (r + 1n) * (h + g * (s + 3n));
@@ -88,7 +91,7 @@ function visit(
   }
   budget.enter(0);
   const constraints = new FusionDomains(source, target, partial, (cost) => budget.spend(cost));
-  const cost = finalCost(source, target);
+  const cost = finalCost(source, target, BigInt(constraints.exponents.size));
   let domains = constraints.initial;
   const stack: Branch[] = [];
   for (;;) {
@@ -96,7 +99,7 @@ function visit(
       const pivot = constraints.pivot(domains);
       if (pivot === undefined) {
         budget.spend(cost);
-        fusions.push(ordinaryClassFusion(source, target, domains.map(fixed)));
+        fusions.push(new Fusion(source, target, domains.map(fixed), constraints.exponents));
       } else {
         stack.push({ parent: domains, pivot, children: domains[pivot].values() });
       }

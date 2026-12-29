@@ -3,7 +3,7 @@
 import { classFibers, inducedValue } from '../algebra/ClassSums.js';
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
 import { classImages } from './Axis.js';
-import { powerCandidate } from './Powers.js';
+import { fusionExponents, powerCandidate } from './Powers.js';
 import { Table } from './Table.js';
 import type {
   OrdinaryClassFunction,
@@ -20,14 +20,6 @@ export class FusionConflict extends RangeError {}
 /** A subgroup image preserves element order and embeds the centralizer. */
 export function compatibleClass(c: OrdinaryClassColumn, d: OrdinaryClassColumn): boolean {
   return c.order === d.order && d.centralizer % c.centralizer === 0n;
-}
-
-/** Include inversion even when neither table supplies an explicit power list. */
-export function fusionExponents(
-  source: OrdinaryCharacterTable,
-  target: OrdinaryCharacterTable,
-): ReadonlySet<bigint> {
-  return new Set([...source.powerExponents, ...target.powerExponents, -1n]);
 }
 
 /** Reject structural lookalikes before consulting their axes. */
@@ -84,7 +76,7 @@ function checkCharacter(value: OrdinaryClassFunction, operation: Operation): voi
 }
 
 /** A supplied class inclusion with frozen fibers on the two named axes. */
-class Fusion implements OrdinaryClassFusion {
+export class Fusion implements OrdinaryClassFusion {
   readonly source: OrdinaryCharacterTable;
   readonly target: OrdinaryCharacterTable;
   readonly subgroupIndex: bigint;
@@ -94,6 +86,7 @@ class Fusion implements OrdinaryClassFusion {
     source: OrdinaryCharacterTable,
     target: OrdinaryCharacterTable,
     images: readonly OrdinaryTableIndex[],
+    exponents?: ReadonlySet<bigint>,
   ) {
     checkTables(source, target);
     if (target.order % source.order !== 0n) {
@@ -119,7 +112,7 @@ class Fusion implements OrdinaryClassFusion {
         throw new FusionConflict('Fusion fiber exceeds the size of its target class');
       }
     }
-    for (const k of fusionExponents(source, target)) {
+    for (const k of exponents ?? fusionExponents(source, target)) {
       this.#checkPower(k);
     }
     for (const row of target.rows()) {

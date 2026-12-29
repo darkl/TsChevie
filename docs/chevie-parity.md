@@ -118,6 +118,10 @@ cyclotomic values, checks Hermitian orthogonality and distinguishes a
 projection onto known rows from an exact virtual-character expansion.
 `ordinaryClassFusion` checks a supplied subgroup map and gives restriction,
 induction and exact multiplicities without accessing group elements.
+[`possibleOrdinaryClassFusions`](character-tables.md#searching-for-compatible-maps)
+searches from partial image constraints with separate node, work and result
+bounds. It preserves distinct label choices. Search completion is independent
+of the completeness of either character axis and gives no embedding certificate.
 
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
@@ -218,11 +222,10 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Find possible subgroup class fusions from two supplied ordinary tables.
-   Use order and centralizer constraints, known powers, class sizes and
-   character restrictions to prune a bounded search. Keep distinct label
-   choices and report whether the search exhausted all candidates.
-   A compatible table map alone cannot certify an embedding.
+1. Find possible missing prime power maps on supplied tables, following
+   the constraints of GAP3 [`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878).
+   Keep unknown alternatives separate from uniquely determined powers.
+   The fusion search checks power compatibility without completing both tables.
 2. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
 3. Extend [J computation](hecke-asymptotic-modules.md) to additional

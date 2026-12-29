@@ -150,12 +150,104 @@ $$
 $$
 
 `F.inductionCoefficient(i, j)` uses source row `i` and target row `j`.
-The map checks subgroup and centralizer divisibility, element orders, fiber
-sizes, inversion and supplied powers where both images are determined,
-and nonnegative integral restriction multiplicities against known rows.
-A fusion can merge source classes. Passing these checks does not construct
-or certify a group embedding. The caller supplies the inclusion and its
-orientation. For certified Weyl embeddings see [word fusion](weyl-word-fusion.md).
+Each target irreducible restricts with nonnegative integral multiplicities.
+The checks include the trivial character even if its row is missing. If G
+has a full row axis, Frobenius reciprocity gives every induced coefficient.
+With partial target rows the validator also tests induced characters
+directly. After subtracting the known constituents, a residual character
+of degree D has integral squared norm at most D², and norm zero exactly
+when D is zero.
+
+A fusion can merge source classes. The total size of each fiber cannot
+exceed the size of its target class. The validator checks element orders,
+group and centralizer divisibility, and the power constraints below. For an
+embedding certified on Weyl group generators see [word fusion](weyl-word-fusion.md).
+
+## Searching for compatible maps
+
+`possibleOrdinaryClassFusions(H, G, options)` returns the maps that pass
+the table checks, in deterministic search order. Each result has the same
+restriction and induction operations as a supplied fusion. Distinct
+class labels stay distinct even if an automorphism exchanges them.
+
+For example, take the Klein four group in S₄. No character rows are
+required for this example. If exactly t of the three involutions map to
+transpositions, induction of the trivial character has values
+`[6, t, 2(3−t), 0, 0]` in the order below. Its squared norm
+`6 − 3t + 3t²/4` must be integral. The surviving cases are the normal
+Klein four group and the three ways to choose which involution is the
+product of two disjoint transpositions.
+
+```ts
+import { ordinaryCharacterTable, possibleOrdinaryClassFusions } from 'tschevie/characters';
+
+const H = ordinaryCharacterTable({
+  order: 4,
+  columns: [1, 2, 2, 2].map((order, j) => ({ label: 'v' + j, order, classSize: 1 })),
+  rows: [],
+});
+const G = ordinaryCharacterTable({
+  order: 24,
+  columns: [
+    { label: 'e', order: 1, classSize: 1 },
+    { label: 't', order: 2, classSize: 6 },
+    { label: 'd', order: 2, classSize: 3 },
+    { label: 'c', order: 3, classSize: 8 },
+    { label: 'q', order: 4, classSize: 6 },
+  ],
+  rows: [],
+});
+const all = possibleOrdinaryClassFusions(H, G);
+console.log(all.complete, all.fusions.length, G.isComplete);
+for (const f of all.fusions) {
+  console.log(f.images.map((j) => G.column(j).label).join(''));
+}
+const first = possibleOrdinaryClassFusions(H, G, {
+  partial: [undefined, 't', ['t', 'd'], undefined],
+  maxResults: 1,
+});
+console.log(first.complete, first.limit);
+```
+
+```text
+true 4 false
+ettd
+etdt
+edtt
+eddd
+false maxResults
+```
+
+An optional `partial` array uses source column order. Each entry is a
+target label or index, an array of allowed alternatives, or `undefined`
+for a free choice. An empty list forbids every image at that position.
+Invalid labels and malformed bounds throw. Contradictory but well-formed
+constraints yield no candidates if the search finishes.
+
+The search groups candidates by element order, propagates forced fiber
+sizes and powers, then branches on the smallest remaining set in native
+column order. When the source rows are complete, each target linear
+character must restrict to one source linear character. This further
+eliminates choices before the final exact branching checks.
+
+| Option       |   Default | Meaning                                                                                  |
+| ------------ | --------: | ---------------------------------------------------------------------------------------- |
+| `maxNodes`   |    10,000 | Search states including the initial state and rejected states                            |
+| `maxResults` |       128 | Compatible maps retained                                                                 |
+| `maxWork`    | 1,000,000 | Logical work units reserved for domain scans, power and row comparisons and final checks |
+
+Bounds accept nonnegative safe integers or bigints. The counters `nodes`
+and `work` are bigints. Work is charged in batches after reading the input
+constraints. A logical unit can involve exact field arithmetic, so wall
+time depends on the fields. If a limit prevents further exploration,
+`complete` is false and `limit` names that option. Every returned map has
+passed validation. An empty interrupted result is inconclusive.
+
+Search completeness concerns the specified table constraints. It is
+independent of `H.isComplete` and `G.isComplete`, which refer to character
+rows. Even a unique compatible map does not certify that an embedding
+exists. With few supplied rows, different candidates can simply describe
+different ways to label the missing data.
 
 ## Power maps and practical limits
 
@@ -169,8 +261,26 @@ the corresponding Galois substitution to each character value.
 `knownPower(c, k)` returns a supplied image, an elementary power (zero or
 one modulo the element order), or the unique matching coprime image.
 It returns `undefined` on ties and missing nonunit powers. `power` and
-`powerMap` throw on undetermined entries. This interface does not search
-for completions of partial power or fusion data.
+`powerMap` throw on undetermined entries. Completing whole missing
+power maps would require an additional search.
+
+Fusion compares all exponents supplied on either table, inversion and
+generators of the unit actions visible on the character values. All
+classes above one target must send their known powers to the same class.
+Where just one power is known, the opposite axis must allow a counterpart.
+These tests use orders, centralizers, Galois conjugation for unit powers,
+and scalar eigenvalues for linear characters or central classes. They
+leave any remaining ambiguity unresolved.
+
+For the unit check, write N for the least common multiple of source
+element orders. A value represented in `Q(ζ_m)` at a class of order n
+belongs to `Q(ζ_gcd(m,n))`. For each prime p appearing in these periods,
+take the largest p-power r required by either table at orders dividing N.
+If s is the prime-to-p part of N, the integers `1 + js` for `0 ≤ j < r`
+run through every residue modulo r and act trivially at all other prime
+powers of N. Retain units that enlarge the generated subgroup. The Chinese
+remainder theorem gives generators for the joint action without factoring
+the group order or enumerating the units of N.
 
 The table stores a dense matrix of the supplied rows. Orthonormality costs
 quadratic work in the row count per column. Power comparisons and branching
@@ -183,5 +293,12 @@ The data and pairing conventions follow Chevie.jl's
 [`CharTable`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1127-L1133),
 [scalar product](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1243-L1293)
 and [induction table](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1859-L1877).
+The search uses the table constraints described in GAP3
+[`InitFusion`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L337-L349),
+[`FusionsAllowedByRestrictions`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L2477-L2503)
+and [`SubgroupFusions`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L2750-L2793).
+The bounds, traversal order and partial-row checks here are specific to
+TsChevie.
+
 Regression tests also use the [ATLAS A₅ table in GAP3](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/tbl/ctoalter.tbl#L2407-L2415),
 preserving the two order-five columns and the ordering of the degree-three rows.
