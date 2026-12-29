@@ -1,7 +1,7 @@
-/** Positive divisors in ascending order. */
-export function divisors(n: number): number[] {
+/** Positive divisors in ascending order, optionally truncated at a power bound. */
+export function divisors(n: number, maximum: number = n): number[] {
   const result: number[] = [];
-  for (let d = 1; d <= n; d++) {
+  for (let d = 1; d <= n && d <= maximum; d++) {
     if (n % d === 0) {
       result.push(d);
     }

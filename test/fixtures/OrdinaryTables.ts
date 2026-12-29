@@ -76,6 +76,47 @@ export const atlas: OrdinaryCharacterTableInput = {
   ],
 };
 
+/** C12 ⋊ C2 with t g t = g^5. Rotation classes are orbits under 5,
+ * and g^i t has class i mod 4 and square g^(6i). The row is induced
+ * from the faithful linear character taking g to exp(2 pi i / 12). */
+export function semidirect(): OrdinaryCharacterTable {
+  const rotations = [7, 2, 6, 0, 1, 4, 9, 3];
+  function label(i: number): string {
+    return 'g' + Math.min(i % 12, (5 * i) % 12);
+  }
+  const offsets = [0, 1, 2, 3];
+  return table({
+    order: 24,
+    columns: [
+      ...rotations.map((i, j) => ({
+        label: label(i),
+        order: [12, 6, 2, 1, 12, 3, 4, 4][j],
+        classSize: i % 3 === 0 ? 1 : 2,
+      })),
+      ...offsets.map((i) => ({ label: 't' + i, order: i % 2 === 0 ? 2 : 4, classSize: 3 })),
+    ],
+    rows: [
+      {
+        label: 'ind',
+        values: [
+          ...rotations.map((j) => C.rootOfUnity(12, j).add(C.rootOfUnity(12, 5 * j))),
+          0,
+          0,
+          0,
+          0,
+        ],
+      },
+    ],
+    powerMaps: [2, 3].map((p) => ({
+      exponent: p,
+      images: [
+        ...rotations.map((i) => label(i * p)),
+        ...offsets.map((i) => (p === 2 ? label(6 * i) : 't' + ((7 * i) % 4))),
+      ],
+    })),
+  });
+}
+
 /** The degree-two dihedral row inflated to D8 × C2. */
 export function dihedralProduct(): OrdinaryCharacterTableInput {
   return {

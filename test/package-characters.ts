@@ -5,6 +5,10 @@ import {
   ordinaryCharacterTable,
   ordinaryClassFusion,
   ordinaryCyclicRestriction,
+  ordinarySchurFunctor,
+  ordinarySymmetricPower,
+  ordinaryExteriorPower,
+  ordinarySchurEntry,
   type OrdinaryCyclicRestriction,
   possibleOrdinaryClassFusions,
   possibleOrdinaryPowerMaps,
@@ -18,6 +22,10 @@ import {
 assert.equal(root.ordinaryCharacterTable, ordinaryCharacterTable);
 assert.equal(root.ordinaryClassFusion, ordinaryClassFusion);
 assert.equal(root.ordinaryCyclicRestriction, ordinaryCyclicRestriction);
+assert.equal(root.ordinarySchurFunctor, ordinarySchurFunctor);
+assert.equal(root.ordinarySymmetricPower, ordinarySymmetricPower);
+assert.equal(root.ordinaryExteriorPower, ordinaryExteriorPower);
+assert.equal(root.ordinarySchurEntry, ordinarySchurEntry);
 assert.equal(root.CyclotomicNumber, C);
 assert.equal(root.possibleOrdinaryClassFusions, possibleOrdinaryClassFusions);
 assert.equal(root.possibleOrdinaryPowerMaps, possibleOrdinaryPowerMaps);
@@ -77,6 +85,32 @@ assert(restriction.values()[5].equals(2));
 assert.equal(root.ordinaryCyclicRestriction(H, 'lambda', 'g4').multiplicity(-1), 1n);
 assert.throws(() => ordinaryCyclicRestriction(G, f, 'g1', { maxOrder: 5 }), RangeError);
 console.log('Installed cyclic traces and multiplicities of an induced character passed');
+// f = x1 + x4. Tensoring by its determinant x5 gives S_(2,1)(f).
+assert.deepEqual(
+  root
+    .ordinarySchurFunctor(G, f, [2n, 1])
+    .decompose()
+    .map((x) => x.label),
+  ['x0', 'x3'],
+);
+assert.deepEqual(
+  ordinaryExteriorPower(G, f, 2)
+    .decompose()
+    .map((x) => x.label),
+  ['x5'],
+);
+assert.deepEqual(
+  ordinarySymmetricPower(G, f, 2n)
+    .decompose()
+    .map((x) => [x.label, x.multiplicity]),
+  [
+    ['x2', 2n],
+    ['x5', 1n],
+  ],
+);
+assert(ordinarySchurEntry(G, f, [2, 1], 'g2').value?.equals(2));
+assert.throws(() => ordinarySchurFunctor(G, f, [1, 2]), RangeError);
+console.log('Installed Schur, symmetric and exterior characters in native C6 order passed');
 assert(F.restrict(G.character('x2')).scalarProduct(H.character('dual')).equals(1));
 assert.throws(() => ordinaryClassFusion(H, G, [2, 0, 2]), RangeError);
 const candidates: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(H, G);

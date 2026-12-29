@@ -3,6 +3,12 @@ export { ordinaryClassFusion } from './Fusion.js';
 export { possibleOrdinaryClassFusions } from './FusionSearch.js';
 export { possibleOrdinaryPowerMaps } from './PowerSearch.js';
 export { ordinaryCyclicRestriction } from './CyclicRestriction.js';
+export {
+  ordinarySchurFunctor,
+  ordinarySchurEntry,
+  ordinarySymmetricPower,
+  ordinaryExteriorPower,
+} from './Schur.js';
 export type {
   OrdinaryTableIndex,
   OrdinaryClassColumn,
@@ -25,6 +31,8 @@ export type {
   OrdinaryPowerSearchResult,
   OrdinaryCyclicOptions,
   OrdinaryCyclicRestriction,
+  OrdinarySchurOptions,
+  OrdinarySchurEntry,
   OrdinaryFusionSearchOptions,
   OrdinaryFusionSearchResult,
 } from './Types.js';

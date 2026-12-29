@@ -2,6 +2,7 @@
 // Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { LaurentPolynomial, ONE, q } from '../../algebra/LaurentPolynomial.js';
+import { typeAHookLengths } from '../../algebra/PartitionHooks.js';
 import { Rational } from '../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import { partitionStatistic } from '../classical/characters/SymmetricCharacters.js';
@@ -47,24 +48,7 @@ export function typeAEnnola(value: ValuePolynomial, signExponent: number = 0): L
   );
 }
 
-/** Hook lengths in row order for ordinary and quantum degree formulas. */
-export function* typeAHookLengths(
-  partition: readonly number[],
-): Generator<number, void, undefined> {
-  for (let i = 0; i < partition.length; i++) {
-    for (let j = 0; j < partition[i]; j++) {
-      let hook = partition[i] - j;
-
-      for (let row = i + 1; row < partition.length; row++) {
-        if (partition[row] > j) {
-          hook++;
-        }
-      }
-
-      yield hook;
-    }
-  }
-}
+export { typeAHookLengths };
 
 /**
  * Return the exact product of (q^(step*h)-1) over hooks h of a decreasing partition.

@@ -102,6 +102,7 @@ type Operation =
   | 'Induction'
   | 'Cyclic eigenspace'
   | 'Adams operation'
+  | 'Schur functor'
   | 'Cyclic restriction';
 
 /** Multiplicities of genuine characters are nonnegative integers. */

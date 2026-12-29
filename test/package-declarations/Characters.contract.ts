@@ -4,6 +4,10 @@ import {
   ordinaryCharacterTable,
   ordinaryClassFusion,
   ordinaryCyclicRestriction,
+  ordinarySchurFunctor,
+  ordinarySchurEntry,
+  ordinarySymmetricPower,
+  ordinaryExteriorPower,
   type OrdinaryClassInput,
 } from 'tschevie';
 import type {
@@ -13,6 +17,9 @@ import type {
   OrdinaryClassColumn,
   OrdinaryConstituent,
   OrdinaryCyclicRestriction,
+  OrdinarySchurEntry,
+  OrdinarySchurOptions,
+  OrdinaryClassFunction,
   OrdinaryFusionSearchResult,
   OrdinaryPowerEntry,
   OrdinaryPowerSearchResult,
@@ -32,6 +39,19 @@ const cyclic: OrdinaryCyclicRestriction = ordinaryCyclicRestriction(T, 'one', co
 });
 const spectrum: readonly bigint[] = cyclic.multiplicities();
 const trace: CyclotomicNumber = cyclic.value(0n);
+const limits: OrdinarySchurOptions = { maxWeight: 10n, maxTerms: 40, maxWork: 10000 };
+const sym: OrdinaryClassFunction = ordinarySymmetricPower(T, 0, 2n, limits);
+const alt: OrdinaryClassFunction = ordinaryExteriorPower(T, sym, 1);
+const functor: OrdinaryClassFunction = ordinarySchurFunctor(T, alt, [2n, 1]);
+const evaluated: OrdinarySchurEntry = ordinarySchurEntry(T, 'one', [1], column.index);
+// @ts-expect-error Missing power traces can leave the value unresolved.
+const fixedSchur: CyclotomicNumber = evaluated.value;
+// @ts-expect-error The caller cannot modify the unresolved power residues.
+evaluated.unresolvedPowers[0] = 3n;
+// @ts-expect-error A partition uses integer parts only.
+ordinarySchurFunctor(T, 'one', ['1']);
+// @ts-expect-error Exponents are independent of row and column labels.
+ordinaryExteriorPower(T, 'one', '1');
 // @ts-expect-error Unresolved labels can coexist with known traces.
 const forcedClass: bigint = cyclic.knownClass(2n);
 // @ts-expect-error A missing divisor value requires an explicit check.
