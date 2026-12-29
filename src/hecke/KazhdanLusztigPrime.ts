@@ -12,13 +12,13 @@ import {
 
 // C-prime columns and simple corrections only use integral powers of one
 // variable, even if the caller's algebra has other central parameters.
-type Laurent = ReadonlyMap<number, bigint>;
+export type Laurent = ReadonlyMap<number, bigint>;
 type Column = ReadonlyMap<Word, Laurent>;
 type Action = readonly KazhdanLusztigTerm[];
 
 /** Add c v^d p to a mutable coefficient, retaining sparse powers even for
  * widely separated weights. No coefficient passes through floating point. */
-function accumulate(target: Map<number, bigint>, p: Laurent, d: number, c: bigint): void {
+export function accumulate(target: Map<number, bigint>, p: Laurent, d: number, c: bigint): void {
   for (const [k, a] of p) {
     const exponent = k + d;
     if (!Number.isSafeInteger(exponent)) {
@@ -31,6 +31,16 @@ function accumulate(target: Map<number, bigint>, p: Laurent, d: number, c: bigin
       target.set(exponent, value);
     }
   }
+}
+
+/** Convert an internal integral coefficient at the public Laurent boundary. */
+export function primePolynomial(variable: string, p: Laurent): Polynomial {
+  return new Polynomial(
+    [...p].map(([exponent, coefficient]) => ({
+      coefficient,
+      powers: [[variable, exponent]],
+    })),
+  );
 }
 
 /** The unique bar-invariant Laurent polynomial with the given nonnegative part. */
@@ -67,15 +77,6 @@ class PrimeColumns {
     this.#columns.set(identity, new Map([[identity, new Map([[0, 1n]])]]));
   }
 
-  #polynomial(p: Laurent): Polynomial {
-    return new Polynomial(
-      [...p].map(([exponent, coefficient]) => ({
-        coefficient,
-        powers: [[this.#context.variable, exponent]],
-      })),
-    );
-  }
-
   #step(s: number, w: Word): Word {
     const table = this.#steps[s];
     let value = table.get(w);
@@ -102,7 +103,11 @@ class PrimeColumns {
     return this.#context.algebra.element(
       [...this.#column(w)].map(([word, p]) => ({
         word,
-        coefficient: parentCoefficient(this.#context, this.#polynomial(p), word),
+        coefficient: parentCoefficient(
+          this.#context,
+          primePolynomial(this.#context.variable, p),
+          word,
+        ),
       })),
     );
   }
@@ -112,7 +117,7 @@ class PrimeColumns {
     if (p === undefined) {
       return Polynomial.of(0);
     }
-    return this.#polynomial(p);
+    return primePolynomial(this.#context.variable, p);
   }
 
   /** C'_s C'_w. A descent is scalar. On ascent the subtractions used
@@ -178,7 +183,7 @@ class PrimeColumns {
         const value = candidate.get(z)!;
         const m = correction(value);
         if (m !== undefined) {
-          terms.push({ word: z, coefficient: this.#polynomial(m) });
+          terms.push({ word: z, coefficient: primePolynomial(this.#context.variable, m) });
           for (const [k, c] of m) {
             // Off-diagonal terms of C'_z have strictly negative powers.
             if (!build && k <= 0) {

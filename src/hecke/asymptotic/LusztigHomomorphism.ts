@@ -102,20 +102,34 @@ export function lusztigHomomorphism(
     if (previous !== undefined) {
       return previous;
     }
-    let element: HeckeElement;
+    let result: AsymptoticLaurentElement;
     if (convention === 'standard') {
-      element = source.basis(w);
+      result = apply(source.basis(w));
     } else if (convention === 'normalized') {
-      element = basis.normalizedBasis(w);
-    } else if (convention === 'cprime-dagger') {
-      element = basis.basis(w, 'c');
+      result = apply(basis.normalizedBasis(w));
+    } else if (convention === 'c') {
+      result = basisImage(w, 'cprime-dagger');
       if (w.length % 2 !== 0) {
-        element = element.neg();
+        result = result.neg();
       }
+    } else if (convention === 'cprime' || convention === 'cprime-dagger') {
+      // Dagger on the input cancels dagger in the map. Plain C-prime
+      // still requires the twisted action.
+      const terms: AsymptoticLaurentTermInput[] = [];
+      let action: 'cprime' | 'sign-dual' = 'cprime';
+      if (convention === 'cprime') {
+        action = 'sign-dual';
+      }
+      for (const d of target.one.terms) {
+        const column = cells.leftCellPrimeAction(w, d.word, action);
+        for (const t of column) {
+          terms.push({ word: t.word, coefficient: t.coefficient.mul(d.coefficient) });
+        }
+      }
+      result = new AsymptoticLaurentElement(target, terms);
     } else {
-      element = basis.basis(w, convention);
+      result = apply(basis.basis(w, convention));
     }
-    const result = apply(element);
     images.set(key, result);
     return result;
   }

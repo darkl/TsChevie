@@ -45,8 +45,12 @@ export function multiplyAsymptoticTerms<C>(
   const result: SparseTerm<C>[] = [];
   for (const x of left) {
     for (const y of right) {
+      const product = algebra.structureConstants(x.word, y.word);
+      if (product.length === 0) {
+        continue;
+      }
       const value = multiply(x.coefficient, y.coefficient);
-      for (const z of algebra.structureConstants(x.word, y.word)) {
+      for (const z of product) {
         result.push({ word: z.word, coefficient: scale(value, z.coefficient) });
       }
     }

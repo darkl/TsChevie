@@ -149,7 +149,9 @@ export class AsymptoticStructure {
     if (words[y] === d.word) {
       return [Object.freeze({ word: words[x], coefficient: d.coefficient })];
     }
-    const terms = basis.coordinates(basis.basis(words[x]).mul(basis.basis(words[y])));
+    // P8 forces every leading output into the left cell of y. Projection
+    // keeps the full h-coefficients there before taking their leading terms.
+    const terms = this.#cells.leftCellPrimeAction(words[x], words[y]);
     return terms
       .flatMap((t): AsymptoticTerm[] => {
         const index = this.#position(t.word),

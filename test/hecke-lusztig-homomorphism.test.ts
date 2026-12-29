@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { asymptoticReference } from './fixtures/AsymptoticReference.ts';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
 import { Coxeter } from '../src/coxeter/Coxeter.js';
@@ -49,6 +49,56 @@ it('exposes sparse signed cell columns without materializing generator matrices'
   expect(representation.column([0], source).length).toBeGreaterThan(0);
   for (const { row, coefficient } of representation.column([0], source)) {
     expect(coefficient.equals(representation.generator(0)[row][source])).toBe(true);
+  }
+});
+it.each([
+  ['A2', 'equal', [1, 1]],
+  ['B2', 'two-one', [2, 1]],
+  ['G2', 'one-two', [1, 2]],
+] as const)(
+  'projects every %s %s pinned product to the actual source cell',
+  (name, chamber, weights) => {
+    const ref = asymptoticReference(name, chamber);
+    const C = target(name === 'A2' ? 'A' : name === 'B2' ? 'B' : 'G', 2, weights, true).cells;
+    for (const [x, w] of ref.words.entries()) {
+      for (const [y, u] of ref.words.entries()) {
+        const projected = C.leftCellPrimeAction([0, 0, ...w], u);
+        const expected = [...ref.fullProduct(x, y)].filter(([z]) => ref.a[z] === ref.a[y]);
+        expect(
+          projected.map((t) => [ref.position(t.word), t.coefficient.toString()]).sort(),
+        ).toEqual(expected.map(([z, c]) => [z, c.toString()]).sort());
+        const M = C.leftCellRepresentation(u, 'sign-dual');
+        const source = M.cell.findIndex((t) => ref.position(t) === y);
+        const dual = C.leftCellPrimeAction(w, u, 'sign-dual');
+        expect(dual).toEqual(
+          M.column(C.basis.basis(w), source).map((t) => ({
+            word: M.cell[t.row],
+            coefficient: t.coefficient,
+          })),
+        );
+        expect(Object.isFrozen(projected)).toBe(true);
+      }
+    }
+    expect(() => C.leftCellPrimeAction([2], [])).toThrow(RangeError);
+    expect(() => C.leftCellPrimeAction([], [-1])).toThrow(RangeError);
+    expect(() => C.leftCellPrimeAction([], [], 'invalid' as 'cprime')).toThrow(RangeError);
+  },
+);
+it('evaluates canonical images and leading products without expanding an ambient C-prime product', () => {
+  const J = target('B', 2, [2, 1]);
+  const phi = api.lusztigHomomorphism(J);
+  const expand = vi.spyOn(api.KazhdanLusztigBasis.prototype, 'basis');
+  const convert = vi.spyOn(api.KazhdanLusztigBasis.prototype, 'coordinates');
+  try {
+    const w = [0, 1, 0];
+    expect(phi.basisImage(w, 'cprime-dagger').equals(phi.basisImage(w, 'c').neg())).toBe(true);
+    expect(phi.basisImage(w, 'cprime').isZero).toBe(false);
+    expect(J.structureConstants([0, 1], [1, 0]).length).toBeGreaterThan(0);
+    expect(expand).not.toHaveBeenCalled();
+    expect(convert).not.toHaveBeenCalled();
+  } finally {
+    expand.mockRestore();
+    convert.mockRestore();
   }
 });
 it('retains the unequal negative unit and guards expensive full-parent maps before cell construction', () => {

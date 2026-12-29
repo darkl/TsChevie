@@ -5,6 +5,7 @@ import { primeColumns } from '../KazhdanLusztigPrime.js';
 import { standardBasisWord } from '../StandardBasis.js';
 import { leftCellRepresentation } from './CellRepresentation.js';
 import { CellPreorder } from './CellPreorder.js';
+import { PrimeCellColumns } from './PrimeCellColumns.js';
 import type {
   KazhdanLusztigActionSide,
   KazhdanLusztigCell,
@@ -42,6 +43,7 @@ export class KazhdanLusztigCells {
   readonly #relations = new Map<KazhdanLusztigCellSide, CellPreorder>();
   readonly #representations = new Map<string, KazhdanLusztigCellRepresentation>();
   readonly #partitions = new Map<KazhdanLusztigCellSide, KazhdanLusztigCellPartition>();
+  #prime: PrimeCellColumns | undefined;
 
   /**
    * Enumerate the finite group using the existing allwords budget (default
@@ -178,6 +180,27 @@ export class KazhdanLusztigCells {
       this.#right.set(key, result);
     }
     return result;
+  }
+
+  /**
+   * Column of C'_x on the left-cell quotient at C'_y, indexed by target
+   * words in this cell. The sign-dual convention acts by (C'_x)^dagger
+   * instead. Both labels are reduced as group words. The default returns
+   * precisely the coefficients h_(x,y,z) with z in the left cell of y.
+   * @throws RangeError for an invalid word or convention.
+   */
+  leftCellPrimeAction(
+    multiplier: Word,
+    source: Word,
+    convention: KazhdanLusztigCellConvention = 'cprime',
+  ): readonly KazhdanLusztigCellTerm[] {
+    if (convention !== 'cprime' && convention !== 'sign-dual') {
+      throw new RangeError('Expected the cprime or sign-dual left-cell convention');
+    }
+    const x = this.words[this.#position(multiplier)],
+      y = this.words[this.#position(source)];
+    this.#prime ??= new PrimeCellColumns(this);
+    return this.#prime.column(x, y, convention);
   }
 
   #relation(side: KazhdanLusztigCellSide): CellPreorder {
