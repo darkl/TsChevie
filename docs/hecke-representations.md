@@ -12,22 +12,22 @@ stored graph data out of the initial dependency tree. The
 [transfer measurements](browser.md#indexed-hecke-transfer-costs) include the
 trace tables used by synchronous `character()` calls.
 
-| Diagram               | Model                                                                          | Ordered roots                                                       |
-| --------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| A of rank $n-1$       | Standard tableaux of a partition of $n$                                        | Any common pair $(a,b)$                                             |
-| B/C of rank $n\ge 2$  | [Shuffles of two Specht modules](hecke-bipartitions.md)                        | Independent special and chain pairs                                 |
-| D of rank $n\ge 4$    | [B restriction and both split rows](hecke-even-signed.md)                      | Any common pair $(a,b)$                                             |
-| G₂                    | [Direct polynomial matrices](hecke-explicit.md#g₂-with-independent-parameters) | Independent pairs, with the determinant-product root for degree two |
-| F₄ with unequal roots | [Geck formulas](hecke-explicit.md#all-25-f₄-rows)                              | Independent pairs, with the documented five row domains             |
-| Empty                 | Shape $(1)$, dimension one                                                     | No generators                                                       |
-| F₄, E₆, E₇, E₈        | [Stored W-graph](hecke-wgraphs.md) in native order                             | Common pair within the component, with $r^2=-ab$                    |
-| Products of these     | Tensor product                                                                 | Independent factor choices                                          |
+| Diagram              | Model                                                                          | Ordered roots                                                       |
+| -------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| A of rank $n-1$      | Standard tableaux of a partition of $n$                                        | Any common pair $(a,b)$                                             |
+| B/C of rank $n\ge 2$ | [Shuffles of two Specht modules](hecke-bipartitions.md)                        | Independent special and chain pairs                                 |
+| D of rank $n\ge 4$   | [B restriction and both split rows](hecke-even-signed.md)                      | Any common pair $(a,b)$                                             |
+| G₂                   | [Direct polynomial matrices](hecke-explicit.md#g₂-with-independent-parameters) | Independent pairs, with the determinant-product root for degree two |
+| F₄ direct models     | [Geck formulas](hecke-explicit.md#all-25-f₄-rows)                              | Arbitrary independent ordered pairs                                 |
+| Empty                | Shape $(1)$, dimension one                                                     | No generators                                                       |
+| F₄, E₆, E₇, E₈       | [Stored W-graph](hecke-wgraphs.md) in native order                             | Common pair within the component, with $r^2=-ab$                    |
+| Products of these    | Tensor product                                                                 | Independent factor choices                                          |
 
 The row is a generic label. Specialization preserves the generator
 relations, even at zero or repeated roots. The resulting module may be
-reducible. The [direct formulas](hecke-explicit.md) retain explicit
-coefficient domains for the G₂ splitting root and five F₄ rows. The identified Cartan components determine the
-provider. D₂ uses two A₁ factors, D₃ uses A₃ and B₁ or C₁ uses the A₁ order.
+reducible. The [direct formulas](hecke-explicit.md) require a splitting
+root only for the two-dimensional G₂ rows. The identified Cartan components
+determine the provider. D₂ uses two A₁ factors, D₃ uses A₃ and B₁ or C₁ uses the A₁ order.
 
 ## A two-dimensional example
 

@@ -71,8 +71,10 @@ for the two constituents of each equal pair.
 [G₂](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L84-L98) has direct generator formulas.
 The [unequal F₄ branch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L295-L319) also supplies
 separate matrices. TsChevie now supplies all six G₂ and all 25 F₄
-matrix rows through the indexed dispatcher. Their [domains](hecke-explicit.md)
-retain the G₂ splitting choice and five F₄ unit conditions.
+matrix rows through the indexed dispatcher. The [direct models](hecke-explicit.md)
+use a splitting choice in degree two for G₂. Every F₄ row works over
+the polynomial ring in the four ordered roots, including zero and
+repeated specializations.
 
 ## Character and Schur providers
 
@@ -198,11 +200,11 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Extend coefficient fields and, where possible, the five direct F₄ models
-   beyond their current unit domains.
+1. Extend coefficient fields for Schur elements at nonmonomial roots and
+   for character values and models requiring roots outside the Laurent ring.
 2. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
    Characters and indexed models now use the existing leading vectors and
-   bounded phi_1 inversion. Full F₄ word cells and models remain unverified;
+   bounded phi_1 inversion. Full F₄ word cells and J-models remain unverified;
    higher-rank unequal cases still need certificates. Generic phi inversion,
    its right-hand variant and more scalable balanced models are separate work.
    No arbitrary unequal B_n claim is made.

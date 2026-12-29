@@ -184,11 +184,11 @@ then at most one E₇ or E₈ block.
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
 | Named KL API                        |           1 |  21,648 |   6,745 |   6,512 |
-| Dispatcher                          |           4 | 511,268 | 150,430 | 136,060 |
-| Dispatcher and direct G₂ formulas   |           5 | 512,168 | 150,974 | 136,554 |
-| Dispatcher and direct F₄ formulas   |           5 | 519,805 | 153,489 | 138,946 |
-| Dispatcher and largest E₇ selection |           6 | 553,812 | 164,929 | 149,741 |
-| Dispatcher and largest E₈ selection |           6 | 727,234 | 284,906 | 269,969 |
+| Dispatcher                          |           4 | 511,366 | 150,490 | 136,049 |
+| Dispatcher and direct G₂ formulas   |           5 | 512,266 | 151,033 | 136,542 |
+| Dispatcher and direct F₄ formulas   |           5 | 519,518 | 153,383 | 138,782 |
+| Dispatcher and largest E₇ selection |           6 | 553,910 | 164,989 | 149,730 |
+| Dispatcher and largest E₈ selection |           6 | 727,332 | 284,966 | 269,958 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block

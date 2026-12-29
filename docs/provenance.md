@@ -941,12 +941,16 @@ coefficients. The [linear-position convention](https://github.com/darkl/Chevie.j
 puts the generator index first in the column-major array.
 The MIT notices remain in the data, generator and runtime modules.
 
-TsChevie [transports the diagonal lattice](hecke-explicit.md#transporting-the-f₄-lattice)
-to remove every denominator clearable by a monomial basis scaling.
-The guide proves this extension and lists the remaining five unit
-conditions. Its [validation](oracles.md#indexed-g₂-and-f₄-formulas) separates
-source-coefficient reproduction, independent character-table results and
-direct generator identities.
+TsChevie applies [two changes of basis](hecke-explicit.md#two-changes-of-basis)
+to the normalized degree-12 and degree-8 models during extraction. These
+shears and the [diagonal scalings](hecke-explicit.md#clearing-all-four-exponents)
+are local derivations. They give polynomial generator matrices for all four
+ordered roots. The [validation](oracles.md#indexed-g₂-and-f₄-formulas)
+separates source reproduction, character-table values, generator identities
+and a word trace obtained from the distinct GAP3 matrices in
+[degree 12](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/pkg/chevie/tbl/weylf4.g#L470-L517)
+and [degree 8](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/pkg/chevie/tbl/weylf4.g#L538-L602).
+The GAP3 matrices are used only for comparison.
 
 ## W-graph sources
 

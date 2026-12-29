@@ -6,7 +6,8 @@ parameters. The table retains CHEVIE's degree/b-invariant/prime labels and the
 caller's paired root frame. For the generator matrices of all 25
 rows at equal parameters, use the [stored W-graphs](hecke-wgraphs.md).
 The [indexed dispatcher](hecke-explicit.md#all-25-f₄-rows) also supplies
-Geck’s direct formulas for independent pairs, with explicit row domains.
+polynomial forms of Geck’s matrices for arbitrary ordered pairs, including
+nonunit and zero roots.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';
@@ -94,11 +95,13 @@ and the trace normalization.
 | Character metadata and values | All 25 rows and 25 native class columns; arbitrary exact ordered roots                    |
 | Root-frame transport          | Paired Cartan permutations, retaining long/short labels and generator indices             |
 | Group specialization          | Ordinary F₄ table at every pair `(1,-1)`, including exact orthogonality                   |
+| Direct generator matrices     | All 25 rows over the polynomial ring in the four ordered roots                            |
 | Schur elements                | All 25 native labels, independent long/short Laurent-unit roots and exact specializations |
 
 Fourteen [exact oracle cases](oracles.md#f₄-hecke-character-tables) compare every
 coefficient, including zeros and Laurent powers. Separate polynomial matrices
-check nine rows and all quadratic/braid relations. The [coverage inventory](coverage.md)
+check nine rows. [Direct matrix tests](oracles.md#indexed-g₂-and-f₄-formulas)
+check quadratic and braid relations on every row. The [coverage inventory](coverage.md)
 records the cases and the [provenance guide](provenance.md#f₄-hecke-character-tables)
 records the MIT source and notices.
 

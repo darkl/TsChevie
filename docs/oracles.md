@@ -3562,20 +3562,38 @@ products.
 `test/hecke-f4-representations.test.ts` compares all 625 unequal-parameter
 class entries with the [native character fixture](#f₄-hecke-character-tables).
 Every basis vector of every model is checked on quadratic and braid
-relations with independent normalized parameters. Further exact checks
-use four roots, transported frames, the equal-ratio direct formulas,
-zero and repeated roots, and polynomial inputs on the supported domains.
+relations with independent normalized parameters. For rows 15 and
+20 through 23 the tests also check integral polynomial coefficients,
+every generator relation on every column, and all 125 class entries in
+four independent variables. The tests specialize all 25 rows at each
+zero-root boundary, at all-zero and repeated roots and at polynomial
+inputs. They also cover transported frames and equal-ratio direct formulas.
 The scaled Weyl specialization matches all 625 independent ordinary
 entries and satisfies row orthogonality. Explicit entries of the
 four-dimensional source row fix source-column orientation.
 
+The installed representation check uses four independent nonunit roots.
+For the word $012321$, outside the 25 class lifts, multiply the
+[GAP3 matrices](provenance.md#direct-g₂-and-f₄-matrices) with squared
+arguments $u^2=a/(-b)$, $v^2=c/(-d)$ and scale the trace by $(-b)^3(-d)^3$.
+With $L=ab(a+b)$ and $S=cd(c+d)$, the traces in row order
+$(15,20,21,22,23)$ are
+
+$$
+  (2LS,-a^3 S,-b^3 S,-c^3 L,-d^3 L).
+$$
+
+The products remove all square roots and denominators. The installed
+test evaluates these polynomial identities directly from the action.
+
 The source comparison command
 `npm run test:hecke-f4-matrices-source -- /path/to/Chevie.jl`
-reproduces all nine normalized coefficient models from the pinned Git
-revision and source digests. It requires no Julia process. This is a
+reproduces all nine normalized coefficient models, including the two
+documented basis changes, from the pinned Git revision and source
+digests. It requires no Julia process. This is a
 source-extraction check. The character fixture uses the separate table
 routine, and the [lattice proof](hecke-explicit.md#transporting-the-f₄-lattice)
-explains the polynomial extensions and remaining domains.
+gives the exponent certificates for the polynomial extensions.
 
 ## W-graph checks
 

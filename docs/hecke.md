@@ -673,8 +673,9 @@ share this root choice and the same character labels.
 
 The [F₄ guide](hecke-f4.md) gives the 25-row character table with independent
 long/short parameters, native prime labels and paired-root transport. Its
-traces are exact polynomials in the four ordered quadratic roots; zero and
-repeated roots use the same polynomial specialization.
+traces and all 25 [direct generator models](hecke-explicit.md#all-25-f₄-rows)
+are polynomials in the four ordered quadratic roots. Zero and repeated
+roots use the same polynomial specialization.
 
 The aligned [F₄ Schur elements](hecke-schur.md#f₄-ordered-root-factor-models)
 use the standard identity-coefficient trace and accept nonzero Laurent-unit
@@ -712,7 +713,7 @@ installed consumers read committed exact fixtures without Julia.
 | W-graphs                  | Rational edges, Curtis duality, equal-weight cell conversion and complete F₄, E₆, E₇ and E₈ catalogs with sparse actions and exact traces.                                                                                                        |
 | Indexed representations   | A, B/C and D in arbitrary rank, direct G₂ and F₄ models on their stated domains, E₆–E₈ graphs with an exact splitting root, the empty diagram and their tensor products.                                                                          |
 | Finite-sum inversion      | [Exact Laurent-ring units](hecke-inversion.md), with lazy support-parabolic computation, explicit work bounds and the original synchronous single-term path                                                                                       |
-| Further layers            | Further coefficient extensions and F₄ integral models, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                            |
+| Further layers            | Rational-function and cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs                                                                                                             |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native
