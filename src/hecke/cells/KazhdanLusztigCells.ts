@@ -1,6 +1,7 @@
 import { Coxeter, allwords, type Word } from '../../coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../HeckeAlgebra.js';
 import { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
+import { primeColumns } from '../KazhdanLusztigPrime.js';
 import { standardBasisWord } from '../StandardBasis.js';
 import { leftCellRepresentation } from './CellRepresentation.js';
 import { CellPreorder } from './CellPreorder.js';
@@ -34,10 +35,9 @@ export class KazhdanLusztigCells {
   readonly basis: KazhdanLusztigBasis;
   /** Complete breadth-first group enumeration, with canonical reduced words and identity first. */
   readonly words: readonly Word[];
-  readonly #indices = new Map<string, number>();
+  readonly #indices = new Map<Word, number>();
   readonly #parabolics = new Map<string, KazhdanLusztigParabolic>();
   readonly #inverses: readonly number[];
-  readonly #left = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #right = new Map<string, readonly KazhdanLusztigCellTerm[]>();
   readonly #relations = new Map<KazhdanLusztigCellSide, CellPreorder>();
   readonly #representations = new Map<string, KazhdanLusztigCellRepresentation>();
@@ -61,7 +61,7 @@ export class KazhdanLusztigCells {
       ),
     );
     for (const [index, word] of this.words.entries()) {
-      this.#indices.set(word.join(','), index);
+      this.#indices.set(word, index);
     }
     this.#inverses = Object.freeze(this.words.map((word) => this.#position([...word].reverse())));
     Object.freeze(this);
@@ -122,8 +122,9 @@ export class KazhdanLusztigCells {
   }
 
   #position(word: Word): number {
-    const reduced = standardBasisWord(this.basis.algebra.group, word);
-    const index = this.#indices.get(reduced.join(','));
+    const index =
+      this.#indices.get(word) ??
+      this.#indices.get(standardBasisWord(this.basis.algebra.group, word));
     if (index === undefined) {
       throw new RangeError('The group element is absent from the complete cell enumeration');
     }
@@ -158,33 +159,24 @@ export class KazhdanLusztigCells {
       throw new RangeError('A simple cell action must be left or right');
     }
     const index = this.#position(word);
-    const key = `${index}:${generator}`;
-    let cache = this.#left;
-    if (side === 'right') {
-      cache = this.#right;
-    }
-    const previous = cache.get(key);
-    if (previous !== undefined) {
-      return previous;
-    }
-
-    let result: readonly KazhdanLusztigCellTerm[];
     if (side === 'left') {
-      result = this.basis.coordinates(
-        this.basis.basis([generator]).mul(this.basis.basis(this.words[index])),
-      );
-    } else {
-      // Inversion is a coefficient-linear anti-involution fixing C'_s and
-      // taking C'_w to C'_(w^-1); the right action reuses the exact left action.
-      result = this.action('left', generator, this.words[this.#inverses[index]]).map((term) =>
-        Object.freeze({
-          word: this.words[this.#inverses[this.#position(term.word)]],
-          coefficient: term.coefficient,
-        }),
-      );
+      return primeColumns(this.basis).left(generator, this.words[index]);
     }
-    result = this.#sorted(result);
-    cache.set(key, result);
+    // Inversion exchanges left and right, fixing coefficients and C'_s.
+    const key = index + ':' + generator;
+    let result = this.#right.get(key);
+    if (result === undefined) {
+      const left = this.action('left', generator, this.words[this.#inverses[index]]);
+      result = this.#sorted(
+        left.map((term) =>
+          Object.freeze({
+            word: this.words[this.#inverses[this.#position(term.word)]],
+            coefficient: term.coefficient,
+          }),
+        ),
+      );
+      this.#right.set(key, result);
+    }
     return result;
   }
 
@@ -283,12 +275,19 @@ export class KazhdanLusztigCells {
     return this.#relation(side).precedes(lowerIndex, upperIndex);
   }
 
+  /** Zero-based index in the corresponding cell partition, ordered by least
+   * word index. This needs the sparse graph, without a dense preorder matrix.
+   * @throws RangeError for an invalid word or cell side. */
+  cellIndex(side: KazhdanLusztigCellSide, word: Word): number {
+    const index = this.#position(word);
+    return this.#relation(side).cellIndices[index];
+  }
+
   /** Return the frozen cell containing the group element represented by word.
    * @throws RangeError for an invalid word or cell side. */
   cell(side: KazhdanLusztigCellSide, word: Word): KazhdanLusztigCell {
-    const index = this.#position(word);
-    const relation = this.#relation(side);
-    return this.#partition(side)[relation.cellIndices[index]];
+    const index = this.cellIndex(side, word);
+    return this.#partition(side)[index];
   }
 
   /**

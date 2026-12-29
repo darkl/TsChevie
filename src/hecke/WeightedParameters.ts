@@ -1,5 +1,5 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/MultivariateLaurentPolynomial.js';
-import type { MultivariateInput, MultivariateTermInput } from '../algebra/MultivariateTypes.js';
+import type { MultivariateInput } from '../algebra/MultivariateTypes.js';
 import type { Word } from '../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from './HeckeAlgebra.js';
 import { standardBasisWord } from './StandardBasis.js';
@@ -137,22 +137,4 @@ export function barCoefficient(
       coefficient: term.coefficient,
     })),
   );
-}
-
-/** The unique symmetric polynomial whose nonnegative part is that of coefficient. */
-export function symmetricCorrection(
-  context: WeightedHeckeContext,
-  coefficient: Polynomial,
-): Polynomial {
-  const terms: MultivariateTermInput[] = [];
-  for (const term of coefficient.terms) {
-    const exponent = term.powers.find(([name]) => name === context.variable)?.[1] ?? 0;
-    if (exponent >= 0) {
-      terms.push(term);
-      if (exponent > 0) {
-        terms.push({ powers: [[context.variable, -exponent]], coefficient: term.coefficient });
-      }
-    }
-  }
-  return new Polynomial(terms);
 }

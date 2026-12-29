@@ -128,11 +128,11 @@ it('keeps cells, dense and quotient matrices frozen and uses group-element word 
   ).toBe(true);
 });
 
-it('leaves C-prime arithmetic lazy and checks invalid words and enumeration budgets first', () => {
+it('checks invalid words and enumeration budgets before building any action', () => {
   const W = new api.Coxeter('A', 2);
   const v = api.MultivariateLaurentPolynomial.variable('v');
   const basis = new api.KazhdanLusztigBasis(new api.HeckeAlgebra(W, v.pow(2)), [1, 1]);
-  const spy = vi.spyOn(api.KazhdanLusztigBasis.prototype, 'basis');
+  const spy = vi.spyOn(api.KazhdanLusztigCells.prototype, 'action');
   try {
     for (const maximumElements of [0, 5, 0.5, NaN, Infinity]) {
       expect(() => new api.KazhdanLusztigCells(basis, { maximumElements })).toThrow(/enumeration/);
@@ -140,14 +140,50 @@ it('leaves C-prime arithmetic lazy and checks invalid words and enumeration budg
     const cells = new api.KazhdanLusztigCells(basis, { maximumElements: 6 });
     expect(() => cells.cell('left', [-1])).toThrow(RangeError);
     expect(() => cells.precedes('left', [], [2])).toThrow(RangeError);
+    expect(spy).not.toHaveBeenCalled();
     expect(() => cells.action('left', -1, [])).toThrow(RangeError);
     expect(() => cells.action('right', 0.5, [])).toThrow(RangeError);
-    expect(spy).not.toHaveBeenCalled();
+    spy.mockClear();
     expect(cells.leftCells).toHaveLength(4);
     expect(spy).toHaveBeenCalled();
   } finally {
     spy.mockRestore();
   }
+});
+
+it('indexes cells from simple actions without materializing full Hecke elements', () => {
+  const C = example(new api.Coxeter('B', 3), [3, 2, 2], 'normalized', 'u');
+  const expand = vi.spyOn(api.KazhdanLusztigBasis.prototype, 'basis');
+  const convert = vi.spyOn(api.KazhdanLusztigBasis.prototype, 'coordinates');
+  try {
+    const partitions = [C.leftCells, C.rightCells, C.twoSidedCells];
+    for (const [axis, side] of sides.entries()) {
+      for (const [index, cell] of partitions[axis].entries()) {
+        for (const w of cell) {
+          expect(C.cellIndex(side, [0, 0, ...w])).toBe(index);
+          expect(C.cell(side, w)).toBe(cell);
+          expect(C.basis.normalizedCoefficient([], w).variables.every((v) => v === 'u')).toBe(true);
+        }
+      }
+    }
+    expect(expand).not.toHaveBeenCalled();
+    expect(convert).not.toHaveBeenCalled();
+    expect(() => C.cellIndex('wrong' as 'left', [])).toThrow(RangeError);
+    expect(() => C.cellIndex('left', [3])).toThrow(RangeError);
+  } finally {
+    expand.mockRestore();
+    convert.mockRestore();
+  }
+});
+
+it('retains sparse unequal corrections at large integral weights and checks exponent overflow', () => {
+  const u = api.MultivariateLaurentPolynomial.variable('u');
+  const C = example(new api.Coxeter('B', 2), [1000000007, 2], 'normalized', 'u');
+  const action = C.action('left', 0, [1, 0]);
+  expect(action.map((t) => t.word)).toEqual([[0], [0, 1, 0]]);
+  expect(action[0].coefficient.equals(u.pow(1000000005).add(u.pow(-1000000005)))).toBe(true);
+  const unsafe = example(new api.Coxeter('B', 2), [Number.MAX_SAFE_INTEGER, 1], 'normalized', 'u');
+  expect(() => unsafe.action('left', 0, [1])).toThrow(RangeError);
 });
 
 it('rejects a large ambient group at the size guard', () => {

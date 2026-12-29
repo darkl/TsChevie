@@ -13,6 +13,7 @@ import {
   klUpper,
 } from './KazhdanLusztigConversions.js';
 import { LongestTransform, dualConvention } from './KazhdanLusztigDual.js';
+import { primeColumns } from './KazhdanLusztigPrime.js';
 import { HeckeBar } from './HeckeBar.js';
 import type {
   HeckeNormalization,
@@ -26,7 +27,6 @@ import {
   normalizedCoefficient,
   reducedWeight,
   reducedWord,
-  symmetricCorrection,
   weightedContext,
 } from './WeightedParameters.js';
 import type { WeightedHeckeContext } from './WeightedParameters.js';
@@ -37,7 +37,7 @@ import type { WeightedHeckeContext } from './WeightedParameters.js';
  * Write t_w=v^(-L(w))T_w in standard normalization. C'_w is bar invariant,
  * has leading term t_w, and has coefficients in v^(-1)Z[v^(-1)] below it
  * in Bruhat order. Results use the original algebra's standard coordinates.
- * Construction is lazy and uses the standard-basis multiplication kernel.
+ * Normalized columns and simple cell actions share a lazy triangular recurrence.
  */
 export class KazhdanLusztigBasis {
   /** Original algebra, retaining the caller's Coxeter frame and parent identity. */
@@ -154,34 +154,7 @@ export class KazhdanLusztigBasis {
     if (cached !== undefined) {
       return cached;
     }
-    const s = reduced[reduced.length - 1];
-    const v = Polynomial.variable(this.variable);
-    const simple = normalizedBasis(this.#context, [s]).add(v.pow(-this.weights[s]));
-    let candidate = this.basis(reduced.slice(0, -1)).mul(simple);
-
-    // The candidate is bar invariant with leading t_w. Remove a maximal-length
-    // offending coefficient by its symmetric nonnegative part times C'_z.
-    // This preserves bar invariance and changes only strictly shorter supports,
-    // so descending length terminates even when a correction adds new terms.
-    while (true) {
-      let corrected = false;
-      for (let i = candidate.terms.length - 1; i >= 0; i--) {
-        const term = candidate.terms[i];
-        if (term.word.length >= reduced.length) {
-          continue;
-        }
-        const coefficient = normalizedCoefficient(this.#context, term.coefficient, term.word);
-        const correction = symmetricCorrection(this.#context, coefficient);
-        if (!correction.isZero) {
-          candidate = candidate.sub(this.basis(term.word).scale(correction));
-          corrected = true;
-          break;
-        }
-      }
-      if (!corrected) {
-        break;
-      }
-    }
+    const candidate = primeColumns(this).element(reduced);
     this.#basis.set(key, candidate);
     return candidate;
   }
@@ -226,9 +199,12 @@ export class KazhdanLusztigBasis {
     }
     if (
       small.length > large.length ||
-      !bruhat(group, group.wordtocoxelm(small), group.wordtocoxelm(large))
+      (small.length > 0 && !bruhat(group, group.wordtocoxelm(small), group.wordtocoxelm(large)))
     ) {
       return Polynomial.of(0);
+    }
+    if (convention === 'cprime') {
+      return primeColumns(this).coefficient(y, w);
     }
     return normalizedCoefficient(this.#context, this.basis(w, convention).coefficient(y), y);
   }
