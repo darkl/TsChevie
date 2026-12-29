@@ -720,7 +720,10 @@ PuiseuxPolynomials coefficient dependency version/source digest. See
 
 The weighted bar uses the generator inverse and quadratic definitions. The C′
 construction implements the bar-invariant triangular characterization by
-symmetric Laurent corrections, reusing the existing multiplication kernel.
+symmetric Laurent corrections. The [normalized recurrence](hecke.md#triangular-construction)
+specializes simple multiplication to the two terms of the quadratic rule.
+It shares canonical words with the standard basis and records the action
+coefficients while constructing the columns.
 [Chevie.jl's basis conventions](https://jmichel7.github.io/Chevie.jl/stable/kl/)
 pin the choice of C′, positive square roots and one-variable weights.
 
@@ -811,9 +814,10 @@ No new direct native D export or full-group enumeration is implied.
 
 ## Kazhdan–Lusztig cells
 
-The cell implementation independently combines exact C′ triangular substitution,
-the inversion anti-involution, strongly connected components and reachability.
-It reuses the existing weighted basis and standard multiplication. Exact native
+The cell implementation uses the C′ simple action, the inversion
+anti-involution, strongly connected components and reachability.
+For descent it uses Lusztig, [_Hecke algebras with unequal parameters_](https://arxiv.org/abs/math/0208154v2),
+§6. Ascents reuse the corrections of the weighted C′ basis. Exact native
 C′ generator products and equal-parameter `left_cells` controls come from the
 same pinned MIT Chevie.jl source; file digests and the coefficient dependency
 are recorded in `hecke-cells.json`. The direct equal-parameter controls also
@@ -1893,8 +1897,8 @@ and contributors; `LICENSES/Chevie.jl.txt` remains included.
   CRM Monograph Series **18** (2003), revised arXiv version (2014),
   §§13–15 and 18.3, gives the a-function, equal-parameter properties
   and associative J-ring with its distinguished unit. The API uses the
-  finite crystallographic equal-parameter theorem and the certified
-  dihedral extension, not unrestricted unequal-parameter conjectures.
+  finite crystallographic equal-parameter theorem and certified positive
+  dihedral and F₄ extensions.
 - Geck, [_On Iwahori–Hecke algebras with unequal parameters and Lusztig's
   isomorphism theorem_](https://arxiv.org/abs/0711.2522), arXiv v4 (2009),
   Proposition 5.1, proves P1–P15 for every positive dihedral weight function.
@@ -1905,7 +1909,12 @@ and contributors; `LICENSES/Chevie.jl.txt` remains included.
   The same paper's Proposition 5.2 certifies positive F₄ factors. Its corrected
   Table 1 supplies independent a/f invariants, and Table 2 supplies ordered
   character-family groupings. Their Kondo labels align to the native rows
-  by `weylf4.jl:56–72`; they are not aligned by degree or equal a-values.
+  by [weylf4.jl, lines 56–72](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L56-L72).
+  Lemma 3.7 under E1 (verified in the proof of Proposition 5.2) recovers
+  each distinguished coefficient from the leading traces and f-values.
+  The [F₄ validation argument](hecke-asymptotic.md#full-f₄-cells) combines
+  this identity with the signed projection and the specialized Lusztig
+  map to test the character of every left cell in the four cases.
 
 The guide proves the C/C′ sign conversion and the extension to tensor
 factors with independent positive scales and certified unequal factors.
@@ -1935,7 +1944,9 @@ definitions; it does not assert a positive almost-character interpretation.
 The cell-minimum shortcut is the direct consequence of P1, P4 and P13
 proved in the guide: the unique minimum of Delta on each left cell equals
 its a-value and supplies its distinguished involution. P5/P6 determine its
-signed unit. P8 gives zero between distinct two-sided blocks. P12 and the
+signed unit. P8 requires x and y⁻¹ in the same left cell for a nonzero
+product t_x t_y. The unique distinguished element in this cell isolates
+the signed projection in the product with the unit. P12 and the
 inclusion of standard-parabolic C′ bases preserve a-values and every
 leading coefficient, so certified smaller parabolics reuse the same engine.
 This does not identify their cells or units with ambient cells or units.
@@ -1973,7 +1984,7 @@ They apply the published n_d/a formula, independently of the sparse
 cell-column implementation. This is a mathematical extension of the existing
 asymptotic facade, not a claim that a direct pinned Chevie.jl phi API was
 ported. The [oracle inventory](oracles.md#lusztig-homomorphism-checks) states
-the exact comparisons and the unverified global F₄ scope.
+the exact comparisons and separates the F₄ cell tests from full map validation.
 
 ### J characters and rational models
 
@@ -2006,7 +2017,8 @@ a sign rule for arbitrary rescaled or unequal weights. Existing source
 attribution and `LICENSES/Chevie.jl.txt` remain unchanged.
 The [oracle inventory](oracles.md#asymptotic-characters-and-representations)
 separates source literals, independent full KL coefficients and actual model
-trace checks. No global F₄ word-cell or model validation is inferred.
+trace checks. The F₄ tests of cell characters leave the full rational
+J-model solve outside their scope.
 
 ## Preferred ordinary Weyl extensions
 

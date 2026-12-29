@@ -106,8 +106,13 @@ export class AsymptoticStructure {
     }
     if (local !== undefined) {
       const move = (w: Word): number => local.position(w.map((s) => local.generators.indexOf(s)));
+      const before = this.#budget.used;
       const result = local.structure.product(move(words[x]), move(words[y]));
       if (result.length === 0) {
+        // Preserve a charged zero when later requests use the global state.
+        if (this.#budget.used !== before) {
+          this.#products.set(key, this.#zero);
+        }
         return this.#zero;
       }
       const transported = Object.freeze(

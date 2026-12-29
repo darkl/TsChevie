@@ -167,34 +167,49 @@ const reference = readFixture(
   new URL('./fixtures/oracles/hecke-f4-characters.json', import.meta.url),
 );
 
-/** Geck, Lemma 3.7. Project the pinned two-variable generic table onto the
- * weighted sum of leading characters before cyclic-shift reduction. */
-function independentUnit(
+/** Keep the native row as a formal tag through cyclic-shift reduction.
+ * Geck, Lemma 3.7 recovers the signed unit from these leading traces. */
+function leadingCharacters(
   table: WeylCharacterTable,
   B: KazhdanLusztigBasis,
   a: number,
   b: number,
-): (w: Word) => bigint {
+): (w: Word) => { readonly coefficient: bigint; readonly values: readonly bigint[] } {
   const input = reference.cases.find((c) => c.name === 'F4-unequal')!;
   expect(input.variables).toEqual(['u', 'v']);
   expect([...table.columns()].map((c) => c.word)).toEqual(reference.classWords);
+  const rows = f4GeckRows.map((_, i) => f4GeckInvariant(i, a, b));
   const projection = reference.classWords.map(
     (_, j) =>
       new P(
         input.values.flatMap((row, i) => {
-          const { a: shift, f } = f4GeckInvariant(i, a, b);
           return row[j].map(([[l, r], n]) => ({
-            powers: [['v', shift + 2 * (a * l + b * r)]] as const,
-            coefficient: new Rational(BigInt(n), f),
+            powers: [
+              ['v', rows[i].a + 2 * (a * l + b * r)],
+              ['row', i],
+            ] as const,
+            coefficient: BigInt(n),
           }));
         }),
       ),
   );
   const trace = new TraceReduction(B.algebra, table, table.group.rank, 100000n);
-  return (w: Word): bigint => {
+  return (w: Word) => {
     const polynomial = trace.trace(B.algebra.basis(w), (j) => projection[Number(j)]);
-    const leading = polynomial.coefficient([['v', B.weight(w)]]).toBigInt();
-    return w.length % 2 === 0 ? leading : -leading;
+    const sign = w.length % 2 === 0 ? 1n : -1n;
+    const weight = B.weight(w);
+    const values = rows.map(
+      (_, i) =>
+        sign *
+        polynomial
+          .coefficient([
+            ['v', weight],
+            ['row', i],
+          ])
+          .toBigInt(),
+    );
+    const sum = rows.reduce((s, { f }, i) => s.add(new Rational(values[i], f)), Rational.of(0));
+    return { coefficient: sum.toBigInt(), values };
   };
 }
 
@@ -240,15 +255,25 @@ it.each([
     const B = basis(table.group, a, b);
     const C = new KazhdanLusztigCells(B);
     const J = new AsymptoticHeckeAlgebra(C, { maximumProducts: 0 });
-    const unit = independentUnit(table, B, a, b);
+    const leading = leadingCharacters(table, B, a, b);
+    const characters = new Map<Word, readonly bigint[]>();
     const expected: { word: Word; coefficient: bigint }[] = [];
     let involutions = 0;
     for (const w of C.words) {
       if (C.wordIndex([...w].reverse()) === C.wordIndex(w)) {
         involutions++;
-        const coefficient = unit(w);
+        const { coefficient, values } = leading(w);
         if (coefficient !== 0n) {
           expected.push({ word: w, coefficient });
+          // The left ideal J n_d t_d has multiplicities tr_E(n_d t_d).
+          const multiplicities = values.map((c) => c * coefficient);
+          expect(multiplicities.every((m) => m >= 0n)).toBe(true);
+          characters.set(
+            w,
+            reference.classWords.map((_, j) =>
+              multiplicities.reduce((s, m, i) => s + m * table.value(i, j), 0n),
+            ),
+          );
         }
       }
     }
@@ -258,9 +283,12 @@ it.each([
     expect(C.rightCells.length).toBe(expected.length);
     const sums = C.twoSidedCells.map(() => reference.classWords.map(() => 0n));
     for (const part of C.leftCells) {
-      expect(part.filter((w) => J.one.coefficient(w) !== 0n)).toHaveLength(1);
+      const distinguished = part.filter((w) => characters.has(w));
+      expect(distinguished).toHaveLength(1);
+      const character = leftCharacter(C, part[0]);
+      expect(character).toEqual(characters.get(distinguished[0]));
       const sum = sums[C.cellIndex('two-sided', part[0])];
-      for (const [i, n] of leftCharacter(C, part[0]).entries()) {
+      for (const [i, n] of character.entries()) {
         sum[i] += n;
       }
     }
@@ -303,6 +331,19 @@ it.each([
     const vector = ring.element(C.words.map((word, i) => ({ word, coefficient: i + 1 })));
     expect(ring.one.mul(vector).equals(vector)).toBe(true);
     expect(vector.mul(ring.one).equals(vector)).toBe(true);
+    // P3/P5/P13 recover the signed term through an actual C-prime product.
+    // Both inputs have full support and neither input is a projection.
+    for (const w of [
+      [0, 1, 2, 3],
+      [0, 2, 1, 2, 3],
+    ]) {
+      expect(J.one.coefficient(w)).toBe(0n);
+      const product = ring.structureConstants([...w].reverse(), w);
+      const left = C.cell('left', w);
+      expect(product.filter((t) => characters.has(t.word))).toEqual(
+        expected.filter((d) => left.includes(d.word)),
+      );
+    }
   },
   20000,
 );

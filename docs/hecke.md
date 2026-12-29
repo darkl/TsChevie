@@ -233,19 +233,30 @@ distinguish C′ from the sign-dual C basis. This API uses C′ throughout.
 
 ### Triangular construction
 
-For a reduced w=xs, start with the bar-invariant product C′_x C′\_s.
+For a reduced word $w=sx$, start with the bar-invariant product $C'_s C'_x$.
 At a maximal-length lower support z whose normalized coefficient f has a
-nonnegative power, subtract `m C′_z`, where
-`m = f_(>=0) + bar(f\_(>0))`. The constant term occurs once. This symmetric
+nonnegative power, subtract $m C'_z$ with
+$m = f_{\ge 0} + \overline{f_{>0}}$. The constant term occurs once. This symmetric
 correction preserves bar invariance and removes the nonnegative powers at z.
 It changes only shorter supports, so descending length terminates. The result
 is the unique bar-invariant triangular basis element.
 
-The implementation reuses standard-basis multiplication and caches shorter C′
-elements as needed. Bar images have their own cache and work independently of
-basis construction. The algorithm visits requested supports and works uniformly across ranks.
-Weights and total exponents must remain safe integers; coefficients themselves
-use arbitrary-precision rational arithmetic.
+The normalized basis gives a sparse recurrence. Write $d=L(s)$ and let
+$t_y$ be the normalized standard element. The quadratic relation gives
+$C'_s t_y = t_{sy} + v^d t_y$ on descent and
+$C'_s t_y = t_{sy} + v^{-d} t_y$ on ascent. One descending pass builds
+the normalized column for w and records all the subtractions. Adding those
+terms back to $C'_w$ gives the complete simple action on $C'_x$.
+
+If another ascent has already built w, only the nonnegative powers at
+lower words are needed. Initially these can come only from the descent
+shift by d. When subtracting $m C'_z$, every lower coefficient of $C'_z$
+has strictly negative powers, so only positive powers of m can affect
+later corrections. This also handles unequal weights with large gaps.
+The columns share canonical words with the standard basis. Sparse powers
+carry exact bigint coefficients, and conversion to the parent algebra
+takes place on request. Bar images have an independent cache. Weights and
+total exponents must remain safe integers.
 
 ## Cells and preorders
 
@@ -291,7 +302,8 @@ true false
 canonical reduced words. `leftCells`, `rightCells` and `twoSidedCells` contain
 frozen arrays of those words. Members follow `words` order; cells are sorted
 by their least member. `cell(side, word)` selects the cell of a group element,
-reducing the supplied word first.
+reducing the supplied word first. `cellIndex(side, word)` gives its zero-based
+position in that partition, without materializing a dense preorder.
 
 `precedes(side, lower, upper)` queries the element preorder.
 `preorder(side)` materializes its immutable matrix indexed by `words`.
@@ -315,9 +327,9 @@ words, generators or sides also raise `RangeError`.
 
 ### Exact construction
 
-Simple products reuse standard-basis multiplication. Triangular substitution
-recovers their C′ coordinates: remove a longest remaining standard term using
-the Laurent-unit leading coefficient of C′\_w, then continue on shorter supports.
+Left ascents reuse the [triangular construction](#triangular-construction).
+On a left descent the product is `(v^d + v^(−d)) C′_w` by the simple
+multiplication formula (Lusztig, _Hecke algebras with unequal parameters_, §6).
 The coefficient-linear anti-involution w → w⁻¹ fixes C′\_s, so right actions
 reuse left actions by inversion. This exchanges left/right preorders and
 preserves the two-sided relation.

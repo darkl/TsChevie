@@ -43,9 +43,11 @@ t[0,1]
 
 `J.words` is exactly `cells.words`, in its complete breadth-first
 enumeration order and original generator frame. Words label group elements:
-`J.basis([s,s])` reduces to `J.basis([])`. A two-sided block is selected
-by a representative, not by an external family number. Its `words`, scalar
-`a` and central unit `one` reuse the full algebra.
+`J.basis([s,s])` reduces to `J.basis([])`. `J.cell(w)` returns the cached
+two-sided block with its `words`, scalar `a` and central unit `one`.
+Its zero-based `index` is `cells.cellIndex('two-sided', w)`, the position in
+`cells.twoSidedCells` ordered by least word index in this frame. External
+character labels and family numbers use their own orderings.
 
 Elements have immutable integral `terms`, `coefficient(word)`,
 `add`, `sub`, `neg`, `scale`, `mul`, `equals` and `isZero`.
@@ -112,6 +114,16 @@ and d is the unique minimizer. P5 and P6 give its sign n_d=±1 and
 involution property. These are checked at construction of the cell data.
 Neither a-values nor units require a scan over general ordered pairs.
 
+The left and right cells of a word each have a distinguished representative.
+Write them as d_L(x) and d_R(x). Inversion exchanges the two partitions
+and fixes every distinguished element. By P8 a term in t_x t_y requires
+x in the left cell of y⁻¹, equivalently d_L(x)=d_R(y). This discards
+incompatible pairs even within a two-sided block. For a surviving pair,
+each output z lies in the left cell of y and the right cell of x.
+In particular only d=d_L(x) contributes to t_x 1_J. As n_d²=1,
+`t_x t_d = n_d t_x`. Likewise `t_d t_y = n_d t_y` for d=d_R(y).
+These signed projections apply to every certified component.
+
 These ring, unit and cell-block statements use Lusztig's established finite
 equal-parameter theory, together with Geck's positive dihedral and F₄ theorems:
 [0711.2522v4](https://arxiv.org/abs/0711.2522), Propositions 5.1–5.2. Lusztig,
@@ -171,7 +183,7 @@ each component; a mixed product does not require a global common weight.
 | Operation                      | Option                 | Default | Counted work                                                        |
 | ------------------------------ | ---------------------- | ------: | ------------------------------------------------------------------- |
 | Cell engine                    | `maximumElements`      |  100000 | Finite group order before enumeration                               |
-| J multiplication               | `maximumProducts`      |   10000 | Distinct evaluated KL products, shared with parabolic reducers      |
+| J multiplication               | `maximumProducts`      |   10000 | Distinct evaluated J products, shared with parabolic reducers       |
 | H→J map and J character facade | `maximumElements`      |     100 | Already enumerated full parent order                                |
 | J model solve                  | `maximumLinearEntries` |   10000 | Square of the parent order, before the rational solve               |
 | Generic trace reduction        | `maxTraceStates`       |  100000 | Newly visited states and intermediate T-support per local reduction |
@@ -182,23 +194,16 @@ their defaults coincide. None changes the mathematical certificate or bounds
 all cell, polynomial and matrix costs.
 
 The supplied `KazhdanLusztigCells` obeys its existing `maximumElements`
-enumeration bound. `maximumProducts` now limits **distinct requested KL
-products**, rather than requiring room for the group's entire square at
-construction. Its default remains 10000. Cached pairs and zeros certified
-by P8 in separate two-sided blocks spend no allowance. This budget is
-shared by the parent and its parabolic reducers. Zero is a valid allowance:
-cell data and units remain available, while an uncached same-block
-multiplication is rejected before its KL product is evaluated.
+enumeration bound. `maximumProducts` counts each distinct evaluated
+ordered pair, including a nonzero signed projection. Cached pairs and
+P8-incompatible pairs are free. At zero allowance, cell data and units
+remain available and the first compatible multiplication is rejected.
 
-An actual product uses the existing `basis.basis`, standard multiplication
-and sparse `basis.coordinates`; its coefficients are extracted at the
-certified a-values. Only requested leading products are retained. Nonzero
-parabolic results are cached after transport into the parent axis; certified
-zeros share an empty result.
-P8 ensures that products in different two-sided blocks vanish.
-Metadata construction still requires simple-generator cell actions,
-C′ expansions and the relevant cell partitions. Those costs are separate
-from `maximumProducts`; the option is not a bound on total CPU time.
+For other compatible products the engine multiplies the two C′ elements
+in the standard basis, recovers sparse `basis.coordinates` and extracts
+the coefficients at the certified a-values. Results are cached in the
+parent word order. The size of one such product and the cost of cell
+construction are separate from the count of requested products.
 
 ### Certified proper parabolics
 
@@ -214,8 +219,9 @@ local-to-parent generator map.
 
 This does not identify a parabolic cell with a global cell.
 `J.cell(word)` and `J.one` still require the parent's cell partition.
-For example, the following F₄ entry uses a proper B₂ parabolic without
-constructing all F₄ cells or allocating 1,327,104 possible products:
+In the F₄ example the first three queries use the proper B₂ parabolic.
+The last line requests the global unit and cells. The single allowed
+product suffices throughout.
 
 ```ts
 import { Coxeter } from 'tschevie/coxeter';
@@ -235,22 +241,56 @@ const J = new AsymptoticHeckeAlgebra(new KazhdanLusztigCells(B), { maximumProduc
 console.log(J.a([2, 1, 2]));
 console.log(J.structureConstants([2, 1, 2], [2, 1, 2])[0].coefficient.toString());
 console.log(J.structureConstants([1], [2]).length);
+console.log(
+  J.one.terms.length,
+  J.one.terms.filter((t) => t.coefficient < 0n).length,
+  J.cells.twoSidedCells.length,
+);
 ```
 
 ```text
 3
 -1
 0
+92 13 15
 ```
 
-Full F₄ cell construction remains costly. A bounded Node 24 profile of
-weights [1,1,2,2] reported 451 of 1152 generator-action rows at 42.3 seconds
-and stopped at 50 seconds before completion. The reported resident memory
-was about 245 MB. These are partial profiling measurements, not a completed
-cell calculation or a runtime guarantee. The shortcut avoids that work
-for the displayed proper-parabolic entries; it does not make full-support
-F₄ queries, global units or global cell membership cheap. Entrywise character
-invariants and vectors do not require a Weyl-group cell enumeration.
+### Full F₄ cells
+
+Write the weights in diagram order as (a,a,b,b). The
+[shared C′ recurrence](hecke.md#triangular-construction) supplies the
+simple action graph and the identity coefficients used in the minima.
+The following computations include enumeration of all 1152 words, all
+three cell partitions and the full signed unit at `maximumProducts: 0`.
+
+| (a,b) | Left cells | Right cells | Two-sided cells | Negative unit terms | Elapsed |
+| ----- | ---------: | ----------: | --------------: | ------------------: | ------: |
+| (1,1) |         72 |          72 |              11 |                   0 |  0.82 s |
+| (1,2) |         92 |          92 |              15 |                  13 |  1.04 s |
+| (2,3) |        112 |         112 |              21 |                  14 |  1.68 s |
+| (1,3) |        112 |         112 |              21 |                  32 |  1.30 s |
+
+These are individual measurements in fresh Node 24 processes after
+importing the package. Resident memory at completion ranged from 321
+to 366 MB. Costs vary with the machine and polynomial support.
+The calculation uses no table of the 1,327,104 ordered products.
+The separate bounds for H→J and rational J models still apply.
+
+There is an independent character check for each left cell Γ.
+For the generic row E let c(w,E) be its [leading character](hecke-asymptotic-modules.md#character-normalization)
+on t_w. Geck, Lemma 3.7, gives
+`sum_E c(w,E)/f_E` equal to n_w on distinguished words and zero elsewhere.
+P6 reduces this check to the 140 involutions. For the distinguished d of Γ,
+the signed projection e=n_d t_d acts on the right of J with image spanned
+by the t_x for x in Γ. Under [Lusztig's map](hecke-lusztig-map.md#sparse-computation-from-cell-quotients)
+at v=1 this left ideal affords the sign-dual quotient character.
+Indeed the map sends h to the sum of its signed distinguished columns.
+Right multiplication by e retains exactly the Γ column. Its translates
+span the ideal since the specialized map is onto, so the quotient action
+on that column identifies the whole module. In the split semisimple
+algebra over the rationals, E occurs in J e with multiplicity the rank of
+e on E, equal to its trace `n_d c(d,E)`. This gives all 25 multiplicities
+independently of the cell action computation.
 
 ## Native character endpoints and virtual vectors
 
@@ -379,10 +419,13 @@ vector in the selected pinned cases. Further tests compare the new minima
 with the independent exhaustive references. Geck's corrected Table 1
 anchors all 25 native F₄ a-values and least Schur coefficients at weights
 (1,1), (1,2), (2,3), (1,3) and their reversals; A-values use sign duality.
-Table 2 supplies independent character-family groupings checked for a-value
-consistency and degree mass. Its full word-cell partition and global F₄
-unit have not been independently recomputed here. Selected actual F₄
-leading products, generator transport and reflection vectors are checked.
+For the four displayed pairs, every left-cell character is checked by
+the signed projection formula. Summing those characters by two-sided
+cell recovers exactly the families in Geck's Table 2 with regular
+multiplicities. Tests also check the strict a-inequalities along the
+quotient order, selected F₄ products, generator transport and reflection
+vectors. These tests compare character invariants of the computed blocks.
+They do not rely on an external list of cells indexed by words.
 
 `npm run test:hecke-asymptotic-package` runs the installed public
 contracts and ESM data-isolation checks. It does not run a browser build.

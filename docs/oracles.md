@@ -5201,22 +5201,38 @@ the sign-tensor identity A_w(E)=ca_w(E tensor sign) are tested exactly.
 
 `test/hecke-asymptotic-cells.test.ts` verifies the certified cell-minimum
 method against the independent exhaustive rank-two maxima. A zero product
-allowance still permits a-values and signed units. Cross-block zeros,
-cache reuse and the shared allowance across parabolic reducers are checked.
+allowance still permits a-values and signed units. Tests check P8 zeros
+both within and between blocks, the opposite orientations of the two
+signed projections, cache reuse and the shared parabolic allowance.
 The existing complete A₂/A₃/G₂ and unequal product references remain in place.
 
 `test/hecke-asymptotic-f4.test.ts` compares all 25 native rows with Geck's
 corrected Table 1 at (1,1), (1,2), (2,3), (1,3) and reversed weights.
 It checks a-values and least Schur coefficients directly; A-values use
 sign duality. Diagram-reversal and sign permutations are fixed by full
-ordinary character vectors rather than invariant collisions. Table 2's
-published character-family partition is checked for a-value consistency
-and total degree mass. This is not a recomputation of its word-cell partition.
-Actual selected F₄ leading products are checked against the independent
-B₂ source/chamber formulas by P12, and simple-reflection virtual vectors
-against exact ordinary reflection multiplicities. Reversed generator frames
-are retained. A bounded full-cell profile was stopped before completion;
-global F₄ word cells and their full distinguished unit remain unverified here.
+ordinary character vectors. Selected parabolic leading products use the
+independent B₂ chamber formulas and P12. Simple-reflection virtual vectors
+use exact ordinary reflection multiplicities.
+
+For each of the four displayed pairs the test computes all three cell
+partitions and the signed unit on the 1152-word axis with a zero product
+allowance. Its independent reference starts from the pinned
+[`F4-unequal` table](#f₄-hecke-character-tables). It keeps separate row
+tags through cocenter reduction, substitutes the formal parameters
+v^(2a), v^(2b) and extracts the signed leading trace for each native
+character on each of the 140 involutions. Geck's Lemma 3.7 with Table 1
+recovers all distinguished labels and signs without a C′ expansion.
+
+The [signed projection argument](hecke-asymptotic.md#full-f₄-cells)
+then predicts all 25 ordinary class values of each of the 388 left-cell
+quotients across the four cases. Direct traces of the sign-dual quotient
+columns at v=1 agree. Grouping by two-sided index recovers the character
+families of Geck's Table 2 with regular multiplicities. The tests check
+the a-value of every member, each block unit, and strict inequalities
+along the two-sided quotient order. They check both global unit actions
+on a vector with every word present and the distinguished coefficients
+of two full-support products t\_(w⁻¹) t_w per weight pair by P3/P5/P13.
+No full multiplication table or external word numbering is assumed.
 
 `npm run test:hecke-asymptotic-package` checks the installed root, Hecke
 and dedicated entries, exact arithmetic, public declarations, a/A rows
@@ -5266,7 +5282,8 @@ comparisons while testing the additive sparse column API. The installed
 `test:hecke-asymptotic-package` consumer checks public types and images
 through root, Hecke and narrow entries; its load-hook consumer verifies
 that importing the new factory does not load cell engines or catalogs.
-Full F₄ cell construction or a full F₄ map was not verified here.
+The full F₄ map has no independent validation here. Its cell inputs
+are covered by the [separate F₄ comparisons](#asymptotic-hecke-checks).
 The [guide](hecke-lusztig-map.md) gives the certified domain and the separate
 computational bounds.
 

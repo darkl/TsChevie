@@ -139,16 +139,17 @@ word contracts explicit.
 `WeightedParameters.ts` validates the positive integral weight convention and
 owns both directions of the parent/normalized coefficient change. C/C′
 conversions and the D/D′ longest transport reuse those same weight scales.
-`HeckeBar.ts` computes semilinear bar
-images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
-corrections reuse the same standard multiplication kernel. Both computations
-cache only the supports they encounter.
+`HeckeBar.ts` computes semilinear bar images independently of the C′ basis.
+`KazhdanLusztigPrime.ts` shares normalized C′ columns and simple actions
+between `KazhdanLusztigBasis.ts` and the cell engine. The descending
+recurrence works on canonical words and sparse integral Laurent powers.
+Only requested supports are cached.
 `KazhdanLusztigConversions.ts` supplies the signed coefficient involution
 and sparse triangular conversions for all four bases.
 `KazhdanLusztigDual.ts` computes cached longest complements and the
 semilinear transport for the native D/D′ labels. The public polynomial facade
 extracts ordinary P(y,w) from the existing equal-weight engine.
-`hecke/cells` reuses the same coordinates for simple products.
+`hecke/cells` obtains right actions from left actions by inversion.
 `CellPreorder.ts` supplies iterative
 strongly connected components and reachability, and `KazhdanLusztigCells.ts`
 keeps enumeration, inversion and immutable public indices together.
@@ -332,8 +333,9 @@ traces are computed directly; no character provider or matrix catalog is used.
 `hecke/asymptotic/` separates the finite asymptotic-ring computation from
 indexed character data. `Structure.ts` uses certified left-cell Delta minima
 for exact a-values and signed units, and caches requested leading products.
-P8 discards separate blocks; P12 permits smaller certified standard parabolics.
-`Algebra.ts` exposes the asymptotic ring, distinguished unit and two-sided blocks.
+P8 matches left and inverse right cells for the signed projections.
+P12 permits smaller certified standard parabolics.
+`Algebra.ts` exposes the asymptotic ring, distinguished unit and indexed two-sided blocks.
 It and the parabolic reducers reuse `KazhdanLusztigCells.wordIndex` and the
 cell engine's single canonical axis instead of constructing parallel index maps;
 `Element.ts` keeps sparse integral coordinates and parent checks.

@@ -134,9 +134,9 @@ parent order, with default 100. This is a resource allowance, not a q bound
 or an extra mathematical hypothesis. It can be raised explicitly.
 The [allowance summary](hecke-asymptotic.md#computation-allowances) distinguishes
 this limit from the cell engine's enumeration bound.
-Full F₄ construction was not verified in this slice; its default rejection
-is intentional given the [measured cell cost](hecke-asymptotic.md#certified-proper-parabolics).
-Raising the allowance does not establish an independent validation of that case.
+The [F₄ cell and signed-unit checks](hecke-asymptotic.md#full-f₄-cells)
+cover the input to the map. The full F₄ map remains outside the default
+order allowance and has no independent validation here.
 
 Source images use sparse cell columns. They do not spend J's
 `maximumProducts` allowance; multiplying target images uses the existing
