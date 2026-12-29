@@ -11,11 +11,11 @@ export interface RootSubsystem {
 
 // A subsystem carries the parent's lattices. Its diagram symmetries need
 // not extend to that parent, even when the subsystem has the same rank.
-const embedded = new WeakSet<RootDatum>();
+let embedded: WeakSet<RootDatum> | undefined;
 
 /** Distinguish an actual proper embedding from a standalone paired datum. */
 export function isProperSubsystem(W: RootDatum): boolean {
-  return embedded.has(W);
+  return embedded?.has(W) === true;
 }
 
 function rootKey(root: readonly number[]): string {
@@ -133,6 +133,7 @@ export function rootSubsystem(W: RootDatum, generators: readonly number[]): Root
   }
 
   if (R.N !== W.N || isProperSubsystem(W)) {
+    embedded ??= new WeakSet<RootDatum>();
     embedded.add(R);
   }
   return Object.freeze({

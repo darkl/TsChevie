@@ -17,11 +17,11 @@ export interface TwistingsOptions {
 
 /**
  * List all lattice-preserving diagram actions on a standalone datum, fixing
- * central characters pointwise. The normalized cosets are ordered by their
- * forward simple images. Distinct conjugate diagram actions remain distinct.
+ * central characters pointwise. Use the filtered order of the diagram
+ * transversals. Distinct conjugate diagram actions remain distinct.
  * @throws RangeError for proper embedded data, exhausted stabilizer bounds
  * or over 10000 forms. Use diagramTwistings for indexed access and bounds.
- * @example twistings(coxgroup('D',4)).map(T=>T.order); // [1,2,2,3,3,2]
+ * @example twistings(coxgroup('D',4)).map(T=>T.order); // [1,2,2,3,2,3]
  */
 export function twistings(input: RootDatum): readonly RootDatumCoset[];
 

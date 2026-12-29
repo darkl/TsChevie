@@ -25,8 +25,8 @@ const d4 = [
   [0, 3, 2, 1],
   [1, 0, 2, 3],
   [1, 3, 2, 0],
-  [3, 0, 2, 1],
   [3, 1, 2, 0],
+  [3, 0, 2, 1],
 ] as const;
 const a3pair = [
   [0, 1, 2, 3, 4, 5],
@@ -43,9 +43,17 @@ it('retains all six pinned D4 orientations, but only the two integral SO8 action
   const W = coxgroup('D', 4),
     forms = twistings(W);
   expect(forms.map(simple)).toEqual(d4);
-  expect(forms.map((f) => f.order)).toEqual([1, 2, 2, 3, 3, 2]);
+  expect(forms.map((f) => f.order)).toEqual([1, 2, 2, 3, 2, 3]);
+  expect([...diagramTwistings(W).entries()].map((e) => e.label)).toEqual([
+    '()',
+    '(1,3)',
+    '(0,1)',
+    '(0,1,3)',
+    '(0,3)',
+    '(0,3,1)',
+  ]);
   expect(forms[3].frobeniusRoot(0)).toBe(3);
-  expect(forms[3].power(-1).F).toEqual(forms[4].F);
+  expect(forms[3].power(-1).F).toEqual(forms[5].F);
   expect(forms.map((f) => f.F)).toEqual(d4.map((p) => p.map((i) => identity(4)[i])));
   const S = rootdatum('spin', 8);
   expect(twistings(S).map(simple)).toEqual(d4);
@@ -124,9 +132,7 @@ it('detects simultaneous flips in a coupled A3 pair and rules out exchanging une
   const catalog = diagramTwistings(W);
   expect(catalog.size).toBe(4n);
   const transported = expected.map((p) => frame.map((i) => frame.indexOf(p[i])));
-  expect(twistings(W).map(simple)).toEqual(
-    transported.toSorted((x, y) => x.join('').localeCompare(y.join(''))),
-  );
+  expect(new Set(twistings(W).map(simple))).toEqual(new Set(transported));
   for (const [i, f] of twistings(glue).entries()) {
     const index = catalog.permutationIndex(transported[i]);
     const moved = catalog.entry(index).coset;
@@ -221,4 +227,66 @@ it('uses indexed access beyond safe counts and rejects out-of-domain and unbound
   expect(() => diagramTwistings(A).permutationIndex(Array<number>(2))).toThrow(RangeError);
   expect(() => diagramTwistings(A).indexOf([[1]])).toThrow(RangeError);
   expect(() => diagramTwistings(A).toArray(1)).toThrow(/maximumForms/);
+});
+
+it('retains the native filtered order on diagonally identified D4 centers', () => {
+  const D = coxgroup('D', 4),
+    pair = D.product(D),
+    H = intermediateGroup(pair, [0, 4], [1, 5]);
+  // S3 acts faithfully on the three nonzero center classes. Preserving
+  // the diagonal in their product forces the same action on both sides.
+  const full = diagramTwistings(pair),
+    axis = diagramTwistings(H);
+  expect(full.size).toBe(72n);
+  expect(axis.size).toBe(12n);
+  expect(axis.computation.latticeObjects).toBe(6);
+  const expected = [...full.entries()].filter((e) => {
+    const p = e.permutation;
+    return p.slice(0, 4).every((x, i) => x % 4 === p[i + 4] % 4);
+  });
+  expect([...axis.entries()].map((e) => e.label)).toEqual(expected.map((e) => e.label));
+  for (const [i, e] of expected.entries()) {
+    expect(axis.permutationIndex(e.permutation)).toBe(BigInt(i));
+    expect(axis.indexOf(axis.entry(i).coset)).toBe(BigInt(i));
+  }
+});
+
+it('recognizes the 168 linear permutations of seven binary coweight columns', () => {
+  const A = rootdatum(identity(7).map((row) => row.map((x) => 2 * x))),
+    W = intermediateGroup(A, [0, 2, 4, 6], [1, 2, 5, 6], [3, 4, 5, 6]),
+    axis = diagramTwistings(W);
+  // The binary row code has the seven nonzero vectors of F2^3 as
+  // columns. A coordinate permutation preserves it precisely when
+  // induced by an invertible change of the three rows.
+  const expected = new Set<string>();
+  for (let a = 1; a <= 7; a++) {
+    for (let b = 1; b <= 7; b++) {
+      for (let c = 1; c <= 7; c++) {
+        const images = [a, b, a ^ b, c, a ^ c, b ^ c, a ^ b ^ c];
+        if (!images.includes(0)) {
+          expected.add(images.map((x) => x - 1).join(','));
+        }
+      }
+    }
+  }
+  expect(expected.size).toBe(168);
+  expect(axis.size).toBe(168n);
+  expect(axis.computation.latticeObjects).toBe(30);
+  expect(new Set([...axis.entries()].map((e) => e.permutation.join(',')))).toEqual(expected);
+  expect(() => diagramTwistings(W, { maximumObjects: 29 })).toThrow(/maximumObjects/);
+});
+
+it('certifies long component cycles above the standalone order-search bound with a fixed torus', () => {
+  const W = rootdatum(identity(28).map((r) => r.map((x) => 2 * x))).product(torus(1)),
+    axis = diagramTwistings(W);
+  const permutation: number[] = [];
+  for (const n of [2, 3, 5, 7, 11]) {
+    const start = permutation.length;
+    permutation.push(...Array.from({ length: n }, (_, i) => start + ((i + 1) % n)));
+  }
+  const e = axis.entry(axis.permutationIndex(permutation));
+  expect(e.order).toBe(2310n);
+  expect(e.coset.orderBigInt).toBe(2310n);
+  expect(e.coset.power(2310).F).toEqual(identity(29));
+  expect(axis.indexOf(e.coset.F)).toBe(e.index);
 });

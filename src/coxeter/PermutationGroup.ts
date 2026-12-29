@@ -93,7 +93,8 @@ export function schreierStabilizer<Key>(
   return { orbit, generators: [...next.values()] };
 }
 
-function pointStabilizer(
+/** The next subgroup on an ordered point base, with its representatives. */
+export function pointStabilizer(
   degree: number,
   point: number,
   generators: readonly Permutation[],
@@ -135,70 +136,4 @@ export function generatedPermutationOrder(
     throw new Error('The supplied points failed to be a faithful permutation base');
   }
   return order;
-}
-
-/** Random access to a permutation group in lexicographic order of its images. */
-export interface PermutationIndex {
-  readonly size: bigint;
-  at(index: bigint): Permutation;
-  indexOf(p: Permutation): bigint;
-}
-
-/** Use the natural ordered point base. If the earlier images determine a
- * right coset H t, the next possible images are the t-images of the orbit
- * under H. Each choice has the same number of completions, by orbit-stabilizer. */
-export function indexPermutationGroup(
-  degree: number,
-  input: readonly Permutation[],
-  work: PermutationGroupWork,
-): PermutationIndex {
-  const levels: Stabilizer<number>['orbit'][] = [];
-  let generators = input,
-    size = 1n;
-  for (let i = 0; i < degree && generators.length !== 0; i++) {
-    const step = pointStabilizer(degree, i, generators, work);
-    levels.push(step.orbit);
-    size *= BigInt(step.orbit.size);
-    generators = step.generators;
-  }
-  function locate(query: bigint | Permutation): { index: bigint; permutation: Permutation } {
-    let width = size,
-      index = 0n,
-      t = permutationIdentity(degree);
-    for (const [i, orbit] of levels.entries()) {
-      width /= BigInt(orbit.size);
-      const choices = [...orbit.keys()].sort((a, b) => t[a] - t[b]);
-      let digit: number;
-      if (typeof query === 'bigint') {
-        digit = Number((query - index) / width);
-      } else {
-        digit = choices.findIndex((x) => t[x] === query[i]);
-      }
-      const u = orbit.get(choices[digit]);
-      if (u === undefined) {
-        throw new RangeError('The supplied permutation is outside the indexed group');
-      }
-      index += BigInt(digit) * width;
-      t = composePermutation(u, t);
-    }
-    if (
-      typeof query !== 'bigint' &&
-      (query.length !== degree || t.some((x, i) => x !== query[i]))
-    ) {
-      throw new RangeError('The supplied permutation is outside the indexed group');
-    }
-    return { index, permutation: Object.freeze(t) };
-  }
-  return {
-    size,
-    at(index: bigint): Permutation {
-      if (index < 0n || index >= size) {
-        throw new RangeError('Permutation index out of range');
-      }
-      return locate(index).permutation;
-    },
-    indexOf(p: Permutation): bigint {
-      return locate(p).index;
-    },
-  };
 }

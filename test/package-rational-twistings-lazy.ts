@@ -7,7 +7,13 @@ const loaded = new Set<string>(),
       return next(url, context);
     },
   });
-const { rootdatum, rationalTwistings } = await import('tschevie/rootdata');
+const { rootdatum, rationalTwistings, diagramTwistings, twistings } = await import(
+  'tschevie/rootdata'
+);
+const spin = diagramTwistings(rootdatum('spin', 8));
+assert.equal(spin.size, 6n);
+assert.equal(spin.indexOf(spin.entry(3).coset.power(-1)), 5n);
+assert.equal(twistings(rootdatum('so', 8)).length, 2);
 assert(![...loaded].some((p) => p.includes('/rootdata/twistings/Construction.js')));
 assert.deepEqual(
   [...loaded].filter((p) => p.includes('/hecke/')),

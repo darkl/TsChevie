@@ -10,16 +10,16 @@ import {
   type Matrix,
 } from '../../algebra/Matrix.js';
 import { integer } from '../../algebra/Rational.js';
+import type { CartanComponent } from '../../coxeter/CartanFamilies.js';
 import { permutationLimits, resourceBound } from '../../coxeter/Computation.js';
 import type { Permutation } from '../../coxeter/Coxeter.js';
 import { checkOptions, snapshotIndices } from '../../coxeter/Inputs.js';
 import {
-  indexPermutationGroup,
   permutationIdentity,
   PermutationGroupWork,
   schreierStabilizer,
-  type PermutationIndex,
 } from '../../coxeter/PermutationGroup.js';
+import { indexPermutationGroup, type PermutationIndex } from '../../coxeter/PermutationIndex.js';
 import { permutationCycles, permutationOrder } from '../../coxeter/WeylEnumeration.js';
 import { fixesCentralCharacters, rootRowPermutation } from '../RootActions.js';
 import { RootDatum } from '../RootDatum.js';
@@ -36,7 +36,7 @@ export interface DiagramTwistingOptions {
 
 /** A based diagram action, with central characters fixed pointwise. */
 export interface DiagramTwisting {
-  /** Zero-based position in lexicographic order of the simple images. */
+  /** Zero-based position in the filtered diagram transversal order. */
   readonly index: bigint;
   /** Disjoint cycles on zero-based simple roots, with () for the identity. */
   readonly label: string;
@@ -79,7 +79,7 @@ export interface DiagramTwistings {
  * of like components. The canonical Cartan frames include the B2/C2 reversal. */
 function graphGenerators(W: RootDatum): Permutation[] {
   const generators: Permutation[] = [],
-    last = new Map<string, readonly number[]>();
+    blocks = new Map<string, CartanComponent[]>();
   function swap(a: readonly number[], b: readonly number[]): void {
     const p = permutationIdentity(W.semisimpleRank);
     for (const [i, x] of a.entries()) {
@@ -88,14 +88,19 @@ function graphGenerators(W: RootDatum): Permutation[] {
     }
     generators.push(p);
   }
-  for (const { type, indices: J } of W.components) {
-    const n = J.length,
-      key = type + n,
-      previous = last.get(key);
-    last.set(key, J);
-    if (previous !== undefined) {
-      swap(previous, J);
-    } else if (type === 'A' && n > 1) {
+  for (const component of W.components) {
+    const key = component.type + component.indices.length;
+    const group = blocks.get(key) ?? [];
+    group.push(component);
+    blocks.set(key, group);
+  }
+  for (const group of blocks.values()) {
+    for (let i = 1; i < group.length; i++) {
+      swap(group[i - 1].indices, group[i].indices);
+    }
+    const { type, indices: J } = group[0],
+      n = J.length;
+    if (type === 'A' && n > 1) {
       const half = Math.floor(n / 2);
       swap(J.slice(0, half), J.slice(-half).reverse());
     } else if (type === 'D') {
@@ -123,7 +128,7 @@ function latticeStabilizer(
   const n = W.semisimpleRank,
     generators = graphGenerators(W);
   if (generators.length === 0) {
-    return { index: indexPermutationGroup(n, [], work), objects: 1 };
+    return { index: indexPermutationGroup(n, [], undefined, work), objects: 1 };
   }
   const y = toBig(transpose([...W.simpleroots, ...W.centralCharacters.basis]));
   function lattice(p: Permutation): string {
@@ -147,8 +152,12 @@ function latticeStabilizer(
     (_x, _g, path) => lattice(path),
     (size) => work.checkOrbit(size),
   );
+  let subgroup: readonly Permutation[] | undefined;
+  if (stabilizer.orbit.size > 1) {
+    subgroup = stabilizer.generators;
+  }
   return {
-    index: indexPermutationGroup(n, stabilizer.generators, work),
+    index: indexPermutationGroup(n, generators, subgroup, work),
     objects: stabilizer.orbit.size,
   };
 }

@@ -168,12 +168,12 @@ export function diagramMatrix(W: RootDatum, permutation: readonly number[]): num
   if (
     permutation.length !== n ||
     new Set(permutation).size !== n ||
-    permutation.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= n)
+    Array.from(permutation).some((i) => !Number.isSafeInteger(i) || i < 0 || i >= n)
   ) {
     throw new RangeError('Expected a permutation of the simple roots');
   }
 
-  if (n === 0) {
+  if (permutation.every((image, i) => image === i)) {
     return identity(W.rank);
   }
 

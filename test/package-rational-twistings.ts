@@ -3,6 +3,37 @@ import * as root from 'tschevie';
 import * as data from 'tschevie/rootdata';
 
 assert.equal(root.rationalTwistings, data.rationalTwistings);
+assert.equal(root.twistings, data.twistings);
+assert.equal(root.diagramTwistings, data.diagramTwistings);
+const D = data.coxgroup('D', 4),
+  SO = root.rootdatum('so', 8),
+  settings: root.DiagramTwistingOptions = { maximumObjects: 6 },
+  axis: data.DiagramTwistings = root.diagramTwistings(D, settings),
+  triality: data.DiagramTwisting = axis.entry(3n),
+  list: readonly data.RootDatumCoset[] = root.twistings(D),
+  embedded: readonly root.RootDatumSubcoset[] = data.twistings(SO, [2]);
+assert.equal(embedded[0].parent.W, SO);
+assert.deepEqual(
+  list.map((f) => f.order),
+  [1, 2, 2, 3, 2, 3],
+);
+assert.deepEqual(
+  data.twistings(SO).map((f) => f.order),
+  [1, 2],
+);
+assert.equal(triality.label, '(0,1,3)');
+assert.equal(axis.indexOf(triality.coset.power(-1)), 5n);
+assert.equal(axis.indexOf(list[4].F), 4n);
+assert.equal(axis.permutationIndex([3, 0, 2, 1]), 5n);
+assert.throws(() => data.diagramTwistings(SO).permutationIndex(triality.permutation), RangeError);
+const C = await root.weylCosetCharacters(triality.coset);
+assert.equal(C.extension(10).trace([]), 1n);
+assert.equal(C.extension(10).preferredLabels[0].family, '3D4');
+const coupled = root.intermediateGroup(D.product(D), [0, 4], [1, 5]);
+assert.equal(data.diagramTwistings(coupled).size, 12n);
+console.log(
+  'Installed diagram actions, triality character, coupled lattices and both overloads passed',
+);
 const options: data.RationalTwistingsOptions = { maximumQuotientElements: 2n },
   T: data.RationalTwistings = await data.rationalTwistings(
     data.rootdatum('gl', 4),
