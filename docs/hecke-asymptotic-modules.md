@@ -175,9 +175,11 @@ the parent-order, leading-product and linear-system budgets.
 The rational inverse has quadratic storage and cubic arithmetic cost;
 the entry allowance does not bound all intermediate memory or cell costs.
 Full ambient cells and signed units are still needed for the model.
-The [F₄ cell checks](hecke-asymptotic.md#full-f₄-cells) verify those inputs.
-The full F₄ solve and its J models are outside the default allowances
-and have not been independently validated.
+The [F₄ cell checks](hecke-asymptotic.md#full-f₄-cells) and
+[map comparisons](hecke-lusztig-map.md#validation) verify those inputs.
+The full F₄ solve would have 1,327,104 matrix entries and exceeds the
+default allowance. That solve and its rational J models have not been
+independently validated.
 Arbitrary connected unequal B_n remains outside the certificate.
 The existing indexed leading-vector API remains useful for larger
 character computations without constructing this bounded J facade.

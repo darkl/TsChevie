@@ -1973,18 +1973,28 @@ The explicit `cprime-dagger` label preserves that distinction.
 P4 and P9 show that the defining a-filter retains precisely the left
 cell of d among the possible targets of `c_x c_d`. The implementation
 therefore takes the signed distinguished source column of each existing
-sign-dual cell quotient. This reuses exact KL actions; it is not a new
-KL recursion or an appeal to stability of the cell span.
+sign-dual cell quotient. Every such column can be evaluated by
+[shortening the multiplier](hecke-cells.md#canonical-basis-columns)
+using simple C′ actions. P8 ensures that the same projection retains
+all possible leading terms of a J product. P15, with the leading
+coefficient taken in the right variable, makes the left cell action
+commute with right multiplication in J.
 The [guide](hecke-lusztig-map.md#sparse-computation-from-cell-quotients)
 gives the projection argument, parameter conversion and rank-one anchor.
 
 The tests independently assemble the full h-coefficients from previously
 exported literal pinned Chevie.jl KL expansions and regular generator actions.
-They apply the published n_d/a formula, independently of the sparse
-cell-column implementation. This is a mathematical extension of the existing
-asymptotic facade, not a claim that a direct pinned Chevie.jl phi API was
-ported. The [oracle inventory](oracles.md#lusztig-homomorphism-checks) states
-the exact comparisons and separates the F₄ cell tests from full map validation.
+They apply the published signed formula with its a-value filter
+independently of the quotient implementation. The map implements
+Lusztig's theorem directly. The [oracle inventory](oracles.md#lusztig-homomorphism-checks)
+states the exact comparisons.
+
+In F₄ the comparison with the ordered class table uses Geck, §3
+(Tits deformation, citing Geck and Pfeiffer, _Characters of Finite
+Coxeter Groups and Iwahori–Hecke Algebras_, Theorem 8.1.7),
+the leading-character formula below, and the [pinned generic
+traces](oracles.md#f₄-hecke-character-tables). The comparison does not
+require a matrix model for each irreducible J character.
 
 ### J characters and rational models
 

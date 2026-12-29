@@ -83,15 +83,18 @@ back by dagger gives its existing sign-dual convention. Consequently
 where a coordinate at z is identified with the ring basis element t_z.
 This is the defining formula above, not a separate approximation to it.
 The implementation applies only the distinguished source column in each
-quotient. Cells now expose the same exact
-[sparse column interface](hecke-cells.md#sparse-columns) as the indexed
-representation providers. Generator matrices remain available on request.
+quotient. Written products and general input sums use the existing
+[sparse column interface](hecke-cells.md#sparse-columns).
 
 The generator shift is `(a_s+b_s)I−M_s` for either ambient root pair.
 It preserves standard/normalized parameters and transported generator frames.
-Source cell actions and the existing C/C′ machinery are reused.
-The Laurent target shares J's integral structure constants and its
-leading-product budget.
+Canonical inputs use the [projected recurrence](hecke-cells.md#canonical-basis-columns)
+directly. For `cprime-dagger` the two daggers cancel, leaving the ordinary
+C′ action. For `cprime` the quotient action is sign-dual. For `c` the
+extra factor is the parity sign of the reduced length. These images
+require no ambient standard-basis expansion. Target multiplication uses
+the projected recurrence with the right factor as source and extracts
+the leading coefficients allowed by P8.
 
 ## Public operations
 
@@ -118,6 +121,54 @@ arithmetic. Scalars multiply the full signed unit. Coordinates require
 the same parent J; coefficients involving another variable are rejected.
 No additional polynomial denominators or parameter evaluations are introduced.
 
+## Full F₄ example
+
+The following uses weights (1,1,2,2) and the global signed unit.
+The distinguished word (2,1,2) has coefficient −1. Generator 1 is a left
+ascent there and generator 2 is a descent. Their image coordinates retain
+the sign and the ordered quadratic roots. The braid comparison multiplies
+actual elements of the Laurent extension of J.
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie/hecke/algebra';
+import { KazhdanLusztigCells } from 'tschevie/hecke';
+import {
+  KazhdanLusztigBasis,
+  AsymptoticHeckeAlgebra,
+  lusztigHomomorphism,
+} from 'tschevie/hecke/asymptotic';
+
+const v = P.variable('v');
+const weights = [1, 1, 2, 2];
+const H = new HeckeAlgebra(
+  new Coxeter('F', 4),
+  weights.map((d) => [v.pow(2 * d), -1] as const),
+);
+const cells = new KazhdanLusztigCells(new KazhdanLusztigBasis(H, weights));
+const J = new AsymptoticHeckeAlgebra(cells, { maximumProducts: 4096 });
+const phi = lusztigHomomorphism(J, { maximumElements: 1152 });
+const d = [2, 1, 2];
+const s = phi.generatorImage(1),
+  t = phi.generatorImage(2);
+console.log(
+  phi.one.coefficient(d).toString(),
+  s.coefficient(d).toString(),
+  t.coefficient(d).toString(),
+);
+console.log(t.sub(v.pow(4)).mul(t.add(1)).isZero);
+console.log(s.mul(t).mul(s).mul(t).equals(t.mul(s).mul(t).mul(s)));
+const longest = cells.words[cells.words.length - 1];
+console.log(phi.basisImage(longest, 'cprime-dagger').terms.length);
+```
+
+```text
+-1 -v^2 1
+true
+true
+1
+```
+
 ## Domain and computation bounds
 
 The map uses the same certified P1–P15 domains as J: finite crystallographic
@@ -134,14 +185,22 @@ parent order, with default 100. This is a resource allowance, not a q bound
 or an extra mathematical hypothesis. It can be raised explicitly.
 The [allowance summary](hecke-asymptotic.md#computation-allowances) distinguishes
 this limit from the cell engine's enumeration bound.
-The [F₄ cell and signed-unit checks](hecke-asymptotic.md#full-f₄-cells)
-cover the input to the map. The full F₄ map remains outside the default
-order allowance and has no independent validation here.
+For F₄ set `maximumElements: 1152`. Construction of the
+[cells and signed unit](hecke-asymptotic.md#full-f₄-cells) is lazy.
+
+In one fresh Node 24 process the four generator images for this algebra
+had 150, 136, 164 and 144 terms in node order. After building the
+cells and unit, the four images took 23 ms and the quadratic and braid
+checks took 364 ms. The C′ and dagger C′ images of the longest element took
+165 ms together. These are individual measurements for weights (1,1,2,2).
 
 Source images use sparse cell columns. They do not spend J's
 `maximumProducts` allowance; multiplying target images uses the existing
 leading-product allowance. Cell construction and polynomial support remain
-separate costs. No total runtime guarantee is inferred from either bound.
+separate costs. Basis images are cached as requested. In particular,
+requesting every image may use much more memory than the generator set.
+The dual labels `d` and `dprime` still use their general basis expansions.
+No total runtime guarantee is inferred from either bound.
 
 The result is a homomorphism over the Laurent ring. This API does not
 assert invertibility or irreducibility after a singular specialization.
@@ -150,6 +209,38 @@ use the map at v=1 and record actual ordinary specializations. A generic
 inverse map and the right-hand variant of Lusztig's formula remain separate work.
 
 ## Validation
+
+The full F₄ tests use the equal wall (1,1), the wall (1,2) and the
+open-chamber examples (2,3) and (1,3), each with generator weights
+(a,a,b,b). Every case checks all four quadratic and six pair relations,
+including commuting pairs, with a 4096-product allowance. The signed
+columns are also checked on one basis vector in every left cell.
+
+To see the latter identity, let $A_s$ act on J by the direct sum of
+the C′ left-cell quotient matrices. In P15 restrict to a fixed a-value.
+P4 forces every contributing intermediate term to have that same
+a-value. Taking the leading coefficient in the right multiplication
+variable then says that $A_s$ commutes with right J multiplication.
+Consequently $A_s(t_y)=A_s(1_J)t_y=\phi((C'_s)^\dagger)t_y$.
+In the standard realization, with $d=L(s)$, this gives
+
+$$
+\phi(T_s)t_y=v^{2d}t_y-v^d A_s(t_y).
+$$
+
+The longest element gives a second check. Its C′ element is the
+trivial symmetrizer $v^{-L(w_0)}\sum_w T_w$. Hence its image has just
+the identity coordinate, with value $\sum_w v^{2L(w)-L(w_0)}$.
+Dagger gives the sign symmetrizer with that coefficient at $w_0$.
+The two singleton supports and their exact factors are tested separately.
+
+Finally each native J leading trace is applied to the image of each
+of the 25 ordered minimal class lifts. [Tits deformation](https://arxiv.org/abs/0711.2522v4)
+as stated at the beginning of Geck's §3 identifies
+the pullback with the generic character having the same specialization
+under the isomorphism at v=1. The resulting 625 Laurent polynomials
+per weight pair agree with the pinned Chevie.jl table. This checks the
+map independently of a rational matrix realization of J.
 
 The [oracle inventory](oracles.md#lusztig-homomorphism-checks) distinguishes
 published normalization, pinned literal KL actions and independent full

@@ -199,11 +199,14 @@ ordered pair, including a nonzero signed projection. Cached pairs and
 P8-incompatible pairs are free. At zero allowance, cell data and units
 remain available and the first compatible multiplication is rejected.
 
-For other compatible products the engine multiplies the two C′ elements
-in the standard basis, recovers sparse `basis.coordinates` and extracts
-the coefficients at the certified a-values. Results are cached in the
-parent word order. The size of one such product and the cost of cell
-construction are separate from the count of requested products.
+For other compatible products the engine uses
+[`leftCellPrimeAction(x, y)`](hecke-cells.md#canonical-basis-columns).
+By P8 all leading outputs belong to the left cell of y. The quotient
+retains the entire Laurent coefficient there, so extracting the power
+at the certified a-value gives the same integer as the ambient product.
+Only requested leading products are cached, in parent word order.
+The work needed for one column and for cell construction is separate
+from the count of requested products.
 
 ### Certified proper parabolics
 
@@ -274,7 +277,9 @@ These are individual measurements in fresh Node 24 processes after
 importing the package. Resident memory at completion ranged from 321
 to 366 MB. Costs vary with the machine and polynomial support.
 The calculation uses no table of the 1,327,104 ordered products.
-The separate bounds for H→J and rational J models still apply.
+The [full F₄ homomorphism](hecke-lusztig-map.md#full-f₄-example)
+uses these cells with an explicit parent-order allowance. Rational J
+models have a separate linear-system bound.
 
 There is an independent character check for each left cell Γ.
 For the generic row E let c(w,E) be its [leading character](hecke-asymptotic-modules.md#character-normalization)

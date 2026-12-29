@@ -5282,10 +5282,31 @@ comparisons while testing the additive sparse column API. The installed
 `test:hecke-asymptotic-package` consumer checks public types and images
 through root, Hecke and narrow entries; its load-hook consumer verifies
 that importing the new factory does not load cell engines or catalogs.
-The full F₄ map has no independent validation here. Its cell inputs
-are covered by the [separate F₄ comparisons](#asymptotic-hecke-checks).
+The installed F₄ consumer checks the negative (2,1,2) term, the
+length-four braid, a quadratic relation and the longest dagger image.
 The [guide](hecke-lusztig-map.md) gives the certified domain and the separate
 computational bounds.
+
+The [F₄ cell comparisons](#asymptotic-hecke-checks) and the full map tests
+share each ambient cell index. `test/fixtures/F4LusztigReference.ts`
+computes leading traces from the pinned two-variable table using the
+published a-values. To trace an image, it keeps words whose left cell
+also contains the inverse word. All other words lie between distinct
+orthogonal distinguished idempotents and have trace zero by cyclicity.
+Applying these linear forms to all 25 ordered class images recovers the
+entire generic character table, checked coefficient by coefficient at
+each of (1,1), (1,2), (2,3) and (1,3). These 2500 comparisons use the
+same generic source for leading traces and expected values. The map and
+its J product code use no character data.
+
+Additional tests multiply the Laurent target images to check each
+quadratic and braid relation. P15 compares generator multiplication
+at a chosen column of each left cell against the simple action projected
+from the parent. Other checks cover the full-support (0,2,1,2,3) product,
+the two longest symmetrizers and the change to a reversed, normalized
+F₄ frame on the (1,2) wall. The rank-two tests also check every projected
+C′ column against pinned regular products in A₂ and unequal B₂ and G₂.
+No dense F₄ rational J solve enters these tests.
 
 ## Asymptotic characters and representations
 

@@ -31,7 +31,7 @@ Jordan class of a finite reductive group.
 | `character(LeftCell)` and representations        | [Left-cell quotient columns, matrices, traces and exact decompositions](hecke-cells.md)                                                   | Same finite enumeration and weight domain as the cells                                                                  |
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)                                          | Unequal-weight cell graphs retain Laurent edges                                                                         |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)                                  | Equal weights or positive rank-two/F₄ factors, with [full F₄ cells and signed units](hecke-asymptotic.md#full-f₄-cells) |
-| Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                                                           | Same certified J domain; full parent cells and a separate computational order allowance                                 |
+| Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                                                           | Same certified J domain, with [full F₄ checks](hecke-lusztig-map.md#full-f₄-example) at `maximumElements: 1152`         |
 | `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                                                           | Leading traces and bounded phi_1 inversion; same certificates and existing generic-model domains                        |
 
 The source comparisons and focused checks linked from the guides verify the
@@ -204,8 +204,9 @@ remain outside this domain.
    for character values and models requiring roots outside the Laurent ring.
 2. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
    Characters and indexed models now use the existing leading vectors and
-   bounded phi_1 inversion. Full F₄ word cells and signed units are verified
-   at representative weights. The full F₄ map and J models still need validation.
+   bounded phi_1 inversion. The [F₄ map checks](hecke-lusztig-map.md#validation)
+   cover representative weights. Scalable rational F₄ J models and their
+   validation remain open.
    Other higher-rank unequal cases still need certificates. Generic phi inversion,
    its right-hand variant and more scalable balanced models are separate work.
    No arbitrary unequal B_n claim is made.

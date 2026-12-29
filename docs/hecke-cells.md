@@ -198,3 +198,33 @@ only when requested by `generator` or `matrix`.
 The [Lusztig map](hecke-lusztig-map.md) uses the distinguished column of
 each sign-dual quotient. The quotient is still an H-representation;
 it is distinct from a representation or character table of J.
+
+## Canonical basis columns
+
+`cells.leftCellPrimeAction(x, y)` gives the action of $C'_x$ on the class
+of $C'_y$ in its left-cell quotient. Both arguments are reduced group
+labels. The frozen terms carry target words in the parent enumeration order
+and exact Laurent coefficients. The default convention `cprime` retains
+precisely $h_{x,y,z}$ with $z$ in the left cell of $y$.
+`cells.leftCellPrimeAction(x, y, 'sign-dual')` applies $(C'_x)^\dagger$
+to that same source column.
+
+For a reduced expression $x=su$, the [simple action](hecke.md#triangular-construction)
+gives $C'_s C'_u=C'_x+\sum_z m_z C'_z$, with all $z$ shorter than $x$.
+Write $A_x$ for the desired quotient operator. Its source column follows from
+
+$$
+A_x e_y=A_s(A_u e_y)-\sum_z m_z A_z e_y.
+$$
+
+The identity acts as the identity matrix. This recurrence terminates by
+length and uses only sparse columns. Terms strictly below the source cell
+remain in the lower left ideal under further multiplication, so projection
+at every step gives the same result as projection of the full product.
+For the sign-dual convention replace each simple operator by
+$(v^{L(s)}+v^{-L(s)})I-A_s$. Dagger fixes all $m_z$.
+
+Each call remembers the shorter columns it visits for this source and
+discards them on return. Simple actions and the decomposition at the
+first letter are reused across calls. No asymptotic algebra hypotheses
+are needed for this quotient calculation.

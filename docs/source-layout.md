@@ -156,6 +156,9 @@ keeps enumeration, inversion and immutable public indices together.
 `CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.
 `CellRepresentation.ts` takes the within-cell blocks of the cached left
 actions and handles the two generator conventions.
+`PrimeCellColumns.ts` applies the C′ shortening recurrence within a
+left-cell quotient. It shares integral Laurent arithmetic with
+`KazhdanLusztigPrime.ts` and keeps intermediate columns local to a call.
 `hecke/representation` shares the matrix product and trace code across
 [left cells](hecke-cells.md), [W-graphs](hecke-wgraphs.md) and
 [indexed models](hecke-representations.md). `Dispatcher.ts` selects
@@ -334,6 +337,7 @@ traces are computed directly; no character provider or matrix catalog is used.
 indexed character data. `Structure.ts` uses certified left-cell Delta minima
 for exact a-values and signed units, and caches requested leading products.
 P8 matches left and inverse right cells for the signed projections.
+The other products use the leading terms of `leftCellPrimeAction`.
 P12 permits smaller certified standard parabolics.
 `Algebra.ts` exposes the asymptotic ring, distinguished unit and indexed two-sided blocks.
 It and the parabolic reducers reuse `KazhdanLusztigCells.wordIndex` and the
@@ -342,8 +346,9 @@ cell engine's single canonical axis instead of constructing parallel index maps;
 `LaurentElement.ts` extends those coordinates to the fixed weighted Laurent
 ring; `SparseTerms.ts` shares normalization and bilinear multiplication with
 the integral elements. `LusztigHomomorphism.ts` uses signed distinguished
-columns of the existing sign-dual cell quotients. It imports no character
-catalogs and has a separate full-parent order allowance.
+columns of the existing sign-dual cell quotients. Canonical images use
+the same projected columns as J products with all Laurent coefficients.
+The map imports no character catalogs and has its own parent-order allowance.
 Cell columns and tableau models share `representation/TableauAction.ts`;
 dense matrices are constructed only on request.
 `modules/Table.ts` transposes the same normalized leading-trace extraction
