@@ -4956,10 +4956,17 @@ and existing connected providers. They do not use a new Julia product fixture.
   squares. An inflated dihedral character on D₈ × C₂ rules out a proposed
   square via an exterior-square multiplicity. The rotation pairs in the
   dihedral group of order 14 admit both orientations of one three-cycle.
+- `test/ordinary-cyclic-restriction.test.ts` checks both ATLAS A₅ rotation
+  classes and compares the two diagonal eigenvalues on C₁₂ in C₁₂ ⋊ C₂
+  with an independent direct Fourier sum. Separate cases use a third
+  root represented in the field of 15th roots, ambiguous C₁₆ labels,
+  undetermined and inconsistent squares on D₈ × C₂ and a character of
+  degree 2⁸⁴. See [cyclic restriction](cyclic-restriction.md) for conventions.
 - After `npm run build`, `npm run test:characters-package` checks the
-  installed C₃ to C₆ branching, C₆ prime powers and declarations. It checks
-  size limits and module isolation with each search separately and together
-  through the root and `tschevie/characters` imports.
+  installed C₃ to C₆ branching, the induced spectrum, C₆ prime powers
+  and declarations. It checks size limits and module isolation for cyclic
+  restriction and both searches through the root and `tschevie/characters`
+  imports.
 
 ## Ordinary Weyl class-function checks
 

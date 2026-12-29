@@ -249,6 +249,10 @@ and complete candidates. `MapSearch.ts` shares the bounded traversal,
 image constraints and power propagation between `FusionSearch.ts` and
 `PowerSearch.ts`. `PrimeCharacters.ts` tests kernels, cyclotomic
 congruences and the cyclic eigenspaces of tensor powers.
+`CyclicRestriction.ts` follows powers of one generator and resolves
+the Galois translates of divisor traces. `CyclicSpectrum.ts` computes
+their [Fourier transform](cyclic-restriction.md#exact-fourier-inversion)
+by grouping the terms in Ramanujan sums.
 See [supplied ordinary tables](character-tables.md) for the public API.
 
 ## Ordinary Weyl class functions

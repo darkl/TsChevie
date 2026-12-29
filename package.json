@@ -126,6 +126,7 @@
     "docs/mixed-classes.md",
     "docs/torus-intersection.md",
     "docs/character-tables.md",
+    "docs/cyclic-restriction.md",
     "docs/weyl-characters.md",
     "docs/weyl-fusion.md",
     "docs/weyl-word-fusion.md",

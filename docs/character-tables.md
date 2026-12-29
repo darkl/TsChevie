@@ -5,6 +5,8 @@ irreducible character values of a finite group. The synchronous
 `tschevie/characters` entry contains the table operations and exact arithmetic.
 It loads no group or character catalogs. The package root exposes the same API.
 For computation from a Cartan diagram, see [ordinary Weyl tables](weyl-characters.md).
+For the action of a single element, see [cyclic restriction and eigenvalue
+multiplicities](cyclic-restriction.md).
 
 ## Class and character axes
 
@@ -264,6 +266,11 @@ It returns `undefined` on ties and missing nonunit powers. `power` and
 `powerMap` throw on undetermined entries. Use the separate
 [prime power search](#searching-for-prime-power-maps) to test possible
 completions without changing the table.
+
+[`ordinaryCyclicRestriction`](cyclic-restriction.md) composes supplied
+maps on one cyclic subgroup and uses Galois conjugation to recover the
+restricted character. This can determine eigenvalue multiplicities even
+when some class labels remain ambiguous.
 
 Fusion compares all exponents supplied on either table, inversion and
 generators of the unit actions visible on the character values. All

@@ -126,6 +126,10 @@ of the completeness of either character axis and gives no embedding certificate.
 uses the GAP3 [`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878)
 convention of one prime exponent at a time. Whole maps keep the original
 labels. Only completed, consistent searches can report forced entries.
+[`ordinaryCyclicRestriction`](cyclic-restriction.md) composes supplied
+maps on one cyclic subgroup. It preserves the `char_powers_class` trace
+order and computes the counts of the roots in `eigen` by exact Fourier
+inversion. Missing traces remain explicit.
 
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
@@ -226,20 +230,29 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Compose known powers for cyclic restriction on supplied tables, following
-   Chevie.jl [`power` and `char_powers_class`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1295-L1325).
-   Recover exact eigenvalue multiplicities where the character values are
-   determined. Keep unresolved powers explicit and bound dense output.
-2. Extend coefficient fields for Schur elements at nonmonomial roots and
+1. Use the cyclic traces and indexed type A character values to implement
+   Chevie.jl [`schur_functor`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1327-L1368),
+   including symmetric and exterior powers. Only the powers occurring in
+   the character formula need determined traces.
+2. Prioritize practical E₇ and E₈ left-cell recognition. Start with star
+   operations and generalized τ-invariants, checking the exact hypotheses
+   for comparison with representative cells. Relative KL polynomials,
+   constructible characters and involution models are related targets.
+   An independent reference is Meinolf Geck's
+   [PyCox 1.6180](https://github.com/geckmf/PyCox/blob/750a004cbc6090ff43676397b15f77e64a0a1215/chv1r6180.py#L15273-L15694)
+   and the [published algorithms](https://doi.org/10.1112/S1461157012001064).
+   The [PyCox source](https://github.com/geckmf/PyCox/blob/750a004cbc6090ff43676397b15f77e64a0a1215/chv1r6180.py#L1-L17)
+   is GPL-3.0-or-later. This inventory uses it for comparison only.
+3. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
-3. Extend [J computation](hecke-asymptotic-modules.md) to additional
+4. Extend [J computation](hecke-asymptotic-modules.md) to additional
    unequal-parameter domains when the required certificates are available.
    Arbitrary unequal B_n remains outside the present certificate.
    The generic inverse of phi, the right-hand variant of the map and
    balanced generic models are separate from the rational actions at v=1.
 
 Wider reflection-group domains require their own group and coefficient
-providers. Noncrystallographic table coverage remains open.
+providers. Noncrystallographic coverage for H₃, H₄ and I₂(m) remains open.
 
 The finite reductive ordinary milestone retains its
 [coverage caveats](ordinary-coverage.md). These provider tasks do not
