@@ -2,7 +2,7 @@ import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.j
 import type { Rational } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
-import { twistings } from '../../../../../rootdata/Twistings.js';
+import { embeddedTwistings } from '../../../../../rootdata/Twistings.js';
 import { unipotentCharacters } from '../../../../UnipotentCharacters.js';
 import { greenTable } from '../../../../green/ValueTables.js';
 import { integralTypeAPolynomial } from '../../../../type-a/TypeAFactorization.js';
@@ -39,7 +39,7 @@ function principalValues(
   const W = trialityCharacterData();
   const sums = W.characters.map(() => LaurentPolynomial.of(0));
   const seen = new Set<number>();
-  for (const T of twistings(data.coset, [])) {
+  for (const T of embeddedTwistings(data.coset, [])) {
     const c = trialityCosetClass(data.coset.W, T.F);
     if (seen.has(c)) {
       throw new RangeError('Duplicate triality torus type in the principal transform');

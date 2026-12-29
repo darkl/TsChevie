@@ -125,19 +125,27 @@ shaking. Each row starts with an empty browser cache.
 
 | Selection                                | JS requests |   Bytes |    gzip |  Brotli |
 | ---------------------------------------- | ----------: | ------: | ------: | ------: |
-| Picker only                              |           2 |  16,043 |   5,511 |   5,291 |
-| Orthogonal plane                         |           8 |  57,484 |  19,335 |  18,523 |
-| Suzuki                                   |          12 |  70,119 |  24,673 |  23,571 |
-| Rational torus                           |          12 |  74,759 |  26,286 |  25,144 |
-| GL or GU                                 |          19 | 136,046 |  49,409 |  47,344 |
-| Ree F₄                                   |          18 | 154,288 |  51,937 |  49,834 |
-| Determinant family                       |          27 | 192,155 |  71,908 |  69,220 |
-| E₈                                       |          31 | 431,316 | 144,199 | 137,612 |
-| E₇                                       |          39 | 543,971 | 185,704 | 178,002 |
-| Orthogonal or Spin in characteristic two |          41 | 649,966 | 211,577 | 200,792 |
-| Spin, odd q                              |          40 | 840,577 | 280,868 | 265,599 |
-| GSpin, odd q                             |          41 | 844,866 | 283,029 | 267,658 |
-| Regular Spin embedding, odd q            |          43 | 854,606 | 287,638 | 272,106 |
+| Picker only                              |           2 |  16,043 |   5,515 |   5,292 |
+| Orthogonal plane                         |           8 |  57,703 |  19,419 |  18,613 |
+| Suzuki                                   |          12 |  70,338 |  24,745 |  23,655 |
+| Rational torus                           |          10 |  56,690 |  19,285 |  18,440 |
+| GL or GU                                 |          18 | 138,771 |  50,059 |  47,991 |
+| Ree F₄                                   |          17 | 157,013 |  52,583 |  50,489 |
+| Determinant family                       |          26 | 194,929 |  72,607 |  69,929 |
+| E₈                                       |          30 | 433,411 | 144,670 | 138,137 |
+| E₇                                       |          38 | 546,023 | 186,135 | 178,483 |
+| Orthogonal or Spin in characteristic two |          40 | 652,444 | 212,158 | 201,404 |
+| Spin, odd q                              |          39 | 843,053 | 281,455 | 266,226 |
+| GSpin, odd q                             |          40 | 847,342 | 283,612 | 268,279 |
+| Regular Spin embedding, odd q            |          42 | 857,082 | 288,212 | 272,721 |
+
+The ordinary providers call the embedded-subgroup operation directly.
+They omit the [diagram twisting index](root-data.md#diagram-twistings)
+even when they use rational tori. The rational-torus selector checks
+the supplied Frobenius matrix without loading root datum constructors.
+For an independent diagram calculation the named `diagramTwistings`
+import from `tschevie/rootdata` measures 31,259 bytes, 10,637 gzip and
+10,327 Brotli. It includes no character tables.
 
 In characteristic two, Spin, Ω, PΩ, half-spin and its image use the
 rational SO classes. GSpin uses GSO, and the regular Spin embedding

@@ -1639,9 +1639,12 @@ pullbacks use exact bigint rows. Lattice arithmetic and
 quotient torsion use bigint; fundamental weights use exact `Rational` values.
 `orderBigInt` retains large group orders; `.order` rejects unsafe number
 conversion. Enumeration defaults to 100,000 elements, root generation has a
-100,000-positive-root bound. Semisimple Frobenius actions and verified
+100,000-positive-root bound. Actions fixing central characters and verified
 ambient-derived subcosets/powers have exact `orderBigInt`; standalone
 unrecognized central actions retain a 1,024-step finite-order test.
+The [diagram twistings](root-data.md#diagram-twistings) of standalone
+data include lattice-preserving component permutations, with separate
+orbit, operation and dense-output bounds.
 The indexed [rational-twistings catalog](rational-twistings.md) uses
 normalizer/transport orbits and a separate nonempty-quotient bound,
 or native lazy maximal-torus axes. A final matrix outside safe number precision raises an error; intermediate

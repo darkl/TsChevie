@@ -4,7 +4,7 @@ import {
   type ValuePolynomial,
 } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { type RootDatumSubcoset, subspets } from '../../../../rootdata/RootDatumSubcoset.js';
-import { twistings } from '../../../../rootdata/Twistings.js';
+import { embeddedTwistings } from '../../../../rootdata/Twistings.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { rationalValue } from '../../../green/factorization/GreenPolynomials.js';
 import { unipotentClasses } from '../../../green/ValueTables.js';
@@ -169,5 +169,5 @@ export function trialityStrata(frame: Frame): Stratum[] {
     });
   }
   others.push(...mixed(frame, 'split'), ...mixed(frame, 'nonsplit'));
-  return [...others, ...twistings(G, []).map((T) => regular(frame, T, others))];
+  return [...others, ...embeddedTwistings(G, []).map((T) => regular(frame, T, others))];
 }

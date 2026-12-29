@@ -189,3 +189,17 @@ export function equalMatrices(a: Matrix, b: Matrix): boolean {
     a.every((row, i) => row.length === b[i].length && row.every((x, j) => x === b[i][j]))
   );
 }
+
+/** Order of a validated square integral Frobenius without a construction
+ * certificate. The same search bound applies to standalone torus actions. */
+export function standaloneFrobeniusOrder(action: Matrix): bigint {
+  const unit = identity(action.length);
+  let power = unit;
+  for (let order = 1; order <= 1024; order++) {
+    power = multiply(power, action);
+    if (equalMatrices(power, unit)) {
+      return BigInt(order);
+    }
+  }
+  throw new RangeError('Frobenius must have finite order at most 1024 or a verified origin');
+}

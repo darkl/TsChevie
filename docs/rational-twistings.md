@@ -7,6 +7,10 @@ The parent is a paired `RootDatum` or a normalized `RootDatumCoset`;
 roots are zero-based indices in its complete root list. An embedded
 paired datum in the same full lattice bases is also accepted.
 
+To vary the ambient diagram action itself, start with
+[`diagramTwistings(W)`](root-data.md#diagram-twistings). Each entry's
+`coset` can serve as the parent here.
+
 The domain is finite crystallographic root data with an integral,
 finite-order unscaled Frobenius. The distinct Ree isogeny objects
 `ReeFrobenius` and `ReeG2Frobenius` are not inputs to this catalog.

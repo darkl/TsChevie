@@ -436,6 +436,109 @@ group is PGUₙ(q). The image of SUₙ(q) has index gcd(n,q+1).
 The [projective unitary class catalog](mixed-classes.md#regular-projective-unitary-families)
 uses that full fixed-point group and the norm-one scalar quotient.
 
+## Diagram twistings
+
+`twistings(W)` lists the based diagram automorphisms of a standalone
+`RootDatum` that preserve its integral lattices and fix its central
+characters pointwise. Each result is a normalized `RootDatumCoset`.
+Both orientations of triality occur. For an adjoint `Coxeter` object
+supply its `.datum`. Use [rationalTwistings](rational-twistings.md) to
+find forms of a proper reflection subsystem inside a specified parent.
+
+```ts
+import {
+  coxgroup,
+  diagramTwistings,
+  intermediateGroup,
+  rootdatum,
+  twistings,
+} from 'tschevie/rootdata';
+
+const D = diagramTwistings(coxgroup('D', 4));
+console.log([...D.entries()].map((e) => e.label).join(' '));
+const triality = D.entry(3).coset;
+console.log(triality.phi[0], triality.frobeniusRoot(0), String(D.indexOf(triality.power(-1))));
+console.log(
+  twistings(rootdatum('so', 8))
+    .map((f) => f.order)
+    .join(' '),
+);
+
+const A = coxgroup('A', 3);
+const pair = A.product(A);
+const coupled = intermediateGroup(pair, [0, 3]);
+console.log(twistings(pair).length, twistings(coupled).length);
+```
+
+```text
+() (1,3) (0,1) (0,1,3) (0,3) (0,3,1)
+1 3 5
+1 2
+8 4
+```
+
+The adjoint D₄ datum and Spin₈ admit every permutation of the three ends.
+The SO₈ lattice singles out the vector end. In the A₃ pair the intermediate
+quotient adds a diagonal coweight class in ℤ/4 × ℤ/4. Reversing one factor
+negates just one coordinate and loses the diagonal subgroup. Reversing
+both factors preserves it, as does exchanging them.
+
+### Labels and recognition
+
+`diagramTwistings(W, options)` provides indexed access to the same forms.
+Its `size` and each entry's `index` and `order` are exact bigints.
+Use `entry(i)`, `entries()` or `forms()` for individual entries, iteration
+or a stream of cosets. An entry constructs its `coset` on first access.
+The parameter `permutation` gives the forward images of the zero-based
+simple roots in the supplied frame. The label writes the same permutation
+in disjoint cycles. `permutationIndex(p)` recognizes that parameter.
+`indexOf(F)` checks the full based character matrix as supplied, including
+the center. `indexOf(coset)` uses its normalized matrix and checks its
+ordered paired datum.
+
+The order follows the [Chevie.jl transversal convention](provenance.md#diagram-twistings).
+Within each type, adjacent component exchanges precede the internal
+generators on its first component. Distinct types are grouped in order
+of first appearance. The ordered transversals are filtered by lattice
+membership. For comparisons across generator frames or implementations
+that iterate type dictionaries differently, match the transported
+permutation. Array positions can differ.
+
+### Lattice and order checks
+
+Let B consist of the simple-root rows followed by a basis of the central
+characters. These rows form a rational basis of X. A permutation P of the
+simple rows preserving the directed Cartan matrix extends by the identity
+on the last rows. In ambient coordinates the unique action is
+F = B⁻¹PB. The dual action is BᵀPB⁻ᵀ. Thus P preserves Y exactly when
+the row lattices of BᵀP and Bᵀ agree. Finite order makes integrality
+equivalent to unimodularity and gives the dual test on X. Constructing
+the coset also checks every paired root and coroot. The central summand
+is fixed, so the full order equals the order on simple roots.
+
+The algorithm computes a Schreier orbit of row Hermite forms of BᵀP.
+Loops generate the full stabilizer, including products of individually
+inadmissible generators. A common point base for the diagram group and
+the lattice stabilizer then gives indexed access. At each step the
+surviving images are the orbit under the remaining stabilizer, transported
+by the chosen prefix. Each has equally many completions by orbit-stabilizer.
+This preserves the filtered order without listing the entire diagram
+group or enumerating the Weyl group.
+
+By default `maximumObjects` is 10,000 per lattice or point orbit and
+`maximumOperations` is 10,000,000. The latter counts entries of composed
+or inverted permutations and full lattice matrices sent for Hermite
+reduction. It excludes integer bit complexity and subsequent coset
+construction. A large lattice orbit can exhaust a bound even for a small
+stabilizer. `twistings(W)` and the catalog's `toArray(maximumForms)`
+default to at most 10,000 forms. A bound violation raises `RangeError`.
+
+A pure torus has just the identity here. For GL₃ the diagram reversal
+fixing the center would send the first coordinate vector to
+(2, 2, −1)/3. The unitary action instead negates the center and is
+available through `rootdatum('u', 3)`. Other central actions require an
+explicit `spets` matrix. Ree isogenies lie outside this diagram operation.
+
 ## Embedded reflection subcosets
 
 `subspets(WF, roots, word=[])` constructs the reflection subsystem generated by
@@ -538,7 +641,7 @@ above. The returned list and each result are immutable.
 The method enumerates the ambient finite Weyl group. `options.maximumElements`
 sets its order budget, defaulting to 100,000, and a smaller budget fails before
 enumeration. Increase it explicitly when the group's order and available
-resources permit. Coxeter `allwords` and `twistings` share the same breadth-first
+resources permit. Coxeter `allwords` and `twistings(WF, roots)` share the same breadth-first
 enumeration kernel; full lattice matrices are built through `subspets`.
 
 ## Exactness and resource bounds
@@ -546,13 +649,13 @@ enumeration kernel; full lattice matrices are built through `subspets`.
 Matrix inputs/outputs are safe integer numbers. Intermediate lattice
 arithmetic, quotient torsion and `orderBigInt` use bigint; weights use reduced
 `Rational` fractions. `.order` rejects a group or Frobenius order outside safe-number range.
-Finite root generation is limited to 100,000 positive roots. Semisimple
-Frobenius actions use their exact root-permutation order. Derived subcosets
+Finite root generation is limited to 100,000 positive roots. Actions fixing
+central characters use their exact root-permutation order. Derived subcosets
 and powers use a verified full-lattice origin; their `orderBigInt` is not
 bounded by an order search. Standalone unrecognized central actions retain
 the 1,024-step finite-order test. Coxeter enumeration has a configurable
-size guard, defaulting to 100,000 elements; `twistings` uses the same default
-ambient enumeration budget. These limits raise explicit errors.
+size guard, defaulting to 100,000 elements. The two-argument `twistings`
+uses the same ambient enumeration budget. These limits raise explicit errors.
 
 The implementation and conventions follow the MIT
 [Chevie.jl root-data source](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Rootdata.jl)

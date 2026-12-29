@@ -46,7 +46,11 @@ inclusions using cached positions in immutable root lists.
 simple-reflection permutations during chamber descent while updating
 the full character matrix.
 
-`Twistings.ts` is the rational-form facade; `TwistingClasses.ts` computes
+`Twistings.ts` dispatches by arity. `rootdata/twistings/Diagram.ts`
+computes the lattice stabilizer of the based diagram action.
+`coxeter/PermutationIndex.ts` uses ordered transversals and the point
+stabilizers in `PermutationGroup.ts` to index its elements.
+For a specified embedding, `TwistingClasses.ts` computes
 normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
 and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
 constructs the resulting embedded lattice actions.

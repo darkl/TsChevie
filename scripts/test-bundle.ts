@@ -51,6 +51,20 @@ function checkPicker({ report, inputs }: PickerBuild): void {
   }
   const eager = sources(initial.files);
   assert.deepEqual(
+    sources(lazy.RationalTorus.files).filter((file) =>
+      /\/rootdata\/(?:RootDatum|TwistedRootData|SplitRootData)/.test(file),
+    ),
+    [],
+    'A torus action only needs matrix validation',
+  );
+  assert.deepEqual(
+    [...inputs.values()]
+      .flat()
+      .filter((file) => /\/(?:twistings\/Diagram|coxeter\/PermutationIndex)\.js$/.test(file)),
+    [],
+    'Ordinary selectors use fixed embeddings, never the diagram catalog',
+  );
+  assert.deepEqual(
     eager.filter((file) =>
       /\/(hecke|green|classical|exceptional)\/|\/irreducible\/(?!.*\/Fields\.js$)/.test(file),
     ),

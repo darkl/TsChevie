@@ -1,6 +1,12 @@
-import { identity, type Matrix } from '../../../algebra/Matrix.js';
+import {
+  freezeMatrix,
+  identity,
+  integerInverse,
+  standaloneFrobeniusOrder,
+  validateMatrix,
+  type Matrix,
+} from '../../../algebra/Matrix.js';
 import { integer, Rational } from '../../../algebra/Rational.js';
-import { torus } from '../../../rootdata/RootDatumConstructors.js';
 import { moduloOne, pairing } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 
 type IntegralAction = readonly (readonly (number | bigint)[])[];
@@ -11,10 +17,12 @@ export function centralFrobenius(rank: number, action?: Matrix): Matrix {
   if (matrix.length !== rank) {
     throw new RangeError('The central Frobenius must have the given torus rank');
   }
-  if (rank === 0) {
-    return Object.freeze([]);
-  }
-  return torus(matrix).F;
+  // A torus has no root or chamber conditions. Retain the same
+  // unimodularity and order checks without constructing a root datum.
+  validateMatrix(matrix, rank);
+  integerInverse(matrix);
+  standaloneFrobeniusOrder(matrix);
+  return freezeMatrix(matrix);
 }
 
 /**

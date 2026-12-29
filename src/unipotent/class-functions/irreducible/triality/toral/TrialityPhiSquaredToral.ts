@@ -3,7 +3,7 @@ import { smithNormalForm } from '../../../../../algebra/IntegerLattice.js';
 import { type LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import { integerInverse, matrixPower, multiply } from '../../../../../algebra/Matrix.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
-import { twistings } from '../../../../../rootdata/Twistings.js';
+import { embeddedTwistings } from '../../../../../rootdata/Twistings.js';
 import type { CyclicTorusCharacterParameter } from '../../../symbolic/CyclicTorusCharacters.js';
 import type { TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
 import { certifyRationalComponents, trialityDomainInput } from '../TrialityInput.js';
@@ -58,7 +58,7 @@ function phiSquaredToralDomain(input: RootDatumCoset, family: 12 | 13): PhiSquar
   certifyRationalComponents(input);
   const direction = directions[family];
   const modulus = q.pow(2).add(q.mul(direction)).add(1);
-  const candidates = twistings(input, []).filter((T) =>
+  const candidates = embeddedTwistings(input, []).filter((T) =>
     characteristicPolynomial(T.F).equals(modulus.pow(2)),
   );
   if (candidates.length !== 1) {

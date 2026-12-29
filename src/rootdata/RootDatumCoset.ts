@@ -2,7 +2,7 @@
 // Adapted conventions: Chevie.jl src/Cosets.jl (MIT), Copyright (c) 2025
 // Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import {
-  equalMatrices,
+  standaloneFrobeniusOrder,
   freezeMatrix,
   identity,
   integerInverse,
@@ -105,18 +105,7 @@ export class RootDatumCoset {
     } else if (fixesCentralCharacters(W, this.F)) {
       this.orderBigInt = permutationOrder(this.phi);
     } else {
-      let power = identity(W.rank),
-        order = 0;
-      do {
-        if (order >= 1024) {
-          throw new RangeError(
-            'Frobenius must have finite order at most 1024 or a verified origin',
-          );
-        }
-        power = multiply(power, f);
-        order++;
-      } while (!equalMatrices(power, identity(W.rank)));
-      this.orderBigInt = BigInt(order);
+      this.orderBigInt = standaloneFrobeniusOrder(this.F);
     }
     Object.freeze(this);
   }

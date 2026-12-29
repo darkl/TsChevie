@@ -15,7 +15,7 @@ import { lcm, safeNumber } from '../../../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
-import { twistings } from '../../../../../rootdata/Twistings.js';
+import { embeddedTwistings } from '../../../../../rootdata/Twistings.js';
 import type { TrialityCyclicLattice } from './TrialityToralTypes.js';
 import { trialityDomainInput, ownedTrialityTorus } from '../TrialityInput.js';
 import { trialityTorusDomain } from './TrialityTorusDomain.js';
@@ -123,7 +123,7 @@ export function trialityToralDomain(
   const modulus = q.pow(4).sub(q.pow(2)).add(1);
   let torus = selected ?? torusCache.get(input);
   if (torus === undefined) {
-    torus = twistings(input, []).find((T) => characteristicPolynomial(T.F).equals(modulus));
+    torus = embeddedTwistings(input, []).find((T) => characteristicPolynomial(T.F).equals(modulus));
     if (torus === undefined) {
       throw new Error('Missing Phi12 triality torus');
     }

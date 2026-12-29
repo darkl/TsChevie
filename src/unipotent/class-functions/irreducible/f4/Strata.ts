@@ -19,7 +19,7 @@ import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { subspets, type RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import { rootSubsystem } from '../../../../rootdata/RootSubsystem.js';
-import { twistings } from '../../../../rootdata/Twistings.js';
+import { embeddedTwistings } from '../../../../rootdata/Twistings.js';
 import { wordPermutation } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 
@@ -234,7 +234,7 @@ function build() {
     const dualBasis = freezeMatrix(multiply(inverse, face.basis));
     const basis = freezeMatrix(face.basis);
 
-    for (const centralizer of twistings(group, face.base)) {
+    for (const centralizer of embeddedTwistings(group, face.base)) {
       const p = wordPermutation(group, centralizer.twistWord);
       const back = inversePermutation(p);
       // Character permutations act on rows. Reading from left to right

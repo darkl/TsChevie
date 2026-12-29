@@ -54,6 +54,16 @@ export function twistings(
     }
     return diagramTwistings(input).toArray();
   }
+  return embeddedTwistings(input, roots, options);
+}
+
+/** Direct fixed-subsystem path for ordinary character providers. Keeping it
+ * separate lets a browser omit the one-argument diagram stabilizer. */
+export function embeddedTwistings(
+  input: RootDatum | RootDatumCoset,
+  roots: readonly number[] | RootDatum,
+  options: TwistingsOptions = {},
+): readonly RootDatumSubcoset[] {
   let parent: RootDatumCoset;
 
   if (input instanceof RootDatum) {

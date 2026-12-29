@@ -1,7 +1,7 @@
 import { finiteField } from '../../../algebra/FiniteField.js';
 import { RootDatum } from '../../RootDatum.js';
 import { RootDatumCoset } from '../../RootDatumCoset.js';
-import { twistings } from '../../Twistings.js';
+import { embeddedTwistings } from '../../Twistings.js';
 import {
   rationalSemisimpleClasses,
   type RationalSemisimpleClasses,
@@ -102,7 +102,7 @@ export class SemisimpleClasses {
       options.maximumCandidates ?? 100_000,
       'maximumCandidates',
     );
-    const tori = twistings(this.ambient, [], { maximumElements });
+    const tori = embeddedTwistings(this.ambient, [], { maximumElements });
     const lattices = tori.map((torus) => fixedTorusLattice(torus.F, field.q));
     const pointCount = lattices.reduce((sum, lattice) => sum + lattice.order, 0n);
     if (pointCount > BigInt(maximumPoints)) {

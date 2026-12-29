@@ -3,6 +3,7 @@ import {
   CyclotomicNumber,
   ordinaryCharacterSelector,
   ordinarySelectionGroups,
+  torus,
   q,
   type OrdinaryMatrix,
   type OrdinaryPolynomial,
@@ -138,4 +139,32 @@ it('covers rank zero, large primes, split and anisotropic circles and rejects in
     ]),
   ).toThrow();
   expect(() => pick([[2]])).toThrow();
+});
+
+it('checks the same integral finite actions as the root datum torus in a sheared basis', () => {
+  for (const matrix of [
+    [
+      [1, 17],
+      [0, -1],
+    ],
+    [
+      [0, -1],
+      [1, 1],
+    ],
+  ]) {
+    const { selector } = pick(matrix);
+    expect(selector.group).toEqual({ kind: 'torus', frobenius: torus(matrix).F });
+  }
+  for (const matrix of [
+    [[1, 2]],
+    [[1.5]],
+    [[0]],
+    [
+      [1, 1],
+      [0, 1],
+    ],
+  ]) {
+    expect(() => torus(matrix)).toThrow(RangeError);
+    expect(() => pick(matrix)).toThrow(RangeError);
+  }
 });

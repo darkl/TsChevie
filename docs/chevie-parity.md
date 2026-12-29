@@ -1,10 +1,10 @@
 # CHEVIE API coverage beyond ordinary evaluation
 
 This inventory audits the public exports from `src/index.ts`,
-`src/hecke/index.ts` and `src/coxeter/index.ts` against
+`src/hecke/index.ts`, `src/rootdata/index.ts` and `src/coxeter/index.ts` against
 [Chevie.jl at a0a6890387c924be4e12cf6857c9ede87456be10](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
 The reference implementations are in `HeckeAlgebras.jl`, `KL.jl`,
-`Chars.jl` and `tbl/weyl*.jl`.
+`Chars.jl`, `Cosets.jl`, `PermRoot.jl` and `tbl/weyl*.jl`.
 
 ## Three character calculations
 
@@ -162,6 +162,14 @@ without an inferred Coxeter presentation.
 
 ## Rational twistings and reflection subcosets
 
+[`twistings(W)` and `diagramTwistings(W)`](root-data.md#diagram-twistings)
+give all based diagram automorphisms of a standalone finite crystallographic
+datum that fix the central character space and preserve the full lattice.
+The [one-argument source operation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Cosets.jl#L505-L546)
+includes component permutations and distinct conjugate actions. The indexed
+interface recognizes full matrices and simple permutations. The guide
+specifies the deterministic order, resource bounds and central-action scope.
+
 [`rationalTwistings`](rational-twistings.md) classifies every rational
 form of a fixed embedded reflection subgroup on the documented finite
 crystallographic root-datum domain, subject to explicit computation bounds.
@@ -175,7 +183,7 @@ paired lattice action. Transporter choices are validated computational
 shortcuts, not extra rational markings.
 
 This covers the fixed-subgroup `twisting_elements`/`twistings` operation.
-The synchronous `twistings` retains its previous enumeration contract.
+The synchronous `twistings(parent, roots)` retains its previous enumeration contract.
 Nonempty subsystems in this catalog still use a separate quotient bound.
 The distinguished relative table offers indexed access under the hypotheses above.
 A Levi interpretation requires a parabolic subsystem; formal reflection
@@ -190,21 +198,19 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Add the [one-argument `twistings(W)` operation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Cosets.jl#L505-L546)
-   for diagram automorphisms preserving the specified lattice, including
-   component permutations and isogeny restrictions. General table-only fusion
-   searches and non-Weyl finite-group frontends remain separate operations.
-2. Extend coefficient fields and, where possible, the five direct F₄ models
+1. Extend coefficient fields and, where possible, the five direct F₄ models
    beyond their current unit domains.
-3. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
+2. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
    Characters and indexed models now use the existing leading vectors and
    bounded phi_1 inversion. Full F₄ word cells and models remain unverified;
    higher-rank unequal cases still need certificates. Generic phi inversion,
    its right-hand variant and more scalable balanced models are separate work.
    No arbitrary unequal B_n claim is made.
 
-Wider reflection-group domains require their own group and coefficient
-providers. None of these entries asserts noncrystallographic table coverage.
+General table-only fusion searches and non-Weyl finite-group frontends
+remain separate operations. Wider reflection-group domains require
+their own group and coefficient providers. None of these entries
+asserts noncrystallographic table coverage.
 
 The finite reductive ordinary milestone retains its
 [coverage caveats](ordinary-coverage.md). These provider tasks do not

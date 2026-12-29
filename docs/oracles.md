@@ -218,6 +218,19 @@ requires the recorded pin, source hashes and full case inventory. Independent
 tests also cover nested inclusions, negative/redundant generators, immutable
 snapshots, central inversion and a component exchange with nontrivial return action.
 
+## Diagram automorphism checks
+
+`test/diagram-twistings.test.ts` translates the [pinned diagram examples](provenance.md#diagram-twistings)
+for D₄, SO₈ and A₃ × A₃ to ordered simple images. These are source
+examples. Independent checks use the three index-two D₄ quotients,
+diagonal centers in A₃² and D₄², and an interleaved, sheared lattice basis.
+For A₁⁷ with binary coweight generators whose columns are all nonzero
+vectors in dimension three, the test constructs the 168 column
+permutations directly from ordered binary bases. Further checks address
+a rank-19 factorial index and a permutation of order 2,310 with a fixed
+central direction. The installed test uses the triality action in
+`weylCosetCharacters` and checks both overloads of `twistings`.
+
 ## Rational-form enumeration
 
 `twistings.json` records 21 pinned native examples with 53 rational forms:

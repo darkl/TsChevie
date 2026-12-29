@@ -1839,6 +1839,31 @@ stabilizers, ordered D fork actions and large structural cases are distinguished
 in the [validation inventory](oracles.md#reflection-subgroup-normalizer-checks).
 No new Julia output is fitted or assumed.
 
+## Diagram twistings
+
+The one-argument operation follows
+[Chevie.jl graph generators and the integral Y-matrix filter](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Cosets.jl#L472-L546).
+The [reflection representation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/PermRoot.jl#L1566-L1635)
+fixes the central subspace pointwise. The corresponding
+[GAP3 CHEVIE operation](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/pkg/chevie/prg/coset.g#L348-L395)
+provides a separate specification check for the lattice test and the
+restriction to standalone data.
+
+The element order follows PermGroups.jl v0.2.20, an allowed dependency of
+the Chevie.jl revision above. The [stabilizer chain](https://github.com/jmichel7/PermGroups.jl/blob/5330d2d47ff1da8fa6b899953a8e77a4cb6e50c9/src/PermGroups.jl#L245-L319)
+uses [breadth-first transversals](https://github.com/jmichel7/PermGroups.jl/blob/5330d2d47ff1da8fa6b899953a8e77a4cb6e50c9/src/Groups.jl#L367-L391).
+Its [element list](https://github.com/jmichel7/PermGroups.jl/blob/5330d2d47ff1da8fa6b899953a8e77a4cb6e50c9/src/PermGroups.jl#L820-L830)
+sorts the representatives at each level separately. The PermGroups.jl
+copyright and MIT terms coincide with those in `LICENSES/Chevie.jl.txt`.
+Combinat.jl [groups by a dictionary](https://github.com/jmichel7/Combinat.jl/blob/b69b11cbea6df1891d10d5613c0555c67777a607/src/Combinat.jl#L162-L167).
+TsChevie takes distinct types in first-occurrence order. Compare different
+frames and implementations by their simple images.
+
+The [guide](root-data.md#diagram-twistings) explains the Hermite orbit and
+the simultaneous indexing of the diagram group and lattice stabilizer.
+The [validation inventory](oracles.md#diagram-automorphism-checks) separates
+the published examples from independent lattice and group calculations.
+
 ## Asymptotic algebra and leading characters
 
 The [asymptotic facade](hecke-asymptotic.md) uses the existing weighted
