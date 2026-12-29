@@ -2,7 +2,6 @@ import { resourceBound } from '../coxeter/Computation.js';
 import { checkList, MapConflict } from './Axis.js';
 import type {
   OrdinaryCharacterTable,
-  OrdinaryClassColumn,
   OrdinaryMapChoice,
   OrdinaryMapLimits,
   OrdinaryMapSearchReport,
@@ -17,19 +16,6 @@ export interface PowerConstraint {
   readonly from: number;
   readonly to: number;
   readonly power: ReadonlyMap<number, bigint>;
-}
-
-/** Index candidate targets once, retaining their native order within each bucket. */
-export function classesByOrder(
-  columns: readonly OrdinaryClassColumn[],
-): ReadonlyMap<bigint, readonly number[]> {
-  const groups = new Map<bigint, number[]>();
-  for (const [j, c] of columns.entries()) {
-    const bucket = groups.get(c.order) ?? [];
-    bucket.push(j);
-    groups.set(c.order, bucket);
-  }
-  return groups;
 }
 
 /** Resolve all input labels up front. Repeated choices have set semantics. */

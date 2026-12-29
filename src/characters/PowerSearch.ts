@@ -1,8 +1,7 @@
 import { primePower } from '../algebra/FiniteField.js';
 import { integer, safeNumber } from '../algebra/Rational.js';
-import { MapConflict } from './Axis.js';
+import { classesByOrder, MapConflict } from './Axis.js';
 import {
-  classesByOrder,
   commute,
   fixed,
   imageConstraints,
@@ -14,7 +13,7 @@ import {
   type PowerConstraint,
 } from './MapSearch.js';
 import { PrimeCharacters } from './PrimeCharacters.js';
-import { checkCompositions, comparisonExponents, powerCandidate } from './Powers.js';
+import { canReturn, checkCompositions, comparisonExponents, powerCandidate } from './Powers.js';
 import { Table } from './Table.js';
 import type {
   OrdinaryCharacterTable,
@@ -88,25 +87,6 @@ function permute(domains: Domains, units: readonly number[], charge: Charge): bo
     }
   }
   return changed;
-}
-
-/** If g and g^(p^steps) are conjugate, the corresponding automorphism of
- * <g> lies in N(<g>)/C(g), whose order divides the size of the class. */
-function canReturn(c: OrdinaryClassColumn, p: bigint, steps: bigint): boolean {
-  if (c.order === 1n) {
-    return true;
-  }
-  let exponent = steps * c.classSize,
-    base = p % c.order,
-    value = 1n;
-  while (exponent > 0n) {
-    if (exponent % 2n !== 0n) {
-      value = (value * base) % c.order;
-    }
-    exponent /= 2n;
-    base = (base * base) % c.order;
-  }
-  return value === 1n;
 }
 
 /** Compare successive p-powers with known residues and test the first return. */

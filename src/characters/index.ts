@@ -2,6 +2,7 @@ export { ordinaryCharacterTable } from './Table.js';
 export { ordinaryClassFusion } from './Fusion.js';
 export { possibleOrdinaryClassFusions } from './FusionSearch.js';
 export { possibleOrdinaryPowerMaps } from './PowerSearch.js';
+export { ordinaryCyclicRestriction } from './CyclicRestriction.js';
 export type {
   OrdinaryTableIndex,
   OrdinaryClassColumn,
@@ -22,6 +23,8 @@ export type {
   OrdinaryPowerEntry,
   OrdinaryPowerSearchOptions,
   OrdinaryPowerSearchResult,
+  OrdinaryCyclicOptions,
+  OrdinaryCyclicRestriction,
   OrdinaryFusionSearchOptions,
   OrdinaryFusionSearchResult,
 } from './Types.js';

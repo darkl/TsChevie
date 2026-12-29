@@ -4,6 +4,8 @@ import {
   CyclotomicNumber as C,
   ordinaryCharacterTable,
   ordinaryClassFusion,
+  ordinaryCyclicRestriction,
+  type OrdinaryCyclicRestriction,
   possibleOrdinaryClassFusions,
   possibleOrdinaryPowerMaps,
   type OrdinaryPowerSearchResult,
@@ -15,6 +17,7 @@ import {
 
 assert.equal(root.ordinaryCharacterTable, ordinaryCharacterTable);
 assert.equal(root.ordinaryClassFusion, ordinaryClassFusion);
+assert.equal(root.ordinaryCyclicRestriction, ordinaryCyclicRestriction);
 assert.equal(root.CyclotomicNumber, C);
 assert.equal(root.possibleOrdinaryClassFusions, possibleOrdinaryClassFusions);
 assert.equal(root.possibleOrdinaryPowerMaps, possibleOrdinaryPowerMaps);
@@ -64,6 +67,16 @@ assert.deepEqual(
 );
 assert(f.value('g2').equals(z.mul(2)));
 assert(f.value('g1').isZero);
+// The two extensions of lambda to C6 have exponents 1 and 4.
+const restriction: OrdinaryCyclicRestriction = ordinaryCyclicRestriction(G, f, 'g1');
+assert.equal(restriction.complete, true);
+assert.deepEqual(restriction.multiplicities(), [0n, 1n, 0n, 0n, 1n, 0n]);
+assert(restriction.value(2).equals(z.mul(2)));
+assert.equal(restriction.knownClass(4), 4n);
+assert(restriction.values()[5].equals(2));
+assert.equal(root.ordinaryCyclicRestriction(H, 'lambda', 'g4').multiplicity(-1), 1n);
+assert.throws(() => ordinaryCyclicRestriction(G, f, 'g1', { maxOrder: 5 }), RangeError);
+console.log('Installed cyclic traces and multiplicities of an induced character passed');
 assert(F.restrict(G.character('x2')).scalarProduct(H.character('dual')).equals(1));
 assert.throws(() => ordinaryClassFusion(H, G, [2, 0, 2]), RangeError);
 const candidates: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(H, G);

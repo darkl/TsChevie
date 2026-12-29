@@ -1,9 +1,8 @@
 import type { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
-import { MapConflict } from './Axis.js';
+import { classesByOrder, MapConflict } from './Axis.js';
 import { compatibleClass, checkTables, Fusion } from './Fusion.js';
 import { comparisonExponents } from './Powers.js';
 import {
-  classesByOrder,
   commute,
   fixed,
   imageConstraints,

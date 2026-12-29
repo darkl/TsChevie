@@ -97,7 +97,12 @@ export class ClassFunction implements OrdinaryClassFunction {
   }
 }
 
-type Operation = 'Restriction' | 'Induction' | 'Cyclic eigenspace' | 'Adams operation';
+type Operation =
+  | 'Restriction'
+  | 'Induction'
+  | 'Cyclic eigenspace'
+  | 'Adams operation'
+  | 'Cyclic restriction';
 
 /** Multiplicities of genuine characters are nonnegative integers. */
 function multiplicity(value: C, operation: Operation): bigint {
@@ -129,8 +134,9 @@ export function* knownCharacters(
 }
 
 /** A residual sum of unknown irreducibles of degree D has integral norm
- * between 1 and D² if D is positive, and zero norm exactly when D is zero. */
-export function checkCharacter(value: OrdinaryClassFunction, operation: Operation): void {
+ * between 1 and D² if D is positive, and zero norm exactly when D is zero.
+ * Return D to distinguish a character accounted for by the known rows. */
+export function checkCharacter(value: OrdinaryClassFunction, operation: Operation): bigint {
   let degree = value.degree.toBigInt(),
     norm = multiplicity(value.scalarProduct(value), operation);
   for (const row of knownCharacters(value.table)) {
@@ -141,4 +147,5 @@ export function checkCharacter(value: OrdinaryClassFunction, operation: Operatio
   if (degree < 0n || norm < 0n || norm > degree * degree || (norm === 0n) !== (degree === 0n)) {
     throw new MapConflict(operation + ' has inconsistent residual degree and norm');
   }
+  return degree;
 }

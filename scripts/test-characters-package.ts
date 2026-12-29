@@ -17,16 +17,20 @@ await withInstalledPackage(async (consumer, pack) => {
     );
     assert(
       !result.files.some((p) =>
-        /\/(?:MapSearch|PowerSearch|PrimeCharacters|FusionSearch)\.js$/.test(p),
+        /\/(?:MapSearch|PowerSearch|PrimeCharacters|FusionSearch|CyclicRestriction|CyclicSpectrum)\.js$/.test(
+          p,
+        ),
       ),
-      'Search must tree-shake away',
+      'Search and cyclic restriction must tree-shake away',
     );
     const fusion = ',possibleOrdinaryClassFusions';
     const power = ',possibleOrdinaryPowerMaps';
+    const cyclic = ',ordinaryCyclicRestriction';
     for (const [extra, budget] of [
       [fusion, { raw: 30000, gzip: 9500, brotli: 9100 }],
       [power, { raw: 35000, gzip: 11000, brotli: 10700 }],
       [fusion + power, { raw: 38000, gzip: 12000, brotli: 11500 }],
+      [cyclic, { raw: 32500, gzip: 10500, brotli: 10100 }],
     ] as const) {
       const search = await namedBundle(consumer, name, bindings + extra);
       console.log(name, extra.slice(1), search.sizes);
@@ -42,6 +46,15 @@ await withInstalledPackage(async (consumer, pack) => {
         [],
         'Search may use the shared resource guard without pulling in Coxeter providers',
       );
+      if (extra === cyclic) {
+        assert(
+          !search.files.some((p) =>
+            /\/(?:MapSearch|PowerSearch|PrimeCharacters|FusionSearch)\.js$/.test(p),
+          ),
+        );
+      } else {
+        assert(!search.files.some((p) => /\/(?:CyclicRestriction|CyclicSpectrum)\.js$/.test(p)));
+      }
       if (extra === fusion) {
         assert(!search.files.some((p) => /\/(?:PrimeCharacters|PowerSearch)\.js$/.test(p)));
       }

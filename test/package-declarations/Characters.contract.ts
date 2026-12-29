@@ -3,6 +3,7 @@ import {
   possibleOrdinaryPowerMaps,
   ordinaryCharacterTable,
   ordinaryClassFusion,
+  ordinaryCyclicRestriction,
   type OrdinaryClassInput,
 } from 'tschevie';
 import type {
@@ -11,6 +12,7 @@ import type {
   OrdinaryCharacterRow,
   OrdinaryClassColumn,
   OrdinaryConstituent,
+  OrdinaryCyclicRestriction,
   OrdinaryFusionSearchResult,
   OrdinaryPowerEntry,
   OrdinaryPowerSearchResult,
@@ -25,6 +27,19 @@ const row: OrdinaryCharacterRow = T.row('one');
 const column: OrdinaryClassColumn = T.column('e');
 const exact: CyclotomicNumber = T.value(row.index, column.index);
 const terms: readonly OrdinaryConstituent[] = T.constant(exact).decompose();
+const cyclic: OrdinaryCyclicRestriction = ordinaryCyclicRestriction(T, 'one', column.index, {
+  maxOrder: 10n,
+});
+const spectrum: readonly bigint[] = cyclic.multiplicities();
+const trace: CyclotomicNumber = cyclic.value(0n);
+// @ts-expect-error Unresolved labels can coexist with known traces.
+const forcedClass: bigint = cyclic.knownClass(2n);
+// @ts-expect-error A missing divisor value requires an explicit check.
+const forcedTrace: CyclotomicNumber = cyclic.knownValue(-2);
+// @ts-expect-error Eigenvalue multiplicities are immutable exact integers.
+cyclic.multiplicities()[0] = 0n;
+// @ts-expect-error Exponents are integers, distinct from class labels.
+cyclic.multiplicity('e');
 const f = ordinaryClassFusion(T, T, ['e']);
 const search: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(T, T, {
   partial: [['e', 0n]],

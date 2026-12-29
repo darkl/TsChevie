@@ -76,6 +76,19 @@ export const atlas: OrdinaryCharacterTableInput = {
   ],
 };
 
+/** The degree-two dihedral row inflated to D8 × C2. */
+export function dihedralProduct(): OrdinaryCharacterTableInput {
+  return {
+    order: 16,
+    columns: [1, 2, 4, 2, 2, 2, 2, 4, 2, 2].map((order, i) => ({
+      label: 'a' + i,
+      order,
+      classSize: [1, 1, 2, 2, 2][i % 5],
+    })),
+    rows: [{ label: 'rho', values: [2, -2, 0, 0, 0, 2, -2, 0, 0, 0] }],
+  };
+}
+
 /** Characters of C2^3 in binary coordinates, paired by the standard dot product. */
 export function elementaryEight(): OrdinaryCharacterTableInput {
   const v = Array.from({ length: 8 }, (_, i) => i);

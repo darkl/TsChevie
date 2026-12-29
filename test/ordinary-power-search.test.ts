@@ -3,11 +3,11 @@ import {
   CyclotomicNumber as C,
   ordinaryCharacterTable as table,
   possibleOrdinaryPowerMaps as powers,
-  type OrdinaryCharacterTableInput,
 } from '../src/characters/index.js';
 import {
   alternatingFour,
   atlas,
+  dihedralProduct,
   sixteen,
   sixteenNames as names,
   sixteenPositions as positions,
@@ -116,15 +116,7 @@ it('detects an impossible supplied square by cyclic tensor symmetrisation on D8 
   // The dihedral degree-two character is inflated from the first factor.
   // Sending both order-four classes to the second involution passes the
   // congruence modulo two but gives the exterior square trivial coefficient -1/2.
-  const data: OrdinaryCharacterTableInput = {
-    order: 16,
-    columns: [1, 2, 4, 2, 2, 2, 2, 4, 2, 2].map((order, i) => ({
-      label: 'a' + i,
-      order,
-      classSize: [1, 1, 2, 2, 2][i % 5],
-    })),
-    rows: [{ label: 'rho', values: [2, -2, 0, 0, 0, 2, -2, 0, 0, 0] }],
-  };
+  const data = dihedralProduct();
   const wrong = [0, 0, 5, 0, 0, 0, 0, 5, 0, 0];
   const bad = table({ ...data, powerMaps: [{ exponent: 2, images: wrong }] });
   expect(powers(bad, 2)).toMatchObject({ complete: true, status: 'inconsistent', maps: [] });
