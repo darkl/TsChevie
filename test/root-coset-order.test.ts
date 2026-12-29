@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import * as matrices from '../src/algebra/Matrix.js';
 import * as api from '../src/rootdata/index.js';
 import {
   identity,
@@ -7,6 +8,26 @@ import {
   multiply,
   transpose,
 } from '../src/algebra/Matrix.js';
+
+it('normalizes a longest-element chamber using one initial action on each paired root list', () => {
+  // In E8 the longest element acts as -I. There are 120 left descents
+  // along a reduced expression but only one input matrix to certify.
+  const W = api.coxgroup('E', 8),
+    negative = identity(8).map((row) => row.map((x) => -x)),
+    product = vi.spyOn(matrices, 'multiply'),
+    inversion = vi.spyOn(matrices, 'integerInverse');
+  try {
+    const normalized = api.spets(W, negative);
+    expect(normalized.F).toEqual(identity(8));
+    expect(normalized.phi).toEqual(W.roots.map((_, r) => r));
+    expect(product.mock.calls.filter(([rows]) => rows === W.roots)).toHaveLength(1);
+    expect(product.mock.calls.filter(([rows]) => rows === W.coroots)).toHaveLength(1);
+    expect(inversion.mock.calls.filter(([input]) => input === negative)).toHaveLength(1);
+  } finally {
+    product.mockRestore();
+    inversion.mockRestore();
+  }
+});
 
 it('verifies ambient origins on full paired lattices rather than trusting an order bound', () => {
   const W = api.rootdatum('sl', 3),

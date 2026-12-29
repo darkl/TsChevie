@@ -2,8 +2,9 @@ import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
 import { weylCharacterTable } from '../TableFactory.js';
 import type { WeylCharacterTable } from '../Types.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
-import { checkedWord } from '../Words.js';
-import { resourceBound } from '../../characters/products/TableIndex.js';
+import { checkedWord, subgroupSelection } from '../Words.js';
+import { checkOptions, permutationLimits } from '../../../coxeter/Computation.js';
+import { snapshotIndices } from '../../../coxeter/Words.js';
 import type { WeylClassFusion, WeylWordFusion, WeylWordFusionOptions } from './Types.js';
 
 /**
@@ -17,7 +18,7 @@ export async function weylClassFusion(
   target: WeylCharacterTable,
   simpleRootImages: readonly number[],
 ): Promise<WeylClassFusion> {
-  const roots = Object.freeze(Array.from(simpleRootImages));
+  const roots = snapshotIndices(simpleRootImages, 'Embedded roots');
   const [{ fusionEmbedding }, { EmbeddedFusion }] = await Promise.all([
     import('./Embedding.js'),
     import('./ClassFusion.js'),
@@ -37,10 +38,7 @@ export async function weylSubgroupFusion(
   target: WeylCharacterTable,
   input: readonly number[] | RootDatumSubcoset,
 ): Promise<WeylClassFusion> {
-  let selection = input;
-  if ('length' in input) {
-    selection = Object.freeze(Array.from(input));
-  }
+  const selection = subgroupSelection(input);
   const [{ subgroupEmbedding }, { EmbeddedFusion }] = await Promise.all([
     import('./Embedding.js'),
     import('./ClassFusion.js'),
@@ -62,9 +60,7 @@ export async function weylWordFusion(
   generatorImages: readonly Word[],
   options: WeylWordFusionOptions = {},
 ): Promise<WeylWordFusion> {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a Weyl word-fusion option record');
-  }
+  checkOptions(options, 'Weyl word-fusion');
   let requireInjective = true;
   if (options.requireInjective !== undefined) {
     if (typeof options.requireInjective !== 'boolean') {
@@ -73,8 +69,7 @@ export async function weylWordFusion(
     requireInjective = options.requireInjective;
   }
   const images = snapshotWords(generatorImages, source.group.rank.length, target.group.rank.length),
-    maximumObjects = resourceBound(options.maximumObjects, 10000n),
-    maximumOperations = resourceBound(options.maximumOperations, 10000000n);
+    limits = permutationLimits(options);
   let inverseGenerators: readonly Word[] | undefined;
   if (options.inverseGeneratorImages !== undefined) {
     inverseGenerators = snapshotWords(
@@ -88,8 +83,7 @@ export async function weylWordFusion(
     import('./WordFusion.js'),
   ]);
   const data = certifyWordFusion(source.group, target.group, images, {
-    maximumObjects,
-    maximumOperations,
+    ...limits,
     requireInjective,
     inverseGenerators,
   });

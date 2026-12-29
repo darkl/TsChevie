@@ -1,3 +1,4 @@
+import { pairedRootIndices, rootRowPermutation } from './RootActions.js';
 import { checkedWord } from '../coxeter/Words.js';
 import { permutationOrder } from '../coxeter/WeylEnumeration.js';
 import { gcd, lcm } from '../algebra/Rational.js';
@@ -10,6 +11,12 @@ import type { RootDatumCoset } from './RootDatumCoset.js';
 export type RootDatumCosetOrigin =
   | { readonly kind: 'ambient'; readonly parent: RootDatumCoset; readonly word: readonly number[] }
   | { readonly kind: 'power'; readonly parent: RootDatumCoset; readonly exponent: number | bigint };
+
+/** Exact order of w Phi from its action on the complete ambient roots.
+ * The full order of the based parent also retains the central directions. */
+export function ambientCosetOrder(parent: RootDatumCoset, permutation: readonly number[]): bigint {
+  return lcm(permutationOrder(permutation), parent.orderBigInt);
+}
 
 /** Return an exact-order evaluator only after verifying the construction witness.
  * The ambient action splits rationally into its root span and central directions.
@@ -42,20 +49,8 @@ export function verifiedCosetOrder(
       return parent.orderBigInt / gcd(parent.orderBigInt, exponent);
     };
   }
-  if (W.rank !== parent.W.rank) {
-    throw new RangeError('An ambient coset origin must retain the full lattice rank');
-  }
-  const word = checkedWord(origin.word, parent.W.semisimpleRank, 'Ambient origin word'),
-    positions = new Map(parent.W.roots.map((r, i) => [r.join(','), i]));
-  for (const [s, root] of W.simpleroots.entries()) {
-    const index = positions.get(root.join(','));
-    if (
-      index === undefined ||
-      !W.simplecoroots[s].every((x, i) => x === parent.W.coroots[index][i])
-    ) {
-      throw new RangeError('An ambient origin requires the actual paired subsystem embedding');
-    }
-  }
+  const word = checkedWord(origin.word, parent.W.semisimpleRank, 'Ambient origin word');
+  pairedRootIndices(parent.W, W);
   let action = identity(W.rank);
   for (const s of word) {
     action = multiply(action, parent.W.reflectionMatrices[s]);
@@ -64,16 +59,14 @@ export function verifiedCosetOrder(
     throw new RangeError('The ambient word origin does not reproduce the full input Frobenius');
   }
   return (normalized: Matrix): bigint => {
-    const permutation = multiply(parent.W.roots, normalized).map((root) => {
-      const index = positions.get(root.join(','));
-      if (index === undefined) {
-        throw new Error('An ambient-derived Frobenius left its certified parent root system');
-      }
-      return index;
-    });
+    const permutation = rootRowPermutation(
+      parent.W.roots,
+      normalized,
+      'An ambient-derived Frobenius left its certified parent root system',
+    );
     if (new Set(permutation).size !== permutation.length) {
       throw new Error('An ambient-derived root action is not a permutation');
     }
-    return lcm(permutationOrder(permutation), parent.orderBigInt);
+    return ambientCosetOrder(parent, permutation);
   };
 }

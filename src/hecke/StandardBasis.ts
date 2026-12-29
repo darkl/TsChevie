@@ -1,6 +1,7 @@
 // The quadratic normalization follows MIT Chevie.jl HeckeAlgebras.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Right multiplication below uses the existing row-action Coxeter permutations.
+import { compareWords } from '../coxeter/Words.js';
 import type { Coxeter, Word } from '../coxeter/Coxeter.js';
 import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeParameters, HeckeTerm, HeckeTermInput } from './HeckeTypes.js';
@@ -97,17 +98,7 @@ function entries(terms: Map<string, Entry>): readonly HeckeTerm[] {
   return Object.freeze(
     [...terms.values()]
       .map((entry) => Object.freeze({ word: entry.state.word, coefficient: entry.coefficient }))
-      .sort((a, b) => {
-        if (a.word.length !== b.word.length) {
-          return a.word.length - b.word.length;
-        }
-        for (let i = 0; i < a.word.length; i++) {
-          if (a.word[i] !== b.word[i]) {
-            return a.word[i] - b.word[i];
-          }
-        }
-        return 0;
-      }),
+      .sort((a, b) => compareWords(a.word, b.word)),
   );
 }
 

@@ -5,7 +5,7 @@ import {
   permutationIdentity,
   isIdentityPermutation,
 } from '../../../coxeter/PermutationGroup.js';
-import { resourceBound } from '../../characters/products/TableIndex.js';
+import { permutationLimits } from '../../../coxeter/Computation.js';
 import type { WeylNormalizer, WeylNormalizerOptions } from './Types.js';
 
 /** The shared finite permutation work counter, with local subsystem statistics. */
@@ -13,13 +13,7 @@ export class NormalizerWork extends PermutationGroupWork {
   parabolicObjects = 0;
   subsystemObjects = 0;
   constructor(options: WeylNormalizerOptions, label: string = 'Weyl normalizer') {
-    super(
-      {
-        maximumObjects: resourceBound(options.maximumObjects, 10000n),
-        maximumOperations: resourceBound(options.maximumOperations, 10000000n),
-      },
-      label,
-    );
+    super(permutationLimits(options), label);
   }
   snapshot(): WeylNormalizer['computation'] {
     return Object.freeze({

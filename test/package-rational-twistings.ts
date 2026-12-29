@@ -38,6 +38,25 @@ assert.equal(
   24n,
 );
 assert.equal(native.classIndex(native.entry(0).parameter), 0n);
+const A = data.coxgroup('A', 1),
+  pair = await data.rationalTwistings(A.product(A), [0]);
+assert.deepEqual(
+  pair.toArray().map((c) => c.word),
+  [[], [1]],
+);
+assert.deepEqual(
+  pair.toArray().map((c) => pair.classIndex(c.parameter)),
+  [0n, 1n],
+);
+assert(pair.toArray().every((c) => Object.isFrozen(c.parameter) && Object.isFrozen(c.word)));
+const mixed = data.coxgroup('A', 7).product(data.coxgroup('G', 2)),
+  moved = await data.rationalTwistings(
+    data.spets(mixed, [6, 5, 4, 3, 2, 1, 0, 7, 8]),
+    [0, 1, 3, 4, 5, 6, 7, mixed.generators[8][7]],
+    { maximumObjects: 2 },
+  );
+assert.equal(moved.size, 2n);
+assert.equal(moved.computation.subsystemObjects, 1);
 const origin: data.RootDatumCosetOrigin = { kind: 'power', parent: U.parent, exponent: -1n },
   inverse = new data.RootDatumCoset(U.parent.W, U.parent.power(-1n).F, origin);
 assert.equal(inverse.orderBigInt, 2n);

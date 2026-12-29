@@ -1,3 +1,4 @@
+import { snapshotIndices } from '../../../coxeter/Words.js';
 import type { Coxeter, Word } from '../../../coxeter/Coxeter.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
@@ -35,13 +36,6 @@ export interface WeylRelativeCoset extends WeylRelativeGroup {
   subcoset(word?: Word): RootDatumSubcoset;
 }
 
-function snapshot(indices: readonly number[]): readonly number[] {
-  if (!Array.isArray(indices)) {
-    throw new RangeError('Expected an array of standard parabolic indices');
-  }
-  return Object.freeze(Array.from<number>(indices));
-}
-
 /** Construct N_W(W_J)/W_J for a distinguished subset J of the simple generators.
  * Each longest-element step from J must return to J. No group enumeration is needed.
  * @throws RangeError for invalid, repeated or nondistinguished nodes. */
@@ -49,7 +43,7 @@ export async function weylRelativeGroup(
   parent: Coxeter,
   parabolicIndices: readonly number[],
 ): Promise<WeylRelativeGroup> {
-  const nodes = snapshot(parabolicIndices),
+  const nodes = snapshotIndices(parabolicIndices, 'A standard parabolic subset'),
     { relativeGroup } = await import('./Relative.js');
   return relativeGroup(parent, nodes);
 }
@@ -60,7 +54,7 @@ export async function weylRelativeCoset(
   parent: RootDatumCoset,
   parabolicIndices: readonly number[],
 ): Promise<WeylRelativeCoset> {
-  const nodes = snapshot(parabolicIndices),
+  const nodes = snapshotIndices(parabolicIndices, 'A standard parabolic subset'),
     { relativeCoset } = await import('./Relative.js');
   return relativeCoset(parent, nodes);
 }

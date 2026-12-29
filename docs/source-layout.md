@@ -40,8 +40,11 @@ and decoder retain their sources and maps.
 
 `RootSubsystem.ts` generates paired embedded subsystems on unchanged ambient
 lattices. `RootDatumSubcoset.ts` combines them with the full wF action and
-retains inclusion maps; `RootDatumCoset.ts` supplies shared chamber normalization
-and Frobenius validation.
+retains inclusion maps. `RootActions.ts` checks ordered root and coroot
+inclusions using cached positions in immutable root lists.
+`RootDatumCoset.ts` verifies the two input actions once, then composes
+simple-reflection permutations during chamber descent while updating
+the full character matrix.
 
 `Twistings.ts` is the rational-form facade; `TwistingClasses.ts` computes
 normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
@@ -54,10 +57,12 @@ chamber descent between transport and class recognition.
 `Quotient.ts` computes twisted classes in the based complement.
 Maximal tori use the native coset axes. In either case
 `Catalog.ts` caches individual entries and their optional subcosets.
-`CosetOrder.ts` checks ambient-word or same-datum power origins before
-deriving an exact full-lattice order. `coxeter/RootComponents.ts` and
-`coxeter/Words.ts` share component inclusions and word validation without
-importing Hecke data into the root-datum construction path.
+`CosetOrder.ts` checks ambient-word or same-datum power origins. Subcosets,
+twisting entries and twisted Weyl columns share its full-lattice order rule.
+`coxeter/RootComponents.ts` and `coxeter/Words.ts` share component
+inclusions, word validation and numeric shortlex order. The lightweight
+`coxeter/Computation.ts` checks option records and exact resource bounds
+without importing character providers.
 
 `rootdata/semisimple/` groups the geometric and finite-field computations by
 responsibility. The public root-data barrel exports the same constructors,

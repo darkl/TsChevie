@@ -1,3 +1,5 @@
+import { checkOptions } from '../../coxeter/Computation.js';
+import { checkedWord } from '../../coxeter/Words.js';
 import { RootDatum } from '../RootDatum.js';
 import { spets, type RootDatumCoset } from '../RootDatumCoset.js';
 import { embeddedTwistingRoots } from './Selection.js';
@@ -18,23 +20,23 @@ export async function rationalTwistings(
   roots: readonly number[] | RootDatum,
   options: RationalTwistingsOptions = {},
 ): Promise<RationalTwistings> {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a rational-twistings option record');
-  }
+  checkOptions(options, 'rational-twistings');
   let parent: RootDatumCoset;
   if (input instanceof RootDatum) {
     parent = spets(input);
   } else {
     parent = input;
   }
-  const selected = Object.freeze(embeddedTwistingRoots(parent.W, roots));
-  let settings: RationalTwistingsOptions = Object.freeze({ ...options });
-  if (options.transporter !== undefined) {
-    settings = Object.freeze({
-      ...options,
-      transporter: Object.freeze(Array.from(options.transporter)),
-    });
+  const selected = embeddedTwistingRoots(parent.W, roots),
+    settings = { ...options };
+  if (settings.transporter !== undefined) {
+    settings.transporter = checkedWord(
+      settings.transporter,
+      parent.W.semisimpleRank,
+      'Twisting transporter',
+    );
   }
+  Object.freeze(settings);
   const { constructTwistings } = await import('./Construction.js');
   return constructTwistings(parent, selected, settings);
 }

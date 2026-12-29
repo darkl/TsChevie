@@ -1,10 +1,7 @@
 import type { Word } from '../../../../coxeter/Coxeter.js';
-import {
-  composePermutation,
-  permutationOrder,
-  permutationPower,
-} from '../../../../coxeter/WeylEnumeration.js';
-import { integer, lcm } from '../../../../algebra/Rational.js';
+import { composePermutation, permutationPower } from '../../../../coxeter/WeylEnumeration.js';
+import { ambientCosetOrder } from '../../../../rootdata/CosetOrder.js';
+import { integer } from '../../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { WeylCosetCharacters } from '../Types.js';
 import type { WeylTableIndex } from '../../Types.js';
@@ -17,7 +14,7 @@ function rootAction(characters: WeylCosetCharacters, word: Word): readonly numbe
 /** Root action is faithful modulo central directions; the full Phi coordinate
  * retains the remaining kernel. Their joint order is the actual element order. */
 export function cosetElementOrder(characters: WeylCosetCharacters, word: Word): bigint {
-  return lcm(permutationOrder(rootAction(characters, word)), characters.coset.orderBigInt);
+  return ambientCosetOrder(characters.coset, rootAction(characters, word));
 }
 
 /** Exact powers in W semidirect <Phi>, retaining the destination coset.

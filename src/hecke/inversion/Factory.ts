@@ -1,6 +1,6 @@
 import type { HeckeElement } from '../HeckeElement.js';
 import type { HeckeInverseOptions } from '../HeckeTypes.js';
-import { resourceBound } from '../characters/products/TableIndex.js';
+import { checkOptions, resourceBound } from '../../coxeter/Computation.js';
 
 /** Invert an exact finite sum only when it is a unit over Q[x_1^±1,...,x_r^±1].
  * A single T-term uses its existing synchronous inverse, without enumeration.
@@ -12,9 +12,7 @@ export async function invertHeckeElement(
   input: HeckeElement,
   options: HeckeInverseOptions = {},
 ): Promise<HeckeElement> {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a finite Hecke inversion option record');
-  }
+  checkOptions(options, 'finite Hecke inversion');
   const maximumElements = resourceBound(options.maximumElements, 64n),
     maximumOperations = resourceBound(options.maximumOperations, 1000000n);
   if (input.terms.length === 1) {

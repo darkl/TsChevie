@@ -3,7 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, identity, multiply, type Matrix } from '../algebra/Matrix.js';
 import { RootDatum } from './RootDatum.js';
-import { checkedWord } from '../coxeter/Words.js';
+import { checkedWord, snapshotIndices } from '../coxeter/Words.js';
 import { RootDatumCoset, spets } from './RootDatumCoset.js';
 import { rootSubsystem, type RootSubsystem } from './RootSubsystem.js';
 
@@ -29,7 +29,7 @@ function embedding(
 
   const W = parent.W;
   word = checkedWord(word, W.semisimpleRank, 'Twist word');
-  roots = Object.freeze(Array.from(roots));
+  roots = snapshotIndices(roots, 'Subsystem roots');
 
   const subsystem = rootSubsystem(W, roots);
   const included = new Set(subsystem.rootInclusion);

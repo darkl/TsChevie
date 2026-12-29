@@ -1,3 +1,5 @@
+import { checkOptions } from '../../../coxeter/Computation.js';
+import { subgroupSelection } from '../Words.js';
 import type { Coxeter } from '../../../coxeter/Coxeter.js';
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
 import type { WeylClassFusion } from '../fusion/Types.js';
@@ -30,11 +32,8 @@ export async function weylSubgroupNormalizer(
   roots: readonly number[] | RootDatumSubcoset,
   options: WeylNormalizerOptions = {},
 ): Promise<WeylNormalizer> {
-  const settings = settingsCopy(options);
-  let selected = roots;
-  if ('length' in roots) {
-    selected = Object.freeze(Array.from(roots));
-  }
+  const settings = settingsCopy(options),
+    selected = subgroupSelection(roots);
   const [{ subgroupEmbedding }, { ReflectionNormalizer }] = await Promise.all([
     import('../fusion/Embedding.js'),
     import('./Normalizer.js'),
@@ -43,8 +42,6 @@ export async function weylSubgroupNormalizer(
   return new ReflectionNormalizer(data.group, group, data.embedding, settings);
 }
 function settingsCopy(options: WeylNormalizerOptions): WeylNormalizerOptions {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a Weyl normalizer option record');
-  }
+  checkOptions(options, 'Weyl normalizer');
   return Object.freeze({ ...options });
 }

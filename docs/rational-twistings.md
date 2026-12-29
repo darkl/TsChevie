@@ -89,10 +89,12 @@ For a **nonempty subsystem**, `convention` is
 `'normalizer-shortlex'`. In each C-orbit choose the shortest,
 lexicographically first ambient reduced word for w, then sort these words
 in that order. This agrees with the existing synchronous `twistings`
-API. Labels are those words, with zero-based generators separated by
-dots; the identity label is `'1'`. Parameters are
-`{ kind: 'normalizer', word }`. No arbitrary CHEVIE numbering for C is
-invented: C need not be a reflection group.
+API. Labels show zero-based generators separated by dots. The identity
+label is `'1'`, so it can coincide with the display of the word `[1]`.
+For example, this happens for the first factor of A₁ × A₁. Use
+`{ kind: 'normalizer', word }` or the catalog index as the key. These
+remain distinct even when the displayed labels agree. A quotient C
+need not itself be a reflection group.
 
 For the **empty subsystem**, `convention` is
 `'ambient-native-coset'`. The catalog uses the existing

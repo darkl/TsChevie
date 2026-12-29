@@ -115,3 +115,15 @@ it('transports arbitrary generator frames while retaining the actual Frobenius',
     expect(entry.order).toBe(reference.entry(i).order);
   }
 });
+
+it('rejects malformed JavaScript inputs instead of recognizing an empty set or word', async () => {
+  const G = api.rootdatum('gl', 4),
+    T = await api.rationalTwistings(G, [0]),
+    malformed = 42 as unknown as readonly number[];
+  expect(() => T.classOf(malformed)).toThrow(RangeError);
+  expect(() => T.classIndex({ kind: 'normalizer', word: malformed })).toThrow(RangeError);
+  await expect(api.rationalTwistings(G, malformed)).rejects.toThrow(RangeError);
+  await expect(api.rationalTwistings(G, [0], { transporter: malformed })).rejects.toThrow(
+    RangeError,
+  );
+});

@@ -19,6 +19,7 @@ import {
 import { integer, safeNumber } from '../algebra/Rational.js';
 import { permutationOrder, permutationPower } from '../coxeter/WeylEnumeration.js';
 import { verifiedCosetOrder, type RootDatumCosetOrigin } from './CosetOrder.js';
+import { rootRowPermutation } from './RootActions.js';
 import { RootDatum } from './RootDatum.js';
 import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 
@@ -60,7 +61,7 @@ export class RootDatumCoset {
     }
 
     // This also verifies that the action is an automorphism of the integral lattice.
-    integerInverse(input);
+    const dualAction = transpose(integerInverse(input));
     if (
       origin !== undefined &&
       (!(origin.parent instanceof RootDatumCoset) || !(#verified in origin.parent))
@@ -68,24 +69,13 @@ export class RootDatumCoset {
       throw new RangeError('An origin requires a certified parent RootDatumCoset');
     }
     const certifiedOrder = verifiedCosetOrder(W, input, origin);
-    const locate = new Map(W.roots.map((r, i) => [r.join(','), i]));
-    const corootLocate = new Map(W.coroots.map((r, i) => [r.join(','), i]));
-
-    const permutation = (m: Matrix): number[] =>
-      multiply(W.roots, m).map((r) => {
-        const i = locate.get(r.join(','));
-
-        if (i === undefined) {
-          throw new RangeError('Frobenius must preserve the roots');
-        }
-
-        return i;
-      });
-
-    const original = permutation(input);
-    const dual = multiply(W.coroots, transpose(integerInverse(input)));
-
-    if (dual.some((r, i) => corootLocate.get(r.join(',')) !== original[i])) {
+    const original = rootRowPermutation(W.roots, input, 'Frobenius must preserve the roots'),
+      dual = rootRowPermutation(
+        W.coroots,
+        dualAction,
+        'Frobenius must preserve the paired coroots',
+      );
+    if (dual.some((r, i) => r !== original[i])) {
       throw new RangeError('Frobenius must preserve the paired coroots');
     }
 
@@ -104,7 +94,9 @@ export class RootDatumCoset {
       }
 
       f = multiply(W.reflectionMatrices[i], f);
-      p = permutation(f);
+      // Prepending s_i to the row action sends r to p[s_i(r)]. The input
+      // was already certified on both root lists and each s_i preserves them.
+      p = W.generators[i].map((r) => p[r]);
     }
 
     this.W = W;

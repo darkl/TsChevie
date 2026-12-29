@@ -1,8 +1,8 @@
 // Rational forms follow Chevie.jl src/Cosets.jl, twistings/twisting_elements.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { lcm } from '../../algebra/Rational.js';
+import { ambientCosetOrder } from '../CosetOrder.js';
 import { Coxeter, type Permutation, type Word } from '../../coxeter/Coxeter.js';
-import { composePermutation, permutationOrder } from '../../coxeter/WeylEnumeration.js';
+import { composePermutation } from '../../coxeter/WeylEnumeration.js';
 import { checkedWord } from '../../coxeter/Words.js';
 import { resourceBound } from '../../hecke/characters/products/TableIndex.js';
 import { normalizerConstruction } from '../../hecke/weyl/normalizers/Construction.js';
@@ -26,10 +26,7 @@ export async function constructTwistings(
     work = new NormalizerWork(options, 'Rational twistings'),
     W = new Coxeter(parent.W.cartan),
     generators = Object.freeze(W.rank.map((s) => Object.freeze([s])));
-  let supplied: Word | undefined;
-  if (options.transporter !== undefined) {
-    supplied = checkedWord(options.transporter, W.rank.length, 'Twisting transporter');
-  }
+  const supplied = options.transporter;
   const embedding = {
     parent,
     generatingRoots: selected,
@@ -128,7 +125,7 @@ export async function constructTwistings(
           ...c,
           label: c.word.join('.') || '1',
           parameter: Object.freeze({ kind: 'normalizer', word: c.word }),
-          order: lcm(permutationOrder(alpha), parent.orderBigInt),
+          order: ambientCosetOrder(parent, alpha),
         });
       },
       locate: (word: Word): bigint => {

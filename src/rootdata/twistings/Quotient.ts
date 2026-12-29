@@ -1,3 +1,4 @@
+import { compareWords } from '../../coxeter/Words.js';
 import type { Coxeter, Permutation, Word } from '../../coxeter/Coxeter.js';
 import { composePermutation, inversePermutation } from '../../coxeter/WeylEnumeration.js';
 import {
@@ -15,17 +16,6 @@ export interface RelativeTwistedClasses {
   /** Input must be the positive-base w-part of a member of C t Phi. */
   readonly classOf: (wordPart: Permutation) => bigint;
   readonly elements: number;
-}
-function shortlex(a: Word, b: Word): number {
-  if (a.length !== b.length) {
-    return a.length - b.length;
-  }
-  for (const [i, s] of a.entries()) {
-    if (s !== b[i]) {
-      return s - b[i];
-    }
-  }
-  return 0;
 }
 /** List C only after checking its independently certified order. */
 export function relativeTwistedClasses(
@@ -77,7 +67,7 @@ export function relativeTwistedClasses(
     let representative: Word | undefined;
     for (const i of orbit) {
       const word = W.permtoword(work.compose(elements[i], t));
-      if (representative === undefined || shortlex(word, representative) < 0) {
+      if (representative === undefined || compareWords(word, representative) < 0) {
         representative = word;
       }
       for (const action of conjugations) {
@@ -105,7 +95,7 @@ export function relativeTwistedClasses(
       }),
     );
   }
-  const sorted = classes.map((c, i) => ({ c, i })).sort((a, b) => shortlex(a.c.word, b.c.word)),
+  const sorted = classes.map((c, i) => ({ c, i })).sort((a, b) => compareWords(a.c.word, b.c.word)),
     reindex = new Map(sorted.map((p, i) => [p.i, BigInt(i)])),
     inverseT = inversePermutation(t);
   return {

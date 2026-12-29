@@ -4,8 +4,7 @@ import { Rational, integer } from '../../../algebra/Rational.js';
 import { equalMatrices, multiply } from '../../../algebra/Matrix.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { composePermutation, inversePermutation } from '../../../coxeter/WeylEnumeration.js';
-import { rootRowPermutation } from '../../../rootdata/RootActions.js';
-import { embeddedTwistingRoots } from '../../../rootdata/twistings/Selection.js';
+import { rootRowPermutation, pairedRootIndices } from '../../../rootdata/RootActions.js';
 import { wordMatrix } from '../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import type { WeylTableIndex } from '../Types.js';
 import type { WeylCosetTable } from '../cosets/tables/Types.js';
@@ -82,7 +81,7 @@ class CosetInclusion extends ClassTransport<WeylCosetTable> implements WeylCoset
 
 /** Certify paired roots in their original source order before resolving the coset. */
 export function cosetFusion(source: WeylCosetTable, target: WeylCosetTable): WeylCosetFusion {
-  const roots = embeddedTwistingRoots(target.characters.coset.W, source.characters.coset.W),
+  const roots = pairedRootIndices(target.characters.coset.W, source.characters.coset.W),
     data = fusionEmbedding(
       source.characters.ordinary.group,
       target.characters.ordinary.group,
