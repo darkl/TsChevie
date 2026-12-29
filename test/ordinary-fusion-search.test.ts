@@ -4,10 +4,17 @@ import {
   ordinaryCharacterTable as table,
   ordinaryClassFusion,
   possibleOrdinaryClassFusions as search,
-  type OrdinaryCharacterTable,
   type OrdinaryCharacterTableInput,
 } from '../src/characters/index.js';
-import { alternatingFour, atlas, cyclicThree, elementaryEight } from './fixtures/OrdinaryTables.js';
+import {
+  sixteen,
+  sixteenPositions as positions,
+  sixteenNames as names,
+  alternatingFour,
+  atlas,
+  cyclicThree,
+  elementaryEight,
+} from './fixtures/OrdinaryTables.js';
 
 it('keeps both C3 orientations in A4 and exposes the exact branching on each map', () => {
   const H = table(cyclicThree());
@@ -295,37 +302,6 @@ it('propagates a supplied power cycle even with no characters and a tight node b
   });
   expect(contradiction).toMatchObject({ complete: true, fusions: [] });
 });
-
-// Keep the opaque labels independent of both order and column index.
-const positions = [7, 4, 6, 15, 1, 9, 12, 11, 0, 10, 8, 13, 5, 3, 14, 2];
-const names = 'QBTYOSAGEINKJLRP';
-/** C16 with known odd powers and fourth power, and one optional faithful row. */
-function sixteen(square: boolean, faithful: boolean): OrdinaryCharacterTable {
-  const rows: OrdinaryCharacterTableInput['rows'][number][] = [0, 1, 2, 3].map((k) => ({
-    label: 'i' + k,
-    values: positions.map((j) => C.rootOfUnity(4, k * j)),
-  }));
-  if (faithful) {
-    rows.push({ label: 'faithful', values: positions.map((j) => C.rootOfUnity(16, j)) });
-  }
-  const powers = [1, 3, 5, 7, 9, 11, 13, 15, 4];
-  if (square) {
-    powers.push(2);
-  }
-  return table({
-    order: 16,
-    columns: positions.map((j) => ({
-      label: names[j],
-      order: j === 0 ? 1 : 16 / (j & -j),
-      centralizer: 16,
-    })),
-    rows,
-    powerMaps: powers.map((k) => ({
-      exponent: k,
-      images: positions.map((j) => names[(k * j) % 16]),
-    })),
-  });
-}
 
 it('preserves the four compatible C16 relabelings until a faithful row distinguishes them', () => {
   const partial = positions.map((j) => (j % 4 === 2 ? undefined : names[j]));

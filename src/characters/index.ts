@@ -1,6 +1,7 @@
 export { ordinaryCharacterTable } from './Table.js';
 export { ordinaryClassFusion } from './Fusion.js';
 export { possibleOrdinaryClassFusions } from './FusionSearch.js';
+export { possibleOrdinaryPowerMaps } from './PowerSearch.js';
 export type {
   OrdinaryTableIndex,
   OrdinaryClassColumn,
@@ -15,6 +16,12 @@ export type {
   OrdinaryCharacterTable,
   OrdinaryClassFusion,
   OrdinaryFusionChoice,
+  OrdinaryMapChoice,
+  OrdinaryMapLimits,
+  OrdinaryMapSearchReport,
+  OrdinaryPowerEntry,
+  OrdinaryPowerSearchOptions,
+  OrdinaryPowerSearchResult,
   OrdinaryFusionSearchOptions,
   OrdinaryFusionSearchResult,
 } from './Types.js';

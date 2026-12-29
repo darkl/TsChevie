@@ -2,7 +2,7 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { classPairing } from '../algebra/ClassSums.js';
 import { CyclotomicNumber as C, type CyclotomicNumberInput } from '../algebra/CyclotomicNumber.js';
-import { checkList } from './Axis.js';
+import { checkList, MapConflict } from './Axis.js';
 import type {
   OrdinaryCharacterTable,
   OrdinaryClassFunction,
@@ -94,5 +94,51 @@ export class ClassFunction implements OrdinaryClassFunction {
       throw new RangeError('The function lies outside the span of the supplied characters');
     }
     return Object.freeze(result);
+  }
+}
+
+type Operation = 'Restriction' | 'Induction' | 'Cyclic eigenspace' | 'Adams operation';
+
+/** Multiplicities of genuine characters are nonnegative integers. */
+function multiplicity(value: C, operation: Operation): bigint {
+  if (
+    !value.isRational ||
+    value.toRational().denominator !== 1n ||
+    value.toRational().numerator < 0n
+  ) {
+    throw new MapConflict(operation + ' requires nonnegative integral multiplicities');
+  }
+  return value.toBigInt();
+}
+
+/** Include the trivial character even if its row is missing. */
+export function* knownCharacters(
+  table: OrdinaryCharacterTable,
+): Generator<OrdinaryClassFunction, void, undefined> {
+  let haveTrivial = table.isComplete;
+  for (const row of table.rows()) {
+    const f = table.character(row.index);
+    if (row.degree === 1n && f.values.every((x) => x.equals(1))) {
+      haveTrivial = true;
+    }
+    yield f;
+  }
+  if (!haveTrivial) {
+    yield table.constant(1);
+  }
+}
+
+/** A residual sum of unknown irreducibles of degree D has integral norm
+ * between 1 and D² if D is positive, and zero norm exactly when D is zero. */
+export function checkCharacter(value: OrdinaryClassFunction, operation: Operation): void {
+  let degree = value.degree.toBigInt(),
+    norm = multiplicity(value.scalarProduct(value), operation);
+  for (const row of knownCharacters(value.table)) {
+    const m = multiplicity(value.scalarProduct(row), operation);
+    norm -= m * m;
+    degree -= m * row.degree.toBigInt();
+  }
+  if (degree < 0n || norm < 0n || norm > degree * degree || (norm === 0n) !== (degree === 0n)) {
+    throw new MapConflict(operation + ' has inconsistent residual degree and norm');
   }
 }

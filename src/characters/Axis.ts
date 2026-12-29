@@ -6,6 +6,10 @@ import type {
   OrdinaryTableIndex,
 } from './Types.js';
 
+/** Mathematical rejection of one map. Search must propagate unrelated input
+ * or arithmetic errors instead of treating them as an impossible map. */
+export class MapConflict extends RangeError {}
+
 /** Validate dense axis inputs before Array.from visits every index, including holes. */
 export function checkList<T>(data: readonly T[], name: string, length?: bigint): void {
   if (!Array.isArray(data) || (length !== undefined && BigInt(data.length) !== length)) {

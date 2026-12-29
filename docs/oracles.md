@@ -4950,9 +4950,16 @@ and existing connected providers. They do not use a new Julia product fixture.
   powers and four quotient characters allow four alignments of the
   order-eight classes. A faithful row reduces these to one. Separate
   cases check interruption by each budget and contradictory partial maps.
+- `test/ordinary-power-search.test.ts` recovers the ATLAS A₅ maps with the
+  published powers withheld and tests the same four C₁₆ relabelings on
+  squaring directly. A nonreal degree-three row on A₄ × C₃ separates two
+  squares. An inflated dihedral character on D₈ × C₂ rules out a proposed
+  square via an exterior-square multiplicity. The rotation pairs in the
+  dihedral group of order 14 admit both orientations of one three-cycle.
 - After `npm run build`, `npm run test:characters-package` checks the
-  installed C₃ to C₆ branching and search, declarations, size limits and
-  module isolation through the root and `tschevie/characters` imports.
+  installed C₃ to C₆ branching, C₆ prime powers and declarations. It checks
+  size limits and module isolation with each search separately and together
+  through the root and `tschevie/characters` imports.
 
 ## Ordinary Weyl class-function checks
 

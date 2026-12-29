@@ -1,5 +1,6 @@
 import {
   possibleOrdinaryClassFusions,
+  possibleOrdinaryPowerMaps,
   ordinaryCharacterTable,
   ordinaryClassFusion,
   type OrdinaryClassInput,
@@ -11,6 +12,8 @@ import type {
   OrdinaryClassColumn,
   OrdinaryConstituent,
   OrdinaryFusionSearchResult,
+  OrdinaryPowerEntry,
+  OrdinaryPowerSearchResult,
 } from 'tschevie/characters';
 
 const T: OrdinaryCharacterTable = ordinaryCharacterTable({
@@ -27,6 +30,17 @@ const search: OrdinaryFusionSearchResult = possibleOrdinaryClassFusions(T, T, {
   partial: [['e', 0n]],
   maxWork: 100n,
 });
+const squares: OrdinaryPowerSearchResult = possibleOrdinaryPowerMaps(T, 2n, {
+  partial: [['e', 0]],
+  maxResults: 1,
+});
+const entry: OrdinaryPowerEntry = squares.entry('e');
+// @ts-expect-error A search may leave this image unresolved.
+const unique: bigint = entry.forced;
+// @ts-expect-error Candidate images are immutable.
+squares.maps[0][0] = 0n;
+// @ts-expect-error Exponents must be exact integers.
+possibleOrdinaryPowerMaps(T, '2');
 // @ts-expect-error Candidate arrays are immutable.
 search.fusions.push(f);
 // @ts-expect-error Limits require exact integer arguments.

@@ -261,8 +261,9 @@ the corresponding Galois substitution to each character value.
 `knownPower(c, k)` returns a supplied image, an elementary power (zero or
 one modulo the element order), or the unique matching coprime image.
 It returns `undefined` on ties and missing nonunit powers. `power` and
-`powerMap` throw on undetermined entries. Completing whole missing
-power maps would require an additional search.
+`powerMap` throw on undetermined entries. Use the separate
+[prime power search](#searching-for-prime-power-maps) to test possible
+completions without changing the table.
 
 Fusion compares all exponents supplied on either table, inversion and
 generators of the unit actions visible on the character values. All
@@ -289,14 +290,117 @@ represented fields and their common extensions. The group order alone never
 triggers enumeration of group elements. Large tables or large combined
 cyclotomic orders may be expensive.
 
+## Searching for prime power maps
+
+`possibleOrdinaryPowerMaps(T, p, options)` searches for the map sending
+each class of g to the class of gᵖ, for **one prime exponent** p. Pass a
+number or bigint in the positive safe integer range. The table supplies all
+class orders and sizes and may have partial or empty character rows. The
+optional `partial` array and the [three search limits](#searching-for-compatible-maps)
+work as in fusion search, with both axes in T's original column order.
+
+For C₅ without character values, squaring cycles the four nonidentity
+elements. Any of the six oriented four-cycles is possible on these labels.
+
+```ts
+import { ordinaryCharacterTable, possibleOrdinaryPowerMaps } from 'tschevie/characters';
+
+const T = ordinaryCharacterTable({
+  order: 5,
+  columns: ['e', 'a', 'b', 'c', 'd'].map((label, i) => ({
+    label,
+    order: i === 0 ? 1 : 5,
+    classSize: 1,
+  })),
+  rows: [],
+});
+const all = possibleOrdinaryPowerMaps(T, 2);
+console.log(all.status, all.maps.length);
+console.log(all.entry('e').forced, all.entry('a').images.join(','));
+const first = possibleOrdinaryPowerMaps(T, 2, { maxResults: 1 });
+console.log(first.status, first.limit, first.entry('a').forced);
+```
+
+```text
+ambiguous 6
+0n 2,3,4
+incomplete maxResults undefined
+```
+
+`maps` contains whole compatible assignments of zero-based bigint column
+indices. Keep the assignments together. Combining images from different
+assignments can violate the power law.
+
+| Search status  | Meaning for `entry(c)`                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `unique`       | A single map survived. Every entry is `forced`.                                                         |
+| `ambiguous`    | Several maps survived. An entry is `forced` exactly where they all agree, otherwise `ambiguous`.        |
+| `inconsistent` | The search finished with no compatible map. There is no forced image.                                   |
+| `incomplete`   | A limit interrupted the search. `images` lists only observed alternatives and `forced` stays undefined. |
+
+A forced entry follows from the supplied hypotheses **if they describe
+an actual group and its characters**. Even a unique assignment cannot
+prove realization. A full map already supplied for p fixes the choices
+and still undergoes the prime-specific checks. These stronger checks run
+only on request. Searching neither installs a map nor completes other
+unknown exponents simultaneously.
+
+### Necessary conditions
+
+- For an element of order n the image order is n/gcd(n,p). Its centralizer
+  contains the original one. When p is coprime to n the centralizers
+  coincide, the power permutes the n-classes, and Galois conjugation gives
+  each value exactly. Otherwise the eigenvalue sum gives
+  `χ(gᵖ) ≡ χ(g)ᵖ mod p` in the cyclotomic integers. The search uses this
+  congruence in a common integral power basis. Linear characters and
+  central classes also give exact scalar powers.
+- The locus `χ(g) = χ(1)` is a normal subgroup. Powers preserve this
+  kernel. No new element enters it when p is coprime to the quotient
+  order, and every element enters it when the quotient has order p.
+- A reduced exponent can be a product of smaller supplied exponents.
+  The search compares such factorizations, propagates known p² images
+  and commutation, and checks pairwise compositions of the proposed,
+  supplied, inverse and visible unit actions wherever determined. It
+  follows p-power iterates to the first repeated class. If g returns to
+  its class after r steps, raising to pʳ acts on ⟨g⟩ through
+  `N(⟨g⟩)/C(g)`. Its order divides the class size s, so
+  `p^(rs) ≡ 1 mod n`.
+- Each class of roots x contributes `|C(y)|/|C(x)|` solutions to xᵖ = y
+  for a fixed y, by equivariance. If p divides |C(y)|, the total must be
+  divisible by p. When p divides the order of y, multiplication by a
+  power of y of order p acts freely on the roots. Otherwise division by
+  the unique root in ⟨y⟩ identifies them with solutions of zᵖ = 1 in C(y).
+  These count the fixed points of cyclic rotation on the |C(y)|^(p−1)
+  tuples of length p with product one. On the center, powering is a
+  homomorphism, so every nonempty fiber has the size of its kernel.
+- Set ψ(g) = χ(gᵖ). The Adams operation ψ is a virtual character. On the
+  p-fold tensor power, each nonidentity cyclic shift coupled with g has
+  trace ψ(g). Projecting to the shift eigenspaces gives genuine characters
+  `(χᵖ − ψ)/p` and `(χᵖ + (p−1)ψ)/p`, with pointwise powers of χ.
+  The search checks their nonnegative integral multiplicities on known
+  rows including the trivial character, and tests the residual degree
+  and squared norm when rows are missing. For linear characters or p
+  coprime to the group order, ψ itself is irreducible and the search
+  tests it directly. Otherwise it reserves work for coefficient growth
+  before forming χᵖ.
+
+### References
+
 The data and pairing conventions follow Chevie.jl's
 [`CharTable`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1127-L1133),
 [scalar product](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1243-L1293)
 and [induction table](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1859-L1877).
-The search uses the table constraints described in GAP3
+The fusion search uses the table constraints described in GAP3
 [`InitFusion`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L337-L349),
 [`FusionsAllowedByRestrictions`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L2477-L2503)
 and [`SubgroupFusions`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L2750-L2793).
+For prime powers see GAP3
+[`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878),
+[initial order and centralizer tests](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1022-L1037),
+[congruences](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1210-L1224),
+[kernels](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1322-L1344),
+[smaller powers](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1428-L1441)
+and [symmetrizations](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1558-L1578).
 The bounds, traversal order and partial-row checks here are specific to
 TsChevie.
 

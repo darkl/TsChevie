@@ -149,12 +149,13 @@ export interface OrdinaryClassFusion {
 }
 
 /** One fixed target, an allowed list of targets, or a free source column. */
-export type OrdinaryFusionChoice = OrdinaryTableIndex | readonly OrdinaryTableIndex[] | undefined;
+export type OrdinaryMapChoice = OrdinaryTableIndex | readonly OrdinaryTableIndex[] | undefined;
 
-/** Finite bounds and optional image constraints for the supplied table axes. */
-export interface OrdinaryFusionSearchOptions {
-  /** One entry per source class. A list gives alternatives, an empty list forbids all. */
-  readonly partial?: readonly OrdinaryFusionChoice[];
+/** One image constraint on a subgroup fusion. */
+export type OrdinaryFusionChoice = OrdinaryMapChoice;
+
+/** Independent nonnegative limits for a finite table search. */
+export interface OrdinaryMapLimits {
   /** Maximum states visited, including the initial domains. Defaults to 10,000. */
   readonly maxNodes?: number | bigint;
   /** Maximum number of retained compatible maps. Defaults to 128. */
@@ -163,10 +164,8 @@ export interface OrdinaryFusionSearchOptions {
   readonly maxWork?: number | bigint;
 }
 
-/** Table-compatible candidates in deterministic search order. Even a complete
- * list gives necessary conditions only and carries no embedding certificate. */
-export interface OrdinaryFusionSearchResult {
-  readonly fusions: readonly OrdinaryClassFusion[];
+/** Progress of a bounded table search, independent of character-row completeness. */
+export interface OrdinaryMapSearchReport {
   /** True exactly when the entire constrained search finished. */
   readonly complete: boolean;
   /** Bound which interrupted the search, or undefined on completion. */
@@ -175,4 +174,41 @@ export interface OrdinaryFusionSearchResult {
   readonly nodes: bigint;
   /** Charged logical work units. */
   readonly work: bigint;
+}
+
+/** Finite bounds and optional image constraints for the supplied table axes. */
+export interface OrdinaryFusionSearchOptions extends OrdinaryMapLimits {
+  /** One entry per source class. A list gives alternatives, an empty list forbids all. */
+  readonly partial?: readonly OrdinaryFusionChoice[];
+}
+
+/** Table-compatible candidates in deterministic search order. Even a complete
+ * list gives necessary conditions only and carries no embedding certificate. */
+export interface OrdinaryFusionSearchResult extends OrdinaryMapSearchReport {
+  readonly fusions: readonly OrdinaryClassFusion[];
+}
+
+/** Bounds and optional image constraints in the original class order. */
+export interface OrdinaryPowerSearchOptions extends OrdinaryMapLimits {
+  /** One fixed image, list of alternatives or undefined per class. */
+  readonly partial?: readonly OrdinaryMapChoice[];
+}
+
+/** Images witnessed by the search, in native target order. Only a completed
+ * search with at least one candidate may report a forced image. */
+export interface OrdinaryPowerEntry {
+  readonly status: 'forced' | 'ambiguous' | 'inconsistent' | 'incomplete';
+  readonly images: readonly bigint[];
+  readonly forced: bigint | undefined;
+}
+
+/** All retained candidates for one prime exponent. Uniqueness is conditional
+ * on the supplied data and the existence of an underlying group. */
+export interface OrdinaryPowerSearchResult extends OrdinaryMapSearchReport {
+  readonly exponent: bigint;
+  readonly status: 'unique' | 'ambiguous' | 'inconsistent' | 'incomplete';
+  /** Whole correlated maps in input class order, with zero-based column indices. */
+  readonly maps: readonly (readonly bigint[])[];
+  /** Summarize one column over the verified maps without modifying the table. */
+  entry(column: OrdinaryTableIndex): OrdinaryPowerEntry;
 }

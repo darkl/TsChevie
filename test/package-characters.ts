@@ -5,6 +5,8 @@ import {
   ordinaryCharacterTable,
   ordinaryClassFusion,
   possibleOrdinaryClassFusions,
+  possibleOrdinaryPowerMaps,
+  type OrdinaryPowerSearchResult,
   type OrdinaryFusionSearchResult,
   type OrdinaryCharacterTable,
   type OrdinaryClassFusion,
@@ -15,6 +17,7 @@ assert.equal(root.ordinaryCharacterTable, ordinaryCharacterTable);
 assert.equal(root.ordinaryClassFusion, ordinaryClassFusion);
 assert.equal(root.CyclotomicNumber, C);
 assert.equal(root.possibleOrdinaryClassFusions, possibleOrdinaryClassFusions);
+assert.equal(root.possibleOrdinaryPowerMaps, possibleOrdinaryPowerMaps);
 
 // Embed C3 = <g²> in C6 = <g>. Restricting character k reduces k modulo three.
 const z = C.rootOfUnity(3);
@@ -45,6 +48,15 @@ const F: OrdinaryClassFusion = ordinaryClassFusion(H, G, ['g4', 'g0', 'g2']);
 const f: OrdinaryClassFunction = F.induce(H.character('lambda'));
 assert.equal(H.identity, 1n);
 assert.equal(G.power('g5', 2), 4n);
+const cubes: OrdinaryPowerSearchResult = possibleOrdinaryPowerMaps(G, 3);
+assert.equal(cubes.status, 'unique');
+assert.deepEqual(cubes.maps, [[0n, 3n, 0n, 3n, 0n, 3n]]);
+assert.equal(cubes.entry('g5').forced, 3n);
+assert.equal(G.knownPower('g5', 3), undefined);
+assert.deepEqual(root.possibleOrdinaryPowerMaps(G, 2n).maps, [G.powerMap(2)]);
+assert.equal(possibleOrdinaryPowerMaps(G, 3, { maxNodes: 0 }).status, 'incomplete');
+assert.throws(() => possibleOrdinaryPowerMaps(G, 4), RangeError);
+console.log('Installed C6 prime power maps, immutable table and interrupted search passed');
 assert.equal(F.inductionCoefficient('lambda', 'x4'), 1n);
 assert.deepEqual(
   f.decompose().map((c) => c.label),

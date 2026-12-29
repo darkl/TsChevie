@@ -1,5 +1,7 @@
 import {
   CyclotomicNumber as C,
+  ordinaryCharacterTable as table,
+  type OrdinaryCharacterTable,
   type OrdinaryCharacterTableInput,
 } from '../../src/characters/index.js';
 
@@ -86,4 +88,35 @@ export function elementaryEight(): OrdinaryCharacterTableInput {
       values: v.map((j) => (-1) ** ((i & j).toString(2).split('1').length - 1)),
     })),
   };
+}
+
+// Keep the opaque labels independent of both order and column index.
+export const sixteenPositions = [7, 4, 6, 15, 1, 9, 12, 11, 0, 10, 8, 13, 5, 3, 14, 2];
+export const sixteenNames = 'QBTYOSAGEINKJLRP';
+/** C16 with known odd powers and fourth power, and one optional faithful row. */
+export function sixteen(square: boolean, faithful: boolean): OrdinaryCharacterTable {
+  const rows: OrdinaryCharacterTableInput['rows'][number][] = [0, 1, 2, 3].map((k) => ({
+    label: 'i' + k,
+    values: sixteenPositions.map((j) => C.rootOfUnity(4, k * j)),
+  }));
+  if (faithful) {
+    rows.push({ label: 'faithful', values: sixteenPositions.map((j) => C.rootOfUnity(16, j)) });
+  }
+  const powers = [1, 3, 5, 7, 9, 11, 13, 15, 4];
+  if (square) {
+    powers.push(2);
+  }
+  return table({
+    order: 16,
+    columns: sixteenPositions.map((j) => ({
+      label: sixteenNames[j],
+      order: j === 0 ? 1 : 16 / (j & -j),
+      centralizer: 16,
+    })),
+    rows,
+    powerMaps: powers.map((k) => ({
+      exponent: k,
+      images: sixteenPositions.map((j) => sixteenNames[(k * j) % 16]),
+    })),
+  });
 }

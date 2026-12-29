@@ -244,9 +244,11 @@ The exact named-variable coefficient ring lives in
 `src/characters/` validates finite class and character axes and uses
 `algebra/ClassSums.ts` for the pairings and induction sums shared with
 Weyl tables. `Powers.ts` checks class powers and generates the relevant
-unit actions from the cyclotomic fields. `Fusion.ts` checks supplied maps
-and complete candidates from the search. `FusionDomains.ts` propagates
-constraints and `FusionSearch.ts` bounds the depth-first traversal.
+unit actions from the cyclotomic fields. `Fusion.ts` validates supplied maps
+and complete candidates. `MapSearch.ts` shares the bounded traversal,
+image constraints and power propagation between `FusionSearch.ts` and
+`PowerSearch.ts`. `PrimeCharacters.ts` tests kernels, cyclotomic
+congruences and the cyclic eigenspaces of tensor powers.
 See [supplied ordinary tables](character-tables.md) for the public API.
 
 ## Ordinary Weyl class functions

@@ -2,8 +2,9 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { classFibers, inducedValue } from '../algebra/ClassSums.js';
 import { CyclotomicNumber as C } from '../algebra/CyclotomicNumber.js';
-import { classImages } from './Axis.js';
-import { fusionExponents, powerCandidate } from './Powers.js';
+import { checkCharacter, knownCharacters } from './ClassFunction.js';
+import { classImages, MapConflict } from './Axis.js';
+import { comparisonExponents, powerCandidate } from './Powers.js';
 import { Table } from './Table.js';
 import type {
   OrdinaryClassFunction,
@@ -12,10 +13,6 @@ import type {
   OrdinaryCharacterTable,
   OrdinaryTableIndex,
 } from './Types.js';
-
-/** Mathematical rejection of one map. Search must propagate unrelated input
- * or arithmetic errors instead of treating them as an impossible embedding. */
-export class FusionConflict extends RangeError {}
 
 /** A subgroup image preserves element order and embeds the centralizer. */
 export function compatibleClass(c: OrdinaryClassColumn, d: OrdinaryClassColumn): boolean {
@@ -26,52 +23,6 @@ export function compatibleClass(c: OrdinaryClassColumn, d: OrdinaryClassColumn):
 export function checkTables(source: OrdinaryCharacterTable, target: OrdinaryCharacterTable): void {
   if (!(source instanceof Table) || !(target instanceof Table)) {
     throw new RangeError('Expected ordinary character tables');
-  }
-}
-
-type Operation = 'Restriction' | 'Induction';
-
-/** Multiplicities of genuine characters are nonnegative integers. */
-function multiplicity(value: C, operation: Operation): bigint {
-  if (
-    !value.isRational ||
-    value.toRational().denominator !== 1n ||
-    value.toRational().numerator < 0n
-  ) {
-    throw new FusionConflict(operation + ' requires nonnegative integral multiplicities');
-  }
-  return value.toBigInt();
-}
-
-/** Include the trivial character even if its row is missing. */
-function* knownCharacters(
-  table: OrdinaryCharacterTable,
-): Generator<OrdinaryClassFunction, void, undefined> {
-  let haveTrivial = table.isComplete;
-  for (const row of table.rows()) {
-    const f = table.character(row.index);
-    if (row.degree === 1n && f.values.every((x) => x.equals(1))) {
-      haveTrivial = true;
-    }
-    yield f;
-  }
-  if (!haveTrivial) {
-    yield table.constant(1);
-  }
-}
-
-/** A residual sum of unknown irreducibles of degree D has integral norm
- * between 1 and D² if D is positive, and zero norm exactly when D is zero. */
-function checkCharacter(value: OrdinaryClassFunction, operation: Operation): void {
-  let degree = value.degree.toBigInt(),
-    norm = multiplicity(value.scalarProduct(value), operation);
-  for (const row of knownCharacters(value.table)) {
-    const m = multiplicity(value.scalarProduct(row), operation);
-    norm -= m * m;
-    degree -= m * row.degree.toBigInt();
-  }
-  if (degree < 0n || norm < 0n || norm > degree * degree || (norm === 0n) !== (degree === 0n)) {
-    throw new FusionConflict(operation + ' has inconsistent residual degree and norm');
   }
 }
 
@@ -90,10 +41,10 @@ export class Fusion implements OrdinaryClassFusion {
   ) {
     checkTables(source, target);
     if (target.order % source.order !== 0n) {
-      throw new FusionConflict('The subgroup order must divide the target order');
+      throw new MapConflict('The subgroup order must divide the target order');
     }
     if (source.order === target.order && source.classCount !== target.classCount) {
-      throw new FusionConflict('Equal group orders require a bijection of classes');
+      throw new MapConflict('Equal group orders require a bijection of classes');
     }
     this.source = source;
     this.target = target;
@@ -103,16 +54,16 @@ export class Fusion implements OrdinaryClassFusion {
     for (const c of source.columns()) {
       const d = target.column(this.image(c.index));
       if (!compatibleClass(c, d)) {
-        throw new FusionConflict('Fusion violates element orders or centralizer inclusion');
+        throw new MapConflict('Fusion violates element orders or centralizer inclusion');
       }
     }
     for (const [i, fiber] of this.#fibers) {
       const total = fiber.reduce((n, j) => n + source.column(j).classSize, 0n);
       if (total > target.column(i).classSize) {
-        throw new FusionConflict('Fusion fiber exceeds the size of its target class');
+        throw new MapConflict('Fusion fiber exceeds the size of its target class');
       }
     }
-    for (const k of exponents ?? fusionExponents(source, target)) {
+    for (const k of exponents ?? comparisonExponents(source, target)) {
       this.#checkPower(k);
     }
     for (const row of target.rows()) {
@@ -142,18 +93,18 @@ export class Fusion implements OrdinaryClassFusion {
         const j = this.image(p);
         if (required === undefined) {
           if (!powerCandidate(this.target, this.target.column(d), this.target.column(j), k)) {
-            throw new FusionConflict('Fusion forces an impossible target power');
+            throw new MapConflict('Fusion forces an impossible target power');
           }
           required = j;
         } else if (required !== j) {
-          throw new FusionConflict('Fusion does not commute with a class power');
+          throw new MapConflict('Fusion does not commute with a class power');
         }
       }
       if (required !== undefined) {
         const candidates = this.preimages(required);
         for (const c of pending) {
           if (!candidates.some((i) => powerCandidate(this.source, c, this.source.column(i), k))) {
-            throw new FusionConflict('No possible source power in the required fiber');
+            throw new MapConflict('No possible source power in the required fiber');
           }
         }
       }

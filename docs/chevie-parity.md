@@ -122,6 +122,10 @@ induction and exact multiplicities without accessing group elements.
 searches from partial image constraints with separate node, work and result
 bounds. It preserves distinct label choices. Search completion is independent
 of the completeness of either character axis and gives no embedding certificate.
+[`possibleOrdinaryPowerMaps`](character-tables.md#searching-for-prime-power-maps)
+uses the GAP3 [`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878)
+convention of one prime exponent at a time. Whole maps keep the original
+labels. Only completed, consistent searches can report forced entries.
 
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
@@ -222,10 +226,10 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Find possible missing prime power maps on supplied tables, following
-   the constraints of GAP3 [`Powermap`](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/lib/ctmapcon.g#L1840-L1878).
-   Keep unknown alternatives separate from uniquely determined powers.
-   The fusion search checks power compatibility without completing both tables.
+1. Compose known powers for cyclic restriction on supplied tables, following
+   Chevie.jl [`power` and `char_powers_class`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1295-L1325).
+   Recover exact eigenvalue multiplicities where the character values are
+   determined. Keep unresolved powers explicit and bound dense output.
 2. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
 3. Extend [J computation](hecke-asymptotic-modules.md) to additional
