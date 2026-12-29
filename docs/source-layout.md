@@ -353,16 +353,20 @@ Cell columns and tableau models share `representation/TableauAction.ts`;
 dense matrices are constructed only on request.
 `modules/Table.ts` transposes the same normalized leading-trace extraction
 used by virtual vectors, and records actual ordinary specialization rows.
-`modules/Specialization.ts` shares one bounded rational inverse of phi at v=1.
-`modules/Model.ts` loads an indexed generic model only on request, preserves
-its native root branch before specialization and applies the inverse through
-cached sparse columns. Ordinary source characters are checked from the action.
+`modules/CyclicCell.ts` builds triangular presentations of the sign-dual
+quotients at v=1 and solves the generator equations for their intertwiners.
+`modules/Specialization.ts` evaluates the maps on signed idempotents and
+factors the action into sparse images and dual rows. `modules/Model.ts`
+loads the indexed generic model on request, preserves its native root
+branch and checks the ordinary source character from its action.
 Laurent action and character inputs share the parent checks in
 `LaurentElement.ts`; no J basis-pair scan or balanced-model assumption is used.
 
 `Characters.ts` obtains native a/A endpoints from the existing
 single-row Schur formulas in `Schur.ts`. Its named virtual-character
-vectors request the existing generic trace reducer only when used.
+vectors request the existing generic trace reducer only when used. On
+connected diagrams the reducer exposes class terms for single-power
+extraction from the native traces.
 `Factory.ts` keeps that character-data branch behind an asynchronous
 public entry. `Coefficients.ts` shares one-variable endpoint checks and
 the equal-weight/positive-dihedral/F₄ certificate without importing tables.

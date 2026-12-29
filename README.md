@@ -66,6 +66,8 @@ The [Lusztig map](docs/hecke-lusztig-map.md) sends H into the Laurent extension
 of J using sparse cell columns, with a separate full-parent order allowance.
 [J characters and indexed actions](docs/hecke-asymptotic-modules.md) retain
 the signed basis and record each generic row's actual ordinary specialization.
+The [F₄ example](docs/hecke-asymptotic-modules.md#full-f₄-models)
+uses cyclic left cells to recover rational matrices in the native basis.
 
 ## Find a character value
 

@@ -32,7 +32,7 @@ Jordan class of a finite reductive group.
 | `Wgraph`, `DualWGraph`, `WGraphToRepresentation` | [Rational graphs, equal-weight cell conversion and all F₄, E₆, E₇ and E₈ rows](hecke-wgraphs.md)                                          | Unequal-weight cell graphs retain Laurent edges                                                                         |
 | `Lusztigaw`, `LusztigAw`, `AsymptoticAlgebra`    | [Indexed virtual vectors, Schur a/A endpoints and finite based-ring multiplication](hecke-asymptotic.md)                                  | Equal weights or positive rank-two/F₄ factors, with [full F₄ cells and signed units](hecke-asymptotic.md#full-f₄-cells) |
 | Lusztig's H→J map (revised Theorem 18.9)         | [Exact sparse basis and generator images](hecke-lusztig-map.md)                                                                           | Same certified J domain, with [full F₄ checks](hecke-lusztig-map.md#full-f₄-example) at `maximumElements: 1152`         |
-| `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                                                           | Leading traces and bounded phi_1 inversion; same certificates and existing generic-model domains                        |
+| `CharTable(AsymptoticAlgebra)` and J models      | [Native J characters and rational indexed actions](hecke-asymptotic-modules.md)                                                           | Signed cyclic left cells, including [all 25 F₄ actions](hecke-asymptotic-modules.md#full-f₄-models) under local bounds  |
 
 The source comparisons and focused checks linked from the guides verify the
 stated operations and normalizations. This inventory does not infer coverage
@@ -202,14 +202,11 @@ remain outside this domain.
 
 1. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
-2. Extend practical [J computation](hecke-asymptotic-modules.md) when needed.
-   Characters and indexed models now use the existing leading vectors and
-   bounded phi_1 inversion. The [F₄ map checks](hecke-lusztig-map.md#validation)
-   cover representative weights. Scalable rational F₄ J models and their
-   validation remain open.
-   Other higher-rank unequal cases still need certificates. Generic phi inversion,
-   its right-hand variant and more scalable balanced models are separate work.
-   No arbitrary unequal B_n claim is made.
+2. Extend [J computation](hecke-asymptotic-modules.md) to additional
+   unequal-parameter domains when the required certificates are available.
+   Arbitrary unequal B_n remains outside the present certificate.
+   The generic inverse of phi, the right-hand variant of the map and
+   balanced generic models are separate from the rational actions at v=1.
 
 General table-only fusion searches and non-Weyl finite-group frontends
 remain separate operations. Wider reflection-group domains require

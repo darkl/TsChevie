@@ -69,7 +69,9 @@ export async function checkAsymptoticBundle(consumer: string): Promise<void> {
     assert(!characters.has(model[0]));
     assert.deepEqual(
       sources(characters).filter((p) =>
-        /\/hecke\/(?:representation\/(?!Columns\.js$)|wgraphs\/)/.test(p),
+        /\/hecke\/(?:representation\/(?!Columns\.js$)|wgraphs\/|asymptotic\/modules\/(?:Model|CyclicCell|Specialization)\.js$)/.test(
+          p,
+        ),
       ),
       [],
     );

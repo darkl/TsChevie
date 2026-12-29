@@ -185,7 +185,7 @@ each component; a mixed product does not require a global common weight.
 | Cell engine                    | `maximumElements`      |  100000 | Finite group order before enumeration                               |
 | J multiplication               | `maximumProducts`      |   10000 | Distinct evaluated J products, shared with parabolic reducers       |
 | H→J map and J character facade | `maximumElements`      |     100 | Already enumerated full parent order                                |
-| J model solve                  | `maximumLinearEntries` |   10000 | Square of the parent order, before the rational solve               |
+| J model solve                  | `maximumLinearEntries` |   10000 | Square of the degree and of each candidate left-cell size           |
 | Generic trace reduction        | `maxTraceStates`       |  100000 | Newly visited states and intermediate T-support per local reduction |
 
 The two `maximumElements` options belong to different constructors/factories.
@@ -278,8 +278,9 @@ importing the package. Resident memory at completion ranged from 321
 to 366 MB. Costs vary with the machine and polynomial support.
 The calculation uses no table of the 1,327,104 ordered products.
 The [full F₄ homomorphism](hecke-lusztig-map.md#full-f₄-example)
-uses these cells with an explicit parent-order allowance. Rational J
-models have a separate linear-system bound.
+uses these cells with an explicit parent-order allowance. The
+[rational F₄ models](hecke-asymptotic-modules.md#full-f₄-models) use
+the same allowance and fit the default local linear-system bound.
 
 There is an independent character check for each left cell Γ.
 For the generic row E let c(w,E) be its [leading character](hecke-asymptotic-modules.md#character-normalization)
@@ -409,8 +410,8 @@ before that domain is admitted. The exact Schur endpoints remain available.
 The [Lusztig homomorphism](hecke-lusztig-map.md) is available as a sparse
 map into the Laurent extension of J, with a separate full-parent order guard.
 [J characters and indexed representations](hecke-asymptotic-modules.md)
-reuse the leading vectors and the map at v=1. Larger specialized multiplication
-and representation algorithms remain separate work.
+reuse the leading vectors and factor the map at v=1 through signed cyclic
+left cells. All 25 native F₄ models are checked at the four displayed pairs.
 
 The [source notes](provenance.md#asymptotic-algebra-and-leading-characters)
 give precise conventions and citations.

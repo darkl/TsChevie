@@ -1999,14 +1999,22 @@ require a matrix model for each irreducible J character.
 ### J characters and rational models
 
 The [J module facade](hecke-asymptotic-modules.md) uses the same revised
-Lusztig n_d/dagger normalization. Geck, arXiv 0711.2522v4, the proof
-following Theorem 2.9 and Theorem 2.12, shows that
+Lusztig n_d/dagger normalization. [Geck, Remark 2.11 and the proof
+of Theorem 2.12](https://arxiv.org/abs/0711.2522v4) shows that
 `phi_1: Q[W]→QJ` is an isomorphism. Its exact rational inverse transports
 the existing indexed generic model specialized at v=1 to a J action.
 The generic model is selected first, preserving its native determinant-root
 branch; actual ordinary specialization labels are checked from full class
 vectors. The returned source action is also certified from sparse matrix
 traces on every ordinary class.
+
+The [cellwise factorization](hecke-asymptotic-modules.md#factoring-the-inverse-through-left-cells)
+uses P8 and P15, together with the elementary identification
+`Hom_J(J e,E) ≅ e E` for an idempotent e. Geck's Lemma 3.2,
+Proposition 3.6 and Remark 4.2 justify filtering candidate cells by
+the Schur a-value on the certified P1–P15 domain. His Proposition 5.2
+covers positive F₄ weights. The cyclic elimination and the final
+degree-sized basis change are the library's implementation of these facts.
 
 Leading characters use
 `chi_E^J(t_w)=[v^(-a_E)]chi_E((C′_w)^dagger)
@@ -2027,8 +2035,8 @@ a sign rule for arbitrary rescaled or unequal weights. Existing source
 attribution and `LICENSES/Chevie.jl.txt` remain unchanged.
 The [oracle inventory](oracles.md#asymptotic-characters-and-representations)
 separates source literals, independent full KL coefficients and actual model
-trace checks. The F₄ tests of cell characters leave the full rational
-J-model solve outside their scope.
+trace checks. For F₄ the reference uses the literal generic table,
+Geck's Table 1 and independent trace equations on the entire word axis.
 
 ## Preferred ordinary Weyl extensions
 

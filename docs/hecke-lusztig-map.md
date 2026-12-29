@@ -205,8 +205,11 @@ No total runtime guarantee is inferred from either bound.
 The result is a homomorphism over the Laurent ring. This API does not
 assert invertibility or irreducibility after a singular specialization.
 [J characters and rational indexed models](hecke-asymptotic-modules.md)
-use the map at v=1 and record actual ordinary specializations. A generic
-inverse map and the right-hand variant of Lusztig's formula remain separate work.
+use the map at v=1 and record actual ordinary specializations. The
+[cyclic left-cell construction](hecke-asymptotic-modules.md#factoring-the-inverse-through-left-cells)
+recovers the action on each requested row from the generator formula below.
+A generic inverse map and the right-hand variant of Lusztig's formula
+remain separate work.
 
 ## Validation
 

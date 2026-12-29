@@ -4,8 +4,8 @@
 indexed models of the [asymptotic algebra](hecke-asymptotic.md). Import it
 from `tschevie/hecke/asymptotic`, `tschevie/hecke` or `tschevie`.
 Character entries use leading generic traces. Model traces are computed
-from actual sparse actions through [Lusztig's map](hecke-lusztig-map.md);
-they do not substitute table entries.
+from the factors of the sparse matrices obtained through
+[Lusztig's map](hecke-lusztig-map.md).
 
 ```ts
 import { Coxeter } from 'tschevie/coxeter';
@@ -119,6 +119,14 @@ character traces have valuation at least −a_E, those terms do not
 contribute. This proves the displayed equality and explains why the
 existing leading-trace extraction is shared.
 
+For a connected group write the cocenter expansion of the basis label
+`T_w` as a sum of minimal class lifts with polynomial coefficients `p_j`.
+To extract exponent k the algorithm pairs each power i in `p_j` with
+power `k−i` in the native class trace. This also serves the upper endpoint
+in `LusztigAw`. The class reductions and the indexed coefficients of each
+requested lift are cached. Products retain their factorized trace calculation
+and per-factor reduction limits. Neither calculation needs the cells.
+
 The signed unit is retained. For example, at B₂ weights (2,1) its
 coefficient at `t_[0,1,0]` is −1. The corresponding constituent has
 value −1 there and value its degree on `J.one`; it is not renamed.
@@ -126,8 +134,8 @@ value −1 there and value its degree on `J.one`; it is not renamed.
 ## Rational action through phi at v=1
 
 On these certified finite domains, phi specializes to an isomorphism
-`phi_1: Q[W] → QJ`. See [Geck, §2 following Theorem 2.9 and Theorem 2.12](https://arxiv.org/abs/0711.2522v4);
-the [source notes](provenance.md#j-characters-and-rational-models) fix the
+`phi_1: Q[W] → QJ` by [Geck, Remark 2.11 and Theorem 2.12](https://arxiv.org/abs/0711.2522v4).
+The [source notes](provenance.md#j-characters-and-rational-models) fix the
 dagger convention. For the existing indexed generic model rho_E, set
 
 `rho_E^J(t_z) = rho_E(1)(phi_1^(-1)(t_z))`.
@@ -136,20 +144,66 @@ This is a unital representation because phi_1 is an isomorphism.
 The generic model's native root branch is preserved before specialization.
 No balanced-basis assumption about its generic matrices is needed.
 
-The implementation specializes the sparse images `phi(T_w)`, performs
-one exact rational linear solve shared by all requested rows, and caches
-only reached J action columns. It reuses the existing rational matrix
-inverse and indexed generator-action code. It does not scan pairs of J
-basis elements or spend J's `maximumProducts` allowance. Generator columns are
-specialized before multiplying words, avoiding large generic polynomial
-intermediates in the rational action.
-The specialized source action is checked against every ordered ordinary
-class value of the recorded constituent before returning a model.
+### Factoring the inverse through left cells
+
+For the left cell Γ with distinguished involution d put `e_d = n_d t_d`.
+By P8 and the signed unit formula, `t_x e_d` equals `t_x` for x in Γ
+and vanishes otherwise. Thus the `e_d` are orthogonal idempotents and
+`V_Γ = QJ e_d` has the ordered basis `t_x` for x in Γ. Under phi_1,
+a simple reflection acts on this basis by the sign-dual cell quotient,
+`I − C′_s(1)`, where the second term denotes the projected C′ action.
+This is the [P15 identity for generator images](hecke-lusztig-map.md#validation)
+at v=1 in either generator normalization.
+
+Let E have the matrices of the chosen ordinary specialization, in their
+original basis. The isomorphism phi*1 identifies W-intertwiners from
+`V*Γ`to E with J-module maps. Evaluation`F ↦ F(e_d)`identifies this
+space with`e_d E`. Indeed `F(e_d) = e_d F(e_d)`, and given u in `e_d E`the inverse sends`j e_d`to`j u`. Since the idempotents sum to the unit,
+evaluating bases of the intertwiner spaces over all cells gives a basis U
+of E. Its columns are `n_d F(t_d)`. In particular, the sign is essential
+even when a cell contributes just one column.
+
+For each column u of U, `t_x u = F(t_x e_d)`. Therefore in the native
+basis the answer is the sum of the rank-one matrices
+
+`F(t_x) (U⁻¹)_[F,:]`
+
+over the maps for the left cell of x. This handles arbitrary multiplicities.
+The only dense inverse has order `dim E`. For a trace, each row of `U⁻¹`
+is paired with the corresponding vector `F(t_x)`. This contracts the same
+matrix factors used by `column` and uses no leading character values.
+
+### Finding all intertwiners
+
+Only cells with `a(d) = a_E` can contribute, by
+[Geck, Lemma 3.2, Proposition 3.6 and Remark 4.2](https://arxiv.org/abs/0711.2522v4).
+All cells satisfying that necessary condition are considered, including
+distinct two-sided blocks with the same a-value.
+
+1. Start with `t_d`. Apply every simple generator to every new pivot,
+   reducing each result against earlier pivots by rational elimination.
+   Normalize a nonzero remainder to create the next pivot. Keep every
+   transition, including those with zero remainder. This reaches the
+   whole cell because `t_d` generates `QJ e_d` and phi_1 is onto.
+2. A map F is determined by `F(t_d)`. Begin with the ordinary basis of E
+   as candidate images. Each new pivot has a forced image by the recorded
+   transition. Each dependent transition imposes a homogeneous relation.
+   Eliminate the defects, applying the same column operations to all
+   previously determined images. This keeps a basis of all solutions
+   through each step.
+3. The surviving maps commute with every generator on a basis, hence
+   are exactly the intertwiners. Back substitution gives their values on
+   the ordered `t_x`. The implementation checks the number of columns of U
+   against the degree and its invertibility over the rationals.
+
+The cell presentations are shared across requested rows. The specialized
+indexed source action is checked against every ordered ordinary class
+value of the recorded constituent before returning a model.
 
 The model has `algebra`, `dimension`, `character` and `hecke`, the
 existing generic source model. Its `column(input,source)` uses target
-rows/source columns; `matrix(input)` explicitly requests a dense matrix;
-`trace(input)` sums actual diagonal actions. Inputs are a based word,
+rows and source columns. `matrix(input)` explicitly requests a dense matrix.
+`trace(input)` computes the trace from the same factors. Inputs are a based word,
 a same-parent integral J element or an `AsymptoticLaurentElement`.
 Laurent scalar extension and wrong-parent rejection are shared with the
 character's `trace(input)`. Characters have `value(word)` as well.
@@ -160,33 +214,71 @@ identity in that original generic basis or generic conjugating
 intertwiner is claimed. Likewise this construction does not assert
 irreducibility at arbitrary singular Hecke parameters.
 
+## Full F₄ models
+
+At weights (1,1,2,2) the degree-16 model has fractional entries in its
+native basis. The signed idempotent `−t_[2,1,2]` has rank one on the
+degree-two row of index 4, so the trace of `t_[2,1,2]` is −1. Both
+actions can be requested with zero J product allowance.
+
+```ts
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie/hecke/algebra';
+import { KazhdanLusztigCells } from 'tschevie/hecke';
+import {
+  KazhdanLusztigBasis,
+  AsymptoticHeckeAlgebra,
+  asymptoticCharacterTable,
+} from 'tschevie/hecke/asymptotic';
+
+const v = P.variable('v');
+const weights = [1, 1, 2, 2];
+const H = new HeckeAlgebra(
+  new Coxeter('F', 4),
+  weights.map((d) => [v.pow(2 * d), -1] as const),
+);
+const cells = new KazhdanLusztigCells(new KazhdanLusztigBasis(H, weights));
+const J = new AsymptoticHeckeAlgebra(cells, { maximumProducts: 0 });
+const table = await asymptoticCharacterTable(J, { maximumElements: 1152 });
+const model = await table.representation(24);
+console.log(model.matrix([0, 2, 3, 2])[0][0].toString(), model.trace(J.one).toString());
+console.log((await table.representation(4)).trace([2, 1, 2]).toString());
+```
+
+```text
+1/3 16
+-1
+```
+
 ## Bounds and validation
 
-The existing certified J domain and generic provider domains apply,
-including their root and unit conditions. `maximumElements` defaults
-to 100 before character or model data is loaded. Model requests separately
-check `maximumLinearEntries`, default 10000, against the square of the
-parent order before loading a model or constructing full cells.
-Characters do not require that linear solve. `maxTraceStates` retains
-the existing generic trace-reduction budget.
+The [certified J domain](hecke-asymptotic.md#scope-and-validation) and
+generic provider domains apply, including root and unit conditions.
+Arbitrary unequal connected B_n remains outside this certificate.
+`maximumElements` still defaults to 100. F₄ needs the explicit parent
+allowance above. `maxTraceStates` retains the generic reduction budget.
+Characters are available independently of model construction.
 
-The [allowance summary](hecke-asymptotic.md#computation-allowances) distinguishes
-the parent-order, leading-product and linear-system budgets.
-The rational inverse has quadratic storage and cubic arithmetic cost;
-the entry allowance does not bound all intermediate memory or cell costs.
-Full ambient cells and signed units are still needed for the model.
-The [F₄ cell checks](hecke-asymptotic.md#full-f₄-cells) and
-[map comparisons](hecke-lusztig-map.md#validation) verify those inputs.
-The full F₄ solve would have 1,327,104 matrix entries and exceeds the
-default allowance. That solve and its rational J models have not been
-independently validated.
-Arbitrary connected unequal B_n remains outside the certificate.
-The existing indexed leading-vector API remains useful for larger
-character computations without constructing this bounded J facade.
+`maximumLinearEntries` defaults to 10000. A model request checks the
+square of its degree before constructing cells, then the square of each
+candidate left-cell size before loading the indexed model. This replaces
+the former parent-order square. A single allowance bounds each local
+system separately. The transition lists, surviving candidate images and
+cached factors also take space. The limit gives no total memory guarantee.
+Constructing the full [cell index and signed unit](hecke-asymptotic.md#full-f₄-cells)
+remains necessary. No model request spends `maximumProducts`.
+
+For the F₄ pairs (1,1), (1,2), (2,3) and (1,3), with weight order
+(a,a,b,b), the largest left cells have sizes 72, 34, 34 and 34.
+The largest square checked is 5184 entries. The largest dense inverse
+has 256 entries. In one fresh Node 24 process at (1,2), after importing
+the package, setup and row metadata took 0.33 s, all 28,800 leading
+values 2.17 s, the cell index and unit 1.07 s, all 25 models 0.82 s and
+their full trace comparison 0.15 s. Peak resident memory was 364 MiB.
+These measurements depend on the machine.
 
 The [validation inventory](oracles.md#asymptotic-characters-and-representations)
-separates the pinned ordered G₂ table, independent full literal KL
-coefficients, rank-three actions, formal generic trace identities and
-ordinary specializations. `npm run test:hecke-asymptotic-package`
+records the independent trace equations from pinned generic class values,
+the matrix identities on all based labels, selected actual products and
+the transported normalized example. `npm run test:hecke-asymptotic-package`
 checks installed public types and lazy character/model access.
-No sampled q-values or new Julia execution are used.

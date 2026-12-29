@@ -85,9 +85,12 @@ const { KazhdanLusztigCells } = await import('tschevie/hecke');
 const J = new api.AsymptoticHeckeAlgebra(new KazhdanLusztigCells(B));
 const table = await api.asymptoticCharacterTable(J);
 assert.equal(table.value(1, [0]), 1n);
-assert(![...loaded].some((p) => p.endsWith('/asymptotic/modules/Model.js')));
+const modelFiles = ['Model', 'Specialization', 'CyclicCell'].map(
+  (name) => '/asymptotic/modules/' + name + '.js',
+);
+assert(modelFiles.every((file) => ![...loaded].some((p) => p.endsWith(file))));
 assert((await table.representation(1)).trace(J.one).equals(2));
-assert([...loaded].some((p) => p.endsWith('/asymptotic/modules/Model.js')));
+assert(modelFiles.every((file) => [...loaded].some((p) => p.endsWith(file))));
 hooks.deregister();
 console.log(
   'Installed asymptotic entry, character requests and J tables preserve lazy model isolation',

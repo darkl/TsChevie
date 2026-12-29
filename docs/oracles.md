@@ -5217,10 +5217,10 @@ use exact ordinary reflection multiplicities.
 For each of the four displayed pairs the test computes all three cell
 partitions and the signed unit on the 1152-word axis with a zero product
 allowance. Its independent reference starts from the pinned
-[`F4-unequal` table](#f₄-hecke-character-tables). It keeps separate row
-tags through cocenter reduction, substitutes the formal parameters
-v^(2a), v^(2b) and extracts the signed leading trace for each native
-character on each of the 140 involutions. Geck's Lemma 3.7 with Table 1
+[`F4-unequal` table](#f₄-hecke-character-tables). It substitutes the formal
+parameters v^(2a), v^(2b) and uses the [word trace equations](#asymptotic-characters-and-representations)
+to extract the signed leading trace for each native character on each
+of the 140 involutions. Geck's Lemma 3.7 with Table 1
 recovers all distinguished labels and signs without a C′ expansion.
 
 The [signed projection argument](hecke-asymptotic.md#full-f₄-cells)
@@ -5330,9 +5330,40 @@ polynomials with the actual indexed source model traces.
 Two degree-three A₃ rows are checked on every based element and all
 ordinary values, with eight selected products against independent leading
 coefficients. A nontrivial B₃ row checks every based trace and ordinary
-value with J's product allowance set to zero. These tests validate the
-shared finite linear solve and action orientation; they do not establish
-large-rank runtime or universal unequal-parameter certification.
+value with J's product allowance set to zero. These tests check the
+left-ideal factorization and the orientation of the action.
+
+For F₄, `test/fixtures/F4LusztigReference.ts` anchors each minimum-length
+lift in its ordinary class at the pinned generic entry. It propagates
+the trace equations for `T_s T_y` and `T_y T_s` on the whole word axis.
+Neighbours sy and ys of equal length have equal traces. If x is the
+longer neighbour and z the shorter, the quadratic relation gives
+`tr(T_x) = (q_s−1) tr(T_y) + q_s tr(T_z)`. Each strict recurrence lowers
+length. The test checks that propagation reaches every word. It shifts
+each row by Geck's a-value and extracts the coefficient at L(w) with
+the ordinary length sign. This calculation shares the group labels
+and literal source data with the table. It uses no production cocenter
+reduction, KL coefficients or indexed matrices.
+
+`test/fixtures/F4JReference.ts` compares those integers with both
+`table.value` and the diagonal sum of public model columns, as well as
+the trace from the rank-one factors. There are 115,200 comparisons per
+path across 25 rows, 1152 labels and (1,1), (1,2), (2,3), (1,3).
+All models are built with zero J product allowance. Each one is checked
+on the signed unit and on all four specialized generator images in the
+native basis. For every x and s, with B_x the matrix of t_x, the test
+checks the matrix equation
+
+`M_s B_x = B_x − sum_z h'_(s,x,z)(1) B_z`
+
+using the original C′ columns restricted to the left cell of x. These
+460,800 equations and the signed unit imply multiplicativity because
+phi_1 is onto. A separate J parent checks selected products of a
+non-projection with its inverse label. There is no global pair scan.
+The degree-16 row tests repeated constituents at equal weights and
+a native entry 1/3 on the (1,2) wall. Reversing the frame and using
+normalized generators preserves the transported entry and the signed
+trace −1 on the indicated degree-two row.
 
 Native G₂ degree-two specialization permutations are checked in both
 normalizations and the two cubic orientations. The source root is retained
@@ -5340,12 +5371,14 @@ before specialization, rather than inferred after the determinants become
 equal. Rank zero, independent tensor weights, interleaved generators and a
 renamed Laurent variable are covered. Laurent scalar inputs and wrong-parent,
 word and source-index errors exercise the public entry points. The separate
-linear-system allowance is checked while character access remains available.
-The default F₄ rejection occurs before global cells are requested.
+linear-system allowance is tested on both native degree and cell size
+while character access remains available. The default F₄ parent-order
+rejection occurs before global cells are requested.
 
 Installed tests use root, Hecke and narrow exports with the declared public
-types. A load-hook consumer verifies that J character access leaves the
-model adapter unloaded until a representation is selected. The new guide's
+types, including the F₄ degree-16 model and the negative projection sign.
+A load-hook consumer verifies that J character access leaves the cyclic
+solver and model adapter unloaded until a representation is selected. The guide's
 examples run against an installed package. Reference source digests are
 unchanged; no new Julia execution, q fitting or exhaustive higher-rank scan
 is involved.
