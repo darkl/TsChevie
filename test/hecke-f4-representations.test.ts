@@ -9,6 +9,8 @@ const f = readFixture(
   'hecke-f4-characters.json',
   new URL('./fixtures/oracles/hecke-f4-characters.json', import.meta.url),
 );
+const shearedRows = [15, 20, 21, 22, 23] as const;
+
 function reference(name: string) {
   const c = f.cases.find((c) => c.name === name);
   if (c === undefined) {
@@ -45,7 +47,7 @@ it('matches all 25 native unequal F4 rows from actual sparse matrix traces', asy
 it('preserves four independent roots on representative Geck models and their twists', async () => {
   const c = reference('F4-four-roots');
   const H = oracleParent(api, { ...c, cartan: f.cartan });
-  for (const row of [0, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) {
+  for (const row of [0, 4, 6, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 24]) {
     const R = await heckeRepresentation(H, row);
     const indices = [0, 1, 2, 3, 4, 5, 6, 7, 16, 24];
     for (const j of indices) {
@@ -54,6 +56,28 @@ it('preserves four independent roots on representative Geck models and their twi
     checkGraphRelations(R, ['0,1', '2,3'], [0, R.dimension - 1], ['1,2']);
   }
 }, 60000);
+
+it('realizes the five sheared models over the integral polynomial ring in four roots', async () => {
+  const c = reference('F4-four-roots');
+  const H = oracleParent(api, { ...c, cartan: f.cartan });
+  for (const row of shearedRows) {
+    const R = await heckeRepresentation(H, row);
+    expect(R.kind).toBe('explicit');
+    expect(R.label).toBe(f.rowLabels[row]);
+    for (const M of R.generators) {
+      for (const p of M.flat()) {
+        for (const { coefficient, powers } of p.terms) {
+          expect(coefficient.denominator).toBe(1n);
+          expect(powers.every(([, e]) => e >= 0)).toBe(true);
+        }
+      }
+    }
+    checkGraphRelations(R, ['0,1', '2,3'], undefined, ['1,2']);
+    const ch = R.character();
+    expect(ch.matrixColumns).toBeUndefined();
+    expect(ch.values.map((p) => p.toCanonical(c.variables))).toEqual(c.values[row]);
+  }
+}, 30000);
 
 it('transports the long and short frames and permits equal-ratio formulas without a square root', async () => {
   const c = reference('F4-unequal');
@@ -64,7 +88,7 @@ it('transports the long and short frames and permits equal-ratio formulas withou
     W,
     permutation.map((i) => H.parameters[i]),
   );
-  for (const i of [4, 6, 9, 13, 15, 19, 20, 22, 24]) {
+  for (const i of [4, 6, 9, 13, 19, ...shearedRows, 24]) {
     const A = await heckeRepresentation(H, i),
       B = await heckeRepresentation(K, i);
     for (let s = 0; s < 4; s++) {
@@ -81,14 +105,7 @@ it('transports the long and short frames and permits equal-ratio formulas withou
   expect(R.character().values).toEqual(api.heckeCharacterTable(equal).values[24]);
 }, 30000);
 
-it('extends the polynomial rows through zero roots and rejects precisely the retained denominators', async () => {
-  const required = new Map([
-    [15, 0],
-    [20, 2],
-    [21, 3],
-    [22, 0],
-    [23, 1],
-  ]);
+it('specializes every row at zero, repeated and nonunit roots', async () => {
   for (const name of [
     'F4-zero-long-first',
     'F4-zero-long-second',
@@ -100,21 +117,13 @@ it('extends the polynomial rows through zero roots and rejects precisely the ret
   ]) {
     const c = reference(name);
     const H = oracleParent(api, { ...c, cartan: f.cartan });
-    const roots = [...H.parameters[0], ...H.parameters[2]];
     for (let row = 0; row < 25; row++) {
-      const r = required.get(row);
-      if (
-        name !== 'F4-nilpotent' &&
-        r !== undefined &&
-        (roots[r].isZero || roots[r].terms.length !== 1)
-      ) {
-        await expect(heckeRepresentation(H, row)).rejects.toThrow(/root.*nonzero Laurent monomial/);
-        continue;
-      }
       const R = await heckeRepresentation(H, row);
       const ch = R.character();
       expect(ch.values.map((p) => p.toCanonical(c.variables))).toEqual(c.values[row]);
-      if (row === 9 || row === 24) {
+      if (shearedRows.some((i) => i === row)) {
+        checkGraphRelations(R, ['0,1', '2,3'], undefined, ['1,2']);
+      } else if (row === 9 || row === 24) {
         checkGraphRelations(R, ['0,1', '2,3'], [0, R.dimension - 1], ['1,2']);
       }
     }

@@ -106,6 +106,32 @@ assert.equal(geck.dimension, 16);
 assert.deepEqual(geck.character().constituents, [24]);
 assert.equal(geck.character().matrixColumns, undefined);
 
+// GAP3 weylf4.g:470–517 and 538–602. Trace the off-table product
+// T_0 T_1 T_2 T_3 T_2 T_1 using independent nonunit ordered roots.
+const x = a.add(1),
+  y = b.sub(1),
+  z = A.add(1),
+  t = B.sub(1);
+const polynomialF4 = new core.HeckeAlgebra(new Coxeter('F', 4), [
+  [x, y],
+  [x, y],
+  [z, t],
+  [z, t],
+]);
+const long = x.mul(y).mul(x.add(y)),
+  short = z.mul(t).mul(z.add(t));
+for (const [index, trace] of [
+  [15, long.mul(short).mul(2)],
+  [20, x.pow(3).mul(short).neg()],
+  [21, y.pow(3).mul(short).neg()],
+  [22, z.pow(3).mul(long).neg()],
+  [23, t.pow(3).mul(long).neg()],
+] as const) {
+  const R = await models.heckeRepresentation(polynomialF4, index);
+  assert.equal(R.kind, 'explicit');
+  assert(R.trace([0, 1, 2, 3, 2, 1]).equals(trace));
+}
+
 const E = new core.HeckeAlgebra(new Coxeter('E', 8), a.pow(2));
 const exceptional = await models.heckeRepresentation(E, 61n, { rootParameter: a.neg() });
 assert.equal(exceptional.kind, 'wgraph');

@@ -188,8 +188,9 @@ function provider({ algebra, options }: HeckeFactor): Provider {
  * Type A uses polynomial Specht modules. B and C use shuffles of two such
  * modules with independent special and chain roots. D uses their restriction,
  * retaining both labels for equal diagrams. G2 uses direct polynomial
- * matrices with the table rootProduct convention. F4 uses direct unequal-root
- * formulas or equal-root graphs. E6–E8 use stored graphs,
+ * matrices with the table rootProduct convention. F4 has polynomial matrices
+ * for arbitrary ordered pairs, using graphs for common pairs with a resolved
+ * splitting root. E6–E8 use stored graphs,
  * requiring equal ordered parameters within each graph and an exact square
  * root r of −ab (rootParameter). Factors may choose independently. The empty
  * diagram accepts 0 or []. Selection never requests a dense generator matrix.

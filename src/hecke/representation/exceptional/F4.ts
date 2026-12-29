@@ -155,14 +155,12 @@ function potential(
       return heights;
     }
   }
-  // Keep the source's Laurent domain for this root.
-  return Array<number>(dimension).fill(0);
+  throw new Error('Negative cycle in the F4 polynomial basis data');
 }
 
-/** Retain a sparse model over raw roots, clearing every removable monomial
- * denominator independently. Other negative powers keep their explicit domain.
- * Similarity and identities extend over every root that no longer occurs
- * with a negative exponent. No semisimplicity at singular roots is assumed. */
+/** The degree-12 and degree-8 source bases are sheared during extraction.
+ * After native substitutions, diagonal scaling clears all four denominators
+ * independently. Only these polynomial entries are specialized. */
 function f4RootEntries(index: number): {
   readonly dimension: number;
   readonly entries: readonly F4RootEntry[];
@@ -183,7 +181,7 @@ function f4RootEntries(index: number): {
   };
 }
 
-/** All 25 native rows. Validate only roots still inverted after lattice transport. */
+/** All 25 native rows over arbitrary ordered root pairs in the coefficient ring. */
 export function f4Representation(
   algebra: HeckeAlgebra,
   index: number,
@@ -193,17 +191,6 @@ export function f4Representation(
     [c, d] = algebra.parameters[frame[2]];
   const roots = [a, b.neg(), c, d.neg()];
   const { dimension, entries } = f4RootEntries(index);
-  const names = ['first long', 'second long', 'first short', 'second short'];
-  for (let r = 0; r < 4; r++) {
-    if (
-      entries.some((e) => e.terms.some(([, powers]) => powers[r] < 0)) &&
-      (roots[r].isZero || roots[r].terms.length !== 1)
-    ) {
-      throw new RangeError(
-        'This F4 matrix row requires the ' + names[r] + ' root to be a nonzero Laurent monomial',
-      );
-    }
-  }
   const columns = Array.from({ length: 4 }, () => new Map<number, Map<number, P>>());
   const powers = roots.map(() => new Map<number, P>());
   // Every monomial is evaluated once. Only occupied columns are stored.
