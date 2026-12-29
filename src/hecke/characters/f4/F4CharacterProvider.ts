@@ -10,6 +10,7 @@ import {
   f4ClassSizes,
 } from './F4CharacterData.js';
 import { f4CharacterValues } from './F4CharacterValues.js';
+import { f4Parameters } from './F4Parameters.js';
 import { f4SchurElement } from './F4SchurElements.js';
 
 /**
@@ -25,7 +26,7 @@ export function f4CharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvid
   }
 
   const frame = components[0][1];
-  const parameters = [algebra.parameters[frame[0]], algebra.parameters[frame[2]]] as const;
+  const parameters = f4Parameters(algebra);
   const schurs = cachedSchurElements(f4CharacterParameters.length, (row) =>
     f4SchurElement(row, parameters),
   );

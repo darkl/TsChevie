@@ -181,8 +181,8 @@ it('selects direct unsquared F4 models and rejects inconsistent graph roots', as
   ).rejects.toThrow(/square/);
 });
 
-it('rejects holes in written words before sparse actions in every generator frame', async () => {
-  const missing = new Array<number>(1);
+it('rejects sparse and malformed written words in every generator frame', async () => {
+  const invalid = [new Array<number>(1), 0, { length: 0 }] as number[][];
   const A = new Coxeter('A', 2);
   for (const W of [
     A,
@@ -191,8 +191,10 @@ it('rejects holes in written words before sparse actions in every generator fram
     new Coxeter(blockDiagonal(A.cartan, A.cartan)),
   ]) {
     const R = await heckeRepresentation(new HeckeAlgebra(W, q), 1);
-    expect(() => R.column(missing, 0)).toThrow(RangeError);
-    expect(() => R.trace(missing)).toThrow(RangeError);
-    expect(() => R.matrix(missing)).toThrow(RangeError);
+    for (const word of invalid) {
+      expect(() => R.column(word, 0)).toThrow(RangeError);
+      expect(() => R.trace(word)).toThrow(RangeError);
+      expect(() => R.matrix(word)).toThrow(RangeError);
+    }
   }
 });

@@ -1,3 +1,4 @@
+import { checkOptions } from '../../coxeter/Inputs.js';
 import type { AsymptoticHeckeAlgebra } from './Algebra.js';
 import type { AsymptoticCharacterTable, AsymptoticCharacterTableOptions } from './Types.js';
 import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
@@ -12,9 +13,7 @@ export async function heckeCharacterAsymptotics(
   basis: KazhdanLusztigBasis,
   options: HeckeCharacterAsymptoticsOptions = {},
 ): Promise<HeckeCharacterAsymptotics> {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a character asymptotics option record');
-  }
+  checkOptions(options, 'character asymptotics');
   const snapshot = Object.freeze({ ...options });
   const { characterAsymptotics } = await import('./Characters.js');
   return characterAsymptotics(basis, snapshot);
@@ -32,9 +31,7 @@ export async function asymptoticCharacterTable(
   algebra: AsymptoticHeckeAlgebra,
   options: AsymptoticCharacterTableOptions = {},
 ): Promise<AsymptoticCharacterTable> {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply an asymptotic character-table option record');
-  }
+  checkOptions(options, 'asymptotic character-table');
   const snapshot = Object.freeze({ ...options });
   const { lusztigHomomorphism } = await import('./LusztigHomomorphism.js');
   const phi = lusztigHomomorphism(algebra, snapshot);

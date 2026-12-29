@@ -125,27 +125,27 @@ shaking. Each row starts with an empty browser cache.
 
 | Selection                                | JS requests |   Bytes |    gzip |  Brotli |
 | ---------------------------------------- | ----------: | ------: | ------: | ------: |
-| Picker only                              |           2 |  16,043 |   5,515 |   5,292 |
-| Orthogonal plane                         |           8 |  57,703 |  19,419 |  18,613 |
-| Suzuki                                   |          12 |  70,338 |  24,745 |  23,655 |
-| Rational torus                           |          10 |  56,690 |  19,285 |  18,440 |
-| GL or GU                                 |          18 | 138,771 |  50,059 |  47,991 |
-| Ree F₄                                   |          17 | 157,013 |  52,583 |  50,489 |
-| Determinant family                       |          26 | 194,929 |  72,607 |  69,929 |
-| E₈                                       |          30 | 433,411 | 144,670 | 138,137 |
-| E₇                                       |          38 | 546,023 | 186,135 | 178,483 |
-| Orthogonal or Spin in characteristic two |          40 | 652,444 | 212,158 | 201,404 |
-| Spin, odd q                              |          39 | 843,053 | 281,455 | 266,226 |
-| GSpin, odd q                             |          40 | 847,342 | 283,612 | 268,279 |
-| Regular Spin embedding, odd q            |          42 | 857,082 | 288,212 | 272,721 |
+| Picker only                              |           2 |  16,043 |   5,515 |   5,290 |
+| Orthogonal plane                         |           8 |  57,703 |  19,419 |  18,611 |
+| Suzuki                                   |          12 |  70,338 |  24,745 |  23,653 |
+| Rational torus                           |          10 |  56,690 |  19,285 |  18,438 |
+| GL or GU                                 |          18 | 138,861 |  50,083 |  48,013 |
+| Ree F₄                                   |          17 | 157,103 |  52,612 |  50,510 |
+| Determinant family                       |          26 | 195,019 |  72,629 |  69,941 |
+| E₈                                       |          30 | 433,501 | 144,708 | 138,149 |
+| E₇                                       |          38 | 546,113 | 186,176 | 178,504 |
+| Orthogonal or Spin in characteristic two |          40 | 652,534 | 212,193 | 201,428 |
+| Spin, odd q                              |          39 | 843,143 | 281,493 | 266,235 |
+| GSpin, odd q                             |          40 | 847,432 | 283,652 | 268,289 |
+| Regular Spin embedding, odd q            |          42 | 857,172 | 288,254 | 272,739 |
 
 The ordinary providers call the embedded-subgroup operation directly.
 They omit the [diagram twisting index](root-data.md#diagram-twistings)
 even when they use rational tori. The rational-torus selector checks
 the supplied Frobenius matrix without loading root datum constructors.
 For an independent diagram calculation the named `diagramTwistings`
-import from `tschevie/rootdata` measures 31,259 bytes, 10,637 gzip and
-10,327 Brotli. It includes no character tables.
+import from `tschevie/rootdata` measures 31,156 bytes, 10,626 gzip and
+10,311 Brotli. It includes no character tables.
 
 In characteristic two, Spin, Ω, PΩ, half-spin and its image use the
 rational SO classes. GSpin uses GSO, and the regular Spin embedding
@@ -171,24 +171,24 @@ exact GL₂, torus and Spin₃ values, and cache reuse.
 
 The same installed-package check retains only `heckeRepresentation` from
 `tschevie/hecke/representation` in a separate consumer. These figures
-exclude application code and the ordinary picker. The named KL API was also measured in an independent consumer retaining
+exclude application code and the ordinary picker. The named KL API
+was measured in an independent consumer retaining
 `KazhdanLusztigBasis` and `kazhdanLusztigPolynomial`. It includes no
 character or graph providers. The dispatcher includes
 the character-table providers used by synchronous `character()` calls.
 A, B/C and D selection needs no stored graphs. Direct G₂ and F₄ formulas
 load independently, without either formula family loading the other.
-Loading an exceptional graph
-adds the catalog module, which includes the small F₄ and E₆ graphs,
-then at most one E₇ or E₈ block.
+Loading an exceptional graph adds the catalog module, which includes
+the small F₄ and E₆ graphs, then at most one E₇ or E₈ block.
 
 | Selection                           | JS requests |   Bytes |    gzip |  Brotli |
 | ----------------------------------- | ----------: | ------: | ------: | ------: |
-| Named KL API                        |           1 |  21,648 |   6,745 |   6,512 |
-| Dispatcher                          |           4 | 511,366 | 150,490 | 136,049 |
-| Dispatcher and direct G₂ formulas   |           5 | 512,266 | 151,033 | 136,542 |
-| Dispatcher and direct F₄ formulas   |           5 | 519,518 | 153,383 | 138,782 |
-| Dispatcher and largest E₇ selection |           6 | 553,910 | 164,989 | 149,730 |
-| Dispatcher and largest E₈ selection |           6 | 727,332 | 284,966 | 269,958 |
+| Named KL API                        |           1 |  23,500 |   7,380 |   7,149 |
+| Dispatcher                          |           4 | 511,696 | 150,595 | 136,177 |
+| Dispatcher and direct G₂ formulas   |           5 | 512,596 | 151,140 | 136,670 |
+| Dispatcher and direct F₄ formulas   |           5 | 519,484 | 153,319 | 138,747 |
+| Dispatcher and largest E₇ selection |           6 | 554,240 | 165,094 | 149,858 |
+| Dispatcher and largest E₈ selection |           6 | 727,662 | 285,071 | 270,086 |
 
 The block sizes range from 5,656 to 7,815 gzip bytes for E₇ and from
 8,500 to 127,792 for E₈. The two cold totals include the largest block
@@ -212,12 +212,12 @@ points. Initial imports contain algebra and coefficient operations;
 character tables, cell construction and model catalogs load on request.
 The character-table module's static closure excludes the matrix dispatcher
 and stored graphs. Selecting a representation loads its model adapter.
-For a root named import under the same settings:
+These sizes use named imports from the root under the same settings.
 
 | Retained entry    | Minified bytes |  gzip | Brotli |
 | ----------------- | -------------: | ----: | -----: |
-| J kernel          |         18,231 | 5,767 |  5,603 |
-| J factory initial |         15,988 | 6,618 |  6,208 |
+| J kernel          |         19,435 | 6,155 |  5,971 |
+| J factory initial |         15,770 | 6,581 |  6,146 |
 
 The kernel is one bundle; the factory figure sums independently compressed
 initial responses from a split build. Neither figure includes the caller's

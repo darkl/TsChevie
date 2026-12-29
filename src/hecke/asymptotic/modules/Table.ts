@@ -2,7 +2,7 @@
 // Pinned equal-weight character anchor: Chevie.jl KL.jl:1150-1190.
 import { MultivariateLaurentPolynomial as P } from '../../../algebra/MultivariateLaurentPolynomial.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
-import { resourceBound } from '../../characters/products/TableIndex.js';
+import { resourceBound } from '../../../coxeter/Computation.js';
 import type { WeylTableIndex } from '../../weyl/Types.js';
 import { characterAsymptotics, asymptoticTraces } from '../Characters.js';
 import { moduleTerms } from '../LaurentElement.js';

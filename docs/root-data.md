@@ -493,8 +493,10 @@ The parameter `permutation` gives the forward images of the zero-based
 simple roots in the supplied frame. The label writes the same permutation
 in disjoint cycles. `permutationIndex(p)` recognizes that parameter.
 `indexOf(F)` checks the full based character matrix as supplied, including
-the center. `indexOf(coset)` uses its normalized matrix and checks its
-ordered paired datum.
+the center. It rejects a Weyl translate that moves the positive base.
+`indexOf(coset)` uses its normalized matrix and checks its ordered paired
+datum. Both paths require a complete square integral matrix on the full
+lattice, including any central directions.
 
 The order follows the [Chevie.jl transversal convention](provenance.md#diagram-twistings).
 Within each type, adjacent component exchanges precede the internal

@@ -39,10 +39,11 @@ v^2 - 1
 
 ## Based elements and native rows
 
-Columns are based elements `t_w`, indexed by group words in `J.words`.
-They are not Weyl conjugacy classes. A word passed to `value`, `column`,
-`matrix` or `trace` selects one such label after group reduction:
-`[s,s]` selects `t_identity`, which is generally not `J.one`.
+Columns are based elements `t_w`, indexed by individual group elements
+in `J.words`. Conjugate elements can label distinct columns.
+The methods `value`, `column`, `matrix` and `trace` reduce the supplied
+word in W and select that basis element. In particular, `[s,s]` selects
+`t_identity`. The unit `J.one` is a signed sum of distinguished elements.
 For a product, multiply J elements first or multiply their action matrices.
 Character degree is its trace on the full signed unit.
 
@@ -93,9 +94,9 @@ fresh default G₂ model after specialization would lose that information.
 
 ## Character normalization
 
-Let `u_w=v^(-L(w))T_w` be the normalized Hecke basis in standard mode,
-and let a_E be the existing
-Schur endpoint. The implemented character is
+Let `u_w=v^(-L(w))T_w` be the normalized Hecke basis in standard mode
+and let `a_E = −valuation_v(s_E)/2` for the standard-trace Schur element
+`s_E`. The character is
 
 `chi_E^J(t_w) = [v^(-a_E)] chi_E((C′_w)^dagger)
              = (−1)^length(w) [v^(-a_E)] chi_E(u_w)`.
@@ -155,10 +156,12 @@ a simple reflection acts on this basis by the sign-dual cell quotient,
 This is the [P15 identity for generator images](hecke-lusztig-map.md#validation)
 at v=1 in either generator normalization.
 
-Let E have the matrices of the chosen ordinary specialization, in their
-original basis. The isomorphism phi*1 identifies W-intertwiners from
-`V*Γ`to E with J-module maps. Evaluation`F ↦ F(e_d)`identifies this
-space with`e_d E`. Indeed `F(e_d) = e_d F(e_d)`, and given u in `e_d E`the inverse sends`j e_d`to`j u`. Since the idempotents sum to the unit,
+Keep the original basis of the ordinary specialization E. Through
+`phi_1`, the W-intertwiners from `V_Γ` to E are precisely the J-module
+maps. Evaluation `F ↦ F(e_d)` identifies this space with `e_d E`.
+Indeed, `F(e_d) = e_d F(e_d)`. Conversely, for u in `e_d E` the map
+`j e_d ↦ j u` is well defined because `j u = j e_d u`.
+Since the idempotents are orthogonal and sum to the unit,
 evaluating bases of the intertwiner spaces over all cells gives a basis U
 of E. Its columns are `n_d F(t_d)`. In particular, the sign is essential
 even when a cell contributes just one column.
@@ -196,9 +199,10 @@ distinct two-sided blocks with the same a-value.
    the ordered `t_x`. The implementation checks the number of columns of U
    against the degree and its invertibility over the rationals.
 
-The cell presentations are shared across requested rows. The specialized
-indexed source action is checked against every ordered ordinary class
-value of the recorded constituent before returning a model.
+The cell presentations are shared across requested rows. The same
+rational generator columns used in the intertwining equations also
+give the trace of every ordered class representative. Each trace must
+agree with the recorded ordinary constituent before a model is returned.
 
 The model has `algebra`, `dimension`, `character` and `hecke`, the
 existing generic source model. Its `column(input,source)` uses target
@@ -255,27 +259,24 @@ console.log((await table.representation(4)).trace([2, 1, 2]).toString());
 The [certified J domain](hecke-asymptotic.md#scope-and-validation) and
 generic provider domains apply, including root and unit conditions.
 Arbitrary unequal connected B_n remains outside this certificate.
-`maximumElements` still defaults to 100. F₄ needs the explicit parent
+`maximumElements` defaults to 100. F₄ needs the explicit parent
 allowance above. `maxTraceStates` retains the generic reduction budget.
 Characters are available independently of model construction.
 
 `maximumLinearEntries` defaults to 10000. A model request checks the
 square of its degree before constructing cells, then the square of each
-candidate left-cell size before loading the indexed model. This replaces
-the former parent-order square. A single allowance bounds each local
-system separately. The transition lists, surviving candidate images and
-cached factors also take space. The limit gives no total memory guarantee.
+candidate left-cell size before loading the indexed model. The allowance
+applies to each local system separately. Transition lists, surviving
+candidate images and cached factors also take space. The limit gives
+no total memory guarantee.
 Constructing the full [cell index and signed unit](hecke-asymptotic.md#full-f₄-cells)
 remains necessary. No model request spends `maximumProducts`.
 
 For the F₄ pairs (1,1), (1,2), (2,3) and (1,3), with weight order
 (a,a,b,b), the largest left cells have sizes 72, 34, 34 and 34.
 The largest square checked is 5184 entries. The largest dense inverse
-has 256 entries. In one fresh Node 24 process at (1,2), after importing
-the package, setup and row metadata took 0.33 s, all 28,800 leading
-values 2.17 s, the cell index and unit 1.07 s, all 25 models 0.82 s and
-their full trace comparison 0.15 s. Peak resident memory was 364 MiB.
-These measurements depend on the machine.
+has 256 entries. Each weight pair gives 28,800 leading character values
+and 25 rational representations on the common axis of 1,152 based elements.
 
 The [validation inventory](oracles.md#asymptotic-characters-and-representations)
 records the independent trace equations from pinned generic class values,

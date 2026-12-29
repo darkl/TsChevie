@@ -12,13 +12,15 @@ interface Pivot {
   readonly index: number;
   readonly vector: Vector;
 }
-interface Transition {
-  readonly s: number;
-  readonly from: number;
-  /** Entries in the earlier cyclic basis. */
+interface Reduction {
+  /** Coordinates in the earlier pivots, in insertion order. */
   readonly coefficients: Vector;
   /** Nonzero exactly when this transition introduces a new pivot. */
   readonly leading: Rational;
+}
+interface Transition extends Reduction {
+  readonly s: number;
+  readonly from: number;
 }
 export interface CyclicCell {
   readonly words: readonly Word[];
@@ -40,9 +42,11 @@ export function addMultiple(target: MutableVector, value: Vector, scalar: Ration
     }
   }
 }
+/** The indicated basis column in a cell or an ordinary model. */
 function unit(index: number): MutableVector {
   return new Map([[index, Rational.of(1)]]);
 }
+/** Left action on a single sparse rational column. */
 function apply(columns: readonly Vector[], vector: Vector): MutableVector {
   const result = new Map<number, Rational>();
   for (const [i, c] of vector) {
@@ -50,10 +54,33 @@ function apply(columns: readonly Vector[], vector: Vector): MutableVector {
   }
   return result;
 }
+/** Normalize a nonzero pivot or its image with the same leading scalar. */
 function divide(vector: MutableVector, value: Rational): void {
   for (const [i, x] of vector) {
     vector.set(i, x.div(value));
   }
+}
+
+/** Reduce in insertion order, extending the basis by a normalized residual.
+ * The same elimination records cyclic transitions and tests relations on
+ * possible images of the distinguished vector. */
+function extend(pivots: Pivot[], residual: MutableVector): Reduction {
+  const coefficients = new Map<number, Rational>();
+  for (const [i, pivot] of pivots.entries()) {
+    const c = residual.get(pivot.index);
+    if (c !== undefined) {
+      coefficients.set(i, c);
+      addMultiple(residual, pivot.vector, c.neg());
+    }
+  }
+  const first = residual.entries().next();
+  if (first.done) {
+    return { coefficients, leading: Rational.of(0) };
+  }
+  const [index, leading] = first.value;
+  divide(residual, leading);
+  pivots.push({ index, vector: residual });
+  return { coefficients, leading };
 }
 
 /** Evaluate either kind of indexed model in its own ordered basis at v=1. */
@@ -75,6 +102,27 @@ export function ordinaryGenerators(
   );
 }
 
+/** Check an ordered Weyl class lift directly on the specialized generators.
+ * Act on columns from the rightmost letter, including the rank-zero identity. */
+export function ordinaryTrace(
+  generators: GeneratorColumns,
+  dimension: number,
+  word: Word,
+): Rational {
+  if (word.length === 0) {
+    return Rational.of(dimension);
+  }
+  let result = Rational.of(0);
+  for (let j = 0; j < dimension; j++) {
+    let column = generators[word[word.length - 1]][j];
+    for (let k = word.length - 2; k >= 0 && column.size !== 0; k--) {
+      column = apply(generators[word[k]], column);
+    }
+    result = result.add(column.get(j) ?? 0);
+  }
+  return result;
+}
+
 /** Build a triangular cyclic basis starting at t_d. Every generator transition
  * is recorded, including dependent ones. The resulting presentation depends
  * only on the cell and can be reused for different ordinary rows. */
@@ -90,23 +138,7 @@ export function cyclicCell(
   for (let from = 0; from < pivots.length; from++) {
     for (const [s, action] of generators.entries()) {
       const residual = apply(action, pivots[from].vector);
-      const coefficients = new Map<number, Rational>();
-      for (const [i, pivot] of pivots.entries()) {
-        const c = residual.get(pivot.index);
-        if (c !== undefined) {
-          coefficients.set(i, c);
-          addMultiple(residual, pivot.vector, c.neg());
-        }
-      }
-      let leading = Rational.of(0);
-      const first = residual.entries().next();
-      if (!first.done) {
-        const [index, c] = first.value;
-        leading = c;
-        divide(residual, c);
-        pivots.push({ index, vector: residual });
-      }
-      transitions.push({ s, from, coefficients, leading });
+      transitions.push({ s, from, ...extend(pivots, residual) });
     }
   }
   if (pivots.length !== words.length) {
@@ -118,30 +150,31 @@ export function cyclicCell(
 // Each candidate stores the images of the pivots reached so far. For a
 // dependent transition its last entry is the defect, which must vanish.
 type Candidate = MutableVector[];
+/** Row-reduce the defects and carry the same operations on candidate images.
+ * A dependent defect supplies an element of the kernel of this relation. */
 function imposeRelation(candidates: readonly Candidate[]): Candidate[] {
-  const constraints = new Map<number, Candidate>();
+  const pivots: Pivot[] = [];
+  const constraints: Candidate[] = [];
   const kernel: Candidate[] = [];
   for (const images of candidates) {
-    const defect = images[images.length - 1];
-    for (const [i, previous] of constraints) {
-      const c = defect.get(i);
-      if (c !== undefined) {
-        const scalar = c.neg();
-        for (const [j, v] of previous.entries()) {
-          addMultiple(images[j], v, scalar);
-        }
+    const defect = images.pop();
+    if (defect === undefined) {
+      throw new Error('Missing cyclic relation defect');
+    }
+    const { coefficients, leading } = extend(pivots, defect);
+    for (const [i, c] of coefficients) {
+      const scalar = c.neg();
+      for (const [j, v] of constraints[i].entries()) {
+        addMultiple(images[j], v, scalar);
       }
     }
-    const first = defect.entries().next();
-    if (first.done) {
-      images.pop();
+    if (leading.numerator === 0n) {
       kernel.push(images);
     } else {
-      const [index, c] = first.value;
       for (const v of images) {
-        divide(v, c);
+        divide(v, leading);
       }
-      constraints.set(index, images);
+      constraints.push(images);
     }
   }
   return kernel;

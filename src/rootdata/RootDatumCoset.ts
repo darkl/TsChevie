@@ -11,13 +11,16 @@ import {
   rationalMultiply,
   rowTimes,
   transpose,
-  validateMatrix,
   type Matrix,
 } from '../algebra/Matrix.js';
 import { Rational, integer, safeNumber } from '../algebra/Rational.js';
 import { permutationOrder, permutationPower } from '../coxeter/WeylEnumeration.js';
 import { verifiedCosetOrder, type RootDatumCosetOrigin } from './CosetOrder.js';
-import { fixesCentralCharacters, rootRowPermutation } from './RootActions.js';
+import {
+  fixesCentralCharacters,
+  rootRowPermutation,
+  validateLatticeAction,
+} from './RootActions.js';
 import { RootDatum } from './RootDatum.js';
 import type { ReeFrobenius, ReeG2Frobenius } from './ReeFrobenius.js';
 
@@ -52,11 +55,7 @@ export class RootDatumCoset {
    * A verified ambient/power origin removes that search; actions fixing central characters use their root order.
    */
   constructor(W: RootDatum, input: Matrix = identity(W.rank), origin?: RootDatumCosetOrigin) {
-    validateMatrix(input, W.rank);
-
-    if (input.length !== W.rank) {
-      throw new RangeError('Frobenius matrix must have the full ambient rank');
-    }
+    validateLatticeAction(W, input);
 
     // This also verifies that the action is an automorphism of the integral lattice.
     const dualAction = transpose(integerInverse(input));

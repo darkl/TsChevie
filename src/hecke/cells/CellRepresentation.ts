@@ -9,6 +9,7 @@ import type {
   KazhdanLusztigCellRepresentation,
 } from './CellTypes.js';
 import type { KazhdanLusztigCells } from './KazhdanLusztigCells.js';
+import { cellPositions } from './PrimeCellColumns.js';
 
 /**
  * The spans below or equal to a cell and strictly below it are left ideals.
@@ -23,7 +24,7 @@ export function leftCellRepresentation(
 ): KazhdanLusztigCellRepresentation {
   const { algebra, variable, weights, normalization } = cells.basis;
   const dimension = cell.length;
-  const positions = new Map(cell.map((word, i) => [word.join(','), i]));
+  const positions = cellPositions(cell);
   const v = Polynomial.variable(variable);
   const column = cachedGenerator(algebra.group.rank.length, (s: number, j: number): Column => {
     // For roots (a,b) the generator is b I + scale C'_s. Its sign dual
@@ -40,7 +41,7 @@ export function leftCellRepresentation(
     }
     const rows = new Map<number, Polynomial>([[j, shift]]);
     for (const term of cells.action('left', s, cell[j])) {
-      const i = positions.get(term.word.join(','));
+      const i = positions.get(term.word);
       if (i !== undefined) {
         rows.set(i, (rows.get(i) ?? Polynomial.of(0)).add(scale.mul(term.coefficient)));
       }

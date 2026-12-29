@@ -2,8 +2,9 @@
 // Geck, 0711.2522v4, Theorem 2.9 and Remark 2.10; source conventions are
 // reconciled in docs/hecke-lusztig-map.md. No character tables are imported.
 import type { Word } from '../../coxeter/Coxeter.js';
+import { checkedWord, checkOptions } from '../../coxeter/Inputs.js';
+import { resourceBound } from '../../coxeter/Computation.js';
 import { HeckeElement } from '../HeckeElement.js';
-import { resourceBound } from '../characters/products/TableIndex.js';
 import type {
   KazhdanLusztigCellConvention,
   KazhdanLusztigCellRepresentation,
@@ -46,9 +47,7 @@ export function lusztigHomomorphism(
   target: AsymptoticHeckeAlgebra,
   options: LusztigHomomorphismOptions = {},
 ): LusztigHomomorphism {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a Lusztig homomorphism option record');
-  }
+  checkOptions(options, 'Lusztig homomorphism');
   if (BigInt(target.words.length) > resourceBound(options.maximumElements, 100n)) {
     throw new RangeError('Full-parent Lusztig map exceeds maximumElements');
   }
@@ -83,9 +82,7 @@ export function lusztigHomomorphism(
         return one().scale(input.terms[0].coefficient);
       }
     } else {
-      for (const s of Array.from(input)) {
-        source.generator(s);
-      }
+      input = checkedWord(input, source.group.rank.length, 'A Lusztig product');
       if (input.length === 0) {
         return one();
       }

@@ -4,7 +4,24 @@ import type { Word } from '../../coxeter/Coxeter.js';
 import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import { accumulate, primePolynomial, type Laurent } from '../KazhdanLusztigPrime.js';
 import type { KazhdanLusztigCells } from './KazhdanLusztigCells.js';
-import type { KazhdanLusztigCellTerm, KazhdanLusztigCellConvention } from './CellTypes.js';
+import type {
+  KazhdanLusztigCell,
+  KazhdanLusztigCellTerm,
+  KazhdanLusztigCellConvention,
+} from './CellTypes.js';
+
+const positions = new WeakMap<KazhdanLusztigCell, ReadonlyMap<Word, number>>();
+
+/** Both quotient actions use the same ordered, interned standard-basis words.
+ * An absent coordinate belongs to the lower ideal. */
+export function cellPositions(cell: KazhdanLusztigCell): ReadonlyMap<Word, number> {
+  let result = positions.get(cell);
+  if (result === undefined) {
+    result = new Map(cell.map((word, i) => [word, i]));
+    positions.set(cell, result);
+  }
+  return result;
+}
 
 type Column = ReadonlyMap<Word, Laurent>;
 interface Step {
@@ -62,7 +79,7 @@ export class PrimeCellColumns {
     convention: KazhdanLusztigCellConvention,
   ): readonly KazhdanLusztigCellTerm[] {
     const cells = this.#cells,
-      index = cells.cellIndex('left', source),
+      coordinates = cellPositions(cells.cell('left', source)),
       memo = new Map<Word, Column>(),
       dual = convention === 'sign-dual';
     memo.set(cells.words[0], new Map([[source, new Map([[0, 1n]])]]));
@@ -87,7 +104,7 @@ export class PrimeCellColumns {
           result.set(y, diagonal);
         }
         for (const t of cells.action('left', s, y)) {
-          if (cells.cellIndex('left', t.word) === index) {
+          if (coordinates.has(t.word)) {
             addProduct(result, t.word, p, t.coefficient, sign);
           }
         }

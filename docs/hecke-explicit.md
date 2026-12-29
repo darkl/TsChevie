@@ -205,17 +205,16 @@ basis is undefined. No division is performed on the supplied roots.
 
 ### Compatibility with the single-unit models
 
-The five direct rows use new matrix coordinates even on their earlier
-domains. The underlying modules agree wherever the earlier formulas
-were defined. To see this, let $L$ be the diagonal multiplier from
-the certificate with the formerly inverted coordinate omitted
-($a$ in degree 12 and $c$ in degree 8). This is the original diagonal
-transport. Conjugating the shear to these coordinates gives
+The five models using shears agree up to change of basis with the
+diagonally scaled source models over a localization at a single root.
+Let $L$ be the diagonal multiplier from the certificate with the
+inverted coordinate omitted ($a$ in degree 12 and $c$ in degree 8).
+Conjugating the shear to these coordinates gives
 $L^{-1}SL$. Its only off-diagonal entries in degree 12 are
 $BD,BD^2/a,D$ in rows $6,9,10$ of column 4. In degree 8 the sole
 entry is $D$ in row 8 of column 7. Both shears and their inverses
-are defined over the previous ring. The remaining diagonal factor
-uses only powers of the previous unit. This proves the isomorphism
+are defined over this localization. The remaining diagonal factor
+uses only powers of the inverted root. This proves the isomorphism
 even if other roots vanish, with the coordinate permutations above
 for the other degree-8 rows.
 

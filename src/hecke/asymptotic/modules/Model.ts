@@ -3,14 +3,7 @@
 import { MultivariateLaurentPolynomial as P } from '../../../algebra/MultivariateLaurentPolynomial.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { heckeRepresentation } from '../../representation/Dispatcher.js';
-import { HeckeAlgebra } from '../../HeckeAlgebra.js';
-import { cachedGenerator, generatorAction } from '../../representation/TableauAction.js';
-import {
-  checkSource,
-  immutableColumn,
-  matrixFromColumns,
-  type Column,
-} from '../../representation/Columns.js';
+import { checkSource, immutableColumn, matrixFromColumns } from '../../representation/Columns.js';
 import type {
   HeckeRepresentationColumn,
   HeckeRepresentationMatrix,
@@ -22,7 +15,7 @@ import type {
   AsymptoticRepresentation,
   AsymptoticTerm,
 } from '../Types.js';
-import { type CyclicCell, ordinaryGenerators } from './CyclicCell.js';
+import { type CyclicCell, ordinaryGenerators, ordinaryTrace } from './CyclicCell.js';
 import { specializedAction } from './Specialization.js';
 
 /** Load one indexed source model, preserving its root choice before v=1.
@@ -40,19 +33,10 @@ export async function asymptoticModel(
     throw new Error('J and indexed Hecke model dimensions disagree');
   }
   const generators = ordinaryGenerators(hecke, variable);
-  const generator = cachedGenerator(
-    phi.source.group.rank.length,
-    (s, j): Column => new Map([...generators[s][j]].map(([i, c]) => [i, P.of(c)])),
-  );
-  const action = generatorAction(
-    new HeckeAlgebra(phi.source.group, 1),
-    phi.source.group.rank,
-    dimension,
-    generator,
-  );
   const ordinary = character.table.ordinary;
   for (const c of ordinary.columns()) {
-    if (!action.trace(c.word).equals(ordinary.value(character.specialization.index, c.index))) {
+    const trace = ordinaryTrace(generators, dimension, c.word);
+    if (!trace.equals(ordinary.value(character.specialization.index, c.index))) {
       throw new Error('Indexed source model has incompatible ordered Weyl specialization');
     }
   }

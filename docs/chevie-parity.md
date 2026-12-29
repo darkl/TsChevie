@@ -70,7 +70,7 @@ D restricts this basis and uses a [cyclic construction](hecke-even-signed.md#a-c
 for the two constituents of each equal pair.
 [G₂](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylg2.jl#L84-L98) has direct generator formulas.
 The [unequal F₄ branch](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl#L295-L319) also supplies
-separate matrices. TsChevie now supplies all six G₂ and all 25 F₄
+separate matrices. TsChevie supplies all six G₂ and all 25 F₄
 matrix rows through the indexed dispatcher. The [direct models](hecke-explicit.md)
 use a splitting choice in degree two for G₂. Every F₄ row works over
 the polynomial ring in the four ordered roots, including zero and
@@ -102,7 +102,12 @@ asserts generic-row irreducibility at every specialized parameter.
 
 ## General character-table operations
 
-Chevie.jl's `CharTable` and class functions support further operations.
+Chevie.jl's [`CharTable`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1127-L1133)
+records the ordered axes, character matrix, centralizers and group order.
+Its [scalar product and decomposition](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1243-L1293)
+use complex conjugation and class sizes. The [induction table](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1859-L1877)
+also needs the fusion of source classes into target classes.
+
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
 They provide native class power maps, exact rational scalar products,
@@ -185,8 +190,8 @@ paired lattice action. Transporter choices are validated computational
 shortcuts, not extra rational markings.
 
 This covers the fixed-subgroup `twisting_elements`/`twistings` operation.
-The synchronous `twistings(parent, roots)` retains its previous enumeration contract.
-Nonempty subsystems in this catalog still use a separate quotient bound.
+The synchronous `twistings(parent, roots)` enumerates the ambient Weyl group.
+The indexed catalog uses a separate quotient bound for nonempty subsystems.
 The distinguished relative table offers indexed access under the hypotheses above.
 A Levi interpretation requires a parabolic subsystem; formal reflection
 subcosets do not assert reductive realizability in every characteristic.
@@ -200,18 +205,21 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Extend coefficient fields for Schur elements at nonmonomial roots and
+1. Support exact ordinary tables supplied independently of a Weyl group.
+   Preserve ordered class labels, sizes, power maps and cyclotomic values.
+   A supplied class map suffices for restriction and its adjoint. Checking
+   necessary table identities alone cannot certify a group embedding.
+   Searching for possible fusions is a separate problem.
+2. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
-2. Extend [J computation](hecke-asymptotic-modules.md) to additional
+3. Extend [J computation](hecke-asymptotic-modules.md) to additional
    unequal-parameter domains when the required certificates are available.
    Arbitrary unequal B_n remains outside the present certificate.
    The generic inverse of phi, the right-hand variant of the map and
    balanced generic models are separate from the rational actions at v=1.
 
-General table-only fusion searches and non-Weyl finite-group frontends
-remain separate operations. Wider reflection-group domains require
-their own group and coefficient providers. None of these entries
-asserts noncrystallographic table coverage.
+Wider reflection-group domains require their own group and coefficient
+providers. Noncrystallographic table coverage remains open.
 
 The finite reductive ordinary milestone retains its
 [coverage caveats](ordinary-coverage.md). These provider tasks do not

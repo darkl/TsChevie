@@ -226,6 +226,10 @@ it('uses indexed access beyond safe counts and rejects out-of-domain and unbound
   expect(() => diagramTwistings(A).permutationIndex([0, 0])).toThrow(RangeError);
   expect(() => diagramTwistings(A).permutationIndex(Array<number>(2))).toThrow(RangeError);
   expect(() => diagramTwistings(A).indexOf([[1]])).toThrow(RangeError);
+  const missingRows = new Array<number[]>(A.rank);
+  expect(() => diagramTwistings(A).indexOf(missingRows)).toThrow(RangeError);
+  expect(() => new RootDatumCoset(A, missingRows)).toThrow(RangeError);
+  expect(() => spets(A, missingRows)).toThrow(RangeError);
   expect(() => diagramTwistings(A).toArray(1)).toThrow(/maximumForms/);
 });
 

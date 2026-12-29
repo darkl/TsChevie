@@ -157,7 +157,8 @@ keeps enumeration, inversion and immutable public indices together.
 `CellRepresentation.ts` takes the within-cell blocks of the cached left
 actions and handles the two generator conventions.
 `PrimeCellColumns.ts` applies the C′ shortening recurrence within a
-left-cell quotient. It shares integral Laurent arithmetic with
+left-cell quotient. Both actions look up quotient coordinates using
+the same canonical word objects. The recurrence shares Laurent arithmetic with
 `KazhdanLusztigPrime.ts` and keeps intermediate columns local to a call.
 `hecke/representation` shares the matrix product and trace code across
 [left cells](hecke-cells.md), [W-graphs](hecke-wgraphs.md) and
@@ -182,6 +183,9 @@ for two equal shapes.
 [basis changes](hecke-explicit.md#two-changes-of-basis) computed by
 `scripts/oracles/HeckeF4MatrixSource.ts`. `F4.ts` applies the row
 substitutions and clears negative exponents before specialization.
+`characters/f4/F4Parameters.ts` supplies the ordered root pairs and polynomial
+substitution for both the direct matrices and the separate trace formulas.
+It imports neither data set.
 `Character.ts` evaluates class lifts, identifies single E₈ rows with a
 [certificate](hecke-wgraphs.md#certifying-an-e₈-character) and uses exact
 Weyl scalar products for general decompositions. Models with known
@@ -353,8 +357,9 @@ Cell columns and tableau models share `representation/TableauAction.ts`;
 dense matrices are constructed only on request.
 `modules/Table.ts` transposes the same normalized leading-trace extraction
 used by virtual vectors, and records actual ordinary specialization rows.
-`modules/CyclicCell.ts` builds triangular presentations of the sign-dual
-quotients at v=1 and solves the generator equations for their intertwiners.
+`modules/CyclicCell.ts` uses one sparse rational elimination for the
+triangular presentations of the sign-dual quotients at v=1 and the
+relations on possible images of their cyclic vectors.
 `modules/Specialization.ts` evaluates the maps on signed idempotents and
 factors the action into sparse images and dual rows. `modules/Model.ts`
 loads the indexed generic model on request, preserves its native root

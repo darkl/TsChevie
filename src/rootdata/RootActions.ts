@@ -1,7 +1,20 @@
-import { bigMultiply, toBig, multiply, type Matrix } from '../algebra/Matrix.js';
+import { bigMultiply, toBig, multiply, validateMatrix, type Matrix } from '../algebra/Matrix.js';
+import { requireIndices } from '../coxeter/Inputs.js';
 import type { RootDatum } from './RootDatum.js';
 
 const rootPositions = new WeakMap<Matrix, ReadonlyMap<string, number>>();
+
+/** Check the full lattice before either chamber reduction or based recognition.
+ * Iterating the rows also rejects holes skipped by Array.every. */
+export function validateLatticeAction(W: RootDatum, matrix: Matrix): void {
+  if (!Array.isArray(matrix) || matrix.length !== W.rank) {
+    throw new RangeError('Frobenius matrix must have the full ambient rank');
+  }
+  for (const row of matrix) {
+    requireIndices(row, 'A character-lattice row');
+  }
+  validateMatrix(matrix, W.rank);
+}
 
 function positionsOf(roots: Matrix): ReadonlyMap<string, number> {
   let positions = rootPositions.get(roots);

@@ -197,6 +197,9 @@ it('preserves exact scalar extension, all native basis conversions and the bar i
   );
   expect(phi.apply(B.bar(h)).equals(reversed)).toBe(true);
   expect(() => phi.apply(H.scalar(P.variable('u')))).toThrow(/coefficients/);
+  for (const input of [new Array<number>(1), 0, { length: 0 }] as number[][]) {
+    expect(() => phi.apply(input)).toThrow(RangeError);
+  }
   expect(() => phi.apply(new api.HeckeAlgebra(H.group, v.pow(2)).one)).toThrow(/same parent/);
   const K = target('B', 2, [1, 2]);
   expect(() => image.add(new api.AsymptoticLaurentElement(K, []))).toThrow(/same parent/);

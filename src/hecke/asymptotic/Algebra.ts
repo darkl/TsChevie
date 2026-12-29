@@ -1,6 +1,7 @@
 // The finite certified asymptotic ring, in the C-prime convention.
 // See MIT Chevie.jl KL.jl:1110–1215 and the normalization in docs/hecke-asymptotic.md.
 import type { Word } from '../../coxeter/Coxeter.js';
+import { checkOptions } from '../../coxeter/Inputs.js';
 import { integer } from '../../algebra/Rational.js';
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
 import { AsymptoticStructure } from './Structure.js';
@@ -26,12 +27,10 @@ export class AsymptoticHeckeAlgebra {
   #one: AsymptoticHeckeElement | undefined;
   /** Validate the product budget without computing cells or Hecke products. */
   constructor(cells: KazhdanLusztigCells, options: AsymptoticHeckeOptions = {}) {
-    if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-      throw new RangeError('Supply an asymptotic option record');
-    }
+    checkOptions(options, 'asymptotic');
     this.cells = cells;
     this.words = cells.words;
-    this.#structure = new AsymptoticStructure(cells, (w) => this.wordIndex(w), options);
+    this.#structure = new AsymptoticStructure(cells, options);
     this.zero = new AsymptoticHeckeElement(this, []);
     Object.freeze(this);
   }

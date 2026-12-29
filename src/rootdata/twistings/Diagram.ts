@@ -2,13 +2,7 @@
 // src/Cosets.jl:470–546 and src/PermRoot.jl:1566–1635.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { bigRowHermite } from '../../algebra/IntegerLattice.js';
-import {
-  equalMatrices,
-  toBig,
-  transpose,
-  validateMatrix,
-  type Matrix,
-} from '../../algebra/Matrix.js';
+import { equalMatrices, toBig, transpose, type Matrix } from '../../algebra/Matrix.js';
 import { integer } from '../../algebra/Rational.js';
 import type { CartanComponent } from '../../coxeter/CartanFamilies.js';
 import { permutationLimits, resourceBound } from '../../coxeter/Computation.js';
@@ -21,7 +15,11 @@ import {
 } from '../../coxeter/PermutationGroup.js';
 import { indexPermutationGroup, type PermutationIndex } from '../../coxeter/PermutationIndex.js';
 import { permutationCycles, permutationOrder } from '../../coxeter/WeylEnumeration.js';
-import { fixesCentralCharacters, rootRowPermutation } from '../RootActions.js';
+import {
+  fixesCentralCharacters,
+  rootRowPermutation,
+  validateLatticeAction,
+} from '../RootActions.js';
 import { RootDatum } from '../RootDatum.js';
 import { RootDatumCoset, spets } from '../RootDatumCoset.js';
 import { isProperSubsystem } from '../RootSubsystem.js';
@@ -193,15 +191,7 @@ function simpleImages(W: RootDatum, action: Matrix | RootDatumCoset): Permutatio
   } else {
     matrix = action;
   }
-  if (!Array.isArray(matrix) || matrix.length !== W.rank) {
-    throw new RangeError('Expected a full character-lattice matrix');
-  }
-  for (const row of matrix) {
-    if (!Array.isArray(row)) {
-      throw new RangeError('Expected character-lattice rows');
-    }
-  }
-  validateMatrix(matrix, W.rank);
+  validateLatticeAction(W, matrix);
   if (!fixesCentralCharacters(W, matrix)) {
     throw new RangeError('Diagram twistings must fix the central characters pointwise');
   }

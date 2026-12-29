@@ -2,7 +2,7 @@
 // Lusztig, math/0208154v2, 14.1 and 18.3; Geck, 0711.2522, Propositions 5.1-5.2.
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import type { KazhdanLusztigCells } from '../cells/KazhdanLusztigCells.js';
-import { resourceBound } from '../characters/products/TableIndex.js';
+import { resourceBound } from '../../coxeter/Computation.js';
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { AsymptoticTerm, AsymptoticHeckeOptions } from './Types.js';
 import { laurentBounds, hasAsymptoticDomain, requireAsymptoticDomain } from './Coefficients.js';
@@ -21,39 +21,33 @@ interface ProductBudget {
 }
 interface Restriction {
   readonly structure: AsymptoticStructure;
-  readonly generators: Word;
-  readonly position: (word: Word) => number;
+  /** Restrict a supported parent word and return its local position. */
+  index(word: Word): number;
+  /** Embed a local word and return its canonical parent label. */
+  embed(word: Word): Word;
 }
 /** Keep self-construction outside the private-field class to avoid a top-level
  * compiler alias that would retain this module in unrelated named-import bundles. */
 function restrictedStructure(
   cells: KazhdanLusztigCells,
-  position: (word: Word) => number,
   budget: ProductBudget,
 ): AsymptoticStructure {
-  return new AsymptoticStructure(cells, position, {}, budget);
+  return new AsymptoticStructure(cells, {}, budget);
 }
 /** P1/P4/P13 give a=min Delta on each left cell and its unique signed unit.
  * P8 discards incompatible pairs and isolates signed projections. P12 permits
  * smaller certified parabolics before global cells have been requested. */
 export class AsymptoticStructure {
   readonly #cells: KazhdanLusztigCells;
-  readonly #position: (word: Word) => number;
   readonly #budget: ProductBudget;
   readonly #products = new Map<string, readonly AsymptoticTerm[]>();
   readonly #parabolics = new Map<string, Restriction | false>();
   readonly #zero: readonly AsymptoticTerm[] = Object.freeze([]);
   #state: State | undefined;
-  constructor(
-    cells: KazhdanLusztigCells,
-    position: (word: Word) => number,
-    options: AsymptoticHeckeOptions,
-    budget?: ProductBudget,
-  ) {
+  constructor(cells: KazhdanLusztigCells, options: AsymptoticHeckeOptions, budget?: ProductBudget) {
     requireAsymptoticDomain(cells.basis, 'Asymptotic multiplication');
     this.#budget = budget ?? { maximum: resourceBound(options.maximumProducts, 10000n), used: 0n };
     this.#cells = cells;
-    this.#position = position;
   }
   #restriction(input: readonly Word[]): Restriction | undefined {
     const support = [...new Set(input.flat())].sort((a, b) => a - b);
@@ -73,11 +67,16 @@ export class AsymptoticStructure {
       this.#parabolics.set(key, false);
       return undefined;
     }
-    const position = (word: Word): number => local.cells.wordIndex(word);
-    const result = {
-      structure: restrictedStructure(local.cells, position, this.#budget),
-      generators: local.generators,
-      position,
+    const parent = this.#cells;
+    const inverse = new Map(local.generators.map((s, i) => [s, i]));
+    const result: Restriction = {
+      structure: restrictedStructure(local.cells, this.#budget),
+      index(word: Word): number {
+        return local.cells.wordIndex(word.map((s) => inverse.get(s) ?? -1));
+      },
+      embed(word: Word): Word {
+        return parent.words[parent.wordIndex(word.map((s) => local.generators[s]))];
+      },
     };
     this.#parabolics.set(key, result);
     return result;
@@ -89,7 +88,7 @@ export class AsymptoticStructure {
     const word = this.#cells.words[index],
       local = this.#restriction([word]);
     if (local !== undefined) {
-      return local.structure.a(local.position(word.map((s) => local.generators.indexOf(s))));
+      return local.structure.a(local.index(word));
     }
     return this.state.a[index];
   }
@@ -105,9 +104,8 @@ export class AsymptoticStructure {
       local = this.#restriction([words[x], words[y]]);
     }
     if (local !== undefined) {
-      const move = (w: Word): number => local.position(w.map((s) => local.generators.indexOf(s)));
       const before = this.#budget.used;
-      const result = local.structure.product(move(words[x]), move(words[y]));
+      const result = local.structure.product(local.index(words[x]), local.index(words[y]));
       if (result.length === 0) {
         // Preserve a charged zero when later requests use the global state.
         if (this.#budget.used !== before) {
@@ -118,7 +116,7 @@ export class AsymptoticStructure {
       const transported = Object.freeze(
         result.map((t) =>
           Object.freeze({
-            word: words[this.#position(t.word.map((s) => local.generators[s]))],
+            word: local.embed(t.word),
             coefficient: t.coefficient,
           }),
         ),
@@ -154,7 +152,7 @@ export class AsymptoticStructure {
     const terms = this.#cells.leftCellPrimeAction(words[x], words[y]);
     return terms
       .flatMap((t): AsymptoticTerm[] => {
-        const index = this.#position(t.word),
+        const index = this.#cells.wordIndex(t.word),
           bound = laurentBounds(t.coefficient, basis.variable);
         if (bound.degree > state.a[index]) {
           throw new Error('C-prime degree exceeds the certified cell minimum');
@@ -170,7 +168,7 @@ export class AsymptoticStructure {
         }
         return [Object.freeze({ word: words[index], coefficient })];
       })
-      .sort((a, b) => this.#position(a.word) - this.#position(b.word));
+      .sort((a, b) => this.#cells.wordIndex(a.word) - this.#cells.wordIndex(b.word));
   }
   get state(): State {
     if (this.#state !== undefined) {
@@ -206,26 +204,26 @@ export class AsymptoticStructure {
       }
       const d = candidates[0];
       if (
-        this.#position([...d.word].reverse()) !== this.#position(d.word) ||
+        this.#cells.wordIndex([...d.word].reverse()) !== this.#cells.wordIndex(d.word) ||
         (d.coefficient !== 1n && d.coefficient !== -1n)
       ) {
         throw new Error('Invalid signed distinguished involution in the certified domain');
       }
       distinguished.push(Object.freeze(d));
       for (const w of part) {
-        const index = this.#position(w);
+        const index = this.#cells.wordIndex(w);
         a[index] = minimum;
         left[index] = d;
       }
       for (const w of this.#cells.cell('right', d.word)) {
-        right[this.#position(w)] = d;
+        right[this.#cells.wordIndex(w)] = d;
       }
     }
     const blocks = Array<number>(words.length).fill(0);
     for (const [i, part] of this.#cells.twoSidedCells.entries()) {
-      const value = a[this.#position(part[0])];
+      const value = a[this.#cells.wordIndex(part[0])];
       for (const w of part) {
-        const index = this.#position(w);
+        const index = this.#cells.wordIndex(w);
         if (a[index] !== value) {
           throw new Error('Certified a must be constant on each two-sided cell');
         }
@@ -238,7 +236,7 @@ export class AsymptoticStructure {
       right: Object.freeze(right),
       blocks: Object.freeze(blocks),
       distinguished: Object.freeze(
-        distinguished.sort((x, y) => this.#position(x.word) - this.#position(y.word)),
+        distinguished.sort((x, y) => this.#cells.wordIndex(x.word) - this.#cells.wordIndex(y.word)),
       ),
     });
     return this.#state;

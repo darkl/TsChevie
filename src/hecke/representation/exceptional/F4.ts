@@ -4,13 +4,9 @@
 import { MultivariateLaurentPolynomial as P } from '../../../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import { heckeCharacterTable } from '../../characters/HeckeCharacterTable.js';
+import { f4Monomials, f4Parameters, f4Powers } from '../../characters/f4/F4Parameters.js';
 import type { ExplicitHeckeRepresentation } from '../Explicit.js';
-import {
-  generatorModel,
-  cachedGenerator,
-  type Column,
-  type GeneratorColumn,
-} from '../TableauAction.js';
+import { generatorModel, type Column, type GeneratorColumn } from '../TableauAction.js';
 import { f4MatrixModels } from './F4Data.js';
 
 /** A monomial to substitute for one normalized argument. */
@@ -62,7 +58,7 @@ interface F4Entry {
   readonly generator: number;
   readonly row: number;
   readonly column: number;
-  readonly terms: readonly F4Term[];
+  readonly terms: readonly (readonly [coefficient: bigint, powers: readonly number[]])[];
 }
 
 /** Apply the native substitutions before evaluating any parameters.
@@ -91,6 +87,7 @@ function f4Entries(index: number): {
       coefficient += transformed.get(key)?.[0] ?? 0n;
       transformed.set(key, [coefficient, u, v]);
     }
+    const nonzero = [...transformed.values()].filter(([c]) => c !== 0n);
     for (const position of positions) {
       let s = position % 4;
       if (descriptor.reverse) {
@@ -111,24 +108,14 @@ function f4Entries(index: number): {
         generator: s,
         row: Math.floor(position / 4) % model.dimension,
         column: Math.floor(position / (4 * model.dimension)),
-        terms: [...transformed.values()]
-          .filter(([c]) => c !== 0n)
-          .map(([c, i, j]) => [sign * c, i + u, j + v]),
+        terms: nonzero.map(([c, i, j]) => [
+          sign * c,
+          f4Powers(Number(s < 2), Number(s >= 2), i + u, j + v),
+        ]),
       });
     }
   }
   return { dimension: model.dimension, entries };
-}
-
-/** One monomial in the four raw roots (a,−b,c,−d). */
-type F4RootTerm = readonly [coefficient: bigint, powers: readonly number[]];
-interface F4RootEntry extends Omit<F4Entry, 'terms'> {
-  readonly terms: readonly F4RootTerm[];
-}
-
-/** Homogenize a normalized generator in its long or short parameter pair. */
-function exponents(generator: number, u: number, v: number): readonly number[] {
-  return [u, Number(generator < 2) - u, v, Number(generator >= 2) - v];
 }
 
 /** A diagonal monomial change clears a given root's negative powers if
@@ -143,8 +130,8 @@ function potential(
   for (let k = 0; k < dimension; k++) {
     let changed = false;
     for (const e of entries) {
-      for (const [, u, v] of e.terms) {
-        const bound = heights[e.column] + exponents(e.generator, u, v)[root];
+      for (const [, powers] of e.terms) {
+        const bound = heights[e.column] + powers[root];
         if (heights[e.row] > bound) {
           heights[e.row] = bound;
           changed = true;
@@ -158,55 +145,23 @@ function potential(
   throw new Error('Negative cycle in the F4 polynomial basis data');
 }
 
-/** The degree-12 and degree-8 source bases are sheared during extraction.
- * After native substitutions, diagonal scaling clears all four denominators
- * independently. Only these polynomial entries are specialized. */
-function f4RootEntries(index: number): {
-  readonly dimension: number;
-  readonly entries: readonly F4RootEntry[];
-} {
-  const { dimension, entries } = f4Entries(index);
-  const weights = Array.from({ length: 4 }, (_, r) => potential(entries, dimension, r));
-  return {
-    dimension,
-    entries: entries.map((e) => ({
-      ...e,
-      terms: e.terms.map(([coefficient, u, v]) => [
-        coefficient,
-        exponents(e.generator, u, v).map(
-          (exponent, r) => exponent + weights[r][e.column] - weights[r][e.row],
-        ),
-      ]),
-    })),
-  };
-}
-
 /** All 25 native rows over arbitrary ordered root pairs in the coefficient ring. */
 export function f4Representation(
   algebra: HeckeAlgebra,
   index: number,
 ): ExplicitHeckeRepresentation {
   const frame = algebra.group.cartantype[0][1];
-  const [a, b] = algebra.parameters[frame[0]],
-    [c, d] = algebra.parameters[frame[2]];
-  const roots = [a, b.neg(), c, d.neg()];
-  const { dimension, entries } = f4RootEntries(index);
+  const monomial = f4Monomials(f4Parameters(algebra));
+  const { dimension, entries } = f4Entries(index);
+  // The source degree-12 and degree-8 bases are sheared during extraction.
+  // Scale each coordinate before evaluating even a single root.
+  const heights = Array.from({ length: 4 }, (_, r) => potential(entries, dimension, r));
   const columns = Array.from({ length: 4 }, () => new Map<number, Map<number, P>>());
-  const powers = roots.map(() => new Map<number, P>());
-  // Every monomial is evaluated once. Only occupied columns are stored.
   for (const e of entries) {
     let value = P.of(0);
-    for (const [coefficient, exponents] of e.terms) {
-      let term = P.of(coefficient);
-      for (const [r, exponent] of exponents.entries()) {
-        let power = powers[r].get(exponent);
-        if (power === undefined) {
-          power = roots[r].pow(exponent);
-          powers[r].set(exponent, power);
-        }
-        term = term.mul(power);
-      }
-      value = value.add(term);
+    for (const [coefficient, powers] of e.terms) {
+      const scaled = powers.map((p, r) => p + heights[r][e.column] - heights[r][e.row]);
+      value = value.add(monomial(coefficient, scaled));
     }
     if (value.isZero) {
       continue;
@@ -219,10 +174,7 @@ export function f4Representation(
     column.set(e.row, value);
   }
   const empty: Column = new Map<number, P>();
-  const generator: GeneratorColumn = cachedGenerator(
-    4,
-    (s: number, j: number): Column => columns[s].get(j) ?? empty,
-  );
+  const generator: GeneratorColumn = (s, j) => columns[s].get(j) ?? empty;
   const table = heckeCharacterTable(algebra);
   const { label, parameter } = table.row(index);
   if (parameter.family !== 'F4' || parameter.kind !== 'character') {

@@ -2,6 +2,7 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { Word } from '../../coxeter/Coxeter.js';
+import { requireIndices } from '../../coxeter/Inputs.js';
 import { HeckeElement } from '../HeckeElement.js';
 import type { HeckeCharacterTable } from '../characters/HeckeCharacterTable.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
@@ -55,6 +56,7 @@ export function indexedAction<G>(
   // Array.from visits holes too. Validate indices before reading a generator
   // in the ambient frame, whether it is a tableau step, graph or tensor factor.
   function steps(word: Word): readonly G[] {
+    requireIndices(word, 'A representation word');
     return Array.from(word, (s) => {
       checkGenerator(s, generators.length);
       return generators[s];
@@ -155,6 +157,7 @@ export function representation<T>(
   }
 
   function product(word: Word): Matrix {
+    requireIndices(word, 'A representation word');
     if (word.length === 0) {
       return (identity ??= immutable(diagonal(dimension, one)));
     }

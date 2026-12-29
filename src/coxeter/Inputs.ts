@@ -3,13 +3,13 @@ import type { Word } from './Coxeter.js';
 /** Check the record boundary before reading or snapshotting optional allowances. */
 export function checkOptions<T>(options: T, label: string): void {
   if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    throw new RangeError('Supply a ' + label + ' option record');
+    throw new RangeError('Expected ' + label + ' option record');
   }
 }
 
 /** Guard before Array.from, which otherwise reads numbers and plain records
  * as empty inputs. Leave range and sparse-hole checks to the relevant domain. */
-function requireIndices(indices: readonly number[], label: string): void {
+export function requireIndices(indices: readonly number[], label: string): void {
   if (!Array.isArray(indices) && (!ArrayBuffer.isView(indices) || !('length' in indices))) {
     throw new RangeError(label + ' requires an array of indices');
   }

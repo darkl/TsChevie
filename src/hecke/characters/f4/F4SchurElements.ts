@@ -2,7 +2,7 @@
 // Copyright (C) 1994-2012 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { MultivariateLaurentPolynomial as Polynomial } from '../../../algebra/MultivariateLaurentPolynomial.js';
-import type { HeckeParameters } from '../../HeckeTypes.js';
+import type { F4Parameters } from './F4Parameters.js';
 import { schurParameterRatio } from '../SchurHooks.js';
 import { f4SchurModels, f4SchurRows } from './F4SchurData.js';
 import type { F4SchurOrder, F4SchurPowers } from './F4SchurData.js';
@@ -36,10 +36,7 @@ function orderedRatio(index: number, ratios: readonly Polynomial[]): Polynomial 
  * @param parameters Ordered long and short root pairs in the identified paired frame.
  * @throws RangeError for zero or nonmonomial quadratic roots. The public table validates rows.
  */
-export function f4SchurElement(
-  row: number,
-  parameters: readonly [HeckeParameters[number], HeckeParameters[number]],
-): Polynomial {
+export function f4SchurElement(row: number, parameters: F4Parameters): Polynomial {
   const ratios = parameters.map((pair) => schurParameterRatio(pair).neg());
   const descriptor = f4SchurRows[row];
   const model = f4SchurModels[descriptor.model];

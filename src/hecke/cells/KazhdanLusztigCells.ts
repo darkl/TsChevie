@@ -270,7 +270,7 @@ export class KazhdanLusztigCells {
   ): KazhdanLusztigCellRepresentation {
     checkCellConvention(convention);
     const cell = this.cell('left', word);
-    const key = convention + ':' + cell[0].join(',');
+    const key = convention + ':' + this.wordIndex(cell[0]);
     let result = this.#representations.get(key);
     if (result === undefined) {
       result = leftCellRepresentation(this, cell, convention);
