@@ -11,6 +11,9 @@ interface State {
   readonly a: readonly number[];
   readonly blocks: readonly number[];
   readonly distinguished: readonly AsymptoticTerm[];
+  /** The same frozen d labels a left cell and its inverse right cell. */
+  readonly left: readonly AsymptoticTerm[];
+  readonly right: readonly AsymptoticTerm[];
 }
 interface ProductBudget {
   readonly maximum: bigint;
@@ -31,8 +34,8 @@ function restrictedStructure(
   return new AsymptoticStructure(cells, position, {}, budget);
 }
 /** P1/P4/P13 give a=min Delta on each left cell and its unique signed unit.
- * Products are evaluated only on demand; P8 discards distinct blocks and P12
- * permits smaller certified parabolics. All actual products use the existing KL engine. */
+ * P8 discards incompatible pairs and isolates signed projections. P12 permits
+ * smaller certified parabolics before global cells have been requested. */
 export class AsymptoticStructure {
   readonly #cells: KazhdanLusztigCells;
   readonly #position: (word: Word) => number;
@@ -96,8 +99,11 @@ export class AsymptoticStructure {
     if (previous !== undefined) {
       return previous;
     }
-    const { words, basis } = this.#cells,
+    const { words } = this.#cells;
+    let local: Restriction | undefined;
+    if (this.#state === undefined) {
       local = this.#restriction([words[x], words[y]]);
+    }
     if (local !== undefined) {
       const move = (w: Word): number => local.position(w.map((s) => local.generators.indexOf(s)));
       const result = local.structure.product(move(words[x]), move(words[y]));
@@ -116,14 +122,30 @@ export class AsymptoticStructure {
       return transported;
     }
     const state = this.state;
-    if (state.blocks[x] !== state.blocks[y]) {
+    // P8: gamma(x,y,z^-1) requires x ~L y^-1, even inside a single block.
+    if (state.left[x] !== state.right[y]) {
       return this.#zero;
     }
     if (this.#budget.used >= this.#budget.maximum) {
       throw new RangeError('Asymptotic multiplication exceeds maximumProducts');
     }
+    const result = Object.freeze(this.#evaluate(x, y, state));
+    this.#budget.used += 1n;
+    this.#products.set(key, result);
+    return result;
+  }
+  #evaluate(x: number, y: number, state: State): AsymptoticTerm[] {
+    const { words, basis } = this.#cells;
+    const d = state.left[x];
+    // Only d survives in t_x * 1 or 1 * t_y, and n_d is its own inverse.
+    if (words[x] === d.word) {
+      return [Object.freeze({ word: words[y], coefficient: d.coefficient })];
+    }
+    if (words[y] === d.word) {
+      return [Object.freeze({ word: words[x], coefficient: d.coefficient })];
+    }
     const terms = basis.coordinates(basis.basis(words[x]).mul(basis.basis(words[y])));
-    const result = terms
+    return terms
       .flatMap((t): AsymptoticTerm[] => {
         const index = this.#position(t.word),
           bound = laurentBounds(t.coefficient, basis.variable);
@@ -136,16 +158,12 @@ export class AsymptoticStructure {
         if (coefficient === 0n) {
           return [];
         }
-        if (state.blocks[index] !== state.blocks[x]) {
+        if (state.left[index] !== state.left[y] || state.right[index] !== state.right[x]) {
           throw new Error('Leading product violates certified P8');
         }
         return [Object.freeze({ word: words[index], coefficient })];
       })
       .sort((a, b) => this.#position(a.word) - this.#position(b.word));
-    this.#budget.used += 1n;
-    const frozen = Object.freeze(result);
-    this.#products.set(key, frozen);
-    return frozen;
   }
   get state(): State {
     if (this.#state !== undefined) {
@@ -153,6 +171,8 @@ export class AsymptoticStructure {
     }
     const { words, basis } = this.#cells;
     const a = Array<number>(words.length).fill(0),
+      left = Array<AsymptoticTerm>(words.length),
+      right = Array<AsymptoticTerm>(words.length),
       distinguished: AsymptoticTerm[] = [];
     for (const part of this.#cells.leftCells) {
       let minimum = Infinity,
@@ -186,7 +206,12 @@ export class AsymptoticStructure {
       }
       distinguished.push(Object.freeze(d));
       for (const w of part) {
-        a[this.#position(w)] = minimum;
+        const index = this.#position(w);
+        a[index] = minimum;
+        left[index] = d;
+      }
+      for (const w of this.#cells.cell('right', d.word)) {
+        right[this.#position(w)] = d;
       }
     }
     const blocks = Array<number>(words.length).fill(0);
@@ -202,6 +227,8 @@ export class AsymptoticStructure {
     }
     this.#state = Object.freeze({
       a: Object.freeze(a),
+      left: Object.freeze(left),
+      right: Object.freeze(right),
       blocks: Object.freeze(blocks),
       distinguished: Object.freeze(
         distinguished.sort((x, y) => this.#position(x.word) - this.#position(y.word)),

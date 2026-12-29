@@ -49,6 +49,18 @@ it('charges distinct computed products, reuses cached entries and skips separate
   expect(J.one.coefficient([1, 0, 1])).toBe(-1n);
   expect(J.structureConstants([0], [0])).toBe(cached);
 });
+it('skips P8 zeros within a block and distinguishes the two signed projections', () => {
+  const C = cells('A', 2, [1, 1]);
+  const J = new AsymptoticHeckeAlgebra(C, { maximumProducts: 2 });
+  expect(C.cellIndex('two-sided', [0])).toBe(C.cellIndex('two-sided', [1]));
+  expect(J.structureConstants([0], [1])).toEqual([]);
+  const word = [0, 1];
+  expect(J.structureConstants(word, [0])).toEqual([]);
+  expect(J.structureConstants([1], word)).toEqual([]);
+  expect(J.structureConstants([0], word)).toEqual([{ word, coefficient: 1n }]);
+  expect(J.structureConstants(word, [1])).toEqual([{ word, coefficient: 1n }]);
+  expect(() => J.structureConstants([1, 0], word)).toThrow(/maximumProducts/);
+});
 it('restricts the existing weighted cell engine with explicit ordered generator embeddings', () => {
   const C = cells('F', 4, [1, 1, 2, 2]),
     local = C.parabolic([2, 1]);

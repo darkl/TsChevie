@@ -22,6 +22,7 @@ export class AsymptoticHeckeAlgebra {
   readonly words: readonly Word[];
   readonly zero: AsymptoticHeckeElement;
   readonly #structure: AsymptoticStructure;
+  readonly #blocks = new Map<number, AsymptoticHeckeCell>();
   #one: AsymptoticHeckeElement | undefined;
   /** Validate the product budget without computing cells or Hecke products. */
   constructor(cells: KazhdanLusztigCells, options: AsymptoticHeckeOptions = {}) {
@@ -74,18 +75,23 @@ export class AsymptoticHeckeAlgebra {
   /** Global two-sided block and signed unit. This requires the parent's cell
    * partition; a proper parabolic's local cell is never substituted for it. */
   cell(word: Word): AsymptoticHeckeCell {
-    const words = this.cells.cell('two-sided', word),
-      a = this.a(words[0]);
-    if (words.some((w) => this.a(w) !== a)) {
-      throw new Error('The certified a-function must be constant on this cell');
+    const position = this.wordIndex(word),
+      state = this.#structure.state,
+      index = state.blocks[position];
+    let block = this.#blocks.get(index);
+    if (block === undefined) {
+      const unit = state.distinguished.filter(
+        (t) => state.blocks[this.wordIndex(t.word)] === index,
+      );
+      block = Object.freeze({
+        algebra: this,
+        index,
+        words: this.cells.twoSidedCells[index],
+        a: state.a[position],
+        one: this.element(unit),
+      });
+      this.#blocks.set(index, block);
     }
-    const set = new Set(words.map((w) => this.wordIndex(w)));
-    const unit = this.#structure.state.distinguished.filter((t) => set.has(this.wordIndex(t.word)));
-    return Object.freeze({
-      algebra: this,
-      words,
-      a,
-      one: this.element(unit),
-    });
+    return block;
   }
 }

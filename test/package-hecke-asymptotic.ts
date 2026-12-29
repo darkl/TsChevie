@@ -83,6 +83,11 @@ assert.deepEqual(f4.structureConstants([2, 1, 2], [2, 1, 2]), [
   { word: [2, 1, 2], coefficient: -1n },
 ]);
 assert.deepEqual(f4.structureConstants([1], [2]), []);
+assert.equal(f4.cells.leftCells.length, 92);
+assert.equal(f4.cells.twoSidedCells.length, 15);
+assert.equal(f4.one.terms.length, 92);
+assert.equal(f4.one.terms.filter((t) => t.coefficient < 0n).length, 13);
+assert.equal(f4.cell([2, 1, 2]).index, f4.cells.cellIndex('two-sided', [2, 1, 2]));
 const fx = await asymptotic.heckeCharacterAsymptotics(F4);
 assert.deepEqual([fx.row(1).a, fx.row(1).leadingSchurCoefficient.toString()], [15, '2']);
 const phi: asymptotic.LusztigHomomorphism = asymptotic.lusztigHomomorphism(J);

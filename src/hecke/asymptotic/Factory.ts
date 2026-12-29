@@ -27,7 +27,7 @@ export async function heckeCharacterAsymptotics(
  * linear-system allowances are computational guards, not theorem hypotheses.
  * @throws RangeError for invalid options, an exceeded allowance or an
  * unsupported existing generic model. No singular-parameter irreducibility
- * or full F4 cell validation is asserted. */
+ * or full F4 model validation is asserted. */
 export async function asymptoticCharacterTable(
   algebra: AsymptoticHeckeAlgebra,
   options: AsymptoticCharacterTableOptions = {},

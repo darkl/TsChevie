@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { Coxeter } from '../src/coxeter/Coxeter.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { Rational } from '../src/algebra/Rational.js';
+import type { WeylCharacterTable } from '../src/hecke/weyl/Types.js';
+import { TraceReduction } from '../src/hecke/cosets/Cocenter.js';
+import { Coxeter, type Word } from '../src/coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../src/hecke/HeckeAlgebra.js';
 import { MultivariateLaurentPolynomial as P } from '../src/algebra/MultivariateLaurentPolynomial.js';
 import {
@@ -74,7 +78,7 @@ it.each([
       expect(X.row(i).leadingSchurCoefficient.equals(expected[i].f)).toBe(true);
       expect(X.row(i).A).toBe(12 * (a + b) - expected[sign[i]].a);
     }
-    // Published character-family partition only: no claim of a full word-cell run.
+    // Check the published partition independently of the word-cell calculation below.
     const families = f4GeckFamilies(small, big).map((g) => g.map((i) => (a <= b ? i : reverse[i])));
     expect(families.length).toBe(small === big ? 11 : big === 2 * small ? 15 : 21);
     expect([...new Set(families.flat())].sort((a, b) => a - b)).toEqual(
@@ -157,3 +161,148 @@ it('transports the F4 parabolic values and invariant rows through a reversed Car
     expect([Y.row(i).a, Y.row(i).A]).toEqual([X.row(i).a, X.row(i).A]);
   }
 });
+
+const reference = readFixture(
+  'hecke-f4-characters.json',
+  new URL('./fixtures/oracles/hecke-f4-characters.json', import.meta.url),
+);
+
+/** Geck, Lemma 3.7. Project the pinned two-variable generic table onto the
+ * weighted sum of leading characters before cyclic-shift reduction. */
+function independentUnit(
+  table: WeylCharacterTable,
+  B: KazhdanLusztigBasis,
+  a: number,
+  b: number,
+): (w: Word) => bigint {
+  const input = reference.cases.find((c) => c.name === 'F4-unequal')!;
+  expect(input.variables).toEqual(['u', 'v']);
+  expect([...table.columns()].map((c) => c.word)).toEqual(reference.classWords);
+  const projection = reference.classWords.map(
+    (_, j) =>
+      new P(
+        input.values.flatMap((row, i) => {
+          const { a: shift, f } = f4GeckInvariant(i, a, b);
+          return row[j].map(([[l, r], n]) => ({
+            powers: [['v', shift + 2 * (a * l + b * r)]] as const,
+            coefficient: new Rational(BigInt(n), f),
+          }));
+        }),
+      ),
+  );
+  const trace = new TraceReduction(B.algebra, table, table.group.rank, 100000n);
+  return (w: Word): bigint => {
+    const polynomial = trace.trace(B.algebra.basis(w), (j) => projection[Number(j)]);
+    const leading = polynomial.coefficient([['v', B.weight(w)]]).toBigInt();
+    return w.length % 2 === 0 ? leading : -leading;
+  };
+}
+
+/** Specialize the public sign-dual quotient columns at v=1 and trace the
+ * resulting integer matrices. No generic row or constituent lookup. */
+function leftCharacter(C: KazhdanLusztigCells, w: Word): readonly bigint[] {
+  const R = C.leftCellRepresentation(w, 'sign-dual');
+  const action = C.basis.algebra.group.rank.map((s) =>
+    R.cell.map((_, j) =>
+      R.column([s], j).map(
+        ({ row, coefficient }) => [row, coefficient.evaluate({ v: 1 }).toBigInt()] as const,
+      ),
+    ),
+  );
+  return reference.classWords.map((word) => {
+    let trace = 0n;
+    for (let j = 0; j < R.dimension; j++) {
+      let column = new Map([[j, 1n]]);
+      for (let k = word.length - 1; k >= 0; k--) {
+        const next = new Map<number, bigint>();
+        for (const [i, c] of column) {
+          for (const [r, x] of action[word[k]][i]) {
+            next.set(r, (next.get(r) ?? 0n) + c * x);
+          }
+        }
+        column = next;
+      }
+      trace += column.get(j) ?? 0n;
+    }
+    return trace;
+  });
+}
+
+it.each([
+  [1, 1],
+  [1, 2],
+  [2, 3],
+  [1, 3],
+] as const)(
+  'certifies full F4 cells, distinguished involutions and unit at (%i,%i)',
+  async (a, b) => {
+    const { table } = await axes;
+    const B = basis(table.group, a, b);
+    const C = new KazhdanLusztigCells(B);
+    const J = new AsymptoticHeckeAlgebra(C, { maximumProducts: 0 });
+    const unit = independentUnit(table, B, a, b);
+    const expected: { word: Word; coefficient: bigint }[] = [];
+    let involutions = 0;
+    for (const w of C.words) {
+      if (C.wordIndex([...w].reverse()) === C.wordIndex(w)) {
+        involutions++;
+        const coefficient = unit(w);
+        if (coefficient !== 0n) {
+          expected.push({ word: w, coefficient });
+        }
+      }
+    }
+    expect(involutions).toBe(140);
+    expect(J.one.terms).toEqual(expected);
+    expect(C.leftCells.length).toBe(expected.length);
+    expect(C.rightCells.length).toBe(expected.length);
+    const sums = C.twoSidedCells.map(() => reference.classWords.map(() => 0n));
+    for (const part of C.leftCells) {
+      expect(part.filter((w) => J.one.coefficient(w) !== 0n)).toHaveLength(1);
+      const sum = sums[C.cellIndex('two-sided', part[0])];
+      for (const [i, n] of leftCharacter(C, part[0]).entries()) {
+        sum[i] += n;
+      }
+    }
+    const families = f4GeckFamilies(a, b);
+    expect(C.twoSidedCells.length).toBe(families.length);
+    const seen = new Set<number>();
+    for (const family of families) {
+      // Each E occurs dim(E) times in the regular character. Match all
+      // ordered columns to separate equal a-values and equal degrees.
+      const vector = reference.classWords.map((_, j) =>
+        family.reduce((sum, i) => sum + table.row(i).degree * table.value(i, j), 0n),
+      );
+      const index = sums.findIndex((v) => v.every((n, j) => n === vector[j]));
+      expect(index).toBeGreaterThanOrEqual(0);
+      seen.add(index);
+      const members = C.twoSidedCells[index];
+      const block = J.cell(members[0]);
+      expect(block.index).toBe(index);
+      expect(block.words).toBe(members);
+      expect(block.a).toBe(f4GeckInvariant(family[0], a, b).a);
+      expect(block.one.terms).toEqual(
+        expected.filter((t) => C.cellIndex('two-sided', t.word) === index),
+      );
+      for (const w of members) {
+        expect(J.a(w)).toBe(block.a);
+        expect(J.cell(w)).toBe(block);
+      }
+    }
+    expect(seen.size).toBe(families.length);
+    const order = C.cellPreorder('two-sided');
+    for (const [i, row] of order.entries()) {
+      for (const [j, below] of row.entries()) {
+        if (i !== j && below) {
+          expect(J.a(C.twoSidedCells[i][0])).toBeGreaterThan(J.a(C.twoSidedCells[j][0]));
+        }
+      }
+    }
+    // Exercise both signed projections on every basis label without a dense product table.
+    const ring = new AsymptoticHeckeAlgebra(C);
+    const vector = ring.element(C.words.map((word, i) => ({ word, coefficient: i + 1 })));
+    expect(ring.one.mul(vector).equals(vector)).toBe(true);
+    expect(vector.mul(ring.one).equals(vector)).toBe(true);
+  },
+  20000,
+);

@@ -31,13 +31,15 @@ export interface AsymptoticTermInput {
 /** Budget for distinct requested KL products; enumeration/cell actions are separate. */
 export interface AsymptoticHeckeOptions {
   /** Maximum distinct evaluated ordered pairs, shared by all parabolic reducers.
-   * Default 10000. Cached pairs and P8 cross-block zeros do not spend it.
+   * Default 10000. Cached pairs and P8-incompatible pairs do not spend it.
    * a-values and units require cell metadata but no product-budget allowance. */
   readonly maximumProducts?: number | bigint;
 }
 /** A two-sided cell block, selected by a representative, with its central unit. */
 export interface AsymptoticHeckeCell {
   readonly algebra: AsymptoticHeckeAlgebra;
+  /** Zero-based position in algebra.cells.twoSidedCells, by least word. */
+  readonly index: number;
   readonly words: readonly Word[];
   readonly a: number;
   readonly one: AsymptoticHeckeElement;
