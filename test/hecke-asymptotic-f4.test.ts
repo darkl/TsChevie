@@ -1,8 +1,5 @@
 import { expect, it } from 'vitest';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { Rational } from '../src/algebra/Rational.js';
-import type { WeylCharacterTable } from '../src/hecke/weyl/Types.js';
-import { TraceReduction } from '../src/hecke/cosets/Cocenter.js';
+import { classWords, leadingCharacters, checkF4Map } from './fixtures/F4LusztigReference.ts';
 import { Coxeter, type Word } from '../src/coxeter/Coxeter.js';
 import { HeckeAlgebra } from '../src/hecke/HeckeAlgebra.js';
 import { MultivariateLaurentPolynomial as P } from '../src/algebra/MultivariateLaurentPolynomial.js';
@@ -10,6 +7,8 @@ import {
   KazhdanLusztigBasis,
   AsymptoticHeckeAlgebra,
   heckeCharacterAsymptotics,
+  lusztigHomomorphism,
+  AsymptoticLaurentElement,
 } from '../src/hecke/asymptotic/index.js';
 import { KazhdanLusztigCells } from '../src/hecke/cells/KazhdanLusztigCells.js';
 import { weylCharacterTable } from '../src/hecke/weyl/WeylCharacterTable.js';
@@ -162,55 +161,41 @@ it('transports the F4 parabolic values and invariant rows through a reversed Car
   }
 });
 
-const reference = readFixture(
-  'hecke-f4-characters.json',
-  new URL('./fixtures/oracles/hecke-f4-characters.json', import.meta.url),
-);
-
-/** Keep the native row as a formal tag through cyclic-shift reduction.
- * Geck, Lemma 3.7 recovers the signed unit from these leading traces. */
-function leadingCharacters(
-  table: WeylCharacterTable,
-  B: KazhdanLusztigBasis,
-  a: number,
-  b: number,
-): (w: Word) => { readonly coefficient: bigint; readonly values: readonly bigint[] } {
-  const input = reference.cases.find((c) => c.name === 'F4-unequal')!;
-  expect(input.variables).toEqual(['u', 'v']);
-  expect([...table.columns()].map((c) => c.word)).toEqual(reference.classWords);
-  const rows = f4GeckRows.map((_, i) => f4GeckInvariant(i, a, b));
-  const projection = reference.classWords.map(
-    (_, j) =>
-      new P(
-        input.values.flatMap((row, i) => {
-          return row[j].map(([[l, r], n]) => ({
-            powers: [
-              ['v', rows[i].a + 2 * (a * l + b * r)],
-              ['row', i],
-            ] as const,
-            coefficient: BigInt(n),
-          }));
-        }),
-      ),
+/** Reverse all four nodes and switch to normalized generators. Neither
+ * image computation needs an integral J multiplication allowance. */
+function checkTransport(J: AsymptoticHeckeAlgebra): void {
+  const C = J.cells,
+    W = C.basis.algebra.group;
+  const R = new Coxeter([...W.cartan].reverse().map((r) => [...r].reverse()));
+  const weights = [...C.basis.weights].reverse();
+  const normalized = new KazhdanLusztigBasis(
+    new HeckeAlgebra(
+      R,
+      weights.map((d) => [v.pow(d), v.pow(-d).neg()] as const),
+    ),
+    weights,
+    { normalization: 'normalized' },
   );
-  const trace = new TraceReduction(B.algebra, table, table.group.rank, 100000n);
-  return (w: Word) => {
-    const polynomial = trace.trace(B.algebra.basis(w), (j) => projection[Number(j)]);
-    const sign = w.length % 2 === 0 ? 1n : -1n;
-    const weight = B.weight(w);
-    const values = rows.map(
-      (_, i) =>
-        sign *
-        polynomial
-          .coefficient([
-            ['v', weight],
-            ['row', i],
-          ])
-          .toBigInt(),
-    );
-    const sum = rows.reduce((s, { f }, i) => s.add(new Rational(values[i], f)), Rational.of(0));
-    return { coefficient: sum.toBigInt(), values };
-  };
+  const transported = new AsymptoticHeckeAlgebra(new KazhdanLusztigCells(normalized), {
+    maximumProducts: 0,
+  });
+  const original = lusztigHomomorphism(J, { maximumElements: 1152 }),
+    other = lusztigHomomorphism(transported, { maximumElements: 1152 });
+  const reverse = (word: Word): Word => word.map((s) => 3 - s);
+  for (const w of [[], [0], [1], [2], [3], [0, 2, 1, 2, 3]]) {
+    for (const label of ['normalized', 'cprime', 'cprime-dagger'] as const) {
+      const x = original.basisImage(w, label);
+      const expected = new AsymptoticLaurentElement(
+        transported,
+        x.terms.map((t) => ({
+          word: reverse(t.word),
+          coefficient: t.coefficient,
+        })),
+      );
+      const y = other.basisImage(reverse(w), label === 'normalized' ? 'standard' : label);
+      expect(y.equals(expected)).toBe(true);
+    }
+  }
 }
 
 /** Specialize the public sign-dual quotient columns at v=1 and trace the
@@ -224,7 +209,7 @@ function leftCharacter(C: KazhdanLusztigCells, w: Word): readonly bigint[] {
       ),
     ),
   );
-  return reference.classWords.map((word) => {
+  return classWords.map((word) => {
     let trace = 0n;
     for (let j = 0; j < R.dimension; j++) {
       let column = new Map([[j, 1n]]);
@@ -249,7 +234,7 @@ it.each([
   [2, 3],
   [1, 3],
 ] as const)(
-  'certifies full F4 cells, distinguished involutions and unit at (%i,%i)',
+  'certifies full F4 cells, signed unit and Lusztig map at (%i,%i)',
   async (a, b) => {
     const { table } = await axes;
     const B = basis(table.group, a, b);
@@ -270,7 +255,7 @@ it.each([
           expect(multiplicities.every((m) => m >= 0n)).toBe(true);
           characters.set(
             w,
-            reference.classWords.map((_, j) =>
+            classWords.map((_, j) =>
               multiplicities.reduce((s, m, i) => s + m * table.value(i, j), 0n),
             ),
           );
@@ -281,7 +266,7 @@ it.each([
     expect(J.one.terms).toEqual(expected);
     expect(C.leftCells.length).toBe(expected.length);
     expect(C.rightCells.length).toBe(expected.length);
-    const sums = C.twoSidedCells.map(() => reference.classWords.map(() => 0n));
+    const sums = C.twoSidedCells.map(() => classWords.map(() => 0n));
     for (const part of C.leftCells) {
       const distinguished = part.filter((w) => characters.has(w));
       expect(distinguished).toHaveLength(1);
@@ -298,7 +283,7 @@ it.each([
     for (const family of families) {
       // Each E occurs dim(E) times in the regular character. Match all
       // ordered columns to separate equal a-values and equal degrees.
-      const vector = reference.classWords.map((_, j) =>
+      const vector = classWords.map((_, j) =>
         family.reduce((sum, i) => sum + table.row(i).degree * table.value(i, j), 0n),
       );
       const index = sums.findIndex((v) => v.every((n, j) => n === vector[j]));
@@ -344,6 +329,10 @@ it.each([
         expected.filter((d) => left.includes(d.word)),
       );
     }
+    checkF4Map(C, leading);
+    if (a === 1 && b === 2) {
+      checkTransport(J);
+    }
   },
-  20000,
+  30000,
 );

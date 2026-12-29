@@ -101,13 +101,10 @@ export class PrimeCellColumns {
       return result;
     };
     const column = visit(multiplier);
-    return Object.freeze(
-      [...column]
-        .filter(([, p]) => p.size !== 0)
-        .sort(([x], [y]) => cells.wordIndex(x) - cells.wordIndex(y))
-        .map(([word, p]) =>
-          Object.freeze({ word, coefficient: primePolynomial(cells.basis.variable, p) }),
-        ),
-    );
+    return [...column]
+      .filter(([, p]) => p.size !== 0)
+      .map(([word, p]) =>
+        Object.freeze({ word, coefficient: primePolynomial(cells.basis.variable, p) }),
+      );
   }
 }

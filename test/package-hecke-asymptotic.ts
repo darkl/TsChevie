@@ -101,6 +101,32 @@ const lifted: readonly asymptotic.AsymptoticLaurentTerm[] = phi.one.terms;
 assert(new asymptotic.AsymptoticLaurentElement(J, lifted).equals(phi.one));
 assert(J.cells.leftCellRepresentation([0], 'sign-dual').column([0], 0).length > 0);
 assert.throws(() => asymptotic.lusztigHomomorphism(f4), /maximumElements/);
+const full = root.lusztigHomomorphism(f4, { maximumElements: 1152 });
+const negativeWord = [2, 1, 2];
+assert(full.one.coefficient(negativeWord).equals(-1));
+assert(full.generatorImage(1).coefficient(negativeWord).equals(v.pow(2).neg()));
+assert(full.generatorImage(2).coefficient(negativeWord).equals(1));
+const projected: readonly hecke.KazhdanLusztigCellTerm[] = f4.cells.leftCellPrimeAction(
+  [2],
+  negativeWord,
+);
+assert.deepEqual(
+  projected.map((t) => t.word),
+  [negativeWord],
+);
+assert(projected[0].coefficient.equals(v.pow(2).add(v.pow(-2))));
+const ring = new asymptotic.AsymptoticHeckeAlgebra(f4.cells, { maximumProducts: 4096 });
+const large = hecke.lusztigHomomorphism(ring, { maximumElements: 1152 });
+const l = large.generatorImage(1),
+  r = large.generatorImage(2);
+assert(r.sub(v.pow(4)).mul(r.add(1)).isZero);
+assert(l.mul(r).mul(l).mul(r).equals(r.mul(l).mul(r).mul(l)));
+assert(large.apply([1, 2, 1, 2]).equals(l.mul(r).mul(l).mul(r)));
+const longest = ring.words[ring.words.length - 1];
+assert.deepEqual(
+  large.basisImage(longest, 'cprime-dagger').terms.map((t) => t.word),
+  [longest],
+);
 const JT: asymptotic.AsymptoticCharacterTable = await asymptotic.asymptoticCharacterTable(J);
 const jr: asymptotic.AsymptoticCharacterRow = JT.row(1);
 const character: asymptotic.AsymptoticCharacter = JT.character(1);

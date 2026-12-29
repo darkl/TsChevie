@@ -4,7 +4,10 @@
 import type { Word } from '../../coxeter/Coxeter.js';
 import { HeckeElement } from '../HeckeElement.js';
 import { resourceBound } from '../characters/products/TableIndex.js';
-import type { KazhdanLusztigCellRepresentation } from '../cells/CellTypes.js';
+import type {
+  KazhdanLusztigCellConvention,
+  KazhdanLusztigCellRepresentation,
+} from '../cells/CellTypes.js';
 import type { AsymptoticHeckeAlgebra } from './Algebra.js';
 import { AsymptoticLaurentElement, asymptoticCoefficient } from './LaurentElement.js';
 import type {
@@ -23,6 +26,7 @@ interface DistinguishedColumn {
  * Images use signed distinguished columns of sign-dual left-cell quotients.
  * P4/P9 identify those projections with the defining a-filtered h-coefficients.
  * Full parent cell data is required; no proper-parabolic unit is substituted.
+ * For F4 pass { maximumElements: 1152 }. Source images require no J products.
  * @throws RangeError before cell construction when maximumElements (default 100)
  * is exceeded, or for an invalid option record. This limit may be raised explicitly. */
 export function lusztigHomomorphism(
@@ -49,7 +53,7 @@ export function lusztigHomomorphism(
     if (columns === undefined) {
       columns = target.one.terms.map((d) => {
         const model = cells.leftCellRepresentation(d.word, 'sign-dual');
-        const index = model.cell.findIndex((w) => target.wordIndex(w) === target.wordIndex(d.word));
+        const index = model.cell.indexOf(d.word);
         if (index < 0) {
           throw new Error('Distinguished involution absent from its left cell');
         }
@@ -116,7 +120,7 @@ export function lusztigHomomorphism(
       // Dagger on the input cancels dagger in the map. Plain C-prime
       // still requires the twisted action.
       const terms: AsymptoticLaurentTermInput[] = [];
-      let action: 'cprime' | 'sign-dual' = 'cprime';
+      let action: KazhdanLusztigCellConvention = 'cprime';
       if (convention === 'cprime') {
         action = 'sign-dual';
       }

@@ -24,6 +24,12 @@ function generatorArray(value: unknown): boolean {
   return Array.isArray(value);
 }
 
+function checkCellConvention(convention: KazhdanLusztigCellConvention): void {
+  if (convention !== 'cprime' && convention !== 'sign-dual') {
+    throw new RangeError('Expected the cprime or sign-dual left-cell convention');
+  }
+}
+
 /**
  * Exact left, right and two-sided cells for a positive weighted C-prime basis.
  * x <=_L y means that C'_x is reachable from C'_y through nonzero coefficients
@@ -194,13 +200,11 @@ export class KazhdanLusztigCells {
     source: Word,
     convention: KazhdanLusztigCellConvention = 'cprime',
   ): readonly KazhdanLusztigCellTerm[] {
-    if (convention !== 'cprime' && convention !== 'sign-dual') {
-      throw new RangeError('Expected the cprime or sign-dual left-cell convention');
-    }
+    checkCellConvention(convention);
     const x = this.words[this.#position(multiplier)],
       y = this.words[this.#position(source)];
     this.#prime ??= new PrimeCellColumns(this);
-    return this.#prime.column(x, y, convention);
+    return this.#sorted(this.#prime.column(x, y, convention));
   }
 
   #relation(side: KazhdanLusztigCellSide): CellPreorder {
@@ -264,9 +268,7 @@ export class KazhdanLusztigCells {
     word: Word,
     convention: KazhdanLusztigCellConvention = 'cprime',
   ): KazhdanLusztigCellRepresentation {
-    if (convention !== 'cprime' && convention !== 'sign-dual') {
-      throw new RangeError('Expected the cprime or sign-dual left-cell convention');
-    }
+    checkCellConvention(convention);
     const cell = this.cell('left', word);
     const key = convention + ':' + cell[0].join(',');
     let result = this.#representations.get(key);

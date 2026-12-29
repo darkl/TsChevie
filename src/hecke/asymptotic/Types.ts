@@ -28,7 +28,7 @@ export interface AsymptoticTermInput {
   readonly word: Word;
   readonly coefficient: AsymptoticScalar;
 }
-/** Budget for distinct requested KL products; enumeration/cell actions are separate. */
+/** Budget for distinct requested J products. Enumeration and cell actions are separate. */
 export interface AsymptoticHeckeOptions {
   /** Maximum distinct evaluated ordered pairs, shared by all parabolic reducers.
    * Default 10000. Cached pairs and P8-incompatible pairs do not spend it.
@@ -120,7 +120,8 @@ export interface LusztigHomomorphism {
   /** Image of a written T-product or a same-parent Hecke element. Word order is retained. */
   apply(input: Word | HeckeElement): AsymptoticLaurentElement;
   /** Image of a basis label at a group element (the word is reduced first).
-   * Default standard is the ambient T_w; normalized denotes v^-L(w)T_w in standard mode. */
+   * Default standard is the ambient T_w. Normalized denotes v^-L(w)T_w in
+   * standard mode. C, C-prime and dagger C-prime use projected columns. */
   basisImage(word: Word, convention?: LusztigSourceBasis): AsymptoticLaurentElement;
   /** Image of one ambient generator, with the original ordered quadratic roots. */
   generatorImage(s: number): AsymptoticLaurentElement;
