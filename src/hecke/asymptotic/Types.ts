@@ -163,9 +163,10 @@ export interface AsymptoticRepresentation {
 export interface AsymptoticCharacterTableOptions
   extends LusztigHomomorphismOptions,
     HeckeCharacterAsymptoticsOptions {
-  /** Maximum entries in the square phi_1 coefficient matrix. Default 10000.
-   * Checked before model loading or full cell construction. No J products
-   * are scanned; the exact inverse is shared by all requested rows. */
+  /** Maximum square size of the native basis change and each candidate
+   * left-cell presentation. Default 10000. The degree is checked before
+   * cell construction and each cell size before loading the indexed model.
+   * This bounds individual systems, not aggregate storage or J products. */
   readonly maximumLinearEntries?: number | bigint;
 }
 /** Native generic labels and J basis columns, with on-demand characters/models.

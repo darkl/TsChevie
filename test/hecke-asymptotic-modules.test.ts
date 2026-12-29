@@ -304,10 +304,11 @@ it('preserves rank zero, independent tensor weights and interleaved generator fr
 });
 it('bounds the linear solve separately, keeps character access sparse and rejects ambiguous parents', async () => {
   const J = algebra('A', 2, [1, 1]),
-    table = await api.asymptoticCharacterTable(J, { maximumLinearEntries: 35 });
+    table = await api.asymptoticCharacterTable(J, { maximumLinearEntries: 3 });
   expect(table.value(1, [0])).toBe(1n);
   expect(() => table.representation(1)).toThrow(/maximumLinearEntries/);
-  const ready = await api.asymptoticCharacterTable(J),
+  // Both the cyclic cell and the native basis require just a 2-by-2 solve.
+  const ready = await api.asymptoticCharacterTable(J, { maximumLinearEntries: 4 }),
     model = await ready.representation(1),
     foreign = algebra('A', 2, [1, 1]);
   expect(() => model.column([], model.dimension)).toThrow(/Source/);
@@ -319,4 +320,18 @@ it('bounds the linear solve separately, keeps character access sparse and reject
     /maximumElements/,
   );
   await expect(api.asymptoticCharacterTable(J, { maximumLinearEntries: -1 })).rejects.toThrow();
+});
+
+it('bounds a cyclic cell separately from the degree and needs no generic trace reductions', async () => {
+  const J = algebra('G', 2, [1, 1]);
+  const small = await api.asymptoticCharacterTable(J, { maximumLinearEntries: 24 });
+  // The degree-two row occurs in five-dimensional left cells.
+  await expect(async () => small.representation(4)).rejects.toThrow(/maximumLinearEntries/);
+  const table = await api.asymptoticCharacterTable(J, {
+    maximumLinearEntries: 25,
+    maxTraceStates: 0,
+  });
+  const model = await table.representation(4);
+  expect(model.trace([1, 0, 1]).equals(2)).toBe(true);
+  expect(() => table.value(4, [1, 0, 1])).toThrow(/maxTraceStates/);
 });

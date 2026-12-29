@@ -15,10 +15,10 @@ import type {
   AsymptoticRepresentation,
   AsymptoticModuleInput,
 } from '../Types.js';
-import { specializedLusztigMap } from './Specialization.js';
+import type { CyclicCell } from './CyclicCell.js';
 
-/** Entrywise leading traces and one shared rational specialization solve.
- * Character values use leading traces; model traces use their actual columns. */
+/** Entrywise leading traces with cyclic presentations shared across native models.
+ * Character values use leading traces. Model traces use their actual factors. */
 export async function asymptoticTable(
   phi: LusztigHomomorphism,
   options: AsymptoticCharacterTableOptions,
@@ -32,7 +32,7 @@ export async function asymptoticTable(
   const algebra = phi.target,
     ordinary = endpoints.ordinary,
     variable = phi.basis.variable,
-    specialization = specializedLusztigMap(phi, maximumLinearEntries),
+    presentations = new Map<Word, CyclicCell>(),
     rows = new Map<bigint, AsymptoticCharacterRow>(),
     characters = new Map<bigint, AsymptoticCharacter>(),
     values = new Map<bigint, Map<number, bigint>>(),
@@ -109,11 +109,24 @@ export async function asymptoticTable(
     value,
     character,
     representation(index: WeylTableIndex): Promise<AsymptoticRepresentation> {
-      specialization.check();
       const selected = character(index);
       let result = models.get(selected.index);
       if (result === undefined) {
-        result = import('./Model.js').then((m) => m.asymptoticModel(selected, specialization));
+        if (selected.degree ** 2n > maximumLinearEntries) {
+          throw new RangeError('Native basis change exceeds maximumLinearEntries');
+        }
+        // Equal a-values can occur in distinct blocks. Intertwining, not a,
+        // decides occurrence and multiplicity in each candidate left ideal.
+        const candidates = algebra.one.terms.filter((d) => algebra.a(d.word) === selected.a);
+        for (const d of candidates) {
+          const size = BigInt(algebra.cells.cell('left', d.word).length);
+          if (size ** 2n > maximumLinearEntries) {
+            throw new RangeError('Cyclic left cell exceeds maximumLinearEntries');
+          }
+        }
+        result = import('./Model.js').then((m) =>
+          m.asymptoticModel(selected, candidates, presentations),
+        );
         models.set(selected.index, result);
       }
       return result;

@@ -122,6 +122,15 @@ const l = large.generatorImage(1),
 assert(r.sub(v.pow(4)).mul(r.add(1)).isZero);
 assert(l.mul(r).mul(l).mul(r).equals(r.mul(l).mul(r).mul(l)));
 assert(large.apply([1, 2, 1, 2]).equals(l.mul(r).mul(l).mul(r)));
+const wall = await root.asymptoticCharacterTable(f4, { maximumElements: 1152 });
+const high = await wall.representation(24);
+assert.equal(high.dimension, 16);
+assert(high.trace(f4.one).equals(16));
+assert(high.trace(full.apply([0, 1, 2, 3])).equals(high.hecke.trace([0, 1, 2, 3])));
+assert(high.matrix(f4.one).every((row, i) => row.every((c, j) => c.equals(Number(i === j)))));
+const signedRow = await wall.representation(4);
+assert.equal(wall.value(4, negativeWord), -1n);
+assert(signedRow.trace(negativeWord).equals(-1));
 const longest = ring.words[ring.words.length - 1];
 assert.deepEqual(
   large.basisImage(longest, 'cprime-dagger').terms.map((t) => t.word),

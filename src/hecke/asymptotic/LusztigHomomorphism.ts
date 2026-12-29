@@ -15,12 +15,25 @@ import type {
   LusztigHomomorphismOptions,
   LusztigSourceBasis,
   AsymptoticLaurentTermInput,
+  AsymptoticTerm,
 } from './Types.js';
 
 interface DistinguishedColumn {
   readonly model: KazhdanLusztigCellRepresentation;
   readonly source: number;
   readonly sign: bigint;
+}
+/** The same ordered quotient and signed cyclic vector serve phi and its specialization. */
+export function distinguishedColumn(
+  target: AsymptoticHeckeAlgebra,
+  d: AsymptoticTerm,
+): DistinguishedColumn {
+  const model = target.cells.leftCellRepresentation(d.word, 'sign-dual');
+  const source = model.cell.indexOf(d.word);
+  if (source < 0) {
+    throw new Error('Distinguished involution absent from its left cell');
+  }
+  return { model, source, sign: d.coefficient };
 }
 /** Construct the unital H→Q[v,v^-1]⊗J map of revised Lusztig 18.9.
  * Images use signed distinguished columns of sign-dual left-cell quotients.
@@ -51,14 +64,7 @@ export function lusztigHomomorphism(
   }
   function models(): readonly DistinguishedColumn[] {
     if (columns === undefined) {
-      columns = target.one.terms.map((d) => {
-        const model = cells.leftCellRepresentation(d.word, 'sign-dual');
-        const index = model.cell.indexOf(d.word);
-        if (index < 0) {
-          throw new Error('Distinguished involution absent from its left cell');
-        }
-        return { model, source: index, sign: d.coefficient };
-      });
+      columns = target.one.terms.map((d) => distinguishedColumn(target, d));
     }
     return columns;
   }

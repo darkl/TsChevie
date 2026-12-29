@@ -1,63 +1,83 @@
-// Geck, 0711.2522v4, proof following Theorem 2.9 and Theorem 2.12:
-// phi_1: Q[W] -> QJ is an isomorphism on the certified P1-P15 domains.
-import { inverse } from '../../../algebra/Matrix.js';
+// Geck, 0711.2522v4, Theorem 2.9 and Remark 2.11. At v=1, phi maps
+// Q[W] isomorphically to QJ. Factor its inverse one left ideal at a time.
+import { inverse, transpose } from '../../../algebra/Matrix.js';
 import { Rational } from '../../../algebra/Rational.js';
-import { HeckeAlgebra } from '../../HeckeAlgebra.js';
-import type { HeckeElement } from '../../HeckeElement.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
-import type { LusztigHomomorphism } from '../Types.js';
+import { distinguishedColumn } from '../LusztigHomomorphism.js';
+import type { AsymptoticCharacter, AsymptoticTerm } from '../Types.js';
+import {
+  addMultiple,
+  cyclicCell,
+  intertwiners,
+  type CyclicCell,
+  type GeneratorColumns,
+  type Vector,
+} from './CyclicCell.js';
 
-export interface SpecializedLusztigMap {
-  readonly algebra: HeckeAlgebra;
-  check(): void;
-  preimage(word: Word): HeckeElement;
+export interface RationalAction {
+  column(word: Word, source: number): Vector;
+  trace(word: Word): Rational;
 }
-/** Share one bounded rational inverse; no products of J basis pairs are requested.
- * Inverse rows are group words and columns are based J labels. */
-export function specializedLusztigMap(
-  phi: LusztigHomomorphism,
-  maximumLinearEntries: bigint,
-): SpecializedLusztigMap {
-  const target = phi.target,
-    n = target.words.length,
-    variable = phi.basis.variable,
-    algebra = new HeckeAlgebra(phi.source.group, 1);
-  let preimages: readonly HeckeElement[] | undefined;
-  function check(): void {
-    if (BigInt(n) * BigInt(n) > maximumLinearEntries) {
-      throw new RangeError('Lusztig specialization exceeds maximumLinearEntries');
+
+/** Evaluate each cell map F on e_d = n_d t_d. These evaluations form a
+ * basis of E since Hom_J(J e_d,E) = e_d E and sum e_d = 1. In that basis
+ * t_x sends F(e_d) to F(t_x) on its own cell and to zero elsewhere (P8).
+ * Only the final change of basis in E needs a dense inverse. */
+export function specializedAction(
+  character: AsymptoticCharacter,
+  distinguished: readonly AsymptoticTerm[],
+  cache: Map<Word, CyclicCell>,
+  generators: GeneratorColumns,
+  dimension: number,
+): RationalAction {
+  const { algebra, homomorphism: phi } = character.table;
+  const basis: Rational[][] = [];
+  const images = new Map<Word, { index: number; image: Vector }[]>();
+  const zero = Rational.of(0);
+  for (const d of distinguished) {
+    const { model, source, sign } = distinguishedColumn(algebra, d);
+    let cell = cache.get(d.word);
+    if (cell === undefined) {
+      cell = cyclicCell(model, source, phi.basis.variable);
+      cache.set(d.word, cell);
     }
-  }
-  function solve(): readonly HeckeElement[] {
-    if (preimages === undefined) {
-      check();
-      const rows = Array.from({ length: n }, () =>
-        Array.from({ length: n }, () => new Rational(0)),
+    for (const columns of intertwiners(cell, generators, dimension)) {
+      const index = basis.length;
+      basis.push(
+        Array.from({ length: dimension }, (_, i) => (columns[source].get(i) ?? zero).mul(sign)),
       );
-      for (const [x, w] of target.words.entries()) {
-        for (const t of phi.basisImage(w).terms) {
-          rows[target.wordIndex(t.word)][x] = t.coefficient.evaluate({ [variable]: 1 });
+      for (const [j, image] of columns.entries()) {
+        if (image.size !== 0) {
+          const word = cell.words[j],
+            terms = images.get(word) ?? [];
+          terms.push({ index, image });
+          images.set(word, terms);
         }
       }
-      // The theorem guarantees nonsingularity; inverse also checks it exactly.
-      const result = inverse(rows);
-      preimages = Object.freeze(
-        target.words.map((_, z) =>
-          algebra.element(
-            result.flatMap((row, x) =>
-              row[z].numerator === 0n ? [] : [{ word: target.words[x], coefficient: row[z] }],
-            ),
-          ),
-        ),
-      );
     }
-    return preimages;
   }
-  return Object.freeze({
-    algebra,
-    check,
-    preimage(word: Word): HeckeElement {
-      return solve()[target.wordIndex(word)];
+  if (basis.length !== dimension) {
+    throw new Error('Cell intertwiner multiplicities do not recover the ordinary degree');
+  }
+  const dual = inverse(transpose(basis));
+  // moduleTerms supplies canonical words. Contract rank-one factors directly
+  // for a trace, without asking for the leading coefficient or a dense matrix.
+  return {
+    column(word: Word, source: number): Vector {
+      const result = new Map<number, Rational>();
+      for (const { image, index } of images.get(word) ?? []) {
+        addMultiple(result, image, dual[index][source]);
+      }
+      return result;
     },
-  });
+    trace(word: Word): Rational {
+      let value = zero;
+      for (const { image, index } of images.get(word) ?? []) {
+        for (const [i, c] of image) {
+          value = value.add(c.mul(dual[index][i]));
+        }
+      }
+      return value;
+    },
+  };
 }

@@ -22,12 +22,12 @@ export async function heckeCharacterAsymptotics(
 
 /** Load native J characters and on-demand rational models on certified domains.
  * Character entries transpose Lusztigaw, with the dagger C-prime normalization.
- * Models invert the verified Lusztig map at v=1 and preserve the
+ * Models factor the inverse at v=1 through signed cyclic left cells and preserve the
  * generic model's root choice before specialization. Full-parent order and
  * linear-system allowances are computational guards, not theorem hypotheses.
  * @throws RangeError for invalid options, an exceeded allowance or an
- * unsupported existing generic model. No singular-parameter irreducibility
- * or full F4 model validation is asserted. */
+ * unsupported existing generic model. For F4 pass { maximumElements: 1152 }.
+ * No singular-parameter irreducibility is asserted. */
 export async function asymptoticCharacterTable(
   algebra: AsymptoticHeckeAlgebra,
   options: AsymptoticCharacterTableOptions = {},
