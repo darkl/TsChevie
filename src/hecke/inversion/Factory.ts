@@ -1,6 +1,7 @@
 import type { HeckeElement } from '../HeckeElement.js';
 import type { HeckeInverseOptions } from '../HeckeTypes.js';
-import { checkOptions, resourceBound } from '../../coxeter/Computation.js';
+import { checkOptions } from '../../coxeter/Inputs.js';
+import { resourceBound } from '../../coxeter/Computation.js';
 
 /** Invert an exact finite sum only when it is a unit over Q[x_1^±1,...,x_r^±1].
  * A single T-term uses its existing synchronous inverse, without enumeration.

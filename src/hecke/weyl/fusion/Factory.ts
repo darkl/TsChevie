@@ -3,8 +3,7 @@ import { weylCharacterTable } from '../TableFactory.js';
 import type { WeylCharacterTable } from '../Types.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { checkedWord, subgroupSelection } from '../Words.js';
-import { checkOptions, permutationLimits } from '../../../coxeter/Computation.js';
-import { snapshotIndices } from '../../../coxeter/Words.js';
+import { checkOptions, snapshotIndices } from '../../../coxeter/Inputs.js';
 import type { WeylClassFusion, WeylWordFusion, WeylWordFusionOptions } from './Types.js';
 
 /**
@@ -69,7 +68,7 @@ export async function weylWordFusion(
     requireInjective = options.requireInjective;
   }
   const images = snapshotWords(generatorImages, source.group.rank.length, target.group.rank.length),
-    limits = permutationLimits(options);
+    { maximumObjects, maximumOperations } = options;
   let inverseGenerators: readonly Word[] | undefined;
   if (options.inverseGeneratorImages !== undefined) {
     inverseGenerators = snapshotWords(
@@ -83,7 +82,8 @@ export async function weylWordFusion(
     import('./WordFusion.js'),
   ]);
   const data = certifyWordFusion(source.group, target.group, images, {
-    ...limits,
+    maximumObjects,
+    maximumOperations,
     requireInjective,
     inverseGenerators,
   });

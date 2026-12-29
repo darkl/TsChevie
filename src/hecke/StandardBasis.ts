@@ -1,7 +1,7 @@
 // The quadratic normalization follows MIT Chevie.jl HeckeAlgebras.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Right multiplication below uses the existing row-action Coxeter permutations.
-import { compareWords } from '../coxeter/Words.js';
+import { compareWords } from '../coxeter/Inputs.js';
 import type { Coxeter, Word } from '../coxeter/Coxeter.js';
 import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeParameters, HeckeTerm, HeckeTermInput } from './HeckeTypes.js';

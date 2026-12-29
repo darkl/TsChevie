@@ -199,3 +199,6 @@ See [source attribution](provenance.md#reflection-subgroup-normalizers)
 and [independent validation](oracles.md#reflection-subgroup-normalizer-checks).
 After a build, `npm run test:weyl-normalizers-package` checks installed
 facades, declarations and lazy provider isolation without a browser run.
+It measures the normalizer and relative coset imports from `tschevie/weyl`,
+checks that arithmetic loads on demand and verifies that computing the
+quotient leaves character tables and representation catalogs unloaded.

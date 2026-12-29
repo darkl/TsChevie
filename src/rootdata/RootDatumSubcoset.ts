@@ -3,7 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, identity, multiply, type Matrix } from '../algebra/Matrix.js';
 import { RootDatum } from './RootDatum.js';
-import { checkedWord, snapshotIndices } from '../coxeter/Words.js';
+import { checkedWord, snapshotIndices } from '../coxeter/Inputs.js';
 import { RootDatumCoset, spets } from './RootDatumCoset.js';
 import { rootSubsystem, type RootSubsystem } from './RootSubsystem.js';
 

@@ -1,6 +1,6 @@
 import type { RootDatumSubcoset } from '../../rootdata/RootDatumSubcoset.js';
-import { snapshotIndices } from '../../coxeter/Words.js';
-export { checkedWord } from '../../coxeter/Words.js';
+import { snapshotIndices } from '../../coxeter/Inputs.js';
+export { checkedWord } from '../../coxeter/Inputs.js';
 
 /** Preserve the embedding of an existing subcoset or snapshot the generating
  * roots before loading either the normalizer or the ordinary fusion provider. */

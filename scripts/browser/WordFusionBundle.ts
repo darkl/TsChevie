@@ -1,16 +1,5 @@
 import assert from 'node:assert/strict';
-import { relative, sep } from 'node:path';
-import { build } from 'esbuild';
-import {
-  assertBudget,
-  closure,
-  contributors,
-  namedBundle,
-  production,
-  sizes,
-  transfer,
-  type Sizes,
-} from './BundleMetrics.ts';
+import { assertBudget, namedBundle, namedSplitBundle, transfer } from './BundleMetrics.ts';
 
 /** Check the installed word-map split boundary without building the ordinary picker. */
 export async function checkWordFusionBundle(consumer: string): Promise<void> {
@@ -18,43 +7,10 @@ export async function checkWordFusionBundle(consumer: string): Promise<void> {
   assertBudget('HeckeAlgebra', core.sizes, { raw: 12000, gzip: 4200, brotli: 4000 });
   console.log('HeckeAlgebra', core.sizes);
   for (const specifier of ['tschevie', 'tschevie/weyl']) {
-    const { metafile, outputFiles } = await build({
-      ...production,
-      absWorkingDir: consumer,
-      splitting: true,
-      outdir: 'word-fusion-check',
-      stdin: {
-        contents: 'export {weylWordFusion} from ' + JSON.stringify(specifier),
-        resolveDir: consumer,
-        sourcefile: 'words.ts',
-      },
-    });
-    const outputs = Object.entries(metafile.outputs),
-      imports = new Map(
-        outputs.map(([path, output]) => [
-          path,
-          output.imports.filter((i) => i.kind !== 'dynamic-import').map((i) => i.path),
-        ]),
-      ),
-      chunks: Record<string, Sizes> = {};
-    for (const file of outputFiles) {
-      chunks[relative(consumer, file.path).split(sep).join('/')] = sizes(file.contents);
-    }
-    const entry = outputs.find(([, output]) => output.entryPoint === 'words.ts');
-    assert(entry);
-    const initial = closure(entry[0], imports),
-      cold = new Set(initial);
-    for (const module of ['WordCertification', 'WordFusion']) {
-      const target = outputs.find(([, output]) =>
-        output.entryPoint?.endsWith('/fusion/' + module + '.js'),
-      );
-      assert(target);
-      assert(!initial.has(target[0]));
-      for (const path of closure(target[0], imports)) {
-        cold.add(path);
-      }
-    }
-    const sources = [...cold].flatMap((file) => contributors(metafile.outputs[file]));
+    const bundle = await namedSplitBundle(consumer, specifier, 'weylWordFusion'),
+      { initial, chunks } = bundle,
+      cold = bundle.requested('/fusion/WordCertification.js', '/fusion/WordFusion.js'),
+      sources = bundle.sources(cold);
     assert.deepEqual(
       sources.filter((p) =>
         /\/(?:unipotent|green)\/|\/hecke\/(?:characters\/(?!products\/TableIndex\.js$)|wgraphs\/|cells\/|representation\/)|\/weyl\/(?:ClassicalFactors|ExceptionalFactor|data\/|normalizers\/)/.test(

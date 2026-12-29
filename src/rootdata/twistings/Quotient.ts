@@ -1,4 +1,4 @@
-import { compareWords } from '../../coxeter/Words.js';
+import { compareWords } from '../../coxeter/Inputs.js';
 import type { Coxeter, Permutation, Word } from '../../coxeter/Coxeter.js';
 import { composePermutation, inversePermutation } from '../../coxeter/WeylEnumeration.js';
 import {

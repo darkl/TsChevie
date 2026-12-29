@@ -1,44 +1,14 @@
 import assert from 'node:assert/strict';
-import { relative, sep } from 'node:path';
-import { build } from 'esbuild';
-import { closure, contributors, production, sizes, transfer } from './BundleMetrics.ts';
+import { assertBudget, namedSplitBundle, transfer } from './BundleMetrics.ts';
 
 /** Verify installed coset trace/table boundaries without running a browser. */
 export async function checkCosetBundle(consumer: string): Promise<void> {
   for (const binding of ['weylCosetCharacters', 'weylCosetTable'] as const) {
-    const result = await build({
-      ...production,
-      absWorkingDir: consumer,
-      splitting: true,
-      outdir: 'coset-budget',
-      stdin: {
-        contents: 'export {' + binding + "} from 'tschevie/weyl'",
-        resolveDir: consumer,
-        sourcefile: 'coset.ts',
-      },
-    });
-    const outputs = Object.entries(result.metafile.outputs);
-    const imports = new Map(
-      outputs.map(([p, o]) => [
-        p,
-        o.imports.filter((i) => i.kind !== 'dynamic-import').map((i) => i.path),
-      ]),
-    );
-    const chunks = Object.fromEntries(
-      result.outputFiles.map((o) => [
-        relative(consumer, o.path).split(sep).join('/'),
-        sizes(o.contents),
-      ]),
-    );
-    function selected(suffix: string): Set<string> {
-      const output = outputs.find(([, o]) => o.entryPoint?.endsWith(suffix));
-      assert(output, suffix);
-      return closure(output[0], imports);
-    }
-    function sources(files: Set<string>): string[] {
-      return [...files].flatMap((p) => contributors(result.metafile.outputs[p]));
-    }
-    const initial = selected('coset.ts'),
+    const { initial, selected, sources, chunks } = await namedSplitBundle(
+        consumer,
+        'tschevie/weyl',
+        binding,
+      ),
       startup = transfer(initial, chunks);
     assert(
       startup.raw <= 1024 && startup.gzip <= 600 && startup.brotli <= 500,
@@ -116,5 +86,40 @@ export async function checkCosetBundle(consumer: string): Promise<void> {
         ' ESM: no matrix dispatcher or exceptional metadata on classical requests.',
     );
     console.table(report);
+  }
+}
+
+/** Quotient computations use root data alone, without even the table dispatcher. */
+export async function checkNormalizerBundles(consumer: string): Promise<void> {
+  for (const [binding, entries] of [
+    ['weylSubgroupNormalizer', ['/fusion/Embedding.js', '/normalizers/Normalizer.js']],
+    ['weylRelativeCoset', ['/relative/Relative.js']],
+  ] as const) {
+    const bundle = await namedSplitBundle(consumer, 'tschevie/weyl', binding),
+      cold = bundle.requested(...entries),
+      { files: initialFiles, ...initial } = transfer(bundle.initial, bundle.chunks),
+      { files: coldFiles, ...total } = transfer(cold, bundle.chunks);
+    assert.deepEqual(
+      bundle
+        .sources(bundle.initial)
+        .filter((p) =>
+          /\/algebra\/|\/coxeter\/(?:Computation|Coxeter|PermutationGroup)\.js$/.test(p),
+        ),
+      [],
+      'Keep arithmetic and group construction behind the lazy entry point',
+    );
+    assert.deepEqual(
+      bundle
+        .sources(cold)
+        .filter((p) =>
+          /\/(?:green|unipotent)\/|\/hecke\/(?:wgraphs|representation|cells|characters)\/|\/weyl\/(?:WeylCharacterTable|ClassicalFactors|ExceptionalFactor|data\/|cosets\/Data\.js)/.test(
+            p,
+          ),
+        ),
+      [],
+    );
+    console.log(binding, 'initial', initialFiles.length, initial, 'cold', coldFiles.length, total);
+    assertBudget(binding + ' initial', initial, { raw: 2000, gzip: 1300, brotli: 1200 });
+    assertBudget(binding + ' cold', total, { raw: 48000, gzip: 21000, brotli: 20000 });
   }
 }

@@ -5,11 +5,13 @@ import {
   generatedPermutationOrder,
   isIdentityPermutation,
   permutationIdentity,
-  type PermutationGroupLimits,
 } from '../../../coxeter/PermutationGroup.js';
+import { permutationLimits } from '../../../coxeter/Computation.js';
 import type { WeylWordFusionCertificate } from './Types.js';
 
-export interface WordFusionSettings extends PermutationGroupLimits {
+export interface WordFusionSettings {
+  readonly maximumObjects: number | bigint | undefined;
+  readonly maximumOperations: number | bigint | undefined;
   readonly requireInjective: boolean;
   readonly inverseGenerators: readonly Word[] | undefined;
 }
@@ -60,7 +62,7 @@ export function certifyWordFusion(
   words: readonly Word[],
   settings: WordFusionSettings,
 ): WordFusionData {
-  const work = new PermutationGroupWork(settings, 'Weyl word fusion'),
+  const work = new PermutationGroupWork(permutationLimits(settings), 'Weyl word fusion'),
     images = words.map((word) => action(G.roots.length, word, G.permgens, work));
   relations(H, images, work);
   let imageOrder: bigint,

@@ -3,7 +3,7 @@
 import { ambientCosetOrder } from '../CosetOrder.js';
 import { Coxeter, type Permutation, type Word } from '../../coxeter/Coxeter.js';
 import { composePermutation } from '../../coxeter/WeylEnumeration.js';
-import { checkedWord } from '../../coxeter/Words.js';
+import { checkedWord } from '../../coxeter/Inputs.js';
 import { resourceBound } from '../../hecke/characters/products/TableIndex.js';
 import { normalizerConstruction } from '../../hecke/weyl/normalizers/Construction.js';
 import { NormalizerWork } from '../../hecke/weyl/normalizers/PermutationWork.js';

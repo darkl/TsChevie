@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { build, type BuildOptions, type Metafile } from 'esbuild';
 
@@ -106,4 +107,82 @@ export function assertBudget(label: string, actual: Sizes, limit: Sizes): void {
       label + ' ' + key + ' exceeds ' + limit[key] + ' bytes, measured ' + actual[key],
     );
   }
+}
+
+/** Exact static closures in a split installed consumer, with explicit dynamic boundaries. */
+interface SplitBundle {
+  readonly initial: Set<string>;
+  readonly chunks: Readonly<Record<string, Sizes>>;
+  /** Resolve a unique split entry and its static imports. */
+  selected(suffix: string): Set<string>;
+  /** Include the initial response and verify each directly requested lazy entry. */
+  requested(...suffixes: string[]): Set<string>;
+  /** Only modules contributing live bytes to the selected responses. */
+  sources(files: ReadonlySet<string>): string[];
+}
+
+/** Model one public import. Every cold path is an explicit union of reachable
+ * chunks, so shared files are compressed and counted once per request set. */
+export async function namedSplitBundle(
+  consumer: string,
+  specifier: string,
+  binding: string,
+): Promise<SplitBundle> {
+  const { metafile, outputFiles } = await build({
+    ...production,
+    absWorkingDir: consumer,
+    splitting: true,
+    outdir: 'split-check',
+    stdin: {
+      contents: 'export {' + binding + '} from ' + JSON.stringify(specifier),
+      resolveDir: consumer,
+      sourcefile: 'consumer.ts',
+    },
+  });
+  const outputs = Object.entries(metafile.outputs),
+    imports = new Map(
+      outputs.map(([path, o]) => [
+        path,
+        o.imports.filter((i) => i.kind !== 'dynamic-import').map((i) => i.path),
+      ]),
+    ),
+    chunks: Record<string, Sizes> = {};
+  for (const file of outputFiles) {
+    chunks[relative(consumer, file.path).split(sep).join('/')] = sizes(file.contents);
+  }
+  function entry(suffix: string): string {
+    const matches = outputs.filter(([, o]) => o.entryPoint?.endsWith(suffix));
+    assert.equal(matches.length, 1, binding + ' expected one entry for ' + suffix);
+    return matches[0][0];
+  }
+  const initial = closure(entry('consumer.ts'), imports);
+  return {
+    initial,
+    chunks,
+    selected(suffix: string): Set<string> {
+      return closure(entry(suffix), imports);
+    },
+    requested(...suffixes: string[]): Set<string> {
+      const result = new Set(initial);
+      for (const suffix of suffixes) {
+        const target = entry(suffix);
+        assert(!initial.has(target), binding + ' eagerly loaded ' + suffix);
+        assert(
+          [...initial].some((file) =>
+            metafile.outputs[file].imports.some(
+              (i) => i.kind === 'dynamic-import' && i.path === target,
+            ),
+          ),
+          binding + ' has no direct dynamic import of ' + suffix,
+        );
+        for (const file of closure(target, imports)) {
+          result.add(file);
+        }
+      }
+      return result;
+    },
+    sources(files: ReadonlySet<string>): string[] {
+      return [...files].flatMap((file) => contributors(metafile.outputs[file]));
+    },
+  };
 }

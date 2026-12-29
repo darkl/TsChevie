@@ -1,5 +1,4 @@
-import { checkOptions } from '../../coxeter/Computation.js';
-import { checkedWord } from '../../coxeter/Words.js';
+import { checkOptions, checkedWord } from '../../coxeter/Inputs.js';
 import { RootDatum } from '../RootDatum.js';
 import { spets, type RootDatumCoset } from '../RootDatumCoset.js';
 import { embeddedTwistingRoots } from './Selection.js';

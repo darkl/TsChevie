@@ -2,7 +2,7 @@
 // Copyright (c) 2025 Jean Michel and contributors. See LICENSES/Chevie.jl.txt.
 import { Coxeter, type Permutation, type Word } from '../../../coxeter/Coxeter.js';
 import { composePermutation } from '../../../coxeter/WeylEnumeration.js';
-import { checkedWord } from '../../../coxeter/Words.js';
+import { checkedWord } from '../../../coxeter/Inputs.js';
 import { spets, type RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
 import {

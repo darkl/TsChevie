@@ -1,5 +1,5 @@
 import { pairedRootIndices, rootRowPermutation } from './RootActions.js';
-import { checkedWord } from '../coxeter/Words.js';
+import { checkedWord } from '../coxeter/Inputs.js';
 import { permutationOrder } from '../coxeter/WeylEnumeration.js';
 import { gcd, lcm } from '../algebra/Rational.js';
 import { equalMatrices, identity, matrixPower, multiply, type Matrix } from '../algebra/Matrix.js';

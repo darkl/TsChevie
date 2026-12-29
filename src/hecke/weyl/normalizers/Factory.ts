@@ -1,4 +1,4 @@
-import { checkOptions } from '../../../coxeter/Computation.js';
+import { checkOptions } from '../../../coxeter/Inputs.js';
 import { subgroupSelection } from '../Words.js';
 import type { Coxeter } from '../../../coxeter/Coxeter.js';
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';

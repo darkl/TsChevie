@@ -1,4 +1,4 @@
-import { snapshotIndices } from '../../coxeter/Words.js';
+import { snapshotIndices } from '../../coxeter/Inputs.js';
 import { RootDatum } from '../RootDatum.js';
 import { pairedRootIndices } from '../RootActions.js';
 

@@ -1,4 +1,4 @@
-import { snapshotIndices } from '../../../coxeter/Words.js';
+import { snapshotIndices } from '../../../coxeter/Inputs.js';
 import type { Coxeter, Word } from '../../../coxeter/Coxeter.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';

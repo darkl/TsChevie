@@ -59,9 +59,9 @@ Maximal tori use the native coset axes. In either case
 `Catalog.ts` caches individual entries and their optional subcosets.
 `CosetOrder.ts` checks ambient-word or same-datum power origins. Subcosets,
 twisting entries and twisted Weyl columns share its full-lattice order rule.
-`coxeter/RootComponents.ts` and `coxeter/Words.ts` share component
-inclusions, word validation and numeric shortlex order. The lightweight
-`coxeter/Computation.ts` checks option records and exact resource bounds
+`coxeter/RootComponents.ts` and `coxeter/Inputs.ts` share component
+inclusions, array and option validation, and numeric shortlex order.
+`coxeter/Computation.ts` checks exact resource bounds
 without importing character providers.
 
 `rootdata/semisimple/` groups the geometric and finite-field computations by

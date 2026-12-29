@@ -1,16 +1,5 @@
 import assert from 'node:assert/strict';
-import { relative, sep } from 'node:path';
-import { build } from 'esbuild';
-import {
-  assertBudget,
-  closure,
-  contributors,
-  namedBundle,
-  production,
-  sizes,
-  transfer,
-  type Sizes,
-} from './BundleMetrics.ts';
+import { assertBudget, namedBundle, namedSplitBundle, transfer } from './BundleMetrics.ts';
 
 /** Check the inverse's installed lazy boundary without building the ordinary picker. */
 export async function checkInverseBundle(consumer: string): Promise<void> {
@@ -26,49 +15,16 @@ export async function checkInverseBundle(consumer: string): Promise<void> {
     [],
   );
   for (const specifier of ['tschevie', 'tschevie/hecke/algebra']) {
-    const { metafile, outputFiles } = await build({
-      ...production,
-      absWorkingDir: consumer,
-      stdin: {
-        contents: 'export {invertHeckeElement} from ' + JSON.stringify(specifier),
-        resolveDir: consumer,
-        sourcefile: 'inverse.ts',
-      },
-      splitting: true,
-      outdir: 'inverse-check',
-    });
-    const outputs = Object.entries(metafile.outputs),
-      imports = new Map(
-        outputs.map(([path, output]) => [
-          path,
-          output.imports.filter((item) => item.kind !== 'dynamic-import').map((item) => item.path),
-        ]),
-      ),
-      chunks: Record<string, Sizes> = {};
-    for (const file of outputFiles) {
-      chunks[relative(consumer, file.path).split(sep).join('/')] = sizes(file.contents);
-    }
-    const entry = outputs.find(([, output]) => output.entryPoint === 'inverse.ts'),
-      finite = outputs.find(([, output]) => output.entryPoint?.endsWith('/inversion/Finite.js'));
-    assert(entry && finite);
-    const initial = closure(entry[0], imports),
-      lazy = closure(finite[0], imports),
-      cold = new Set([...initial, ...lazy]);
-    assert(!initial.has(finite[0]));
-    assert(
-      [...initial].some((file) =>
-        metafile.outputs[file].imports.some(
-          (item) => item.kind === 'dynamic-import' && item.path === finite[0],
-        ),
-      ),
-    );
-    const initialSources = [...initial].flatMap((file) => contributors(metafile.outputs[file]));
+    const bundle = await namedSplitBundle(consumer, specifier, 'invertHeckeElement'),
+      { initial, chunks } = bundle,
+      cold = bundle.requested('/inversion/Finite.js'),
+      initialSources = bundle.sources(initial);
     assert.deepEqual(
       initialSources.filter((file) => /\/inversion\/(Finite|Budget)\.js$/.test(file)),
       [],
     );
     // Check responses actually reachable by this call, including shared chunks.
-    const coldSources = [...cold].flatMap((file) => contributors(metafile.outputs[file]));
+    const coldSources = bundle.sources(cold);
     assert.deepEqual(
       coldSources.filter((file) =>
         /\/(?:green|unipotent)\/|\/hecke\/(?:cells|representation|wgraphs)\/|\/hecke\/characters\/(?!products\/TableIndex\.js$)/.test(

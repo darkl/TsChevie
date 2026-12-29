@@ -1,16 +1,5 @@
 import assert from 'node:assert/strict';
-import { relative, sep } from 'node:path';
-import { build } from 'esbuild';
-import {
-  assertBudget,
-  closure,
-  contributors,
-  namedBundle,
-  production,
-  sizes,
-  transfer,
-  type Sizes,
-} from './BundleMetrics.ts';
+import { assertBudget, namedBundle, namedSplitBundle, transfer } from './BundleMetrics.ts';
 
 /** Root construction and fixed-subgroup twistings retain separate browser closures. */
 export async function checkTwistingsBundle(consumer: string): Promise<void> {
@@ -22,38 +11,11 @@ export async function checkTwistingsBundle(consumer: string): Promise<void> {
   );
   console.log('Installed rootdatum', root.sizes);
   for (const specifier of ['tschevie', 'tschevie/rootdata']) {
-    const { metafile, outputFiles } = await build({
-        ...production,
-        absWorkingDir: consumer,
-        splitting: true,
-        outdir: 'twistings-check',
-        stdin: {
-          contents: 'export {rationalTwistings} from ' + JSON.stringify(specifier),
-          resolveDir: consumer,
-          sourcefile: 'twistings.ts',
-        },
-      }),
-      outputs = Object.entries(metafile.outputs),
-      imports = new Map(
-        outputs.map(([path, output]) => [
-          path,
-          output.imports.filter((i) => i.kind !== 'dynamic-import').map((i) => i.path),
-        ]),
-      ),
-      chunks: Record<string, Sizes> = {};
-    for (const file of outputFiles) {
-      chunks[relative(consumer, file.path).split(sep).join('/')] = sizes(file.contents);
-    }
-    const entry = outputs.find(([, o]) => o.entryPoint === 'twistings.ts'),
-      target = outputs.find(([, o]) =>
-        o.entryPoint?.endsWith('/rootdata/twistings/Construction.js'),
-      );
-    assert(entry && target);
-    const initial = closure(entry[0], imports),
-      cold = new Set([...initial, ...closure(target[0], imports)]),
-      eagerSources = [...initial].flatMap((f) => contributors(metafile.outputs[f])),
-      sources = [...cold].flatMap((f) => contributors(metafile.outputs[f]));
-    assert(!initial.has(target[0]));
+    const bundle = await namedSplitBundle(consumer, specifier, 'rationalTwistings'),
+      { initial, chunks } = bundle,
+      cold = bundle.requested('/rootdata/twistings/Construction.js'),
+      eagerSources = bundle.sources(initial),
+      sources = bundle.sources(cold);
     assert.deepEqual(
       eagerSources.filter((p) => p.includes('/hecke/')),
       [],
