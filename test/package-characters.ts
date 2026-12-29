@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import * as root from 'tschevie';
+import {
+  CyclotomicNumber as C,
+  ordinaryCharacterTable,
+  ordinaryClassFusion,
+  type OrdinaryCharacterTable,
+  type OrdinaryClassFusion,
+  type OrdinaryClassFunction,
+} from 'tschevie/characters';
+
+assert.equal(root.ordinaryCharacterTable, ordinaryCharacterTable);
+assert.equal(root.ordinaryClassFusion, ordinaryClassFusion);
+assert.equal(root.CyclotomicNumber, C);
+
+// Embed C3 = <g²> in C6 = <g>. Restricting character k reduces k modulo three.
+const z = C.rootOfUnity(3);
+const H: OrdinaryCharacterTable = root.ordinaryCharacterTable({
+  order: 3n,
+  columns: [
+    { label: 'g4', order: 3, classSize: 1 },
+    { label: 'g0', order: 1, classSize: 1 },
+    { label: 'g2', order: 3, classSize: 1 },
+  ],
+  rows: [
+    { label: 'lambda', values: [z.conjugate(), 1, z] },
+    { label: 'one', values: [1, 1, 1] },
+    { label: 'dual', values: [z, 1, z.conjugate()] },
+  ],
+});
+const orders = [1, 6, 3, 2, 3, 6];
+const G = ordinaryCharacterTable({
+  order: 6,
+  columns: orders.map((order, j) => ({ label: 'g' + j, order, centralizer: 6 })),
+  rows: orders.map((_, k) => ({
+    label: 'x' + k,
+    values: orders.map((_, j) => C.rootOfUnity(6, j * k)),
+  })),
+  powerMaps: [{ exponent: 2, images: [0, 2, 4, 0, 2, 4] }],
+});
+const F: OrdinaryClassFusion = ordinaryClassFusion(H, G, ['g4', 'g0', 'g2']);
+const f: OrdinaryClassFunction = F.induce(H.character('lambda'));
+assert.equal(H.identity, 1n);
+assert.equal(G.power('g5', 2), 4n);
+assert.equal(F.inductionCoefficient('lambda', 'x4'), 1n);
+assert.deepEqual(
+  f.decompose().map((c) => c.label),
+  ['x1', 'x4'],
+);
+assert(f.value('g2').equals(z.mul(2)));
+assert(f.value('g1').isZero);
+assert(F.restrict(G.character('x2')).scalarProduct(H.character('dual')).equals(1));
+assert.throws(() => ordinaryClassFusion(H, G, [2, 0, 2]), RangeError);
+console.log('Installed complex C3 to C6 restriction, induction and ordered coefficients passed');

@@ -1,3 +1,4 @@
+import { classPairing } from '../../algebra/ClassSums.js';
 import { Rational } from '../../algebra/Rational.js';
 import { resourceBound as bound } from '../characters/products/TableIndex.js';
 import type { WeylFactor } from './Factor.js';
@@ -43,11 +44,7 @@ export function ordinaryPairing(
   b: (column: bigint) => Rational,
   centralizer: (column: bigint) => bigint,
 ): Rational {
-  let result = new Rational(0);
-  for (let j = 0n; j < size; j++) {
-    result = result.add(a(j).mul(b(j)).div(centralizer(j)));
-  }
-  return result;
+  return classPairing(size, a, b, centralizer, new Rational(0));
 }
 
 /** Ordinary characters supply an exact orthonormal shortcut on any indexed axis. */

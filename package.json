@@ -125,6 +125,7 @@
     "docs/source-layout.md",
     "docs/mixed-classes.md",
     "docs/torus-intersection.md",
+    "docs/character-tables.md",
     "docs/weyl-characters.md",
     "docs/weyl-fusion.md",
     "docs/weyl-word-fusion.md",
@@ -190,6 +191,10 @@
     "./weyl": {
       "types": "./dist/hecke/weyl/index.d.ts",
       "import": "./dist/hecke/weyl/index.js"
+    },
+    "./characters": {
+      "types": "./dist/characters/index.d.ts",
+      "import": "./dist/characters/index.js"
     }
   },
   "scripts": {
@@ -342,6 +347,7 @@
     "test:weyl-normalizers-package": "node scripts/test-weyl-normalizers-package.ts",
     "test:weyl-subcosets-package": "node scripts/test-weyl-subcosets-package.ts",
     "test:weyl-word-fusion-package": "node scripts/test-weyl-word-fusion-package.ts",
+    "test:characters-package": "node scripts/test-characters-package.ts",
     "test:weyl-package": "node scripts/test-weyl-package.ts",
     "test:hecke-inverse-package": "node scripts/test-hecke-package.ts inverse",
     "test:hecke-asymptotic-package": "node scripts/test-hecke-package.ts asymptotic",

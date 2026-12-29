@@ -1,3 +1,4 @@
+import { classFibers, inducedValue } from '../../../algebra/ClassSums.js';
 import { Rational } from '../../../algebra/Rational.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { ProductVector, resourceBound as bound } from '../../characters/products/TableIndex.js';
@@ -86,13 +87,7 @@ export class ClassTransport<Table extends WeylCharacterTable | WeylCosetTable> {
           'Fusion fibers exceed maxSourceClasses; request an individual image or raise the explicit bound',
         );
       }
-      const fibers = new Map<bigint, bigint[]>();
-      for (const { source, target } of this.entries()) {
-        const fiber = fibers.get(target) ?? [];
-        fiber.push(source);
-        fibers.set(target, fiber);
-      }
-      this.#fibers = new Map([...fibers].map(([i, classes]) => [i, Object.freeze(classes)]));
+      this.#fibers = classFibers(this.source.size, (j) => this.image(j));
     }
     return this.#fibers.get(c.index) ?? Object.freeze([]);
   }
@@ -116,11 +111,13 @@ export class ClassTransport<Table extends WeylCharacterTable | WeylCosetTable> {
     targetClass: WeylTableIndex,
     options: WeylFusionOptions,
   ): Rational {
-    let total = new Rational(0);
-    for (const j of this.preimages(targetClass, options)) {
-      total = total.add(value(j).div(this.source.column(j).centralizer));
-    }
-    return total.mul(this.target.column(targetClass).centralizer);
+    return inducedValue(
+      this.preimages(targetClass, options),
+      value,
+      (j) => this.source.column(j).centralizer,
+      this.target.column(targetClass).centralizer,
+      new Rational(0),
+    );
   }
 }
 

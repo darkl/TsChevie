@@ -1,0 +1,149 @@
+import type { CyclotomicNumber, CyclotomicNumberInput } from '../algebra/CyclotomicNumber.js';
+
+/** An exact zero-based position or the exact label on the requested axis. */
+export type OrdinaryTableIndex = number | bigint | string;
+
+/** One conjugacy class in the order of the input columns. */
+export interface OrdinaryClassColumn {
+  readonly index: bigint;
+  readonly label: string;
+  /** Order of an element of the class. */
+  readonly order: bigint;
+  readonly centralizer: bigint;
+  readonly classSize: bigint;
+}
+
+/** One irreducible in the order of the input rows. */
+export interface OrdinaryCharacterRow {
+  readonly index: bigint;
+  readonly label: string;
+  readonly degree: bigint;
+}
+
+/** Supply a centralizer order or a class size, or both for a cross-check. */
+export type OrdinaryClassInput = {
+  readonly label: string;
+  readonly order: number | bigint;
+} & (
+  | { readonly centralizer: number | bigint; readonly classSize?: number | bigint }
+  | { readonly classSize: number | bigint; readonly centralizer?: number | bigint }
+);
+
+/** A proposed irreducible row evaluated on every column in the supplied order. */
+export interface OrdinaryCharacterInput {
+  readonly label: string;
+  /** Optional independent check against the value on the order-one class. */
+  readonly degree?: number | bigint;
+  readonly values: readonly CyclotomicNumberInput[];
+}
+
+/** A complete class map for one integer exponent, in the original column order. */
+export interface OrdinaryPowerInput {
+  readonly exponent: number | bigint;
+  readonly images: readonly OrdinaryTableIndex[];
+}
+
+/** Ordinary data of a finite group. Supply all classes and any subset of the irreducibles. */
+export interface OrdinaryCharacterTableInput {
+  readonly name?: string;
+  readonly order: number | bigint;
+  readonly columns: readonly OrdinaryClassInput[];
+  readonly rows: readonly OrdinaryCharacterInput[];
+  readonly powerMaps?: readonly OrdinaryPowerInput[];
+}
+
+/** Exact Fourier coordinate against a supplied irreducible. */
+export interface OrdinaryCoefficient extends OrdinaryCharacterRow {
+  readonly multiplicity: CyclotomicNumber;
+}
+
+/** Nonzero signed integral multiplicity in a verified expansion. */
+export interface OrdinaryConstituent extends OrdinaryCharacterRow {
+  readonly multiplicity: bigint;
+}
+
+/** Exact class function on one ordered set of classes. */
+export interface OrdinaryClassFunction {
+  readonly table: OrdinaryCharacterTable;
+  /** Value on the identity, which can lie in any column. */
+  readonly degree: CyclotomicNumber;
+  readonly values: readonly CyclotomicNumber[];
+  /** Look up one value by class label or column index. */
+  value(column: OrdinaryTableIndex): CyclotomicNumber;
+  /** Add pointwise on the same table. */
+  add(other: OrdinaryClassFunction): OrdinaryClassFunction;
+  /** Subtract pointwise on the same table. */
+  sub(other: OrdinaryClassFunction): OrdinaryClassFunction;
+  /** Multiply by an exact scalar. */
+  scale(scalar: CyclotomicNumberInput): OrdinaryClassFunction;
+  /** Pointwise product, corresponding to tensor product of representations. */
+  tensor(other: OrdinaryClassFunction): OrdinaryClassFunction;
+  /** Complex conjugation preserving column positions. */
+  conjugate(): OrdinaryClassFunction;
+  /** Hermitian pairing linear in this function and conjugate linear in the other. */
+  scalarProduct(other: OrdinaryClassFunction): CyclotomicNumber;
+  /** One Fourier coordinate, possibly nonintegral or nonreal. */
+  multiplicity(row: OrdinaryTableIndex): CyclotomicNumber;
+  /** Nonzero coordinates of the projection onto the supplied rows in row order. */
+  coefficients(): readonly OrdinaryCoefficient[];
+  /** Exact virtual-character expansion. Reject nonintegral coordinates or
+   * a nonzero residual outside the span of the supplied irreducibles. */
+  decompose(): readonly OrdinaryConstituent[];
+}
+
+/** Finite table with separate character and class axes in the supplied order. */
+export interface OrdinaryCharacterTable {
+  readonly name: string | undefined;
+  readonly order: bigint;
+  readonly rowCount: bigint;
+  readonly classCount: bigint;
+  /** Zero-based position of the unique order-one class. */
+  readonly identity: bigint;
+  /** The checked rows span the supplied class functions. This tests basis
+   * completeness conditional on the supplied data. */
+  readonly isComplete: boolean;
+  /** Explicitly supplied exponents before reduction modulo element orders. */
+  readonly powerExponents: readonly bigint[];
+  /** Select one character by label or index. */
+  row(index: OrdinaryTableIndex): OrdinaryCharacterRow;
+  /** Select one conjugacy class by label or index. */
+  column(index: OrdinaryTableIndex): OrdinaryClassColumn;
+  /** Iterate character metadata in the original order. */
+  rows(): Generator<OrdinaryCharacterRow, void, undefined>;
+  /** Iterate class metadata in the original order. */
+  columns(): Generator<OrdinaryClassColumn, void, undefined>;
+  /** Entry on a character row and class column, in that order. */
+  value(row: OrdinaryTableIndex, column: OrdinaryTableIndex): CyclotomicNumber;
+  /** Select an input irreducible as a class function. */
+  character(row: OrdinaryTableIndex): OrdinaryClassFunction;
+  /** Construct a constant function. */
+  constant(value: CyclotomicNumberInput): OrdinaryClassFunction;
+  /** Snapshot a dense vector of exact values in column order. */
+  classFunction(values: readonly CyclotomicNumberInput[]): OrdinaryClassFunction;
+  /** Supplied or uniquely determined coprime power, including elementary
+   * powers zero and one. Unknown or ambiguous images give undefined. */
+  knownPower(column: OrdinaryTableIndex, exponent: number | bigint): bigint | undefined;
+  /** Determine one power or throw RangeError when more data are required. */
+  power(column: OrdinaryTableIndex, exponent: number | bigint): bigint;
+  /** Return the entire power map, rejecting any undetermined entry. */
+  powerMap(exponent: number | bigint): readonly bigint[];
+}
+
+/** Checked class images for a supplied subgroup inclusion. Compatibility
+ * checks are necessary conditions and cannot prove existence of an embedding. */
+export interface OrdinaryClassFusion {
+  readonly source: OrdinaryCharacterTable;
+  readonly target: OrdinaryCharacterTable;
+  readonly subgroupIndex: bigint;
+  readonly images: readonly bigint[];
+  /** Target column corresponding to a source column. */
+  image(sourceClass: OrdinaryTableIndex): bigint;
+  /** Source columns above a target class, in native order. */
+  preimages(targetClass: OrdinaryTableIndex): readonly bigint[];
+  /** Pull back a target function to the subgroup. */
+  restrict(value: OrdinaryClassFunction): OrdinaryClassFunction;
+  /** Apply the centralizer-weighted adjoint to a source function. */
+  induce(value: OrdinaryClassFunction): OrdinaryClassFunction;
+  /** Multiplicity of the target row in induction of the source row. */
+  inductionCoefficient(sourceRow: OrdinaryTableIndex, targetRow: OrdinaryTableIndex): bigint;
+}

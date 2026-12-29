@@ -1,7 +1,8 @@
 # CHEVIE API coverage beyond ordinary evaluation
 
 This inventory audits the public exports from `src/index.ts`,
-`src/hecke/index.ts`, `src/rootdata/index.ts` and `src/coxeter/index.ts` against
+`src/characters/index.ts`, `src/hecke/index.ts`, `src/rootdata/index.ts`
+and `src/coxeter/index.ts` against
 [Chevie.jl at a0a6890387c924be4e12cf6857c9ede87456be10](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
 The reference implementations are in `HeckeAlgebras.jl`, `KL.jl`,
 `Chars.jl`, `Cosets.jl`, `PermRoot.jl` and `tbl/weyl*.jl`.
@@ -18,6 +19,9 @@ Internal exceptional Weyl tables used by Green functions do not supply
 generic Hecke traces at variable roots. A generic trace on a Weyl class
 word also has a different argument from an ordinary value on a rational
 Jordan class of a finite reductive group.
+
+For a finite group given by its ordinary character values, the
+[supplied table API](character-tables.md) works directly on the ordered axes.
 
 ## Hecke algebra, bases and cells
 
@@ -108,6 +112,13 @@ Its [scalar product and decomposition](https://github.com/darkl/Chevie.jl/blob/a
 use complex conjugation and class sizes. The [induction table](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Chars.jl#L1859-L1877)
 also needs the fusion of source classes into target classes.
 
+[`ordinaryCharacterTable`](character-tables.md) accepts a complete class
+axis and any subset of ordinary irreducibles of a finite group. It keeps
+cyclotomic values, checks Hermitian orthogonality and distinguishes a
+projection onto known rows from an exact virtual-character expansion.
+`ordinaryClassFusion` checks a supplied subgroup map and gives restriction,
+induction and exact multiplicities without accessing group elements.
+
 TsChevie supplies [indexed ordinary Weyl tables](weyl-characters.md) for
 all named crystallographic families, arbitrary products and the unit.
 They provide native class power maps, exact rational scalar products,
@@ -118,13 +129,15 @@ separate trace semantics and existing synchronous API. The additive
 [Hecke coset facade](hecke-cosets.md) uses the same native ordinary axes
 with generic T-word traces and explicit preferred intertwiners.
 
-| Pinned operation                              | Current facade                                                                                                     | Domain or remaining work                                                                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Native class power maps                       | `WeylCharacterTable.power` and `powerMap`                                                                          | All supported crystallographic families, products and rank zero                                                                                |
-| `scalar_product`, `decompose`                 | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                                     | Exact rational values; integral virtual-character decomposition                                                                                |
-| Internal character tensor products            | `WeylClassFunction.tensor`                                                                                         | Pointwise ordinary product, retaining factorization                                                                                            |
-| `fusion_conjugacy_classes`, `induction_table` | [Root embeddings](weyl-fusion.md) and [certified arbitrary word maps](weyl-word-fusion.md), sharing lazy branching | All supported Weyl sources/targets; explicit kernels use deflation and induction. Table-only searches and non-Weyl table frontends remain open |
-| Ordinary Weyl coset tables                    | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables)                      | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers                                                          |
+| Pinned operation                                     | Current facade                                                                                                     | Domain or remaining work                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Native class power maps                              | `WeylCharacterTable.power` and `powerMap`                                                                          | All supported crystallographic families, products and rank zero                                 |
+| `scalar_product`, `decompose`                        | `WeylClassFunction.scalarProduct`, `coefficients`, `decompose`                                                     | Exact rational values; integral virtual-character decomposition                                 |
+| Internal character tensor products                   | `WeylClassFunction.tensor`                                                                                         | Pointwise ordinary product, retaining factorization                                             |
+| `CharTable`, complex scalar products and `decompose` | [Supplied data](character-tables.md), including partial rows and class powers                                      | Exact cyclotomic coordinates and signed integral expansions                                     |
+| Supplied subgroup fusions and `induction_table`      | [`ordinaryClassFusion`](character-tables.md#restriction-and-induction)                                             | Necessary compatibility checks on the supplied class images and available rows                  |
+| `fusion_conjugacy_classes`, `induction_table`        | [Root embeddings](weyl-fusion.md) and [certified arbitrary word maps](weyl-word-fusion.md), sharing lazy branching | All supported Weyl sources and targets, including explicit kernels with deflation and induction |
+| Ordinary Weyl coset tables                           | [Preferred rows, native classes and actual power targets](weyl-cosets.md#native-coset-tables)                      | Split, ²A, ²D, ³D₄, ²E₆ and component cycles; lazy indexed axes, exact W-centralizers           |
 
 The existing Harish–Chandra and Lusztig maps operate on finite reductive
 characters. They do not supply the ordinary Weyl subgroup operations in this
@@ -143,8 +156,8 @@ The existing root-fusion contract is unchanged. Both kinds share one sparse
 class-map and branching implementation. An inverse certificate permits direct
 class fibers on huge isomorphism axes. No source or ambient group elements
 are enumerated; Schreier point orbits and class sums have independent bounds.
-Arbitrary non-Weyl or complex-valued table providers and table-only fusion
-searches are not supplied by this operation.
+The [supplied table API](character-tables.md) shares the centralizer-weighted
+sums. Its subgroup maps carry no generator-level certificate.
 
 ## Reflection-subgroup normalizers
 
@@ -205,11 +218,11 @@ remain outside this domain.
 
 ## Ordered remaining work
 
-1. Support exact ordinary tables supplied independently of a Weyl group.
-   Preserve ordered class labels, sizes, power maps and cyclotomic values.
-   A supplied class map suffices for restriction and its adjoint. Checking
-   necessary table identities alone cannot certify a group embedding.
-   Searching for possible fusions is a separate problem.
+1. Find possible subgroup class fusions from two supplied ordinary tables.
+   Use order and centralizer constraints, known powers, class sizes and
+   character restrictions to prune a bounded search. Keep distinct label
+   choices and report whether the search exhausted all candidates.
+   A compatible table map alone cannot certify an embedding.
 2. Extend coefficient fields for Schur elements at nonmonomial roots and
    for character values and models requiring roots outside the Laurent ring.
 3. Extend [J computation](hecke-asymptotic-modules.md) to additional

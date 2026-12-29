@@ -1,3 +1,4 @@
+import type { OrdinaryCharacterRow, OrdinaryClassColumn } from '../../characters/Types.js';
 import type { Rational } from '../../algebra/Rational.js';
 import type { Coxeter, Word } from '../../coxeter/Coxeter.js';
 import type { HeckeFactorParameter } from '../characters/HeckeCharacterTypes.js';
@@ -18,21 +19,13 @@ export interface WeylProductParameter {
 export type WeylParameter = HeckeFactorParameter | WeylProductParameter;
 
 /** A single ordinary character, without materializing the character axis. */
-export interface WeylCharacterRow {
-  readonly index: bigint;
-  readonly label: string;
+export interface WeylCharacterRow extends OrdinaryCharacterRow {
   readonly parameter: WeylParameter;
-  readonly degree: bigint;
 }
 /** A conjugacy class in the caller's original generator frame. */
-export interface WeylClassColumn {
-  readonly index: bigint;
-  readonly label: string;
+export interface WeylClassColumn extends OrdinaryClassColumn {
   readonly parameter: WeylParameter;
   readonly word: Word;
-  readonly order: bigint;
-  readonly centralizer: bigint;
-  readonly classSize: bigint;
 }
 /** Exact Fourier coefficient against an ordered ordinary irreducible. */
 export interface WeylCoefficient extends WeylCharacterRow {

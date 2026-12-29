@@ -2,8 +2,9 @@
 
 TsChevie is a TypeScript library for computational Lie theory inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). Explore roots and Weyl groups,
-multiply elements in a Hecke algebra, decompose ordinary Weyl characters,
-or evaluate characters of finite groups of Lie type. Exact arithmetic keeps polynomials in the field size `q`, rational
+multiply elements in a Hecke algebra, decompose characters on supplied
+finite-group tables or evaluate characters of finite groups of Lie type.
+Exact arithmetic keeps polynomials in the field size `q`, rational
 coefficients and roots of unity available for further calculations.
 
 ## Try it
@@ -47,6 +48,7 @@ q^3; q^2 + q; 1
 | `tschevie`                      | The full API, including [mixed classes](docs/mixed-classes.md) and [product tables](docs/products.md)                                                                                                                                                                    |
 | `tschevie/coxeter`              | [Roots, reduced words and Bruhat order](docs/coverage.md#implemented-and-verified)                                                                                                                                                                                       |
 | `tschevie/rootdata`             | [Root data, Frobenius and rational tori](docs/root-data.md), [diagram twistings](docs/root-data.md#diagram-twistings), [torus intersections](docs/torus-intersection.md), [rational twistings](docs/rational-twistings.md)                                               |
+| `tschevie/characters`           | [Supplied ordinary tables, cyclotomic class functions and subgroup fusion](docs/character-tables.md)                                                                                                                                                                     |
 | `tschevie/weyl`                 | [Characters](docs/weyl-characters.md), [fusion](docs/weyl-fusion.md), [word maps](docs/weyl-word-fusion.md), [normalizers](docs/weyl-normalizers.md), [relative groups](docs/weyl-relative.md), [cosets](docs/weyl-cosets.md), [coset fusion](docs/weyl-coset-fusion.md) |
 | `tschevie/hecke`                | [Bases, cells and tables](docs/hecke.md), [W-graphs](docs/hecke-wgraphs.md), [products](docs/hecke-products.md), [Schur](docs/hecke-schur.md)                                                                                                                            |
 | `tschevie/unipotent`            | [Characters](docs/unipotent-characters.md), [Green](docs/green-values.md) and [ICC](docs/icc.md) tables, [Levi maps](docs/harish-chandra.md)                                                                                                                             |

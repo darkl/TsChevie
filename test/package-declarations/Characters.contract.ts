@@ -1,0 +1,35 @@
+import { ordinaryCharacterTable, ordinaryClassFusion, type OrdinaryClassInput } from 'tschevie';
+import type {
+  CyclotomicNumber,
+  OrdinaryCharacterTable,
+  OrdinaryCharacterRow,
+  OrdinaryClassColumn,
+  OrdinaryConstituent,
+} from 'tschevie/characters';
+
+const T: OrdinaryCharacterTable = ordinaryCharacterTable({
+  order: 1,
+  columns: [{ label: 'e', order: 1, classSize: 1 }],
+  rows: [{ label: 'one', values: [1] }],
+});
+const row: OrdinaryCharacterRow = T.row('one');
+const column: OrdinaryClassColumn = T.column('e');
+const exact: CyclotomicNumber = T.value(row.index, column.index);
+const terms: readonly OrdinaryConstituent[] = T.constant(exact).decompose();
+const f = ordinaryClassFusion(T, T, ['e']);
+// @ts-expect-error Each class needs its size or its centralizer.
+const missingSize: OrdinaryClassInput = { label: 'e', order: 1 };
+// @ts-expect-error No implicit approximation.
+const approximate: number = exact;
+// @ts-expect-error The class and character axes carry distinct information.
+const invalid: OrdinaryCharacterRow = column;
+// @ts-expect-error Optional powers can be unresolved.
+const power: bigint = T.knownPower('e', 2);
+// @ts-expect-error Coordinates may be nonreal.
+const integer: bigint = T.character(0).multiplicity(0);
+// @ts-expect-error No parsing strings as complex values.
+T.classFunction(['1']);
+// @ts-expect-error Both the supplied map and its checked images are immutable through the API.
+f.images[0] = 0n;
+// @ts-expect-error Metadata snapshots are read-only.
+terms[0].multiplicity = 1n;

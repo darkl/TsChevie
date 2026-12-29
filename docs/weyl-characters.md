@@ -12,6 +12,10 @@ T-word lifts with arbitrary ordered quadratic roots. Scalar products in
 this guide use ordinary conjugacy-class sizes and the group order.
 They do not apply to generic Hecke traces.
 
+For complex values on an explicitly supplied class axis, use
+[ordinary character tables](character-tables.md). That entry also accepts
+partial character rows and supplied subgroup class maps.
+
 ## Tensor products and exact coefficients
 
 ```ts
