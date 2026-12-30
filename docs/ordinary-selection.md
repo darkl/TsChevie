@@ -498,7 +498,22 @@ and their central translates in both forms of E₆. As a check,
 the tests count rational Borels on the E₆(a₃) pair and on E₆(a₁)
 at $q=2,3,5$ by walking the Bruhat cells.
 
-E₇ has charts for singleton supports and the four regular classes
+In E₇ the pairs on A₂, A₂+A₁, A₄, A₄+A₁, D₅(a₁) and E₆(a₁)
+come from split and opposite Levi returns. In characteristic two
+this includes A₆. The longest element acts by inversion on the
+connected centre of the Levi, and its correction inside the Levi
+reverses each A chain. Use a regular unitary block for a reversed
+chain. For the fork take three distinct lines in the two-space at
+node four and order the factors by layer so they return together.
+For D₄(a₁) the longest elements of the two adjacent D₅ subgroups
+give the transpositions generating the permutation action on the
+three perpendicular A₁ factors. Fixing one such factor and placing
+a regular element there gives D₄(a₁)+A₁. Compare the resulting
+order of the centralizer with the selected column, including the
+central quotient. These charts apply to merged labels and to
+classes without an additional diagonal splitting.
+
+E₇ also has charts for singleton supports and the four regular classes
 in characteristic two. At odd primes the simple products cover
 selected unsplit singleton supports. At three the three regular
 classes in the adjoint and regular groups use the inverse-stable

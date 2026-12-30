@@ -8,6 +8,7 @@ import type { Module } from './Module.js';
 import type { Group } from './Lift.js';
 import { action, type Factor } from './Roots.js';
 import { graded } from './Graded.js';
+import { opposition } from './Opposition.js';
 import { packet } from './Packet.js';
 import { lang } from './Lang.js';
 import { factors, marked, trivial } from './Local.js';
@@ -212,7 +213,7 @@ export function localWord(
   if (trivial(f) || d.kind !== 'exceptional-centre') {
     return undefined;
   }
-  const result = packet(m, g, f, q, restriction);
+  const result = packet(m, g, f, q, restriction) ?? opposition(m, g, f, b, q);
   if (result !== undefined) {
     return { ...result, translation: 0, descent: undefined };
   }

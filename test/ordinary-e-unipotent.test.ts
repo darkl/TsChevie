@@ -41,6 +41,18 @@ const e6 = new Map<string, string>([
 ]);
 const e7 = new Map<string, string>([
   ['A1:1', '1^32 2^12'],
+  ...['1', '(12)'].map((mark): [string, string] => ['A2:' + mark, '1^20 3^12']),
+  ...['1', '(12)'].map((mark): [string, string] => ['A2+A1:' + mark, '1^8 2^8 3^8 4^2']),
+  ...['1', '(12)'].map((mark): [string, string] => ['A4:' + mark, '1^6 3^2 5^6 7^2']),
+  ...['1', '(12)'].map((mark): [string, string] => [
+    'A4+A1:' + mark,
+    '1^2 2^2 3^2 4^2 5^2 6^2 7^2',
+  ]),
+  ...['1', '(12)'].map((mark): [string, string] => ['A6:' + mark, '5^2 7^2 8^4']),
+  ...['1', '(12)', '(123)'].map((mark): [string, string] => ['D4(a1):' + mark, '1^8 4^12']),
+  ...['1', '(12)'].map((mark): [string, string] => ['D4(a1)+A1:' + mark, '2^4 4^12']),
+  ...['1', '(12)'].map((mark): [string, string] => ['D5(a1):' + mark, '1^4 4^6 6^2 8^2']),
+  ...['1', '(12)'].map((mark): [string, string] => ['E6(a1):' + mark, '1^2 5^2 9^2 13^2']),
   ['2A1:1', '1^16 2^20'],
   ["3A1':1", '1^8 2^24'],
   ["3A1'':1", '2^28'],

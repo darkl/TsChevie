@@ -13,7 +13,7 @@ import { frame } from './Frame.js';
 /** Assemble an upper triangular element in the pinned unitary
  * return. Order each chain by weight, pairing the outer levels
  * and changing basis only on the middle weight space. */
-function unitary(E: Field, Q: number, parts: number[]) {
+export function unitary(E: Field, Q: number, parts: number[]) {
   const a = matrices(E, Q),
     z = E.pow(E.generator, (E.size - 1) / (Q * Q - 1));
   const { form, unipotent, orthonormal } = unitaryChains(E, Q, a, z);
@@ -56,7 +56,7 @@ function unitary(E: Field, Q: number, parts: number[]) {
 
 /** x_{ij} = [x_{i,j−1},x_{j−1,j}]. Read the sign from
  * one weight string, in the transported simple pinning. */
-function expand(m: Module, E: Field, nodes: number[], scale: number[], u: Matrix) {
+export function expand(m: Module, E: Field, nodes: number[], scale: number[], u: Matrix) {
   const { mul, neg, add } = E,
     R = arrows(m);
   const word: Factor[] = [];
