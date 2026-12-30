@@ -168,6 +168,7 @@ export function orthogonalSelector(
       () => rows(f),
       () => columns(f),
       (r, c) => prepare(f, r, c, limit),
+      (family) => orthogonalModel(f, family)!,
     );
   }
   return selector(

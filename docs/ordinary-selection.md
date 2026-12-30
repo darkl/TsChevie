@@ -1259,7 +1259,15 @@ Write $Q=q-1$, $g=0$ in the split case and $g=1$ in the graph case,
 $M=q-1+2g$ and $2n=$ `dimension`. At two, append two digits of periods
 $Q,M$ on each side of the SO parameters. The common phase `central` pairs
 these final two digits by $(qF-I)^{-1}$, where
-$F(\lambda,t)=(\lambda-gt,(1-2g)t)$.
+$F(\lambda,t)=(\lambda-gt,(1-2g)t)$. The parameter description
+records this action as `centralFrobenius`. The point iterator includes
+each pair of digits, in lexicographic order, after the vector parameters.
+The class point stores them as `classCoordinates` and the row appends
+them to `character`. The matrix representative is an ordered pair.
+Use `matrix` for the SO operator and `centralFactor.matrix` for the
+central torus over the same field. This second factor uses the
+coordinate-weight orbits of $F$ and records their turns. It is
+two-dimensional for split $F$ and four-dimensional for graph $F$.
 
 In odd characteristic the row starts with the GSpin digits and appends
 `h`. On the [two-centre lattice](spin-assembly.md#regular-embeddings)

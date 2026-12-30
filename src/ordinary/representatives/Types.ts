@@ -64,5 +64,13 @@ export interface OrdinaryMatrixRepresentative {
     readonly weights: Matrix;
     readonly word: readonly number[];
   };
+  /** In a direct product the orthogonal operator acts on the vector
+   * factor. This additional faithful matrix gives the central factor
+   * over the same field. Both matrices are required for the group element. */
+  readonly centralFactor?: {
+    readonly matrix: Matrix;
+    readonly turns: readonly string[];
+    readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
+  };
   readonly lift?: OrdinaryRepresentativeLift;
 }

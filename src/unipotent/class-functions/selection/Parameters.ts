@@ -91,6 +91,8 @@ export type OrdinaryParameters =
     }
   | {
       readonly kind: 'reciprocal-dual';
+      /** Regular Spin at two. The last two digits use this central point action. */
+      readonly centralFrobenius?: readonly (readonly number[])[];
       readonly domain: OrdinarySymplecticDual | OrdinaryOrthogonalDual;
       readonly free: readonly number[];
       readonly names: readonly string[];
@@ -99,6 +101,8 @@ export type OrdinaryParameters =
     }
   | {
       readonly kind: 'orthogonal-orbits';
+      /** Regular Spin at two. The last two digits use this central point action. */
+      readonly centralFrobenius?: readonly (readonly number[])[];
       readonly domain: OrdinaryOrthogonalClass;
       readonly names: readonly string[];
       readonly free: readonly number[];

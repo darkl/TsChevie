@@ -91,7 +91,8 @@ export function ordinaryClassRepresentative(
       g.kind === 'pomega' ||
       g.kind === 'gspin' ||
       g.kind === 'half-spin' ||
-      g.kind === 'half-spin-image') &&
+      g.kind === 'half-spin-image' ||
+      g.kind === 'regular-spin') &&
       'characteristic' in g &&
       g.characteristic === 2)
   ) {
@@ -99,7 +100,16 @@ export function ordinaryClassRepresentative(
     const point = choose(s, id, q, options);
     if (vector.dimension % 2 === 0) {
       if (vector.characteristic === 2) {
-        return evenTwoRepresentative(vector, f, q, point);
+        const data = evenTwoRepresentative(vector, f, q, point);
+        if (g.kind === 'regular-spin') {
+          const plan = s.parameters(id);
+          if (plan.kind !== 'orthogonal-orbits' || plan.centralFrobenius === undefined) {
+            throw new Error('Missing central action');
+          }
+          const factor = torusRepresentative(plan.centralFrobenius, q, point);
+          return { ...data, centralFactor: { matrix: factor.matrix, ...factor.torus! } };
+        }
+        return data;
       }
       return evenRepresentative(vector, f, q, point);
     }
