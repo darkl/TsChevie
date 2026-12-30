@@ -8,7 +8,11 @@ import { reflection } from '../src/ordinary/representatives/f4/Factor.js';
  * field. Each Weyl element has one chosen reduced expression. Every
  * fixed flag has a unique minimal gallery of this type from the
  * standard flag, all of whose intermediate flags must also be fixed. */
-export function fixedFlags(p: number, u: Matrix) {
+export function fixedFlags(
+  p: number,
+  u: Matrix,
+  atFlag?: (m: Int32Array, indices: readonly number[]) => void,
+) {
   const b = fields(p, false).base,
     W = f4Datum(),
     R = rootSystem(models.f4, b);
@@ -38,9 +42,11 @@ export function fixedFlags(p: number, u: Matrix) {
   const tmp = new Int32Array(n * n),
     frames = Array.from({ length: 25 }, () => new Int32Array(n * n));
   frames[0].set(u.flat());
+  const positions = roots.map((r) => r.row * n + r.col);
   function visit(w: number[], k: number): number {
     let total = 1;
     const U = frames[k];
+    atFlag?.(U, positions);
     for (const [i, r] of roots.entries()) {
       if (w[i] >= 24 || U[n * r.row + r.col] !== 0) {
         continue;

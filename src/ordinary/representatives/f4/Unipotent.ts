@@ -3,6 +3,7 @@ import type { OrdinaryFamily } from '../../index.js';
 import type { Fields } from '../Field.js';
 import type { NaturalModel } from '../NaturalStrings.js';
 import { descent } from './Descent.js';
+import { lang } from './Lang.js';
 import { triple } from './Linear.js';
 import { positive } from './Pair.js';
 import { pencil } from './Pencil.js';
@@ -79,6 +80,65 @@ function even(label: string) {
   return undefined;
 }
 
+/** Reduced words read against the opposite Borel. The T_w traces
+ * on the principal series supported on these packets select a unique
+ * rational column. The image of the element generates the cyclic
+ * component, including the C4 and C3 of a regular unipotent. */
+function badPrime(R: Roots, label: string, mark: string) {
+  const u = [0, 1, 2, 3];
+  if (label === 'F4') {
+    const index = ['', 'E4', '-1', 'E4^3'].indexOf(mark);
+    let j = index;
+    if (R.E.data.characteristic === 3) {
+      j = ['', 'E3', 'E3^2'].indexOf(mark);
+    }
+    if (j < 0) {
+      throw new Error('Unexpected regular F4 mark');
+    }
+    return lang(R, u, Array.from({ length: j }, () => u).flat());
+  }
+  if (label === 'F4(a2)') {
+    // u² has dihedral component. u projects to the rotation and
+    // x0 x2 x8 to a reflection. The two reflection classes have
+    // respective T_0 traces 36 and 60 over the prime field.
+    const square = [...u, ...u],
+      v = [0, 2, 8];
+    switch (mark) {
+      case '':
+        return lang(R, square, []);
+      case '1.1':
+        return lang(R, square, [...u, ...v]);
+      case '.11':
+        return lang(R, square, square);
+      case '2.':
+        return lang(R, square, v);
+      case '.2':
+        return lang(R, square, u);
+    }
+  }
+  let word: number[];
+  switch (label) {
+    case '(B2)2':
+      word = [1, 2];
+      break;
+    case 'B3':
+      word = [0, 1, 2];
+      break;
+    case 'C3':
+      word = [1, 2, 3];
+      break;
+    case 'F4(a1)':
+      word = [...u, 1, 2];
+      break;
+    default:
+      return undefined;
+  }
+  if (mark === '') {
+    return lang(R, word, []);
+  }
+  return lang(R, word, word);
+}
+
 export function unipotentChart(model: NaturalModel, tower: Fields, f: OrdinaryFamily) {
   if (f.domain.kind !== 'smith' || f.domain.centralizerType !== 'F4') {
     return undefined;
@@ -102,6 +162,13 @@ export function unipotentChart(model: NaturalModel, tower: Fields, f: OrdinaryFa
   const d = descent(model, tower, []);
   if (label === 'F4(a3)') {
     return d.finish(pencil(d.R, tower, f.label));
+  }
+  if (b.data.characteristic === 2 || label === 'F4') {
+    const mark = f.label.slice(label.length + 2, -1);
+    const word = badPrime(d.R, label, mark);
+    if (word !== undefined) {
+      return d.finish(word);
+    }
   }
   if (b.data.characteristic === 2) {
     const nodes = even(label);

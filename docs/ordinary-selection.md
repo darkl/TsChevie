@@ -294,8 +294,8 @@ the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
 The constructions below describe the supported models. Suzuki, Ree,
-Tits and E-series matrices have no constructor. The G₂ and F₄
-constructors cover the semisimple classes and the local labels below.
+Tits and E-series matrices have no constructor. The split G₂ and F₄ constructors cover every class
+family, subject to the finite-field size limits below.
 Parameter selection and label parsing are independent of matrix
 availability.
 
@@ -701,7 +701,35 @@ counts with the split Green row. This check distinguishes the marks
 even when the natural Jordan partitions coincide. In characteristic
 two the additional connected classes use root words distinguished by
 their flag counts, Levi specializations and exceptional duality.
-Unresolved F₄ labels raise a RangeError.
+At the bad primes use the following origins in the opposite
+Bruhat cells. A digit denotes the corresponding simple root element
+at one. The relative-position counts from the principal series and
+the Hecke traces select a unique rational class in each packet.
+
+| Characteristic | Class | Word |
+| --- | --- | --- |
+| 2 | `(B2)2` | `12` |
+| 2 | `B3`, `C3` | `012`, `123` |
+| 2 | `F4(a1)` | `012312` |
+| 2 | `F4(a2)` | `01230123` |
+| 2 or 3 | `F4` | `0123` |
+
+Use the image of the origin for the generator of a cyclic component.
+In particular `E3` and `E4` correspond to the positive Lang step.
+For the dihedral component write $r$ for the word `0123` and
+$s=x_0(1)x_2(1)x_8(1)$. In the order
+`11.`, `1.1`, `.11`, `2.`, `.2` use $1,rs,r^2,s,r$.
+The two reflections give 60 and 36 flags in relative position
+$s_0$ at two. The middle B₂ projection separates the two central
+elements.
+
+For origin $u$ and commuting lift $c$, solve $H^{-1}F(H)=c$ by
+clearing the positive root coordinates in order of increasing
+height. At each step conjugate $u$ by the same root element.
+The Artin–Schreier tower has degree the order of $c$. Its coordinates
+are kept in the entry field, so the order of this auxiliary field
+need not fit a machine integer. Only the descended root product
+appears in the returned chart.
 
 **Rational G₂ packets.** The seven-space also covers the remaining
 G₂ local labels. For a product beyond the simple word at one, read
