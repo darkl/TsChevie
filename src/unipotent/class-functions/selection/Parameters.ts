@@ -85,6 +85,12 @@ export interface OrdinaryFamilyPoint {
   readonly key: string;
   readonly parameters: OrdinaryParameterValues;
   readonly point: OrdinaryPoint;
+  /** Type A expanded turns, with the correcting scalar or the full scalar weight. */
+  readonly expanded?: {
+    readonly turns: readonly string[];
+    readonly scalar?: string;
+    readonly scalarWeight?: string;
+  };
 }
 
 type Value = Omit<OrdinaryFamilyPoint, 'id' | 'key'>;

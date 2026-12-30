@@ -161,6 +161,62 @@ and evaluator. Unsupported point operations throw a RangeError.
 Paging bounds the number of results, though reaching a page may require
 searching many candidates.
 
+## Rational matrix representatives
+
+Import `ordinaryClassRepresentative` from `tschevie/ordinary/representatives`.
+Call `ordinaryClassRepresentative(s, classId, q)` for the first canonical
+point of the family, or supply a fourth argument `{ key }`, `{ parameters }`
+or `{ point }` to choose a specialization. The routine revalidates the
+class, field branch and all central data. It throws for empty families,
+unsupported models or inconsistent choices. The result includes the
+replayable point, commuting semisimple and unipotent matrices and their
+product, acting on columns. All entries are field codes, including in
+the Gram matrix. The deterministic ordering favors a standard chain
+basis and sparse shifts. It makes no minimum-support claim.
+
+**Field arithmetic.** Start with ordinary residues modulo
+`field.characteristic`. A tower step with base size $b$ and polynomial
+$f$ represents the field $K[z]/f$ over the preceding field $K$.
+Read coefficients in ascending powers of $z$. A field code is the
+integer with these coefficient codes as its base-$b$ digits, constant
+coefficient first. In prime fields choose the least primitive residue.
+In extensions choose the first primitive polynomial in coefficient-code
+order with the prescribed norm of the generator. The algorithm checks
+the full multiplicative order and compatibility on intermediate fields
+over the entry field. The exact search uses trial division and requires
+each **individual** extension order to fit a safe integer. Large degrees
+or large fields can therefore be expensive or out of range.
+
+**Type A.** All GL, GU and determinant families use their actual signed
+orbits. The `primary` turns are those of the expanded spectrum. In GL a
+degree-$d$ eigenvalue acts by multiplication in a power basis over the
+entry field. Tensor it with the identity on each Jordan chain. The
+unipotent factor uses consecutive upper Jordan blocks. Conjugate the
+two factors together by a diagonal matrix of determinant
+$\gamma^{\mathrm{labelPower}}$ to apply the [rational mark](split-sl-traces.md).
+
+In GU the entry field is quadratic and the Gram matrix is $w_n$, the
+anti-diagonal matrix of ones, as in
+[Yost-Wolff and Zelingher, §2.1.3](https://arxiv.org/pdf/2512.06588#page=7).
+Odd signed degrees use the Hermitian trace form. Even ones use a pair
+of conjugate dual operators over the degree-$d/2$ extension. The
+[Hermitian chain model](unitary-clifford-traces.md#a-determinant-mark-for-the-class)
+transports the cut to the regular reference on the multiplicity spaces.
+Take the trace-zero chain coefficient $z^{(q+1)/2}$ in odd characteristic
+and one in even characteristic, with $z$ the quadratic generator.
+For the ambient change of form keep the leading isotropic vectors
+fixed. The final diagonal isometry has determinant
+$(z^{q-1})^{\mathrm{labelPower}}$. This procedure also works in
+characteristic two.
+
+For a determinant family read `matrix` as the full-group lift $g$.
+Use the complete `lift` record to recover the quotient point
+$[t,\xi^{-1}g]$, with `scalar` the turn of $\xi$ and `torus` the turns
+of $t$. The constructor checks $\det g=\xi^n$ and the prescribed
+obstruction exponent. For a finite image take the image of the
+special matrix. The class ID retains its determinant cut even when
+central translations identify several spectra.
+
 ## Choosing a family
 
 | Group input                                                              | Families and parameters                                                                                                                                                                                  |

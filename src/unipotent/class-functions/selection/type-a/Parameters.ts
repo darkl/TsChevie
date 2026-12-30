@@ -1,3 +1,4 @@
+import { phase } from '../../irreducible/type-a/intermediate/OrbitProfiles.js';
 import { q as X } from '../../../../algebra/LaurentPolynomial.js';
 import { gcd, modularInverse, Rational } from '../../../../algebra/Rational.js';
 import type {
@@ -268,6 +269,9 @@ export function determinantModel(
       }
       return f;
     }
+    function turns(exponents: readonly bigint[]) {
+      return exponents.map((x, i) => phase(f.domain.step, q, f.expanded[i].degree, x).toString());
+    }
     function rowValue(r: ReturnType<Row['specialize']>) {
       const weight = r.torusWeight.map(String),
         extension = r.extension;
@@ -284,7 +288,11 @@ export function determinantModel(
         character: r.starts.map(String),
         central: { weight, extension },
       };
-      return { point, parameters };
+      return {
+        point,
+        parameters,
+        expanded: { turns: turns(r.exponents), scalarWeight: String(r.scalarWeight) },
+      };
     }
     function classValue(c: ReturnType<Column['specialize']>) {
       const central = { torus: c.torus.map(String) };
@@ -293,7 +301,11 @@ export function determinantModel(
         parameters = { ...parameters, central };
       }
       const point = { fieldSize: String(q), classCoordinates: c.starts.map(String), central };
-      return { point, parameters };
+      return {
+        point,
+        parameters,
+        expanded: { turns: turns(c.exponents), scalar: String(c.scalar) },
+      };
     }
     function read(starts: readonly bigint[], central: NativePoint['central']) {
       if ('index' in f) {
