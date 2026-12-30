@@ -175,6 +175,8 @@ export interface OrdinaryChart {
  * Normalizer matrices act on the resulting ambient points. */
 export interface OrdinaryCentreDomain {
   readonly centralizerType: string;
+  /** Simple roots and Weyl return in the ambient datum, in native zero-based order. */
+  readonly embedding?: { readonly roots: readonly number[]; readonly twist: readonly number[] };
   readonly relations: OrdinaryMatrix;
   readonly exclusions: OrdinaryRationalMatrix;
   readonly normalizerOrder: number;

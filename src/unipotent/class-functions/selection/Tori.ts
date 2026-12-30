@@ -71,6 +71,10 @@ export function torus(
 }
 
 interface Centre {
+  readonly centralizer: {
+    readonly simpleRootIndices: readonly number[];
+    readonly twistWord: readonly number[];
+  };
   readonly side: 'class' | 'character';
   readonly id: string;
   readonly type: string;
@@ -97,6 +101,7 @@ export function fixedCentre(
   }));
   const domain = {
     centralizerType: d.type,
+    embedding: { roots: d.centralizer.simpleRootIndices, twist: d.centralizer.twistWord },
     relations: matrix(d.relations),
     exclusions: rationalMatrix(d.exclusions),
     normalizerOrder,

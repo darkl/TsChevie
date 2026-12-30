@@ -128,9 +128,18 @@ any extra pair-dependent geometric data.
   signs where specified.
 - Exceptional labels combine the rational centralizer or torus return
   and local name, for example `long-split.2 {x1}` on a G₂ class.
-  Use `chart=1` for a particular chart. The local labels retain the
-  provider's numbering where no named Springer or Lusztig label is
-  available. Independent central and component marks follow the name.
+  In F₄ and the E-series, `T(1) {x1,x2,x3,x4}` illustrates a split
+  rank-four torus. For other returns, `T(s0s1)` denotes the product
+  of two simple reflections followed by Frobenius. A proper subsystem
+  lists its ambient simple-root indices in brackets and `F(...)` gives
+  a nonidentity return word. Both lists use zero-based indices, as in
+  the local node's `embedding`. Use `chart=1` for a particular chart.
+  A principal E-series row `phi28,8` identifies a Weyl character of
+  degree 28 and first fake degree 8. For example this is the third
+  principal row of E₈, with `A0:1` the identity column. Other local
+  labels retain provider numbering where no named Springer or Lusztig
+  label is available. Independent central and component marks follow
+  the name.
 - `ordinaryLabelNodes(s,id)` and a parsed label's `nodes` expose the
   typed atoms behind the spelling. Orbit slots are zero-based. Braces
   assign aliases or fixed digits in independent parameter order. On

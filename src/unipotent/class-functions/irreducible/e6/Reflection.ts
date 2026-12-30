@@ -1,3 +1,4 @@
+import { degree, b } from './WeylLabels.js';
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { q, LaurentPolynomial as Poly } from '../../../../algebra/LaurentPolynomial.js';
 import type { WeylCharacterData } from '../../../green/GreenKernel.js';
@@ -7,10 +8,6 @@ import { e6Weyl } from './Weyl.js';
 // degree distinguish the characters (Chevie.jl, tbl/weyle6.jl).
 // Meinolf Geck, Jean Michel, © 1994–2001 The Chevie Team.
 // © 2025 Jean Michel and contributors, see LICENSES/Chevie.jl.txt.
-const degree = [
-  1, 1, 10, 6, 6, 20, 15, 15, 15, 15, 20, 20, 24, 24, 30, 30, 60, 80, 90, 60, 60, 64, 64, 81, 81,
-];
-const b = [0, 36, 9, 1, 25, 10, 5, 17, 4, 16, 2, 20, 6, 12, 3, 15, 8, 7, 8, 5, 11, 4, 13, 6, 10];
 const a = [0, 36, 7, 1, 25, 7, 3, 15, 3, 15, 2, 20, 6, 12, 3, 15, 7, 7, 7, 5, 11, 4, 13, 6, 10];
 
 type Trace = readonly bigint[];

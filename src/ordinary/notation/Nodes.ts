@@ -31,6 +31,7 @@ export type OrdinaryLabelNode =
   | {
       readonly kind: 'local';
       readonly centralizer?: string;
+      readonly embedding?: { readonly roots: readonly number[]; readonly twist: readonly number[] };
       readonly torus?: string;
       readonly label: string;
     };

@@ -1,3 +1,4 @@
+import { degrees, firstDegrees } from './WeylLabels.js';
 import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
 import { q, ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
@@ -76,17 +77,6 @@ const classSizes = [
   10080, 20160, 30240, 40320, 40320, 120960, 207360, 90720, 90720, 161280, 145152, 60480, 60480,
   120960, 96768,
 ].map(BigInt);
-const degrees = [
-  1, 1, 7, 7, 15, 15, 21, 21, 21, 21, 27, 27, 35, 35, 35, 35, 56, 56, 70, 70, 84, 84, 105, 105, 105,
-  105, 105, 105, 120, 120, 168, 168, 189, 189, 189, 189, 189, 189, 210, 210, 210, 210, 216, 216,
-  280, 280, 280, 280, 315, 315, 336, 336, 378, 378, 405, 405, 420, 420, 512, 512,
-];
-const firstDegrees = [
-  0, 63, 46, 1, 28, 7, 6, 33, 36, 3, 2, 37, 22, 13, 4, 31, 30, 3, 18, 9, 12, 15, 26, 5, 6, 21, 12,
-  15, 4, 25, 6, 21, 10, 17, 22, 5, 20, 7, 6, 21, 10, 13, 16, 9, 18, 9, 8, 17, 16, 7, 14, 11, 14, 9,
-  8, 15, 10, 13, 12, 11,
-];
-
 /** Common adjoint root order for all Weyl computations. */
 export const ambient = rootdatum('E7');
 const identity = ambient.roots.map((_, i) => i);

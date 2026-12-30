@@ -76,3 +76,23 @@ for (const group of cases) {
     120000,
   );
 }
+
+it('spells the Weyl labels of the E8 identity series without chamber numbers', async () => {
+  const s = await open({ kind: 'e8', qMod15: 2 });
+  const rows = s.characters({ limit: 112 }).items;
+  const names = rows.map((f) => format(s, f.id));
+  expect(names.slice(0, 4)).toEqual(['phi1,0', 'phi1,120', 'phi28,8', 'phi28,68']);
+  expect(names.every((n) => /^phi\d+,\d+$/.test(n))).toBe(true);
+  expect(new Set(names).size).toBe(112);
+  for (const [i, n] of names.entries()) {
+    expect(parse(s, 'character', n).family.id).toBe(rows[i].id);
+  }
+  expect(format(s, s.classes().items[0].id)).toBe('A0:1');
+}, 60000);
+
+it('uses a Weyl return word in a regular F4 torus spelling', async () => {
+  const s = await open({ kind: 'f4', qMod12: 5 });
+  const f = s.classes().items[0];
+  expect(format(s, f.id)).toBe('T(1) {x1,x2,x3,x4}');
+  expect(parse(s, 'class', 'T(1) {x1,x2,x3,x4}').family.id).toBe(f.id);
+}, 60000);
