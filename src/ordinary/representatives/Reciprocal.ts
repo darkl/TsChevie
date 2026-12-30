@@ -1,4 +1,5 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint, OrdinaryGroup, OrdinaryMark } from '../index.js';
+import { moduloOne } from '../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { turn } from '../../unipotent/class-functions/selection/Exact.js';
 import { fields, type Field, type Fields } from './Field.js';
 import { direct, equal, identity, matrices, table, type Matrix } from './Matrix.js';
@@ -13,18 +14,25 @@ interface Block {
   readonly h: Matrix;
 }
 type Fixed = Extract<OrdinaryMark, { kind: 'block' }>;
-type Group = Extract<OrdinaryGroup, { kind: 'sp' | 'so-odd' }>;
+type Group = Extract<OrdinaryGroup, { kind: 'sp' | 'so-odd' | 'gsp' | 'pgsp' | 'psp' }>;
 
 function scalar(x: number, d: number) {
   return table(d, (i, j) => Number(i === j) * x);
 }
 
 /** Pair an arbitrary linear block with its contragredient. */
-function hyperbolic(b: Field, s: Matrix, u: Matrix, alternating: boolean): Block {
+function hyperbolic(
+  b: Field,
+  s: Matrix,
+  u: Matrix,
+  alternating: boolean,
+  multiplier: number = 1,
+): Block {
   const a = matrices(b),
     n = s.length;
-  function pair(g: Matrix) {
-    return direct([g, a.solve(a.star(g)).inverse]);
+  function pair(g: Matrix, c: number) {
+    const inverse = a.solve(a.star(g)).inverse;
+    return direct([g, inverse.map((row) => row.map((x) => b.mul(x, c)))]);
   }
   const h = table(2 * n, (i, j) => Number(Math.abs(i - j) === n));
   if (alternating) {
@@ -32,7 +40,7 @@ function hyperbolic(b: Field, s: Matrix, u: Matrix, alternating: boolean): Block
       h[n + i][i] = b.neg(1);
     }
   }
-  return { s: pair(s), u: pair(u), h };
+  return { s: pair(s, multiplier), u: pair(u, 1), h };
 }
 
 function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
@@ -157,6 +165,7 @@ function free(
   { base, over }: Fields,
   { degree: d, turn: t, sign, partition }: OrdinaryPrimaryBlock,
   sp: boolean,
+  mu: number,
 ): Block[] {
   if (sign === -1) {
     const E = over(2 * d),
@@ -167,8 +176,33 @@ function free(
     a = matrices(base);
   const op = multiplication(E, base.size, d, E.at(turn(t)));
   return partition.map((n) =>
-    hyperbolic(base, a.tensor(op, identity(n)), a.tensor(identity(d), jordan(n)), sp),
+    hyperbolic(base, a.tensor(op, identity(n)), a.tensor(identity(d), jordan(n)), sp, mu),
   );
+}
+
+/** An exchanged root gives one symplectic space over the quadratic
+ * field. In the power basis restriction takes the ordinary trace of B. */
+function restrict(E: Field, q: number, { s, u, h }: Block): Block {
+  const n = 2 * s.length;
+  function lift(A: Matrix) {
+    return table(n, (i, j) => {
+      const x = A[Math.floor(i / 2)][Math.floor(j / 2)];
+      if (x === 0) {
+        return 0;
+      }
+      return multiplication(E, q, 2, x)[i % 2][j % 2];
+    });
+  }
+  const gram = table(n, (i, j) => {
+    const x = h[Math.floor(i / 2)][Math.floor(j / 2)];
+    const y = E.mul(x, E.pow(q, (i % 2) + (j % 2)));
+    const trace = E.add(y, E.pow(y, q));
+    if (trace >= q) {
+      throw new Error('Trace did not descend');
+    }
+    return trace;
+  });
+  return { s: lift(s), u: lift(u), h: gram };
 }
 
 /** Assemble the fixed eigenspaces and trace orbits in the prescribed ambient form. */
@@ -178,14 +212,56 @@ export function reciprocalRepresentative(
   q: number,
   point: OrdinaryFamilyPoint,
 ): OrdinaryMatrixRepresentative {
-  if (f.domain.kind !== 'primary') {
+  if (f.domain.kind !== 'primary' && f.domain.kind !== 'symplectic-class') {
     throw new RangeError('Expected reciprocal primary data');
   }
-  const sp = group.kind === 'sp',
+  const sp = group.kind !== 'so-odd',
     tower = fields(q, false),
     b = tower.base;
   const blocks: Block[] = [],
     primary: OrdinaryPrimaryBlock[] = [];
+  const v = point.point.eigenvalues!;
+  const multiplier = turn(v.mu ?? 0),
+    mu = b.at(multiplier);
+  if (f.domain.kind === 'symplectic-class') {
+    let rho = turn(v.rho ?? 0);
+    if (b.data.characteristic === 2) {
+      rho = moduloOne(multiplier.mul(q / 2));
+    }
+    for (const block of f.domain.selfDual) {
+      const { partition, rank, componentRepresentative, epsilonZeroParts } = block;
+      let t = rho;
+      if (block.root === 'minus') {
+        t = moduloOne(rho.add(turn('1/2')));
+      }
+      const degree = block.returnDegree,
+        E = tower.over(degree);
+      primary.push({ degree, turn: String(t), partition });
+      const count = new Set(partition.filter((d) => d % 2 === 0)).size;
+      const signs = Array.from(
+        { length: count },
+        (_, i) =>
+          (1 - 2 * (Math.floor(componentRepresentative / 2 ** (count - 1 - i)) % 2)) as 1 | -1,
+      );
+      const mark: Fixed = {
+        kind: 'block',
+        rank,
+        sign: 1,
+        partition,
+        label: block.unipotentLabel,
+        signs,
+        ...(epsilonZeroParts !== undefined && { epsilonZeroParts }),
+      };
+      for (const chain of fixed(E, mark, true)) {
+        const data = { ...chain, s: scalar(E.at(t), chain.s.length) };
+        if (degree === 2) {
+          blocks.push(restrict(E, q, data));
+        } else {
+          blocks.push(data);
+        }
+      }
+    }
+  }
   for (const m of f.marks) {
     if (m.kind === 'block') {
       let t = '0';
@@ -197,9 +273,10 @@ export function reciprocalRepresentative(
     }
   }
   for (const [i, slot] of f.domain.slots.entries()) {
-    const data = { ...slot, turn: String(point.point.eigenvalues![f.inputs[i].name]) };
+    const start = f.inputs.length - f.domain.slots.length;
+    const data = { ...slot, turn: String(v[f.inputs[start + i].name]) };
     primary.push(data);
-    blocks.push(...free(tower, data, sp));
+    blocks.push(...free(tower, data, sp, mu));
   }
   const H = direct(blocks.map((x) => x.h)),
     J = standardForm(b, 2 * group.rank + Number(!sp), sp);
@@ -212,13 +289,24 @@ export function reciprocalRepresentative(
   const unipotent = a.conjugate(p, direct(blocks.map((x) => x.u)));
   const matrix = a.times(semisimple, unipotent),
     determinant = a.solve(matrix).determinant;
-  a.checkForm(semisimple, J);
+  a.checkForm(semisimple, J, mu);
   a.checkForm(unipotent, J);
-  if (determinant !== 1 || !equal(matrix, a.times(unipotent, semisimple))) {
+  if (determinant !== b.pow(mu, group.rank) || !equal(matrix, a.times(unipotent, semisimple))) {
     throw new Error('Invalid reciprocal factors');
+  }
+  let quotient: OrdinaryMatrixRepresentative['quotient'];
+  if (f.domain.kind === 'symplectic-class') {
+    if (group.kind === 'pgsp') {
+      quotient = { kernel: 'scalars', stabilizer: f.domain.scalarOrder };
+    }
+    if (group.kind === 'psp') {
+      quotient = { kernel: 'sign', stabilizer: f.domain.scalarOrder };
+    }
   }
   return {
     kind: 'matrix',
+    ...(f.domain.kind === 'symplectic-class' && { multiplier: mu }),
+    ...(quotient !== undefined && { quotient }),
     field: b.data,
     point,
     matrix,

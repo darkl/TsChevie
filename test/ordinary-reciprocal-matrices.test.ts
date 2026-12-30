@@ -13,50 +13,97 @@ function transpose(a: Matrix) {
   return a.map((_, i) => a.map((row) => row[i]));
 }
 
-it('covers all 51840 elements of Sp4(3) in disjoint rational orbits', async () => {
-  const s = await open({ kind: 'sp', rank: 2, characteristic: 0 });
-  const J = [
-    [0, 0, 0, 1],
-    [0, 0, 1, 0],
-    [0, 2, 0, 0],
-    [2, 0, 0, 0],
-  ];
-  // Transvections in a symplectic basis and the sum joining the two planes.
-  const generators = [
-    [1, 0, 0, 0],
-    [0, 0, 0, 1],
-    [0, 1, 0, 0],
-    [0, 0, 1, 0],
-    [1, 1, 0, 0],
-  ].map((v) => {
-    const t = v.map((_, i) => v.reduce((d, x, j) => d + x * J[j][i], 0) % 3);
-    const transvection = (sign: number) =>
-      v.map((x, i) => t.map((y, j) => (Number(i === j) + sign * x * y) % 3));
-    return [transvection(1), transvection(2)];
-  });
-  const seen = new Set<string>();
-  for (const f of s.classes({ limit: 100 }).items) {
-    for (const point of s.points(f.id, 3).items) {
-      const { matrix, gram } = representative(s, f.id, 3, { key: point.key });
-      expect(gram).toEqual(J);
-      expect(product(transpose(matrix), product(J, matrix, 3), 3)).toEqual(J);
-      expect(seen.has(matrix.join()), f.label).toBe(false);
-      const todo: Matrix[] = [matrix];
-      seen.add(matrix.join());
-      for (const a of todo) {
-        for (const [t, u] of generators) {
-          const b = product(t, product(a, u, 3), 3),
-            key = b.join();
-          if (!seen.has(key)) {
-            todo.push(b);
-            seen.add(key);
+for (const kind of ['sp', 'gsp', 'psp', 'pgsp'] as const) {
+  it(
+    'covers ' + kind + '4(3) in disjoint rational orbits',
+    async () => {
+      let group: OrdinaryGroup = { kind: 'sp', rank: 2, characteristic: 0 };
+      if (kind !== 'sp') {
+        group = { kind, rank: 2, characteristic: 0, qMod4: 3 };
+      }
+      const s = await open(group);
+      const sim = kind === 'gsp' || kind === 'pgsp',
+        projective = kind === 'psp' || kind === 'pgsp';
+      function code(x: Matrix) {
+        let sign = 1;
+        if (projective && x.flat().find((y) => y !== 0) === 2) {
+          sign = 2;
+        }
+        return x
+          .flat()
+          .map((y) => String((y * sign) % 3))
+          .join('');
+      }
+      const J = [
+        [0, 0, 0, 1],
+        [0, 0, 1, 0],
+        [0, 2, 0, 0],
+        [2, 0, 0, 0],
+      ];
+      // Transvections in a symplectic basis and the sum joining the two planes.
+      const generators = [
+        [1, 0, 0, 0],
+        [0, 0, 0, 1],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [1, 1, 0, 0],
+      ].map((v) => {
+        const t = v.map((_, i) => v.reduce((d, x, j) => d + x * J[j][i], 0) % 3);
+        const transvection = (sign: number) =>
+          v.map((x, i) => t.map((y, j) => (Number(i === j) + sign * x * y) % 3));
+        return [transvection(1), transvection(2)];
+      });
+      if (sim) {
+        const scale = [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 2, 0],
+          [0, 0, 0, 2],
+        ];
+        generators.push([scale, scale]);
+      }
+      const seen = new Set<string>();
+      for (const f of s.classes({ limit: 100 }).items) {
+        for (const point of s.points(f.id, 3).items) {
+          const {
+            matrix,
+            gram,
+            multiplier = 1,
+            quotient,
+          } = representative(s, f.id, 3, { key: point.key });
+          expect(quotient !== undefined).toBe(projective);
+          expect(gram).toEqual(J);
+          expect(product(transpose(matrix), product(J, matrix, 3), 3)).toEqual(
+            J.map((row) => row.map((y) => (y * multiplier) % 3)),
+          );
+          expect(seen.has(code(matrix)), f.label).toBe(false);
+          const todo: Matrix[] = [matrix];
+          seen.add(code(matrix));
+          for (const a of todo) {
+            for (const [t, u] of generators) {
+              const b = product(t, product(a, u, 3), 3),
+                key = code(b);
+              if (!seen.has(key)) {
+                todo.push(b);
+                seen.add(key);
+              }
+            }
           }
         }
       }
-    }
-  }
-  expect(seen.size).toBe(51840);
-}, 60000);
+      expect(seen.size).toBe((51840 * (1 + Number(sim))) / (1 + Number(projective)));
+    },
+    60000,
+  );
+}
+it('keeps the selected GSp root and verifies its multiplier', async () => {
+  const s = await open({ kind: 'gsp', rank: 2, characteristic: 0, qMod4: 1 });
+  const f = s.classes().items.find((c) => c.label === 'square minus 4(11)')!;
+  const x = representative(s, f.id, 5, { parameters: { values: [1] } });
+  expect(x.multiplier).toBe(4);
+  expect(x.primary[0]).toMatchObject({ turn: '3/4', partition: [4] });
+  expect(x.semisimple.map((r, i) => r[i])).toEqual([3, 3, 3, 3]);
+});
 
 it('distinguishes the primitive determinant signs at lengths 2 and 4', async () => {
   const s = await open({ kind: 'sp', rank: 3, characteristic: 0 });

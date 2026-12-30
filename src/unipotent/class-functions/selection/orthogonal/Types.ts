@@ -72,6 +72,8 @@ export interface OrdinaryOrthogonalClass {
   readonly orientation?: 'unique' | 'even' | 'odd';
   /** Simultaneous presentations of the same joint rational mark. */
   readonly representatives?: readonly (readonly string[])[];
+  /** Whether exchanging the two fixed spaces preserves the joint isometry labels. */
+  readonly selfDualFixed?: boolean;
   /** Stabilizer under scalar negation, including the proper frame. */
   readonly scalarOrder?: 1 | 2;
   /** Stabilizer after forgetting the proper frame. */

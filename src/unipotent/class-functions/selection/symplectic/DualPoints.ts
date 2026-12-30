@@ -1,3 +1,4 @@
+import type { OrdinaryOrthogonalDual, OrdinaryOrthogonalGroup } from '../orthogonal/Types.js';
 import { integer, type NativePoint } from '../Exact.js';
 import type { OrdinaryParameterValues, ParameterModel } from '../Parameters.js';
 import { coefficients } from '../Multiplicity.js';
@@ -7,25 +8,37 @@ import { peers, mod, reciprocalDigits } from './Digits.js';
 /** Change the multiplier twist with the orientation of each determinant.
  * In particular a complete negative period contributes omega^m. */
 export function dualModel(
-  group: OrdinarySymplecticGroup,
-  d: OrdinarySymplecticDual,
+  group: OrdinarySymplecticGroup | OrdinaryOrthogonalGroup,
+  d: OrdinarySymplecticDual | OrdinaryOrthogonalDual,
 ): ParameterModel {
   const { slots, weights } = d,
-    omega = group.kind === 'gsp';
+    omega =
+      group.kind === 'gsp' ||
+      (group.kind === 'orthogonal' && (group.group === 'GSO' || group.group === 'GO'));
+  let index = 1,
+    scalarName = 'omega';
+  if (d.kind === 'symplectic-dual') {
+    index = d.twistStabilizer ?? 1;
+  } else if (group.characteristic === 0) {
+    index = 2;
+  } else {
+    scalarName = 'scalar';
+  }
   const names = slots.map((_, i) => 'k' + (i + 1));
   if (omega) {
-    names.push('omega');
+    names.push(scalarName);
   }
   function setup(q: bigint) {
     const pool = reciprocalDigits(slots, q, 0n, weights),
       t = q - 1n;
-    const period = t / BigInt(d.twistStabilizer ?? 1);
+    const period = t / BigInt(index);
     function dependent(k: readonly bigint[]) {
       if (d.multiplier === undefined) {
         return 0n;
       }
-      const x = coefficients(d.multiplier.constant).evaluate(q).toBigInt();
-      return k.reduce((s, y, i) => s - y * BigInt(weights[i]), x) / 2n;
+      const { constant, weights: coeff } = d.multiplier;
+      const x = coefficients(constant).evaluate(q).toBigInt();
+      return k.reduce((s, y, i) => s - y * BigInt(coeff[i]), x) / 2n;
     }
     function encode(k: readonly bigint[], b: bigint) {
       const values = k.map(String);
@@ -40,6 +53,9 @@ export function dualModel(
       }
       const k = input.slice(0, slots.length),
         { digits, change } = pool.reduce(k);
+      if (d.kind === 'orthogonal-dual' && digits.some((x, i) => x !== k[i])) {
+        throw new RangeError('Use canonical starts in the marked orthogonal frame');
+      }
       if (
         d.multiplier !== undefined &&
         mod(dependent(k) + change - dependent(digits), period) !== 0n

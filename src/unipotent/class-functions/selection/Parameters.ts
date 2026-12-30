@@ -1,3 +1,4 @@
+import type { OrdinaryOrthogonalClass, OrdinaryOrthogonalDual } from './orthogonal/Types.js';
 import type { OrdinarySymplecticClass, OrdinarySymplecticDual } from './symplectic/Types.js';
 import type { OrdinaryCentralPoint, OrdinaryTypeADomain } from './type-a/Types.js';
 import type {
@@ -81,11 +82,22 @@ export type OrdinaryParameters =
     }
   | {
       readonly kind: 'reciprocal-dual';
-      readonly domain: OrdinarySymplecticDual;
+      readonly domain: OrdinarySymplecticDual | OrdinaryOrthogonalDual;
       readonly free: readonly number[];
       readonly names: readonly string[];
       readonly interchangeable: readonly (readonly number[])[];
       readonly inversion: true;
+    }
+  | {
+      readonly kind: 'orthogonal-orbits';
+      readonly domain: OrdinaryOrthogonalClass;
+      readonly names: readonly string[];
+      readonly free: readonly number[];
+      readonly interchangeable: readonly (readonly number[])[];
+      readonly inverse: 'mu/x' | '1/x';
+      readonly scalar: 'root' | 'normalized' | 'one';
+      readonly periodDivisor: 1 | 2;
+      readonly frobeniusSign: 1 | -1;
     }
   | { readonly kind: 'torus-orbits'; readonly coordinates: 'residues' | 'lattice' }
   | { readonly kind: 'smith-digits'; readonly domain: OrdinaryFamily['domain'] }
@@ -98,6 +110,8 @@ export type OrdinaryParameters =
       readonly kind: 'orbits';
       readonly step: 1 | -1;
       readonly reciprocal: boolean;
+      /** Optional last scalar slot on the odd orthogonal direct product. */
+      readonly scalar?: number;
       readonly free: readonly number[];
       readonly interchangeable: readonly (readonly number[])[];
     };

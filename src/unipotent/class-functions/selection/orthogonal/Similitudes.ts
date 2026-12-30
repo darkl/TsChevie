@@ -47,6 +47,7 @@ function mark(frame: Frame, c: GOClassInfo): Mark {
   const common = {
     slots,
     component,
+    selfDualFixed: c.selfDualFixed,
     multiplierSquareClass,
     scalarOrder,
     fullScalarOrder: scalarOrder,

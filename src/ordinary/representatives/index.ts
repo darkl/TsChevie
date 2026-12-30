@@ -61,7 +61,13 @@ export function ordinaryClassRepresentative(
   if (f.domain.kind === 'determinant' || s.group.kind === 'gl' || s.group.kind === 'gu') {
     return typeARepresentative(s, f, q, choose(s, id, q, options));
   }
-  if (s.group.kind === 'sp' || s.group.kind === 'so-odd') {
+  if (
+    s.group.kind === 'sp' ||
+    s.group.kind === 'so-odd' ||
+    s.group.kind === 'gsp' ||
+    s.group.kind === 'psp' ||
+    s.group.kind === 'pgsp'
+  ) {
     return reciprocalRepresentative(s.group, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {

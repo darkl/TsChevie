@@ -1,3 +1,4 @@
+import { orthogonalModel } from './Points.js';
 import { evenRegular } from '../spin/EvenRegular.js';
 import { oddDimension } from './OddDimension.js';
 import { orthogonalCharacterExpression } from '../../irreducible/orthogonal/OrthogonalCharacterExpression.js';
@@ -174,5 +175,7 @@ export function orthogonalSelector(
     () => rows(f),
     () => columns(f),
     (r, c) => prepare(f, r, c, limit),
+    undefined,
+    (family) => orthogonalModel(f, family),
   );
 }

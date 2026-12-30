@@ -142,7 +142,7 @@ function* quotient(
     yield column(
       frame,
       native,
-      { ...data, scalarOrder, fullScalarOrder: order, ...(fused && { fused }) },
+      { ...data, selfDualFixed, scalarOrder, fullScalarOrder: order, ...(fused && { fused }) },
       count,
       new RationalLaurentPolynomial(centralizer.mul(scalarOrder), 2),
     );

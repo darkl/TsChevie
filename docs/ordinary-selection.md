@@ -219,6 +219,21 @@ retains its selected solution of the central equation. Reorienting
 a lift into the other solution raises an error. The parsed family
 parameters retain the weights, scalar offset and parity constraints.
 
+### Vector orthogonal coordinates
+
+For SO, O, GSO, GO, their projective groups and finite images, the
+signed tuples are in the specified proper frame. Use the least
+reciprocal starts, increasing on repeated equal decorations. Both the
+proper and full scalar stabilizers are recorded when they differ.
+For odd-dimensional GO the last independent parameter is its scalar.
+For even-dimensional similitudes the scalar root comes first. Its
+exponent runs modulo $(q-1)/h$ with $h$ the **full** scalar
+stabilizer. In the square chart the free eigenvalues refer to the
+normalized isometry. On a nonsquare chart take the canonical
+multiplier of exponent one first, then scale the entire lift by the
+chosen scalar. The adjoint model fixes this scalar at exponent zero.
+A noncanonical lift that may alter the proper frame is rejected.
+
 ## Rational matrix representatives
 
 Import `ordinaryClassRepresentative` from `tschevie/ordinary/representatives`.
@@ -267,6 +282,17 @@ chains of length two. In odd SO it accepts fixed eigenspaces with at
 most one distinct odd length, where the ambient discriminant determines
 the primitive determinant. More complicated rational packets raise a
 RangeError.
+
+**Symplectic similitudes.** GSp, PSp and PGSp use the same supported
+chain types as Sp. A free split pair uses the multiplier times the
+contragredient on the second space. A nonsquare multiplier can exchange
+two fixed spaces. In that case restrict one symplectic space over the
+quadratic field with its ordinary trace pairing. The returned
+`multiplier` is a field code. The checks include the determinant
+$\mu^n$ and the similitude identity. For PSp and PGSp the `quotient`
+record identifies the scalar kernel and the stabilizer of the selected
+class. For example, `(1,[4],-rho,+) {1} q=5` in GSp₄ has semisimple
+part $3I$ with multiplier 4 in the prime field model.
 
 **Split exceptional models.** The weight and root-string conventions
 follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).

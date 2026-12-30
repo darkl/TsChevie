@@ -1,3 +1,4 @@
+import { oddModel } from './Points.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { rootdatum, torus } from '../../../../rootdata/RootDatumConstructors.js';
 import { orthogonalCharacterDegree } from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
@@ -127,25 +128,32 @@ export function oddDimension(
     }
     return orthogonalCharacterExpression(vector, row, p, limit);
   }
-  return selector(target, rows, columns, (r, c) => {
-    const e = expression(r, c);
-    const terms = e.terms.map((t) => {
-      if (group.characteristic === 2) {
-        return t;
-      }
-      return fixQuadraticSign(t, group.qMod4);
-    });
-    return primary({
-      degree: e.degree,
-      conditions: e.conditions,
-      characterConditions: e.characterConditions,
-      terms,
-      specialize(point: NativePoint) {
-        if (group.characteristic === 0 && point.fieldSize % 4n !== BigInt(group.qMod4)) {
-          throw new RangeError('Field outside the selected residue modulo four');
+  return selector(
+    target,
+    rows,
+    columns,
+    (r, c) => {
+      const e = expression(r, c);
+      const terms = e.terms.map((t) => {
+        if (group.characteristic === 2) {
+          return t;
         }
-        return e.specialize(point);
-      },
-    });
-  });
+        return fixQuadraticSign(t, group.qMod4);
+      });
+      return primary({
+        degree: e.degree,
+        conditions: e.conditions,
+        characterConditions: e.characterConditions,
+        terms,
+        specialize(point: NativePoint) {
+          if (group.characteristic === 0 && point.fieldSize % 4n !== BigInt(group.qMod4)) {
+            throw new RangeError('Field outside the selected residue modulo four');
+          }
+          return e.specialize(point);
+        },
+      });
+    },
+    undefined,
+    oddModel,
+  );
 }

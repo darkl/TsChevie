@@ -43,6 +43,10 @@ export interface OrdinaryMatrixRepresentative {
   readonly semisimple: Matrix;
   readonly unipotent: Matrix;
   readonly determinant: number;
+  /** Similitude factor, as an element of the entry field. */
+  readonly multiplier?: number;
+  /** The matrix is a lift through the indicated rational scalar kernel. */
+  readonly quotient?: { readonly kernel: 'sign' | 'scalars'; readonly stabilizer: 1 | 2 };
   readonly gram?: Matrix;
   readonly primary: readonly OrdinaryPrimaryBlock[];
   /** Natural model in fundamental weight coordinates. The word lists zero-based
