@@ -1,3 +1,4 @@
+import type { ReeF4Type, ReeF4Factor } from '../../irreducible/ree-f4/Strata.js';
 import type { OddE7Transports } from '../transport/E7Inputs.js';
 import type { OddE7TripleFactor } from '../transport/E7Triples.js';
 import type { OddE7LangTransport } from './ComponentTransport.js';
@@ -152,6 +153,12 @@ export type OrdinaryE6Mark =
 /** Parent orbit in the full Ree group, with its intrinsic cyclic starts in decimal. */
 export interface OrdinaryTitsDomain {
   readonly kind: 'tits';
+  /** Full-group semisimple parameter of a class at Q=2. */
+  readonly ree?: {
+    readonly type: ReeF4Type;
+    readonly factor: ReeF4Factor;
+    readonly turns: readonly string[];
+  };
   readonly parents: readonly {
     readonly type: number;
     readonly label: string;

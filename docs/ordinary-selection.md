@@ -314,9 +314,9 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The constructions below describe the supported models. The large
-Ree group, Tits group and E-series have no matrix constructor. The split G₂ and F₄ constructors cover every class
-family, subject to the finite-field size limits below.
+The exceptional constructors cover every class family of split G₂,
+split F₄, Suzuki, small and large Ree, and the Tits group, subject to
+the finite-field size limits below. The E-series have no matrix constructor.
 Parameter selection and label parsing are independent of matrix
 availability.
 
@@ -579,20 +579,20 @@ part $3I$ with multiplier 4 in the prime field model.
 
 **Suzuki and small Ree groups.** For [Suzuki](suzuki.md) take the
 four-dimensional antidiagonal symplectic frame. With
-$\\theta=\\sqrt{2q}$ the lower Sylow elements are
+$\theta=\sqrt{2q}$ the lower Sylow elements are
 $$
-S(x,y)=\\begin{pmatrix}
-1&0&0&0\\\\
-x&1&0&0\\\\
-x^{\\theta+1}+y&x^\\theta&1&0\\\\
-x^{\\theta+2}+xy+y^\\theta&y&x&1
-\\end{pmatrix}.
+S(x,y)=\begin{pmatrix}
+1&0&0&0\\
+x&1&0&0\\
+x^{\theta+1}+y&x^\theta&1&0\\
+x^{\theta+2}+xy+y^\theta&y&x&1
+\end{pmatrix}.
 $$
 The order-four frame is $S(1,0)$ for `+` and its inverse for `-`.
 The split generator has diagonal exponents
-$(\\theta+1,1,-1,-\\theta-1)$ on the field generator. For a nonsplit
+$(\theta+1,1,-1,-\theta-1)$ on the field generator. For a nonsplit
 orbit take its digit on the order-$M$ generator in the quartic field,
-where $M=q+1\\pm\\theta$. If its trace is $c$, use $S(0,c^{\\theta/2})$
+where $M=q+1\pm\theta$. If its trace is $c$, use $S(0,c^{\theta/2})$
 times the antidiagonal permutation.
 
 For [the small Ree group](ree-g2.md#root-coordinates-and-table-labels)
@@ -600,13 +600,85 @@ use the seven-space below. The `natural.ree` data specify the product
 $J^j A(t) B(u) Z(v) w^k$, with the two bits `involution` and `longest`.
 The longest representative is the alternating antidiagonal starting
 at one. In the divided-power string the pinned maps for
-$\\mu,\\nu,\\delta,\\gamma$ are $-\\gamma_1,\\gamma_3,\\gamma_2,\\theta$
+$\mu,\nu,\delta,\gamma$ are $-\gamma_1,\gamma_3,\gamma_2,\theta$
 respectively, where the minus sign negates the parameter.
 Use the selected torus lattice point for the semisimple spectrum.
-For trace $c$ solve $(-1)^j v^{2d}=c+1$, $d=\\sqrt{q/3}$, taking the
+For trace $c$ solve $(-1)^j v^{2d}=c+1$, $d=\sqrt{q/3}$, taking the
 $(q+1)/4$ power followed by the $3d$ power. The two constructors
 check the entire nonsplit characteristic polynomial. Conjugate
 cyclic generators in an external table must use the same dual pairing.
+
+**Large Ree and Tits groups.** Use the same 26-dimensional integral
+model as split F₄ at two. In the notation of [Himstedt–Huang,
+§§2–3](https://doi.org/10.1112/S1461157000000012), $Q=2^{2m+1}$,
+$t=2^m$, and the paper's positive root $r_i$ has index $i-1$.
+The root group formulas for $\alpha_i$ already include the correction
+term where the two roots do not commute. The chosen field point
+determines the whole torus spectrum. `natural.reeSemisimple` is its
+rational root word and `natural.f4` gives the commuting unipotent
+word with any field and conjugator needed for descent.
+
+Write $L=n_0 n_3$ and $S=n_1 n_2 n_1 n_2$ for the two relative
+reflections. On the regular locus use
+$\alpha_3(a)L\alpha_2(b)S$. Its first two exterior traces are
+$a^t,1+a+b$, giving both parameters directly. These give the other
+two fundamental characters by the exceptional isogeny. On a singular
+locus use $\alpha_2(k)S$ for a Suzuki centralizer, $\alpha_3(k)L$
+for SL₂ or SU₃, with $k$ the $t$-th power of the first trace.
+Check all 26 coefficients of the monic characteristic polynomial
+and the odd period. The commuting rank-one choices are $\alpha_{10}(1)$
+for a transvection and $\alpha_{12}(1)$ for a Suzuki involution.
+Multiply $\alpha_5(1)$ by that involution for the positive Suzuki
+mark and use $\alpha_5(1)$ alone for the negative one.
+
+For $P_6,P_{12}^\pm$ compute over the cubic field with an extra
+root of $Z^2+Z+1$ or $Z^4+Z+1$, respectively. The cubic field has odd
+absolute degree, so both polynomials remain irreducible. For an order
+$N$ take the first nonzero element in cubic-field digit order whose
+projection by the exponent $(Q^d-1)/N$ has exact order $N$ in the
+degree $d=6,12$ field. Use this one generator for all weights.
+The splitting field need not fit a single integer.
+
+At the unique order-three parameter choose $z$ of order three from
+the quadratic field generator. On node 0 take eigenvectors $(z,1)$,
+$(z^2,1)$ and on node 3 take their $t$-th powers. The new Frobenius
+is $n_0 F$. On the short A₂ factor it returns with the unitary
+involution. Use the roots $(8,10)$ for $t\equiv1\bmod3$ and $(12,6)$
+otherwise in the paper's indexing. This order fixes the sign of the
+central scalar. With $v$ the quadratic generator to power $j$, take
+short coordinates $v,v^Q,zv^{Q+1}$ and their returning long partners.
+The determinant correction to $\operatorname{diag}(v,1,v^{-Q})$
+has Lang scalar $v^{-(Q^2-1)/3}=z^{-j}$, giving the ambient mark $j$
+in the [cubic formula](../papers/exceptional/ree-f4/mixed.tex).
+
+The pure words follow [Table B.8](https://arxiv.org/abs/1003.1337).
+For the three-cycle in $F_4(a_3)$ take the first missing value of
+$x^{2t-1}+x^{t-1}$, or one at $Q=2$. Two registrations need care.
+
+- For the two nonreal $F_4(a_2)$ columns multiply
+  $\alpha_2(1)\alpha_4(1)\alpha_5(1)$ by $\alpha_8(\delta)$.
+  On the adjacent flags the Suzuki coordinate has sign
+  $-(-1)^{\operatorname{Tr}(x^{2t+1}+x+\delta)}$. In a self-dual
+  normal basis over the binary field the quadratic term is a single
+  cycle, since $\gcd(m+1,2m+1)=1$. The sign sum at zero is
+  $-2\operatorname{Re}(1+i)^{2m+1}$ by the two-state transfer matrix
+  with rows $(1,1),(-1,1)$. Choose the positive sum for `F4(a2)_(1)`
+  and the negative one for `F4(a2)_(121)`. This uses the signed
+  Suzuki induction in the selected field.
+- In order of increasing regular Lang step, the words over two
+  have Table B.8 subscripts $16,15,18,17$. The test solves the
+  Lang equation in the positive radical and checks each transition
+  by conjugation inside the Borel. Extension to $Q$ multiplies
+  the step by $2m+1$ modulo four.
+
+The [Tits restriction](../papers/exceptional/ree-f4/boundary.tex)
+has five split positions. The full-group construction chooses the
+positive lift, using its inverse for the paired order-sixteen class.
+Conjugation by $\alpha_5(1)$ selects the negative lift. Independent
+checks at two use the 4,096 elements of the Borel and all 8,775
+flags to count unipotent centralizers and their intersections with
+the derived subgroup. Other registrations of the positive lifts must
+transport the corresponding character differences as well.
 
 **Natural G₂ and F₄ models.** The weight and root-string conventions
 follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).

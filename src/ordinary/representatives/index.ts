@@ -10,7 +10,8 @@ import { planeRepresentative } from './Plane.js';
 import { polarLift } from './Polar.js';
 import { oddRepresentative } from './Odd.js';
 import { reciprocalRepresentative } from './Reciprocal.js';
-import { exceptionalRepresentative } from './Exceptional.js';
+import { largeReeRepresentative } from './ree-f4/Index.js';
+import { exceptionalRepresentative, models } from './Exceptional.js';
 import { trialityRepresentative } from './Triality.js';
 import { torusRepresentative } from './Torus.js';
 import { smallReeRepresentative } from './SmallRee.js';
@@ -70,6 +71,9 @@ export function ordinaryClassRepresentative(
     throw new RangeError('Select a class family');
   }
   const q = safeNumber(integer(fieldSize));
+  if (s.group.kind === 'ree-f4' || s.group.kind === 'tits') {
+    return largeReeRepresentative(models.f4, f, q, choose(s, id, q, options));
+  }
   if (s.group.kind === 'suzuki') {
     return suzukiRepresentative(f, q, choose(s, id, q, options));
   }

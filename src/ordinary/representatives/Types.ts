@@ -131,6 +131,9 @@ export interface OrdinaryMatrixRepresentative {
     /** Positive root coordinates when a simple word at one is insufficient. */
     readonly g2?: OrdinaryG2Chart;
     readonly f4?: OrdinaryF4Chart;
+    /** A rational product for the semisimple factor on ²F₄ and its derived subgroup at two.
+     * The unipotent factor is recorded independently in f4. */
+    readonly reeSemisimple?: readonly OrdinaryF4Root[];
     /** Small Ree word J^j A(t) B(u) Z(v) w^k in the pinned G₂ model. */
     readonly ree?: {
       readonly involution: boolean;

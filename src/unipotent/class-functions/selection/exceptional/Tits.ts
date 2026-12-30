@@ -49,6 +49,8 @@ export function tits(group: Extract<OrdinaryGroup, { kind: 'tits' }>): OrdinaryC
     catalog ??= reeF4Boundary().tits;
     for (const native of catalog.classes) {
       const full = parent(native.full);
+      const { type, factor, coordinates } = native.full.family.domain;
+      const ree = { type, factor, turns: coordinates(2, native.full.residues).map(String) };
       const marks = [];
       if (native.lift !== 0) {
         marks.push({ kind: 'tits-lift' as const, sign: native.lift });
@@ -59,7 +61,7 @@ export function tits(group: Extract<OrdinaryGroup, { kind: 'tits' }>): OrdinaryC
         native,
         series: 'Tits',
         label: full.type + '.' + full.label,
-        domain: { kind: 'tits', parents: [full] },
+        domain: { kind: 'tits', parents: [full], ree },
         marks,
         centralizerOrder: polynomial(LaurentPolynomial.of(native.centralizerOrder)),
       };
