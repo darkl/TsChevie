@@ -285,6 +285,13 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
+The constructions below describe the supported models. Even-dimensional
+orthogonal spaces in characteristic two (except planes), higher Spin
+lifts outside the bijective cases below, triality, Suzuki, Ree, Tits
+and E-series matrices have no constructor. The exceptional G₂ and F₄
+constructors cover the specified split classes only. Parameter selection
+and label parsing are independent of matrix availability.
+
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
 $f$ represents the field $K[z]/f$ over the preceding field $K$.
@@ -297,6 +304,33 @@ the full multiplicative order and compatibility on intermediate fields
 over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
+
+**Rational tori.** In the input basis write the point as
+$t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the
+orbit of each basis weight under right multiplication by $F$,
+skipping those already encountered up to sign. For an orbit of length
+$d$ starting at $i$, act by multiplication by the element with turn
+$t_i$ on the prescribed power basis over the field of order $q^d$.
+These weights determine the original point. The `torus` record gives
+the turns, starting slots and orbit lengths. `primary` records the
+actual degree and multiplicity after specialization. A trivial torus
+uses the empty matrix with determinant one.
+
+**Orthogonal planes.** Use the [plane catalog sections](orthogonal-plane.md#characters-and-class-digits)
+for invariant and outer digits. The split algebra acts diagonally and
+the nonsplit algebra acts by multiplication. Spin and GSpin here act
+faithfully by their even Clifford units. The rotation generator is
+$(g,g^{-1})$ in split coordinates and $z^{q-1}$ for the compatible
+quadratic generator $z$ of norm $g$ in the nonsplit case. Use squares
+for Ω and the scalar quotient specified by the selected model. A full
+rational projective class lifts the exponent $a$ by $(g^a,1)$ or $z^a$.
+
+Outer lifts multiply the unit matrix by coordinate exchange or field
+conjugation on the right. They square to the multiplier. In characteristic
+two the semisimple factor is its unique scalar square root. On the
+nonsplit plane the second basis vector is $z^{(q+1)/2}$ for odd fields
+and $z/(z+z^q)$ at two. The latter yields the trace-one norm form
+$x^2+xy+d y^2$ where $d$ is the norm of that basis vector.
 
 **Reciprocal orbits.** The symplectic form has upper-right block $w_n$
 and lower-left block $-w_n$. In odd characteristic SO uses $w_{2n+1}$, following

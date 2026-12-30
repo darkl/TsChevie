@@ -52,6 +52,11 @@ export interface OrdinaryMatrixRepresentative {
   /** Upper triangular Q with value x^T Q x, including the radical line. */
   readonly quadratic?: Matrix;
   readonly primary: readonly OrdinaryPrimaryBlock[];
+  /** Coordinate turns and leading coordinate of each ambient weight orbit. */
+  readonly torus?: {
+    readonly turns: readonly string[];
+    readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
+  };
   /** Natural model in fundamental weight coordinates. The word lists zero-based
    * simple roots for the positive root elements x_i(1), in product order. */
   readonly natural?: {

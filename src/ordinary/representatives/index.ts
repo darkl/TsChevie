@@ -3,10 +3,12 @@ import { vectorGroup } from '../../unipotent/class-functions/selection/spin/Fram
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
 import { evenRepresentative } from './Even.js';
+import { planeRepresentative } from './Plane.js';
 import { polarLift } from './Polar.js';
 import { oddRepresentative } from './Odd.js';
 import { reciprocalRepresentative } from './Reciprocal.js';
 import { exceptionalRepresentative } from './Exceptional.js';
+import { torusRepresentative } from './Torus.js';
 import { typeARepresentative } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryRepresentativeRequest } from './Types.js';
 
@@ -73,6 +75,12 @@ export function ordinaryClassRepresentative(
     s.group.kind === 'pgsp'
   ) {
     return reciprocalRepresentative(s.group, f, q, choose(s, id, q, options));
+  }
+  if (s.group.kind === 'torus') {
+    return torusRepresentative(s.group.frobenius, q, choose(s, id, q, options));
+  }
+  if (s.group.kind === 'plane') {
+    return planeRepresentative(s.group, f, q, choose(s, id, q, options));
   }
   const g = s.group;
   if (
