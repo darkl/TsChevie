@@ -1,3 +1,4 @@
+import { cyclicModel } from '../CyclicPoints.js';
 import { reeG2Catalog, type ReeG2ClassFamily } from '../../irreducible/ree-g2/Catalog.js';
 import type { ReeG2ClassMark } from '../../irreducible/ree-g2/Marks.js';
 import { polynomial } from '../Exact.js';
@@ -31,6 +32,7 @@ export function reeG2(group: OrdinaryReeField) {
       }
     }
     return {
+      model: cyclicModel(prefix === 'k', d),
       series: d?.name ?? group.kind,
       inputs: residues(d ?? { moduli: [] }, prefix),
       multiplicity: polynomial(entry.multiplicity),

@@ -296,6 +296,15 @@ export function selector<R, C>(
     },
     specialize(input: OrdinarySelection, point: OrdinaryPoint) {
       const { character, column, prepared } = pair(input);
+      if (
+        (point.characterChart !== undefined &&
+          (character.domain.kind !== 'smith' ||
+            point.characterChart !== (input.characterChart ?? 0))) ||
+        (point.classChart !== undefined &&
+          (column.domain.kind !== 'smith' || point.classChart !== (input.classChart ?? 0)))
+      ) {
+        throw new RangeError('Point and selection charts must agree');
+      }
       return exact(prepared.specialize(readPoint(point, character, column)));
     },
   };

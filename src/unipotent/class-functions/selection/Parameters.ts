@@ -57,6 +57,7 @@ export interface OrdinaryDeterminantParameters {
 /** The native chart is retained for families without an independent cyclic parametrization. */
 export type OrdinaryParameters =
   | OrdinaryDeterminantParameters
+  | { readonly kind: 'torus-orbits'; readonly coordinates: 'residues' | 'lattice' }
   | { readonly kind: 'smith-digits'; readonly domain: OrdinaryFamily['domain'] }
   | {
       readonly kind: 'native';
@@ -76,6 +77,8 @@ export type OrdinaryParameters =
 export interface OrdinaryParameterValues {
   readonly values: readonly (number | string)[];
   readonly root?: number;
+  /** Index of the chosen central component, before normalizer reduction. */
+  readonly chart?: number;
   readonly central?: OrdinaryCentralPoint;
 }
 
@@ -85,7 +88,7 @@ export interface OrdinaryFamilyPoint {
   readonly key: string;
   readonly parameters: OrdinaryParameterValues;
   readonly point: OrdinaryPoint;
-  /** Type A expanded turns, with the correcting scalar or the full scalar weight. */
+  /** Ambient turns, with the correcting scalar or the full scalar weight. */
   readonly expanded?: {
     readonly turns: readonly string[];
     readonly scalar?: string;
@@ -97,7 +100,7 @@ type Value = Omit<OrdinaryFamilyPoint, 'id' | 'key'>;
 export interface ParameterModel {
   describe(): OrdinaryParameters;
   points(q: bigint): Iterable<Value, void, undefined>;
-  fromPoint(point: NativePoint): Value;
+  fromPoint(point: NativePoint, chart?: number): Value;
   fromParameters(q: bigint, input: OrdinaryParameterValues): Value;
 }
 
@@ -148,7 +151,18 @@ export function parameterMethods(
     } else {
       parsed = readPoint(point, empty, family);
     }
-    return record(id, model.fromPoint(parsed));
+    let chart = point.classChart;
+    if (row) {
+      chart = point.characterChart;
+    }
+    if (
+      (row && point.classChart !== undefined) ||
+      (!row && point.characterChart !== undefined) ||
+      (chart !== undefined && family.domain.kind !== 'smith')
+    ) {
+      throw new RangeError('Unexpected chart on this side');
+    }
+    return record(id, model.fromPoint(parsed, chart));
   }
   return {
     family(id: string) {
@@ -162,7 +176,10 @@ export function parameterMethods(
     },
     fromPoint,
     fromParameters(id: string, size: number | string, input: OrdinaryParameterValues) {
-      const { model, q } = checked(id, size);
+      const { family, model, q } = checked(id, size);
+      if (input.chart !== undefined && family.domain.kind !== 'smith') {
+        throw new RangeError('Unexpected chart');
+      }
       return record(id, model.fromParameters(q, input));
     },
     points(id: string, size: number | string, page: OrdinaryPageRequest = {}) {

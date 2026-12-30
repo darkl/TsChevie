@@ -1,3 +1,4 @@
+import { cyclicModel } from '../CyclicPoints.js';
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import { ONE, LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import {
@@ -34,6 +35,7 @@ export function tits(group: Extract<OrdinaryGroup, { kind: 'tits' }>): OrdinaryC
       }
       yield {
         ...common,
+        model: cyclicModel(true),
         native,
         series: 'Tits',
         label: parents.map((p) => p.type + '.' + p.label).join(' / '),
@@ -53,6 +55,7 @@ export function tits(group: Extract<OrdinaryGroup, { kind: 'tits' }>): OrdinaryC
       }
       yield {
         ...common,
+        model: cyclicModel(false),
         native,
         series: 'Tits',
         label: full.type + '.' + full.label,

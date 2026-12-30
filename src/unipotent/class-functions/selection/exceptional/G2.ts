@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { splitG2Catalog } from '../../irreducible/g2/Catalog.js';
 import { polynomial } from '../Exact.js';
 import { chart, residues, rationalMatrix, torusCatalog } from '../Tori.js';
@@ -19,6 +20,7 @@ export function splitG2(group: Extract<OrdinaryGroup, { kind: 'g2' }>) {
         inputs: residues(d, prefix),
         multiplicity: polynomial(d.multiplicity),
         marks,
+        model: ambientModel(d),
         domain: {
           kind: 'root-torus',
           chart: chart(d),

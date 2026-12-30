@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { reeF4Catalog } from '../../irreducible/ree-f4/Catalog.js';
 import { reeOrbitActions } from '../../irreducible/ree-f4/Parameters.js';
 import { inField } from '../../irreducible/ree-f4/Tori.js';
@@ -30,6 +31,7 @@ export function reeF4(group: OrdinaryReeField) {
         inputs: residues(d, prefix),
         multiplicity: polynomial(d.multiplicity),
         marks,
+        model: ambientModel(d),
         domain: {
           kind: 'root-torus',
           chart: chart({

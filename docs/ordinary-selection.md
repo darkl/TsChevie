@@ -155,8 +155,15 @@ The older `specialize` convention of choosing the first compatible
 extension is unchanged.
 
 The point operations cover GL, GU, all determinant families, Sp, odd SO
-and rational tori. Torus parameters are Smith digits for the relation
-matrix on that side. For a `native` description use the original domain
+and rational tori, with Smith digits for the torus relation matrix on
+each side. On plane, Suzuki, Ree, Tits, G₂ and F₄ catalogs,
+`torus-orbits` uses the displayed residues or lattice coordinates.
+The normalizer acts in the original torus. For F₄ include `chart`
+when more than one Smith component is present. Canonicalization
+searches in chart order and then in reduced Smith digit order, so the
+returned chart may change. Keep the returned `classChart` or
+`characterChart` with the point and use it in the selection as well.
+The label parser and `ordinaryPair` do this automatically. For a `native` description use the original domain
 and evaluator. Unsupported point operations throw a RangeError.
 Paging bounds the number of results, though reaching a page may require
 searching many candidates.

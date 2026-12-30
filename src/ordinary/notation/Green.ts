@@ -127,7 +127,7 @@ export function matchGreen(
       const expected = marks(family);
       if (
         expected.size !== options.size ||
-        [...expected].some(([k, v]) => k !== 'r' && options.get(k) !== v)
+        [...expected].some(([k, v]) => !options.has(k) || (k !== 'r' && options.get(k) !== v))
       ) {
         continue;
       }

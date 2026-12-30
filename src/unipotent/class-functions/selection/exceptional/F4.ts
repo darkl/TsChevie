@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { splitF4OrdinaryCatalog } from '../../irreducible/f4/Ordinary.js';
 import type { F4JordanClass } from '../../irreducible/f4/Jordan.js';
 import type { OrdinaryGroup, OrdinaryMark } from '../Types.js';
@@ -35,6 +36,7 @@ export function splitF4(group: Extract<OrdinaryGroup, { kind: 'f4' }>) {
       return {
         ...base,
         marks,
+        model: ambientModel(d),
         domain: {
           ...base.domain,
           kind: 'smith',

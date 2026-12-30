@@ -294,6 +294,9 @@ export interface OrdinarySelection {
 
 /** Use decimal strings for large integers. Eigenvalues are turns n/d in the native compatible generator system. */
 export interface OrdinaryPoint {
+  /** Indices of the selected Smith charts. Use the same indices in the selection. */
+  readonly characterChart?: number;
+  readonly classChart?: number;
   readonly fieldSize: number | string;
   /** Central weight and point for triality or type A. Only type A has a scalar extension index. */
   readonly central?: OrdinaryCentralPoint;

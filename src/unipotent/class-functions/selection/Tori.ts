@@ -1,3 +1,4 @@
+import { cyclicModel } from './CyclicPoints.js';
 import type { TorusOrbitDomain } from '../irreducible/torus-families/Orbits.js';
 import type { NativePoint } from './Exact.js';
 import type { OrdinaryPageRequest } from './Types.js';
@@ -191,6 +192,7 @@ export function cyclicFamily(series: 'plane' | 'suzuki') {
   return function family({ domain: d }: { domain: TorusOrbitDomain }, prefix: string): Parameters {
     return {
       series,
+      model: cyclicModel(prefix === 'k', d),
       inputs: residues(d, prefix),
       multiplicity: polynomial(d.multiplicity),
       domain: {

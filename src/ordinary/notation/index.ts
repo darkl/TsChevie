@@ -148,8 +148,18 @@ export function formatOrdinaryLabel(
   let checked: OrdinaryFamilyPoint | undefined;
   if (point !== undefined) {
     checked = s.fromPoint(id, point);
+    if (chart !== undefined && chart !== checked.parameters.chart) {
+      throw new RangeError('Point and display charts must agree');
+    }
   }
-  return render(s, f, p, aliases(f, p, names), chartIndex(f, chart), checked);
+  return render(
+    s,
+    f,
+    p,
+    aliases(f, p, names),
+    chartIndex(f, checked?.parameters.chart ?? chart),
+    checked,
+  );
 }
 
 function separate(text: string) {
@@ -243,7 +253,7 @@ export function parseOrdinaryLabel(
     extension = index(take('e')),
     w = take('w'),
     t = take('t');
-  const chart = index(take('chart'));
+  let chart = index(take('chart'));
   let resolved: { family: OrdinaryFamily; args: readonly (string | undefined)[] | undefined };
   if (s.group.kind === 'gl' || s.group.kind === 'gu' || 'fieldIndex' in s.group) {
     resolved = matchGreen(s, side, body, options);
@@ -265,7 +275,11 @@ export function parseOrdinaryLabel(
     }
     names = aliases(family, parameters, args);
   } else {
-    point = s.fromParameters(family.id, q, coordinates(args, root, extension, w, t));
+    point = s.fromParameters(family.id, q, {
+      ...coordinates(args, root, extension, w, t),
+      ...(chart !== undefined && { chart }),
+    });
+    chart = point.parameters.chart;
     names = aliases(family, parameters);
   }
   return {
