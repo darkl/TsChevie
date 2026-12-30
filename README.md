@@ -73,7 +73,8 @@ uses cyclic left cells to recover rational matrices in the native basis.
 
 ## Find a character value
 
-Use [the symbolic selector](docs/ordinary-selection.md) to browse groups,
+Use the [UI consumer guide](docs/ordinary-ui.md) for compact labels, validated points
+and rational representatives. Use [the symbolic selector](docs/ordinary-selection.md) to browse groups,
 choose a row and a rational class, and obtain an exact expression before
 choosing a field size. The [ordinary character matrix](docs/ordinary-coverage.md)
 lists the inputs for each family. The [symbolic workflow](docs/coverage.md#select-a-row-and-class-before-choosing-the-field)

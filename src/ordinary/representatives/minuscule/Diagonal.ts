@@ -10,6 +10,29 @@ import { oddVector } from './OddVector.js';
 import { vectorWord } from './Orthogonal.js';
 import { localWord } from './Unipotent.js';
 
+// Cache only certified comparisons on the same coefficient field and
+// actual matrix. Two diagonal lifts and all scalar translates use it.
+const comparisons = new Map<string, 1 | -1>();
+
+/** A rank-one faithful IC system is constant on each ordinary
+ * component packet here. Its two rational structures have traces
+ * +1 and -1. If the matrix is prime-defined and [Fq:Fp] is even,
+ * restriction of Frobenius squares that trace, selecting the first
+ * lift. See the reference rows in e7/odd/Green.ts and the guide. */
+function primeFieldLift(b: Field, name: string, u: Matrix) {
+  if (!/^E7\(a[1-5]\)$/.test(name)) {
+    return false;
+  }
+  const p = b.data.characteristic;
+  let r = b.size,
+    degree = 0;
+  while (r > 1) {
+    r /= p;
+    degree++;
+  }
+  return degree % 2 === 0 && u.every((row) => row.every((x) => x < p));
+}
+
 /** Compare with induction of the regular (3A₁)″ local system.
  * Each regular projection has a unique fixed Borel over it.
  * Walk one gallery per fixed chamber, keeping only its path and
@@ -48,6 +71,9 @@ function orientation(
     }
     return c;
   }
+  if (primeFieldLift(b, name, u)) {
+    return 1;
+  }
   const table = oddE7Green(g),
     j = table.marks.findIndex((t) => t.label === label);
   const principal = table.torusOrders.findIndex((p) => p.evaluate(2).toBigInt() === 1n);
@@ -56,6 +82,11 @@ function orientation(
     throw new RangeError(
       'E7 diagonal comparison requires ' + count + ' fixed Borels (maxFixedBorels=' + limit + ')',
     );
+  }
+  const key = JSON.stringify([q, label, u]);
+  const checked = comparisons.get(key);
+  if (checked !== undefined) {
+    return checked;
   }
   const target = table.triples[0][j].evaluate(q).toBigInt();
   if (target === 0n) {
@@ -132,10 +163,12 @@ function orientation(
   if (BigInt(total) !== count || (BigInt(signed) !== target && -BigInt(signed) !== target)) {
     throw new Error('Wrong ordinary or signed Green value on ' + label);
   }
-  if (BigInt(signed) === target) {
-    return 1;
+  const sign = ([1, -1] as const)[Number(BigInt(signed) !== target)];
+  if (comparisons.size === 8) {
+    comparisons.delete(comparisons.keys().next().value!);
   }
-  return -1;
+  comparisons.set(key, sign);
+  return sign;
 }
 
 /** In a proper split Levi, specialize signed induction at one by

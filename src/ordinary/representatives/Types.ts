@@ -27,7 +27,9 @@ interface InducingSigns {
 
 /** Optional bound on work to distinguish a marked rational class. */
 export interface OrdinaryRepresentativeLimits {
-  /** Maximum fixed chambers for a signed E₇ diagonal comparison. Defaults to 100000. */
+  /** Maximum fixed chambers when an E₇ diagonal comparison needs traversal.
+   * Prime-field descent and proper-Levi comparisons avoid traversal.
+   * Defaults to 100000. */
   readonly maxFixedBorels?: number;
 }
 

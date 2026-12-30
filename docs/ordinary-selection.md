@@ -1,5 +1,7 @@
 # Selecting ordinary characters before choosing a field
 
+The [UI consumer guide](ordinary-ui.md) gives a compact workflow and support matrix.
+
 Use `ordinarySelectionGroups()` for the initial menu. Each choice has a
 usable group, a field condition and, for a variable size, a key, minimum
 and step. Replace the indicated size to select another rank or natural
@@ -875,7 +877,36 @@ is a unique fixed Levi flag. For D₅A₁ and D₆ this gives the
 factor 24 from the regular ambient signed rows at one. It is
 independent of the unipotent element.
 
-For the remaining distinguished supports sum the projection over
+For a distinguished orbit use the rank-one faithful IC reference
+constant on its entire ordinary component packet. In the zero-based
+F₄ row order of `oddE7Green.faithful` these references are
+
+| Orbit  | IC row |
+| ------ | -----: |
+| E₇(a₁) |      4 |
+| E₇(a₂) |     16 |
+| E₇(a₃) |      1 |
+| E₇(a₄) |     17 |
+| E₇(a₅) |     15 |
+
+After the Tate factor is removed, the reference has trace one on
+the first lift and minus one on the second. Its component character
+is trivial on the ordinary packet. If the actual pinned matrix is
+defined over the prime field and $q=p^{2e}$, restriction of Frobenius
+raises its trace to the power $2e$. It is therefore on the first
+lift over $q$, independently of which lift it defined over $p$.
+The constructor checks every matrix entry for membership in the
+embedded prime field. It then applies the rational adjoint diagonal
+only for the requested second lift. This avoids fixed-flag traversal
+on these matrices. In particular all five split distinguished
+references at nine and twenty-five take this path.
+
+This argument uses the stated rank-one IC references and their
+Frobenius normalization. It does not infer a rational lift from
+a geometric Jordan partition. A field-dependent nonsplit reference
+can require the comparison below even in a square field.
+
+For other distinguished references sum the projection over
 the fixed Borels. A regular projection has
 a unique fixed Borel in its Levi. Check the ordinary count and
 the signed sum against the two Green tables. If the sign must
@@ -884,7 +915,11 @@ the generator and all other simple roots to one. This gives
 `roots.translation = 1`. The scalar on the 56 is independent.
 
 The fifth argument to `ordinaryClassRepresentative` can set
-`{ maxFixedBorels }` for this comparison. The default is 100,000.
+`{ maxFixedBorels }` for this comparison. The default remains 100,000.
+The bound applies when traversal is required. Prime-field descent and
+the proper-Levi constructions can run with a zero traversal budget.
+Certified sums are cached for at most eight actual matrices, so the two
+diagonal lifts and central translates share their comparison.
 To use the default specialization with a different budget, pass
 `undefined` in fourth position. An over-budget class raises
 `RangeError` with the exact count before traversal. Time grows
@@ -899,11 +934,13 @@ A family may contain several specializations. The checks do not
 bound the splitting field needed for other points.
 
 In the odd simple and simply connected E₇ groups the traversal
-bound applies to the distinguished classes $E_7(a_i)$,
+bound can apply to the distinguished classes $E_7(a_i)$,
 $1\leq i\leq5$. At three the three $E_7(a_5)$ columns
 require 3,027,262, 1,051,294 and 338,872 fixed Borels. At
 five the two $E_7(a_4)$ columns already require 744,711 and
 650,961. The count is independent of the central translate.
+These are counts for traversal, including references for which the
+prime-field argument can avoid it.
 
 On the connected E₆ factor the 56 restricts to the 27, its
 contragredient and two fixed lines for the derived group. The `minuscule.levi` chart

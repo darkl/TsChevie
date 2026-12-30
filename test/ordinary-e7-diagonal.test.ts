@@ -63,7 +63,7 @@ for (const [q, isogeny] of [
           ) {
             continue;
           }
-          if (name === 'E7(a1)') {
+          if (name === 'E7(a1)' && q !== 9) {
             expect(() => matrix(s, f.id, q, undefined, { maxFixedBorels: q * 7 })).toThrow(/Borel/);
           }
           const points = s.points(f.id, q, { limit: 3 }).items;
