@@ -77,3 +77,38 @@ it('preserves local systems and scalar lifts in the odd E7 catalogue', async () 
   expect(seen.has('E7(a5):[123]')).toBe(true);
   expect(seen.has('E7:z3(2)')).toBe(true);
 }, 180000);
+it('translates the even E7 subsystem names and signed origins without losing previous links', async () => {
+  const s = await open({ kind: 'e7', characteristic: 2, qMod3: 2, isogeny: 'adjoint' });
+  const seen = new Set<string>();
+  let offset: number | null = 0;
+  while (offset !== null) {
+    const page = s.classes({ limit: 256, offset });
+    offset = page.nextOffset;
+    for (const f of page.items) {
+      if (f.domain.kind !== 'exceptional-centre' || f.domain.centralizerType !== 'E7') {
+        continue;
+      }
+      const name = format(s, f.id);
+      expect(name).not.toMatch(/ #[0-9]|:1$|:y/);
+      expect(parse(s, 'class', f.label).family.id).toBe(f.id);
+      expect(parse(s, 'class', name).family.id).toBe(f.id);
+      const p = s.points(f.id, 2).items[0];
+      expect(parse(s, 'class', format(s, f.id, { point: p.point })).point?.key).toBe(p.key);
+      seen.add(name);
+    }
+  }
+  expect(seen.size).toBe(72);
+  for (const name of [
+    'A0',
+    'A1',
+    'D4:+',
+    'D4:-',
+    'A6:-',
+    'E6(a3):+',
+    'E7(a4)',
+    'E7(a5):[123]',
+    'E7:z4(2)',
+  ]) {
+    expect(seen.has(name), name).toBe(true);
+  }
+}, 180000);

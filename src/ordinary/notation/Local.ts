@@ -8,6 +8,7 @@ import {
 } from '../../unipotent/class-functions/irreducible/e7/WeylLabels.js';
 import { labels as e8 } from '../../unipotent/class-functions/irreducible/e8/WeylLabels.js';
 import type { OrdinaryFamily, OrdinaryGroup } from '../index.js';
+import { evenE7Class } from './EvenE7.js';
 import { e6Class, e7Class } from '../ExceptionalClasses.js';
 import { weylReturn } from './WeylReturn.js';
 import { harishChandra } from './HarishChandra.js';
@@ -78,6 +79,8 @@ export function local(
           label = componentNames(label, group.qMod12 % 3 === 0);
         } else if (group.kind === 'e8' && 'qMod60' in group) {
           label = componentNames(label, group.qMod60 % 3 === 0);
+        } else if (group.kind === 'e7' || group.kind === 'e8') {
+          label = label.split(',').map(evenE7Class).join(',');
         }
       }
     }

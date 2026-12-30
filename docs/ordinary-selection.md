@@ -158,8 +158,14 @@ any extra pair-dependent geometric data.
   are `D4:+` and `D4:-` in characteristic two. Signs distinguish
   the two local-system columns in positive, negative order.
   The three S₃ classes on `D4(a1)` use `:1`, `:(12)` and `:(123)`.
-  In odd E₇ use `:[1]`, `:[12]`, `:[123]` for the corresponding
-  cycle types on `D4(a1)` and `E7(a5)`. In characteristic three
+  In E₇ use `:[1]`, `:[12]`, `:[123]` for the corresponding cycle
+  types on `D4(a1)` and `E7(a5)`. In characteristic two use
+  `D4:+` and `D4:-` for `D4:y85@0` and `D4:y85@1`, and
+  `E7:z4(j)` for the regular Lang exponent $j$. A paired support
+  without a signed origin uses `:+` for the identity component
+  and `:-` for the nonidentity component. Singleton labels omit
+  the component. For example, `D6(a1)+A1:1` becomes `E7(a4)`.
+  In characteristic three
   use `E6 reg(1)` on the second adjoint regular E₆ column and
   `E7:z3(1)` on the second regular column before diagonal splitting.
   The earlier numbered forms are accepted as input.
@@ -334,13 +340,20 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The exceptional constructors cover every class family of split G₂,
-split F₄, Suzuki, small and large Ree, and the Tits group, subject to
-the finite-field size limits below. E₆, ²E₆ and E₇ support semisimple classes in
-all four central forms and selected mixed classes as detailed below.
-E₈ has no matrix constructor.
-Parameter selection and label parsing are independent of matrix
-availability.
+The constructions use the following models, subject to the
+finite-field size bounds below. Parameter selection and label
+parsing are independent of matrix availability.
+
+| Family                                                             | Construction and coverage                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                                                   |
+| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                                                        |
+| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                                                   |
+| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                                                         |
+| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                                                 |
+| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                                              |
+| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, cubic marks and D₄ through D₆ in characteristic two, and connected E₆ Levi factors in E₇. Additional odd orthogonal factors, component choices and unfactored Weyl returns can be unavailable. |
+| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                                              |
 
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
@@ -353,7 +366,9 @@ order with the prescribed norm of the generator. The algorithm checks
 the full multiplicative order. Towers built for several primary factors
 also check compatibility on intermediate fields over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
-or large fields can therefore be expensive or out of range.
+or large fields can therefore be expensive or out of range. The
+E₆ and E₇ trace calculation searches through splitting degree 30
+over the entry field.
 
 **E₆ and E₇.** Use the [Cass–Gu–Zelingher weight order](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/weyl-representations.ts#L40-L123)
 and [simple SL₂ blocks](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L197-L239).
@@ -543,12 +558,32 @@ $\operatorname{diag}(1,-d)$, taking $d=1$ or a nonsquare. The
 isotropic lines give the ordinary component sign. At three the
 three marks on both E₆ and E₇ use the inverse-stable origin and
 powers of the unipotent itself. These charts cover the pure
-unipotent classes of the adjoint and regular forms. On the derived
-forms a split diagonal pair needs an additional comparison.
+unipotent classes of the adjoint and regular forms.
 
-In a connected E₆
-centralizer the 56 restricts to the 27, its contragredient and two
-fixed lines for the derived group. The `minuscule.levi` chart
+On the simple and simply connected forms the signed 3A₁
+projection distinguishes the diagonal lifts. Its value in the
+standard Borel is the quadratic character of the product of
+simple-root coordinates 2, 5 and 7 in one-based numbering.
+This suffices on the inducing class `3A1''` and on the regular
+class. For an upper unipotent on another split support, sum
+the projection over the fixed Borels. A regular projection has
+a unique fixed Borel in its Levi. Check the ordinary count and
+the signed sum against the two Green tables. If the sign must
+change, conjugate by the adjoint torus element taking $α_2$ to
+the generator and all other simple roots to one. This gives
+`roots.translation = 1`. The scalar on the 56 is independent.
+
+The fifth argument to `ordinaryClassRepresentative` can set
+`{ maxFixedBorels }` for this comparison. The default is 100,000.
+To use the default specialization with a different budget, pass
+`undefined` in fourth position. An over-budget class raises
+`RangeError` with the exact count before traversal. Time grows
+at least linearly in that count, which can exceed the safe-integer
+range even at three. The two split diagonal lifts of D₄(a₁)+A₁
+remain unsupported.
+
+In a connected E₆ centralizer the 56 restricts to the 27, its
+contragredient and two fixed lines for the derived group. The `minuscule.levi` chart
 records the matrix on the 27, the embedded nodes, their
 parameters and the common conjugator. The coefficients on every
 weight string must intertwine the indicated simple arrows. This

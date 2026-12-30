@@ -4,6 +4,7 @@ import { modularInverse } from '../../../algebra/Rational.js';
 import { orthogonal } from './Orthogonal.js';
 import { levi } from './Levi.js';
 import { mixed } from './Mixed.js';
+import { diagonal } from './Diagonal.js';
 import { localWord } from './Unipotent.js';
 import { localPower } from './Local.js';
 import { fields } from '../Field.js';
@@ -20,6 +21,7 @@ export function exceptionalE(
   f: OrdinaryFamily,
   q: number,
   point: OrdinaryFamilyPoint,
+  maxFixedBorels: number,
 ): OrdinaryMatrixRepresentative {
   const m = minuscule(([6, 7] as const)[Number(g.kind === 'e7')]);
   const t = lift(m, g, f, q, point);
@@ -42,7 +44,7 @@ export function exceptionalE(
     unipotent = identity(n);
   let product;
   if (split) {
-    product = localWord(m, g, f, b, q);
+    product = diagonal(m, g, f, b, q, maxFixedBorels) ?? localWord(m, g, f, b, q);
   }
   let descended, restriction, fork;
   if (local === undefined && product === undefined) {

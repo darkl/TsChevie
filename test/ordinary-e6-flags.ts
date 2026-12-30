@@ -6,7 +6,12 @@ import type { Matrix } from '../src/ordinary/representatives/Matrix.js';
 /** Independent fixed Borel count. For each relative Weyl element
  * use its lexicographically first reduced gallery from the base
  * chamber. Its intermediate chambers are forced by the endpoint. */
-export function fixedBorels(q: number, form: 'split' | 'twisted', u: Matrix) {
+export function fixedBorels(
+  q: number,
+  form: 'split' | 'twisted',
+  u: Matrix,
+  onChamber?: (a: Matrix) => void,
+) {
   const twisted = form === 'twisted',
     m = minuscule(u.length === 27 ? 6 : 7),
     W = m.datum;
@@ -38,6 +43,7 @@ export function fixedBorels(q: number, form: 'split' | 'twisted', u: Matrix) {
     }
   }
   function visit(w: readonly number[], a: Matrix) {
+    onChamber?.(a);
     let count = 1;
     for (const orbit of axes) {
       const i = orbit[0],

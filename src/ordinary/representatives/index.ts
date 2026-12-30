@@ -18,7 +18,11 @@ import { torusRepresentative } from './Torus.js';
 import { smallReeRepresentative } from './SmallRee.js';
 import { suzukiRepresentative } from './Suzuki.js';
 import { typeARepresentative } from './TypeA.js';
-import type { OrdinaryMatrixRepresentative, OrdinaryRepresentativeRequest } from './Types.js';
+import type {
+  OrdinaryMatrixRepresentative,
+  OrdinaryRepresentativeRequest,
+  OrdinaryRepresentativeLimits,
+} from './Types.js';
 
 export type { OrdinaryMatrixField } from './Field.js';
 export type * from './Types.js';
@@ -66,6 +70,7 @@ export function ordinaryClassRepresentative(
   id: string,
   fieldSize: number | string,
   options?: OrdinaryRepresentativeRequest,
+  limits: OrdinaryRepresentativeLimits = {},
 ): OrdinaryMatrixRepresentative {
   const f = s.family(id);
   if (f.side !== 'class') {
@@ -165,7 +170,11 @@ export function ordinaryClassRepresentative(
     return spinRepresentative(g, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'e6' || s.group.kind === 'e7') {
-    return exceptionalE(s.group, f, q, choose(s, id, q, options));
+    const limit = limits.maxFixedBorels ?? 100000;
+    if (!Number.isSafeInteger(limit) || limit < 0) {
+      throw new RangeError('Use a nonnegative safe integer for maxFixedBorels');
+    }
+    return exceptionalE(s.group, f, q, choose(s, id, q, options), limit);
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));

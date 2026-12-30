@@ -7,6 +7,12 @@ import type {
 import type { OrdinaryMatrixField } from './Field.js';
 import type { Matrix } from './Matrix.js';
 
+/** Optional bound on work to distinguish a marked rational class. */
+export interface OrdinaryRepresentativeLimits {
+  /** Maximum fixed chambers for a signed E₇ diagonal comparison. Defaults to 100000. */
+  readonly maxFixedBorels?: number;
+}
+
 /** Choose a point by exactly one of these methods. Omit the request for the first canonical point. */
 export type OrdinaryRepresentativeRequest =
   | { readonly point: OrdinaryPoint }
