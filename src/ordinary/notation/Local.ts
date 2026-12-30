@@ -8,6 +8,8 @@ import {
 } from '../../unipotent/class-functions/irreducible/e7/WeylLabels.js';
 import { labels as e8 } from '../../unipotent/class-functions/irreducible/e8/WeylLabels.js';
 import type { OrdinaryFamily, OrdinaryGroup } from '../index.js';
+import { harishChandra } from './HarishChandra.js';
+import { largeRee, titsParent } from './LargeRee.js';
 import { mark, sign, type OrdinaryLabelNode as Node } from './Nodes.js';
 
 /** The principal part of each local E-series is in its reflection-table order. */
@@ -26,7 +28,7 @@ function weylLabel(type: string, index: number): string | undefined {
 
 /** A Jordan label has a rational centralizer, a return and a local
  * unipotent label. Central lifts are independent of the local label. */
-export function local(group: OrdinaryGroup, f: OrdinaryFamily): Node[] {
+export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean = false): Node[] {
   const d = f.domain;
   let label = f.label,
     centralizer: string | undefined,
@@ -37,10 +39,14 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily): Node[] {
     centralizer = d.centralizerType;
     label = label.replace(/\)#([01])(?=$|,)/g, ')fork($1)');
     if (f.side === 'character') {
-      label = label.replace(
-        /χ([1-9]\d*)/g,
-        (original: string, n: string) => weylLabel(d.centralizerType, Number(n) - 1) ?? original,
-      );
+      label = label.replace(/χ([1-9]\d*)/g, (original: string, n: string) => {
+        const slot = Number(n);
+        const principal = weylLabel(d.centralizerType, slot - 1);
+        if (principal !== undefined || previous) {
+          return principal ?? original;
+        }
+        return harishChandra(d.centralizerType, slot) ?? original;
+      });
     }
     if (centralizer.toLowerCase() === group.kind) {
       centralizer = undefined;
@@ -71,7 +77,15 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily): Node[] {
       torus = 'F(' + d.orbit.twist.join() + ')';
     }
   } else if (d.kind === 'tits') {
-    label = d.parents.map((x) => x.type + '.' + x.label + '(' + x.residues.join() + ')').join('/');
+    if (previous) {
+      label = d.parents
+        .map((x) => x.type + '.' + x.label + '(' + x.residues.join() + ')')
+        .join('/');
+    } else {
+      label = d.parents.map(titsParent).join('/');
+    }
+  } else if (!previous && d.kind === 'root-torus' && d.ree !== undefined) {
+    ({ label, centralizer } = largeRee(d.ree.type, label));
   } else if (
     f.series !== group.kind &&
     f.series !== f.label &&
@@ -94,6 +108,10 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily): Node[] {
         nodes.push(mark('z' + m.order, m.exponent));
         break;
       case 'suzuki':
+        if (previous || group.kind !== 'ree-f4') {
+          nodes.push(mark(m.kind, sign(m.sign)));
+        }
+        break;
       case 'tits-constituent':
       case 'tits-lift':
       case 'split-flag':

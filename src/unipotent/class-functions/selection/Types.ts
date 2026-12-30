@@ -1,3 +1,4 @@
+import type { ReeF4Type, ReeF4Factor } from '../irreducible/ree-f4/Strata.js';
 import type { OrdinaryReduction } from './Reduction.js';
 import type {
   OrdinaryParameters,
@@ -218,6 +219,8 @@ export type OrdinaryDomain =
     }
   | {
       readonly kind: 'root-torus';
+      /** Himstedt–Huang type and semisimple factor of the connected centralizer of a large Ree parameter. */
+      readonly ree?: { readonly type: ReeF4Type; readonly factor: ReeF4Factor };
       readonly chart: OrdinaryChart;
       readonly exclusions: OrdinaryRationalMatrix;
       readonly actions: readonly OrdinaryRationalMatrix[];

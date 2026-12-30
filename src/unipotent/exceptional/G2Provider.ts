@@ -2,6 +2,7 @@
 // and src/tbl/weylg2.jl, credited there to Meinolf Geck and Jean Michel.
 // The S3 Fourier matrix follows src/Families.jl.
 // Copyright (c) 2025 Jean Michel and contributors (MIT); see LICENSES/Chevie.jl.txt.
+import { g2WeylCharacterNames } from './PrincipalLabels.js';
 import { LaurentPolynomial, ONE, ZERO, q } from '../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../../algebra/Matrix.js';
@@ -213,12 +214,7 @@ export class G2UnipotentFamily extends RationalValueProvider implements Unipoten
 }
 
 export const unipotentRowNames = Object.freeze([
-  'phi1,0',
-  'phi1,6',
-  "phi1,3'",
-  "phi1,3''",
-  'phi2,1',
-  'phi2,2',
+  ...g2WeylCharacterNames,
   'G2[-1]',
   'G2[1]',
   'G2[zeta3]',

@@ -36,6 +36,20 @@ function dictionary(s: Selector, side: OrdinaryFamily['side']) {
       if (!ids.has(key)) {
         ids.set(key, f.id);
         names.set(f.id, name);
+        // Older URLs carry numbered local rows and the full Ree type.
+        // These aliases are disjoint from the new names and provider IDs.
+        if (
+          s.group.kind === 'ree-f4' ||
+          s.group.kind === 'tits' ||
+          (f.side === 'character' &&
+            f.label.includes('χ') &&
+            (s.group.kind === 'e6' || s.group.kind === 'e7' || s.group.kind === 'e8'))
+        ) {
+          const previous = local(s.group, f, true).map(atom).join(' ');
+          if (previous !== name && !ids.has(previous)) {
+            ids.set(previous, f.id);
+          }
+        }
       } else {
         // Some provider frames have no public mathematical discriminator yet.
         names.set(f.id, f.series + '/' + f.label + ' #' + s.familyIndex(f.id));

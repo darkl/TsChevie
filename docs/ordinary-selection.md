@@ -142,10 +142,31 @@ any extra pair-dependent geometric data.
   the local node's `embedding`. Use `chart=1` for a particular chart.
   A principal E-series row `phi28,8` identifies a Weyl character of
   degree 28 and first fake degree 8. For example this is the third
-  principal row of E₈, with `A0:1` the identity column. Other local
-  labels retain provider numbering where no named Springer or Lusztig
-  label is available. Independent central and component marks follow
-  the name.
+  principal row of E₈, with `A0:1` the identity column.
+- The remaining E-series rows use their ordinary Harish-Chandra labels.
+  On E₆ (including a twisted factor) use the common split numbering
+  of [the E₆ paper](../papers/exceptional/e6-adjoint-even/coordinates.tex),
+  e.g. `D4[r]` or `E6[zeta3]`. The relative character on the D₄ series
+  is a signed bipartition on E₇, e.g. `D4[11|1]`, and a Weyl character
+  on E₈, e.g. `D4[phi1,0]`. Write `E6[zeta3].eps` for the relative
+  sign of A₁ and `E6[zeta3].phi2,1` for the relative reflection
+  character of G₂. Here `zetaN` means $\exp(2\pi i/N)$. The two E₇
+  cuspidals `E7[i]` and `E7[-i]` suppress the common $\sqrt q$ factor.
+  `E8^2[1]` distinguishes the second cuspidal with eigenvalue one.
+  The [E₇](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl#L2991-L3006)
+  and [E₈](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle8.jl#L3104-L3138)
+  lists specify the relative orders. These names apply equally in
+  products. Earlier local `χN` names remain valid input.
+- On [large Ree groups](ree-f4.md#torus-coordinates-and-phases) a pure
+  label such as `F4(a3)_(21)` needs no ambient prefix. Use `T(P1^2)`
+  for a split torus, `Sz[P4+].+ {x1}` for the positive Suzuki mark
+  with centre of order $Q+1+\sqrt{2Q}$ and `SU3.regular z3(1)` for
+  a nonreal cubic mark. `Pn` denotes the cyclotomic polynomial at $Q$.
+  With $r=\sqrt{2Q}$, `P4±` denotes $Q+1\pm r$ and `P12±` denotes
+  $Q^2+Q+1\pm r(Q+1)$. For Tits restrictions join parents by `/`
+  and retain nonempty starts and Clifford signs, e.g.
+  `T(P12+)(1) tits-lift(-)`. Earlier numbered Ree spellings remain
+  valid input. Central and component marks follow the local name.
 - `ordinaryLabelNodes(s,id)` and a parsed label's `nodes` expose the
   typed atoms behind the spelling. Orbit slots are zero-based. Braces
   assign the remaining aliases or digits in independent parameter

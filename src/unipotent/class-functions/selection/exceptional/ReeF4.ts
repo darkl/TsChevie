@@ -34,6 +34,7 @@ export function reeF4(group: OrdinaryReeField) {
         model: ambientModel(d),
         domain: {
           kind: 'root-torus',
+          ree: { type: d.type, factor: d.factor },
           chart: chart({
             numerator: first.numerator.map((row) => row.map(inField)),
             denominator: inField(first.denominator),
