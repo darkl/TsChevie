@@ -6,6 +6,7 @@ import type { Module } from './Module.js';
 import type { Group, lift } from './Lift.js';
 import { factors, marked } from './Local.js';
 import { action, arrows, type Factor } from './Roots.js';
+import { cubicMark, conjugation } from './CubicMark.js';
 import { plan } from './DescentPlan.js';
 import { frame } from './Frame.js';
 
@@ -115,10 +116,11 @@ export function mixed(
   t: ReturnType<typeof lift>,
 ) {
   const d = f.domain;
+  const cubic = cubicMark(f);
   if (
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
-    marked(g, f) ||
+    (marked(g, f) && (cubic === undefined || g.characteristic !== 2)) ||
     !/^A[1-7](\+A[1-7])*$/.test(d.centralizerType)
   ) {
     return undefined;
@@ -135,10 +137,14 @@ export function mixed(
   }
   const { E, H, descend, pin } = frame(m, q, b, p);
   const words: Factor[] = [];
+  let shift: ((r: number) => number) | undefined;
+  if (cubic !== undefined) {
+    shift = conjugation(m, t, E, q, p.target, cubic);
+  }
   for (const [i, { cycle, reversed }] of partsList.entries()) {
     const nodes = cycle[0],
       length = cycle.length;
-    const parts = f.label.split(',')[i].split('').map(Number);
+    const parts = f.label.split('@')[0].split(',')[i].split('').map(Number);
     if (parts.reduce((s, x) => s + x, 0) !== nodes.length + 1) {
       throw new Error('Incorrect A partition');
     }
@@ -154,13 +160,25 @@ export function mixed(
       if (!factorsAt.has(orbit[0])) {
         const x = pin(orbit);
         for (const [k, r] of orbit.entries()) {
-          factorsAt.set(r, x[k]);
+          let value = x[k];
+          if (shift !== undefined) {
+            if (value !== 1) {
+              throw new Error('The cubic frame must be pinned');
+            }
+            value = shift(r);
+          }
+          factorsAt.set(r, value);
         }
       }
     }
     let u = identity(nodes.length + 1);
     if (reversed) {
-      u = unitary(E, q ** length, parts);
+      if (cubic !== undefined && parts.join('') === '33') {
+        const chain = unitary(E, q ** length, [3]);
+        u = direct([chain, chain]);
+      } else {
+        u = unitary(E, q ** length, parts);
+      }
     } else {
       let start = 0;
       for (const d of parts) {
@@ -191,6 +209,11 @@ export function mixed(
   return {
     semisimple,
     unipotent,
-    chart: { word: words, translation: 0, rotation: { field: E.data, conjugator: H } },
+    chart: {
+      word: words,
+      translation: 0,
+      ...(cubic !== undefined && { cubic }),
+      rotation: { field: E.data, conjugator: H },
+    },
   };
 }

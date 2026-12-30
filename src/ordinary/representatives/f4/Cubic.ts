@@ -54,7 +54,13 @@ function specialWord(E: Field, V: Matrix) {
  * descending the involution the Frobenius there is J F(g)^(-t) J^-1.
  * If F²(V)=VP² then V P F(V)^t is Hermitian. Identify this form with
  * J and normalize one column, which leaves its eigenline unchanged. */
-export function cubic(E: Field, q: number, reverse: boolean, dual?: number[]) {
+export function cubic(
+  E: Field,
+  q: number,
+  reverse: boolean,
+  dual?: number[],
+  pinned: boolean = false,
+) {
   const a = matrices(E),
     { mul, neg, pow, inverse } = E;
   const order = [0, 1, 2];
@@ -85,8 +91,14 @@ export function cubic(E: Field, q: number, reverse: boolean, dual?: number[]) {
     V = a.times(U.star(T), V);
   }
   const t = inverse(a.solve(V).determinant);
-  for (const row of V) {
-    row[0] = mul(row[0], t);
+  if (pinned) {
+    // In characteristic two a row correction preserves the exact
+    // cyclic permutation, also in the norm-one unitary case.
+    V[0] = V[0].map((x) => mul(x, t));
+  } else {
+    for (const row of V) {
+      row[0] = mul(row[0], t);
+    }
   }
   return specialWord(E, V);
 }

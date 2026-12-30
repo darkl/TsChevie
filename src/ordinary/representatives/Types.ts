@@ -139,6 +139,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly roots?: {
       readonly word: readonly { readonly root: number; readonly parameter: number }[];
       readonly translation: number;
+      /** Cocycle s^j z^(δk) already applied in this root word. */
+      readonly cubic?: { readonly determinant: number; readonly translation: number };
       /** Optional field and conjugator for the word. In a mixed chart apply the same conjugator to the torus diagonal. */
       readonly rotation?: { readonly field: OrdinaryMatrixField; readonly conjugator: Matrix };
       readonly descent?: {

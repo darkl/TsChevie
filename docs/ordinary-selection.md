@@ -412,6 +412,28 @@ the weight diagonal and the root word over its indicated field.
 A Weyl return without this factorization or a component mark
 requiring an additional choice can still be unsupported.
 
+At two, use sign-free Weyl representatives on each cubic support.
+Choose trace-one columns on the quadratic switches and adjust a
+row of the cubic basis so that its column return is the actual
+permutation. The origin on each active block has simple
+coefficients one, with equal regular blocks on partition 33.
+This fixes the origin by opposition after inversion. See
+[the determinant comparison](e6-adjoint-even.md#rational-comparisons)
+and [the E₇ cubic component](e7-even.md#rational-marks).
+The optional `roots.cubic` records the two exponents already
+applied to the word. For determinant $j$ and translation $k$
+use the Lang cocycle $s^j z^{δk}$, with $k=0$ on E₇. If $x$ is
+the semisimple lift, $v/3$ is the central generator in E₆ and
+$τ$ the based Weyl return including the graph, the multiplier on
+a root $α$ of orbit length $d$ has turn
+
+$$
+\frac{\sum_{a=0}^{d-1} q^a (τ^{-a}α)(jx+δkv/3)}{q^d-1}.
+$$
+
+All pairings in the numerator are integral on the local diagram.
+This rule works on exchanged factors as well as fixed ones.
+
 For D₄ through D₆ in characteristic two, including a commuting A₁,
 `minuscule.orthogonal` records the rational label, vector matrix
 in a hyperbolic basis and the signed ambient root word. Read

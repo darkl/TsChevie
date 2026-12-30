@@ -90,6 +90,9 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
       throw new Error('Nonmonomial Lang return');
     }
     const weight = image.map((i, j) => C[i][j]);
+    if (E.data.characteristic === 2 && weight.some((x) => x !== 1)) {
+      throw new Error('Expected the sign-free Weyl lift');
+    }
     function coefficient(r: number) {
       const e = edges[r % N][0];
       let x = e.high,
@@ -142,6 +145,9 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
       const d = step.orbit.length,
         Q = q ** d;
       let z = pow(E.generator, (E.size - 1) / (Q * Q - 1));
+      if (E.data.characteristic === 2) {
+        z = mul(z, inverse(add(z, pow(z, Q))));
+      }
       const scales = pin(step.orbit);
       for (const [i, r] of step.orbit.entries()) {
         const u = scales[i];
@@ -153,7 +159,13 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
     } else if (step.kind === 'exchange') {
       const nodes = step.pair.map((r) => [r, step.before[r]]);
       const units = nodes.map(pin);
-      for (const { node, parameter, sign } of cubic(E, q * q, false)) {
+      for (const { node, parameter, sign } of cubic(
+        E,
+        q * q,
+        false,
+        undefined,
+        E.data.characteristic === 2,
+      )) {
         for (const [j, r] of nodes[node].entries()) {
           const c = pow(parameter, q ** j),
             u = units[node][j];
@@ -176,7 +188,13 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
       if (dual) {
         signs = pair.map((r, i) => mul(coefficient(r), pow(scales[i], q + 1)));
       }
-      for (const { node, parameter, sign } of cubic(E, q, dual, signs)) {
+      for (const { node, parameter, sign } of cubic(
+        E,
+        q,
+        dual,
+        signs,
+        E.data.characteristic === 2,
+      )) {
         const r = pair[node],
           u = scales[node];
         if (sign === 1) {
