@@ -9,6 +9,7 @@ import type {
   OrdinaryCentralPoint,
   OrdinaryGroup,
 } from '../index.js';
+import { assign, bind, template } from './Bindings.js';
 import { syntax, ordinaryLabelNodes } from './Syntax.js';
 import type { OrdinaryLabelNode } from './Nodes.js';
 export { ordinaryLabelNodes };
@@ -134,12 +135,12 @@ function render(
     if (legacy) {
       body = nativeName(f, s.familyIndex(f.id));
     }
-    const defaults = aliases(f, p);
-    const implicit =
-      point === undefined &&
-      args.every((x, i) => x === defaults[i] && body.split(/[^A-Za-z0-9]+/).includes(x));
-    if (args.length > 0 && (!implicit || legacy)) {
-      body += ' {' + args.join() + '}';
+    if (legacy || / #\d+$/.test(body)) {
+      if (args.length > 0) {
+        body += ' {' + args.join() + '}';
+      }
+    } else {
+      body = assign(body, aliases(f, p), args, point === undefined);
     }
   }
   if (chart !== undefined) {
@@ -211,10 +212,16 @@ function native(s: Selector, side: OrdinaryFamily['side'], body: string) {
     if (!short) {
       throw new RangeError('Expected a mathematical family label');
     }
-    const family = syntax(s, side).resolve(
-      short[1].replaceAll('ρ', 'rho').replaceAll('\\rho', 'rho'),
-    );
-    return { family, args: short[2]?.split(',').map((x) => x.trim()) };
+    const pattern = template(short[1]);
+    const index = syntax(s, side);
+    const family = index.resolve(pattern.name.replaceAll('ρ', 'rho').replaceAll('\\rho', 'rho'));
+    const rest = short[2]?.split(',').map((x) => x.trim());
+    if (pattern.values.length === 0) {
+      return { family, args: rest };
+    }
+    const variables = template(index.name(family.id)).values;
+    const defaults = aliases(family, s.parameters(family.id));
+    return { family, args: bind(defaults, variables, pattern.values, rest) };
   }
   const offset = Number(match[2]);
   let read = s.classes;

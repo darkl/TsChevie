@@ -117,7 +117,13 @@ any extra pair-dependent geometric data.
   represent reciprocal pairs with split or unitary return. On a row
   replace x by k. A suffix `e` or `o` on the degree fixes exponent
   parity. A four-set has two partitions separated by a bar and an
-  optional `~` before the sign for an exchanged return.
+  optional `~` before the sign for an exchanged return. Place variable
+  names or independent digits directly in the third entries. For
+  example, `rho (+1,[1],a) (-1,[1],b)` is a GSp₄ class with a split
+  pair and a unitary pair. A specialization is
+  `rho (+1,[1],1) (-1,[1],1) {0} q=5`. The remaining digit sets
+  the root exponent to zero. The corresponding orbit syntax on rows
+  allows names such as `+S(0|) (+1,[1],\theta) (-1,[1],b) omega`.
 - Fixed spaces use an unsigned degree and the actual eigenvalue, as in
   `(1,[4],-rho,+)`. A string of signs gives the rational components.
   A quadratic return uses `~rho`. The factors `O+`, `O-`, `d+` and
@@ -142,7 +148,9 @@ any extra pair-dependent geometric data.
   the name.
 - `ordinaryLabelNodes(s,id)` and a parsed label's `nodes` expose the
   typed atoms behind the spelling. Orbit slots are zero-based. Braces
-  assign aliases or fixed digits in independent parameter order. On
+  assign the remaining aliases or digits in independent parameter
+  order. A full assignment list is accepted when the signed slots keep
+  their default variable names. On
   non-Green families `{legacy:true}` requests the original
   `series/label #index` syntax. It is also used on collisions lacking
   a mathematical discriminator. The parser verifies both the index

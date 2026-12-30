@@ -3,6 +3,7 @@ import { blocks } from './Green.js';
 import { atom, type OrdinaryLabelNode } from './Nodes.js';
 import { classical } from './Classical.js';
 import { spin } from './Spin.js';
+import { template } from './Bindings.js';
 import { local } from './Local.js';
 
 /** Return a worker-safe syntax tree. Use the resolved parameters for
@@ -31,8 +32,9 @@ function dictionary(s: Selector, side: OrdinaryFamily['side']) {
     const page = read({ offset, limit: 16 });
     for (const f of page.items) {
       const name = ordinaryLabelNodes(s, f.id).map(atom).join(' ');
-      if (!ids.has(name)) {
-        ids.set(name, f.id);
+      const key = template(name).name;
+      if (!ids.has(key)) {
+        ids.set(key, f.id);
         names.set(f.id, name);
       } else {
         // Some provider frames have no public mathematical discriminator yet.

@@ -8,6 +8,8 @@ import { greenTable as standaloneGreen } from 'tschevie/green';
 import { HeckeAlgebra as standaloneAlgebra } from 'tschevie/hecke/algebra';
 import { ordinarySelectionGroups as groups } from 'tschevie/ordinary/groups';
 import { loadOrdinaryCharacterSelector } from 'tschevie/ordinary';
+import { parseOrdinaryLabel, formatOrdinaryLabel, ordinaryPair } from 'tschevie/ordinary/notation';
+import { ordinaryClassRepresentative } from 'tschevie/ordinary/representatives';
 assert.equal(api.greenTable, standaloneGreen);
 assert.equal(api.HeckeAlgebra, standaloneAlgebra);
 assert.equal(api.ordinarySelectionGroups, groups);
@@ -16,6 +18,29 @@ assert.deepEqual(
   (await loadOrdinaryCharacterSelector(linearGroup)).classes({ limit: 1 }),
   api.ordinaryCharacterSelector(linearGroup).classes({ limit: 1 }),
 );
+{
+  const s = await loadOrdinaryCharacterSelector({
+    kind: 'gsp',
+    rank: 2,
+    characteristic: 0,
+    qMod4: 1,
+  });
+  const c = parseOrdinaryLabel(s, 'class', '(1,[4],-rho,+) {1} q=5');
+  assert.ok(c.point);
+  assert.deepEqual(c.point.point.eigenvalues, { mu: '1/2', rho: '1/4' });
+  assert.equal(formatOrdinaryLabel(s, c.family.id), '(1,[4],-rho,+)');
+  const lift = ordinaryClassRepresentative(s, c.family.id, 5, { key: c.point.key });
+  assert.equal(lift.multiplier, 4);
+  assert.equal(lift.point.key, c.point.key);
+  const r = s.characters().items.find((x) => x.label === '(0 | ) +1[1,1]');
+  assert.ok(r);
+  const { point } = s.points(r.id, 5, { limit: 1 }).items[0];
+  const row = parseOrdinaryLabel(s, 'character', formatOrdinaryLabel(s, r.id, { point }));
+  const pair = ordinaryPair(row, c);
+  assert.ok(pair.point);
+  assert.equal(s.simplify(pair.selection).certifiedZero, true);
+  assert.deepEqual(s.specialize(pair.selection, pair.point).a.coefficients, ['0']);
+}
 assert.equal(api.Coxeter, core.Coxeter);
 assert.equal(api.HeckeAlgebra, hecke.HeckeAlgebra);
 assert.equal(api.KazhdanLusztigBasis, hecke.KazhdanLusztigBasis);
