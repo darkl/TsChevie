@@ -140,6 +140,16 @@ any extra pair-dependent geometric data.
   lists its ambient simple-root indices in brackets and `F(...)` gives
   a nonidentity return word. Both lists use zero-based indices, as in
   the local node's `embedding`. Use `chart=1` for a particular chart.
+  In E₆ and E₇, `rj` denotes reflection in positive root number
+  $j$ (also zero-based). To shorten long words, reflect the image
+  of the regular dominant coweight $ρ^∨$ back to the chamber,
+  choosing the most negative pairing and breaking ties by root
+  number. A disconnected centralizer has a suffix `C3(word)` or
+  `C2(word)` giving its actual cyclic stabilizer. In odd E₇ the
+  connected torus locus uses `C1` to preserve earlier links to
+  nontrivial stabilizers. On regular E₆ columns the nonzero cubic
+  obstruction appears as `obs(1)` or `obs(2)`. Unabbreviated
+  earlier return words remain valid input.
   A principal E-series row `phi28,8` identifies a Weyl character of
   degree 28 and first fake degree 8. For example this is the third
   principal row of E₈, with `A0:1` the identity column.

@@ -36,6 +36,12 @@ function dictionary(s: Selector, side: OrdinaryFamily['side']) {
       if (!ids.has(key)) {
         ids.set(key, f.id);
         names.set(f.id, name);
+        if (s.group.kind === 'e6' || s.group.kind === 'e7') {
+          const extended = local(s.group, f, false, false).map(atom).join(' ');
+          if (extended !== name && !ids.has(extended)) {
+            ids.set(extended, f.id);
+          }
+        }
         // Older URLs carry numbered local rows and columns and the full Ree type.
         // These aliases are disjoint from the new names and provider IDs.
         if (

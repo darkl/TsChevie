@@ -9,6 +9,7 @@ import {
 import { labels as e8 } from '../../unipotent/class-functions/irreducible/e8/WeylLabels.js';
 import type { OrdinaryFamily, OrdinaryGroup } from '../index.js';
 import { e6Class, e7Class } from '../ExceptionalClasses.js';
+import { weylReturn } from './WeylReturn.js';
 import { harishChandra } from './HarishChandra.js';
 import { largeRee, titsParent } from './LargeRee.js';
 import { mark, sign, type OrdinaryLabelNode as Node } from './Nodes.js';
@@ -37,7 +38,12 @@ function componentNames(label: string, three: boolean) {
 
 /** A Jordan label has a rational centralizer, a return and a local
  * unipotent label. Central lifts are independent of the local label. */
-export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean = false): Node[] {
+export function local(
+  group: OrdinaryGroup,
+  f: OrdinaryFamily,
+  previous: boolean = false,
+  compact: boolean = !previous,
+): Node[] {
   const d = f.domain;
   let label = f.label,
     centralizer: string | undefined,
@@ -83,15 +89,30 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean
       if (twist.length !== 0) {
         word = 's' + twist.join('s');
       }
+      let stabilizer = '';
+      if (
+        compact &&
+        d.kind === 'exceptional-centre' &&
+        (group.kind === 'e6' || group.kind === 'e7')
+      ) {
+        ({ word, stabilizer } = weylReturn(Number(group.kind[1]), d));
+      }
       if (centralizer === 'T' && label === '1') {
-        label = 'T(' + word + ')';
+        // On odd E7 a disconnected torus can precede its connected
+        // locus, which retains the same unqualified legacy spelling.
+        if (compact && group.kind === 'e7' && group.characteristic === 0 && stabilizer === '') {
+          stabilizer = 'C1';
+        }
+        label = 'T(' + word + ')' + stabilizer;
         centralizer = undefined;
       } else {
         centralizer += '[' + roots.join() + ']';
-        if (twist.length !== 0) {
+        if (word !== '1') {
           torus = 'F(' + word + ')';
         }
-        if ('componentOrder' in d && d.componentOrder > 1) {
+        if (stabilizer !== '') {
+          centralizer += stabilizer;
+        } else if ('componentOrder' in d && d.componentOrder > 1) {
           centralizer += 'C' + d.componentOrder;
         }
       }
@@ -129,6 +150,15 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean
       ...(torus !== undefined && { torus }),
     },
   ];
+  if (
+    compact &&
+    f.side === 'class' &&
+    d.kind === 'exceptional-centre' &&
+    d.cubic !== undefined &&
+    d.cubic.residue !== 0
+  ) {
+    nodes.push(mark('obs', d.cubic.residue));
+  }
   for (const m of f.marks) {
     switch (m.kind) {
       case 'component':
