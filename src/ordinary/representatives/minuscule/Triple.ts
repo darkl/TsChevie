@@ -105,11 +105,12 @@ export function orientTriples(
   parts: ReturnType<typeof factors>,
   names: string[],
   scales: Map<number, number>,
+  adjustment?: (nodes: number[]) => number,
 ) {
   const { E, H } = transport;
   function read() {
     return mark.sets.map((nodes) => {
-      let comparison = 1;
+      let comparison = adjustment?.(nodes) ?? 1;
       for (const [i, { cycle, reversed }] of parts.entries()) {
         if (reversed && nodes.includes(cycle[0][0]) && names[i] === '42') {
           comparison = -comparison;

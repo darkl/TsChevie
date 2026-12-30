@@ -120,10 +120,7 @@ export function mixed(
   const d = f.domain;
   const cubic = cubicMark(f),
     triple = tripleMark(g, f);
-  let quadratic = quadraticMark(g, f);
-  if (triple !== undefined) {
-    quadratic = f.marks.find((t) => t.kind === 'e7-column')!.reference.quadratic;
-  }
+  const quadratic = quadraticMark(g, f);
   if (
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||

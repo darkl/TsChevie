@@ -580,8 +580,42 @@ before adjoining any complementary factors. The positive radical
 lifts isomorphically to Spin. This fixes the lift, including when the
 vector action alone would allow multiplication by a central sign.
 Check the resulting unipotent order, Frobenius descent, commuting
-factors and ambient forms. Additional quadratic and diagonal marks
-require separate comparisons.
+factors and ambient forms.
+
+On the odd E₇ supports with further rational marks, read
+`orthogonal.quartet` and `orthogonal.triples` as for type A above.
+The two forks together select the vector system. On a pinned
+regular element the one-chain has norm $-2$ up to squares.
+A graph twist changes both this and the first SO norm by
+a nonsquare, preserving the comparison $κ(-2)$.
+
+Alternating nodes starting at one fork select a half-spin system.
+Use the two-plane reductions of
+[Lübeck–Shoji, §§3.8–3.13](https://arxiv.org/abs/2408.16960).
+Build a skew nilpotent in the hyperbolic flag, starting with
+the matching $31$ or $22$ in dimension four. At each extension
+the first two-plane has coefficient one and its perpendicular
+quotient is the preceding matrix. The successive partitions are
+
+| Quotient | Extensions         |
+| -------- | ------------------ |
+| $31$     | $71,3221$          |
+| $22$     | $53,44,2222$       |
+| $71$     | $(11,1),75$        |
+| $53$     | $93,5322$          |
+| $3221$   | $7221,4431,322221$ |
+| $44$     | $66,4422$          |
+| $2222$   | $222222$           |
+
+The identity transporter at each restriction therefore lifts
+to Spin. Use the Cayley transform with linear term one.
+Exchange the final hyperbolic pair for the sum fork. For two
+odd parts $d>e$ the shorter primitive coefficient is
+$-2(-1)^{(e-1)/2}$ up to squares. The vector comparison in
+this construction is one and the other half-spin comparison is
+$κ(-1)^{(e-1)/2}$ by the [two-triple theorem](e7-odd.md#two-active-triples).
+Check the very-even family by the parity of the dimension
+lost from the first maximal isotropic space.
 
 For pure classes and their central translates, `minuscule.roots`
 lists the positive root indices and coefficients in product order.

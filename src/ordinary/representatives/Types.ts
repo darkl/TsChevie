@@ -7,6 +7,24 @@ import type {
 import type { OrdinaryMatrixField } from './Field.js';
 import type { Matrix } from './Matrix.js';
 
+interface InducingSigns {
+  /** Four active simple roots, their half-sum and the transported
+   * sign on the D₄ projection. Multiply by comparison for the column. */
+  readonly quartet?: {
+    readonly nodes: readonly number[];
+    readonly theta: number;
+    readonly sign: number;
+    readonly comparison: number;
+  };
+  /** Diagonal signs in local triple order. Each coefficient is
+   * already transported. Multiply sign by comparison for the lift. */
+  readonly triples?: readonly {
+    readonly nodes: readonly number[];
+    readonly sign: number;
+    readonly comparison: number;
+  }[];
+}
+
 /** Optional bound on work to distinguish a marked rational class. */
 export interface OrdinaryRepresentativeLimits {
   /** Maximum fixed chambers for a signed E₇ diagonal comparison. Defaults to 100000. */
@@ -142,26 +160,11 @@ export interface OrdinaryMatrixRepresentative {
     readonly splitting: OrdinaryMatrixField;
     /** Positive roots in the ambient datum. Apply the Lang conjugator
      * and then the indicated regular-embedding conjugation Δ. */
-    readonly roots?: {
+    readonly roots?: InducingSigns & {
       readonly word: readonly { readonly root: number; readonly parameter: number }[];
       readonly translation: number;
       /** Cocycle s^j z^(δk) already applied in this root word. */
       readonly cubic?: { readonly determinant: number; readonly translation: number };
-      /** Four active simple roots, their half-sum and the transported
-       * sign on the D₄ projection. Multiply by comparison for the column. */
-      readonly quartet?: {
-        readonly nodes: readonly number[];
-        readonly theta: number;
-        readonly sign: number;
-        readonly comparison: number;
-      };
-      /** Diagonal signs in local triple order. Each coefficient is
-       * already transported. Multiply sign by comparison for the lift. */
-      readonly triples?: readonly {
-        readonly nodes: readonly number[];
-        readonly sign: number;
-        readonly comparison: number;
-      }[];
       /** Optional field and conjugator for the word. In a mixed chart apply the same conjugator to the torus diagonal. */
       readonly rotation?: { readonly field: OrdinaryMatrixField; readonly conjugator: Matrix };
       readonly descent?: {
@@ -174,7 +177,7 @@ export interface OrdinaryMatrixRepresentative {
     };
     /** Local D factor in hyperbolic coordinates. Apply the
      * conjugator to the torus and the full ambient root word. */
-    readonly orthogonal?: {
+    readonly orthogonal?: InducingSigns & {
       readonly label: string;
       readonly nodes: readonly number[];
       readonly armOrder: 1 | 2 | 3;

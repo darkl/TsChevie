@@ -10,6 +10,9 @@ import { vector } from './Vector.js';
 import type { Group, lift } from './Lift.js';
 import { factors, marked } from './Local.js';
 import { plan } from './DescentPlan.js';
+import { halfComparison } from './HalfVector.js';
+import { quadraticMark, matching, quartet } from './Quartet.js';
+import { tripleMark, orientTriples } from './Triple.js';
 import { frame } from './Frame.js';
 
 /** Write the vector root e_i-e_j in the fork-first frame, where
@@ -45,8 +48,10 @@ export function orthogonal(
   t: ReturnType<typeof lift>,
 ) {
   const d = f.domain;
+  const quadratic = quadraticMark(g, f),
+    triple = tripleMark(g, f);
   if (
-    marked(g, f) ||
+    (marked(g, f) && quadratic === undefined && triple === undefined) ||
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
     !/^(A1\+)*D[456]$/.test(d.centralizerType)
@@ -63,7 +68,8 @@ export function orthogonal(
   if (p === undefined) {
     return undefined;
   }
-  const { E, H, descend, pin } = frame(m, q, b, p);
+  const transport = frame(m, q, b, p),
+    { E, H, descend, pin } = transport;
   const index = list.findIndex((part) => part.type === 'D');
   const nodes = list[index].cycle[0].slice(),
     r = nodes.length;
@@ -78,26 +84,45 @@ export function orthogonal(
     nodes[3] = arms.find((i) => i !== x && i !== nodes[1])!;
   }
   const phi = nodes.map((i) => nodes.indexOf(previous(i)));
-  const scales = Array<number>(r).fill(0);
-  for (const [i, node] of nodes.entries()) {
-    if (scales[i] !== 0) {
+  // Parenthesized partitions such as (11,1) are single columns.
+  let name = f.label;
+  if (quadratic !== undefined) {
+    name = name.slice(0, -1);
+  }
+  const labels = name.split(/,(?![^()]*\))/),
+    label = labels[index];
+  const all = list.flatMap((x) => x.cycle.flat());
+  const sets = triple?.sets.slice() ?? [];
+  if (quadratic !== undefined) {
+    sets.unshift(matching(m, all).nodes);
+  }
+  const { half, comparison } = halfComparison(E, q, nodes, label, sets);
+  let four;
+  if (quadratic !== undefined) {
+    four = quartet(m, g, f, q, list, p.target, transport, quadratic, comparison);
+  }
+  const units = four?.scales ?? new Map<number, number>();
+  for (const node of all) {
+    if (units.has(node)) {
       continue;
     }
     const orbit = [node];
     while (p.target[orbit.at(-1)!] !== node) {
       orbit.push(p.target[orbit.at(-1)!]);
     }
-    const units = pin(orbit);
-    for (const [j, k] of orbit.entries()) {
-      scales[nodes.indexOf(k)] = units[j];
+    const values = pin(orbit);
+    for (const [i, j] of orbit.entries()) {
+      units.set(j, values[i]);
     }
   }
-  // Parenthesized partitions such as (11,1) are single columns.
-  const labels = f.label.split(/,(?![^()]*\))/),
-    label = labels[index];
+  let triples;
+  if (triple !== undefined) {
+    triples = orientTriples(m, q, t, p.target, transport, triple, list, labels, units, comparison);
+  }
+  const scales = nodes.map((i) => units.get(i)!);
   const two = g.characteristic === 2;
   const build = [oddVector, vector][Number(two)];
-  const { vector: U, partition } = build(E, q, phi, d.armOrder, label);
+  const { vector: U, partition } = half ?? build(E, q, phi, d.armOrder, label);
   let pinning;
   if (!two) {
     pinning = vectorPin(m, E, nodes, scales);
@@ -154,9 +179,8 @@ export function orthogonal(
       while (p.target[orbit.at(-1)!] !== orbit[0]) {
         orbit.push(p.target[orbit.at(-1)!]);
       }
-      const parameters = pin(orbit);
-      for (const [h, node] of orbit.entries()) {
-        apply(node, parameters[h]);
+      for (const node of orbit) {
+        apply(node, units.get(node)!);
       }
     } else if (labels[j] !== '11') {
       throw new Error('Incorrect complementary A1 label');
@@ -182,6 +206,8 @@ export function orthogonal(
     unipotent,
     chart: {
       vector: U,
+      ...(four !== undefined && { quartet: four.mark }),
+      ...(triples !== undefined && { triples }),
       field: E.data,
       degree: p.degree / (1 + Number(t.twisted)),
       conjugator: H,

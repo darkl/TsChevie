@@ -23,7 +23,10 @@ export function quadraticMark(g: Group, f: OrdinaryFamily) {
     if (
       t.kind === 'e7-column' &&
       t.reference.coxeter === undefined &&
-      (!t.reference.split || g.isogeny === 'adjoint' || g.isogeny === 'regular')
+      (!t.reference.split ||
+        t.reference.triples.length > 0 ||
+        g.isogeny === 'adjoint' ||
+        g.isogeny === 'regular')
     ) {
       return t.reference.quadratic;
     }
@@ -33,7 +36,7 @@ export function quadraticMark(g: Group, f: OrdinaryFamily) {
 
 /** A matching is saturated by its half-sum root. The finite diagrams
  * have rank at most seven. Work in the ambient root lattice. */
-function matching(m: Module, all: number[]) {
+export function matching(m: Module, all: number[]) {
   const { roots } = m.datum;
   for (let mask = 0; mask < 1 << all.length; mask++) {
     const nodes = all.filter((_, i) => (mask & (1 << i)) !== 0);
@@ -126,6 +129,7 @@ export function quartet(
   target: readonly number[],
   transport: ReturnType<typeof frame>,
   want: number,
+  comparison?: (nodes: number[]) => number,
 ) {
   const { E, pin, coefficient } = transport;
   const { nodes, theta } = matching(
@@ -171,7 +175,7 @@ export function quartet(
     }
     throw new Error('D4 sign has nonquadratic Frobenius return');
   }
-  let compare = 1;
+  let compare = comparison?.(nodes) ?? 1;
   const names = f.label.slice(0, -1).split(',');
   for (const [i, { reversed }] of parts.entries()) {
     if (reversed && names[i] === '42') {
