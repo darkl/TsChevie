@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { oddE7, e7Centre } from './OddE7.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
@@ -78,6 +79,11 @@ export function e7(group: OrdinaryE7Group): OrdinaryCharacterSelector {
         data = e7Centre(d);
         cache.set(d, data);
       }
+      const model = ambientModel({
+        ...d,
+        chamber: () => d.actions(),
+        ...(regular && { period: (q: bigint) => q - 1n }),
+      });
       const marks: OrdinaryMark[] = [];
       if ('cubic' in entry && entry.cubic !== undefined) {
         marks.push({ kind: 'component', order: 3, exponent: entry.cubic });
@@ -86,13 +92,14 @@ export function e7(group: OrdinaryE7Group): OrdinaryCharacterSelector {
         const name = `${prefix}Centre` as const;
         return {
           ...data,
+          model,
           marks,
           multiplicity: polynomial(CyclotomicHalfPolynomial.of(d.multiplicity).mul(period)),
           inputs: [...data.inputs, coordinate({ name, modulus: period })],
           domain: { ...data.domain, splitScalar: name },
         };
       }
-      return { ...data, marks };
+      return { ...data, model, marks };
     },
     (row, column, selection) => {
       if (regular) {

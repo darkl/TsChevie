@@ -113,6 +113,22 @@ it('uses the adjoint and faithful twisted E6 cubic conventions at the same ratio
   const pair = { characterId: r.id, classId: c.id, classChart: 1, characterChart: 1 };
   const value = terms(reload(s.expression(pair)));
   expect(r.domain).toMatchObject({ cubic: { residue: 1, defaultChart: 1 } });
+  const rowPoint = s.points(r.id, 2).items[0],
+    classPoint = s.points(c.id, 2).items[0];
+  expect(rowPoint.point.characterChart).toBe(1);
+  expect(s.replay(rowPoint.key)).toEqual(rowPoint);
+  expect(s.replay(classPoint.key)).toEqual(classPoint);
+  expect(() => s.fromParameters(r.id, 2, { values: [], chart: 0 })).toThrow(/sector/);
+  expect(
+    s.specialize(
+      {
+        ...pair,
+        characterChart: rowPoint.point.characterChart!,
+        classChart: classPoint.point.classChart!,
+      },
+      { ...rowPoint.point, ...classPoint.point },
+    ).a.coefficients,
+  ).toEqual(['-4', '-4']);
   // Reduce the affine phases modulo 1 on the entire q ≡ 2 branch.
   // No polynomial coefficient is specialized.
   let sum = new CyclotomicHalfPolynomial([]);

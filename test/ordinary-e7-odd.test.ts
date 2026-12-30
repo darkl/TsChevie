@@ -76,6 +76,15 @@ it('retains the scalar lift and the half denominator on the regular embedding', 
   const r = row((r) => r.domain.type === 'E7' && r.label === 'χ1');
   const c = column((c) => c.domain.type === 'E7' && c.column().columns[0] === 0);
   const s = pair(r.item, c.item);
+  for (const f of [r.item, c.item]) {
+    const page = p.points(f.id, 5);
+    expect(page.items.map((x) => x.parameters.values)).toEqual([['0'], ['2'], ['4'], ['6']]);
+    expect(String(page.items.length)).toBe(p.multiplicity(f.id, 5));
+    for (const x of page.items) {
+      expect(p.replay(x.key)).toEqual(x);
+    }
+    expect(() => p.fromParameters(f.id, 5, { values: [1], chart: 0 })).toThrow(/scalar|defect/);
+  }
   const e = reload(p.expression(s));
   expect(e.character.inputs).toEqual([
     { kind: 'residue', name: 'b', modulus: polynomial(q.sub(1).mul(2)) },
@@ -107,6 +116,9 @@ it('selects the ordered cubic and S₃ fibres including characteristic three', (
     );
     expect(item.marks).toMatchObject([{ kind: 'e7-row', indices: [2], constituent: 1 }]);
     const b = r.domain.defect(qMod12);
+    const rows = p.points(item.id, qMod12);
+    expect(rows.items.map((x) => x.parameters.values)).toEqual([[String(b)]]);
+    expect(p.replay(rows.items[0].key)).toEqual(rows.items[0]);
     for (const lift of [0, 1] as const) {
       const label = { qMod12, delta: 1, slot: 3 } as const;
       const target = column(

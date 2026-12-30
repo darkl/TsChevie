@@ -178,12 +178,18 @@ The point operations cover GL, GU, all determinant families, Sp, odd SO
 and rational tori, with Smith digits for the torus relation matrix on
 each side. On plane, Suzuki, Ree, Tits, G₂ and F₄ catalogs,
 `torus-orbits` uses the displayed residues or lattice coordinates.
-The normalizer acts in the original torus. For F₄ include `chart`
+The same lattice model applies to E₆, E₇ and E₈.
+The normalizer acts in the original torus. Include `chart`
 when more than one Smith component is present. Canonicalization
 searches in chart order and then in reduced Smith digit order, so the
 returned chart may change. Keep the returned `classChart` or
 `characterChart` with the point and use it in the selection as well.
-The label parser and `ordinaryPair` do this automatically. For a `native` description use the original domain
+The label parser and `ordinaryPair` do this automatically. A cubic E₆
+fibre checks its chart congruence and requires the canonical lift to
+keep the indicated central mark. A final scalar on a regular embedding
+has the period of its own input. Odd-field E₇ prepends the scalar
+lift. Its parity is derived from the projected point and the range
+depends on the isogeny and component stabilizer. For a `native` description use the original domain
 and evaluator. Unsupported point operations throw a RangeError.
 Paging bounds the number of results, though reaching a page may require
 searching many candidates.

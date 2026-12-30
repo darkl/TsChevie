@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { springerMarks } from '../../irreducible/e8/Marks.js';
 import { oddPrime } from '../../irreducible/e8/odd/Fields.js';
 import type { EvenE8Green } from '../../irreducible/e8/Green.js';
@@ -55,6 +56,7 @@ function affine(d: EvenE8Domain<Branch>) {
   const data = fixedCentre(d, d.normalizerOrder, () => d.actions());
   return {
     ...data,
+    model: ambientModel({ ...d, chamber: () => d.actions() }),
     domain: {
       ...data.domain,
       kind: 'affine' as const,

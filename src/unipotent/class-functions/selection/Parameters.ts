@@ -211,7 +211,7 @@ export function parameterMethods(
     if (
       (row && point.classChart !== undefined) ||
       (!row && point.characterChart !== undefined) ||
-      (chart !== undefined && family.domain.kind !== 'smith')
+      (chart !== undefined && !('charts' in family.domain))
     ) {
       throw new RangeError('Unexpected chart on this side');
     }
@@ -230,7 +230,7 @@ export function parameterMethods(
     fromPoint,
     fromParameters(id: string, size: number | string, input: OrdinaryParameterValues) {
       const { family, model, q } = checked(id, size);
-      if (input.chart !== undefined && family.domain.kind !== 'smith') {
+      if (input.chart !== undefined && !('charts' in family.domain)) {
         throw new RangeError('Unexpected chart');
       }
       return record(id, model.fromParameters(q, input));

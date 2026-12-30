@@ -298,10 +298,10 @@ export function selector<R, C>(
       const { character, column, prepared } = pair(input);
       if (
         (point.characterChart !== undefined &&
-          (character.domain.kind !== 'smith' ||
+          (!('charts' in character.domain) ||
             point.characterChart !== (input.characterChart ?? 0))) ||
         (point.classChart !== undefined &&
-          (column.domain.kind !== 'smith' || point.classChart !== (input.classChart ?? 0)))
+          (!('charts' in column.domain) || point.classChart !== (input.classChart ?? 0)))
       ) {
         throw new RangeError('Point and selection charts must agree');
       }

@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { oddE7Catalog, type OddE7Character } from '../../irreducible/e7/odd/Catalog.js';
 import { defectNodes, type OddE7Domain } from '../../irreducible/e7/odd/Domains.js';
@@ -109,8 +110,25 @@ export function oddE7(group: OrdinaryOddE7Group): OrdinaryCharacterSelector {
     const quadratic = constraint(entry, defectRow);
     const domain: OrdinaryExceptionalCentre = { ...base.domain, quadratic };
     const inputs = [coordinate({ name: quadratic.name, modulus }), ...base.inputs];
+    function prefix(q: bigint, k: readonly bigint[], chart: number) {
+      const first = BigInt(d.defect(q, k, chart));
+      const n = q - 1n;
+      let step = 2n,
+        end = BigInt(quadratic.scalarPeriod ?? 2 / d.componentOrder) * n;
+      if (quadratic.trivialSimilitude) {
+        step = n;
+      }
+      if (quadratic.identify !== undefined) {
+        end = 2n;
+      }
+      if (quadratic.liftOnly && first !== 0n) {
+        end = 0n;
+      }
+      return { first, step, end };
+    }
     return {
       ...base,
+      model: ambientModel({ ...d, chamber: () => d.actions(), prefix }),
       inputs,
       domain,
       marks: [mark(entry)],

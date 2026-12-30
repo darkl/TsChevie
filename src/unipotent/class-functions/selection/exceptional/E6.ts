@@ -1,3 +1,4 @@
+import { ambientModel } from './AmbientPoints.js';
 import {
   adjointE6JordanCatalog,
   type E6Character,
@@ -45,7 +46,7 @@ function e6Centre(
       return chart(c);
     }),
   };
-  return { ...data, domain };
+  return { ...data, domain, side };
 }
 
 function e6Mark(entry: E6Entry): OrdinaryE6Mark {
@@ -95,15 +96,27 @@ function e6Families() {
     }
     const marks = [e6Mark(entry)];
     if (!('congruences' in entry)) {
-      return { ...data, marks };
+      const { side, ...base } = data;
+      return { ...base, marks, model: ambientModel({ ...d, side, chamber: () => d.actions }) };
     }
     const inputs: OrdinaryInput[] = [...data.inputs];
     if (entry.centralLength !== undefined) {
       inputs.push(coordinate({ name: prefix + 'Centre', modulus: entry.centralLength }));
     }
-    const { residue, congruences, defaultChart } = entry;
+    const { residue, congruences, defaultChart, centralLength } = entry;
+    const { side, ...base } = data;
+    const model = ambientModel({
+      ...d,
+      side,
+      chamber: () => d.actions,
+      validate: entry.validate,
+      ...(centralLength !== undefined && {
+        period: (q: bigint) => centralLength.evaluate(q).toBigInt(),
+      }),
+    });
     return {
-      ...data,
+      ...base,
+      model,
       marks,
       inputs,
       multiplicity: polynomial(entry.multiplicity),
