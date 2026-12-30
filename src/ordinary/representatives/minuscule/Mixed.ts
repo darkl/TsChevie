@@ -6,6 +6,7 @@ import type { Module } from './Module.js';
 import type { Group, lift } from './Lift.js';
 import { factors, marked } from './Local.js';
 import { action, arrows, type Factor } from './Roots.js';
+import { quadraticMark, quartet, unitaryPairs } from './Quartet.js';
 import { cubicMark, conjugation } from './CubicMark.js';
 import { plan } from './DescentPlan.js';
 import { frame } from './Frame.js';
@@ -116,11 +117,12 @@ export function mixed(
   t: ReturnType<typeof lift>,
 ) {
   const d = f.domain;
-  const cubic = cubicMark(f);
+  const cubic = cubicMark(f),
+    quadratic = quadraticMark(g, f);
   if (
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
-    (marked(g, f) && (cubic === undefined || g.characteristic !== 2)) ||
+    (marked(g, f) && quadratic === undefined && (cubic === undefined || g.characteristic !== 2)) ||
     !/^A[1-7](\+A[1-7])*$/.test(d.centralizerType)
   ) {
     return undefined;
@@ -135,7 +137,14 @@ export function mixed(
   if (p === undefined) {
     return undefined;
   }
-  const { E, H, descend, pin } = frame(m, q, b, p);
+  const transport = frame(m, q, b, p),
+    { E, H, descend, pin } = transport;
+  let matching;
+  let label = f.label.split('@')[0];
+  if (quadratic !== undefined) {
+    matching = quartet(m, g, f, q, partsList, p.target, transport, quadratic);
+    label = label.slice(0, -1);
+  }
   const words: Factor[] = [];
   let shift: ((r: number) => number) | undefined;
   if (cubic !== undefined) {
@@ -144,7 +153,7 @@ export function mixed(
   for (const [i, { cycle, reversed }] of partsList.entries()) {
     const nodes = cycle[0],
       length = cycle.length;
-    const parts = f.label.split('@')[0].split(',')[i].split('').map(Number);
+    const parts = label.split(',')[i].split('').map(Number);
     if (parts.reduce((s, x) => s + x, 0) !== nodes.length + 1) {
       throw new Error('Incorrect A partition');
     }
@@ -160,7 +169,7 @@ export function mixed(
       if (!factorsAt.has(orbit[0])) {
         const x = pin(orbit);
         for (const [k, r] of orbit.entries()) {
-          let value = x[k];
+          let value = matching?.scales.get(r) ?? x[k];
           if (shift !== undefined) {
             if (value !== 1) {
               throw new Error('The cubic frame must be pinned');
@@ -173,7 +182,9 @@ export function mixed(
     }
     let u = identity(nodes.length + 1);
     if (reversed) {
-      if (cubic !== undefined && parts.join('') === '33') {
+      if (matching !== undefined) {
+        u = unitaryPairs(E, parts);
+      } else if (cubic !== undefined && parts.join('') === '33') {
         const chain = unitary(E, q ** length, [3]);
         u = direct([chain, chain]);
       } else {
@@ -213,6 +224,7 @@ export function mixed(
       word: words,
       translation: 0,
       ...(cubic !== undefined && { cubic }),
+      ...(matching !== undefined && { quartet: matching.mark }),
       rotation: { field: E.data, conjugator: H },
     },
   };

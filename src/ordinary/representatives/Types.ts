@@ -147,6 +147,14 @@ export interface OrdinaryMatrixRepresentative {
       readonly translation: number;
       /** Cocycle s^j z^(δk) already applied in this root word. */
       readonly cubic?: { readonly determinant: number; readonly translation: number };
+      /** Four active simple roots, their half-sum and the transported
+       * sign on the D₄ projection. Multiply by comparison for the column. */
+      readonly quartet?: {
+        readonly nodes: readonly number[];
+        readonly theta: number;
+        readonly sign: number;
+        readonly comparison: number;
+      };
       /** Optional field and conjugator for the word. In a mixed chart apply the same conjugator to the torus diagonal. */
       readonly rotation?: { readonly field: OrdinaryMatrixField; readonly conjugator: Matrix };
       readonly descent?: {

@@ -217,5 +217,5 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
     }
     return y;
   }
-  return { E, H, pin, descend };
+  return { E, H, pin, descend, coefficient };
 }

@@ -451,6 +451,52 @@ $$
 All pairings in the numerator are integral on the local diagram.
 This rule works on exchanged factors as well as fixed ones.
 
+On odd type A products with a quadratic mark, use the four
+orthogonal simple roots whose half-sum $θ$ is a root. They span
+a D₄ after saturation. The positive scalar is the split primitive
+three-chain plane on $3311$ in the [quadratic comparison](e7-odd.md#the-quadratic-mark).
+Write $p_i$ for the rationally pinned coordinates, $c$ for the
+Frobenius multiplier of $X_θ$ and $σ$ for the sign taking $X_θ$
+to $X_{-θ}$ under the four commuting Weyl lifts. Then
+`roots.quartet.sign` is
+
+$$
+c\left(σ\prod p_i\right)^{(q-1)/2}.
+$$
+
+Indeed in the vector frame $e_1±e_2,e_3±e_4$ the two chain
+determinants are $-2p_1p_2,-2p_3p_4$ up to squares and $σ=-1$.
+A fork exchange fixing $θ$ gives the same calculation over the
+base field. An order-three return can be checked over the cubic
+extension, which preserves quadratic signs. Rescaling the four
+arrows changes their product and the opposition coefficient
+inversely. Rescaling $X_θ$ contributes a square to the opposition
+coefficient and its reciprocal correction to the return.
+A nonsquare on one orbit reverses the result by the norm map.
+
+Use the consecutive two-dimensional layers on each active
+even partition. In the unitary case take the Cayley transform
+with linear term one, using the alternating antidiagonal form.
+The local comparison with the compressed Green column is positive
+except on $42$. One way to check the signs is to sum the determinant
+character over isotropic paired flags with regular projections.
+At return field size $Q$, equal two-chains have a single flag
+orbit and regular chains a unique flag. For $42$ the first
+isotropic plane is a graph with parameter $d$ over the quadratic
+field, giving $\sum_d κ(1-\operatorname{Norm}d)=-Q$.
+For $62$ the zero graph gives $Q(Q+1)$ and the nonzero norms
+cancel. For $44$ the anisotropic and isotropic first lines give
+$Q^3(Q-1)+Q^2(Q+1)^2$. For $422$ projection onto a nonzero
+isotropic line of the two-chain multiplicity space gives
+$(Q+1)Q^5$. The remaining graphs give $Q(Q+1)$ times the sum of
+$κ(1-h(d,d))$ on the Hermitian plane, namely $Q^2$.
+The tests independently enumerate these flags over small fields.
+In twisted E₆ the A₅A₁ position contributes a further minus
+sign from the [involution comparison](https://github.com/darkl/TsChevie/blob/486a3d9adca8ea3f5f49138ad17f5a3a3723eac7/papers/exceptional/e6-odd/transport.tex).
+Multiply the transported sign by `roots.quartet.comparison` for
+the actual column. The order-four Coxeter packets need a separate
+origin.
+
 For D₄ through D₆, including commuting A₁ cycles,
 `minuscule.orthogonal` records the rational label, vector matrix
 in a hyperbolic basis and the signed ambient root word. Read
