@@ -1,6 +1,7 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../../index.js';
 import type { OrdinaryMatrixRepresentative } from '../Types.js';
 import { modularInverse } from '../../../algebra/Rational.js';
+import { orderFour, coxeter } from './Coxeter.js';
 import { orthogonal } from './Orthogonal.js';
 import { levi } from './Levi.js';
 import { mixed } from './Mixed.js';
@@ -34,6 +35,10 @@ export function exceptionalE(
   }
   const a = matrices(b, conjugation);
   let local = localPower(m, g, f, b.data.characteristic);
+  const fourth = orderFour(g, f);
+  if (fourth !== undefined) {
+    local = 1;
+  }
   const n = m.weights.length;
   const split = t.turns.every((u, i) => {
     if (t.twisted) {
@@ -107,6 +112,11 @@ export function exceptionalE(
     }
     const exponent = e + BigInt(local) * (1n + e * (data.order - 1n));
     chart = { nodes: m.order.slice(), digits, diagonal, exponent: String(exponent) };
+    if (fourth !== undefined) {
+      const packet = coxeter(m, b, t, semisimple, unipotent, fourth);
+      unipotent = packet.unipotent;
+      chart = { ...chart, exponent: String(e), coxeter: packet.chart };
+    }
     if (triple !== undefined) {
       const sign = wallTriple(m, b, unipotent);
       if (sign !== triple.want) {

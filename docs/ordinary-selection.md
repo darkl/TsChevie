@@ -510,8 +510,49 @@ The tests independently enumerate these flags over small fields.
 In twisted E₆ the A₅A₁ position contributes a further minus
 sign from the [involution comparison](https://github.com/darkl/TsChevie/blob/486a3d9adca8ea3f5f49138ad17f5a3a3723eac7/papers/exceptional/e6-odd/transport.tex).
 Multiply the transported sign by `roots.quartet.comparison` for
-the actual column. The order-four Coxeter packets need a separate
-origin.
+the actual column.
+
+In the regular order-four packet A₃²A₁ use the
+[Coxeter cell](e7-odd.md#the-quadratic-mark) separately in each
+adjoint coset. The scaled Steinberg section belongs to that cell.
+Write it as $SU$, with $S$ semisimple. The section exponent now
+returns $S$. Construct the unipotent factor as follows.
+
+1. In the Lie algebra on the 56 take the 33-dimensional centralizer
+   of $S$ and its seven-dimensional subalgebra commuting with $U$.
+   The common nullspace of the latter consists of the four highest
+   lines. On a four-space the centralizer contains the first three
+   powers of the regular nilpotent. On its exterior square the
+   actions of the first two powers already isolate the highest
+   line, including at three. The four highest weights together
+   involve every simple root. The stabilizer of the nullspace in
+   the 33-space is the 20-dimensional Borel.
+2. In this Borel take successive commuting semisimple lifts by
+   matrix powers $q^{2k}\ge56$. The graph and factor returns
+   have order at most two. Split the Lie radical into thirteen
+   Cartan lines over the quadratic field. The seven outside its
+   derived algebra are simple. Normalize their operators $X_i$
+   by the projection of $\operatorname{Ad}(U)h-h$ at any Cartan
+   element with $α_i(h)\ne0$. This projection is $-α_i(h)X_i$.
+3. Match the action of $S$ without its scalar on the four highest
+   lines to the centre of $\mathrm{SL}_4^2\times\mathrm{SL}_2$.
+   These lines determine the image of the lift. A central entry
+   $a/n$ in turns on a factor of dimension $n$ has trace-zero
+   coordinates $(a/n,\ldots,a/n,a/n-a)$. Solve the torus Lang
+   equation for the requested power of this lift. Record the three
+   paths, their simple-root permutation and resulting simple
+   coefficients in `section.coxeter`. Each Frobenius orbit consists
+   of commuting roots. The corresponding rational product has the
+   prescribed class since regular elements with the same simple
+   entries are conjugate by the unipotent radical.
+4. On the derived forms, the two exterior-square summands have
+   opposite scalar eigenvalues. These identify the triples in
+   catalog order. Check both moving-space signs and, if necessary,
+   include a central Lang defect of $-1$ in the coefficients.
+
+The tests recover each simple coefficient by applying the matrices
+to a two-step weight string. Differences of highest weights detect
+all four powers of the semisimple component.
 
 In odd E₇ a proper Levi can carry one or two active triples.
 The negative half-sum of each triple is a weight of the 56. On

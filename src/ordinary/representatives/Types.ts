@@ -204,11 +204,25 @@ export interface OrdinaryMatrixRepresentative {
     };
     /** Multiply x_i(digits[i])n_i in node order, then the diagonal. */
     readonly section?: {
-      /** Raise the scaled section to this power to get the displayed element. */
+      /** Raise the scaled section to this power before diagonal
+       * translation. For the Coxeter packet this gives the semisimple
+       * factor. The unipotent factor uses the indicated Lang twist. */
       readonly exponent: string;
       /** On (3A₁)″ compare the moving-space determinant before
        * applying the indicated adjoint diagonal to both factors. */
       readonly wallSign?: number;
+      /** A₃²A₁ origin, local paths in the rational Cartan, their
+       * Frobenius permutation and the twisted simple coefficients. */
+      readonly coxeter?: {
+        readonly exponent: number;
+        readonly translation: number;
+        readonly centre: readonly number[];
+        readonly paths: readonly (readonly number[])[];
+        readonly image: readonly number[];
+        readonly field: OrdinaryMatrixField;
+        readonly parameters: readonly number[];
+        readonly signs?: readonly number[];
+      };
       readonly translation?: number;
       readonly nodes: readonly number[];
       readonly digits: readonly number[];
