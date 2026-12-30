@@ -62,10 +62,12 @@ export function evenRepresentative(
         frame.exchanged(E, direct(chains.map((a) => a.h)), x.form === 'nonsplit');
       }
     } else if (marked) {
-      // The tensor calibration fixes the first ruling for the very-even 22 pair.
-      if (x.partition.join() !== '2,2') {
-        throw new RangeError('Uncalibrated proper very-even orientation');
+      // In type D the first weighted diagram has a positive half-spectrum.
+      // In the tensor frame 11,2 is supported on the second simple root.
+      if (x.partition.some((d) => d % 2 !== 0) || x.rank % 2 !== 0) {
+        throw new Error('An unfused fixed space needs a very-even partition');
       }
+      frame.veryEven(x.rank, x.label === '11,2' || x.label.endsWith('-'));
       for (const a of chains) {
         frame.linear(a.h.length / 2);
       }

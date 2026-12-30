@@ -42,6 +42,14 @@ export function orientation(b: Field) {
     linear(r: number) {
       accumulate(b, reversalSign(b, r), false);
     },
+    /** For a hyperbolic pair of equal even chains, passing from the
+     * first chain to the positive half of both chains reverses d/2
+     * hyperbolic pairs. A negative weighted diagram reverses one more. */
+    veryEven(rank: number, negative: boolean) {
+      if ((rank / 2 + Number(negative)) % 2 === 1) {
+        product = b.neg(product);
+      }
+    },
     /** Order the embeddings of a negative return with x,...,x^(q^(d-1))
      * on the marked side. Reverse and normalize the dual columns. */
     unitary(E: Field, d: number, H: Matrix) {

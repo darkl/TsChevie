@@ -414,11 +414,18 @@ and reverse the dual columns. Compare the determinant of the
 resulting Witt basis after transport with that of the target frame.
 In the nonsplit plane take the forward vector $(1,1/\sqrt d)$,
 with the square root fixed by the compatible quadratic generator.
-One pair reversal changes the orientation. For a very-even fixed
-space the constructor uses the [ordered tensor rulings](so4-class-signs.md)
-for partition $(2,2)$. On larger very-even spaces with two unfused
-orientations it raises a RangeError until the local fork is calibrated.
-Full-isometry and fused orbits need no such choice.
+One pair reversal changes the orientation. On a very-even fixed space
+write $N=u-I$. The positive-weight space is the maximal isotropic
+space $\sum_i N^i\ker N^{2i}$. Its ruling distinguishes the two
+weighted diagrams in the [type D frame](../src/unipotent/type-d/TypeDClassFrames.ts).
+For each hyperbolic pair of chains of length $d$, passing from one
+whole chain to both positive halves reverses $d/2$ pairs. The minus
+diagram reverses one further pair. In the
+[ordered tensor convention](so4-class-signs.md) the label `11,2`
+uses the second simple root and thus the negative diagram.
+Combine the local rulings with the torus orientation before applying
+one global reversal for the odd frame. Full-isometry and fused
+orbits need no such choice.
 
 **Symplectic similitudes.** GSp, PSp and PGSp use the same supported
 chain types as Sp. A free split pair uses the multiplier times the
