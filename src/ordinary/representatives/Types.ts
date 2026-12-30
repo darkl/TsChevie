@@ -34,6 +34,20 @@ export type OrdinaryRepresentativeLift = Extract<
   readonly kernelOrder: number;
 };
 
+/** An even product of nonsingular vectors, multiplied by a field
+ * scalar. The square of v is v^t gram v. The vector rows occur in
+ * product order, with the rightmost reflection acting first. */
+export interface OrdinaryCliffordLift {
+  readonly vectors: Matrix;
+  readonly scalar: number;
+  readonly norm: number;
+  readonly nonsplit: boolean;
+  /** Index of the volume killed by the half-spin representation. */
+  readonly volumeIndex?: 0 | 1;
+  /** Quotient of Spin represented by this lift, or GSpin itself. */
+  readonly target: 'spin' | 'omega' | 'pomega' | 'gspin' | 'half-spin-image' | 'half-spin';
+}
+
 /** A simple rational matrix in the stated field basis. All matrices act on columns. */
 export interface OrdinaryMatrixRepresentative {
   readonly kind: 'matrix';
@@ -72,5 +86,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly turns: readonly string[];
     readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
   };
+  /** For odd-field Spin forms, matrix is the natural vector projection
+   * of this Clifford representative in the covering group. */
+  readonly clifford?: OrdinaryCliffordLift;
   readonly lift?: OrdinaryRepresentativeLift;
 }

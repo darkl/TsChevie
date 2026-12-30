@@ -293,9 +293,9 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The constructions below describe the supported models. Higher Spin
-lifts outside the bijective cases below, triality, Suzuki, Ree, Tits
-and E-series matrices have no constructor. The exceptional G₂ and F₄
+The constructions below describe the supported models. Odd-field
+two-centre regular Spin, nonlifting half-spin classes, triality,
+Suzuki, Ree, Tits and E-series matrices have no constructor. The exceptional G₂ and F₄
 constructors cover the specified split classes only. Parameter selection
 and label parsing are independent of matrix availability.
 
@@ -461,6 +461,53 @@ uses the second simple root and thus the negative diagram.
 Combine the local rulings with the torus orientation before applying
 one global reversal for the odd frame. Full-isometry and fused
 orbits need no such choice.
+
+**Spin forms over odd fields.** For Spin, Ω, PΩ, GSpin and the
+lifting part of either half-spin group, read `matrix` as the vector
+projection of a chosen lift. Its form $J$ is the same as above.
+The record `clifford` supplies the actual lift as a scalar times an
+ordered even product of nonsingular vectors with $v^2=v^tJv$.
+The product of their reflections recovers the vector matrix.
+The scalar squared times the product of the vector norms gives
+the Clifford norm, equal to one on Spin. Both tests run before
+returning. For Ω use the vector projection, and for PΩ take its
+class modulo rational central signs in Ω. For a half-spin image
+the word represents a coset modulo the specified volume.
+
+The [Cayley determinants](spin-class-catalog.md) refer to the
+quadratic form. Relative to the returned $J$, recover them on
+$(-1)^r J$ in dimension $2r+1$ and on $J/2$ in even dimension.
+The reference has fixed spaces in order $+1,-1$, followed by the
+free primaries in their marked order. Use the ordered orthogonal
+transport of these chains, preserving the first local very-even
+frame. The proper diagonal $(\gamma,1,\ldots,1,\gamma^{-1})$
+applies the negative transporter mark. The sign of the scalar
+applies the covering mark. Build the second central projection by
+multiplication by $V_0$ on this first reference. In particular the
+two signs and the side have independent meanings. A comparison
+with another source's positive reference can still require a
+[transport](#constructing-the-local-isometry).
+
+To choose the lift on a forward eigenvalue $x$, halve its reduced
+logarithm. Away from $-1$ the scalar part of the Clifford element
+is the product of $(1+x)/(2\sqrt{x})$ with multiplicities, unchanged
+by the commuting unipotent. Reduce the isometry by reflections on
+successive orthogonal axes and divide by the scalar part of the
+resulting word, computed as a Pfaffian. On each negative plane the
+normalized volume is $i(e\wedge f)$ in its Witt basis, with $i$ at
+one quarter turn. GSpin includes its selected scalar before checking
+descent to the base field.
+
+`ordinarySpinMatrix(result)` expands the word on the exterior algebra.
+The basis consists of subsets in increasing binary order. Left exterior
+multiplication represents $e_j$ and twice contraction represents its
+partner. Use the parity operator for the odd middle line. Nonsplit D
+uses the quadratic splitting field, reported with the matrix. This is a
+faithful representation of the Spin or GSpin lift. For either half-spin
+quotient the result keeps the parity on which the killed volume acts
+trivially. For Ω and PΩ the expansion still acts on the chosen Spin
+lift. The optional second argument limits the full exterior dimension
+(default 1024), since materialization uses exponential space.
 
 **Symplectic similitudes.** GSp, PSp and PGSp use the same supported
 chain types as Sp. A free split pair uses the multiplier times the

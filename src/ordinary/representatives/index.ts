@@ -2,6 +2,8 @@ import type { OrdinaryCharacterSelector, OrdinaryFamilyPoint } from '../index.js
 import { vectorGroup } from '../../unipotent/class-functions/selection/spin/Frame.js';
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
+import { spinRepresentative } from './Spin.js';
+export { ordinarySpinMatrix } from './Exterior.js';
 import { evenTwoRepresentative } from './EvenTwo.js';
 import { evenRepresentative } from './Even.js';
 import { planeRepresentative } from './Plane.js';
@@ -129,6 +131,17 @@ export function ordinaryClassRepresentative(
       point,
     );
     return oddRepresentative(vector, f, q, point, base);
+  }
+  if (
+    (g.kind === 'spin' ||
+      g.kind === 'gspin' ||
+      g.kind === 'omega' ||
+      g.kind === 'pomega' ||
+      g.kind === 'half-spin' ||
+      g.kind === 'half-spin-image') &&
+    'qMod8' in g
+  ) {
+    return spinRepresentative(g, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));

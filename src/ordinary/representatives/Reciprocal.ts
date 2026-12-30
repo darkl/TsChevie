@@ -46,20 +46,30 @@ function hyperbolic(
 }
 
 export function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
+  let signs: readonly number[] = m.signs ?? [];
+  if (!sp) {
+    signs = oddPrimitiveSigns(m, b.size);
+  }
+  if (b.data.characteristic === 2 && sp) {
+    return symplecticTwo(b, m);
+  }
+  return signedChains(b, m, sp, signs);
+}
+
+/** Build the odd-field fixed space with primitive signs in increasing length order. */
+export function signedChains(
+  b: Field,
+  m: Pick<Fixed, 'partition' | 'sign' | 'epsilonZeroParts'>,
+  sp: boolean,
+  signs: readonly number[],
+): Block[] {
   const { partition, sign } = m;
   let lambda = 1;
   if (sign === -1) {
     lambda = b.neg(1);
   }
-  if (b.data.characteristic === 2 && sp) {
-    return symplecticTwo(b, m);
-  }
   const blocks: Block[] = [];
   const sizes = [...new Set(partition)].sort((x, y) => x - y);
-  let signs: readonly number[] = m.signs ?? [];
-  if (!sp) {
-    signs = oddPrimitiveSigns(m, b.size);
-  }
   let mark = 0;
   for (const d of sizes) {
     const count = partition.filter((k) => k === d).length;

@@ -51,6 +51,15 @@ export function orientation(b: Field) {
     product = b.mul(product, det);
   }
   return {
+    /** Pull back the standard Witt basis on a fixed even space. */
+    orthogonal(p: Matrix, minus: boolean) {
+      let det = b.inverse(matrices(b).solve(p).determinant);
+      if (minus) {
+        det = b.neg(det);
+        twists++;
+      }
+      product = b.mul(product, det);
+    },
     linear(r: number) {
       accumulate(b, reversalSign(b, r), false);
     },
