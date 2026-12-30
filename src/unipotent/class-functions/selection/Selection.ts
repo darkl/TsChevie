@@ -68,6 +68,7 @@ function catalog<T>(
   source: () => Iterable<Entry<T>, void, undefined>,
 ) {
   type RecordAt = {
+    index: number;
     native: T;
     model?: ParameterModel;
     family: OrdinaryFamily;
@@ -92,6 +93,7 @@ function catalog<T>(
         '/' +
         encodeURIComponent(JSON.stringify([data.series, data.label]));
       entries.push({
+        index: entries.length,
         native,
         ...(model !== undefined && { model }),
         actions,
@@ -233,6 +235,9 @@ export function selector<R, C>(
   return {
     group,
     field,
+    familyIndex(id: string) {
+      return familyEntry(id).index;
+    },
     ...parameterMethods(field, (id) => {
       const entry = familyEntry(id);
       const model = entry.model ?? modelFor?.(entry.family);

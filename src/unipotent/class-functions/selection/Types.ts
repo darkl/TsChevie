@@ -383,6 +383,8 @@ export type OrdinaryComparisonRequest = SpinComparisonRequest | OrdinaryE7Compar
 
 /** Keep this object in a worker. Send only its arguments and the returned messages. */
 export interface OrdinaryCharacterSelector {
+  /** Zero-based position within the family’s own side of the selected catalog. */
+  familyIndex(id: string): number;
   /** Reopen one family in the current group, side and field branch. */
   family(id: string): OrdinaryFamily;
   /** Describe free coordinates, identifications and constraints before a pairing. */

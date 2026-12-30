@@ -162,6 +162,10 @@
       "types": "./dist/ordinary/index.d.ts",
       "import": "./dist/ordinary/index.js"
     },
+    "./ordinary/notation": {
+      "types": "./dist/ordinary/notation/index.d.ts",
+      "import": "./dist/ordinary/notation/index.js"
+    },
     "./ordinary/groups": {
       "types": "./dist/ordinary/groups/index.d.ts",
       "import": "./dist/ordinary/groups/index.js"

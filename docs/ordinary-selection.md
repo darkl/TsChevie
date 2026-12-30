@@ -88,6 +88,48 @@ Native routines that store the characteristic as a safe integer can use
 much larger extension fields, subject to
 the memory and indexing costs of any explicit cyclotomic conductor.
 
+## Compact labels
+
+Import `parseOrdinaryLabel`, `formatOrdinaryLabel` and `ordinaryPair` from
+`tschevie/ordinary/notation`. This separate browser entry has no runtime
+dependency on the group providers. Call `parseOrdinaryLabel(s, side, text)`
+on the selected branch. The result includes the resolved family, parameter
+relations and a canonical spelling. `formatOrdinaryLabel(s, id, options)`
+accepts `names` for a symbolic label or `point` for a native half-point.
+`ordinaryPair(row, column)` produces a selection, and a merged point if
+both sides have the same fixed field. Use `selector.nextComparison` for
+any extra pair-dependent geometric data.
+
+- For GL and GU use the [Green tuple convention](https://langlandsprograms.com/apps/gln/).
+  In `(2,[1],\theta),(1,[1],a)` the first number is the orbit degree.
+  Write one backslash before a Greek name. The third entry is optional.
+  Character partitions transpose on conversion to native data, so
+  `(1,[3])` is a Steinberg twist on a row and one length-three Jordan
+  block on a column. Parts are sorted and blocks return in catalog order.
+  Aliases are distinct letters or letter strings with optional numeric
+  suffixes, or Greek commands. They only name variables.
+- On determinant groups the tuples describe compressed slots. Leave out
+  the third entry on a dependent block. Append `h=2 r=0,1` for order two
+  with two indicated residues, `i=0/2` for a constituent, `o=1` for a
+  nonzero obstruction or `j=1/2` for a determinant mark. Include the
+  index even at zero when there are several choices.
+- For other domains keep `series/label #index`, followed by the arguments
+  in braces when present. This retains signed orbit degrees, symbols,
+  local labels and the precise catalog position even when labels repeat.
+  The zero-based index is checked against both strings. Use `chart=1`
+  for a particular chart when applicable. Index-based labels have the
+  same catalog-version scope as the family IDs.
+- Append `q=5` for fixed digits. The SL₂ character `(1,[1],1),(1,[1]) q=5`
+  has ratio exponent one. The class `(1,[2]) j=0/2 q=5 root=0`
+  fixes both a determinant cut and a root. Use `e=` for an independent
+  extension, `w=` for comma-separated central weights and `t=` for
+  central turns. Fixed input uses the point coverage below. Unknown
+  marks, aliases in numeric input and unsupported fixed charts throw.
+
+Use `URLSearchParams` to encode the complete canonical spelling, in
+particular the plus, hash and backslash characters. Keep the group, side
+and field branch with the URL.
+
 ## Choosing a point before pairing
 
 `selector.family(id)` reopens a family. Its `inputs` are native **lift**
