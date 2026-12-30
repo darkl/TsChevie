@@ -3,6 +3,7 @@ import { moduloOne } from '../../rootdata/semisimple/geometric/TorsionCoordinate
 import { turn } from '../../unipotent/class-functions/selection/Exact.js';
 import { fields, type Field, type Fields } from './Field.js';
 import { direct, equal, identity, matrices, table, type Matrix } from './Matrix.js';
+import { oddPrimitiveSigns } from './Odd.js';
 import { standardForm, transport } from './Forms.js';
 import { multiplication, jordan } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryPrimaryBlock } from './Types.js';
@@ -52,8 +53,9 @@ function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
   const even = b.data.characteristic === 2;
   const blocks: Block[] = [];
   const sizes = [...new Set(partition)].sort((x, y) => x - y);
-  if (!sp && sizes.filter((r) => r % 2 === 1).length > 1) {
-    throw new RangeError('Matrix unavailable for several odd primitive signs');
+  let signs: readonly number[] = m.signs ?? [];
+  if (!sp) {
+    signs = oddPrimitiveSigns(m, b.size);
   }
   let mark = 0;
   for (const d of sizes) {
@@ -77,20 +79,12 @@ function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
       continue;
     }
     let multiplier = 1;
-    if (sp) {
-      const target = m.signs?.[mark++];
-      if (target === undefined) {
-        throw new Error('Missing symplectic primitive sign');
-      }
-      if (target < 0) {
-        multiplier = b.generator;
-      }
-    } else {
-      // The determinant of a symmetric chain equals its leading entry mod squares.
-      multiplier = b.pow(b.neg(1), m.rank);
-      if (m.discriminantSign === -1 || m.form === 'nonsplit') {
-        multiplier = b.mul(multiplier, b.generator);
-      }
+    const target = signs[mark++];
+    if (target === undefined) {
+      throw new Error('Missing primitive sign');
+    }
+    if (target < 0) {
+      multiplier = b.generator;
     }
     for (let j = 0; j < count; j++) {
       let gamma = 1;
@@ -273,7 +267,10 @@ export function reciprocalRepresentative(
     }
   }
   for (const [i, slot] of f.domain.slots.entries()) {
-    const start = f.inputs.length - f.domain.slots.length;
+    let start = 0;
+    if (f.domain.kind === 'symplectic-class') {
+      start = f.inputs.length - f.domain.slots.length;
+    }
     const data = { ...slot, turn: String(v[f.inputs[start + i].name]) };
     primary.push(data);
     blocks.push(...free(tower, data, sp, mu));

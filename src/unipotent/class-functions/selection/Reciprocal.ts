@@ -277,6 +277,7 @@ export function* oddColumns(
         partition: info.plusOne.partition,
         label: plusOne.unipotentLabel ?? '1',
         discriminantSign: info.plusOne.discriminantSign,
+        componentIndex: info.plusOne.columns[0][1],
       },
     ];
     const parts = ['+ ' + (plusOne.unipotentLabel ?? '1')];
@@ -288,6 +289,7 @@ export function* oddColumns(
         rank: minusOne.rank,
         partition: info.minusOne!.partition,
         form: minusOne.form,
+        componentIndex: info.minusOne!.columns[0][1],
         label: minusOne.unipotentLabel ?? '1',
       });
     }

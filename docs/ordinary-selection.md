@@ -301,10 +301,13 @@ component multiplies the first such chain by a nonsquare. The Cayley
 transform of half the shift has the same primitive values as the
 shift. Odd lengths occur in dual pairs. In characteristic two the
 constructor supports paired chains, epsilon-zero sizes and unpaired
-chains of length two. In odd SO it accepts fixed eigenspaces with at
-most one distinct odd length, where the ambient discriminant determines
-the primitive determinant. More complicated rational packets raise a
-RangeError.
+chains of length two. For SO in odd dimension and odd characteristic, the
+constructor inverts the connected Green component index on every
+fixed eigenspace, including the changes of coordinates for three
+or four single odd chains. The ambient signed determinant is one.
+The last primitive determinant is prescribed by the Witt sign.
+Odd-dimensional O and GO include their central sign or scalar.
+Their projective groups use the determinant-one lift.
 
 **Symplectic similitudes.** GSp, PSp and PGSp use the same supported
 chain types as Sp. A free split pair uses the multiplier times the
