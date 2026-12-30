@@ -77,6 +77,11 @@ export interface OrdinaryMatrixRepresentative {
     readonly model: 'G2' | 'F4';
     readonly weights: Matrix;
     readonly word: readonly number[];
+    /** Parameters of the whole Steinberg product x_i(a_i)n_i in
+     * increasing node order when the matrix is in this chart. */
+    readonly steinberg?: readonly number[];
+    /** Power of the Steinberg product giving the actual representative. */
+    readonly exponent?: string;
   };
   /** In a direct product the orthogonal operator acts on the vector
    * factor. This additional faithful matrix gives the central factor

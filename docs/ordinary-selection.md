@@ -295,8 +295,8 @@ basis and sparse shifts. It makes no minimum-support claim.
 
 The constructions below describe the supported models. Odd-field
 two-centre regular Spin, nonlifting half-spin classes,
-Suzuki, Ree, Tits and E-series matrices have no constructor. The exceptional G₂ and F₄
-constructors cover the specified split classes only. Parameter selection
+Suzuki, Ree, Tits and E-series matrices have no constructor. The G₂ and F₄
+constructors cover the semisimple classes and the local labels below. Parameter selection
 and label parsing are independent of matrix availability.
 
 **Field arithmetic.** Start with ordinary residues modulo
@@ -520,24 +520,49 @@ record identifies the scalar kernel and the stabilizer of the selected
 class. For example, `(1,[4],-rho,+) {1} q=5` in GSp₄ has semisimple
 part $3I$ with multiplier 4 in the prime field model.
 
-**Split exceptional models.** The weight and root-string conventions
+**Natural G₂ and F₄ models.** The weight and root-string conventions
 follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).
-`natural.weights` gives the seven or 26 fundamental-weight tuples.
-The semisimple diagonal uses their integral simple-root expansions.
-The factors in `natural.word` are positive simple-root elements at
-one, numbered from zero with long roots first. Each selected string
-uses the corresponding symmetric power of the standard two-space.
-For a short F₄ string the first zero vector is in the string and the
-second is fixed. The basis is adapted to that root. The returned
-symmetric pairing is checked on both factors when the field is odd.
+`natural.weights` lists the seven or 26 fundamental-weight tuples.
+A split torus acts diagonally by their integral simple-root expansions.
+The indices in `natural.word` give positive simple-root elements at
+one, numbered from zero, long roots first.
 
-The constructor accepts split semisimple points with trivial local
-part (labels consisting of ones and commas). It also supports the
-long-root class, both split rank-one mixed families, the G₂ classes
-`involution/2,11` and split `order3/21`, and the short-root and regular
-G₂ unipotents in characteristic above three. No unmarked root word
-is substituted for a split rational packet such as F₄'s short-root
-classes. Nonsplit tori and other local labels raise a RangeError.
+A simultaneous action needs both F₄ short strings on the same
+zero-weight space. Use integral middle vectors $u_2,u_3$ with
+$x_i(t)e_{-i}=e_{-i}+tu_i+t^2e_i$ for the short simple roots.
+The increments on $u_i$ and $u_j$ for $j\ne i$ are $2te_i$ and
+$te_i$ respectively. At odd primes take the zero basis
+$u_i/2,u_j-u_i/2$, giving the companion program's symmetric square
+and fixed line for root $i$. Use $i=2$ unless the simple word
+contains root 3 but omits 2. At two retain the integral basis.
+The invariant symmetric pairing is checked on both factors when
+provided. It may be degenerate at bad primes.
+
+For a nonsplit point, evaluate the natural elementary symmetric
+functions and the adjoint trace on the marked torus over its
+splitting field. Invert them on the Steinberg section
+$S=\prod x_i(a_i)n_i$ in increasing order, where
+$n_i=x_i(1)x_{-i}(-1)x_i(1)$. For G₂ with digits $x,z$ the first
+two elementary functions are $-1-z,-x+z$. For F₄ with digits
+$x,y,w,z$ the first three are $-1-z,1-w+2z,x-y+w-2z-z^2$
+and the adjoint trace is $-x+z$. These triangular formulas determine
+the fundamental characters in every characteristic. Check the whole
+natural characteristic polynomial. The connected semisimple
+centralizer gives a unique rational semisimple class. Raise $S$
+to a power of the splitting field size at least the matrix dimension
+to remove the unipotent factor. For a unique rational regular local
+class retain $S$ itself. The result records `natural.steinberg`
+and the decimal power `natural.exponent`. The field-size bound
+above applies to this computation too, with degrees up to 12.
+
+The constructors accept semisimple classes with labels made of
+ones and commas, the long-root unipotent, both rank-one regular
+Levi families and regular unipotents above characteristic three.
+In F₄ they also give regular local classes in Levi subgroups of
+type A₂, the two-component A types with long and short factors,
+and, in odd characteristic, B₂, B₃ and C₃. Other local F₄
+labels, including unresolved rational packets, raise a RangeError.
+G₂ also admits `involution/2,11` and split `order3/21`.
 
 **Triality.** The standard torus gives the published families
 $[1,*]$ through $[6,*]$, including every unipotent and involution
