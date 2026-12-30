@@ -253,6 +253,12 @@ export type OrdinaryMark =
     }
   | {
       readonly kind: 'block';
+      /** Jordan lengths in the defining representation at this fixed eigenvalue. */
+      readonly partition: readonly number[];
+      /** In characteristic two, the even sizes with epsilon zero. */
+      readonly epsilonZeroParts?: readonly number[];
+      /** Split IC signs in increasing order of distinct even sizes for odd Sp. */
+      readonly signs?: readonly (1 | -1)[];
       readonly form?: 'split' | 'nonsplit';
       readonly discriminantSign?: 1 | -1;
       readonly sign: 1 | -1;

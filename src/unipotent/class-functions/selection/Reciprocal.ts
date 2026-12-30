@@ -186,12 +186,25 @@ export function* symplecticColumns(
   for (const info of classes.classTypes) {
     const native = info.parameter;
     const { primary: slots, selfDual } = info.profile;
-    const marks: OrdinaryMark[] = selfDual.map((block) => ({
-      kind: 'block',
-      rank: block.rank,
-      sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,
-      label: block.unipotentLabel,
-    }));
+    const marks: OrdinaryMark[] = info.selfDualClasses.map((block) => {
+      const count = new Set(block.partition.filter((d) => d % 2 === 0)).size;
+      const signs = Array.from(
+        { length: count },
+        (_, i) =>
+          (1 - 2 * (Math.floor(block.componentRepresentative / 2 ** (count - 1 - i)) % 2)) as
+            | 1
+            | -1,
+      );
+      return {
+        kind: 'block',
+        partition: block.partition,
+        ...(characteristic === 0 && { signs }),
+        ...(block.epsilonZeroParts !== undefined && { epsilonZeroParts: block.epsilonZeroParts }),
+        rank: block.rank,
+        sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,
+        label: block.unipotentLabel,
+      };
+    });
     const parts = selfDual.map((block) => block.root + ' ' + block.unipotentLabel);
     if (slots.length > 0) {
       parts.push(shapes(slots));
@@ -261,6 +274,7 @@ export function* oddColumns(
         kind: 'block',
         sign: 1,
         rank: plusOne.rank,
+        partition: info.plusOne.partition,
         label: plusOne.unipotentLabel ?? '1',
         discriminantSign: info.plusOne.discriminantSign,
       },
@@ -272,6 +286,7 @@ export function* oddColumns(
         kind: 'block',
         sign: -1,
         rank: minusOne.rank,
+        partition: info.minusOne!.partition,
         form: minusOne.form,
         label: minusOne.unipotentLabel ?? '1',
       });

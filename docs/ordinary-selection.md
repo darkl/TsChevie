@@ -194,6 +194,29 @@ over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
 
+**Reciprocal orbits.** The symplectic form has upper-right block $w_n$
+and lower-left block $-w_n$. Odd SO uses $w_{2n+1}$, following
+[Yost-Wolff and Zelingher, §2.1.3](https://arxiv.org/pdf/2512.06588#page=8).
+A positive degree-$d$ trace orbit uses a linear operator and its
+contragredient. For a negative one restrict a unitary Jordan chain
+from the field of order $q^{2d}$ and take the trace of its form.
+For Sp multiply the Hermitian form first by a trace-zero element
+over the field of order $q^d$. Transport the resulting orthogonal sum
+by ordered hyperbolic pairs for Sp or symmetric diagonalization for SO.
+
+On a fixed Sp eigenspace in odd characteristic, use the
+[split IC convention](symplectic-gelfand-graev-ordering.md).
+For a chain of length $d=2i$ in position $k$ from the largest, the
+anti-diagonal starts at $(-1)^{k-i}$ and alternates. A negative
+component multiplies the first such chain by a nonsquare. The Cayley
+transform of half the shift has the same primitive values as the
+shift. Odd lengths occur in dual pairs. In characteristic two the
+constructor supports paired chains, epsilon-zero sizes and unpaired
+chains of length two. In odd SO it accepts fixed eigenspaces with at
+most one distinct odd length, where the ambient discriminant determines
+the primitive determinant. More complicated rational packets raise a
+RangeError.
+
 **Split exceptional models.** The weight and root-string conventions
 follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).
 `natural.weights` gives the seven or 26 fundamental-weight tuples.

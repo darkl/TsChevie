@@ -36,7 +36,7 @@ function spectrum(
   }));
 }
 
-function jordan(n: number) {
+export function jordan(n: number) {
   const u = identity(n);
   for (let i = 0; i + 1 < n; i++) {
     u[i][i + 1] = 1;

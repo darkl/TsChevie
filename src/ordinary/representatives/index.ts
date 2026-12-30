@@ -1,6 +1,7 @@
 import type { OrdinaryCharacterSelector, OrdinaryFamilyPoint } from '../index.js';
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
+import { reciprocalRepresentative } from './Reciprocal.js';
 import { exceptionalRepresentative } from './Exceptional.js';
 import { typeARepresentative } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryRepresentativeRequest } from './Types.js';
@@ -59,6 +60,9 @@ export function ordinaryClassRepresentative(
   const q = safeNumber(integer(fieldSize));
   if (f.domain.kind === 'determinant' || s.group.kind === 'gl' || s.group.kind === 'gu') {
     return typeARepresentative(s, f, q, choose(s, id, q, options));
+  }
+  if (s.group.kind === 'sp' || s.group.kind === 'so-odd') {
+    return reciprocalRepresentative(s.group, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));

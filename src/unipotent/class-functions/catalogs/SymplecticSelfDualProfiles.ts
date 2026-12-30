@@ -116,8 +116,10 @@ export function normalizedSelfDual(
       characteristic: domain.characteristic,
     });
     const [geometric, component] = choice.provider.rationalClasses[choice.column];
+    const { epsilonZeroParts } = choice.provider.geometricClasses[geometric];
     return Object.freeze({
       ...block,
+      ...(epsilonZeroParts !== undefined && { epsilonZeroParts }),
       returnDegree: degree,
       partition: Object.freeze([...choice.provider.geometricClasses[geometric].partition]),
       geometricClassIndex: geometric,

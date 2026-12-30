@@ -54,6 +54,8 @@ export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryTy
   readonly returnDegree: 1 | 2;
   /** Jordan block sizes on one eigenspace. */
   readonly partition: readonly number[];
+  /** Even Jordan sizes with alternating primitive form in characteristic two. */
+  readonly epsilonZeroParts?: readonly number[];
   /** Zero-based support in the symplectic factor’s geometric class list. */
   readonly geometricClassIndex: number;
   /** Component index within that support, before the common GSp similitude action. */

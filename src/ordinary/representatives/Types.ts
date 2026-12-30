@@ -15,6 +15,9 @@ export type OrdinaryRepresentativeRequest =
 
 /** One signed orbit of a class lift, in compatible multiplicative turns. */
 export interface OrdinaryPrimaryBlock {
+  /** On a reciprocal pair this is the return sign of the trace orbit.
+   * Fixed eigenvalues have no return sign here. */
+  readonly sign?: 1 | -1;
   readonly degree: number;
   readonly partition: readonly number[];
   readonly turn: string;
