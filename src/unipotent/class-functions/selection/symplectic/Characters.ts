@@ -1,3 +1,4 @@
+import { dualModel } from './DualPoints.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial as Count } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { rationalValue, valueProduct } from '../../../green/factorization/GreenPolynomials.js';
@@ -115,6 +116,7 @@ export function* rows(
             }),
           };
           yield {
+            model: dualModel(group, domain),
             native: { ...fixed, factors, offset, domain, conditions: free },
             domain,
             series: group.kind,

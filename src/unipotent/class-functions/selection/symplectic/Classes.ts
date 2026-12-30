@@ -1,3 +1,4 @@
+import { classModel } from './ClassPoints.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import {
@@ -187,7 +188,7 @@ export function* columns(
     const domain: OrdinarySymplecticClass = {
       kind: 'symplectic-class',
       slots,
-      selfDual,
+      selfDual: lift.selfDualClasses,
       scalarOrder,
       ...(selfDualFixed !== undefined && { selfDualFixed }),
       multiplierSquareClass: branch.squareClass,
@@ -197,6 +198,7 @@ export function* columns(
       tracePairs: lift.traceOrbits.map((t) => t.terms),
     };
     yield {
+      model: classModel(group, domain, inputs),
       native: { domain, lift, parameter },
       domain,
       series: group.kind,

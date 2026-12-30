@@ -9,6 +9,10 @@ import type {
   OrdinaryCentralPoint,
   OrdinaryGroup,
 } from '../index.js';
+import { syntax, ordinaryLabelNodes } from './Syntax.js';
+import type { OrdinaryLabelNode } from './Nodes.js';
+export { ordinaryLabelNodes };
+export type { OrdinaryLabelNode };
 import { blocks, greenText, matchGreen, type OrdinaryBlock } from './Green.js';
 
 export type { OrdinaryBlock } from './Green.js';
@@ -16,6 +20,8 @@ export type { OrdinaryBlock } from './Green.js';
 /** Symbolic aliases or a validated specialization. Chart indices start at zero. */
 export interface OrdinaryLabelOptions {
   readonly names?: readonly string[];
+  /** Retain the indexed provider spelling on non-Green families. */
+  readonly legacy?: boolean;
   readonly point?: OrdinaryPoint;
   readonly chart?: number;
 }
@@ -24,6 +30,7 @@ export interface OrdinaryLabelOptions {
 export interface OrdinaryLabel {
   readonly group: OrdinaryGroup;
   readonly canonical: string;
+  readonly nodes: readonly OrdinaryLabelNode[];
   readonly family: OrdinaryFamily;
   readonly parameters: OrdinaryParameters;
   readonly blocks?: readonly OrdinaryBlock[];
@@ -62,7 +69,11 @@ function aliases(
   if (f.side === 'character') {
     prefix = 'k';
   }
-  const names = free.map((slot, i) => identifier(requested?.[i] ?? prefix + (slot + 1)));
+  let defaults = free.map((slot) => prefix + (slot + 1));
+  if ('names' in p) {
+    defaults = [...p.names];
+  }
+  const names = defaults.map((v, i) => identifier(requested?.[i] ?? v));
   if (new Set(names).size !== names.length) {
     throw new RangeError('Use distinct aliases');
   }
@@ -111,6 +122,7 @@ function render(
   names: readonly string[],
   chart?: number,
   point?: OrdinaryFamilyPoint,
+  legacy: boolean = false,
 ) {
   const shape = blocks(f);
   const args = point?.parameters.values.map(String) ?? names;
@@ -118,8 +130,15 @@ function render(
   if (shape !== undefined && 'free' in p) {
     body = greenText(f, shape, p.free, args);
   } else {
-    body = nativeName(f, s.familyIndex(f.id));
-    if (args.length > 0) {
+    body = syntax(s, f.side).name(f.id);
+    if (legacy) {
+      body = nativeName(f, s.familyIndex(f.id));
+    }
+    const defaults = aliases(f, p);
+    const implicit =
+      point === undefined &&
+      args.every((x, i) => x === defaults[i] && body.split(/[^A-Za-z0-9]+/).includes(x));
+    if (args.length > 0 && (!implicit || legacy)) {
       body += ' {' + args.join() + '}';
     }
   }
@@ -159,6 +178,7 @@ export function formatOrdinaryLabel(
     aliases(f, p, names),
     chartIndex(f, checked?.parameters.chart ?? chart),
     checked,
+    options.legacy,
   );
 }
 
@@ -187,7 +207,14 @@ function separate(text: string) {
 function native(s: Selector, side: OrdinaryFamily['side'], body: string) {
   const match = /^(.*) #(\d+)(?: \{(.+)\})?$/.exec(body);
   if (!match) {
-    throw new RangeError('Use series/label #index with an optional parameter list');
+    const short = /^(.*?)(?: \{(.+)\})?$/.exec(body);
+    if (!short) {
+      throw new RangeError('Expected a mathematical family label');
+    }
+    const family = syntax(s, side).resolve(
+      short[1].replaceAll('ρ', 'rho').replaceAll('\\rho', 'rho'),
+    );
+    return { family, args: short[2]?.split(',').map((x) => x.trim()) };
   }
   const offset = Number(match[2]);
   let read = s.classes;
@@ -273,7 +300,15 @@ export function parseOrdinaryLabel(
     if (root !== undefined || extension !== undefined || w !== undefined || t !== undefined) {
       throw new RangeError('A central specialization requires q');
     }
-    names = aliases(family, parameters, args);
+    let requested = args;
+    if (
+      / #\d+/.test(body) &&
+      parameters.kind === 'similitude' &&
+      args?.length === family.inputs.length
+    ) {
+      requested = parameters.free.map((i) => args[i]);
+    }
+    names = aliases(family, parameters, requested);
   } else {
     point = s.fromParameters(family.id, q, {
       ...coordinates(args, root, extension, w, t),
@@ -284,6 +319,7 @@ export function parseOrdinaryLabel(
   }
   return {
     group: s.group,
+    nodes: ordinaryLabelNodes(s, family.id),
     family,
     parameters,
     names,

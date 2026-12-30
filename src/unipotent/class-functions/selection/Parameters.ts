@@ -1,3 +1,4 @@
+import type { OrdinarySymplecticClass, OrdinarySymplecticDual } from './symplectic/Types.js';
 import type { OrdinaryCentralPoint, OrdinaryTypeADomain } from './type-a/Types.js';
 import type {
   OrdinaryFamily,
@@ -57,6 +58,35 @@ export interface OrdinaryDeterminantParameters {
 /** The native chart is retained for families without an independent cyclic parametrization. */
 export type OrdinaryParameters =
   | OrdinaryDeterminantParameters
+  | {
+      readonly kind: 'similitude';
+      readonly domain: OrdinarySymplecticClass;
+      readonly free: readonly number[];
+      readonly names: readonly string[];
+      readonly interchangeable: readonly (readonly number[])[];
+      /** rho^q = step*rho and mu = rho^power. Root digits range from 0 to (q-1)/divisor, exclusive. */
+      readonly multiplier: {
+        readonly choice: 'root' | 'normalized' | 'one';
+        readonly power: 2;
+        readonly step: 1 | -1;
+        readonly divisor: number;
+      };
+      readonly inverse: 'mu/x';
+      readonly exclusions: readonly (
+        | 'short-period'
+        | 'intersecting-orbits'
+        | 'fixed-root'
+        | 'wrong-stabilizer'
+      )[];
+    }
+  | {
+      readonly kind: 'reciprocal-dual';
+      readonly domain: OrdinarySymplecticDual;
+      readonly free: readonly number[];
+      readonly names: readonly string[];
+      readonly interchangeable: readonly (readonly number[])[];
+      readonly inversion: true;
+    }
   | { readonly kind: 'torus-orbits'; readonly coordinates: 'residues' | 'lattice' }
   | { readonly kind: 'smith-digits'; readonly domain: OrdinaryFamily['domain'] }
   | {

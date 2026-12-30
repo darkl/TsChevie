@@ -1,7 +1,7 @@
 import type {
   MultiplierSquareClass,
   SymplecticPrimaryType,
-  SymplecticSelfDualPrimaryType,
+  SymplecticSelfDualClassInfo,
 } from '../../catalogs/SymplecticClassTypes.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import type { OrdinaryPolynomial } from '../Types.js';
@@ -19,7 +19,7 @@ export interface OrdinarySymplecticClass {
   readonly multiplierSquareClass: MultiplierSquareClass;
   readonly slots: readonly SymplecticPrimaryType[];
   readonly tracePairs: readonly (readonly EigenvalueExpression[])[];
-  readonly selfDual: readonly SymplecticSelfDualPrimaryType[];
+  readonly selfDual: readonly SymplecticSelfDualClassInfo[];
   /** Simultaneously equivalent tuples in selfDual order. PSp retains individual Sp marks. */
   readonly representatives: readonly (readonly string[])[];
   /** Stabilizer in the scalar kernel of the chosen quotient, including the Jordan decorations. */

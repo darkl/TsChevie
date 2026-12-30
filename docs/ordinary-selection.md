@@ -113,12 +113,32 @@ any extra pair-dependent geometric data.
   with two indicated residues, `i=0/2` for a constituent, `o=1` for a
   nonzero obstruction or `j=1/2` for a determinant mark. Include the
   index even at zero when there are several choices.
-- For other domains keep `series/label #index`, followed by the arguments
-  in braces when present. This retains signed orbit degrees, symbols,
-  local labels and the precise catalog position even when labels repeat.
-  The zero-based index is checked against both strings. Use `chart=1`
-  for a particular chart when applicable. Index-based labels have the
-  same catalog-version scope as the family IDs.
+- Signed tuples `(+d,[partition],x1)` and `(-d,[partition],x1)`
+  represent reciprocal pairs with split or unitary return. On a row
+  replace x by k. A suffix `e` or `o` on the degree fixes exponent
+  parity. A four-set has two partitions separated by a bar and an
+  optional `~` before the sign for an exchanged return.
+- Fixed spaces use an unsigned degree and the actual eigenvalue, as in
+  `(1,[4],-rho,+)`. A string of signs gives the rational components.
+  A quadratic return uses `~rho`. The factors `O+`, `O-`, `d+` and
+  `d-` give the orthogonal form and discriminant. Use `eps0` for
+  characteristic-two marks, `frame` for a proper orientation, `z` for
+  a scalar stabilizer and `b` for a multiplier solution. Dual symbols
+  have ordered rows, for example `+S(0|)`. Keep both spinor and lift
+  signs where specified.
+- Exceptional labels combine the rational centralizer or torus return
+  and local name, for example `long-split.2 {x1}` on a G₂ class.
+  Use `chart=1` for a particular chart. The local labels retain the
+  provider's numbering where no named Springer or Lusztig label is
+  available. Independent central and component marks follow the name.
+- `ordinaryLabelNodes(s,id)` and a parsed label's `nodes` expose the
+  typed atoms behind the spelling. Orbit slots are zero-based. Braces
+  assign aliases or fixed digits in independent parameter order. On
+  non-Green families `{legacy:true}` requests the original
+  `series/label #index` syntax. It is also used on collisions lacking
+  a mathematical discriminator. The parser verifies both the index
+  and the full name. Old symbolic native input lists are accepted
+  for symplectic similitudes and projected to the free coordinates.
 - Append `q=5` for fixed digits. The SL₂ character `(1,[1],1),(1,[1]) q=5`
   has ratio exponent one. The class `(1,[2]) j=0/2 q=5 root=0`
   fixes both a determinant cut and a root. Use `e=` for an independent
@@ -167,6 +187,37 @@ The label parser and `ordinaryPair` do this automatically. For a `native` descri
 and evaluator. Unsupported point operations throw a RangeError.
 Paging bounds the number of results, though reaching a page may require
 searching many candidates.
+
+### Similitude coordinates
+
+For GSp₄ the class with one negative regular block has spelling
+`(1,[4],-rho,+)`. The primitive mark is a canonical choice in the joint
+similitude orbit. Its two Sp labels `4(11)` and `4(2)` are fused.
+The single parameter is $\rho$ and $\mu=\rho^2$. With $t=q-1$ take
+$\rho=(2r+e)/(2t)$ turns, where $e=0$ on the square branch and $e=1$
+on the nonsquare branch. In odd characteristic $0\le r<t/2$. This
+section fixes which root is called positive. A sign change that swaps
+distinct fixed blocks belongs to the opposite family. In even
+characteristic $e=0$ and $0\le r<t$. At $q=5$ the fixed label
+`(1,[4],-rho,+) {1} q=5` gives $\rho=1/4$ and $\mu=1/2$ turns.
+The parser accepts `ρ` and `\rho` as well. The field branch stays
+in the selector, including its residue modulo four.
+
+For a free block let $M=q^d-s$. Its turn is $j/M$ for $s=1$ or
+$(j+\mu)/M$ for $s=-1$ with $\mu$ in turns. This imposes the
+similitude norm. Identify $x$ with $x^q$ and $\mu/x$ in multiplicative
+notation. Reject fixed roots, short periods and collisions, and sort
+equal decorations. For PSp fix $\mu=1$. For PGSp normalize its square
+class. In both quotients use simultaneous negation only if the rooted
+labels permit it, and check the full decorated stabilizer.
+
+Dual starts have the same full-period and disjointness tests under
+$q$ and inversion. For GSp changing the orientation changes the
+multiplier digit. In particular passing one complete negative period
+adds the partition size to the multiplier exponent. A PGSp row
+retains its selected solution of the central equation. Reorienting
+a lift into the other solution raises an error. The parsed family
+parameters retain the weights, scalar offset and parity constraints.
 
 ## Rational matrix representatives
 
