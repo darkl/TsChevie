@@ -155,6 +155,13 @@ export interface OrdinaryMatrixRepresentative {
         readonly sign: number;
         readonly comparison: number;
       };
+      /** Diagonal signs in local triple order. Each coefficient is
+       * already transported. Multiply sign by comparison for the lift. */
+      readonly triples?: readonly {
+        readonly nodes: readonly number[];
+        readonly sign: number;
+        readonly comparison: number;
+      }[];
       /** Optional field and conjugator for the word. In a mixed chart apply the same conjugator to the torus diagonal. */
       readonly rotation?: { readonly field: OrdinaryMatrixField; readonly conjugator: Matrix };
       readonly descent?: {
@@ -196,6 +203,10 @@ export interface OrdinaryMatrixRepresentative {
     readonly section?: {
       /** Raise the scaled section to this power to get the displayed element. */
       readonly exponent: string;
+      /** On (3A₁)″ compare the moving-space determinant before
+       * applying the indicated adjoint diagonal to both factors. */
+      readonly wallSign?: number;
+      readonly translation?: number;
       readonly nodes: readonly number[];
       readonly digits: readonly number[];
       readonly diagonal: readonly number[];

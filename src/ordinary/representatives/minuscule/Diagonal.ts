@@ -168,6 +168,11 @@ export function diagonal(
   if (sign === 1 - 2 * col.lift) {
     return v;
   }
+  return { ...v, matrix: translate(m, b, v.matrix), translation: 1 };
+}
+
+/** Apply the rational adjoint diagonal with nonsquare value at α₂. */
+export function translate(m: Module, b: Field, u: Matrix) {
   const origin = m.weights[0];
   const d = m.weights.map((w) =>
     pairing(
@@ -177,8 +182,6 @@ export function diagonal(
   );
   const values = d.map((k) => b.pow(b.generator, k)),
     inverse = values.map(b.inverse);
-  const matrix = v.matrix.map((row, i) =>
-    row.map((x, j) => b.mul(x, b.mul(values[i], inverse[j]))),
-  );
-  return { ...v, matrix, translation: 1 };
+  const matrix = u.map((row, i) => row.map((x, j) => b.mul(x, b.mul(values[i], inverse[j]))));
+  return matrix;
 }

@@ -4,7 +4,9 @@ import { modularInverse } from '../../../algebra/Rational.js';
 import { orthogonal } from './Orthogonal.js';
 import { levi } from './Levi.js';
 import { mixed } from './Mixed.js';
-import { diagonal } from './Diagonal.js';
+import { tripleMark } from './Triple.js';
+import { wallTriple } from './Wall.js';
+import { diagonal, translate } from './Diagonal.js';
 import { localWord } from './Unipotent.js';
 import { localPower } from './Local.js';
 import { fields } from '../Field.js';
@@ -31,7 +33,7 @@ export function exceptionalE(
     conjugation = q;
   }
   const a = matrices(b, conjugation);
-  const local = localPower(m, g, f, b.data.characteristic);
+  let local = localPower(m, g, f, b.data.characteristic);
   const n = m.weights.length;
   const split = t.turns.every((u, i) => {
     if (t.twisted) {
@@ -46,7 +48,8 @@ export function exceptionalE(
   if (split) {
     product = diagonal(m, g, f, b, q, maxFixedBorels) ?? localWord(m, g, f, b, q);
   }
-  let descended, restriction, fork;
+  let descended, restriction, fork, triple;
+
   if (local === undefined && product === undefined) {
     descended = mixed(m, g, f, b, q, t);
     if (descended === undefined) {
@@ -56,7 +59,18 @@ export function exceptionalE(
       fork = orthogonal(m, g, f, b, q, t);
     }
     if (descended === undefined && restriction === undefined && fork === undefined) {
-      throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
+      // The order-twelve triality return in the perpendicular D4
+      // need not factor through elementary torus changes.
+      triple = tripleMark(g, f);
+      if (
+        triple === undefined ||
+        f.domain.kind !== 'exceptional-centre' ||
+        f.domain.centralizerType !== 'A1+A1+A1' ||
+        !/^2(,2)*$/.test(f.label)
+      ) {
+        throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
+      }
+      local = 1;
     }
   }
   const data = traces(m, b, t);
@@ -93,6 +107,17 @@ export function exceptionalE(
     }
     const exponent = e + BigInt(local) * (1n + e * (data.order - 1n));
     chart = { nodes: m.order.slice(), digits, diagonal, exponent: String(exponent) };
+    if (triple !== undefined) {
+      const sign = wallTriple(m, b, unipotent);
+      if (sign !== triple.want) {
+        semisimple = translate(m, b, semisimple);
+        unipotent = translate(m, b, unipotent);
+        if (wallTriple(m, b, unipotent) !== triple.want) {
+          throw new Error('Incorrect section diagonal');
+        }
+      }
+      chart = { ...chart, wallSign: sign, translation: Number(sign !== triple.want) };
+    }
   }
   const matrix = a.times(semisimple, unipotent);
   checkSpectrum(b, matrix, data.e);

@@ -8,6 +8,7 @@ import { factors, marked } from './Local.js';
 import { action, arrows, type Factor } from './Roots.js';
 import { quadraticMark, quartet, unitaryPairs } from './Quartet.js';
 import { cubicMark, conjugation } from './CubicMark.js';
+import { orientTriples, tripleMark } from './Triple.js';
 import { plan } from './DescentPlan.js';
 import { frame } from './Frame.js';
 
@@ -118,11 +119,15 @@ export function mixed(
 ) {
   const d = f.domain;
   const cubic = cubicMark(f),
-    quadratic = quadraticMark(g, f);
+    triple = tripleMark(g, f);
+  let quadratic = quadraticMark(g, f);
+  if (triple !== undefined) {
+    quadratic = f.marks.find((t) => t.kind === 'e7-column')!.reference.quadratic;
+  }
   if (
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
-    (marked(g, f) && quadratic === undefined && (cubic === undefined || g.characteristic !== 2)) ||
+    (marked(g, f) && triple === undefined && quadratic === undefined && cubic === undefined) ||
     !/^A[1-7](\+A[1-7])*$/.test(d.centralizerType)
   ) {
     return undefined;
@@ -137,7 +142,7 @@ export function mixed(
   if (p === undefined) {
     return undefined;
   }
-  const transport = frame(m, q, b, p),
+  const transport = frame(m, q, b, p, cubic !== undefined && g.characteristic !== 2),
     { E, H, descend, pin } = transport;
   let matching;
   let label = f.label.split('@')[0];
@@ -150,10 +155,33 @@ export function mixed(
   if (cubic !== undefined) {
     shift = conjugation(m, t, E, q, p.target, cubic);
   }
+  const factorsAt = new Map<number, number>();
+  for (const root of partsList.flatMap((part) => part.cycle.flat())) {
+    if (factorsAt.has(root)) {
+      continue;
+    }
+    const orbit = [root];
+    while (p.target[orbit.at(-1)!] !== root) {
+      orbit.push(p.target[orbit.at(-1)!]);
+    }
+    const x = pin(orbit);
+    for (const [k, r] of orbit.entries()) {
+      let value = matching?.scales.get(r) ?? x[k];
+      if (shift !== undefined) {
+        value = E.mul(value, shift(r));
+      }
+      factorsAt.set(r, value);
+    }
+  }
+  const names = label.split(',');
+  let triples;
+  if (triple !== undefined) {
+    triples = orientTriples(m, q, t, p.target, transport, triple, partsList, names, factorsAt);
+  }
   for (const [i, { cycle, reversed }] of partsList.entries()) {
     const nodes = cycle[0],
       length = cycle.length;
-    const parts = label.split(',')[i].split('').map(Number);
+    const parts = names[i].split('').map(Number);
     if (parts.reduce((s, x) => s + x, 0) !== nodes.length + 1) {
       throw new Error('Incorrect A partition');
     }
@@ -164,26 +192,15 @@ export function mixed(
       }
       return orbit;
     });
-    const factorsAt = new Map<number, number>();
-    for (const orbit of columns) {
-      if (!factorsAt.has(orbit[0])) {
-        const x = pin(orbit);
-        for (const [k, r] of orbit.entries()) {
-          let value = matching?.scales.get(r) ?? x[k];
-          if (shift !== undefined) {
-            if (value !== 1) {
-              throw new Error('The cubic frame must be pinned');
-            }
-            value = shift(r);
-          }
-          factorsAt.set(r, value);
-        }
-      }
-    }
     let u = identity(nodes.length + 1);
     if (reversed) {
-      if (matching !== undefined) {
+      if (matching?.scales.has(nodes[0]) || triples?.some((t) => t.nodes.includes(nodes[0]))) {
         u = unitaryPairs(E, parts);
+      } else if (cubic !== undefined && g.characteristic !== 2 && parts.some((d) => d % 3 === 0)) {
+        if (parts.length !== 1 && parts.join('') !== '33') {
+          throw new Error('Invalid cubic partition');
+        }
+        u = direct(parts.map((d) => unitaryPairs(E, [d])));
       } else if (cubic !== undefined && parts.join('') === '33') {
         const chain = unitary(E, q ** length, [3]);
         u = direct([chain, chain]);
@@ -225,6 +242,7 @@ export function mixed(
       translation: 0,
       ...(cubic !== undefined && { cubic }),
       ...(matching !== undefined && { quartet: matching.mark }),
+      ...(triples !== undefined && { triples }),
       rotation: { field: E.data, conjugator: H },
     },
   };

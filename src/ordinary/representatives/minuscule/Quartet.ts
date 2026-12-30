@@ -1,6 +1,7 @@
 import type { OrdinaryFamily } from '../../index.js';
 import type { Field } from '../Field.js';
 import { identity, matrices, table } from '../Matrix.js';
+import { twoPrimary } from '../f4/Cubic.js';
 import type { Group } from './Lift.js';
 import type { Module } from './Module.js';
 import { arrows } from './Roots.js';
@@ -87,7 +88,7 @@ export function unitaryPairs(E: Field, parts: number[]) {
   const n = parts.reduce((s, d) => s + d, 0),
     a = matrices(E);
   const N = table(n, () => 0);
-  for (let i = 0; i < n; i += 2) {
+  for (let i = 0; i + 1 < n; i += 2) {
     N[i][i + 1] = 1;
   }
   const name = parts.join('');
@@ -181,7 +182,7 @@ export function quartet(
     compare = -compare;
   }
   if (compare * read() !== want) {
-    let z = E.pow(E.generator, (E.size - 1) / (q ** first.length - 1));
+    let z = twoPrimary(E, E.pow(E.generator, (E.size - 1) / (q ** first.length - 1)));
     for (const r of first) {
       scales.set(r, E.mul(scales.get(r)!, z));
       z = E.pow(z, q);

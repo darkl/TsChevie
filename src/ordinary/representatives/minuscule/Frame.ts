@@ -1,7 +1,7 @@
 import type { Field } from '../Field.js';
 import { splittingField } from '../Field.js';
 import { identity, matrices, type Matrix } from '../Matrix.js';
-import { cubic, cyclicBasis } from '../f4/Cubic.js';
+import { cubic, cyclicBasis, twoPrimary } from '../f4/Cubic.js';
 import { arrows } from './Roots.js';
 import { form, type Module } from './Module.js';
 import type { plan } from './DescentPlan.js';
@@ -37,9 +37,16 @@ function scale(E: Field, Q: number, c: number) {
 /** Produce H with H⁻¹F(H) in the normalizer of the pinned torus.
  * Each switch is a rank-one change of basis over a quadratic
  * extension of the returning field, transported along its orbit. */
-export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<typeof plan>>) {
+export function frame(
+  m: Module,
+  q: number,
+  b: Field,
+  p: NonNullable<ReturnType<typeof plan>>,
+  primary: boolean = false,
+) {
   const twisted = b.size !== q;
   const E = splittingField(b, p.degree / (1 + Number(twisted)));
+  const pinned = primary || E.data.characteristic === 2;
   const { mul, pow, neg, add, inverse } = E,
     a = matrices(E),
     n = m.weights.length;
@@ -93,6 +100,9 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
     if (E.data.characteristic === 2 && weight.some((x) => x !== 1)) {
       throw new Error('Expected the sign-free Weyl lift');
     }
+    if (primary && weight.some((x) => twoPrimary(E, x) !== x)) {
+      throw new Error('Non-binary torsion in a cubic descent');
+    }
     function coefficient(r: number) {
       const e = edges[r % N][0];
       let x = e.high,
@@ -127,6 +137,9 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
         c = mul(coefficient(r), pow(c, q));
       }
       let x = scale(E, q ** orbit.length, c);
+      if (primary) {
+        x = twoPrimary(E, x);
+      }
       return orbit.map((r) => {
         const u = x;
         x = mul(coefficient(r), pow(x, q));
@@ -147,6 +160,13 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
       let z = pow(E.generator, (E.size - 1) / (Q * Q - 1));
       if (E.data.characteristic === 2) {
         z = mul(z, inverse(add(z, pow(z, Q))));
+      } else if (primary) {
+        // z^Q = -z, so the column difference has 2-power order.
+        let d = 2;
+        while ((Q - 1) % d === 0) {
+          d *= 2;
+        }
+        z = mul(pow(E.generator, (E.size - 1) / d), inverse(2));
       }
       const scales = pin(step.orbit);
       for (const [i, r] of step.orbit.entries()) {
@@ -159,13 +179,7 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
     } else if (step.kind === 'exchange') {
       const nodes = step.pair.map((r) => [r, step.before[r]]);
       const units = nodes.map(pin);
-      for (const { node, parameter, sign } of cubic(
-        E,
-        q * q,
-        false,
-        undefined,
-        E.data.characteristic === 2,
-      )) {
+      for (const { node, parameter, sign } of cubic(E, q * q, false, undefined, pinned)) {
         for (const [j, r] of nodes[node].entries()) {
           const c = pow(parameter, q ** j),
             u = units[node][j];
@@ -194,7 +208,7 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
         ([3, 5] as const)[Number(step.kind === 'quintic')],
         dual,
         signs,
-        E.data.characteristic === 2,
+        pinned,
       )) {
         const r = pair[node],
           u = scales[node];

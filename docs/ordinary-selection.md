@@ -451,6 +451,22 @@ $$
 All pairings in the numerator are integral on the local diagram.
 This rule works on exchanged factors as well as fixed ones.
 
+In odd characteristic on the cubic supports, normalize the
+normalizer entries and rational pinning to have 2-power order.
+On a quadratic switch take $z^Q=-z$ with $2z$ of 2-power order.
+For a cyclic basis absorb the odd part of its determinant correction
+on a row. It lies in the ground field in the linear case and has
+norm one in the unitary case. Absorb the remaining correction on
+an eigenline. A change of pinning in the 2-primary torus is
+invisible to cubic components by the
+[descent comparison](https://github.com/darkl/TsChevie/blob/486a3d9adca8ea3f5f49138ad17f5a3a3723eac7/papers/exceptional/e6-odd/descent.tex).
+This gives the same two Lang coordinates as at two. On the paired
+A₅A₁ support use a nonsquare of 2-power order for the quadratic
+mark. On A₂A₅ the triple comparison is made after applying the
+cubic coordinate. The tests read back the returning characters
+of order three from the actual simple entries and the weight
+diagonal, including the two separate blocks on $33$.
+
 On odd type A products with a quadratic mark, use the four
 orthogonal simple roots whose half-sum $θ$ is a root. They span
 a D₄ after saturation. The positive scalar is the split primitive
@@ -496,6 +512,38 @@ sign from the [involution comparison](https://github.com/darkl/TsChevie/blob/486
 Multiply the transported sign by `roots.quartet.comparison` for
 the actual column. The order-four Coxeter packets need a separate
 origin.
+
+In odd E₇ a proper Levi can carry one or two active triples.
+The negative half-sum of each triple is a weight of the 56. On
+the corresponding lowest line take a rational vector $v$ by
+normalizing a column of the conjugator at its first nonzero entry.
+The product of the three commuting simple operators $X_i$
+has rank one. Take the square class of
+$\langle v,X_1 X_2 X_3 v\rangle$, relative to the pinned product
+on nodes 2, 5 and 7. The line and its opposite are paired, so this
+value is nonzero. Using the three operators separately works also
+in characteristic three. The quadratic sign flips on changing a
+simple orbit by a nonsquare and is invariant under rational inner
+conjugation. This computes the inducing sign in
+[the two-triple rule](e7-odd.md#two-active-triples).
+Apply the same unitary comparisons on the active factors.
+The first product of `sign` and `comparison` in `roots.triples`
+is $(-1)^{\mathrm{lift}}$. If there are two, check their product
+against `tripleComparison`. To change the lift, solve the toral
+Lang equation with central defect $-1$. This preserves the weight
+diagonal and the full quadratic mark.
+
+An order-twelve triality return can obstruct the factorization
+of the perpendicular D₄. For the regular triple itself, use
+the Steinberg section and compare the determinant of
+$(v,w)\mapsto\langle v,(u-1)w\rangle$ modulo its radical with
+the pinned seed. Both radicals are $\ker(u-1)$, so the determinant
+class is intrinsic. Its rank is 29 from 24 doublets and the tensor
+of three doublets, also at three. The adjoint diagonal has
+nonsquare multiplier and reverses this sign. Read `section.wallSign`
+before applying `section.translation` to both Jordan factors.
+The semisimple lift retains its rational class by connectedness
+of its simply connected centralizer.
 
 For D₄ through D₆, including commuting A₁ cycles,
 `minuscule.orthogonal` records the rational label, vector matrix

@@ -1,7 +1,20 @@
+import { modularInverse } from '../../../algebra/Rational.js';
 import type { Field } from '../Field.js';
 import { equal, identity, matrices, table, type Matrix } from '../Matrix.js';
 import { unitaryChains } from '../Unitary.js';
 import { reflection, type Step } from './Factor.js';
+
+/** Project a nonzero scalar onto the 2-primary subgroup. Over a
+ * field of characteristic two this projection is trivial. */
+export function twoPrimary(E: Field, x: number) {
+  let odd = BigInt(E.size - 1),
+    part = 1n;
+  while (odd % 2n === 0n) {
+    odd /= 2n;
+    part *= 2n;
+  }
+  return E.pow(x, odd * modularInverse(odd, part));
+}
 
 /** Gauss elimination by adjacent SL2's, retaining every elementary
  * factor. A nonadjacent shear is the commutator of the adjacent ones. */
@@ -114,9 +127,18 @@ export function cyclicBasis(
   }
   const t = inverse(a.solve(V).determinant);
   if (pinned) {
-    // In characteristic two a row correction preserves the exact
-    // cyclic permutation, also in the norm-one unitary case.
-    V[0] = V[0].map((x) => mul(x, t));
+    // The odd part is rational in the linear case and has norm
+    // one in the unitary case (det J has 2-power order). Correct
+    // a row by that part and an eigenline by the remaining factor.
+    const z = twoPrimary(E, t);
+    const u = mul(t, inverse(z));
+    if ((dual === undefined && pow(u, q) !== u) || (dual !== undefined && pow(u, q + 1) !== 1)) {
+      throw new Error('Incompatible determinant correction');
+    }
+    V[0] = V[0].map((x) => mul(x, u));
+    for (const row of V) {
+      row[0] = mul(row[0], z);
+    }
   } else {
     for (const row of V) {
       row[0] = mul(row[0], t);
