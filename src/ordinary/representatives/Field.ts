@@ -133,6 +133,30 @@ function quotient(b: Field, polynomial: number[], order: number): Field {
   function negative(x: number) {
     return encode(digits(x, size, d).map(neg));
   }
+  // A coefficient receives at most d convolution terms and d−1
+  // reductions. Over a prime field accumulate those products exactly
+  // before reducing instead of taking a residue at every scalar step.
+  const direct = b.data.characteristic === size && Number.isSafeInteger(2 * d * (size - 1) ** 2);
+  function primeProduct(a: number[], c: number[]) {
+    const r = Array<number>(2 * d - 1).fill(0);
+    for (let i = 0; i < d; i++) {
+      for (let j = 0; j < d; j++) {
+        r[i + j] += a[i] * c[j];
+      }
+    }
+    for (let i = 2 * d - 2; i >= d; i--) {
+      const v = r[i] % size;
+      if (v !== 0) {
+        for (let j = 0; j < d; j++) {
+          r[i - d + j] += (size - v) * polynomial[j];
+        }
+      }
+    }
+    for (let i = 0; i < d; i++) {
+      r[i] %= size;
+    }
+    return encode(r);
+  }
   function product(x: number, y: number) {
     if (x === 0 || y === 0) {
       return 0;
@@ -145,6 +169,9 @@ function quotient(b: Field, polynomial: number[], order: number): Field {
     }
     const a = digits(x, size, d),
       c = digits(y, size, d);
+    if (direct) {
+      return primeProduct(a, c);
+    }
     const r = Array<number>(2 * d - 1).fill(0);
     for (let i = 0; i < d; i++) {
       for (let j = 0; j < d; j++) {
@@ -183,6 +210,30 @@ function compatible(f: Field, sub: Field) {
   return value === 0;
 }
 
+// Screen linear factors before the multiplicative order test. Bound
+// the work independently of the size of the coefficient field.
+function linearFactor(b: Field, c: number[]) {
+  if (b.data.characteristic !== b.size || b.size > 19) {
+    return c.reduce(b.add) === 0;
+  }
+  for (let x = 1; x < b.size; x++) {
+    let y = 0;
+    for (let j = c.length - 1; j >= 0; j--) {
+      y = (y * x + c[j]) % b.size;
+    }
+    if (y === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// A single Coxeter torus can have many regular orbits. Keep a small
+// bounded list of proven polynomials across requests, keyed by the
+// complete coefficient frame and norm condition. Never share field
+// objects, operation tables or public polynomial arrays.
+const polynomials = new Map<string, readonly number[]>();
+
 /** The first primitive monic polynomial with prescribed norm.
  * If z has order b^d−1 in the quotient, every nonzero element is a power
  * of z, proving irreducibility too. The constant term fixes its norm. */
@@ -191,6 +242,11 @@ function extension(b: Field, d: number, over?: (degree: number) => Field): Field
     return b;
   }
   const order = safeNumber(BigInt(b.size) ** BigInt(d));
+  const key = JSON.stringify([b.data, d, over !== undefined]);
+  const known = polynomials.get(key);
+  if (known !== undefined) {
+    return quotient(b, known.slice(), order);
+  }
   const factors = primeDivisors(order - 1);
   const intermediate: Field[] = [];
   if (over !== undefined) {
@@ -205,13 +261,21 @@ function extension(b: Field, d: number, over?: (degree: number) => Field): Field
     constant = b.neg(constant);
   }
   for (let i = 0; i < order / b.size; i++) {
-    const f = quotient(b, [constant, ...digits(i, b.size, d - 1), 1], order);
+    const coefficients = [constant, ...digits(i, b.size, d - 1), 1];
+    if (linearFactor(b, coefficients)) {
+      continue;
+    }
+    const f = quotient(b, coefficients, order);
     const z = f.generator;
     if (
       f.pow(z, order - 1) === 1 &&
       factors.every((r) => f.pow(z, (order - 1) / r) !== 1) &&
       intermediate.every((sub) => compatible(f, sub))
     ) {
+      if (polynomials.size === 32) {
+        polynomials.delete(polynomials.keys().next().value!);
+      }
+      polynomials.set(key, coefficients.slice());
       return f;
     }
   }
@@ -241,7 +305,7 @@ function smallField(b: Field): Field {
   return arithmetic(b.data, plus, (x) => negatives[x], times);
 }
 
-/** Cache extensions only during a single construction. */
+/** Keep the actual fields local to one construction. */
 export function fields(q: number, unitary: boolean) {
   const { characteristic, exponent } = finiteField(q, 0);
   let base = extension(prime(characteristic), exponent);
