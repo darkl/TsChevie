@@ -500,7 +500,8 @@ at $q=2,3,5$ by walking the Bruhat cells.
 
 In E₇ the pairs on A₂, A₂+A₁, A₄, A₄+A₁, D₅(a₁) and E₆(a₁)
 come from split and opposite Levi returns. In characteristic two
-this includes A₆. The longest element acts by inversion on the
+this includes A₆. At odd primes include A₃+A₂. The longest element
+acts by inversion on the
 connected centre of the Levi, and its correction inside the Levi
 reverses each A chain. Use a regular unitary block for a reversed
 chain. For the fork take three distinct lines in the two-space at
@@ -535,10 +536,17 @@ over the requested field, since extending a nontrivial shift through
 an even degree would lose its sign.
 
 These constructions cover the pure E₇ classes in characteristic two.
-At odd primes the simple products cover
-selected unsplit singleton supports. At three the three regular
-classes in the adjoint and regular groups use the inverse-stable
-origin and powers of the unipotent itself. In a connected E₆
+In odd characteristic use the tensor at E₇(a₄) of diagram
+2002002 to identify the dual three-space with symmetric 2 by 2
+matrices. Contract with the remaining covector to obtain
+$\operatorname{diag}(1,-d)$, taking $d=1$ or a nonsquare. The
+isotropic lines give the ordinary component sign. At three the
+three marks on both E₆ and E₇ use the inverse-stable origin and
+powers of the unipotent itself. These charts cover the pure
+unipotent classes of the adjoint and regular forms. On the derived
+forms a split diagonal pair needs an additional comparison.
+
+In a connected E₆
 centralizer the 56 restricts to the 27, its contragredient and two
 fixed lines for the derived group. The `minuscule.levi` chart
 records the matrix on the 27, the embedded nodes, their

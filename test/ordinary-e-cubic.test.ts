@@ -62,13 +62,20 @@ for (const [g, q] of cases) {
               u = a.conjugate(a.solve(H).inverse, x.unipotent);
             expect(chart.cubic?.determinant).toBe(j ?? 0);
             expect(chart.cubic?.translation).toBe(col?.translation ?? 0);
-            if (g.kind === 'e6' && j !== undefined) {
+            const fullRank =
+              g.kind === 'e6' || (d.centralizerType === 'A2+A5' && f.label.startsWith('3,6@'));
+            if (fullRank && j !== undefined) {
               // Recover the determinant character on every ambient simple
-              // root. Its coefficients in this A₂³ lattice have thirds.
+              // root. The full-rank lattices are A₂³ and A₂+A₅.
               // Applying qτ−1 clears all denominators.
               const nodes = factors(m, g, f).flatMap((x) => x.cycle.flat());
               const B = inverse(fractions(nodes.map((r) => m.datum.roots[r])));
-              const p = plan(m, d.embedding!.twist, g.form === 'twisted', nodes)!;
+              const p = plan(
+                m,
+                d.embedding!.twist,
+                g.kind === 'e6' && g.form === 'twisted',
+                nodes,
+              )!;
               const S = a.conjugate(a.solve(H).inverse, x.semisimple);
               for (const [k, row] of B.entries()) {
                 let product = 1;

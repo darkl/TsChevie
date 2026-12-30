@@ -14,7 +14,8 @@ import { expand, unitary } from './Mixed.js';
 
 interface Support {
   readonly nodes: number[];
-  readonly extra?: number;
+  readonly second?: number[];
+  readonly permutation?: boolean;
   readonly power: bigint;
   readonly degrees: bigint[];
 }
@@ -25,18 +26,19 @@ interface Support {
 const fork = [1, 2, 3, 4];
 const supports = new Map<string, Support>([
   ['A2', { nodes: [0, 2], power: 47n, degrees: [2n, 3n, 4n, 5n, 6n] }],
-  ['A2+A1', { nodes: [0, 2], extra: 1, power: 47n, degrees: [1n, 2n, 3n, 4n] }],
+  ['A2+A1', { nodes: [0, 2], second: [1], power: 47n, degrees: [1n, 2n, 3n, 4n] }],
+  ['A3+A2', { nodes: [0, 2, 3], second: [5, 6], power: 32n, degrees: [1n, 2n] }],
   ['A4', { nodes: [0, 2, 3, 4], power: 27n, degrees: [1n, 2n, 3n] }],
-  ['A4+A1', { nodes: [0, 2, 3, 4], extra: 6, power: 27n, degrees: [1n, 1n] }],
+  ['A4+A1', { nodes: [0, 2, 3, 4], second: [6], power: 27n, degrees: [1n, 1n] }],
   ['A6', { nodes: [0, 2, 3, 4, 5, 6], power: 18n, degrees: [1n] }],
   ['D5(a1)', { nodes: [0, ...fork], power: 24n, degrees: [1n, 2n] }],
   ['E6(a1)', { nodes: [0, ...fork, 5], power: 14n, degrees: [1n] }],
-  ['D4(a1)', { nodes: fork, power: 33n, degrees: [2n, 2n, 2n] }],
-  ['D4(a1)+A1', { nodes: fork, extra: 6, power: 33n, degrees: [2n, 2n] }],
+  ['D4(a1)', { nodes: fork, permutation: true, power: 33n, degrees: [2n, 2n, 2n] }],
+  ['D4(a1)+A1', { nodes: fork, permutation: true, second: [6], power: 33n, degrees: [2n, 2n] }],
 ]);
 
 function check(g: Group, f: OrdinaryFamily, Q: bigint, data: Support, cycle: number) {
-  const { nodes, extra, power, degrees } = data;
+  const { permutation, second, power, degrees } = data;
   let size = coefficients(f.centralizerOrder!).evaluate(Q).toBigInt();
   if (g.isogeny === 'simple' && g.characteristic !== 2) {
     size *= 2n;
@@ -45,10 +47,10 @@ function check(g: Group, f: OrdinaryFamily, Q: bigint, data: Support, cycle: num
   if (g.isogeny === 'regular') {
     order *= Q - 1n;
   }
-  if (nodes === fork) {
+  if (permutation === true) {
     const factors = BigInt(degrees.length - cycle - 1);
     order *= (Q ** 2n - 1n) ** factors * (Q ** BigInt(2 * (cycle + 1)) - 1n);
-    if (extra === undefined) {
+    if (second === undefined) {
       order *= [6n, 2n, 3n][cycle];
     } else {
       order *= 2n;
@@ -125,7 +127,11 @@ export function opposition(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: 
   }
   const [name, mark] = f.label.split(':');
   const data = supports.get(name);
-  if (data === undefined || (name === 'A6' && g.characteristic !== 2)) {
+  if (
+    data === undefined ||
+    (name === 'A6' && g.characteristic !== 2) ||
+    (name === 'A3+A2' && g.characteristic === 2)
+  ) {
     return undefined;
   }
   let cycle = Number(mark);
@@ -136,15 +142,12 @@ export function opposition(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: 
     throw new Error('Unknown E7 component');
   }
   check(g, f, BigInt(q), data, cycle);
-  const { nodes, extra } = data;
-  const simple = nodes.slice();
-  if (extra !== undefined) {
-    simple.push(extra);
-  }
+  const { nodes, second = [] } = data;
+  const simple = [...nodes, ...second];
   const twist: number[] = [];
   if (cycle > 0) {
     let indices = m.order;
-    if (nodes === fork) {
+    if (data.permutation === true) {
       indices = [0, ...fork];
     }
     twist.push(...parabolicLongestWord(m.datum, indices));
@@ -171,23 +174,25 @@ export function opposition(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: 
       c[h] = values[j];
     }
   }
-  let word: Factor[];
-  if (!name.startsWith('A')) {
-    word = lines(m, E, q, nodes, p.target, c);
-  } else if (cycle === 0) {
-    word = nodes.map((root) => ({ root, parameter: 1 }));
-  } else {
-    word = expand(
+  function chain(roots: number[]) {
+    if (roots.length < 2 || cycle === 0) {
+      return roots.map((root) => ({ root, parameter: c[root] }));
+    }
+    return expand(
       m,
       E,
-      nodes,
-      nodes.map((i) => c[i]),
-      unitary(E, q, [nodes.length + 1]),
+      roots,
+      roots.map((i) => c[i]),
+      unitary(E, q, [roots.length + 1]),
     );
   }
-  if (extra !== undefined) {
-    word.push({ root: extra, parameter: c[extra] });
+  let word: Factor[];
+  if (name.startsWith('A')) {
+    word = chain(nodes);
+  } else {
+    word = lines(m, E, q, nodes, p.target, c);
   }
+  word.push(...chain(second));
   const matrix = descend(action(m, E).word(word));
   if (cycle === 0) {
     return { word, matrix, rotation: undefined };

@@ -8,7 +8,7 @@ import type { Matrix } from '../src/ordinary/representatives/Matrix.js';
  * chamber. Its intermediate chambers are forced by the endpoint. */
 export function fixedBorels(q: number, form: 'split' | 'twisted', u: Matrix) {
   const twisted = form === 'twisted',
-    m = minuscule(6),
+    m = minuscule(u.length === 27 ? 6 : 7),
     W = m.datum;
   const b = fields(q, twisted).base;
   const { add, mul, neg } = b;

@@ -133,6 +133,36 @@ export function graded(m: Module, b: Field, q: number, g: Group, name: string) {
   return word;
 }
 
+/** The E₇(a₄) grading in odd characteristic. The tensor identifies
+ * the dual three-space with symmetric two-by-two matrices. Contract
+ * with the covector at node seven to obtain diag(1,-d). Its pair of
+ * isotropic lines is split precisely when d is square. The extra
+ * vector at node one is away from both lines. */
+function conic(m: Module, b: Field, offset: number) {
+  const X = action(m, b),
+    a = matrices(b);
+  const x = (nodes: number[]) => X.word(nodes.map((root) => ({ root, parameter: 1 })));
+  const tensor = a.conjugate(x([1, 2, 5, 4]), x([3]));
+  const dual = a.conjugate(x([4, 5]), x([6]));
+  const word: Factor[] = [{ root: 0, parameter: 1 }];
+  function append(nodes: number[], t: number, calibration: ReturnType<typeof x>) {
+    const root = rootAt(m, nodes);
+    const c = coordinate(m, b, root, calibration);
+    if (c === 0) {
+      throw new Error('Missing symmetric tensor entry');
+    }
+    word.push({ root, parameter: b.mul(c, t) });
+  }
+  for (let i = 0; i < 2; i++) {
+    for (let j = 0; j < 2; j++) {
+      append([3, ...[1].slice(0, i), ...[2].slice(0, j), ...[4, 5].slice(0, i + j)], 1, tensor);
+    }
+  }
+  append([6, 5, 4], 1, dual);
+  append([6], b.neg([1, b.generator][offset]), dual);
+  return word;
+}
+
 /** The E₇(a₃) grading adds a simple line at node seven to the
  * E₆(a₃) cube. E₇(a₅) adds a covector to the D₄(a₁) pencil.
  * It must be nonzero on every singular direction. In the trace
@@ -143,6 +173,9 @@ export function seventh(m: Module, b: Field, q: number, g: Group, label: string)
   let offset = Number(mark);
   if (g.characteristic === 2) {
     offset = ['1', '(12)', '(123)'].indexOf(mark);
+  }
+  if (name === 'E7(a4)') {
+    return conic(m, b, offset);
   }
   if (name === 'E7(a5)' || name === 'D6(a2)+A1') {
     const cycle = ['111', '21', '3'][offset];

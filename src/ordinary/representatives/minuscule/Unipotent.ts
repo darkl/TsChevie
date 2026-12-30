@@ -96,12 +96,11 @@ function seven(g: Group, f: OrdinaryFamily) {
   if (
     g.characteristic === 0 &&
     g.qMod12 % 3 === 0 &&
-    name === 'E7' &&
-    (g.isogeny === 'adjoint' || g.isogeny === 'regular')
+    (name === 'E6' || (name === 'E7' && (g.isogeny === 'adjoint' || g.isogeny === 'regular')))
   ) {
     const c = f.marks.find((t) => t.kind === 'e7-column')?.reference.cubic;
     if (c !== undefined) {
-      return { roots: origins.get('E7')!, j: c };
+      return { roots: origins.get(name)!, j: c };
     }
   }
   if (marked(g, f)) {

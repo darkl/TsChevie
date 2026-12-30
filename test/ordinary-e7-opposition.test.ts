@@ -12,6 +12,7 @@ import { minuscule } from '../src/ordinary/representatives/minuscule/Module.js';
 const nodes = new Map<string, number[]>([
   ['A2', [0, 2]],
   ['A2+A1', [0, 1, 2]],
+  ['A3+A2', [0, 2, 3, 5, 6]],
   ['A4', [0, 2, 3, 4]],
   ['A4+A1', [0, 2, 3, 4, 6]],
   ['A6', [0, 2, 3, 4, 5, 6]],
@@ -46,6 +47,7 @@ for (const [g, q] of [
             d = f.domain;
           if (
             J === undefined ||
+            (q === 4 && name === 'A3+A2') ||
             d.kind !== 'exceptional-centre' ||
             d.centralizerType !== 'E7' ||
             s.multiplicity(f.id, q) === '0' ||
@@ -111,7 +113,7 @@ for (const [g, q] of [
           distinct.add(JSON.stringify(x.unipotent));
         }
       }
-      expect(checked.size).toBe(q === 4 ? 19 : q === 3 ? 18 : 16);
+      expect(checked.size).toBe(q === 4 ? 19 : q === 3 ? 20 : 18);
       expect(distinct.size).toBe(checked.size);
     },
     240000,
