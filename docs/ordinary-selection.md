@@ -678,6 +678,29 @@ return the first by $z^{qj}$ too. Here $z$ generates the split or
 quadratic field respectively. This uses the actual omitted-node turn
 $1/4$ or $1/3$ in the isolated Smith chart. See
 [the rational mark conventions](f4-semisimple.md#rational-marks).
+**Unipotent F₄ packets.** The 0200 grading realizes the leading
+coordinates of F₄(a₃) as a pencil of symmetric three-by-three
+matrices. In odd characteristic the four common zeros carry the
+requested permutation. In characteristic two use the three singular
+members of the pencil. A quadratic trace block takes the equations
+$c x^2=y^2$ with $x$ quadratic and $y$ rational. A nonsquare $c$
+gives the four-cycle. For the cubic block use the trace pairings
+with coefficients $1/f'(z)$ and $z/f'(z)$ for the minimal polynomial
+of the cubic generator. The three diagonal squares then agree.
+The calibration in the root basis uses the divided-square vector
+of $(1,1,1)$, including at two.
+
+For the two A₂ classes the nonsplit word exchanges the ends by
+a quadratic return inside the grading Levi. The dual construction
+gives the extra pair for short A₂ at two. In odd characteristic the
+remaining doublets use split or nonsplit binary forms in the
+weight-two space. The split words for F₄(a₁) and F₄(a₂) are from
+[Geck, §§5.2–5.3](https://arxiv.org/abs/1904.06970).
+Tests enumerate fixed flags by reduced galleries and compare the
+counts with the split Green row. This check distinguishes the marks
+even when the natural Jordan partitions coincide. In characteristic
+two the additional connected classes use root words distinguished by
+their flag counts, Levi specializations and exceptional duality.
 Unresolved F₄ labels raise a RangeError.
 
 **Rational G₂ packets.** The seven-space also covers the remaining

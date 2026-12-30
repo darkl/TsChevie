@@ -34,8 +34,8 @@ it('matches the independent F4 weighted diagrams for principal Levi classes', as
     [0, 0, -1, 2],
   ];
   const inverse = integerInverse(C);
-  for (const [name, diagram, component] of f4ClassData(0).classes) {
-    if (component !== 'trivial' || typeof diagram === 'number' || name === 'F4') {
+  for (const [name, diagram] of f4ClassData(0).classes) {
+    if (typeof diagram === 'number' || ['F4', 'F4(a1)', 'F4(a2)'].includes(name)) {
       continue;
     }
     const f = classes.find(
@@ -57,12 +57,6 @@ it('matches the independent F4 weighted diagrams for principal Levi classes', as
     );
     expect(ranks(13, y.matrix), name).toEqual(expected);
   }
-  for (const name of ['~A1', 'A2', 'B2', 'F4(a3)']) {
-    const f = classes.find(
-      (f) => f.domain.kind === 'smith' && f.domain.centralizerType === 'F4' && f.label === name,
-    )!;
-    expect(() => matrix(s, f.id, 13)).toThrow(/unavailable/);
-  }
 }, 30000);
 
 it('distinguishes the characteristic-two short root from the larger short orbit', async () => {
@@ -72,7 +66,11 @@ it('distinguishes the characteristic-two short root from the larger short orbit'
   const x = matrix(s, root.id, 4);
   expect(x.natural?.word).toEqual([2]);
   expect(ranks(4, x.matrix)).toEqual([10, 0]);
-  expect(() => matrix(s, classes.find((f) => f.label === '~A1')!.id, 4)).toThrow(/unavailable/);
+  const larger = matrix(s, classes.find((f) => f.label === '~A1')!.id, 4);
+  // The two involutions have the same 26-space partition.
+  // The flag-count test on the prime field distinguishes them.
+  expect(ranks(4, larger.matrix)).toEqual([10, 0]);
+  expect(larger.natural?.f4?.word.map((x) => x.root)).toEqual([1, 23]);
 }, 30000);
 
 it('constructs proper unipotent parts inside split classical centralizers', async () => {

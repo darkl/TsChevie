@@ -75,9 +75,8 @@ export function rootSystem(model: NaturalModel, E: Field) {
 }
 
 export type Roots = ReturnType<typeof rootSystem>;
-/** Compare two parametrizations of one root subgroup, using
- * a length-one weight string, then check the entire operator. */
-export function parameter(R: Roots, i: number, x: Matrix, sign: 1 | -1 = 1) {
+/** Read a coordinate of the lowest occupied positive grade. */
+export function coordinate(R: Roots, i: number, x: Matrix, sign: 1 | -1 = 1) {
   const { E, root } = R,
     g = root(i, 1, sign);
   for (const [k, r] of g.entries()) {
@@ -88,12 +87,17 @@ export function parameter(R: Roots, i: number, x: Matrix, sign: 1 | -1 = 1) {
       if (v === 0 || k === j || k + j === 25 || j === 12 || j === 13) {
         continue;
       }
-      const t = E.mul(x[k][j], E.inverse(v));
-      if (!root(i, t, sign).every((s, l) => s.every((z, h) => z === x[l][h]))) {
-        throw new Error('Inconsistent transported F4 root');
-      }
-      return t;
+      return E.mul(x[k][j], E.inverse(v));
     }
   }
   throw new Error('Missing root string');
+}
+
+/** Check every entry when the entire operator is a root element. */
+export function parameter(R: Roots, i: number, x: Matrix, sign: 1 | -1 = 1) {
+  const t = coordinate(R, i, x, sign);
+  if (!R.root(i, t, sign).every((s, l) => s.every((z, h) => z === x[l][h]))) {
+    throw new Error('Inconsistent transported F4 root');
+  }
+  return t;
 }

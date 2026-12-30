@@ -12,7 +12,7 @@ type Chart = ReturnType<typeof descent>;
 /** A rational product in a rank-two linear or unitary factor.
  * For the latter, correct reversal of the two simple roots in
  * their central root group. This works also in characteristic two. */
-function triple(
+export function triple(
   d: Chart,
   q: number,
   i: number,
