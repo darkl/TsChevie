@@ -412,6 +412,22 @@ the weight diagonal and the root word over its indicated field.
 A Weyl return without this factorization or a component mark
 requiring an additional choice can still be unsupported.
 
+For D₄ through D₆ in characteristic two, including a commuting A₁,
+`minuscule.orthogonal` records the rational label, vector matrix
+in a hyperbolic basis and the signed ambient root word. Read
+`negative` as the opposite root. The first two nodes in the local
+frame are the fork. In the nonsplit case the last hyperbolic pair
+returns by exchange. Transport the quadratic plane by a trace-one
+vector with the prescribed norm. The connected orientation and
+component bits come from the orthogonal vector construction below.
+On a triality return use the [published class order](triality-character-values.md)
+and include the cubic field in the splitting field. A twisted
+return can also exchange two orthogonal A₂ planes and act by
+a 3-cycle on each after the second step. Eliminate the vector
+one hyperbolic pair at a time and lift the elementary operations
+through the embedded roots. The diagonal correction uses the
+unique square root in characteristic two.
+
 For pure classes and their central translates, `minuscule.roots`
 lists the positive root indices and coefficients in product order.
 Transport the simple root arrows by signed simple reflections, going

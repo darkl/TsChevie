@@ -150,6 +150,20 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
         sl2(r, mul(u, delta), mul(z, inverse(u)), mul(w, delta));
         z = pow(z, q);
       }
+    } else if (step.kind === 'exchange') {
+      const nodes = step.pair.map((r) => [r, step.before[r]]);
+      const units = nodes.map(pin);
+      for (const { node, parameter, sign } of cubic(E, q * q, false)) {
+        for (const [j, r] of nodes[node].entries()) {
+          const c = pow(parameter, q ** j),
+            u = units[node][j];
+          if (sign === 1) {
+            sl2(r, mul(c, u), 0, 1);
+          } else {
+            sl2(r, 0, mul(c, inverse(u)), 1);
+          }
+        }
+      }
     } else {
       const { dual, pair } = step;
       const scales = pair.map((r) => {

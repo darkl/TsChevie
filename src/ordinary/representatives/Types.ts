@@ -149,6 +149,23 @@ export interface OrdinaryMatrixRepresentative {
         readonly word: readonly { readonly root: number; readonly parameter: readonly number[] }[];
       };
     };
+    /** Local D factor in hyperbolic coordinates. Apply the
+     * conjugator to the torus and the full ambient root word. */
+    readonly orthogonal?: {
+      readonly label: string;
+      readonly nodes: readonly number[];
+      readonly armOrder: 1 | 2 | 3;
+      readonly degree: number;
+      readonly field: OrdinaryMatrixField;
+      readonly vector: Matrix;
+      readonly partition: readonly number[];
+      readonly word: readonly {
+        readonly root: number;
+        readonly parameter: number;
+        readonly negative: boolean;
+      }[];
+      readonly conjugator: Matrix;
+    };
     /** Restriction of the 56 to an E₆ Levi. The two summands of
      * dimension 27 are in the indicated pinning and its dual. */
     readonly levi?: {

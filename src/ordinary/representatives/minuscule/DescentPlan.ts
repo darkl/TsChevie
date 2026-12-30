@@ -5,6 +5,7 @@ type Action = readonly number[];
 type Step =
   | { kind: 'change'; node: number }
   | { kind: 'switch'; orbit: number[]; before: Action }
+  | { kind: 'exchange'; pair: number[]; before: Action }
   | { kind: 'cubic'; pair: number[]; dual: boolean; before: Action };
 
 /** On weight columns F acts first by the graph, then the Weyl
@@ -123,6 +124,25 @@ export function plan(m: Module, twist: Action, twisted: boolean, simple: Action 
       const a = factor(before);
       if (a !== undefined) {
         return [...a, { kind: 'cubic', pair: [r, j], dual, before }];
+      }
+    }
+    // The graph-twisted triality return exchanges two perpendicular
+    // A₂ planes, with a 3-cycle on each after the second step.
+    for (let r = 0; r < N; r++) {
+      const s = t[t[r]],
+        k = t[t[s]];
+      if (t[t[k]] !== r || !roots[r].every((x, j) => x + roots[s][j] + roots[k][j] === 0)) {
+        continue;
+      }
+      const a = reflect(r),
+        b = reflect(s);
+      if ([t[r], t[s], t[k]].some((i) => a[i] !== i || b[i] !== i)) {
+        continue;
+      }
+      const before = t.map((i) => b[a[i]]);
+      const h = factor(before);
+      if (h !== undefined) {
+        return [...h, { kind: 'exchange', pair: [r, s], before }];
       }
     }
     return undefined;

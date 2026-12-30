@@ -74,7 +74,8 @@ export function trialityRoots(b: Field, E: Field, phi: readonly number[]) {
         return w;
       }
       if (index === 5) {
-        return [...short, ...C(E.generator)];
+        const z = E.pow(E.generator, (E.size - 1) / (b.size ** 3 - 1));
+        return [...short, ...C(z)];
       }
       if (index === 6) {
         return [...short, ...B];

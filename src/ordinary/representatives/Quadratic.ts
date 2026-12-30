@@ -125,7 +125,7 @@ export function quadraticFrames(tower: Fields) {
     }
     return Q;
   }
-  return { local, join, target };
+  return { local, join, target, trace };
 }
 
 /** Map the local vectors of a Witt basis to the ordered coordinate frame. */
