@@ -8,6 +8,7 @@ import {
 } from '../../unipotent/class-functions/irreducible/e7/WeylLabels.js';
 import { labels as e8 } from '../../unipotent/class-functions/irreducible/e8/WeylLabels.js';
 import type { OrdinaryFamily, OrdinaryGroup } from '../index.js';
+import { e6Class, e7Class } from '../ExceptionalClasses.js';
 import { harishChandra } from './HarishChandra.js';
 import { largeRee, titsParent } from './LargeRee.js';
 import { mark, sign, type OrdinaryLabelNode as Node } from './Nodes.js';
@@ -24,6 +25,14 @@ function weylLabel(type: string, index: number): string | undefined {
     return 'phi' + e8[index].join();
   }
   return undefined;
+}
+
+function componentNames(label: string, three: boolean) {
+  return label.replace(
+    /(^|,)([^,:]+):([012])(?=$|,|@)/g,
+    (_s: string, separator: string, name: string, i: string) =>
+      separator + e7Class(name, Number(i), three),
+  );
 }
 
 /** A Jordan label has a rational centralizer, a return and a local
@@ -47,6 +56,24 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean
         }
         return harishChandra(d.centralizerType, slot) ?? original;
       });
+    }
+    if (!previous && f.side === 'class') {
+      if (centralizer.includes('E6')) {
+        const regular = f.marks.some((m) => m.kind === 'e6-column' && m.regular !== undefined);
+        label = label.replace(/\bu(\d+)\b/g, (s: string, k: string) => {
+          if (regular) {
+            return 'E6';
+          }
+          return e6Class(group, Number(k)) ?? s;
+        });
+      }
+      if (centralizer.includes('E7')) {
+        if (group.kind === 'e7' && group.characteristic === 0) {
+          label = componentNames(label, group.qMod12 % 3 === 0);
+        } else if (group.kind === 'e8' && 'qMod60' in group) {
+          label = componentNames(label, group.qMod60 % 3 === 0);
+        }
+      }
     }
     if (centralizer.toLowerCase() === group.kind) {
       centralizer = undefined;
@@ -133,7 +160,15 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean
         if (m.involution !== undefined) {
           nodes.push(mark('inv', sign(m.involution.sign)));
         }
-        if (m.lift !== undefined) {
+        if (
+          m.lift !== undefined &&
+          (previous ||
+            (group.kind === 'e6' &&
+              group.isogeny === 'simply-connected' &&
+              d.kind === 'exceptional-centre' &&
+              d.componentOrder === 1 &&
+              group.qMod3 === 1 + Number(group.form === 'twisted')))
+        ) {
           nodes.push(mark('l', m.lift));
         }
         if (m.translation !== undefined) {
@@ -150,7 +185,15 @@ export function local(group: OrdinaryGroup, f: OrdinaryFamily, previous: boolean
         }
         break;
       case 'e7-column':
-        nodes.push(mark('l', m.lift));
+        if (
+          previous ||
+          m.lift !== 0 ||
+          (m.reference.split &&
+            group.kind === 'e7' &&
+            (group.isogeny === 'simple' || group.isogeny === 'simply-connected'))
+        ) {
+          nodes.push(mark('l', m.lift));
+        }
         if (m.translation !== undefined) {
           nodes.push(mark('t', m.translation.bit));
         }

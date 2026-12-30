@@ -36,13 +36,12 @@ function dictionary(s: Selector, side: OrdinaryFamily['side']) {
       if (!ids.has(key)) {
         ids.set(key, f.id);
         names.set(f.id, name);
-        // Older URLs carry numbered local rows and the full Ree type.
+        // Older URLs carry numbered local rows and columns and the full Ree type.
         // These aliases are disjoint from the new names and provider IDs.
         if (
           s.group.kind === 'ree-f4' ||
           s.group.kind === 'tits' ||
-          (f.side === 'character' &&
-            f.label.includes('χ') &&
+          ((f.side === 'class' || f.label.includes('χ')) &&
             (s.group.kind === 'e6' || s.group.kind === 'e7' || s.group.kind === 'e8'))
         ) {
           const previous = local(s.group, f, true).map(atom).join(' ');

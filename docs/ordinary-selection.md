@@ -143,6 +143,16 @@ any extra pair-dependent geometric data.
   A principal E-series row `phi28,8` identifies a Weyl character of
   degree 28 and first fake degree 8. For example this is the third
   principal row of E₈, with `A0:1` the identity column.
+- E₆ columns use Bala–Carter labels in each prime branch, including
+  on E₆ factors of E₇ and E₈. For example, Malle's `u16` and `u17`
+  are `D4:+` and `D4:-` in characteristic two. Signs distinguish
+  the two local-system columns in positive, negative order.
+  The three S₃ classes on `D4(a1)` use `:1`, `:(12)` and `:(123)`.
+  In odd E₇ use `:[1]`, `:[12]`, `:[123]` for the corresponding
+  cycle types on `D4(a1)` and `E7(a5)`. In characteristic three
+  use `E6 reg(1)` on the second adjoint regular E₆ column and
+  `E7:z3(1)` on the second regular column before diagonal splitting.
+  The earlier numbered forms are accepted as input.
 - The remaining E-series rows use their ordinary Harish-Chandra labels.
   On E₆ (including a twisted factor) use the common split numbering
   of [the E₆ paper](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/papers/exceptional/e6-adjoint-even/coordinates.tex),
