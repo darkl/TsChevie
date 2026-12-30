@@ -145,7 +145,7 @@ any extra pair-dependent geometric data.
   principal row of E₈, with `A0:1` the identity column.
 - The remaining E-series rows use their ordinary Harish-Chandra labels.
   On E₆ (including a twisted factor) use the common split numbering
-  of [the E₆ paper](../papers/exceptional/e6-adjoint-even/coordinates.tex),
+  of [the E₆ paper](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/papers/exceptional/e6-adjoint-even/coordinates.tex),
   e.g. `D4[r]` or `E6[zeta3]`. The relative character on the D₄ series
   is a signed bipartition on E₇, e.g. `D4[11|1]`, and a Weyl character
   on E₈, e.g. `D4[phi1,0]`. Write `E6[zeta3].eps` for the relative
@@ -433,7 +433,7 @@ increasing active clusters. The final bit completes the even sum.
 For a nonsplit fixed space in the connected group, reverse the first
 cluster. In the outer component, reverse once for **each** cyclic
 summand, including repeated copies, as in the
-[outer class coordinates](classical-theory/outer-even.md).
+[outer class coordinates](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/docs/classical-theory/outer-even.md).
 For a nonfixed primary with semisimple isometry $S$, use
 $Q((S-I)v)=B(v,(S-I)v)$.
 
@@ -473,7 +473,7 @@ with the square root fixed by the compatible quadratic generator.
 One pair reversal changes the orientation. On a very-even fixed space
 write $N=u-I$. The positive-weight space is the maximal isotropic
 space $\sum_i N^i\ker N^{2i}$. Its ruling distinguishes the two
-weighted diagrams in the [type D frame](../src/unipotent/type-d/TypeDClassFrames.ts).
+weighted diagrams in the [type D frame](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/src/unipotent/type-d/TypeDClassFrames.ts).
 For each hyperbolic pair of chains of length $d$, passing from one
 whole chain to both positive halves reverses $d/2$ pairs. The minus
 diagram reverses one further pair. In the
@@ -580,6 +580,7 @@ part $3I$ with multiplier 4 in the prime field model.
 **Suzuki and small Ree groups.** For [Suzuki](suzuki.md) take the
 four-dimensional antidiagonal symplectic frame. With
 $\theta=\sqrt{2q}$ the lower Sylow elements are
+
 $$
 S(x,y)=\begin{pmatrix}
 1&0&0&0\\
@@ -588,6 +589,7 @@ x^{\theta+1}+y&x^\theta&1&0\\
 x^{\theta+2}+xy+y^\theta&y&x&1
 \end{pmatrix}.
 $$
+
 The order-four frame is $S(1,0)$ for `+` and its inverse for `-`.
 The split generator has diagonal exponents
 $(\theta+1,1,-1,-\theta-1)$ on the field generator. For a nonsplit
@@ -649,7 +651,7 @@ central scalar. With $v$ the quadratic generator to power $j$, take
 short coordinates $v,v^Q,zv^{Q+1}$ and their returning long partners.
 The determinant correction to $\operatorname{diag}(v,1,v^{-Q})$
 has Lang scalar $v^{-(Q^2-1)/3}=z^{-j}$, giving the ambient mark $j$
-in the [cubic formula](../papers/exceptional/ree-f4/mixed.tex).
+in the [cubic formula](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/papers/exceptional/ree-f4/mixed.tex).
 
 The pure words follow [Table B.8](https://arxiv.org/abs/1003.1337).
 For the three-cycle in $F_4(a_3)$ take the first missing value of
@@ -671,7 +673,7 @@ $x^{2t-1}+x^{t-1}$, or one at $Q=2$. Two registrations need care.
   by conjugation inside the Borel. Extension to $Q$ multiplies
   the step by $2m+1$ modulo four.
 
-The [Tits restriction](../papers/exceptional/ree-f4/boundary.tex)
+The [Tits restriction](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/papers/exceptional/ree-f4/boundary.tex)
 has five split positions. The full-group construction chooses the
 positive lift, using its inverse for the paired order-sixteen class.
 Conjugation by $\alpha_5(1)$ selects the negative lift. Independent
@@ -731,13 +733,13 @@ For an F₄ unipotent with connected centralizer in odd characteristic,
 the additional principal Levi words are as follows.
 
 | Bala–Carter label | Simple nodes |
-| --- | --- |
-| `A1+~A1` | 0, 3 |
-| `~A2` | 2, 3 |
-| `A2+~A1` | 0, 1, 3 |
-| `~A2+A1` | 0, 2, 3 |
-| `B3` | 0, 1, 2 |
-| `C3` | 1, 2, 3 |
+| ----------------- | ------------ |
+| `A1+~A1`          | 0, 3         |
+| `~A2`             | 2, 3         |
+| `A2+~A1`          | 0, 1, 3      |
+| `~A2+A1`          | 0, 2, 3      |
+| `B3`              | 0, 1, 2      |
+| `C3`              | 1, 2, 3      |
 
 At two, the exceptional isogeny exchanges the long-root class
 with `(~A1)2`. Use node 2 for this smaller short orbit.
@@ -830,13 +832,13 @@ Bruhat cells. A digit denotes the corresponding simple root element
 at one. The relative-position counts from the principal series and
 the Hecke traces select a unique rational class in each packet.
 
-| Characteristic | Class | Word |
-| --- | --- | --- |
-| 2 | `(B2)2` | `12` |
-| 2 | `B3`, `C3` | `012`, `123` |
-| 2 | `F4(a1)` | `012312` |
-| 2 | `F4(a2)` | `01230123` |
-| 2 or 3 | `F4` | `0123` |
+| Characteristic | Class      | Word         |
+| -------------- | ---------- | ------------ |
+| 2              | `(B2)2`    | `12`         |
+| 2              | `B3`, `C3` | `012`, `123` |
+| 2              | `F4(a1)`   | `012312`     |
+| 2              | `F4(a2)`   | `01230123`   |
+| 2 or 3         | `F4`       | `0123`       |
 
 Use the image of the origin for the generator of a cyclic component.
 In particular `E3` and `E4` correspond to the positive Lang step.
@@ -861,7 +863,7 @@ G₂ local labels. For a product beyond the simple word at one, read
 conjugator, if given, to the torus diagonal and the root product.
 Both matrices then have entries in the original field.
 Write $\alpha$ for the short simple root and $\beta$ for the long
-one. In the [divided-power pinning](../papers/exceptional/g2/marks.tex)
+one. In the [divided-power pinning](https://github.com/darkl/TsChevie/blob/5416a34f7d9b4ba86f3423a087f77fd9de764294/papers/exceptional/g2/marks.tex)
 use $\gamma_i=\beta+i\alpha$ and $e_\theta=[e_\beta,e_{\gamma_3}]$.
 The long-root element is `A1`. At three a short-root element is
 `(~A1)_3` and $x_\beta(1)x_{\gamma_1}(1)$ gives `~A1`.
