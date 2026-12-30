@@ -199,6 +199,7 @@ export function* symplecticColumns(
         kind: 'block',
         partition: block.partition,
         ...(characteristic === 0 && { signs }),
+        ...(characteristic === 2 && { componentIndex: block.componentRepresentative }),
         ...(block.epsilonZeroParts !== undefined && { epsilonZeroParts: block.epsilonZeroParts }),
         rank: block.rank,
         sign: (1 - 2 * Number(block.root === 'minus')) as 1 | -1,

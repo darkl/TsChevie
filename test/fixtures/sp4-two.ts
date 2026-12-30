@@ -54,6 +54,10 @@ function cycleType(p: number[]) {
   }
   return cycles.sort((a, b) => b - a);
 }
+/** Cycle lengths on odd forms in the fixture's e1,e2,f1,f2 basis. */
+export function sp4Cycle(columns: number[]) {
+  return cycleType(permutation(columns));
+}
 function polar(x: number, y: number) {
   return quadratic(0, x ^ y) ^ quadratic(0, x) ^ quadratic(0, y);
 }

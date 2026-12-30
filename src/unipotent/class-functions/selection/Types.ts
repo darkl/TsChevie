@@ -259,7 +259,7 @@ export type OrdinaryMark =
       readonly partition: readonly number[];
       /** In characteristic two, the even sizes with epsilon zero. */
       readonly epsilonZeroParts?: readonly number[];
-      /** Rational Green component in the fixed orthogonal block. */
+      /** Rational Green component of an orthogonal or characteristic-two fixed block. */
       readonly componentIndex?: number;
       /** Split IC signs in increasing order of distinct even sizes for odd Sp. */
       readonly signs?: readonly (1 | -1)[];

@@ -47,7 +47,10 @@ export interface OrdinaryMatrixRepresentative {
   readonly multiplier?: number;
   /** The matrix is a lift through the indicated rational scalar kernel. */
   readonly quotient?: { readonly kernel: 'sign' | 'scalars'; readonly stabilizer: 1 | 2 };
+  /** In characteristic-two orthogonal models this is the polar form. */
   readonly gram?: Matrix;
+  /** Upper triangular Q with value x^T Q x, including the radical line. */
+  readonly quadratic?: Matrix;
   readonly primary: readonly OrdinaryPrimaryBlock[];
   /** Natural model in fundamental weight coordinates. The word lists zero-based
    * simple roots for the positive root elements x_i(1), in product order. */

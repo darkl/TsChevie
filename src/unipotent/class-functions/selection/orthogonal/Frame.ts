@@ -1,4 +1,4 @@
-import { checkSpinFrame, type EvenSpinGroup } from '../spin/Frame.js';
+export { vectorGroup } from '../spin/Frame.js';
 import { names } from './Names.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -55,37 +55,5 @@ export function frame(group: OrdinaryOrthogonalGroup): Frame {
     scalar,
     image,
     ...(adjoint !== undefined && { adjoint }),
-  };
-}
-
-/** At two the kernel is infinitesimal. Retain the requested target for
- * replay IDs while enumerating on the rational SO or GSO vector frame. */
-export function vectorGroup(
-  group: OrdinaryOrthogonalGroup | EvenSpinGroup,
-): OrdinaryOrthogonalGroup {
-  if (group.kind === 'orthogonal') {
-    return group;
-  }
-  checkSpinFrame(group);
-  if (
-    'volume' in group ||
-    'coveringSign' in group ||
-    'fixedDimension' in group ||
-    'dualFixedRank' in group
-  ) {
-    throw new RangeError('At two the central isogeny is bijective on rational points');
-  }
-  let vector: 'SO' | 'GSO' = 'SO';
-  if (group.kind === 'gspin') {
-    // Squaring is bijective on the scalar torus.
-    vector = 'GSO';
-  }
-
-  return {
-    kind: 'orthogonal',
-    group: vector,
-    dimension: group.dimension,
-    form: group.form,
-    characteristic: 2,
   };
 }

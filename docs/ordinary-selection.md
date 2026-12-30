@@ -299,7 +299,7 @@ each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
 
 **Reciprocal orbits.** The symplectic form has upper-right block $w_n$
-and lower-left block $-w_n$. Odd SO uses $w_{2n+1}$, following
+and lower-left block $-w_n$. In odd characteristic SO uses $w_{2n+1}$, following
 [Yost-Wolff and Zelingher, §2.1.3](https://arxiv.org/pdf/2512.06588#page=8).
 A positive degree-$d$ trace orbit uses a linear operator and its
 contragredient. For a negative one restrict a unitary Jordan chain
@@ -314,15 +314,48 @@ For a chain of length $d=2i$ in position $k$ from the largest, the
 anti-diagonal starts at $(-1)^{k-i}$ and alternates. A negative
 component multiplies the first such chain by a nonsquare. The Cayley
 transform of half the shift has the same primitive values as the
-shift. Odd lengths occur in dual pairs. In characteristic two the
-constructor supports paired chains, epsilon-zero sizes and unpaired
-chains of length two. For SO in odd dimension and odd characteristic, the
+shift. Odd lengths occur in dual pairs.
+For SO in odd dimension and odd characteristic, the
 constructor inverts the connected Green component index on every
 fixed eigenspace, including the changes of coordinates for three
 or four single odd chains. The ambient signed determinant is one.
 The last primitive determinant is prescribed by the Witt sign.
 Odd-dimensional O and GO include their central sign or scalar.
 Their projective groups use the determinant-one lift.
+
+**Symplectic and odd orthogonal groups in characteristic two.**
+For Sp use the split alternating chains in
+[Shoji, §§2.4–2.7](https://arxiv.org/pdf/math/0611415#page=9).
+For paired odd lengths and epsilon-zero blocks take the orthogonal
+quotient by the first one or two diagonal vectors in two longer
+chains. The ordered proper intervals of the Springer symbol
+$X^{4,2}$ give the component bits, most significant first.
+Twist the first chain of each selected interval.
+
+Explicitly, write $J=1+N$ on one longer chain or a single even chain,
+and let $H$ be its split form. Take the first power basis element
+$t$ of absolute trace one. Replace $H$ by
+$H(1+tN^2/(1+N))$. Over the quadratic extension this is the pullback
+by $1+aN$ with $a^2+a=t$. The Frobenius cocycle has coefficient one
+at $N$, as does $J$. Indeed the coefficient map to the additive
+group of order two follows by comparing the quadratic coefficients
+in the isometry condition on a polynomial in $N$. It detects the
+nonidentity component of the single chain. In the odd paired case
+the transformation fixes the first vector, so it descends through
+the diagonal quotient and realizes Shoji's generator there too.
+
+In odd dimension lift the symplectic action on the
+[polar quotient](orthogonal-character-values.md#odd-so-in-characteristic-two)
+to $Q(c,w)=c^2+Q_0(w)$ with the radical in the middle and $Q_0$
+the sum of the products of opposite coordinates. The lift of $A$
+adds the unique square root of $Q_0(Aw)+Q_0(w)$ to $c$. Lift both
+Jordan factors before applying the scalar. The result includes
+the upper triangular matrix `quadratic` of $Q$, its polar form
+`gram` and the extra one-dimensional Jordan block on the radical.
+For odd-dimensional Spin, Ω and PΩ in characteristic two the central
+isogeny is bijective on rational points. Use this same SO matrix.
+GSpin uses GSO in the scalar convention of the selector. The returned
+key always belongs to the requested target.
 
 **Even orthogonal groups over odd fields.** For split forms use $w_{2n}$.
 For nonsplit forms replace its two middle rows and columns by the

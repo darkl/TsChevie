@@ -158,9 +158,6 @@ for (const [group, q] of cases) {
         if (s.multiplicity(f.id, q) === '0') {
           continue;
         }
-        if (group.kind === 'sp' && group.characteristic === 2 && f.label.includes('4(')) {
-          continue;
-        }
         const a = representative(s, f.id, q);
         expect(a.determinant, f.label).toBe(1);
         expect(a.matrix).toHaveLength(4 + Number(group.kind === 'so-odd'));

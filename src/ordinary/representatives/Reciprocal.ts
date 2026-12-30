@@ -3,6 +3,7 @@ import { moduloOne } from '../../rootdata/semisimple/geometric/TorsionCoordinate
 import { turn } from '../../unipotent/class-functions/selection/Exact.js';
 import { fields, type Field, type Fields } from './Field.js';
 import { direct, equal, identity, matrices, table, type Matrix } from './Matrix.js';
+import { symplecticTwo } from './Two.js';
 import { oddPrimitiveSigns } from './Odd.js';
 import { standardForm, transport } from './Forms.js';
 import { multiplication, jordan } from './TypeA.js';
@@ -50,7 +51,9 @@ export function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
   if (sign === -1) {
     lambda = b.neg(1);
   }
-  const even = b.data.characteristic === 2;
+  if (b.data.characteristic === 2 && sp) {
+    return symplecticTwo(b, m);
+  }
   const blocks: Block[] = [];
   const sizes = [...new Set(partition)].sort((x, y) => x - y);
   let signs: readonly number[] = m.signs ?? [];
@@ -66,15 +69,6 @@ export function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
       }
       for (let j = 0; j < count; j += 2) {
         blocks.push(hyperbolic(b, scalar(lambda, d), jordan(d), sp));
-      }
-      continue;
-    }
-    if (even) {
-      if (d !== 2) {
-        throw new RangeError('Matrix unavailable for this characteristic-two packet');
-      }
-      for (let j = 0; j < count; j++) {
-        blocks.push({ s: identity(2), u: jordan(2), h: standardForm(b, 2, true) });
       }
       continue;
     }
@@ -243,6 +237,7 @@ export function reciprocalRepresentative(
         sign: 1,
         partition,
         label: block.unipotentLabel,
+        componentIndex: componentRepresentative,
         signs,
         ...(epsilonZeroParts !== undefined && { epsilonZeroParts }),
       };

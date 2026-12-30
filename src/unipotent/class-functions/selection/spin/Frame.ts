@@ -1,3 +1,4 @@
+import type { OrdinaryOrthogonalGroup } from '../orthogonal/Types.js';
 import type { GeneralSpinGroup, RegularSpinGroup, SelectionSpinGroup } from './Types.js';
 
 type SpinGroup = GeneralSpinGroup | RegularSpinGroup | SelectionSpinGroup;
@@ -26,4 +27,36 @@ export function checkSpinFrame(group: SpinGroup): void {
       );
     }
   }
+}
+
+/** At two the kernel is infinitesimal. Retain the requested target for
+ * replay IDs while enumerating on the rational SO or GSO vector frame. */
+export function vectorGroup(
+  group: OrdinaryOrthogonalGroup | EvenSpinGroup,
+): OrdinaryOrthogonalGroup {
+  if (group.kind === 'orthogonal') {
+    return group;
+  }
+  checkSpinFrame(group);
+  if (
+    'volume' in group ||
+    'coveringSign' in group ||
+    'fixedDimension' in group ||
+    'dualFixedRank' in group
+  ) {
+    throw new RangeError('At two the central isogeny is bijective on rational points');
+  }
+  let vector: 'SO' | 'GSO' = 'SO';
+  if (group.kind === 'gspin') {
+    // Squaring is bijective on the scalar torus.
+    vector = 'GSO';
+  }
+
+  return {
+    kind: 'orthogonal',
+    group: vector,
+    dimension: group.dimension,
+    form: group.form,
+    characteristic: 2,
+  };
 }
