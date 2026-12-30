@@ -113,6 +113,7 @@ for (const q of [3, 5, 7, 9]) {
           const relative = ((-1) ** (exponent + (q - 1) / 2)) as 1 | -1;
           const { unipotent, chart } = coxeter(m, b, t, S, U, {
             sets,
+            omitA1: false,
             exponent,
             relative,
             want: 1,

@@ -5,6 +5,9 @@ import type { Field } from '../Field.js';
 import type { Matrix } from '../Matrix.js';
 import type { Module } from './Module.js';
 import type { Group } from './Lift.js';
+import { halfVector } from './HalfVector.js';
+import { oddVector } from './OddVector.js';
+import { vectorWord } from './Orthogonal.js';
 import { localWord } from './Unipotent.js';
 
 /** Compare with induction of the regular (3A₁)″ local system.
@@ -135,6 +138,48 @@ function orientation(
   return -1;
 }
 
+/** In a proper split Levi, specialize signed induction at one by
+ * fixing the central torus. Only the standard triple contributes.
+ * For D₅A₁ and D₆ the number of contributing flags above a Levi
+ * flag is 24. See docs/ordinary-selection.md for the congruence. */
+function leviOrigin(m: Module, b: Field, name: string) {
+  const vector = new Map([
+    ['D4(a1)+A1:0', '5311(11)'],
+    ['D4(a1)+A1:1', '5311(2)'],
+    ['D5(a1)+A1:0', '73'],
+  ]).get(name);
+  const spin = new Map([
+    ['D6(a1):0', '93'],
+    ['D6(a2):0', '75'],
+  ]).get(name);
+  let U: Matrix,
+    nodes: number[],
+    sign = 1;
+  if (vector !== undefined) {
+    nodes = [1, 4, 3, 2, 0];
+    U = oddVector(b, b.size, [0, 1, 2, 3, 4], 1, vector).vector;
+    if (b.pow(b.neg(2), (b.size - 1) / 2) !== 1) {
+      sign = -1;
+    }
+  } else if (spin !== undefined) {
+    nodes = [1, 2, 3, 4, 5, 6];
+    U = halfVector(b, spin, 0).vector;
+  } else {
+    return undefined;
+  }
+  const { X, word, apply } = vectorWord(
+    m,
+    b,
+    nodes,
+    nodes.map(() => 1),
+    U,
+  );
+  if (vector !== undefined) {
+    apply(6, 1);
+  }
+  return { matrix: X, sign, word, translation: 0, descent: undefined, rotation: undefined };
+}
+
 /** Apply the nontrivial diagonal automorphism exactly when the
  * measured and requested signs differ. Weight differences lie in
  * the root lattice, so evaluating α₂ at a generator uses no square
@@ -157,14 +202,29 @@ export function diagonal(
     return undefined;
   }
   const col = f.marks.find((t) => t.kind === 'e7-column');
-  if (col?.reference.split !== true || f.label.startsWith('D4(a1)+A1:')) {
+  if (col?.reference.split !== true) {
     return undefined;
   }
-  const v = localWord(m, { ...g, isogeny: 'adjoint' }, f, b, q);
+  const origin = leviOrigin(m, b, f.label);
+  const v = origin ?? localWord(m, { ...g, isogeny: 'adjoint' }, f, b, q);
   if (v === undefined || v.rotation !== undefined) {
     return undefined;
   }
-  const sign = orientation(m, b, g, f.label, v.matrix, limit);
+  let sign = origin?.sign;
+  if (sign === undefined) {
+    const simple = new Set(v.word.map((x) => x.root));
+    // A regular Levi word is its own signed reference. All
+    // nonzero projections to a fixed triple give the same sign.
+    if (
+      simple.size === v.word.length &&
+      v.word.every((x) => x.root < 7 && x.parameter === 1) &&
+      [1, 4, 6].every((i) => simple.has(i))
+    ) {
+      sign = 1;
+    } else {
+      sign = orientation(m, b, g, f.label, v.matrix, limit);
+    }
+  }
   if (sign === 1 - 2 * col.lift) {
     return v;
   }

@@ -1,6 +1,6 @@
 import type { OrdinaryFamily } from '../../index.js';
 import type { Field } from '../Field.js';
-import { matrices, table, identity, equal } from '../Matrix.js';
+import { matrices, table, identity, equal, type Matrix } from '../Matrix.js';
 import type { Module } from './Module.js';
 import { arrows } from './Roots.js';
 import { eliminate } from './Eliminate.js';
@@ -34,6 +34,59 @@ function root(r: number, i: number, j: number) {
     v.push(c.slice(0, k + 1).reduce((s, x) => s + x, 0));
   }
   return v;
+}
+
+/** Lift the pinned D radical and retain a way to append commuting
+ * A1 elements. On split Levi supports this also supplies a positive
+ * word for comparison with the ambient inducing triple. */
+export function vectorWord(m: Module, E: Field, nodes: number[], scales: number[], U: Matrix) {
+  const r = nodes.length,
+    two = E.data.characteristic === 2;
+  let pinning;
+  if (!two) {
+    pinning = vectorPin(m, E, nodes, scales);
+  }
+  const X = identity(m.weights.length),
+    R = arrows(m),
+    N = m.datum.N;
+  const word: { root: number; parameter: number; negative: boolean }[] = [];
+  function apply(k: number, parameter: number) {
+    if (k < 0 || (!two && k >= N)) {
+      throw new Error('Invalid embedded root');
+    }
+    const negative = k >= N;
+    for (const { high, low, sign } of R[k % N]) {
+      let i = high,
+        j = low;
+      if (negative) {
+        [i, j] = [j, i];
+      }
+      let coefficient = parameter;
+      if (sign < 0) {
+        coefficient = E.neg(parameter);
+      }
+      for (const row of X) {
+        row[j] = E.add(row[j], E.mul(coefficient, row[i]));
+      }
+    }
+    word.push({ root: k % N, parameter, negative });
+  }
+  for (const { i, j, parameter } of eliminate(E, U)) {
+    const c = root(r, i, j);
+    const w = m.K.map((_, l) =>
+      nodes.reduce((s, k, h) => s + c[h] * m.datum.roots[k][l], 0),
+    ).join();
+    const k = m.datum.roots.findIndex((x) => x.join() === w);
+    let scalar;
+    if (pinning !== undefined) {
+      scalar = pinning.parameter(i, j, k, parameter);
+    } else {
+      scalar = scales.reduce((a, x, h) => E.mul(a, E.pow(x, c[h])), parameter);
+    }
+    apply(k, scalar);
+  }
+  pinning?.check(X, U);
+  return { X, apply, word };
 }
 
 /** Lift the rational D factor and all of its complementary A1
@@ -123,50 +176,7 @@ export function orthogonal(
   const two = g.characteristic === 2;
   const build = [oddVector, vector][Number(two)];
   const { vector: U, partition } = half ?? build(E, q, phi, d.armOrder, label);
-  let pinning;
-  if (!two) {
-    pinning = vectorPin(m, E, nodes, scales);
-  }
-  const X = identity(m.weights.length),
-    R = arrows(m),
-    N = m.datum.N;
-  const word: { root: number; parameter: number; negative: boolean }[] = [];
-  function apply(k: number, parameter: number) {
-    if (k < 0 || (!two && k >= N)) {
-      throw new Error('Invalid embedded root');
-    }
-    const negative = k >= N;
-    for (const { high, low, sign } of R[k % N]) {
-      let i = high,
-        j = low;
-      if (negative) {
-        [i, j] = [j, i];
-      }
-      let coefficient = parameter;
-      if (sign < 0) {
-        coefficient = E.neg(parameter);
-      }
-      for (const row of X) {
-        row[j] = E.add(row[j], E.mul(coefficient, row[i]));
-      }
-    }
-    word.push({ root: k % N, parameter, negative });
-  }
-  for (const { i, j, parameter } of eliminate(E, U)) {
-    const c = root(r, i, j);
-    const w = m.K.map((_, l) =>
-      nodes.reduce((s, k, h) => s + c[h] * m.datum.roots[k][l], 0),
-    ).join();
-    const k = m.datum.roots.findIndex((x) => x.join() === w);
-    let scalar;
-    if (pinning !== undefined) {
-      scalar = pinning.parameter(i, j, k, parameter);
-    } else {
-      scalar = scales.reduce((a, x, h) => E.mul(a, E.pow(x, c[h])), parameter);
-    }
-    apply(k, scalar);
-  }
-  pinning?.check(X, U);
+  const { X, apply, word } = vectorWord(m, E, nodes, scales, U);
   if (labels.length !== list.length) {
     throw new Error('Incorrect D factor count');
   }

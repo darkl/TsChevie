@@ -70,3 +70,60 @@ for (const [q, isogeny] of [
     360000,
   );
 }
+
+for (const [q, isogeny] of [
+  [3, 'simply-connected'],
+  [9, 'simple'],
+] as const) {
+  it(
+    'keeps the calibrated A3 pair when the complementary A1 is trivial at ' + q,
+    async () => {
+      const s = await open({ kind: 'e7', characteristic: 0, qMod12: q, isogeny });
+      let offset: number | null = 0;
+      const seen = new Set<string>(),
+        regular = new Set<string>();
+      const b = fields(q, false).base;
+      while (offset !== null) {
+        const page = s.classes({ offset, limit: 256 });
+        offset = page.nextOffset;
+        for (const f of page.items) {
+          const mark = f.marks.find((t) => t.kind === 'e7-column');
+          const d = f.domain;
+          if (
+            !mark ||
+            d.kind !== 'exceptional-centre' ||
+            d.centralizerType !== 'A1+A3+A3' ||
+            mark.reference.halfSpin !== 'lifting' ||
+            s.multiplicity(f.id, q) === '0'
+          ) {
+            continue;
+          }
+          const x = matrix(s, f.id, q);
+          const c = x.minuscule!.section!.coxeter!;
+          const j = mark.reference.coxeter;
+          const k = [c.exponent, c.signs![0], c.parameters.join(',')].join('/');
+          if (j !== undefined) {
+            regular.add(k);
+            continue;
+          }
+          expect(c.omitA1).toBe(true);
+          expect(c.exponent).toBe(mark.reference.quadratic === 1 ? 0 : 1);
+          expect(c.signs![0]).toBe(1 - 2 * mark.lift);
+          const r = rank(
+            b,
+            table(56, (i, h) => b.add(x.unipotent[i][h], b.neg(Number(i === h)))),
+          );
+          // Two tensor products of two regular four-chains and
+          // four copies of the exterior square of a regular four-chain.
+          expect(r).toBe(2 * 12 + 4 * 4);
+          seen.add(k);
+        }
+      }
+      expect(seen.size).toBe(isogeny === 'simple' ? 3 : 4);
+      for (const k of seen) {
+        expect(regular.has(k)).toBe(true);
+      }
+    },
+    300000,
+  );
+}

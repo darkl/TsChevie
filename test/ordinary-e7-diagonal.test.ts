@@ -1,9 +1,16 @@
 import { it, expect } from 'vitest';
+import { CyclotomicHalfPolynomial as Value } from '../src/algebra/CyclotomicHalfPolynomial.js';
+import { rootdatum } from '../src/rootdata/RootDatumConstructors.js';
+import { greenTable, unipotentClasses } from '../src/unipotent/green/ValueTables.js';
+import { signedOrdinaryGreenRow } from '../src/unipotent/classical/characters/SignedWords.js';
+
 import { loadOrdinaryCharacterSelector as open } from '../src/ordinary/index.js';
 import { ordinaryClassRepresentative as matrix } from '../src/ordinary/representatives/index.js';
 import { oddE7Green } from '../src/unipotent/class-functions/irreducible/e7/odd/Green.js';
 import { fixedBorels } from './ordinary-e6-flags.js';
 import { fields } from '../src/ordinary/representatives/Field.js';
+import { rank } from './ordinary-e-strings.js';
+import { table as entries, matrices as algebra } from '../src/ordinary/representatives/Matrix.js';
 import { minuscule } from '../src/ordinary/representatives/minuscule/Module.js';
 
 for (const [q, isogeny] of [
@@ -20,6 +27,7 @@ for (const [q, isogeny] of [
       const table = oddE7Green({ qMod12: q });
       const labels = new Set<string>(),
         matrices = new Set<string>();
+      const proper = new Set<string>();
       let offset: number | null = 0;
       while (offset !== null) {
         const page = s.classes({ limit: 256, offset });
@@ -30,8 +38,24 @@ for (const [q, isogeny] of [
           }
           const col = f.marks.find((t) => t.kind === 'e7-column')!;
           const name = f.label.split(':')[0];
-          if (name === '4A1') {
-            expect(() => matrix(s, f.id, q)).toThrow(/Borel/);
+          if (col.reference.split && !name.startsWith('E7')) {
+            const x = matrix(s, f.id, q, undefined, { maxFixedBorels: 0 });
+            expect(x.minuscule?.roots?.rotation).toBeUndefined();
+            proper.add(JSON.stringify(x.unipotent));
+            const h = f.label.split(':')[0];
+            const z = x.minuscule!.roots!.translation;
+            const sign = b.pow(b.neg(2), (q - 1) / 2);
+            if (h === 'D4(a1)+A1' || h === 'D5(a1)+A1') {
+              expect(z).toBe(col.lift ^ Number(sign !== 1));
+            } else {
+              expect(z).toBe(col.lift);
+            }
+            if (q === 3 && h === 'D4(a1)+A1') {
+              // Both rational marks have the same geometric orbit.
+              const N = entries(56, (i, j) => b.add(x.unipotent[i][j], b.neg(Number(i === j))));
+              expect(rank(b, N)).toBeGreaterThan(0);
+              expect(rank(b, algebra(b).power(N, 9n))).toBe(0);
+            }
           }
           if (
             !["3A1''", 'E7', 'E7(a1)', 'E7(a2)'].includes(name) &&
@@ -78,9 +102,49 @@ for (const [q, isogeny] of [
           matrices.add(JSON.stringify(u));
         }
       }
+      expect(proper.size).toBe(32);
       expect(labels.size).toBe(q === 3 ? 22 : q === 5 ? 8 : 12);
       expect(matrices.size).toBe(labels.size);
     },
-    240000,
+    300000,
   );
 }
+
+it('compares the two signed Levi projections at one with the ambient E7 row', () => {
+  const ambient = oddE7Green({ qMod12: 3 });
+  for (const [type, rank, columns] of [
+    [
+      'so',
+      5,
+      [
+        ['5311(11,11)', 'D4(a1)+A1:0', 6],
+        ['5311(2,11)', 'D4(a1)+A1:1', -4],
+        ['73(11)', 'D5(a1)+A1:0', 2],
+        ['91(11)', 'D5+A1:0', 1],
+      ],
+    ],
+    [
+      'halfspin',
+      6,
+      [
+        ['(11,1)(1)', 'D6:0', 1],
+        ['93(1)', 'D6(a1):0', 1],
+        ['75(1)', 'D6(a2):0', 4],
+      ],
+    ],
+  ] as const) {
+    const t = greenTable(unipotentClasses(rootdatum(type, 2 * rank), 3), { exact: true });
+    const [ordinary, signed] = t.uc.springerSeries;
+    const h = signedOrdinaryGreenRow(
+      Array.from({ length: rank - signed.levi.length }, (_, i) => i),
+      [],
+    );
+    const row = t.scalar[ordinary.localSystems.length + h];
+    for (const [column, name, value] of columns) {
+      const j = t.columnNames.indexOf(column),
+        i = ambient.marks.findIndex((u) => u.label === name);
+      expect(Value.of(row[j]).evaluate(1).toString()).toBe(String(value));
+      expect(ambient.triples[0][i].evaluate(1).toBigInt()).toBe(BigInt(24 * value));
+    }
+  }
+}, 90000);

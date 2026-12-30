@@ -35,7 +35,7 @@ export function exceptionalE(
   }
   const a = matrices(b, conjugation);
   let local = localPower(m, g, f, b.data.characteristic);
-  const fourth = orderFour(g, f);
+  const fourth = orderFour(m, g, f);
   if (fourth !== undefined) {
     local = 1;
   }

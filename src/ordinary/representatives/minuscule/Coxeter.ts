@@ -24,7 +24,7 @@ export function sectionChains(m: Module, b: Field, E: Field, S: Matrix, U: Matri
   return c;
 }
 
-export function orderFour(g: Group, f: OrdinaryFamily) {
+export function orderFour(m: Module, g: Group, f: OrdinaryFamily) {
   if (
     g.kind !== 'e7' ||
     g.characteristic === 2 ||
@@ -34,25 +34,58 @@ export function orderFour(g: Group, f: OrdinaryFamily) {
     return undefined;
   }
   const col = f.marks.find((t) => t.kind === 'e7-column');
-  if (col === undefined || col.reference.coxeter === undefined) {
+  const derived = g.isogeny === 'simple' || g.isogeny === 'simply-connected';
+  if (col === undefined) {
     return undefined;
   }
-  const derived = g.isogeny === 'simple' || g.isogeny === 'simply-connected';
+  let exponent = col.reference.coxeter,
+    relative = col.reference.tripleComparison;
+  const omitA1 = exponent === undefined;
+  if (omitA1) {
+    const k = col.reference.quadratic;
+    if (!derived || k === undefined || col.reference.halfSpin !== 'lifting') {
+      return undefined;
+    }
+    // At indices 0 and 1 the first lift has positive primitive
+    // sign. Deleting the A1 changes only its Green multiplier.
+    exponent = ([0, 1] as const)[Number(k < 0)];
+    relative = ([k, -k] as const)[Number(g.qMod12 % 4 === 3)] as 1 | -1;
+  }
+  if (exponent === undefined) {
+    throw new Error('Missing Coxeter exponent');
+  }
   const sets: number[][] = [];
   if (derived) {
     const nodes = f.domain.embedding!.roots;
     for (const I of col.reference.triples) {
       sets.push(I.map((i) => nodes[i]));
     }
+    if (omitA1) {
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          for (let k = j + 1; k < nodes.length; k++) {
+            const v = [nodes[i], nodes[j], nodes[k]];
+            if (
+              m.weights.some((w) =>
+                v.every((r) => m.datum.roots[r].reduce((s, x, h) => s + x * w[h], 0) === 1),
+              )
+            ) {
+              sets.push(v);
+            }
+          }
+        }
+      }
+    }
     if (sets.length !== 2) {
       throw new Error('Missing Coxeter triples');
     }
   }
   return {
-    exponent: col.reference.coxeter,
+    exponent,
+    omitA1,
     sets,
     want: 1 - 2 * col.lift,
-    relative: col.reference.tripleComparison,
+    relative,
   };
 }
 
@@ -204,11 +237,18 @@ export function coxeter(
       throw new Error('Incompatible Coxeter orientation');
     }
   }
-  const unipotent = multiply(E, q, c, p, c.paths.flat());
+  const unipotent = multiply(
+    E,
+    q,
+    c,
+    p,
+    c.paths.filter((path) => !mark.omitA1 || path.length > 1).flat(),
+  );
   return {
     unipotent,
     chart: {
       exponent: mark.exponent,
+      ...(mark.omitA1 && { omitA1: true }),
       translation,
       centre,
       parameters: p,

@@ -216,6 +216,8 @@ export interface OrdinaryMatrixRepresentative {
       readonly coxeter?: {
         readonly exponent: number;
         readonly translation: number;
+        /** Use the regular packet as reference but omit the A1 root group. */
+        readonly omitA1?: boolean;
         readonly centre: readonly number[];
         readonly paths: readonly (readonly number[])[];
         readonly image: readonly number[];

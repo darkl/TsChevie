@@ -552,7 +552,12 @@ returns $S$. Construct the unipotent factor as follows.
 
 The tests recover each simple coefficient by applying the matrices
 to a two-step weight string. Differences of highest weights detect
-all four powers of the semisimple component.
+all four powers of the semisimple component. On a trivial A₁
+factor retain the calibrated pair of A₃ factors from index zero
+or one, according to the quadratic mark. In each sector the
+first lift at this index has positive primitive sign. Only the
+ordinary A₁ Green multiplier changes. The flag `omitA1` in
+`section.coxeter` records this deletion.
 
 In odd E₇ a proper Levi can carry one or two active triples.
 The negative half-sum of each triple is a weight of the 56. On
@@ -757,9 +762,51 @@ On the simple and simply connected forms the signed 3A₁
 projection distinguishes the diagonal lifts. Its value in the
 standard Borel is the quadratic character of the product of
 simple-root coordinates 2, 5 and 7 in one-based numbering.
-This suffices on the inducing class `3A1''` and on the regular
-class. For an upper unipotent on another split support, sum
-the projection over the fixed Borels. A regular projection has
+For regular products in a proper standard Levi containing these
+nodes the pinned word gives the first lift. The other proper-Levi
+comparisons use D₅A₁ or D₆. The table gives the active partition,
+the local signed value at one on the first local lift and the
+corresponding ambient value.
+
+| Orbit              | Levi | Column       | Local | Ambient |
+| ------------------ | ---- | ------------ | ----: | ------: |
+| D₄(a₁)+A₁, split   | D₅A₁ | $5311(11),2$ |     6 |     144 |
+| D₄(a₁)+A₁, twisted | D₅A₁ | $5311(2),2$  |    −4 |     −96 |
+| D₅(a₁)+A₁          | D₅A₁ | $73,2$       |     2 |      48 |
+| D₆(a₁)             | D₆   | $93$         |     1 |      24 |
+| D₆(a₂)             | D₆   | $75$         |     4 |      96 |
+
+Use the vector comparison $κ(-2)$ for the two D₅ forks and
+the sum-fork half-spin construction on D₆. The two $5311$
+columns enlarge the D₄ partition $53$ by a plane on which the
+unipotent is trivial. The Witt type of the primitive one-plane
+pair gives the return. The signed values also distinguish them.
+
+To verify the comparison, let a split one-parameter subgroup
+central in the Levi have precisely this Levi as centralizer.
+It acts on the fixed flags and preserves their signs. Pass to
+fields of size $Q=q^d$ for arbitrarily large $d$ congruent to
+one modulo the component and Frobenius orders in the Green
+formulas. This preserves the marks and replaces $q$ by $Q$.
+In Bruhat coordinates every nonfixed torus orbit has size
+$(Q-1)/a$ where $a$ divides a fixed common multiple of the
+nonzero root weights. Thus after clearing this multiple the
+signed sum equals its torus-fixed part modulo $Q-1$. Since the
+counts are polynomial, they agree at one.
+
+The torus-fixed flags are copies of the Levi flag variety indexed
+by minimal left coset representatives. A nonzero projection must
+carry the triple to three simple roots of the Levi. The only
+simple triple with half-sum a weight is the original one.
+The transporter preserves the pinned sign by invariance of
+the extremal pairing. Thus the comparison at one is a positive
+multiple of the local sign. For a regular Levi product there
+is a unique fixed Levi flag. For D₅A₁ and D₆ this gives the
+factor 24 from the regular ambient signed rows at one. It is
+independent of the unipotent element.
+
+For the remaining distinguished supports sum the projection over
+the fixed Borels. A regular projection has
 a unique fixed Borel in its Levi. Check the ordinary count and
 the signed sum against the two Green tables. If the sign must
 change, conjugate by the adjoint torus element taking $α_2$ to
@@ -772,8 +819,8 @@ To use the default specialization with a different budget, pass
 `undefined` in fourth position. An over-budget class raises
 `RangeError` with the exact count before traversal. Time grows
 at least linearly in that count, which can exceed the safe-integer
-range even at three. The two split diagonal lifts of D₄(a₁)+A₁
-remain unsupported.
+range for large fields. This bound is unnecessary on the proper
+Levi supports above.
 
 On the connected E₆ factor the 56 restricts to the 27, its
 contragredient and two fixed lines for the derived group. The `minuscule.levi` chart
