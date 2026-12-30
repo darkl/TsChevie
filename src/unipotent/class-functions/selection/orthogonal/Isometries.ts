@@ -33,7 +33,13 @@ export function block(
   label: string = orbit.unipotentLabel,
 ): OrdinaryOrthogonalBlock {
   const { form, rank, partition } = orbit;
-  return { rank, label, partition, ...(form !== undefined && { form }) };
+  return {
+    rank,
+    label,
+    partition,
+    componentIndex: orbit.columns[0][1],
+    ...(form !== undefined && { form }),
+  };
 }
 
 /** The determinant compensation acts on the two occupied spaces together.

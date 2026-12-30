@@ -1,6 +1,7 @@
 import type { OrdinaryCharacterSelector, OrdinaryFamilyPoint } from '../index.js';
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
+import { evenRepresentative } from './Even.js';
 import { oddRepresentative } from './Odd.js';
 import { reciprocalRepresentative } from './Reciprocal.js';
 import { exceptionalRepresentative } from './Exceptional.js';
@@ -84,6 +85,9 @@ export function ordinaryClassRepresentative(
       point,
     );
     return oddRepresentative(s.group, f, q, point, base);
+  }
+  if (s.group.kind === 'orthogonal' && s.group.characteristic === 0) {
+    return evenRepresentative(s.group, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));

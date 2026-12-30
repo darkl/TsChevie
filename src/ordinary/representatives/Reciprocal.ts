@@ -9,7 +9,7 @@ import { multiplication, jordan } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryPrimaryBlock } from './Types.js';
 import { unitaryChains } from './Unitary.js';
 
-interface Block {
+export interface Block {
   readonly s: Matrix;
   readonly u: Matrix;
   readonly h: Matrix;
@@ -17,7 +17,7 @@ interface Block {
 type Fixed = Extract<OrdinaryMark, { kind: 'block' }>;
 type Group = Extract<OrdinaryGroup, { kind: 'sp' | 'so-odd' | 'gsp' | 'pgsp' | 'psp' }>;
 
-function scalar(x: number, d: number) {
+export function scalar(x: number, d: number) {
   return table(d, (i, j) => Number(i === j) * x);
 }
 
@@ -44,7 +44,7 @@ function hyperbolic(
   return { s: pair(s, multiplier), u: pair(u, 1), h };
 }
 
-function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
+export function fixed(b: Field, m: Fixed, sp: boolean): Block[] {
   const { partition, sign } = m;
   let lambda = 1;
   if (sign === -1) {
@@ -155,7 +155,7 @@ function negative(E: Field, q: number, d: number, lambda: number, n: number, sp:
   return { s, u, h };
 }
 
-function free(
+export function free(
   { base, over }: Fields,
   { degree: d, turn: t, sign, partition }: OrdinaryPrimaryBlock,
   sp: boolean,
@@ -176,7 +176,7 @@ function free(
 
 /** An exchanged root gives one symplectic space over the quadratic
  * field. In the power basis restriction takes the ordinary trace of B. */
-function restrict(E: Field, q: number, { s, u, h }: Block): Block {
+export function restrict(E: Field, q: number, { s, u, h }: Block): Block {
   const n = 2 * s.length;
   function lift(A: Matrix) {
     return table(n, (i, j) => {

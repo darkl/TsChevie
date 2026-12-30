@@ -309,6 +309,27 @@ The last primitive determinant is prescribed by the Witt sign.
 Odd-dimensional O and GO include their central sign or scalar.
 Their projective groups use the determinant-one lift.
 
+**Even orthogonal groups over odd fields.** For split forms use $w_{2n}$.
+For nonsplit forms replace its two middle rows and columns by the
+anisotropic plane $\operatorname{diag}(1,-d)$ with $d$ the field
+generator, as in [Yost-Wolff and Zelingher, §2.1.3](https://arxiv.org/pdf/2512.06588#page=7).
+A square multiplier scales the normalized isometry. A nonsquare
+multiplier uses the actual trace orbits and restriction from the
+quadratic field on its exchanged fixed spaces.
+
+On separate proper orientations the forward Frobenius lists specify
+one member of each hyperbolic pair. For a negative return, evaluate
+the power basis at all conjugates in that order, then normalize
+and reverse the dual columns. Compare the determinant of the
+resulting Witt basis after transport with that of the target frame.
+In the nonsplit plane take the forward vector $(1,1/\sqrt d)$,
+with the square root fixed by the compatible quadratic generator.
+One pair reversal changes the orientation. For a very-even fixed
+space the constructor uses the [ordered tensor rulings](so4-class-signs.md)
+for partition $(2,2)$. On larger very-even spaces with two unfused
+orientations it raises a RangeError until the local fork is calibrated.
+Full-isometry and fused orbits need no such choice.
+
 **Symplectic similitudes.** GSp, PSp and PGSp use the same supported
 chain types as Sp. A free split pair uses the multiplier times the
 contragredient on the second space. A nonsquare multiplier can exchange

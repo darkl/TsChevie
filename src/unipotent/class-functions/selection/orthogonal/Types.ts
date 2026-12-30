@@ -48,6 +48,8 @@ export interface OrdinaryOrthogonalDual {
 export interface OrdinaryOrthogonalBlock {
   readonly rank: number;
   readonly form?: 'split' | 'nonsplit';
+  /** Connected Green component on the representative of the full local orbit. */
+  readonly componentIndex?: number;
   /** Canonical local isometry label. In a split orbit use the tuple in representatives for the selected orientation. */
   readonly label: string;
   readonly partition: readonly number[];
