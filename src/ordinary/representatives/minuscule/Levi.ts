@@ -94,7 +94,7 @@ export function levi(
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
     d.centralizerType !== 'E6' ||
-    d.componentOrder !== 1
+    d.componentOrder === 3
   ) {
     return undefined;
   }
@@ -141,6 +141,14 @@ export function levi(
   if (g.isogeny === 'simple' && g.characteristic !== 2) {
     numerator = 2n;
   }
+  if (d.componentOrder === 2) {
+    // Graph opposition fixes every E6 column, including the cubic
+    // marks at three. Its transporter exchanges the two scalar lifts
+    // of the involution. It centralizes the projective image only.
+    if (g.isogeny === 'adjoint' || g.isogeny === 'simple') {
+      denominator *= 2n;
+    }
+  }
   const x = localWord(N, local, f, E, q, { numerator, denominator });
   if (x === undefined) {
     return undefined;
@@ -150,6 +158,20 @@ export function levi(
   const semisimple = descend(table(56, (i, j) => Number(i === j) * values[i]));
   const unipotent = descend(ambient);
   const a = matrices(b);
+  if (d.componentOrder === 2) {
+    // On the two 28-spaces the eigenvalues are ±sqrt(−multiplier).
+    // Their exchange is the graph automorphism on the two 27s.
+    const v = b.neg(b.at(t.scalar.mul(2)));
+    if (
+      (b.pow(v, (q - 1) / 2) !== 1) !== twisted ||
+      !equal(
+        a.times(semisimple, semisimple),
+        table(56, (i, j) => Number(i === j) * v),
+      )
+    ) {
+      throw new Error('Incorrect E6 involution return');
+    }
+  }
   if (!equal(a.power(unipotent, BigInt(b.data.characteristic) ** 6n), identity(56))) {
     throw new Error('The E6 factor is not unipotent');
   }

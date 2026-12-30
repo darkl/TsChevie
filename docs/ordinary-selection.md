@@ -344,16 +344,16 @@ The constructions use the following models, subject to the
 finite-field size bounds below. Parameter selection and label
 parsing are independent of matrix availability.
 
-| Family                                                             | Construction and coverage                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                                                   |
-| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                                                        |
-| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                                                   |
-| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                                                         |
-| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                                                 |
-| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                                              |
-| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, cubic marks and D₄ through D₆ in characteristic two, and connected E₆ Levi factors in E₇. Additional odd orthogonal factors, component choices and unfactored Weyl returns can be unavailable. |
-| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                                              |
+| Family                                                             | Construction and coverage                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                                          |
+| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                                               |
+| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                                          |
+| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                                                |
+| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                                        |
+| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                                     |
+| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, cubic marks and D₄ through D₆ in characteristic two, and E₆ factors in E₇, including involutions. Some odd orthogonal factors, component choices and Weyl returns remain unsupported. |
+| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                                     |
 
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
@@ -582,14 +582,26 @@ at least linearly in that count, which can exceed the safe-integer
 range even at three. The two split diagonal lifts of D₄(a₁)+A₁
 remain unsupported.
 
-In a connected E₆ centralizer the 56 restricts to the 27, its
+On the connected E₆ factor the 56 restricts to the 27, its
 contragredient and two fixed lines for the derived group. The `minuscule.levi` chart
 records the matrix on the 27, the embedded nodes, their
 parameters and the common conjugator. The coefficients on every
 weight string must intertwine the indicated simple arrows. This
-also applies to twisted E₆ returns. Other component packets,
-unresolved diagonal splittings and mixed classes outside these
-constructions remain unsupported.
+also applies to twisted E₆ returns.
+
+At an adjoint involution with an E₆ factor, write $S$ for the
+semisimple lift and $\mu$ for its multiplier. Then $S^2=-\mu I$.
+Its two 28-dimensional eigenspaces each contain a fixed line
+and a minuscule summand. Frobenius exchanges the spaces exactly
+when $-\mu$ is nonsquare. This distinguishes the twisted and
+split returns even though their projected torus point is the
+same. The graph component fixes every unipotent column, including
+the order-three marks at three, and conjugates $S$ to $-S$.
+Thus its factor two in the centralizer order survives on the
+adjoint and simple quotients. In the simply connected and regular
+groups it identifies the scalar translates. Other component
+packets, unresolved diagonal splittings and mixed classes outside
+these constructions remain unsupported.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the
