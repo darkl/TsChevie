@@ -621,8 +621,27 @@ For split mixed classes in type A factors of distinct root lengths
 use the first $k-1$ consecutive ambient simple roots for a single
 nontrivial part $k$ when available. The odd split cases also
 include B₂ `211`, B₃ `22111` and `322`, and C₃ `21111`, `33`,
-`222` and `411`. Other local F₄ labels, including unresolved
-rational packets, raise a RangeError.
+`222` and `411`.
+
+All B₂, B₃, C₃, B₂+A₁ and C₃+A₁ mixed classes have matrices.
+For a class beyond the simple and Steinberg words, `natural.f4.word`
+gives signed root elements over `natural.f4.field`. Indices refer to
+the positive roots of `rootdatum('F4')`, starting at zero. Use the
+first half of the palindromic reflection word to conjugate its middle
+simple root group, lifting each prefix letter by
+$x_i(1)x_{-i}(-1)x_i(1)$. Conjugate the torus diagonal and root product
+by `natural.f4.conjugator` when present, then change both to the CGZ
+basis. Both factors are checked over the requested field.
+
+The optional `classical` matrix is the local vector unipotent, using
+the symplectic polar quotient for B₃ at two. Take the first line
+from the last nonzero power of $u-I$, then repeat on its perpendicular
+quotient. Eliminate in increasing root height. In a paired symplectic
+factor fix the external transvection by interchanging its plane with
+the terminal symplectic plane. On the complementary torus use rational
+rank-one frames or four Frobenius-conjugate lines for a negative
+two-cycle. The resulting frame also determines the signs on fixed
+short root groups. Unresolved F₄ labels raise a RangeError.
 
 **Rational G₂ packets.** The seven-space also covers the remaining
 G₂ local labels. For a product beyond the simple word at one, read

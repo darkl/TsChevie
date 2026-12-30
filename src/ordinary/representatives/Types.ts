@@ -30,6 +30,24 @@ export interface OrdinaryG2Chart {
   readonly conjugator?: Matrix;
 }
 
+/** One factor of a product in the integral F₄ pinning. */
+export interface OrdinaryF4Root {
+  /** Zero-based positive-root index in the F4 root datum. */
+  readonly root: number;
+  readonly parameter: number;
+  readonly sign: 1 | -1;
+}
+
+/** The conjugator acts in the integral string basis, on both the
+ * torus diagonal and the indicated root product, before CGZ transport. */
+export interface OrdinaryF4Chart {
+  readonly field: OrdinaryMatrixField;
+  readonly conjugator?: Matrix;
+  readonly word: readonly OrdinaryF4Root[];
+  /** Local unipotent on the standard vector module of a B or C factor. */
+  readonly classical?: Matrix;
+}
+
 /** One signed orbit of a class lift, in compatible multiplicative turns. */
 export interface OrdinaryPrimaryBlock {
   /** On a reciprocal pair this is the return sign of the trace orbit.
@@ -112,6 +130,7 @@ export interface OrdinaryMatrixRepresentative {
     readonly word: readonly number[];
     /** Positive root coordinates when a simple word at one is insufficient. */
     readonly g2?: OrdinaryG2Chart;
+    readonly f4?: OrdinaryF4Chart;
     /** Parameters of the whole Steinberg product x_i(a_i)n_i in
      * increasing node order when the matrix is in this chart. */
     readonly steinberg?: readonly number[];

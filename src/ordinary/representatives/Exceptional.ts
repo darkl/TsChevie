@@ -1,5 +1,6 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../index.js';
 import { f4LeviExponent, f4LeviWord } from './F4Levi.js';
+import { classicalChart } from './f4/Classical.js';
 import { g2Chart } from './G2.js';
 import { naturalStrings } from './NaturalStrings.js';
 import { steinbergRepresentative } from './Steinberg.js';
@@ -125,9 +126,9 @@ export function exceptionalRepresentative(
   const tower = fields(q, false),
     b = tower.base,
     a = matrices(b);
-  let local: ReturnType<typeof g2Chart>;
+  let g2Local: ReturnType<typeof g2Chart>, f4Local: ReturnType<typeof classicalChart>;
   if (kind === 'g2') {
-    local = g2Chart(model, f, tower);
+    g2Local = g2Chart(model, f, tower);
   }
   let exponent = f4LeviExponent(f, b.data.characteristic);
   if (
@@ -137,6 +138,15 @@ export function exceptionalRepresentative(
   ) {
     exponent = 1;
   }
+  if (
+    kind === 'f4' &&
+    exponent === 0 &&
+    !/^1+(,1+)*$/.test(f.label) &&
+    f4LeviWord(f, b.data.characteristic) === undefined
+  ) {
+    f4Local = classicalChart(model, tower, f);
+  }
+  const local = g2Local ?? f4Local;
   if (local === undefined && x.some((t) => t.mul(q - 1).denominator !== 1n)) {
     if (/^1+(,1+)*$/.test(f.label) || exponent > 0) {
       return steinbergRepresentative(model, x, point, q, exponent);
@@ -157,7 +167,7 @@ export function exceptionalRepresentative(
     return field.at(pairing(coefficients, x));
   });
   const diagonal = table(weights.length, (i, j) => Number(i === j) * values[i]);
-  const semisimple = local?.descend(diagonal) ?? diagonal;
+  const torus = local?.descend(diagonal) ?? diagonal;
   const strings = naturalStrings(model, b);
   let u: Matrix = local?.unipotent ?? identity(weights.length);
   for (const i of indices) {
@@ -167,6 +177,7 @@ export function exceptionalRepresentative(
     u = a.times(u, strings.root(i, 1, 1));
   }
   const { matrix: unipotent, gram } = strings.adapt(u, indices.includes(3) && !indices.includes(2));
+  const semisimple = strings.adapt(torus, indices.includes(3) && !indices.includes(2)).matrix;
   const matrix = a.times(semisimple, unipotent),
     determinant = a.solve(matrix).determinant;
   if (determinant !== 1 || !equal(matrix, a.times(unipotent, semisimple))) {
@@ -190,7 +201,8 @@ export function exceptionalRepresentative(
       model: model.model,
       weights: weights.map((row) => row.slice()),
       word: indices,
-      ...(local !== undefined && { g2: local.chart }),
+      ...(g2Local !== undefined && { g2: g2Local.chart }),
+      ...(f4Local !== undefined && { f4: f4Local.chart }),
     },
   };
 }
