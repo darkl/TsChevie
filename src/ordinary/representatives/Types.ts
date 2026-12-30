@@ -131,6 +131,14 @@ export interface OrdinaryMatrixRepresentative {
     /** Positive root coordinates when a simple word at one is insufficient. */
     readonly g2?: OrdinaryG2Chart;
     readonly f4?: OrdinaryF4Chart;
+    /** Small Ree word J^j A(t) B(u) Z(v) w^k in the pinned G₂ model. */
+    readonly ree?: {
+      readonly involution: boolean;
+      readonly t: number;
+      readonly u: number;
+      readonly v: number;
+      readonly longest: boolean;
+    };
     /** Parameters of the whole Steinberg product x_i(a_i)n_i in
      * increasing node order when the matrix is in this chart. */
     readonly steinberg?: readonly number[];

@@ -218,6 +218,29 @@ function extension(b: Field, d: number, over?: (degree: number) => Field): Field
   throw new Error('Missing primitive polynomial with prescribed norm');
 }
 
+/** Small nonprime entry fields occur repeatedly as coefficient
+ * fields in the polynomial searches. Populate their arithmetic
+ * tables on demand, once per construction. */
+function smallField(b: Field): Field {
+  if (b.size > 64 || b.size === b.data.characteristic) {
+    return b;
+  }
+  function cached(op: Field['add']) {
+    const data = new Int16Array(b.size * b.size).fill(-1);
+    return (x: number, y: number) => {
+      const i = b.size * x + y;
+      if (data[i] === -1) {
+        data[i] = op(x, y);
+      }
+      return data[i];
+    };
+  }
+  const plus = cached(b.add),
+    times = cached(b.mul);
+  const negatives = Array.from({ length: b.size }, (_, i) => b.neg(i));
+  return arithmetic(b.data, plus, (x) => negatives[x], times);
+}
+
 /** Cache extensions only during a single construction. */
 export function fields(q: number, unitary: boolean) {
   const { characteristic, exponent } = finiteField(q, 0);
@@ -225,6 +248,7 @@ export function fields(q: number, unitary: boolean) {
   if (unitary) {
     base = extension(base, 2);
   }
+  base = smallField(base);
   const cache = new Map<number, Field>([[1, base]]);
   function over(degree: number): Field {
     let value = cache.get(degree);

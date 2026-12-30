@@ -293,8 +293,8 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The constructions below describe the supported models. Suzuki, Ree,
-Tits and E-series matrices have no constructor. The split G₂ and F₄ constructors cover every class
+The constructions below describe the supported models. The large
+Ree group, Tits group and E-series have no matrix constructor. The split G₂ and F₄ constructors cover every class
 family, subject to the finite-field size limits below.
 Parameter selection and label parsing are independent of matrix
 availability.
@@ -555,6 +555,37 @@ $\mu^n$ and the similitude identity. For PSp and PGSp the `quotient`
 record identifies the scalar kernel and the stabilizer of the selected
 class. For example, `(1,[4],-rho,+) {1} q=5` in GSp₄ has semisimple
 part $3I$ with multiplier 4 in the prime field model.
+
+**Suzuki and small Ree groups.** For [Suzuki](suzuki.md) take the
+four-dimensional antidiagonal symplectic frame. With
+$\\theta=\\sqrt{2q}$ the lower Sylow elements are
+$$
+S(x,y)=\\begin{pmatrix}
+1&0&0&0\\\\
+x&1&0&0\\\\
+x^{\\theta+1}+y&x^\\theta&1&0\\\\
+x^{\\theta+2}+xy+y^\\theta&y&x&1
+\\end{pmatrix}.
+$$
+The order-four frame is $S(1,0)$ for `+` and its inverse for `-`.
+The split generator has diagonal exponents
+$(\\theta+1,1,-1,-\\theta-1)$ on the field generator. For a nonsplit
+orbit take its digit on the order-$M$ generator in the quartic field,
+where $M=q+1\\pm\\theta$. If its trace is $c$, use $S(0,c^{\\theta/2})$
+times the antidiagonal permutation.
+
+For [the small Ree group](ree-g2.md#root-coordinates-and-table-labels)
+use the seven-space below. The `natural.ree` data specify the product
+$J^j A(t) B(u) Z(v) w^k$, with the two bits `involution` and `longest`.
+The longest representative is the alternating antidiagonal starting
+at one. In the divided-power string the pinned maps for
+$\\mu,\\nu,\\delta,\\gamma$ are $-\\gamma_1,\\gamma_3,\\gamma_2,\\theta$
+respectively, where the minus sign negates the parameter.
+Use the selected torus lattice point for the semisimple spectrum.
+For trace $c$ solve $(-1)^j v^{2d}=c+1$, $d=\\sqrt{q/3}$, taking the
+$(q+1)/4$ power followed by the $3d$ power. The two constructors
+check the entire nonsplit characteristic polynomial. Conjugate
+cyclic generators in an external table must use the same dual pairing.
 
 **Natural G₂ and F₄ models.** The weight and root-string conventions
 follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).

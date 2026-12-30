@@ -13,6 +13,8 @@ import { reciprocalRepresentative } from './Reciprocal.js';
 import { exceptionalRepresentative } from './Exceptional.js';
 import { trialityRepresentative } from './Triality.js';
 import { torusRepresentative } from './Torus.js';
+import { smallReeRepresentative } from './SmallRee.js';
+import { suzukiRepresentative } from './Suzuki.js';
 import { typeARepresentative } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryRepresentativeRequest } from './Types.js';
 
@@ -68,6 +70,12 @@ export function ordinaryClassRepresentative(
     throw new RangeError('Select a class family');
   }
   const q = safeNumber(integer(fieldSize));
+  if (s.group.kind === 'suzuki') {
+    return suzukiRepresentative(f, q, choose(s, id, q, options));
+  }
+  if (s.group.kind === 'ree-g2') {
+    return smallReeRepresentative(f, q, choose(s, id, q, options));
+  }
   if (f.domain.kind === 'determinant' || s.group.kind === 'gl' || s.group.kind === 'gu') {
     return typeARepresentative(s, f, q, choose(s, id, q, options));
   }

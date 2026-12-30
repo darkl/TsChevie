@@ -45,7 +45,7 @@ function entry(root: Name, parameter: number = 1): OrdinaryG2Root {
 }
 
 /** Scale the first power-basis vector of nonzero absolute trace. */
-function traceDigit(b: Field, target: number) {
+export function traceDigit(b: Field, target: number) {
   if (target === 0) {
     return 0;
   }
