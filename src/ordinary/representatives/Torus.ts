@@ -1,3 +1,4 @@
+import type { Rational } from '../../algebra/Rational.js';
 import { centralTorusExpression } from '../../unipotent/class-functions/symbolic/CentralExpression.js';
 import { moduloOne } from '../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { OrdinaryFamilyPoint } from '../index.js';
@@ -38,6 +39,22 @@ export function torusRepresentative(
 ): OrdinaryMatrixRepresentative {
   const digits = point.point.classCoordinates!.map(BigInt);
   const t = centralTorusExpression(F).point(q, digits);
+  const { matrix, field, primary, turns, orbits } = torusAction(F, q, t);
+  return {
+    kind: 'matrix',
+    field,
+    point,
+    matrix,
+    semisimple: matrix,
+    unipotent: identity(matrix.length),
+    determinant: matrices(fields(q, false).base).solve(matrix).determinant,
+    primary,
+    torus: { turns, orbits },
+  };
+}
+
+/** Realize a torus alone or as the central factor of a direct product. */
+export function torusAction(F: Matrix, q: number, t: readonly Rational[]) {
   const orbits = weightOrbits(F);
   const tower = fields(q, false);
   const primary: OrdinaryPrimaryBlock[] = [];
@@ -62,15 +79,5 @@ export function torusRepresentative(
       return multiplication(E, q, degree, E.at(x));
     }),
   );
-  return {
-    kind: 'matrix',
-    field: tower.base.data,
-    point,
-    matrix,
-    semisimple: matrix,
-    unipotent: identity(matrix.length),
-    determinant: matrices(tower.base).solve(matrix).determinant,
-    primary,
-    torus: { turns: t.map(String), orbits },
-  };
+  return { field: tower.base.data, matrix, primary, turns: t.map(String), orbits };
 }

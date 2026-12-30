@@ -82,6 +82,7 @@ export interface OrdinaryMatrixRepresentative {
    * factor. This additional faithful matrix gives the central factor
    * over the same field. Both matrices are required for the group element. */
   readonly centralFactor?: {
+    readonly field: OrdinaryMatrixField;
     readonly matrix: Matrix;
     readonly turns: readonly string[];
     readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
@@ -89,5 +90,16 @@ export interface OrdinaryMatrixRepresentative {
   /** For odd-field Spin forms, matrix is the natural vector projection
    * of this Clifford representative in the covering group. */
   readonly clifford?: OrdinaryCliffordLift;
+  /** Natural triality module on the first fork, with zero-based
+   * simple-root elements in product order over the cubic field. */
+  readonly triality?: {
+    readonly phi: readonly number[];
+    readonly turns: readonly string[];
+    readonly word: readonly {
+      readonly node: number;
+      readonly negative: boolean;
+      readonly parameter: number;
+    }[];
+  };
   readonly lift?: OrdinaryRepresentativeLift;
 }

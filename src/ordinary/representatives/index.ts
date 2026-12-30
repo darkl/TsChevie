@@ -11,6 +11,7 @@ import { polarLift } from './Polar.js';
 import { oddRepresentative } from './Odd.js';
 import { reciprocalRepresentative } from './Reciprocal.js';
 import { exceptionalRepresentative } from './Exceptional.js';
+import { trialityRepresentative } from './Triality.js';
 import { torusRepresentative } from './Torus.js';
 import { typeARepresentative } from './TypeA.js';
 import type { OrdinaryMatrixRepresentative, OrdinaryRepresentativeRequest } from './Types.js';
@@ -82,6 +83,9 @@ export function ordinaryClassRepresentative(
   if (s.group.kind === 'torus') {
     return torusRepresentative(s.group.frobenius, q, choose(s, id, q, options));
   }
+  if (s.group.kind === 'triality') {
+    return trialityRepresentative(f, q, choose(s, id, q, options));
+  }
   if (s.group.kind === 'plane') {
     return planeRepresentative(s.group, f, q, choose(s, id, q, options));
   }
@@ -109,7 +113,10 @@ export function ordinaryClassRepresentative(
             throw new Error('Missing central action');
           }
           const factor = torusRepresentative(plan.centralFrobenius, q, point);
-          return { ...data, centralFactor: { matrix: factor.matrix, ...factor.torus! } };
+          return {
+            ...data,
+            centralFactor: { field: factor.field, matrix: factor.matrix, ...factor.torus! },
+          };
         }
         return data;
       }

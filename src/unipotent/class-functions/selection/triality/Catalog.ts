@@ -182,7 +182,14 @@ export function triality(input: OrdinaryTrialityGroup): OrdinaryCharacterSelecto
           ...base,
           label: data.unipotentClass.label,
           marks: [classMark(frame, data)],
-          domain: { ...base.domain, conditions: data.conditions },
+          domain: {
+            ...base.domain,
+            conditions: data.conditions,
+            pinning: {
+              phi: frame.derived.phi.slice(0, 4),
+              coordinates: data.coordinates.map((x) => x.expression),
+            },
+          },
           centralizerOrder: polynomial(classOrder(frame, data)),
           native: { parameter: stratum.parameter, data },
         };

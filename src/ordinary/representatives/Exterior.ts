@@ -1,4 +1,4 @@
-import { fields } from './Field.js';
+import { fields, type OrdinaryMatrixField } from './Field.js';
 import { table, type Matrix } from './Matrix.js';
 import type { OrdinaryMatrixRepresentative } from './Types.js';
 
@@ -8,7 +8,10 @@ import type { OrdinaryMatrixRepresentative } from './Types.js';
  * the parity killed by its specified volume. For Ω and PΩ this returns
  * a matrix on the chosen Spin lift. The dimension limit applies to the
  * full exterior algebra, before a parity restriction. */
-export function ordinarySpinMatrix(x: OrdinaryMatrixRepresentative, maxDimension: number = 1024) {
+export function ordinarySpinMatrix(
+  x: OrdinaryMatrixRepresentative,
+  maxDimension: number = 1024,
+): { readonly field: OrdinaryMatrixField; readonly matrix: Matrix } {
   const c = x.clifford;
   if (c === undefined) {
     throw new RangeError('Expected an odd-field Clifford representative');

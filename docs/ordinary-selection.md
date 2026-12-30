@@ -294,7 +294,7 @@ the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
 The constructions below describe the supported models. Odd-field
-two-centre regular Spin, nonlifting half-spin classes, triality,
+two-centre regular Spin, nonlifting half-spin classes,
 Suzuki, Ree, Tits and E-series matrices have no constructor. The exceptional G₂ and F₄
 constructors cover the specified split classes only. Parameter selection
 and label parsing are independent of matrix availability.
@@ -538,6 +538,38 @@ long-root class, both split rank-one mixed families, the G₂ classes
 G₂ unipotents in characteristic above three. No unmarked root word
 is substituted for a split rational packet such as F₄'s short-root
 classes. Nonsplit tori and other local labels raise a RangeError.
+
+**Triality.** The standard torus gives the published families
+$[1,*]$ through $[6,*]$, including every unipotent and involution
+column. The eight-space has opposite-coordinate pairing over
+$\mathbb F_{q^3}$. At two use the sum of opposite-coordinate products
+for the quadratic form. For the standard numbering of the three
+arms use $e_3+e_4,e_3-e_4,e_1-e_2$ in increasing node order, with
+$e_2-e_3$ at the fixed node. For a custom lattice use the derived
+pinning in `domain.pinning`. The returned `triality` record
+gives the fundamental-weight turns, the node permutation $\phi$
+and the actual simple root word, in product order. A positive
+root $e_i-e_j$ acts by $I+t(E_{ij}-E_{-j,-i})$. Replace $j$ by
+$-j$ for a sum and transpose for a negative root.
+
+Write $A(t)$ for the commuting arm factors with parameters
+$t,t^{q^2},t^q$ in $\phi$ order, and $B$ for the fixed simple
+element at one. With $s$ the product of arm Weyl representatives
+and $r$ the fixed one, set $C(t)={}^{r}A(t)$ and
+$D(t)={}^{sr}A(t)$. Each factor is fixed by the triality
+Frobenius. Use $A(1)C(z)$ for the subregular class with $z$
+the cubic generator. For the two odd-field $3311$ classes use
+$BD(t)$ for $t=1,\gamma$ respectively. In the
+[published relative pinning](triality-character-values.md#ordered-signs-and-the-primary-representative-anchor)
+the second parameter is $-t$. The corresponding involution products
+square to these same rational classes.
+
+At two the two $3311$ words are $A(1)C(1+t)D(t)$, and the two $62$
+words are $A(1)BC(t)$, with $t$ zero or of absolute trace one.
+The ranks and the residual planes on $\ker(u-I)$ or
+$\ker(u-I)^2$ distinguish the ordered marks. The connected centre,
+if present, has its own `centralFactor` over $\mathbb F_q$. Other
+Weyl twists currently raise a range error.
 
 **Type A.** All GL, GU and determinant families use their actual signed
 orbits. The `primary` turns are those of the expanded spectrum. In GL a

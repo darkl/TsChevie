@@ -1,3 +1,4 @@
+import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import type {
@@ -65,6 +66,12 @@ export type OrdinaryTrialityOrbit =
 /** The derived and central parameters vary independently on rational points. */
 export interface OrdinaryTrialityDomain {
   readonly kind: 'triality';
+  /** On the class side, simple nodes in the derived pinning, and
+   * fundamental-weight values before the indicated Weyl twist. */
+  readonly pinning?: {
+    readonly phi: readonly number[];
+    readonly coordinates: readonly EigenvalueExpression[];
+  };
   readonly orbit: OrdinaryTrialityOrbit;
   readonly central: OrdinaryTrialityCentre;
   readonly conditions: readonly SymbolicClassCondition[];
