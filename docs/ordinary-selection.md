@@ -316,7 +316,9 @@ basis and sparse shifts. It makes no minimum-support claim.
 
 The exceptional constructors cover every class family of split G₂,
 split F₄, Suzuki, small and large Ree, and the Tits group, subject to
-the finite-field size limits below. The E-series have no matrix constructor.
+the finite-field size limits below. E₆, ²E₆ and E₇ support semisimple classes in
+all four central forms and selected mixed classes as detailed below.
+E₈ has no matrix constructor.
 Parameter selection and label parsing are independent of matrix
 availability.
 
@@ -332,6 +334,44 @@ the full multiplicative order and compatibility on intermediate fields
 over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
+
+**E₆ and E₇.** Use the [Cass–Gu–Zelingher weight order](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/weyl-representations.ts#L40-L123)
+and [simple SL₂ blocks](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L197-L239).
+The highest weights are $ω_1$ and $ω_7$, of dimensions 27 and 56.
+Twisted E₆ uses the quadratic field with the Hermitian pairing of
+longest-element partners. Its regular centre has norm one.
+The E₇ pairing is alternating. The regular embedding acts by
+similitudes. Read simple and adjoint answers in PGL, including
+nonlifting adjoint classes.
+
+The `minuscule` data records the weight lattice point and the scalar
+turn to add to every weight. The field `splitting` uses the first
+primitive polynomial of the required norm directly over the entry
+field. Use its single generator for the **whole** weight orbit.
+Keep the unreduced Smith chart when lifting through the Cartan
+matrix, as in the [cubic](e6-cubic-even.md)
+and [quadratic](e7-odd.md#parameters-and-phases) descriptions.
+For a cyclic order $N=q-δ$ in E₆ the scalar of a regular lift
+is $-(δe_y+3l)/(3N)$ if $3$ divides $N$, and $-l/N$ otherwise.
+For odd E₇ use $m/(2(q-1))$. Check the resulting Frobenius defect
+before constructing any matrix.
+
+On a rational diagonal use the torus itself. Otherwise invert
+the Steinberg section with blocks $x_i(t_i)n_i$ in the reported
+zero-based node order. Here $n_i$ sends the high vector to the low
+one and the low vector to minus the high one. In E₆ use the first
+three exterior traces, the first two dual traces and the adjoint
+trace. In E₇ use four exterior traces, the first two adjoint exterior
+traces and $χ_{ω_2}$, whose weights are the orbit of $ω_2$ and six
+copies of the minuscule orbit. These triangular identities determine
+all fundamental characters integrally, including in bad characteristic.
+For a central twist scale the parameters and multiply on the right
+by the reported diagonal. Raise the result to `section.exponent`.
+Check the characteristic polynomial, period, determinant, forms
+and commuting Jordan factors. The section also realizes unmarked
+type A products where a common characteristic power of the regular
+unipotent has precisely the requested partitions on every return
+cycle. Other local labels raise `RangeError`.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the

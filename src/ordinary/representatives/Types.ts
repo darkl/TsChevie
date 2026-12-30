@@ -122,6 +122,27 @@ export interface OrdinaryMatrixRepresentative {
     readonly turns: readonly string[];
     readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
   };
+  /** CGZ fundamental module. Read the action modulo scalars for
+   * adjoint and simple forms. The order is that of the displayed
+   * semisimple lift, before taking this quotient. */
+  readonly minuscule?: {
+    readonly model: 'e6' | 'e7';
+    readonly isogeny: 'adjoint' | 'simple' | 'simply-connected' | 'regular';
+    readonly weights: Matrix;
+    /** Add this turn to each weight evaluated on torus. */
+    readonly scalar: string;
+    readonly torus: readonly string[];
+    readonly order: string;
+    readonly splitting: OrdinaryMatrixField;
+    /** Multiply x_i(digits[i])n_i in node order, then the diagonal. */
+    readonly section?: {
+      /** Raise the scaled section to this power to get the displayed element. */
+      readonly exponent: string;
+      readonly nodes: readonly number[];
+      readonly digits: readonly number[];
+      readonly diagonal: readonly number[];
+    };
+  };
   /** Natural model in fundamental weight coordinates. The word lists zero-based
    * simple roots for the positive root elements x_i(1), in product order. */
   readonly natural?: {

@@ -326,3 +326,9 @@ export function fields(q: number, unitary: boolean) {
 }
 
 export type Fields = ReturnType<typeof fields>;
+
+/** Primitive splitting field over a fixed entry field. Prescribe
+ * the norm directly to the entry field. */
+export function splittingField(b: Field, d: number): Field {
+  return extension(b, d);
+}

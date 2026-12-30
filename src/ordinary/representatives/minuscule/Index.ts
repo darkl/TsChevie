@@ -1,0 +1,112 @@
+import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../../index.js';
+import type { OrdinaryMatrixRepresentative } from '../Types.js';
+import { modularInverse } from '../../../algebra/Rational.js';
+import { localPower } from './Local.js';
+import { fields } from '../Field.js';
+import { identity, matrices, equal, table } from '../Matrix.js';
+import { checkSpectrum } from '../Spectrum.js';
+import { minuscule, section, form } from './Module.js';
+import { lift, type Group } from './Lift.js';
+import { traces, parameters, scales } from './Characters.js';
+
+/** Semisimple descent in the fundamental weight basis, including
+ * the scalar twist for each regular or projective class. */
+export function exceptionalE(
+  g: Group,
+  f: OrdinaryFamily,
+  q: number,
+  point: OrdinaryFamilyPoint,
+): OrdinaryMatrixRepresentative {
+  const m = minuscule(([6, 7] as const)[Number(g.kind === 'e7')]);
+  const t = lift(m, g, f, q, point);
+  const b = fields(q, t.twisted).base;
+  let conjugation = 1;
+  if (t.twisted) {
+    conjugation = q;
+  }
+  const a = matrices(b, conjugation);
+  const local = localPower(m, g, f, b.data.characteristic);
+  if (local === undefined) {
+    throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
+  }
+  const data = traces(m, b, t);
+  const n = m.weights.length;
+  const split = t.turns.every((u, i) => {
+    if (t.twisted) {
+      return u.mul(q).add(t.turns[m.opposite[i]]).denominator === 1n;
+    }
+    return u.mul(q - 1).denominator === 1n;
+  });
+  let chart: NonNullable<OrdinaryMatrixRepresentative['minuscule']>['section'];
+  let semisimple,
+    unipotent = identity(n);
+  if (split && local === 0) {
+    const values = t.turns.map(b.at);
+    semisimple = table(n, (i, j) => Number(i === j) * values[i]);
+  } else {
+    const digits = parameters(m, b, t.scalar, data);
+    const diagonal = scales(m, b, t.scalar);
+    const regular = section(m, b, digits, diagonal);
+    checkSpectrum(b, regular, data.e);
+    let p = BigInt(b.data.characteristic);
+    while (p < BigInt(n)) {
+      p *= BigInt(b.data.characteristic);
+    }
+    const e = p * modularInverse(p, data.order);
+    semisimple = a.power(regular, e);
+    if (local !== 0) {
+      const u = a.times(regular, a.solve(semisimple).inverse);
+      unipotent = a.power(u, BigInt(local));
+      if (equal(unipotent, identity(n)) || !equal(a.power(unipotent, p), identity(n))) {
+        throw new Error('Invalid unipotent power of the regular section');
+      }
+    }
+    const exponent = e + BigInt(local) * (1n + e * (data.order - 1n));
+    chart = { nodes: m.order.slice(), digits, diagonal, exponent: String(exponent) };
+  }
+  const matrix = a.times(semisimple, unipotent);
+  checkSpectrum(b, matrix, data.e);
+  if (!equal(matrix, a.times(unipotent, semisimple))) {
+    throw new Error('Noncommuting Jordan factors');
+  }
+  const determinant = a.solve(matrix).determinant;
+  if (
+    determinant !== b.at(t.scalar.mul(n)) ||
+    !equal(a.power(semisimple, data.order), identity(n))
+  ) {
+    throw new Error('Incorrect minuscule determinant or torus period');
+  }
+  let forms: Pick<OrdinaryMatrixRepresentative, 'gram' | 'multiplier'> = {};
+  if (t.twisted || m.rank === 7) {
+    const gram = form(m, b);
+    // The regular centre of twisted E6 is a norm-one torus.
+    let multiplier = 1;
+    if (m.rank === 7) {
+      multiplier = b.at(t.scalar.mul(2));
+    }
+    a.checkForm(semisimple, gram, multiplier);
+    a.checkForm(unipotent, gram);
+    forms = { gram, multiplier };
+  }
+  return {
+    kind: 'matrix',
+    point,
+    field: b.data,
+    matrix,
+    semisimple,
+    unipotent,
+    primary: [],
+    determinant,
+    ...forms,
+    minuscule: {
+      model: g.kind,
+      isogeny: g.isogeny,
+      weights: m.weights.map((w) => w.slice()),
+      scalar: t.scalar.toString(),
+      order: String(data.order),
+      torus: t.x.map(String),
+      splitting: data.field,
+      ...(chart !== undefined && { section: chart }),
+    },
+  };
+}

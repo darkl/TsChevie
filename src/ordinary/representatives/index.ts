@@ -1,4 +1,5 @@
 import type { OrdinaryCharacterSelector, OrdinaryFamilyPoint } from '../index.js';
+import { exceptionalE } from './minuscule/Index.js';
 import { vectorGroup } from '../../unipotent/class-functions/selection/spin/Frame.js';
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
@@ -162,6 +163,9 @@ export function ordinaryClassRepresentative(
     'qMod8' in g
   ) {
     return spinRepresentative(g, f, q, choose(s, id, q, options));
+  }
+  if (s.group.kind === 'e6' || s.group.kind === 'e7') {
+    return exceptionalE(s.group, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));
