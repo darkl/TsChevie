@@ -194,6 +194,25 @@ over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
 
+**Split exceptional models.** The weight and root-string conventions
+follow the [Cass–Gu–Zelingher companion program](https://github.com/cgz2026/tsprograms/blob/66dedc69491439e76d5b61765f66c3def1046f50/src/lib/root-sl2.ts#L314-L440).
+`natural.weights` gives the seven or 26 fundamental-weight tuples.
+The semisimple diagonal uses their integral simple-root expansions.
+The factors in `natural.word` are positive simple-root elements at
+one, numbered from zero with long roots first. Each selected string
+uses the corresponding symmetric power of the standard two-space.
+For a short F₄ string the first zero vector is in the string and the
+second is fixed. The basis is adapted to that root. The returned
+symmetric pairing is checked on both factors when the field is odd.
+
+The constructor accepts split semisimple points with trivial local
+part (labels consisting of ones and commas). It also supports the
+long-root class, both split rank-one mixed families, the G₂ classes
+`involution/2,11` and split `order3/21`, and the short-root and regular
+G₂ unipotents in characteristic above three. No unmarked root word
+is substituted for a split rational packet such as F₄'s short-root
+classes. Nonsplit tori and other local labels raise a RangeError.
+
 **Type A.** All GL, GU and determinant families use their actual signed
 orbits. The `primary` turns are those of the expanded spectrum. In GL a
 degree-$d$ eigenvalue acts by multiplication in a power basis over the

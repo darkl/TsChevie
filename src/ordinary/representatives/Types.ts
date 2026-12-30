@@ -42,5 +42,12 @@ export interface OrdinaryMatrixRepresentative {
   readonly determinant: number;
   readonly gram?: Matrix;
   readonly primary: readonly OrdinaryPrimaryBlock[];
+  /** Natural model in fundamental weight coordinates. The word lists zero-based
+   * simple roots for the positive root elements x_i(1), in product order. */
+  readonly natural?: {
+    readonly model: 'G2' | 'F4';
+    readonly weights: Matrix;
+    readonly word: readonly number[];
+  };
   readonly lift?: OrdinaryRepresentativeLift;
 }
