@@ -1,5 +1,6 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../index.js';
 import { f4LeviExponent, f4LeviWord } from './F4Levi.js';
+import { linearChart } from './f4/Linear.js';
 import { classicalChart } from './f4/Classical.js';
 import { g2Chart } from './G2.js';
 import { naturalStrings } from './NaturalStrings.js';
@@ -144,7 +145,7 @@ export function exceptionalRepresentative(
     !/^1+(,1+)*$/.test(f.label) &&
     f4LeviWord(f, b.data.characteristic) === undefined
   ) {
-    f4Local = classicalChart(model, tower, f);
+    f4Local = classicalChart(model, tower, f) ?? linearChart(model, tower, f);
   }
   const local = g2Local ?? f4Local;
   if (local === undefined && x.some((t) => t.mul(q - 1).denominator !== 1n)) {

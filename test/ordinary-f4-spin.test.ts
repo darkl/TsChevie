@@ -9,6 +9,9 @@ import {
   spinCayleyClass,
   spinCayleyColumn,
 } from '../src/unipotent/class-functions/selection/transport/index.js';
+import { models } from '../src/ordinary/representatives/Exceptional.js';
+import { vectorPart } from '../src/ordinary/representatives/f4/Square.js';
+import { rootSystem } from '../src/ordinary/representatives/f4/Roots.js';
 import { flagInput } from '../src/ordinary/representatives/f4/Spin.js';
 import { eliminate } from './ordinary-matrix-kernel.js';
 
@@ -30,6 +33,8 @@ for (const q of [3, 5, 9] as const) {
         }
         const x = matrix(s, f.id, q);
         const u = x.natural!.f4!.classical!;
+        const root = rootSystem(models.f4, b);
+        expect(vectorPart(models.f4, b, root.evaluate(x.natural!.f4!.word), false)).toEqual(u);
         a.checkForm(u, standardForm(b, 9, false));
         const partition = f.label.split('(')[0].split('').map(Number);
         // The +1 space of the involution is the vector module plus

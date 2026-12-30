@@ -3,16 +3,21 @@ import { type Algebra, type Matrix, direct, equal, identity, reversal, table } f
 
 /** On an l-chain X is the upper shift, skew-adjoint for H_l. Fix one
  * trace-zero element and one trace-one element throughout the construction. */
-export function unitaryChains(f: Field, q: number, a: Algebra) {
+export function unitaryChains(
+  f: Field,
+  q: number,
+  a: Algebra,
+  quadraticGenerator: number = f.generator,
+) {
   const { mul, neg, add, inverse, pow } = f;
   let skew = 1,
     traceOne = 1;
   if (f.data.characteristic === 2) {
-    const z = f.generator;
+    const z = quadraticGenerator;
     traceOne = mul(z, inverse(add(z, pow(z, q))));
   } else {
     traceOne = inverse(add(1, 1));
-    skew = pow(f.generator, (q + 1) / 2);
+    skew = pow(quadraticGenerator, (q + 1) / 2);
   }
   const cBar = pow(traceOne, q);
   function form(n: number) {
@@ -45,7 +50,7 @@ export function unitaryChains(f: Field, q: number, a: Algebra) {
       if (mul(x, pow(t, q + 1)) === 1) {
         return t;
       }
-      t = mul(t, f.generator);
+      t = mul(t, quadraticGenerator);
     }
     throw new Error('The Hermitian line has zero norm');
   }
@@ -136,7 +141,7 @@ export function unitaryChains(f: Field, q: number, a: Algebra) {
     }
     return p;
   }
-  return { form, unipotent, transport };
+  return { form, unipotent, transport, orthonormal };
 }
 
 /** Odd signed orbits have a Hermitian trace form. In even degree pair

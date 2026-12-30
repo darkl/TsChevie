@@ -4,6 +4,7 @@ import { identity, type Matrix } from '../Matrix.js';
 import type { NaturalModel } from '../NaturalStrings.js';
 import type { OrdinaryF4Chart, OrdinaryF4Root } from '../Types.js';
 import { action, f4Datum, parameter, rootSystem } from './Roots.js';
+import { cubic } from './Cubic.js';
 import { rotation } from './Rotation.js';
 
 /** Peel commuting reflections. A short reflection may still act
@@ -54,11 +55,14 @@ export function descent(model: NaturalModel, tower: Fields, twist: readonly numb
   }
   function coefficient(i: number, j: number = i) {
     const n = a.times(a.solve(H).inverse, frob(H));
+    if (j >= 24) {
+      return parameter(R, j - 24, a.conjugate(n, root(i)), -1);
+    }
     return parameter(R, j, a.conjugate(n, root(i)));
   }
   let z = E.generator;
-  if (degree === 4) {
-    z = E.pow(z, q * q + 1);
+  if (degree === 4 || degree === 6) {
+    z = E.pow(z, (E.size - 1) / (q * q - 1));
   }
   const delta = E.add(E.pow(z, q), E.neg(z));
   function scale(i: number) {
@@ -96,6 +100,20 @@ export function descent(model: NaturalModel, tower: Fields, twist: readonly numb
         ),
       ),
     );
+  } else if (degree === 3 || degree === 6) {
+    const long = w[3] === 18 || w[3] === 20;
+    const nodes = [0, 22];
+    if (long) {
+      nodes.splice(0, 2, 3, 18);
+    }
+    let dual: number[] | undefined;
+    if (degree === 6) {
+      for (const i of reflections(w.map((k) => w[w[k]]))) {
+        reflect(i);
+      }
+      dual = nodes.map((i) => coefficient(i, 24 + i));
+    }
+    H = a.times(H, evaluate(lift(cubic(E, q, long, dual), nodes)));
   } else {
     for (const i of reflections(w)) {
       reflect(i);

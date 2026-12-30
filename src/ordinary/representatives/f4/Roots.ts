@@ -77,9 +77,9 @@ export function rootSystem(model: NaturalModel, E: Field) {
 export type Roots = ReturnType<typeof rootSystem>;
 /** Compare two parametrizations of one root subgroup, using
  * a length-one weight string, then check the entire operator. */
-export function parameter(R: Roots, i: number, x: Matrix) {
+export function parameter(R: Roots, i: number, x: Matrix, sign: 1 | -1 = 1) {
   const { E, root } = R,
-    g = root(i);
+    g = root(i, 1, sign);
   for (const [k, r] of g.entries()) {
     if (k === 12 || k === 13) {
       continue;
@@ -89,7 +89,7 @@ export function parameter(R: Roots, i: number, x: Matrix) {
         continue;
       }
       const t = E.mul(x[k][j], E.inverse(v));
-      if (!root(i, t).every((s, l) => s.every((z, h) => z === x[l][h]))) {
+      if (!root(i, t, sign).every((s, l) => s.every((z, h) => z === x[l][h]))) {
         throw new Error('Inconsistent transported F4 root');
       }
       return t;

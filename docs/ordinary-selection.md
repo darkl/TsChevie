@@ -651,6 +651,33 @@ on the ordered standard frame to test the sign, including the trace
 pairing over extension fields. If needed, conjugate by a diagonal
 isometry of nonsquare spinor norm before lifting the positive radical
 to Spin₉. This also distinguishes the two central classes over 531.
+
+All mixed F₄ classes with linear factors are included. Cubic and
+sextic returns use three Frobenius-conjugate eigenlines in the
+perpendicular A₂, with Hermitian transport on the sextic return.
+For two active long roots the sign is $R(c_1 c_2)^{(q-1)/2}$, including
+the scalar on the off-diagonal short root in the common plane frame.
+This applies to exchanged planes and to the outer two roots of A₃.
+
+For `4,2@j` use the vector summand for the square of the semisimple
+part. The even origin has partition 531 and split flag sign
+$(-1)^{(q-1)/2}$. For `3,3@j` use unit first coefficients on the two
+A₂ factors and the coefficients required by Frobenius on the opposite
+ends in a unitary pair. This is the real origin. Inversion followed by
+the based diagram interchange changes these four leading coefficients
+only by signs. In the unitary frame use the normalizer element
+$H^{-1}F(H)$ for the interchange. Its square is a product of coroots
+at $-1$. The correcting torus element exists on the two-torsion since
+the root index is three. Its remaining Frobenius discrepancy is both
+two-torsion and in the order-three centre, hence trivial. Higher root
+coefficients are conjugate under the rational radical.
+
+On either isolated support, translating the origin by the Lang
+cocycle $s^j$ multiplies the last long end by $z^j$, and on a unitary
+return the first by $z^{qj}$ too. Here $z$ generates the split or
+quadratic field respectively. This uses the actual omitted-node turn
+$1/4$ or $1/3$ in the isolated Smith chart. See
+[the rational mark conventions](f4-semisimple.md#rational-marks).
 Unresolved F₄ labels raise a RangeError.
 
 **Rational G₂ packets.** The seven-space also covers the remaining
