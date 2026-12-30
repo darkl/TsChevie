@@ -7,7 +7,7 @@ import type { Field } from '../Field.js';
 import type { Module } from './Module.js';
 import type { Group } from './Lift.js';
 import { action, type Factor } from './Roots.js';
-import { graded } from './Graded.js';
+import { graded, seventh } from './Graded.js';
 import { opposition } from './Opposition.js';
 import { packet } from './Packet.js';
 import { lang } from './Lang.js';
@@ -71,7 +71,7 @@ const common7 = new Map<string, number[]>([
   ['D5(a1)+A1', [1, 9, 10, 2, 5, 7]],
   ['D6(a2)', [2, 3, 9, 11, 12, 13]],
 ]);
-const odd7 = new Map<string, number[]>([
+const origins = new Map<string, number[]>([
   ['A5+A1', [1, 2, 4, 5, 6, 7]],
   ['A6', [1, 3, 4, 5, 6, 7]],
   ['D4', [2, 3, 4, 5]],
@@ -101,15 +101,22 @@ function seven(g: Group, f: OrdinaryFamily) {
   ) {
     const c = f.marks.find((t) => t.kind === 'e7-column')?.reference.cubic;
     if (c !== undefined) {
-      return { roots: odd7.get('E7')!, j: c };
+      return { roots: origins.get('E7')!, j: c };
     }
   }
   if (marked(g, f)) {
     return undefined;
   }
   if (g.characteristic === 2) {
-    if (name === 'E7' && /^y1@[0-3]$/.test(component)) {
-      return { roots: [1, 2, 3, 4, 5, 6, 7], j: Number(component.slice(-1)) };
+    // Calibrated on F₂ by the signed count of regular D₄
+    // projections of fixed parabolics. The chosen split words
+    // have the positive y_N signs. The component of u generates
+    // the pair, or the regular cyclic group of order four.
+    if (/^y[1-9][0-9]*@[0-3]$/.test(component)) {
+      const roots = origins.get(name);
+      if (roots !== undefined) {
+        return { roots, j: Number(component.slice(-1)) };
+      }
     }
     if (component !== '1') {
       return undefined;
@@ -132,7 +139,7 @@ function seven(g: Group, f: OrdinaryFamily) {
   }
   let roots = common7.get(name);
   if (g.characteristic !== 2) {
-    roots ??= odd7.get(name);
+    roots ??= origins.get(name);
   }
   if (roots !== undefined) {
     return { roots, j: 0 };
@@ -220,6 +227,9 @@ export function localWord(
   let product, gradedWord;
   if (g.kind === 'e6' && d.centralizerType === 'E6') {
     gradedWord = graded(m, b, q, g, e6Class(g, Number(f.label.slice(1))) ?? '');
+  }
+  if (g.kind === 'e7' && d.centralizerType === 'E7' && !marked(g, f)) {
+    gradedWord = seventh(m, b, q, g, f.label);
   }
   if (gradedWord !== undefined) {
     product = { roots: [], j: 0 };

@@ -513,8 +513,29 @@ order of the centralizer with the selected column, including the
 central quotient. These charts apply to merged labels and to
 classes without an additional diagonal splitting.
 
-E₇ also has charts for singleton supports and the four regular classes
-in characteristic two. At odd primes the simple products cover
+For E₇(a₃) add node seven to the E₆(a₃) tensor chart. For E₇(a₅)
+add a covector to the pencil, nonzero on each of the three singular
+directions. The characteristic-two table uses the labels
+`(A5+A1)'`, `D6+A1` and `D6(a2)+A1` on E₆(a₃), E₇(a₃) and
+E₇(a₅) respectively.
+
+The [signed E₇ labels](e7-even.md#rational-marks) refer to the
+Mizuno origins. To calibrate the root words over the prime field,
+count rational Borels fixed by the matrix. Among these take the ones
+whose standard D₄ projection is regular. Each corresponding parabolic
+contributes exactly one Borel. Count the projections conjugate to the
+pinned regular product with sign +1 and the rest with sign −1.
+Multiplication by $q^2$ must give the split D₄ induction, the
+combination of almost rows 61 through 70 with coefficients
+$(1,2,1,3,3,3,1,3,2,1)$. This distinguishes the two classes even
+though all ordinary Green values agree. For example the positive
+D₄ word at two gives 32,185,755 Borels and signed count 181,440.
+The split origins extend from the prime field. Apply the Lang shift
+over the requested field, since extending a nontrivial shift through
+an even degree would lose its sign.
+
+These constructions cover the pure E₇ classes in characteristic two.
+At odd primes the simple products cover
 selected unsplit singleton supports. At three the three regular
 classes in the adjoint and regular groups use the inverse-stable
 origin and powers of the unipotent itself. In a connected E₆

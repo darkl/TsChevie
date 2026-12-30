@@ -135,7 +135,7 @@ function interchange(m: Module, q: number, mode: 'A2' | 'A2+A1' | 'A4' = 'A2') {
 /** In degree one at node four the Levi acts on a pair of three
  * by three matrices. Read the 18 Chevalley signs on the image
  * of a decomposable tensor. Symmetric input ensures graph descent. */
-function pencil(m: Module, q: number, cycle: string) {
+export function pencil(m: Module, q: number, cycle: string) {
   const tower = fields(q, false);
   const b = tower.base,
     a = matrices(b);

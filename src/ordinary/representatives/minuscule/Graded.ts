@@ -4,7 +4,7 @@ import type { Field } from '../Field.js';
 import { fields } from '../Field.js';
 import { matrices } from '../Matrix.js';
 import { action, arrows, type Factor } from './Roots.js';
-import { coordinate, rootAt } from './Packet.js';
+import { coordinate, rootAt, pencil } from './Packet.js';
 
 /** Coordinates of the weight-two part for the weighted Dynkin
  * diagrams 200202 and 222022. Calibrate each tensor slot on the
@@ -30,7 +30,7 @@ export function graded(m: Module, b: Field, q: number, g: Group, name: string) {
         throw new Error('Missing elementary tensor');
       }
       word.push({ root, parameter: b.mul(t, sign) });
-      if (axes.length === 3) {
+      if (m.rank === 6 && axes.length === 3) {
         const j = (i & 1) + ((i & 2) << 1) + ((i & 4) >> 1);
         if (j !== i) {
           const other = rootAt(
@@ -131,4 +131,34 @@ export function graded(m: Module, b: Field, q: number, g: Group, name: string) {
     return paired;
   }
   return word;
+}
+
+/** The E₇(a₃) grading adds a simple line at node seven to the
+ * E₆(a₃) cube. E₇(a₅) adds a covector to the D₄(a₁) pencil.
+ * It must be nonzero on every singular direction. In the trace
+ * models a single nonzero rational coordinate on a field factor
+ * is nonzero at each of its embeddings, in reversed basis order. */
+export function seventh(m: Module, b: Field, q: number, g: Group, label: string) {
+  const [name, mark] = label.split(':');
+  let offset = Number(mark);
+  if (g.characteristic === 2) {
+    offset = ['1', '(12)', '(123)'].indexOf(mark);
+  }
+  if (name === 'E7(a5)' || name === 'D6(a2)+A1') {
+    const cycle = ['111', '21', '3'][offset];
+    const word = pencil(m, q, cycle).word;
+    for (let i = 0; i < cycle.length; i++) {
+      word.push({ root: rootAt(m, [6, 5, 4].slice(0, i + 1)), parameter: 1 });
+    }
+    return word;
+  }
+  const extra = name === 'E7(a3)' || name === 'D6+A1';
+  if (extra || name === 'E6(a3)' || name === "(A5+A1)'") {
+    const word = graded(m, b, q, g, ['E6(a3):+', 'E6(a3):-'][offset])!;
+    if (extra) {
+      word.push({ root: 6, parameter: 1 });
+    }
+    return word;
+  }
+  return undefined;
 }

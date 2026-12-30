@@ -75,6 +75,21 @@ const e7 = new Map<string, string>([
   ['D6(a1)+A1:1', '4^2 8^6'],
   ['D6(a2):1', '2^2 6^6 8^2'],
   ["(A5+A1)'':1", '2^2 6^6 8^2'],
+  ...[0, 1].map((j): [string, string] => ['D4:y85@' + j, '1^8 2^6 6^6']),
+  ...[0, 1].map((j): [string, string] => ['D4+A1:y77@' + j, '2^10 6^6']),
+  ...[0, 1].map((j): [string, string] => ['D5:y52@' + j, '1^4 2^2 8^6']),
+  ...[0, 1].map((j): [string, string] => ['D5+A1:y38@' + j, '2^4 8^6']),
+  ...[0, 1].map((j): [string, string] => ['D6(a1):y41@' + j, '4^2 8^6']),
+  ...[0, 1].map((j): [string, string] => ['D6:y28@' + j, '2^3 6 10^3 14']),
+  ...[0, 1].map((j): [string, string] => ['E6:y21@' + j, '1^4 10^2 16^2']),
+  ...[0, 1].map((j): [string, string] => ['E7(a2):y13@' + j, '2^2 10^2 16^2']),
+  ...[0, 1].map((j): [string, string] => ['E7(a1):y10@' + j, '10 14 16^2']),
+  ...['1', '(12)'].map((mark): [string, string] => ["(A5+A1)':" + mark, '1^4 5^4 8^4']),
+  ...['1', '(12)'].map((mark): [string, string] => ['D6+A1:' + mark, '6^2 8^2 14^2']),
+  ...['1', '(12)', '(123)'].map((mark): [string, string] => [
+    'D6(a2)+A1:' + mark,
+    '2^2 4^2 6^2 8^4',
+  ]),
   ...Array.from({ length: 4 }, (_, i): [string, string] => ['E7:y1@' + i, '2 10 18 26']),
 ]);
 function check(u: Matrix, shape: string, twisted: boolean) {
@@ -190,3 +205,26 @@ it('keeps the scalar and diagonal translation independent on a cubic cover over 
   }
   expect(seen.size).toBe(9);
 }, 120000);
+it('keeps all even E7 unipotent marks distinct under extension to four', async () => {
+  const s = await open({ kind: 'e7', isogeny: 'simply-connected', characteristic: 2, qMod3: 1 });
+  const labels = new Set<string>(),
+    seen = new Set<string>();
+  let offset: number | null = 0;
+  while (offset !== null) {
+    const page = s.classes({ limit: 256, offset });
+    offset = page.nextOffset;
+    for (const f of page.items) {
+      if (f.domain.kind !== 'exceptional-centre' || f.domain.centralizerType !== 'E7') {
+        continue;
+      }
+      const x = matrix(s, f.id, 4);
+      if (f.label.includes(':y')) {
+        expect(x.minuscule?.roots?.descent?.power ?? 0).toBe(Number(f.label.split('@')[1]));
+      }
+      labels.add(f.label);
+      seen.add(JSON.stringify(x.matrix));
+    }
+  }
+  expect(seen.size).toBe(72);
+  expect(labels.size).toBe(72);
+}, 240000);
