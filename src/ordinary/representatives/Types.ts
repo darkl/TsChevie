@@ -13,6 +13,23 @@ export type OrdinaryRepresentativeRequest =
   | { readonly key: string }
   | { readonly parameters: OrdinaryParameterValues };
 
+/** One positive root element in the divided-power G₂ pinning.
+ * The long simple root is beta, gamma_i = beta + i alpha and
+ * theta = 2 beta + 3 alpha. */
+export interface OrdinaryG2Root {
+  readonly root: 'alpha' | 'beta' | 'gamma1' | 'gamma2' | 'gamma3' | 'theta';
+  readonly parameter: number;
+}
+
+/** Root product for a rational G₂ packet. The conjugator, when
+ * present, carries the product over the quadratic field to the
+ * returned rational matrix. */
+export interface OrdinaryG2Chart {
+  readonly field: OrdinaryMatrixField;
+  readonly roots: readonly OrdinaryG2Root[];
+  readonly conjugator?: Matrix;
+}
+
 /** One signed orbit of a class lift, in compatible multiplicative turns. */
 export interface OrdinaryPrimaryBlock {
   /** On a reciprocal pair this is the return sign of the trace orbit.
@@ -77,6 +94,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly model: 'G2' | 'F4';
     readonly weights: Matrix;
     readonly word: readonly number[];
+    /** Positive root coordinates when a simple word at one is insufficient. */
+    readonly g2?: OrdinaryG2Chart;
     /** Parameters of the whole Steinberg product x_i(a_i)n_i in
      * increasing node order when the matrix is in this chart. */
     readonly steinberg?: readonly number[];

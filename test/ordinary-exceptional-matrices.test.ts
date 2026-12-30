@@ -24,7 +24,7 @@ it('uses the seven natural G2 weights and the long and short root strings', asyn
   const mixed = get('long-split', '2');
   expect(mixed.semisimple[1][1]).toBe(mixed.semisimple[2][2]);
   expect(mixed.matrix[1][2]).toBe(mixed.semisimple[1][1]);
-  expect(() => get('G2', 'G2(a1)_(3)')).toThrow(/unavailable/);
+  expect(get('G2', 'G2(a1)_(3)').natural?.g2?.roots[0]).toEqual({ root: 'beta', parameter: 1 });
 }, 30000);
 
 it('constructs split F4 in the 26-dimensional model with two central zero weights', async () => {

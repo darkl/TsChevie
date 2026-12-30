@@ -1,4 +1,5 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../index.js';
+import { g2Chart } from './G2.js';
 import { naturalStrings } from './NaturalStrings.js';
 import { steinbergRepresentative } from './Steinberg.js';
 import { integerInverse } from '../../algebra/Matrix.js';
@@ -105,7 +106,7 @@ function word(kind: keyof typeof models, f: OrdinaryFamily, p: number): number[]
       if (label === 'A1') {
         return [0];
       }
-      if (label === '~A1' && p > 3) {
+      if ((label === '~A1' && p !== 3) || (label === '(~A1)_3' && p === 3)) {
         return [1];
       }
       if (label === 'G2' && p > 3) {
@@ -155,14 +156,19 @@ export function exceptionalRepresentative(
   if (x === undefined || x.length !== cartan.length) {
     throw new RangeError('Expected a marked exceptional torus point');
   }
-  const b = fields(q, false).base,
+  const tower = fields(q, false),
+    b = tower.base,
     a = matrices(b);
+  let local: ReturnType<typeof g2Chart>;
+  if (kind === 'g2') {
+    local = g2Chart(model, f, tower);
+  }
   const mixed =
     (kind === 'g2' &&
       f.label === '2' &&
       (f.series === 'long-nonsplit' || f.series === 'short-nonsplit')) ||
     regularLevi(f, b.data.characteristic);
-  if (x.some((t) => t.mul(q - 1).denominator !== 1n)) {
+  if (local === undefined && x.some((t) => t.mul(q - 1).denominator !== 1n)) {
     if (/^1+(,1+)*$/.test(f.label) || mixed) {
       return steinbergRepresentative(model, x, point, q, mixed);
     }
@@ -171,15 +177,20 @@ export function exceptionalRepresentative(
   if (mixed && f.domain.kind === 'smith' && f.domain.embedding?.roots.some((i) => i >= 4)) {
     return steinbergRepresentative(model, x, point, q, true);
   }
-  const indices = word(kind, f, b.data.characteristic);
+  let indices: number[] = [];
+  if (local === undefined) {
+    indices = word(kind, f, b.data.characteristic);
+  }
+  const field = local?.field ?? b;
   const inverse = integerInverse(cartan);
   const values = weights.map((w) => {
     const coefficients = inverse.map((row) => row.reduce((s, v, i) => s + v * w[i], 0));
-    return b.at(pairing(coefficients, x));
+    return field.at(pairing(coefficients, x));
   });
-  const semisimple = table(weights.length, (i, j) => Number(i === j) * values[i]);
+  const diagonal = table(weights.length, (i, j) => Number(i === j) * values[i]);
+  const semisimple = local?.descend(diagonal) ?? diagonal;
   const strings = naturalStrings(model, b);
-  let u: Matrix = identity(weights.length);
+  let u: Matrix = local?.unipotent ?? identity(weights.length);
   for (const i of indices) {
     if (x[i].numerator !== 0n) {
       throw new Error('Root is outside the centralizer');
@@ -206,6 +217,11 @@ export function exceptionalRepresentative(
     primary: [],
     determinant,
     ...(gram !== undefined && { gram }),
-    natural: { model: model.model, weights: weights.map((row) => row.slice()), word: indices },
+    natural: {
+      model: model.model,
+      weights: weights.map((row) => row.slice()),
+      word: indices,
+      ...(local !== undefined && { g2: local.chart }),
+    },
   };
 }

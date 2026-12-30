@@ -562,7 +562,38 @@ In F₄ they also give regular local classes in Levi subgroups of
 type A₂, the two-component A types with long and short factors,
 and, in odd characteristic, B₂, B₃ and C₃. Other local F₄
 labels, including unresolved rational packets, raise a RangeError.
-G₂ also admits `involution/2,11` and split `order3/21`.
+
+**Rational G₂ packets.** The seven-space also covers the remaining
+G₂ local labels. For a product beyond the simple word at one, read
+`natural.g2.roots` in order over `natural.g2.field`. Apply the
+conjugator, if given, to the torus diagonal and the root product.
+Both matrices then have entries in the original field.
+Write $\alpha$ for the short simple root and $\beta$ for the long
+one. In the [divided-power pinning](../papers/exceptional/g2/marks.tex)
+use $\gamma_i=\beta+i\alpha$ and $e_\theta=[e_\beta,e_{\gamma_3}]$.
+The long-root element is `A1`. At three a short-root element is
+`(~A1)_3` and $x_\beta(1)x_{\gamma_1}(1)$ gives `~A1`.
+
+- The two involution factors and the subregular pair at three
+  use $\beta,\gamma_2$. Their joint mark is the quadratic sign of
+  the product of the parameters. At the bad primes, normalize the
+  regular word as $x_\beta(1)x_{\gamma_p}(P)x_\alpha(1)$ with
+  the prescribed absolute trace of $P$.
+- Away from three, identify the radical modulo its highest root with
+  binary cubics $v_0X^3+3v_1X^2Y+3v_2XY^2+v_3Y^3$ in the
+  $\gamma_i$ coordinates. The three projective roots carry the
+  subregular permutation mark. Take $3XY(X-Y)$, $X$ times the
+  homogenized primitive quadratic, or the homogenized primitive cubic.
+- In the long A₂ write $A,B,L$ for the upper entries in order
+  $12,23,13$. Use $x_\beta(A)x_{\gamma_3}(B)x_\theta(L-AB)$.
+  For a split cubic mark $j$ take $A=1,B=\gamma^j,L=AB$.
+  In the unitary case take the quadratic generator $z$ and
+  $A=z^{-j},B=A^q,L=ABz/(z+z^q)$. Then
+  $(B/A)^{-(q+1)/3}=\alpha(s)^j$. Put $\Delta=z^q-z$.
+  Conjugate by $x_{-\alpha}(z)x_\alpha(1/\Delta)D$ where
+  $\alpha(D)=-1/\Delta,\ \beta(D)=1$. Its Frobenius cocycle
+  exchanges the two pinned long roots. For the unitary `21`
+  use the same conjugator on $x_\theta(\Delta)$.
 
 **Triality.** The standard torus gives the published families
 $[1,*]$ through $[6,*]$, including every unipotent and involution
