@@ -4,6 +4,7 @@ import type { NaturalModel } from '../NaturalStrings.js';
 import { classical, reflection } from './Factor.js';
 import { chain, triangular } from './Flag.js';
 import { descent } from './Descent.js';
+import { planeScale, spinUnipotent } from './Spin.js';
 import { parameter } from './Roots.js';
 
 /** Classical subsystems in their based embeddings, terminal node
@@ -16,8 +17,14 @@ export function classicalChart(model: NaturalModel, tower: Fields, f: OrdinaryFa
     return undefined;
   }
   const t = d.centralizerType;
-  if (!['B2', 'B3', 'C3', 'B2+A1', 'C3+A1'].includes(t)) {
+  if (!['B2', 'B3', 'B4', 'C3', 'B2+A1', 'C3+A1'].includes(t)) {
     return undefined;
+  }
+  const { R, scale, finish } = descent(model, tower, d.embedding.twist);
+  if (t === 'B4') {
+    const u = spinUnipotent(b, f.label);
+    const steps = classical(b, 4, false).factor(u);
+    return finish(R.lift(steps, [2, 1, 0, 15], [1, 1, 1, planeScale(R)]), u);
   }
   const nodes = [1, 2];
   if (t.startsWith('C3')) {
@@ -35,7 +42,6 @@ export function classicalChart(model: NaturalModel, tower: Fields, f: OrdinaryFa
   }
   const u = triangular(b, chain(label, r), sp),
     steps = classical(b, r, sp).factor(u);
-  const { R, scale, finish } = descent(model, tower, d.embedding.twist);
   const word = R.lift(
     steps,
     nodes,

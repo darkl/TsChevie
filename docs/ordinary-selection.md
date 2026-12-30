@@ -641,7 +641,17 @@ factor fix the external transvection by interchanging its plane with
 the terminal symplectic plane. On the complementary torus use rational
 rank-one frames or four Frobenius-conjugate lines for a negative
 two-cycle. The resulting frame also determines the signs on fixed
-short root groups. Unresolved F₄ labels raise a RangeError.
+short root groups.
+
+For the B₄ involution centralizer the chart's `classical` matrix acts on
+the nine-space with the antidiagonal form. Pin both inducing planes by
+the same transvection, taking the second to the first via the short
+roots with indices 14 and 7. Use the [split flag sum](#maximal-two-plane-flags)
+on the ordered standard frame to test the sign, including the trace
+pairing over extension fields. If needed, conjugate by a diagonal
+isometry of nonsquare spinor norm before lifting the positive radical
+to Spin₉. This also distinguishes the two central classes over 531.
+Unresolved F₄ labels raise a RangeError.
 
 **Rational G₂ packets.** The seven-space also covers the remaining
 G₂ local labels. For a product beyond the simple word at one, read
