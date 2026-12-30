@@ -1,3 +1,8 @@
+import type {
+  OrdinaryParameters,
+  OrdinaryParameterValues,
+  OrdinaryFamilyPoint,
+} from './Parameters.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type {
   OrdinaryTrialityGroup,
@@ -136,7 +141,7 @@ export interface OrdinaryPage<T> {
   readonly nextOffset: number | null;
 }
 
-/** Independent intrinsic coordinates. Use turns for eigenvalues and integer exponents for digits. */
+/** Native lift coordinates, subject to the family relations and quotient actions. Use turns for eigenvalues and integer exponents for digits. */
 export type OrdinaryInput =
   | { readonly kind: 'eigenvalue'; readonly name: string; readonly element: SymbolicElement }
   | { readonly kind: 'residue'; readonly name: string; readonly modulus: OrdinaryPolynomial }
@@ -377,6 +382,26 @@ export type OrdinaryComparisonRequest = SpinComparisonRequest | OrdinaryE7Compar
 
 /** Keep this object in a worker. Send only its arguments and the returned messages. */
 export interface OrdinaryCharacterSelector {
+  /** Reopen one family in the current group, side and field branch. */
+  family(id: string): OrdinaryFamily;
+  /** Describe free coordinates, identifications and constraints before a pairing. */
+  parameters(id: string): OrdinaryParameters;
+  /** Replay a validated native side, returning its canonical parameter values. */
+  fromPoint(id: string, point: OrdinaryPoint): OrdinaryFamilyPoint;
+  /** Resolve the chosen parameters to a validated native lift. */
+  fromParameters(
+    id: string,
+    fieldSize: number | string,
+    input: OrdinaryParameterValues,
+  ): OrdinaryFamilyPoint;
+  /** Stream distinct rational points with their central data. Unsupported charts throw. */
+  points(
+    id: string,
+    fieldSize: number | string,
+    page?: OrdinaryPageRequest,
+  ): OrdinaryPage<OrdinaryFamilyPoint>;
+  /** Check a canonical point key against this selector, including its field branch. */
+  replay(key: string): OrdinaryFamilyPoint;
   readonly group: OrdinaryGroup;
   readonly field: OrdinaryField;
   /** Enumerate marked class families on the selected field branch. */

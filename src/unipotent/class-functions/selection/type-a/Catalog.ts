@@ -1,3 +1,4 @@
+import { determinantModel } from './Parameters.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { scaleClassCount } from '../../catalogs/projective/ProjectiveTraceCounts.js';
 import type {
@@ -78,7 +79,14 @@ function spectrum(f: Row | Column, image: boolean) {
   const inputs = coordinates.map((c, i) =>
     coordinate({ name: prefix + (i + 1), modulus: c.modulus }),
   );
-  return { series: 'h=' + order, label, domain, inputs, capacities: capacities(f) };
+  return {
+    model: determinantModel(f, domain, image),
+    series: 'h=' + order,
+    label,
+    domain,
+    inputs,
+    capacities: capacities(f),
+  };
 }
 
 function rowEntry(f: Row, image: boolean, multiplicity: RationalLaurentPolynomial): Entry<Row> {

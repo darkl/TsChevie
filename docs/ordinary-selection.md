@@ -88,6 +88,37 @@ Native routines that store the characteristic as a safe integer can use
 much larger extension fields, subject to
 the memory and indexing costs of any explicit cyclotomic conductor.
 
+## Choosing a point before pairing
+
+`selector.family(id)` reopens a family. Its `inputs` are native **lift**
+coordinates. Use `selector.parameters(id)` to build a parameter form
+before choosing the other side of the table. `free` gives the slot indices
+in input order. The determinant chart below can eliminate one slot
+entirely. On a primary orbit chart enter cyclic exponents for both sides.
+A class digit $j$ means $j/(q^d-s)$ turns, with $s=1$ for GL,
+$s=(-1)^d$ for GU and the marked sign for a reciprocal orbit. Use exact
+periods under the indicated Frobenius, modulo inversion for reciprocal
+orbits (excluding fixed roots), and distinct orbits within each pool.
+`interchangeable` lists the groups of equal decorations.
+
+`points(id,q,{offset,limit})` streams one canonical point per orbit.
+Each item includes the family ID, a stable `key` for `selector.replay(key)`,
+the independent `parameters` and one native side `point`. Keep the key
+intact in a URL, e.g. with `URLSearchParams`. To convert without scanning
+a page use `fromParameters(id,q,parameters)` or `fromPoint(id,point)`.
+Both validate and canonicalize. When pairing a row and a column of the
+same field, combine both central records as well as both input lists.
+A missing ambiguous extension raises an error in these conversions.
+The older `specialize` convention of choosing the first compatible
+extension is unchanged.
+
+The point operations cover GL, GU, all determinant families, Sp, odd SO
+and rational tori. Torus parameters are Smith digits for the relation
+matrix on that side. For a `native` description use the original domain
+and evaluator. Unsupported point operations throw a RangeError.
+Paging bounds the number of results, though reaching a page may require
+searching many candidates.
+
 ## Choosing a family
 
 | Group input                                                              | Families and parameters                                                                                                                                                                                  |
@@ -202,6 +233,47 @@ generic 7
 ```
 
 ### Special, projective and intermediate type A
+
+For a determinant chart put $Q=q-\epsilon$, $M_i=q^{e_i}-\epsilon^{e_i}$
+and $h=$ `domain.order`. The weights $w_i$ are partition sizes.
+For compressed starts $k_i$, the full determinant exponent modulo $Q$ is
+
+$$
+ E=\sum_i w_i k_i + [\mathrm{sign}=-1]Q/2.
+$$
+
+The sign is $(-1)^{(h-1)n/h}$. It accounts for the product of the
+$h$ translates at each compressed eigenvalue. The target on a column
+is the actual `target.exponent` of the obstruction. The target on a row
+is $-b\cdot w-m\,\mathrm{extension}$ with central weight vector $w$,
+attachment $b$ and kernel order $m$. Keep the torus weight or point in
+`parameters.central`. A nonlifting torus point uses the discrepancy
+fibre, so Smith digits and actual turns need separate input fields.
+
+- In a `common-twist` chart a twist by $t$ adds
+  $t h\epsilon^{e_i-1} M_i/Q$ in slot $i$ (the `normStrides`).
+  Reduce the pivot modulo the absolute stride. A linear pivot then has
+  just its prescribed residue. Otherwise its free digit is the reduced
+  start minus its residue, divided by $h$. The inverse solves for the
+  compatible extension and common twist. PSL and PSU require extension
+  zero. On a split SL₂ row this gives one ratio up to inversion, excluding
+  its square being one. For the ratio digit 1 at five the native starts
+  are `[0,3]` with extension 1. A split SL₃ row has two ratios.
+- In a `determinant` chart the pivot digit in degree greater than one
+  is $\lfloor k_i/Q\rfloor$, retaining the norm kernel. The equation
+  on the residue $k_i=r_i+h z$ has $g=\gcd(w_i,Q/h)$ roots when
+  consistent. If $g>1$, supply `root` from zero through $g-1$ in
+  increasing order of $k_i\bmod Q$. For `target.extension === 'select'`
+  supply `central.extension`. The translation subgroup in the domain
+  acts on these solutions as well. In either chart nonpivot digits are
+  the compressed starts themselves.
+- `expansion[i]` is the entry for `sourceCoordinate: i` or the named
+  class variable. Its turn before Frobenius is
+  $\epsilon^{e-1}k/(h M)+\mathrm{copy}/h$ using the same root throughout
+  a slot. Apply $(\epsilon q)^a$ to this entire turn, then the phase
+  power and its separate shift. Equivalently use `slope` and `stride`
+  in the expanded cyclic modulus. The order-two residue-zero SL₂
+  column has variables $x,-x$ with $x^2=-1$.
 
 Use `ordinaryTypeABranches(request)` after changing the dimension, kernel
 or central attachment. For a based root datum, pass the datum directly.

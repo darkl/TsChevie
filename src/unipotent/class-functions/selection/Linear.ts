@@ -1,3 +1,4 @@
+import { primaryModel } from './OrbitPoints.js';
 import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
 import {
   linearPrimaryProfiles,
@@ -93,7 +94,12 @@ export function linear(
       };
     }
   }
-  return selector(group, rows, columns, (row, column) =>
-    primary(evaluate(datum, row, column, maximumTerms)),
+  return selector(
+    group,
+    rows,
+    columns,
+    (row, column) => primary(evaluate(datum, row, column, maximumTerms)),
+    undefined,
+    primaryModel,
   );
 }

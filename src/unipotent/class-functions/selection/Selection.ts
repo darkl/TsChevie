@@ -1,3 +1,6 @@
+import { phasePages, windowOf } from './Paging.js';
+export { phasePages, termPage } from './Paging.js';
+import { parameterMethods, type ParameterModel } from './Parameters.js';
 import { ComparisonNeeded } from './Requests.js';
 import { multiplicity } from './Multiplicity.js';
 import { fieldDomain, groupKey } from './Field.js';
@@ -27,6 +30,7 @@ export type Entry<T> = Omit<
 > &
   Partial<Pick<OrdinaryFamily, 'marks' | 'capacities' | 'comparisons'>> & {
     readonly native: T;
+    readonly model?: ParameterModel;
     readonly actions?: () => Iterable<OrdinaryRationalMatrix, void, void>;
   };
 
@@ -55,74 +59,17 @@ export function withComparisonField(value: Prepared, q?: bigint): Prepared {
   };
 }
 
-function windowOf({ offset = 0, limit = 32 }: OrdinaryPageRequest) {
-  if (
-    !Number.isSafeInteger(offset) ||
-    offset < 0 ||
-    !Number.isSafeInteger(limit) ||
-    limit < 1 ||
-    !Number.isSafeInteger(offset + limit)
-  ) {
-    throw new RangeError('Use a nonnegative offset and a positive limit in the safe integer range');
-  }
-  return { offset, end: offset + limit };
-}
-
-/** Keep just one term of lookahead in a large Weyl sum. Seeking backwards replays the sum. */
-export function phasePages<T, U>(
-  stream: Iterable<T, void, void> | readonly T[],
-  encode: (term: T) => U,
-) {
-  function* replay(): Generator<T, void, void> {
-    for (const item of stream) {
-      yield item;
-    }
-  }
-  let cursor = replay(),
-    position = 0;
-  let next: IteratorResult<T, void> | undefined;
-  return (page: OrdinaryPageRequest): OrdinaryPage<U> => {
-    const { offset, end } = windowOf(page);
-    if (offset < position) {
-      cursor = replay();
-      position = 0;
-      next = undefined;
-    }
-    const items: U[] = [];
-    next ??= cursor.next();
-    while (next.done !== true && position < end) {
-      if (position >= offset) {
-        items.push(encode(next.value));
-      }
-      position++;
-      next = cursor.next();
-    }
-    if (next.done === true) {
-      return { items, nextOffset: null };
-    }
-    return { items, nextOffset: end };
-  };
-}
-
-export function termPage<T, U>(
-  terms: readonly T[],
-  page: OrdinaryPageRequest,
-  encode: (item: T) => U,
-): OrdinaryPage<U> {
-  const { offset, end } = windowOf(page);
-  const items = terms.slice(offset, end).map(encode);
-  if (terms.length <= end) {
-    return { items, nextOffset: null };
-  }
-  return { items, nextOffset: end };
-}
-
 function catalog<T>(
   key: string,
   side: OrdinaryFamily['side'],
   source: () => Iterable<Entry<T>, void, undefined>,
 ) {
-  type RecordAt = { native: T; family: OrdinaryFamily; actions: Entry<T>['actions'] };
+  type RecordAt = {
+    native: T;
+    model?: ParameterModel;
+    family: OrdinaryFamily;
+    actions: Entry<T>['actions'];
+  };
   const prefix = key + '/' + side + '/';
   const entries: RecordAt[] = [];
   let stream: Iterator<Entry<T>, void, undefined> | undefined;
@@ -135,7 +82,7 @@ function catalog<T>(
         done = true;
         break;
       }
-      const { native, actions, ...data } = next.value;
+      const { native, actions, model, ...data } = next.value;
       const id =
         prefix +
         entries.length +
@@ -143,6 +90,7 @@ function catalog<T>(
         encodeURIComponent(JSON.stringify([data.series, data.label]));
       entries.push({
         native,
+        ...(model !== undefined && { model }),
         actions,
         family: { marks: [], capacities: [], comparisons: [], ...data, id, side },
       });
@@ -204,6 +152,7 @@ export function selector<R, C>(
   columns: () => Iterable<Entry<C>, void, undefined>,
   prepare: (row: R, column: C, selection: OrdinarySelection) => Prepared,
   field: OrdinaryField = fieldDomain(group),
+  modelFor?: (family: OrdinaryFamily) => ParameterModel | undefined,
 ): OrdinaryCharacterSelector {
   const key = groupKey(group);
   const characters = catalog(key, 'character', rows),
@@ -281,6 +230,11 @@ export function selector<R, C>(
   return {
     group,
     field,
+    ...parameterMethods(field, (id) => {
+      const entry = familyEntry(id);
+      const model = entry.model ?? modelFor?.(entry.family);
+      return { family: entry.family, ...(model !== undefined && { model }) };
+    }),
     classes: classes.page,
     characters: characters.page,
     multiplicity(id: string, fieldSize: number | string) {

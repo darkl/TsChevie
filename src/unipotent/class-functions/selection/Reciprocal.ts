@@ -1,3 +1,4 @@
+import { primaryModel } from './OrbitPoints.js';
 import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { valueProduct } from '../../green/factorization/GreenPolynomials.js';
 import { projectiveSymplecticJordanCentralizer } from '../catalogs/projective/ProjectiveSymplecticJordanData.js';
@@ -226,6 +227,8 @@ function symplectic(group: Extract<Group, { kind: 'sp' }>, maximumTerms?: number
     () => reciprocalRows(group),
     () => symplecticColumns(group),
     (row, column) => primary(isometryValue(datum, characteristic, row, column, maximumTerms)),
+    undefined,
+    primaryModel,
   );
 }
 
@@ -304,6 +307,8 @@ function oddOrthogonal(group: Extract<Group, { kind: 'so-odd' }>, maximumTerms?:
     () => oddColumns(group),
     (row, column) =>
       primary(orthogonalCharacterExpression(datum, orthogonalRow(row), column, maximumTerms)),
+    undefined,
+    primaryModel,
   );
 }
 

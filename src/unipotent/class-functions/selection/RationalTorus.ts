@@ -1,3 +1,4 @@
+import { torusModel } from './TorusPoints.js';
 import { characteristicPolynomial } from '../../../algebra/CharacteristicPolynomial.js';
 import { ONE, ZERO } from '../../../algebra/LaurentPolynomial.js';
 import { transpose } from '../../../algebra/Matrix.js';
@@ -75,5 +76,7 @@ export function rationalTorus(input: TorusGroup): OrdinaryCharacterSelector {
     () => families(true),
     () => families(false),
     prepare,
+    undefined,
+    (f) => torusModel(frobenius, f),
   );
 }
