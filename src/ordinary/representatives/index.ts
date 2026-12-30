@@ -2,6 +2,7 @@ import type { OrdinaryCharacterSelector, OrdinaryFamilyPoint } from '../index.js
 import { vectorGroup } from '../../unipotent/class-functions/selection/spin/Frame.js';
 import { integer } from '../../unipotent/class-functions/selection/Exact.js';
 import { safeNumber } from '../../algebra/Rational.js';
+import { evenTwoRepresentative } from './EvenTwo.js';
 import { evenRepresentative } from './Even.js';
 import { planeRepresentative } from './Plane.js';
 import { polarLift } from './Polar.js';
@@ -84,14 +85,24 @@ export function ordinaryClassRepresentative(
   }
   const g = s.group;
   if (
-    (g.kind === 'orthogonal' ||
-      ((g.kind === 'spin' || g.kind === 'omega' || g.kind === 'pomega' || g.kind === 'gspin') &&
-        'characteristic' in g &&
-        g.characteristic === 2)) &&
-    g.dimension % 2 !== 0
+    g.kind === 'orthogonal' ||
+    ((g.kind === 'spin' ||
+      g.kind === 'omega' ||
+      g.kind === 'pomega' ||
+      g.kind === 'gspin' ||
+      g.kind === 'half-spin' ||
+      g.kind === 'half-spin-image') &&
+      'characteristic' in g &&
+      g.characteristic === 2)
   ) {
     const vector = vectorGroup(g);
     const point = choose(s, id, q, options);
+    if (vector.dimension % 2 === 0) {
+      if (vector.characteristic === 2) {
+        return evenTwoRepresentative(vector, f, q, point);
+      }
+      return evenRepresentative(vector, f, q, point);
+    }
     if (vector.characteristic === 2) {
       const quotient = reciprocalRepresentative(
         { kind: 'sp', rank: (vector.dimension - 1) / 2, characteristic: 2 },
@@ -108,9 +119,6 @@ export function ordinaryClassRepresentative(
       point,
     );
     return oddRepresentative(vector, f, q, point, base);
-  }
-  if (s.group.kind === 'orthogonal' && s.group.characteristic === 0) {
-    return evenRepresentative(s.group, f, q, choose(s, id, q, options));
   }
   if (s.group.kind === 'g2' || s.group.kind === 'f4') {
     return exceptionalRepresentative(s.group.kind, f, q, choose(s, id, q, options));

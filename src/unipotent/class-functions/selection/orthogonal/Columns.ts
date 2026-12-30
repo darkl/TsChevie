@@ -149,6 +149,7 @@ function connected(info: EvenOrthogonalCharacteristicTwoInfo, fused: boolean = f
     form,
     partition,
     unipotentLabel: label,
+    componentRepresentative: componentIndex,
     epsilonZeroParts,
     orthogonalLabels,
   } = plusOne;
@@ -156,7 +157,11 @@ function connected(info: EvenOrthogonalCharacteristicTwoInfo, fused: boolean = f
   if (fused && orthogonalLabels.length === 2) {
     representatives.push([orthogonalLabels[1]]);
   }
-  return { ...data, plusOne: { rank, form, partition, label, epsilonZeroParts }, representatives };
+  return {
+    ...data,
+    plusOne: { rank, form, partition, label, componentIndex, epsilonZeroParts },
+    representatives,
+  };
 }
 
 /** In characteristic two the scalar root is unique. The isometry is in

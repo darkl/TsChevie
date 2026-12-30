@@ -38,7 +38,7 @@ function basis(b: Field, H: Matrix) {
 }
 
 /** Hyperbolic pairs, keeping the first available isotropic vector. */
-function symplecticFrame(b: Field, H: Matrix) {
+export function symplecticFrame(b: Field, H: Matrix) {
   const { vectors, inner, scale, plus } = basis(b, H);
   const n = H.length;
   const columns = identity(n);

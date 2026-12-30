@@ -293,8 +293,7 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The constructions below describe the supported models. Even-dimensional
-orthogonal spaces in characteristic two (except planes), higher Spin
+The constructions below describe the supported models. Higher Spin
 lifts outside the bijective cases below, triality, Suzuki, Ree, Tits
 and E-series matrices have no constructor. The exceptional G₂ and F₄
 constructors cover the specified split classes only. Parameter selection
@@ -398,6 +397,42 @@ For odd-dimensional Spin, Ω and PΩ in characteristic two the central
 isogeny is bijective on rational points. Use this same SO matrix.
 GSpin uses GSO in the scalar convention of the selector. The returned
 key always belongs to the requested target.
+
+**Even orthogonal groups in characteristic two.** Use the same
+opposite-coordinate products as in odd dimension, with no radical.
+In the nonsplit form replace the middle product by the trace-one
+norm form of the plane above. The matrix `quadratic` is upper triangular.
+The polar pairing alone would lose the distinction between the forms.
+
+On an isometry chain $J=1+N$ the values $Q(e_i)=B(e_i,e_{i+1})$
+are forced except at the terminal vector. Choose terminal value
+zero, or $t$ on a nonsplit cyclic plane. Use the same diagonal
+quotients and twists as for Sp. Read component bits in order of
+increasing active clusters. The final bit completes the even sum.
+For a nonsplit fixed space in the connected group, reverse the first
+cluster. In the outer component, reverse once for **each** cyclic
+summand, including repeated copies, as in the
+[outer class coordinates](classical-theory/outer-even.md).
+For a nonfixed primary with semisimple isometry $S$, use
+$Q((S-I)v)=B(v,(S-I)v)$.
+
+Normalize each polar pair by solving $x^2+x=a$ with the absolute
+trace, and combine two anisotropic planes by their singular diagonal.
+On separate proper classes compare the ruling of the forward half
+with the coordinate half by intersection parity. Take the first $d$
+embeddings of a negative degree-$d$ return and the positive filtration
+of each epsilon-zero pair. On a nonsplit middle plane the forward
+line is $(\eta,1)$ with $\eta=z/(z+z^q)$. Combining two anisotropic
+planes reverses the ruling once. A final exchange of the outside
+coordinates selects the required proper frame.
+
+For GSO and GO multiply the semisimple factor by $\mu^{q/2}$.
+The checks include the quadratic form on the basis and its polar
+pairings, the multiplier, and the Dickson invariant
+$\operatorname{rank}(g/\sqrt\mu-I)\bmod 2$. The projective groups
+use isometry lifts. At two the Spin, Ω, PΩ and both half-spin
+isogenies induce bijections on rational points. The output in these
+cases is the SO matrix of the corresponding point. GSpin uses GSO.
 
 **Even orthogonal groups over odd fields.** For split forms use $w_{2n}$.
 For nonsplit forms replace its two middle rows and columns by the

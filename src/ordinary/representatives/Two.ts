@@ -56,7 +56,7 @@ function chains({ partition, epsilonZeroParts = [], componentIndex = 0 }: Fixed)
 }
 
 /** The first power basis element of absolute trace one. */
-function nonsplit(b: Field) {
+export function nonsplit(b: Field) {
   for (let x = 1; x < b.size; x *= 2) {
     let t = 0;
     for (let k = 1; k < b.size; k *= 2) {
@@ -102,12 +102,16 @@ function twist(b: Field, h: Matrix, t: number) {
 /** Shoji §2.7. For a pair, reduce by the first r diagonal vectors
  * in the sum of two (d+r)-spaces. The quotient chains are e_1,...,e_d
  * and e_j+f_j for r<j<=d+r. Only the first summand is twisted. */
-function chain(b: Field, { size: d, cut: r }: Chain, t: number): Block {
+export function chain(b: Field, { size: d, cut: r }: Chain, t: number) {
   const h = split(d + r),
     g = twist(b, h, t),
     u = jordan(d);
+  // For an invariant quadratic refinement the values on every
+  // nonterminal vector are the successive polar pairings. The terminal
+  // value selects the Witt sign on a two-dimensional chain.
+  const values = g.map((row, i) => row[i + 1] ?? Number(d + r === 2) * t);
   if (r === 0) {
-    return { s: identity(d), u, h: g };
+    return { s: identity(d), u, h: g, diagonal: values };
   }
   const gram = table(2 * d, (i, j) => {
     const x = (i % d) + Number(i >= d) * r,
@@ -117,7 +121,11 @@ function chain(b: Field, { size: d, cut: r }: Chain, t: number): Block {
     }
     return g[x][y];
   });
-  return { s: identity(2 * d), u: direct([u, u]), h: gram };
+  const diagonal = values.slice(0, d);
+  for (let i = r; i < d + r; i++) {
+    diagonal.push(b.add(values[i], h[i][i + 1] ?? 0));
+  }
+  return { s: identity(2 * d), u: direct([u, u]), h: gram, diagonal };
 }
 
 export function symplecticTwo(b: Field, m: Fixed): Block[] {
@@ -126,5 +134,8 @@ export function symplecticTwo(b: Field, m: Fixed): Block[] {
   if (twisted.size !== 0) {
     t = nonsplit(b);
   }
-  return list.map((item, i) => chain(b, item, Number(twisted.has(i)) * t));
+  return list.map((item, i) => {
+    const { s, u, h } = chain(b, item, Number(twisted.has(i)) * t);
+    return { s, u, h };
+  });
 }

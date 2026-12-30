@@ -13,6 +13,18 @@ export function evenForm(b: Field, r: number, nonsplit: boolean) {
   return G;
 }
 
+/** Evaluate a power basis at the successive conjugates, with the forward
+ * half of each negative return preceding all reciprocal conjugates. */
+export function unitaryEvaluation(E: Field, q: number, d: number, r: number) {
+  return table(2 * r, (i, j) => {
+    if (Math.floor((i % r) / d) !== Math.floor(j / (2 * d))) {
+      return 0;
+    }
+    const sigma = (i % d) + d * Number(i >= r);
+    return E.pow(q ** (j % (2 * d)), q ** sigma);
+  });
+}
+
 function reversalSign(b: Field, n: number) {
   if (n % 4 >= 2) {
     return b.neg(1);
@@ -55,13 +67,7 @@ export function orientation(b: Field) {
     unitary(E: Field, d: number, H: Matrix) {
       const a = matrices(E),
         r = H.length / 2;
-      const evaluation = table(2 * r, (i, j) => {
-        if (Math.floor((i % r) / d) !== Math.floor(j / (2 * d))) {
-          return 0;
-        }
-        const sigma = (i % d) + d * Number(i >= r);
-        return E.pow(q ** (j % (2 * d)), q ** sigma);
-      });
+      const evaluation = unitaryEvaluation(E, q, d, r);
       const { inverse: P, determinant } = a.solve(evaluation);
       const gram = a.times(a.star(P), a.times(H, P));
       const cross = table(r, (i, j) => gram[i][j + r]);

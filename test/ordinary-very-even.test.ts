@@ -11,38 +11,7 @@ import {
 import { fields, type Field } from '../src/ordinary/representatives/Field.js';
 import { identity, matrices, type Matrix } from '../src/ordinary/representatives/Matrix.js';
 
-function eliminate(b: Field, rows: Matrix) {
-  const r = rows.map((row) => [...row]),
-    pivots: number[] = [];
-  const n = rows[0].length;
-  for (let j = 0; j < n; j++) {
-    const i = pivots.length,
-      k = r.findIndex((v, l) => l >= i && v[j] !== 0);
-    if (k === -1) {
-      continue;
-    }
-    [r[i], r[k]] = [r[k], r[i]];
-    const a = b.inverse(r[i][j]);
-    r[i] = r[i].map((x) => b.mul(a, x));
-    for (let l = 0; l < r.length; l++) {
-      if (l !== i) {
-        const t = b.neg(r[l][j]);
-        r[l] = r[l].map((x, h) => b.add(x, b.mul(t, r[i][h])));
-      }
-    }
-    pivots.push(j);
-  }
-  const kernel = identity(n)
-    .filter((_, j) => !pivots.includes(j))
-    .map((v) => {
-      const j = v.indexOf(1);
-      for (const [i, k] of pivots.entries()) {
-        v[k] = b.neg(r[i][j]);
-      }
-      return v;
-    });
-  return { rank: pivots.length, kernel };
-}
+import { eliminate } from './ordinary-matrix-kernel.js';
 
 /** Compute the intrinsic positive filtration of the returned operator without
  * choosing Jordan chains. Its ruling relative to the coordinate half is
@@ -70,6 +39,10 @@ function ruling(b: Field, u: Matrix, partition: readonly number[]) {
 }
 
 for (const [group, dimension, q] of [
+  ['SO', 4, 2],
+  ['SO', 8, 4],
+  ['GSO', 12, 8],
+  ['PSO', 12, 2],
   ['SO', 8, 5],
   ['GSO', 12, 9],
   ['PSO', 12, 3],
@@ -82,8 +55,9 @@ for (const [group, dimension, q] of [
         group,
         form: 'split',
         dimension,
-        characteristic: 0,
-        qMod4: (q % 4) as 1 | 3,
+        ...(q % 2 === 0
+          ? { characteristic: 2 as const }
+          : { characteristic: 0 as const, qMod4: (q % 4) as 1 | 3 }),
       });
       const field = fields(q, false).base;
       let offset: number | null = 0;
@@ -126,6 +100,12 @@ for (const [group, dimension, q] of [
       let shapes = ['44', '2222', '22/22'];
       if (dimension === 12) {
         shapes = ['66', '4422', '222222', '22/44'];
+      }
+      if (q % 2 === 0) {
+        shapes = shapes.filter((x) => !x.includes('/'));
+      }
+      if (dimension === 4) {
+        shapes = ['22'];
       }
       for (const name of shapes) {
         for (const side of ['even', 'odd']) {
