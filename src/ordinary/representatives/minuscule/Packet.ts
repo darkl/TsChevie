@@ -172,7 +172,13 @@ function pencil(m: Module, q: number, cycle: string) {
 /** Check the component using the actual centralizer order in the
  * selected isogeny. Under the graph action the A₂ factors exchange
  * and the torus at D₄(a₁) acquires the scalar −1. */
-export function packet(m: Module, g: Group, f: OrdinaryFamily, q: number) {
+export function packet(
+  m: Module,
+  g: Group,
+  f: OrdinaryFamily,
+  q: number,
+  restriction?: { numerator: bigint; denominator: bigint },
+) {
   if (
     g.kind !== 'e6' ||
     f.domain.kind !== 'exceptional-centre' ||
@@ -192,6 +198,13 @@ export function packet(m: Module, g: Group, f: OrdinaryFamily, q: number) {
     delta = 1n - 2n * BigInt(twisted);
   const N = Q - delta;
   let size = coefficients(f.centralizerOrder!).evaluate(Q).toBigInt();
+  if (restriction !== undefined) {
+    const { numerator, denominator } = restriction;
+    if ((size * numerator) % denominator !== 0n) {
+      throw new Error('Nonintegral E6 centralizer order');
+    }
+    size = (size * numerator) / denominator;
+  }
   if (g.isogeny === 'regular') {
     size /= N;
   }

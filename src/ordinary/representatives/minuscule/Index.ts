@@ -1,6 +1,7 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../../index.js';
 import type { OrdinaryMatrixRepresentative } from '../Types.js';
 import { modularInverse } from '../../../algebra/Rational.js';
+import { levi } from './Levi.js';
 import { mixed } from './Mixed.js';
 import { localWord } from './Unipotent.js';
 import { localPower } from './Local.js';
@@ -42,15 +43,20 @@ export function exceptionalE(
   if (split) {
     product = localWord(m, g, f, b, q);
   }
-  let descended;
+  let descended, restriction;
   if (local === undefined && product === undefined) {
     descended = mixed(m, g, f, b, q, t);
     if (descended === undefined) {
+      restriction = levi(m, g, f, b, q, t);
+    }
+    if (descended === undefined && restriction === undefined) {
       throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
     }
   }
   const data = traces(m, b, t);
-  if (descended !== undefined) {
+  if (restriction !== undefined) {
+    ({ unipotent, semisimple } = restriction);
+  } else if (descended !== undefined) {
     ({ unipotent, semisimple } = descended);
   } else if (local === undefined || (split && (local === 0 || product !== undefined))) {
     if (product !== undefined) {
@@ -122,6 +128,7 @@ export function exceptionalE(
       order: String(data.order),
       torus: t.x.map(String),
       splitting: data.field,
+      ...(restriction !== undefined && { levi: restriction.chart }),
       ...(descended !== undefined && { roots: descended.chart }),
       ...(product !== undefined && {
         roots: {

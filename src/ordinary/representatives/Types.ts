@@ -149,6 +149,16 @@ export interface OrdinaryMatrixRepresentative {
         readonly word: readonly { readonly root: number; readonly parameter: readonly number[] }[];
       };
     };
+    /** Restriction of the 56 to an E₆ Levi. The two summands of
+     * dimension 27 are in the indicated pinning and its dual. */
+    readonly levi?: {
+      readonly twisted: boolean;
+      readonly field: OrdinaryMatrixField;
+      readonly matrix: Matrix;
+      readonly nodes: readonly number[];
+      readonly scales: readonly number[];
+      readonly conjugator: Matrix;
+    };
     /** Multiply x_i(digits[i])n_i in node order, then the diagonal. */
     readonly section?: {
       /** Raise the scaled section to this power to get the displayed element. */

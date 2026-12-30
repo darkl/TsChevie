@@ -462,9 +462,17 @@ at $q=2,3,5$ by walking the Bruhat cells.
 
 E₇ has charts for singleton supports and the four regular classes
 in characteristic two. At odd primes the simple products cover
-selected unsplit singleton supports. Other component packets,
-unresolved diagonal splittings and mixed classes outside the
-type A constructions above remain unsupported.
+selected unsplit singleton supports. At three the three regular
+classes in the adjoint and regular groups use the inverse-stable
+origin and powers of the unipotent itself. In a connected E₆
+centralizer the 56 restricts to the 27, its contragredient and two
+fixed lines for the derived group. The `minuscule.levi` chart
+records the matrix on the 27, the embedded nodes, their
+parameters and the common conjugator. The coefficients on every
+weight string must intertwine the indicated simple arrows. This
+also applies to twisted E₆ returns. Other component packets,
+unresolved diagonal splittings and mixed classes outside these
+constructions remain unsupported.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the
