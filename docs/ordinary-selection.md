@@ -396,7 +396,23 @@ rational labels raise `RangeError`.
 
 For a split diagonal with type A centralizer, use successive simple
 root chains within each partition and omit the boundary between
-parts. For pure classes and their central translates, `minuscule.roots`
+parts. For other unmarked type A returns, normalize the chamber
+in the connected centralizer and factor the Weyl operator. A
+simple descent of an involution either shortens by conjugation
+or reverses a simple root. A cycle of orthogonal roots with a
+negative return needs one quadratic change of basis over its
+return field. An A₂ rotation uses a cubic Vandermonde basis,
+with Hermitian transport if the return includes opposition.
+The construction checks the resulting normalizer action. Each
+cycle of simple root spaces is pinned by an additive trace with
+the actual root multipliers. Assemble the requested partitions
+separately using linear or unitary chains, and carry them around
+the cycle. In these charts `roots.rotation` conjugates **both**
+the weight diagonal and the root word over its indicated field.
+A Weyl return without this factorization or a component mark
+requiring an additional choice can still be unsupported.
+
+For pure classes and their central translates, `minuscule.roots`
 lists the positive root indices and coefficients in product order.
 Transport the simple root arrows by signed simple reflections, going
 breadth first from all simple roots in increasing order within the

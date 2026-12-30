@@ -65,7 +65,10 @@ export function cubic(E: Field, q: number, reverse: boolean, dual?: number[]) {
   if (dual !== undefined) {
     stride = q * q;
   }
-  let V = table(3, (i, j) => pow(E.generator, i * stride ** order[j]));
+  // A commuting involution can require an ambient field of degree six
+  // even for a positive cycle. Its columns still close over degree three.
+  const primitive = pow(E.generator, (E.size - 1) / (stride ** 3 - 1));
+  let V = table(3, (i, j) => pow(primitive, i * stride ** order[j]));
   if (dual !== undefined) {
     const J = identity(3);
     J[1][1] = neg(dual[0]);
