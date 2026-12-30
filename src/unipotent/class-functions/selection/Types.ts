@@ -1,3 +1,4 @@
+import type { OrdinaryReduction } from './Reduction.js';
 import type {
   OrdinaryParameters,
   OrdinaryParameterValues,
@@ -418,6 +419,8 @@ export interface OrdinaryCharacterSelector {
   nextComparison(selection: OrdinarySelection): OrdinaryComparisonRequest | null;
   /** Prepare the actual value, paging the phase sum separately from the two catalogs. */
   expression(selection: OrdinarySelection, terms?: OrdinaryPageRequest): OrdinaryExpression;
+  /** Combine a complete sum from offset zero. Throws when a branch exceeds the bound. */
+  simplify(selection: OrdinarySelection, maximumTerms?: number): OrdinaryReduction;
   /** Validate a concrete point with the native evaluator and return the exact value. */
   specialize(selection: OrdinarySelection, point: OrdinaryPoint): OrdinaryExactValue;
 }

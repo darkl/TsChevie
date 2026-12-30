@@ -1,3 +1,4 @@
+import { reduction } from './Reduction.js';
 import { phasePages, windowOf } from './Paging.js';
 export { phasePages, termPage } from './Paging.js';
 import { parameterMethods, type ParameterModel } from './Parameters.js';
@@ -19,6 +20,7 @@ import type {
   OrdinaryGroup,
   OrdinaryPage,
   OrdinaryPageRequest,
+  OrdinaryPhase,
   OrdinaryPoint,
   OrdinarySelection,
   OrdinaryValue,
@@ -39,6 +41,7 @@ export interface Prepared
     Pick<OrdinaryExpression, 'classConditions' | 'characterConditions' | 'determinant' | 'central'>
   > {
   readonly degree: CyclotomicHalfInput;
+  readonly normalize?: (phase: OrdinaryPhase) => OrdinaryPhase;
   value(page: OrdinaryPageRequest): OrdinaryValue;
   specialize(point: NativePoint): CyclotomicNumber | CyclotomicRadicalValue;
 }
@@ -280,6 +283,11 @@ export function selector<R, C>(
         characterConditions: prepared.characterConditions ?? [],
         value: prepared.value(terms),
       });
+    },
+    simplify(input: OrdinarySelection, maximumTerms: number = 100000) {
+      const { prepared } = pair(input);
+      const value = prepared.value({ offset: 0, limit: maximumTerms });
+      return structuredClone(reduction(value, prepared.normalize));
     },
     specialize(input: OrdinarySelection, point: OrdinaryPoint) {
       const { character, column, prepared } = pair(input);

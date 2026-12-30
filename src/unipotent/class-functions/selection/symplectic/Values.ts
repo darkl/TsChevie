@@ -1,3 +1,4 @@
+import { similitudeReduction } from './Reduction.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { validateStarts, descendTerm, multiplierExponent } from '../ReciprocalDescent.js';
@@ -158,6 +159,11 @@ export function symplecticSelector(
     group,
     () => rows(group, form),
     () => columns(group, datum),
-    (row, column) => prepare(group, datum, row, column, maximumTerms),
+    (row, column) => ({
+      ...prepare(group, datum, row, column, maximumTerms),
+      ...(group.kind !== 'psp' && {
+        normalize: similitudeReduction(column.domain, group.characteristic === 2),
+      }),
+    }),
   );
 }

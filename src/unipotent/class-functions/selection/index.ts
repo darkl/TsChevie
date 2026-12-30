@@ -21,3 +21,4 @@ export type {
   OrdinaryFamilyPoint,
   OrdinaryDeterminantParameters,
 } from './Parameters.js';
+export type { OrdinaryReduction } from './Reduction.js';

@@ -1382,6 +1382,22 @@ $\mu=1/(q-1)$, $c=\mu/2$ and `a0`, `a1`, … from
 start, adding $1/2$ for a negative return. A null index uses $1/4$
 as its start. The power of the multiplier already cancels the scalar.
 
+## Certified cancellations
+
+`selector.simplify(selection, maximumTerms)` reads each sum from offset zero.
+It throws if any branch continues past the bound (default 100,000 terms).
+The result contains a reduced `value` and `certifiedZero`, true only when
+every branch cancels. A false result leaves vanishing undecided. Exact
+cyclotomic coefficients combine only for equal phases in the same branch.
+The original expression and the specialization validators remain available.
+
+For symplectic similitudes the reducer expands norms into conjugates and
+uses $\rho^2=\mu$, $\rho^q=\pm\rho$ with the sign of the multiplier
+square class. In particular $N_{2/1}(-\rho)$ reduces to $\mu$ on a
+square class and $-\mu$ on a nonsquare class. For GSp₄ on the odd branch
+$q\equiv1\pmod4$, row `(0 | ) +1[1,1]` gives zero on `square minus 4(11)`
+and $q\theta_1(\mu)\omega(\mu)$ on `square minus 22(11)`.
+
 ## Paging
 
 Each page accepts `{ offset, limit }`, initially zero and 32. A null
