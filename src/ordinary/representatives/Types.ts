@@ -134,6 +134,19 @@ export interface OrdinaryMatrixRepresentative {
     readonly torus: readonly string[];
     readonly order: string;
     readonly splitting: OrdinaryMatrixField;
+    /** Positive roots in the ambient datum. Apply the Lang conjugator
+     * and then the indicated regular-embedding conjugation Δ. */
+    readonly roots?: {
+      readonly word: readonly { readonly root: number; readonly parameter: number }[];
+      readonly translation: number;
+      readonly descent?: {
+        readonly field: OrdinaryMatrixField;
+        readonly degree: number;
+        readonly power: number;
+        /** Positive-root coordinates in the degree-p Artin–Schreier tower. */
+        readonly word: readonly { readonly root: number; readonly parameter: readonly number[] }[];
+      };
+    };
     /** Multiply x_i(digits[i])n_i in node order, then the diagonal. */
     readonly section?: {
       /** Raise the scaled section to this power to get the displayed element. */

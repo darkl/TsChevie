@@ -1,6 +1,7 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../../index.js';
 import type { OrdinaryMatrixRepresentative } from '../Types.js';
 import { modularInverse } from '../../../algebra/Rational.js';
+import { localWord } from './Unipotent.js';
 import { localPower } from './Local.js';
 import { fields } from '../Field.js';
 import { identity, matrices, equal, table } from '../Matrix.js';
@@ -26,10 +27,6 @@ export function exceptionalE(
   }
   const a = matrices(b, conjugation);
   const local = localPower(m, g, f, b.data.characteristic);
-  if (local === undefined) {
-    throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
-  }
-  const data = traces(m, b, t);
   const n = m.weights.length;
   const split = t.turns.every((u, i) => {
     if (t.twisted) {
@@ -40,10 +37,22 @@ export function exceptionalE(
   let chart: NonNullable<OrdinaryMatrixRepresentative['minuscule']>['section'];
   let semisimple,
     unipotent = identity(n);
-  if (split && local === 0) {
+  let product;
+  if (split) {
+    product = localWord(m, g, f, b, q);
+  }
+  const data = traces(m, b, t);
+  if (split && (local === 0 || product !== undefined)) {
+    if (product !== undefined) {
+      unipotent = product.matrix;
+    }
+
     const values = t.turns.map(b.at);
     semisimple = table(n, (i, j) => Number(i === j) * values[i]);
   } else {
+    if (local === undefined) {
+      throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
+    }
     const digits = parameters(m, b, t.scalar, data);
     const diagonal = scales(m, b, t.scalar);
     const regular = section(m, b, digits, diagonal);
@@ -106,6 +115,13 @@ export function exceptionalE(
       order: String(data.order),
       torus: t.x.map(String),
       splitting: data.field,
+      ...(product !== undefined && {
+        roots: {
+          word: product.word,
+          translation: product.translation,
+          ...(product.descent !== undefined && { descent: product.descent }),
+        },
+      }),
       ...(chart !== undefined && { section: chart }),
     },
   };

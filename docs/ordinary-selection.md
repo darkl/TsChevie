@@ -381,7 +381,31 @@ Check the characteristic polynomial, period, determinant, forms
 and commuting Jordan factors. The section also realizes unmarked
 type A products where a common characteristic power of the regular
 unipotent has precisely the requested partitions on every return
-cycle. Other local labels raise `RangeError`.
+cycle. Other local labels require one of the constructions below. Unsupported
+rational labels raise `RangeError`.
+
+For a split diagonal with type A centralizer, use successive simple
+root chains within each partition and omit the boundary between
+parts. For pure classes and their central translates, `minuscule.roots`
+lists the positive root indices and coefficients in product order.
+Transport the simple root arrows by signed simple reflections, going
+breadth first from all simple roots in increasing order within the
+positive roots. The first path fixes the sign. The geometric products
+use the [CHEVIE E₆](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle6.jl#L593-L646)
+and [E₇](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyle7.jl)
+tables on supports with unique rational label. In characteristic two
+the graph-stable D₄, D₅ and E₆ origins follow [Hetz, §§8.7–9](https://arxiv.org/abs/2309.09915).
+The four regular E₇ labels start at the simple product in
+[Hetz, (5.2)](https://arxiv.org/abs/2003.04757).
+
+A `descent` word gives $H$ with $H^{-1}F(H)=u^j$ for the indicated
+power of the origin. Conjugate by $H$ and finally apply the
+`translation` power of $Δ$. Use the tower of degree-$p$ steps
+$z^p-z=t$ up to the stated degree. Initially $t$ is the first
+prime-basis vector of nonzero absolute trace, divided by that trace.
+At the next step use $-tz^{p-1}$. Read products in mixed radix
+with the latest variable slowest. Solving by increasing root height
+checks the whole cocycle, including over nonprime fields.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the
