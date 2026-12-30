@@ -61,8 +61,24 @@ export interface OrdinaryCliffordLift {
   readonly nonsplit: boolean;
   /** Index of the volume killed by the half-spin representation. */
   readonly volumeIndex?: 0 | 1;
-  /** Quotient of Spin represented by this lift, or GSpin itself. */
-  readonly target: 'spin' | 'omega' | 'pomega' | 'gspin' | 'half-spin-image' | 'half-spin';
+  /** In a twisted frame read the vectors, scalar and norm over this
+   * quadratic field. Multiply the reflection product by projectionScale
+   * for the rational vector matrix, and the odd exterior part by oddScale
+   * for the second central character of the regular embedding. */
+  readonly descent?: {
+    readonly field: OrdinaryMatrixField;
+    readonly projectionScale: number;
+    readonly oddScale: number;
+  };
+  /** Group represented by the lift and any descent data. */
+  readonly target:
+    | 'spin'
+    | 'omega'
+    | 'pomega'
+    | 'gspin'
+    | 'half-spin-image'
+    | 'half-spin'
+    | 'regular-spin';
 }
 
 /** A simple rational matrix in the stated field basis. All matrices act on columns. */
@@ -111,8 +127,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly turns: readonly string[];
     readonly orbits: readonly { readonly slot: number; readonly degree: number }[];
   };
-  /** For odd-field Spin forms, matrix is the natural vector projection
-   * of this Clifford representative in the covering group. */
+  /** In odd characteristic the vector matrix is the product of
+   * reflections times descent.projectionScale when present. */
   readonly clifford?: OrdinaryCliffordLift;
   /** Natural triality module on the first fork, with zero-based
    * simple-root elements in product order over the cubic field. */

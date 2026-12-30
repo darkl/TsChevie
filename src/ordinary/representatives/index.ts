@@ -142,6 +142,7 @@ export function ordinaryClassRepresentative(
   if (
     (g.kind === 'spin' ||
       g.kind === 'gspin' ||
+      g.kind === 'regular-spin' ||
       g.kind === 'omega' ||
       g.kind === 'pomega' ||
       g.kind === 'half-spin' ||

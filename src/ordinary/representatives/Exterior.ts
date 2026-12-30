@@ -6,7 +6,9 @@ import type { OrdinaryMatrixRepresentative } from './Types.js';
  * increasing subset order (least significant bit first). Nonsplit D
  * uses the quadratic splitting field. A half-spin quotient keeps just
  * the parity killed by its specified volume. For Ω and PΩ this returns
- * a matrix on the chosen Spin lift. The dimension limit applies to the
+ * a matrix on the chosen Spin lift. For regular Spin the two
+ * exterior parities carry their respective central characters.
+ * The dimension limit applies to the
  * full exterior algebra, before a parity restriction. */
 export function ordinarySpinMatrix(
   x: OrdinaryMatrixRepresentative,
@@ -27,7 +29,7 @@ export function ordinarySpinMatrix(
   const tower = fields(q, false);
   let E = tower.base,
     root = 0;
-  if (c.nonsplit) {
+  if (c.nonsplit || c.descent !== undefined) {
     E = tower.over(2);
     root = E.pow(E.generator, (q + 1) / 2);
   }
@@ -74,6 +76,15 @@ export function ordinarySpinMatrix(
   for (let i = c.vectors.length - 1; i >= 0; i--) {
     matrix = vector(c.vectors[i], matrix);
   }
+  if (c.descent !== undefined) {
+    const t = c.descent.oddScale;
+    matrix = matrix.map((row, i) => {
+      if ((i.toString(2).split('1').length - 1) % 2 === 1) {
+        return row.map((x) => E.mul(x, t));
+      }
+      return row;
+    });
+  }
   if (c.volumeIndex !== undefined) {
     // V_0 acts in exterior degree k by (-1)^(k+r/2).
     const parity = (r / 2 + c.volumeIndex) % 2;
@@ -81,6 +92,12 @@ export function ordinarySpinMatrix(
       .map((_, i) => i)
       .filter((i) => (i.toString(2).split('1').length - 1) % 2 === parity);
     matrix = slots.map((i) => slots.map((j) => matrix[i][j]));
+  }
+  if (!minus && c.descent !== undefined) {
+    if (matrix.some((row) => row.some((x) => x >= q))) {
+      throw new Error('Exterior representation failed rational descent');
+    }
+    return { field: tower.base.data, matrix };
   }
   return { field: E.data, matrix };
 }

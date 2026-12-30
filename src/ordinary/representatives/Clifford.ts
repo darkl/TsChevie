@@ -11,7 +11,7 @@ export function apply(b: Field, m: Matrix, x: Vector) {
 /** Orthogonalize a standard vector frame by using e+f, e-f in each
  * hyperbolic plane. On the central line or anisotropic plane keep the
  * given coordinates. */
-function axes(b: Field, n: number, minus: boolean) {
+export function axes(b: Field, n: number, minus: boolean) {
   const m = Math.floor(n / 2) - Number(minus);
   const e = identity(n),
     axes: number[][] = [];
@@ -139,5 +139,9 @@ export function reflections(b: Field, J: Matrix, minus: boolean) {
     }
     return { norm, image };
   }
-  return { decompose, project };
+  /** The coefficient of 1 in an even product of vectors. */
+  function scalarPart(vectors: Matrix) {
+    return pfaffian(b, vectors, pair);
+  }
+  return { decompose, project, scalarPart };
 }

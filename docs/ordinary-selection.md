@@ -293,11 +293,11 @@ product, acting on columns. All entries are field codes, including in
 the Gram matrix. The deterministic ordering favors a standard chain
 basis and sparse shifts. It makes no minimum-support claim.
 
-The constructions below describe the supported models. Odd-field
-two-centre regular Spin, nonlifting half-spin classes,
-Suzuki, Ree, Tits and E-series matrices have no constructor. The G₂ and F₄
-constructors cover the semisimple classes and the local labels below. Parameter selection
-and label parsing are independent of matrix availability.
+The constructions below describe the supported models. Suzuki, Ree,
+Tits and E-series matrices have no constructor. The G₂ and F₄
+constructors cover the semisimple classes and the local labels below.
+Parameter selection and label parsing are independent of matrix
+availability.
 
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
@@ -508,6 +508,42 @@ quotient the result keeps the parity on which the killed volume acts
 trivially. For Ω and PΩ the expansion still acts on the chosen Spin
 lift. The optional second argument limits the full exterior dimension
 (default 1024), since materialization uses exponential space.
+
+**Negative Frobenius and regular Spin.** In the nonlifting half-spin
+coset and outside $CJ$ for [regular Spin](#two-centre-regular-spin),
+the vector projection $A$ satisfies $F(A)=-A$. Read `matrix` as the
+rational similitude $\sqrt{\gamma}A$ with multiplier $\gamma$.
+The same scale is included in `semisimple` and `primary`. It is
+absent from `unipotent`. The record `clifford.descent` specifies the
+field of the Clifford word, the factor `projectionScale` multiplying
+the product of reflections and the extra `oddScale` on exterior
+degrees of odd parity. Read all three over the indicated quadratic
+field. Use `ordinarySpinMatrix` for the action of the actual quotient
+or regular embedding.
+
+For a forward logarithm $y$ use the negative return $qy+1/2$.
+Build rational blocks after adding $1/(2(q-1))$ to the starts.
+Transfer the fixed space with its Cayley signs from the quadratic
+field by trace. Its second embedding gives the negative space.
+In the power basis $1,z$ place each conjugated volume axis in the
+second summand by multiplying by $(-z,1)/(z^q-z)$. The individual
+cycle scalars can contain a square root of the quadratic generator.
+Accumulate its turn before descending the full product. The
+constructor tests the vector image, the norm and the scalar of
+$(V_0X)^{-1}F(X)$ on the Clifford word $X$. In half-spin this
+scalar must be $(-1)^{\mathrm{volumeIndex}}$. Both exterior
+quotients then descend to the base field.
+
+In the two-centre group take the full exterior algebra, with
+central turns $\lambda$ on even degrees and $\lambda-t$ on odd
+degrees. Here $t$ is the quotient turn in the class chart. On
+$CJ$ the GSpin scalar is already in the word, so use the additional
+$\lambda=gqt/Q$ with `projectionScale` one. On the outer coset
+use $\lambda=(j+gqt+n/4+P/2)/Q$ with the unreduced volume sum.
+In both cases `clifford.scalar` includes the even factor and
+`oddScale` has turn $-t$. These two actions separate the central
+torus. In the graph form Frobenius exchanges the parity spaces,
+so the exterior matrix is reported over the quadratic field.
 
 **Symplectic similitudes.** GSp, PSp and PGSp use the same supported
 chain types as Sp. A free split pair uses the multiplier times the

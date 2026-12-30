@@ -3,6 +3,7 @@ import { moduloOne } from '../../rootdata/semisimple/geometric/TorsionCoordinate
 import { turn } from '../../unipotent/class-functions/selection/Exact.js';
 import { eigenvaluePhase } from '../../unipotent/class-functions/symbolic/EigenvalueSpecialization.js';
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../index.js';
+import { negativeSpin } from './NegativeSpin.js';
 import { apply, reflections, volume } from './Clifford.js';
 import { fields } from './Field.js';
 import { standardForm, transport } from './Forms.js';
@@ -16,7 +17,7 @@ import type {
   OrdinaryPrimaryBlock,
 } from './Types.js';
 
-interface SpinTarget {
+export interface SpinTarget {
   readonly kind: OrdinaryCliffordLift['target'];
   readonly dimension: number;
   readonly form: 'split' | 'nonsplit';
@@ -32,9 +33,16 @@ export function spinRepresentative(
   point: OrdinaryFamilyPoint,
 ): OrdinaryMatrixRepresentative {
   const d = f.domain;
-  if (d.kind !== 'four-sets' || d.primaries === undefined || d.nonlifting !== undefined) {
-    throw new RangeError('A nonlifting Spin class requires a twisted Clifford frame');
+  if (d.kind !== 'four-sets') {
+    throw new RangeError('Missing Spin class data');
   }
+  if (d.nonlifting !== undefined || d.regularSpin?.kind === 'outer') {
+    return negativeSpin(group, f, q, point);
+  }
+  if (d.primaries === undefined) {
+    throw new RangeError('Missing Spin primaries');
+  }
+  const inner = d.regularSpin?.kind === 'inner';
   const mark = f.marks.find((m) => m.kind === 'lift');
   const general = d.generalSpin;
   if (mark === undefined && general?.kind !== 'scalar') {
@@ -54,7 +62,8 @@ export function spinRepresentative(
     coefficient = 1;
   if (general?.kind === 'scalar') {
     end = general.orientation;
-    const j = BigInt(point.point.classCoordinates!.at(-1)!);
+    const offset = 1 + Number(inner);
+    const j = BigInt(point.point.classCoordinates!.at(-offset)!);
     const scalar = K.at(new Rational(2n * j + BigInt(general.normParity), 2n * BigInt(q - 1)));
     norm = K.mul(scalar, scalar);
     coefficient = scalar;
@@ -178,12 +187,30 @@ export function spinRepresentative(
   ) {
     throw new Error('Invalid Clifford norm or vector projection');
   }
+  let descent: OrdinaryCliffordLift['descent'];
+  if (inner) {
+    const j = BigInt(point.point.classCoordinates!.at(-1)!);
+    const t = new Rational(j, q - 1 + 2 * Number(minus));
+    const lambda = K.at(t.mul(q * Number(minus)).div(q - 1));
+    const oddScale = K.at(t.neg());
+    coefficient = K.mul(coefficient, lambda);
+    norm = K.mul(norm, K.mul(lambda, lambda));
+    let conjugate = coefficient;
+    if (minus) {
+      conjugate = K.mul(coefficient, oddScale);
+    }
+    if (K.pow(coefficient, q) !== conjugate) {
+      throw new Error('The central Spin factors did not descend');
+    }
+    descent = { field: K.data, projectionScale: 1, oddScale };
+  }
   const clifford = {
     target: group.kind,
     vectors,
     scalar: coefficient,
     norm,
     nonsplit: minus,
+    ...(descent !== undefined && { descent }),
     ...(d.kernel !== undefined && { volumeIndex: d.kernel.volumeIndex }),
   };
   return {
