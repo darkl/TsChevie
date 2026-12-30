@@ -4,6 +4,8 @@ import { matrices, table, identity, equal } from '../Matrix.js';
 import type { Module } from './Module.js';
 import { arrows } from './Roots.js';
 import { eliminate } from './Eliminate.js';
+import { oddVector } from './OddVector.js';
+import { vectorPin } from './VectorPin.js';
 import { vector } from './Vector.js';
 import type { Group, lift } from './Lift.js';
 import { factors, marked } from './Local.js';
@@ -31,9 +33,9 @@ function root(r: number, i: number, j: number) {
   return v;
 }
 
-/** In characteristic two each vector root group lifts uniquely,
- * and the two signs of a root arrow agree. Check the lifted
- * unipotent order separately to detect a wrong subsystem frame. */
+/** Lift the rational D factor and all of its complementary A1
+ * cycles. At two the root signs agree. In odd fields the positive
+ * radical lifts isomorphically through the Spin covering. */
 export function orthogonal(
   m: Module,
   g: Group,
@@ -44,11 +46,10 @@ export function orthogonal(
 ) {
   const d = f.domain;
   if (
-    g.characteristic !== 2 ||
     marked(g, f) ||
     d.kind !== 'exceptional-centre' ||
     d.embedding === undefined ||
-    !/^(A1\+)?D[456]$/.test(d.centralizerType)
+    !/^(A1\+)*D[456]$/.test(d.centralizerType)
   ) {
     return undefined;
   }
@@ -91,26 +92,37 @@ export function orthogonal(
       scales[nodes.indexOf(k)] = units[j];
     }
   }
-  const labels = f.label.split(','),
+  // Parenthesized partitions such as (11,1) are single columns.
+  const labels = f.label.split(/,(?![^()]*\))/),
     label = labels[index];
-  const { vector: U, partition } = vector(E, q, phi, d.armOrder, label);
+  const two = g.characteristic === 2;
+  const build = [oddVector, vector][Number(two)];
+  const { vector: U, partition } = build(E, q, phi, d.armOrder, label);
+  let pinning;
+  if (!two) {
+    pinning = vectorPin(m, E, nodes, scales);
+  }
   const X = identity(m.weights.length),
     R = arrows(m),
     N = m.datum.N;
   const word: { root: number; parameter: number; negative: boolean }[] = [];
   function apply(k: number, parameter: number) {
-    if (k < 0) {
+    if (k < 0 || (!two && k >= N)) {
       throw new Error('Invalid embedded root');
     }
     const negative = k >= N;
-    for (const { high, low } of R[k % N]) {
+    for (const { high, low, sign } of R[k % N]) {
       let i = high,
         j = low;
       if (negative) {
         [i, j] = [j, i];
       }
+      let coefficient = parameter;
+      if (sign < 0) {
+        coefficient = E.neg(parameter);
+      }
       for (const row of X) {
-        row[j] = E.add(row[j], E.mul(parameter, row[i]));
+        row[j] = E.add(row[j], E.mul(coefficient, row[i]));
       }
     }
     word.push({ root: k % N, parameter, negative });
@@ -121,15 +133,32 @@ export function orthogonal(
       nodes.reduce((s, k, h) => s + c[h] * m.datum.roots[k][l], 0),
     ).join();
     const k = m.datum.roots.findIndex((x) => x.join() === w);
-    const scalar = scales.reduce((a, x, h) => E.mul(a, E.pow(x, c[h])), parameter);
+    let scalar;
+    if (pinning !== undefined) {
+      scalar = pinning.parameter(i, j, k, parameter);
+    } else {
+      scalar = scales.reduce((a, x, h) => E.mul(a, E.pow(x, c[h])), parameter);
+    }
     apply(k, scalar);
   }
-  if (list.length === 2) {
-    const extra = labels[1 - index],
-      node = list[1 - index].cycle[0][0];
-    if (extra === '2') {
-      apply(node, pin([node])[0]);
-    } else if (extra !== '11') {
+  pinning?.check(X, U);
+  if (labels.length !== list.length) {
+    throw new Error('Incorrect D factor count');
+  }
+  for (const [j, part] of list.entries()) {
+    if (j === index) {
+      continue;
+    }
+    if (labels[j] === '2') {
+      const orbit = [part.cycle[0][0]];
+      while (p.target[orbit.at(-1)!] !== orbit[0]) {
+        orbit.push(p.target[orbit.at(-1)!]);
+      }
+      const parameters = pin(orbit);
+      for (const [h, node] of orbit.entries()) {
+        apply(node, parameters[h]);
+      }
+    } else if (labels[j] !== '11') {
       throw new Error('Incorrect complementary A1 label');
     }
   }
@@ -138,13 +167,13 @@ export function orthogonal(
   const unipotent = descend(X);
   let exponent = 1;
   while (exponent < Math.max(...partition) || exponent < 2) {
-    exponent *= 2;
+    exponent *= E.data.characteristic;
   }
   const a = matrices(b),
     unit = identity(X.length);
   if (
     !equal(a.power(unipotent, BigInt(exponent)), unit) ||
-    equal(a.power(unipotent, BigInt(exponent / 2)), unit)
+    equal(a.power(unipotent, BigInt(exponent / E.data.characteristic)), unit)
   ) {
     throw new Error('Wrong order of the lifted D factor');
   }

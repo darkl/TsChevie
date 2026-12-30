@@ -6,20 +6,22 @@ import { action } from '../src/ordinary/representatives/minuscule/Roots.js';
 import { fields } from '../src/ordinary/representatives/Field.js';
 import { matrices, equal } from '../src/ordinary/representatives/Matrix.js';
 
-// Unit and dual cubic rotations in an ambient degree-six field.
+// Positive and negative cycles on A2 and A4 subsystems.
 // Verify the return on all simple root groups, including the signs.
-for (const [rank, twist] of [
-  [6, '45012031203243120324315431203243154320'],
-  [7, '432054312034565431203243546'],
+for (const [rank, twist, degree] of [
+  [6, '45012031203243120324315431203243154320', 6],
+  [7, '432054312034565431203243546', 6],
+  [7, '131203243120324356', 10],
+  [7, '1320431234543120324356', 5],
 ] as const) {
   it(
-    'checks returning root parameters on E' + rank,
+    'checks returning root parameters on E' + rank + ' in degree ' + degree,
     () => {
       for (const q of [2, 3, 4, 5]) {
         const m = minuscule(rank),
           b = fields(q, rank === 6).base,
           p = plan(m, twist.split('').map(Number), rank === 6)!;
-        expect(p.degree).toBe(6);
+        expect(p.degree).toBe(degree);
         const { E, H, pin } = frame(m, q, b, p);
         const a = matrices(E),
           J = form(m, E),

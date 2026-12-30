@@ -6,7 +6,7 @@ type Step =
   | { kind: 'change'; node: number }
   | { kind: 'switch'; orbit: number[]; before: Action }
   | { kind: 'exchange'; pair: number[]; before: Action }
-  | { kind: 'cubic'; pair: number[]; dual: boolean; before: Action };
+  | { kind: 'cubic' | 'quintic'; pair: number[]; dual: boolean; before: Action };
 
 /** On weight columns F acts first by the graph, then the Weyl
  * operator in the specified order, rightmost reflection first. */
@@ -143,6 +143,44 @@ export function plan(m: Module, twist: Action, twisted: boolean, simple: Action 
       const h = factor(before);
       if (h !== undefined) {
         return [...h, { kind: 'exchange', pair: [r, s], before }];
+      }
+    }
+    // An A4 Coxeter element, possibly times opposition. Four
+    // successive roots form a simple chain and the fifth is the
+    // negative highest root. Remove the cycle by its reflections.
+    if (degree % 5 === 0) {
+      for (let r = 0; r < N; r++) {
+        let f = r;
+        for (let k = 0; k < 5; k++) {
+          f = t[f];
+        }
+        if (f !== r && f !== negative(r)) {
+          continue;
+        }
+        const dual = f !== r;
+        const chain = [r];
+        for (let k = 1; k < 5; k++) {
+          let i = t[chain[k - 1]];
+          if (dual) {
+            i = negative(i);
+          }
+          chain.push(i);
+        }
+        if (!roots[r].every((_, j) => chain.reduce((s, i) => s + roots[i][j], 0) === 0)) {
+          continue;
+        }
+        const reflections = chain.slice(0, 4).map(reflect);
+        if (reflections[0][chain[2]] !== chain[2] || reflections[0][chain[1]] === chain[1]) {
+          continue;
+        }
+        const before = t.map((i) => reflections.reduce((a, s) => s[a], i));
+        if (!chain.every((i) => before[i] === [i, negative(i)][Number(dual)])) {
+          continue;
+        }
+        const a = factor(before);
+        if (a !== undefined) {
+          return [...a, { kind: 'quintic', pair: chain.slice(0, 4), dual, before }];
+        }
       }
     }
     return undefined;

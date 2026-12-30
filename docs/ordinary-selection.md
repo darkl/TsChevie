@@ -344,16 +344,16 @@ The constructions use the following models, subject to the
 finite-field size bounds below. Parameter selection and label
 parsing are independent of matrix availability.
 
-| Family                                                             | Construction and coverage                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                                          |
-| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                                               |
-| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                                          |
-| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                                                |
-| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                                        |
-| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                                     |
-| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, cubic marks and D₄ through D₆ in characteristic two, and E₆ factors in E₇, including involutions. Some odd orthogonal factors, component choices and Weyl returns remain unsupported. |
-| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                                     |
+| Family                                                             | Construction and coverage                                                                                                                                                                                                 |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                         |
+| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                              |
+| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                         |
+| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                               |
+| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                       |
+| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                    |
+| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, D₄ through D₆, cubic marks in characteristic two and E₆ factors in E₇, including involutions. Some additional component choices and Weyl returns remain unsupported. |
+| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                    |
 
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
@@ -416,8 +416,10 @@ in the connected centralizer and factor the Weyl operator. A
 simple descent of an involution either shortens by conjugation
 or reverses a simple root. A cycle of orthogonal roots with a
 negative return needs one quadratic change of basis over its
-return field. An A₂ rotation uses a cubic Vandermonde basis,
-with Hermitian transport if the return includes opposition.
+return field. A rotation of an A₂ or A₄ chain uses a Vandermonde basis
+of degree three or five. With opposition, order the conjugates
+so the square of Frobenius advances by two places, then transport
+the Hermitian form.
 The construction checks the resulting normalizer action. Each
 cycle of simple root spaces is pinned by an additive trace with
 the actual root multipliers. Assemble the requested partitions
@@ -449,12 +451,12 @@ $$
 All pairings in the numerator are integral on the local diagram.
 This rule works on exchanged factors as well as fixed ones.
 
-For D₄ through D₆ in characteristic two, including a commuting A₁,
+For D₄ through D₆, including commuting A₁ cycles,
 `minuscule.orthogonal` records the rational label, vector matrix
 in a hyperbolic basis and the signed ambient root word. Read
 `negative` as the opposite root. The first two nodes in the local
 frame are the fork. In the nonsplit case the last hyperbolic pair
-returns by exchange. Transport the quadratic plane by a trace-one
+returns by exchange. In characteristic two transport the quadratic plane by a trace-one
 vector with the prescribed norm. The connected orientation and
 component bits come from the orthogonal vector construction below.
 On a triality return use the [published class order](triality-character-values.md)
@@ -464,6 +466,28 @@ a 3-cycle on each after the second step. Eliminate the vector
 one hyperbolic pair at a time and lift the elementary operations
 through the embedded roots. The diagonal correction uses the
 unique square root in characteristic two.
+
+In odd characteristic retain the weighted diagram and match the
+entire ordinary Green column against the special orthogonal table.
+When several vector columns have the same adjoint image use the
+first one, subject to any further rational marks. The surviving
+component can be on a different primitive space for different
+partitions, as on $5311$ and $5331$. Choose an invariant isotropic
+flag and split the final anisotropic plane $\operatorname{diag}(2,-2d)$
+by the coordinates $x\pm\sqrt{d}y$. Here $d$ is the field generator.
+A middle exchange sets the very-even orientation while preserving
+the positive roots. For triality use the seven odd-field words
+$u_0,\ldots,u_6$ in their published order.
+
+Restriction to a vector summand of the 27 or 56 determines each
+root sign and scale by matching the simple arrows to the elementary
+orthogonal matrices. Check the full vector action on this summand
+before adjoining any complementary factors. The positive radical
+lifts isomorphically to Spin. This fixes the lift, including when the
+vector action alone would allow multiplication by a central sign.
+Check the resulting unipotent order, Frobenius descent, commuting
+factors and ambient forms. Additional quadratic and diagonal marks
+require separate comparisons.
 
 For pure classes and their central translates, `minuscule.roots`
 lists the positive root indices and coefficients in product order.

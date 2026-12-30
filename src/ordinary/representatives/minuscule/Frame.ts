@@ -1,7 +1,7 @@
 import type { Field } from '../Field.js';
 import { splittingField } from '../Field.js';
 import { identity, matrices, type Matrix } from '../Matrix.js';
-import { cubic } from '../f4/Cubic.js';
+import { cubic, cyclicBasis } from '../f4/Cubic.js';
 import { arrows } from './Roots.js';
 import { form, type Module } from './Module.js';
 import type { plan } from './DescentPlan.js';
@@ -188,9 +188,10 @@ export function frame(m: Module, q: number, b: Field, p: NonNullable<ReturnType<
       if (dual) {
         signs = pair.map((r, i) => mul(coefficient(r), pow(scales[i], q + 1)));
       }
-      for (const { node, parameter, sign } of cubic(
+      for (const { node, parameter, sign } of cyclicBasis(
         E,
         q,
+        ([3, 5] as const)[Number(step.kind === 'quintic')],
         dual,
         signs,
         E.data.characteristic === 2,

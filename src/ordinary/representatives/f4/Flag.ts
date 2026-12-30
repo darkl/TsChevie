@@ -9,12 +9,12 @@ type Block = Extract<OrdinaryMark, { kind: 'block' }>;
 /** Choose a rational invariant isotropic flag. A column of the last
  * nonzero power of U-I spans a fixed isotropic line. Complete its
  * hyperbolic plane and repeat on the perpendicular quotient. */
-function flag(b: Field, u: Matrix, h: Matrix, sp: boolean): Matrix {
+export function flag(b: Field, u: Matrix, h: Matrix, sp: boolean, target?: Matrix): Matrix {
   const n = h.length,
     a = matrices(b);
   const { add, mul, neg, inverse } = b;
   if (equal(u, identity(n))) {
-    return a.solve(transport(b, h, standardForm(b, n, sp), sp)).inverse;
+    return a.solve(transport(b, h, target ?? standardForm(b, n, sp), sp)).inverse;
   }
   const N = u.map((r, i) => r.map((x, j) => add(x, neg(Number(i === j)))));
   let v: number[] = [];
@@ -55,11 +55,16 @@ function flag(b: Field, u: Matrix, h: Matrix, sp: boolean): Matrix {
   function inside(A: Matrix) {
     return A.slice(1, -1).map((x) => x.slice(1, -1));
   }
+  let restricted;
+  if (target !== undefined) {
+    restricted = inside(target);
+  }
   const inner = flag(
     b,
     inside(a.conjugate(a.solve(P).inverse, u)),
     inside(a.times(a.star(P), a.times(h, P))),
     sp,
+    restricted,
   );
   return a.times(P, direct([[[1]], inner, [[1]]]));
 }

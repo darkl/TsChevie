@@ -8,11 +8,12 @@ import { reflection, type Step } from './Factor.js';
 function specialWord(E: Field, V: Matrix) {
   const a = matrices(E),
     { inverse, neg } = E;
+  const n = V.length;
   const steps: Step[] = [];
   let g = V;
   function peel(word: Step[]) {
     for (const { node, sign, parameter } of word) {
-      const X = identity(3);
+      const X = identity(n);
       X[node + Number(sign < 0)][node + Number(sign > 0)] = neg(parameter);
       g = a.times(X, g);
     }
@@ -26,25 +27,26 @@ function specialWord(E: Field, V: Matrix) {
       }
       return [{ node: Math.min(i, j), sign, parameter: t }];
     }
-    return [...shear(i, 1, t), ...shear(1, j, 1), ...shear(i, 1, neg(t)), ...shear(1, j, neg(1))];
+    const k = Math.floor((i + j) / 2);
+    return [...shear(i, k, t), ...shear(k, j, 1), ...shear(i, k, neg(t)), ...shear(k, j, neg(1))];
   }
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < n - 1; i++) {
     if (g[i][i] === 0) {
       const k = g.findIndex((row, k) => k > i && row[i] !== 0);
       peel(shear(i, k, 1));
     }
     const d = g[i][i];
     peel([...reflection(E, i, d), ...reflection(E, i, neg(1))]);
-    for (let j = i + 1; j < 3; j++) {
+    for (let j = i + 1; j < n; j++) {
       peel(shear(j, i, g[j][i]));
     }
   }
-  for (let i = 1; i >= 0; i--) {
-    for (let j = i + 1; j < 3; j++) {
+  for (let i = n - 2; i >= 0; i--) {
+    for (let j = i + 1; j < n; j++) {
       peel(shear(i, j, g[i][j]));
     }
   }
-  if (!equal(g, identity(3))) {
+  if (!equal(g, identity(n))) {
     throw new Error('Invalid special linear factorization');
   }
   return steps;
@@ -61,9 +63,23 @@ export function cubic(
   dual?: number[],
   pinned: boolean = false,
 ) {
+  return cyclicBasis(E, q, 3, reverse, dual, pinned);
+}
+
+/** A Vandermonde basis for an odd cycle on a chain of type A.
+ * On a negative cycle, choose the power ordering so F² shifts by
+ * two places, then identify the resulting Hermitian form. */
+export function cyclicBasis(
+  E: Field,
+  q: number,
+  n: 3 | 5,
+  reverse: boolean,
+  dual: number[] | undefined,
+  pinned: boolean,
+) {
   const a = matrices(E),
     { mul, neg, pow, inverse } = E;
-  const order = [0, 1, 2];
+  const order = Array.from({ length: n }, (_, i) => i);
   if (reverse) {
     order.reverse();
   }
@@ -71,15 +87,21 @@ export function cubic(
   if (dual !== undefined) {
     stride = q * q;
   }
-  // A commuting involution can require an ambient field of degree six
-  // even for a positive cycle. Its columns still close over degree three.
-  const primitive = pow(E.generator, (E.size - 1) / (stride ** 3 - 1));
-  let V = table(3, (i, j) => pow(primitive, i * stride ** order[j]));
+  // The ambient splitting field can be larger than the span of this cycle.
+  const primitive = pow(E.generator, (E.size - 1) / (stride ** n - 1));
+  const exponents = order.slice();
   if (dual !== undefined) {
-    const J = identity(3);
-    J[1][1] = neg(dual[0]);
-    J[2][2] = mul(dual[0], dual[1]);
-    const P = table(3, (i, j) => Number((order[i] + 1) % 3 === order[j]));
+    for (const [j, k] of order.entries()) {
+      exponents[j] = (((n - 1) / 2) * k) % n;
+    }
+  }
+  let V = table(n, (i, j) => pow(primitive, i * stride ** exponents[j]));
+  if (dual !== undefined) {
+    const J = identity(n);
+    for (let i = 1; i < n; i++) {
+      J[i][i] = neg(mul(J[i - 1][i - 1], dual[i - 1]));
+    }
+    const P = table(n, (i, j) => Number((exponents[i] + (n - 1) / 2) % n === exponents[j]));
     const U = matrices(E, q);
     const gram = a.times(V, a.times(P, U.star(V)));
     if (!equal(gram, U.star(gram))) {
