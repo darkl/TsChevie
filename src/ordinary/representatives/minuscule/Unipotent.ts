@@ -7,6 +7,7 @@ import type { Field } from '../Field.js';
 import type { Module } from './Module.js';
 import type { Group } from './Lift.js';
 import { action, type Factor } from './Roots.js';
+import { packet } from './Packet.js';
 import { lang } from './Lang.js';
 import { factors, marked, trivial } from './Local.js';
 import { Rational } from '../../../algebra/Rational.js';
@@ -193,6 +194,10 @@ export function localWord(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: n
   if (trivial(f) || d.kind !== 'exceptional-centre') {
     return undefined;
   }
+  const result = packet(m, g, f, q);
+  if (result !== undefined) {
+    return { ...result, translation: 0, descent: undefined };
+  }
   let product;
   if (d.centralizerType.toLowerCase() === g.kind) {
     product = ambient(g, f);
@@ -222,5 +227,5 @@ export function localWord(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: n
       row.map((x, j) => b.mul(x, b.at(new Rational((powers[i] - powers[j]) * k, 3n * BigInt(N))))),
     );
   }
-  return { matrix, word, translation: k, descent };
+  return { matrix, word, translation: k, descent, rotation: undefined };
 }

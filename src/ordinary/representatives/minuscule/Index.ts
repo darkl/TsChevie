@@ -118,6 +118,7 @@ export function exceptionalE(
       ...(product !== undefined && {
         roots: {
           word: product.word,
+          ...(product.rotation !== undefined && { rotation: product.rotation }),
           translation: product.translation,
           ...(product.descent !== undefined && { descent: product.descent }),
         },

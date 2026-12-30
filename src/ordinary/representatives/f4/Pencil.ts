@@ -7,7 +7,7 @@ import { coordinate, type Roots } from './Roots.js';
 /** Pair of symmetric matrices in the weight-two space for 0200.
  * Their four common zeros (in odd characteristic) have the selected
  * Frobenius cycle type. At two use the three singular members. */
-function forms(tower: Fields, cycle: string) {
+export function forms(tower: Fields, cycle: string) {
   const b = tower.base,
     q = b.size;
   function trace(E: Field, x: number) {

@@ -139,6 +139,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly roots?: {
       readonly word: readonly { readonly root: number; readonly parameter: number }[];
       readonly translation: number;
+      /** Optional change of basis over the quadratic field. */
+      readonly rotation?: { readonly field: OrdinaryMatrixField; readonly conjugator: Matrix };
       readonly descent?: {
         readonly field: OrdinaryMatrixField;
         readonly degree: number;

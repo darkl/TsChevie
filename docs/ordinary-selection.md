@@ -407,6 +407,18 @@ At the next step use $-tz^{p-1}$. Read products in mixed radix
 with the latest variable slowest. Solving by increasing root height
 checks the whole cocycle, including over nonprime fields.
 
+For the E₆ class A₂ the three graph-fixed mirrors orthogonal to
+$α_2+α_4$ exchange the two standard nodes after descent. The
+`rotation` record gives the quadratic change of basis when needed.
+The two possible reductive centralizers have factors of type A₂
+which Frobenius either preserves or exchanges. Check the resulting
+centralizer order, including the ambient scalar quotient.
+For D₄(a₁) the weight-two space on the Levi of diagram 000200
+consists of pairs of 3 by 3 matrices. The three singular members
+of the pencil carry the S₃ action. A symmetric pencil gives
+graph descent as well. Use the specified cubic factorization even
+when two centralizer orders coincide.
+
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the
 orbit of each basis weight under right multiplication by $F$,
