@@ -49,6 +49,13 @@ export function spin(f: OrdinaryFamily): Node[] | undefined {
         const { row } = m;
         if ('symbol' in row) {
           nodes.push({ kind: 'symbol', sign: 1, rows: row.symbol });
+        } else if (m.symbols !== undefined) {
+          if (m.symbols.positive !== undefined) {
+            nodes.push({ kind: 'symbol', sign: 1, rows: m.symbols.positive });
+          }
+          if (m.symbols.negative !== undefined) {
+            nodes.push({ kind: 'symbol', sign: -1, rows: m.symbols.negative });
+          }
         } else if ('residual' in row || 'negative' in row) {
           for (const [direction, c] of [
             ['+', row.residual],
@@ -116,8 +123,25 @@ export function spin(f: OrdinaryFamily): Node[] | undefined {
   if (r?.kind === 'outer') {
     nodes.push(mark('outer', r.orientation));
   }
-  if (d.nonlifting !== undefined) {
-    nodes.push(mark('i', d.nonlifting.orderFourPartition.join()));
+  const twisted = d.nonlifting;
+  const addTwisted = (x: Pick<NonNullable<typeof twisted>, 'orderFourPartition' | 'fixed'>) => {
+    if (x.orderFourPartition.length !== 0) {
+      nodes.push({ kind: 'fixed', root: 'i', partition: x.orderFourPartition });
+    }
+    if (x.fixed !== undefined) {
+      nodes.push({
+        kind: 'fixed',
+        root: '~1',
+        partition: x.fixed.partition,
+        component: x.fixed.signs.map(sign).join(),
+      });
+    }
+  };
+  if (twisted !== undefined) {
+    addTwisted(twisted);
+  }
+  if (r?.kind === 'outer') {
+    addTwisted(r);
   }
   if (nodes.length === 0) {
     nodes.push(mark('1', ''));

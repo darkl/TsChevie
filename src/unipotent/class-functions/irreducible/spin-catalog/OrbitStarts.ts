@@ -21,7 +21,7 @@ export interface OrbitTuple {
 
 // Classes use the trivial multiplier. On the character side normalization
 // by norm twists leaves exactly one multiplier for each covering sign.
-function starts(family: OrbitFamily, field: bigint, cover: Sign) {
+function starts(family: Pick<OrbitFamily, 'coordinates'>, field: bigint, cover: Sign) {
   const multiplier = new Rational(Number(cover === -1), field - 1n);
   const slots = family.coordinates.map((c, i) => {
     const modulus = c.modulus.evaluate(field).toBigInt();
@@ -67,6 +67,16 @@ export function checkedTuple(
   values: readonly (number | bigint)[],
 ): OrbitTuple {
   const fieldSize = checkField(size, family.residue);
+  return checkedStarts(family, cover, fieldSize, values);
+}
+
+/** Validate residues on the return chart after checking the field branch. */
+export function checkedStarts(
+  family: Pick<OrbitFamily, 'coordinates'>,
+  cover: Sign,
+  fieldSize: bigint,
+  values: readonly (number | bigint)[],
+): OrbitTuple {
   if (values.length !== family.coordinates.length) {
     throw new RangeError('Supply one residue for each free four-set');
   }
@@ -95,6 +105,15 @@ export function* orbitTuples(
     return;
   }
 
+  yield* orbitStarts(family, cover, fieldSize);
+}
+
+/** Stream primitive starts after checking field and capacity constraints. */
+export function* orbitStarts(
+  family: Pick<OrbitFamily, 'coordinates'>,
+  cover: Sign,
+  fieldSize: bigint,
+): Generator<OrbitTuple, void, undefined> {
   const { multiplier, slots } = starts(family, fieldSize, cover);
   const residues: bigint[] = [];
   const phases: Rational[] = [];

@@ -264,6 +264,10 @@ export type SpinSelectionMark =
       readonly coveringSign: Sign;
       readonly member: number;
       readonly row: OrthogonalJordanCharacter | FaithfulGSpinCharacter;
+      readonly symbols?: {
+        readonly positive?: readonly (readonly number[])[];
+        readonly negative?: readonly (readonly number[])[];
+      };
     };
 
 /** Lower-height sign test in the ordinary return. Add ±leading to the signed lower terms to obtain a multiple of modulus. */

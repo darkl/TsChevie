@@ -1,3 +1,4 @@
+import { spinModel } from './Points.js';
 import { checkSpinFrame } from './Frame.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { torusTurns } from '../../symbolic/TorusPhase.js';
@@ -294,5 +295,7 @@ export function regularSpin(
     () => characters(d),
     () => classes(d),
     (r, c, s) => value(r, c, s, limit),
+    undefined,
+    spinModel,
   );
 }

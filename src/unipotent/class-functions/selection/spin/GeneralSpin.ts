@@ -1,3 +1,4 @@
+import { spinModel } from './Points.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Poly } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -286,5 +287,7 @@ export function generalSpin(
     () => rows(domain),
     () => columns(domain),
     (r, c, s) => prepare(r, c, s, limit),
+    undefined,
+    spinModel,
   );
 }

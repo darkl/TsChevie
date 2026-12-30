@@ -234,6 +234,29 @@ multiplier of exponent one first, then scale the entire lift by the
 chosen scalar. The adjoint model fixes this scalar at exponent zero.
 A noncanonical lift that may alter the proper frame is rejected.
 
+### Spin coordinates in odd characteristic
+
+The `four-sets` chart has one primitive residue for each orbit of
+$\{x,-x,\mu/x,-\mu/x\}$ under Frobenius. The multiplier exponent
+is `domain.multiplier` in the group of order $q-1$. Each slot fixes
+the degree, signed return, exchange bit and any quadratic character.
+Starts increase in each marked pool. On a central quotient the
+source congruences in `domain.sources` select the allowed starts.
+On a nonlifting half-spin column use the indicated negative returns.
+Extra scalar digits in the general and regular embeddings follow the
+orbits, with the periods given by their input moduli. The expanded
+turns refer to the marked orbit starts.
+
+### Triality coordinates
+
+On a cyclic stratum, take the smaller of a residue and its negative
+and omit the self-inverse and excluded returns. On a regular torus,
+choose the least Smith vector in the normalizer orbit after testing
+the positive roots (coroots on rows) and the stabilizer. The returned
+values are expressed in the original lattice. On a positive-dimensional
+centre give the weight on a row or the torus turns on a class. The
+point iterator includes the entire product with this central factor.
+
 ## Rational matrix representatives
 
 Import `ordinaryClassRepresentative` from `tschevie/ordinary/representatives`.

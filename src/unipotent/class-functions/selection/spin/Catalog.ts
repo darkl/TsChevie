@@ -1,3 +1,4 @@
+import { spinModel } from './Points.js';
 import { checkSpinFrame } from './Frame.js';
 import { spinDomain, type SpinImage } from '../../irreducible/spin-catalog/CatalogDomain.js';
 import {
@@ -180,7 +181,13 @@ export function describe(
     parts.push(row.constituent);
   }
 
-  return { kind: 'restriction', coveringSign, member, row };
+  return {
+    kind: 'restriction',
+    coveringSign,
+    member,
+    row,
+    ...(source.kind === 'vector' && { symbols: source.symbols }),
+  };
 }
 
 function* rows(g: Group): Generator<Entry<SpinRow>, void, undefined> {
@@ -351,5 +358,7 @@ export function spin(g: Group, maximumTerms?: number): OrdinaryCharacterSelector
     () => rows(g),
     () => columns(g),
     (r, c, pair) => evaluate(r, c, pair, maximumTerms),
+    undefined,
+    spinModel,
   );
 }

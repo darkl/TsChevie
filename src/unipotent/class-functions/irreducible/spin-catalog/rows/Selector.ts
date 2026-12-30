@@ -61,6 +61,8 @@ export type SpinCharacterSource =
   | (OrdinaryChart & {
       readonly kind: 'vector';
       readonly rows: readonly OrthogonalJordanCharacter[];
+      /** Connected core symbols on the positive and negative fixed spaces. */
+      readonly symbols?: { readonly positive?: SymbolRows; readonly negative?: SymbolRows };
     })
   | (OrdinaryChart & {
       readonly kind: 'faithful';
@@ -161,7 +163,11 @@ function select(
   const { factors, weights } = chart(spectrum);
   if (coveringSign === 1) {
     const rows = labels(vectorRow(spectrum, factors), disconnected);
-    return { factors, source: { kind: 'vector', weights, rows } };
+    const symbols = {
+      ...(first.core !== undefined && { positive: first.rows }),
+      ...(spectrum.second?.core !== undefined && { negative: spectrum.second.rows }),
+    };
+    return { factors, source: { kind: 'vector', weights, rows, symbols } };
   }
 
   const row = { symbol: first.rows, factors, multiplierCharacter: 'm', ...end };

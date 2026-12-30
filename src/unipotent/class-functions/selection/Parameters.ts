@@ -1,3 +1,4 @@
+import type { SpinSelectionDomain } from './spin/Types.js';
 import type { OrdinaryOrthogonalClass, OrdinaryOrthogonalDual } from './orthogonal/Types.js';
 import type { OrdinarySymplecticClass, OrdinarySymplecticDual } from './symplectic/Types.js';
 import type { OrdinaryCentralPoint, OrdinaryTypeADomain } from './type-a/Types.js';
@@ -59,6 +60,14 @@ export interface OrdinaryDeterminantParameters {
 /** The native chart is retained for families without an independent cyclic parametrization. */
 export type OrdinaryParameters =
   | OrdinaryDeterminantParameters
+  | {
+      readonly kind: 'four-sets';
+      readonly domain: SpinSelectionDomain;
+      readonly names: readonly string[];
+      readonly free: readonly number[];
+      readonly inverse: 'mu/x';
+      readonly negation: true;
+    }
   | {
       readonly kind: 'similitude';
       readonly domain: OrdinarySymplecticClass;

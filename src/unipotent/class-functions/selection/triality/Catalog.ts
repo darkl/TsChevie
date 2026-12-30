@@ -1,3 +1,4 @@
+import { trialityModel } from './Points.js';
 import { transpose } from '../../../../algebra/Matrix.js';
 import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 import { greenTable } from '../../../green/ValueTables.js';
@@ -89,6 +90,7 @@ function common(frame: Frame, stratum: Stratum, prefix: 'j' | 'k') {
   }
   return {
     series,
+    model: trialityModel(frame, p, dual),
     multiplicity: polynomial(valueProduct([frame.order, count])),
     inputs,
     domain: {
