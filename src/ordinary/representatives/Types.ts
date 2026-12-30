@@ -135,6 +135,14 @@ export interface OrdinaryMatrixRepresentative {
   readonly triality?: {
     readonly phi: readonly number[];
     readonly turns: readonly string[];
+    /** Section in arm-first order for twisted tori. Parameters are
+     * indexed by node. The exponent gives the semisimple part.
+     * A transvection coefficient selects the unitary 21 class. */
+    readonly steinberg?: {
+      readonly parameters: readonly number[];
+      readonly exponent: string;
+      readonly transvection?: number;
+    };
     readonly word: readonly {
       readonly node: number;
       readonly negative: boolean;

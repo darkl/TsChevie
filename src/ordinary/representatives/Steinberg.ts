@@ -39,20 +39,7 @@ export function steinbergRepresentative(
   const { matrix: section, gram } = naturalStrings(model, b).section(digits);
   checkSpectrum(b, section, data.e);
   const n = section.length;
-  function power(g: Matrix, e: bigint) {
-    let t = g,
-      w = identity(n);
-    while (e > 0n) {
-      if (e % 2n === 1n) {
-        w = a.times(w, t);
-      }
-      e /= 2n;
-      if (e > 0n) {
-        t = a.times(t, t);
-      }
-    }
-    return w;
-  }
+  const { power } = a;
   // Raise to a q-power large enough to kill the unipotent part and
   // congruent to one on the full splitting torus.
   let e = BigInt(data.period) + 1n;

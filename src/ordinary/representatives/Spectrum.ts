@@ -22,8 +22,8 @@ function roots(cartan: Matrix) {
 }
 
 /** The order of the finite Weyl action divides one of the element
- * orders in G2 and F4, hence is at most twelve. */
-function degree(x: readonly Rational[], q: number) {
+ * orders in G2, F4 and the triality coset, hence is at most twelve. */
+export function degree(x: readonly Rational[], q: number) {
   let exponent = 1n;
   for (let d = 1; d <= 12; d++) {
     exponent *= BigInt(q);

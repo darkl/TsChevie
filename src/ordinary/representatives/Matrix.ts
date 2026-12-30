@@ -109,7 +109,22 @@ export function matrices(f: Field, conjugation: number = 1) {
       throw new Error('The matrix fails the invariant form identity');
     }
   }
-  return { times, solve, star, conjugate, tensor, checkForm };
+  /** Nonnegative matrix power, with integer exponents beyond the field size. */
+  function power(g: Matrix, e: bigint) {
+    let t = g,
+      w = identity(g.length);
+    while (e > 0n) {
+      if (e % 2n === 1n) {
+        w = times(w, t);
+      }
+      e /= 2n;
+      if (e > 0n) {
+        t = times(t, t);
+      }
+    }
+    return w;
+  }
+  return { times, solve, star, conjugate, tensor, checkForm, power };
 }
 
 export type Algebra = ReturnType<typeof matrices>;

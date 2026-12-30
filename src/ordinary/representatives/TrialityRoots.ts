@@ -130,5 +130,10 @@ export function trialityRoots(b: Field, E: Field, phi: readonly number[]) {
     }
     return u;
   }
-  return { word, evaluate, central, arms };
+  /** The arms commute. Keeping them adjacent makes the section
+   * equivariant for the pinned diagram rotation. */
+  function section(parameters: readonly number[]) {
+    return evaluate([...arms, central].flatMap((i) => [root(i, parameters[i]), ...weyl(i)]));
+  }
+  return { word, evaluate, central, arms, section };
 }

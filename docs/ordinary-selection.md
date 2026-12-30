@@ -660,8 +660,29 @@ At two the two $3311$ words are $A(1)C(1+t)D(t)$, and the two $62$
 words are $A(1)BC(t)$, with $t$ zero or of absolute trace one.
 The ranks and the residual planes on $\ker(u-I)$ or
 $\ker(u-I)^2$ distinguish the ordered marks. The connected centre,
-if present, has its own `centralFactor` over $\mathbb F_q$. Other
-Weyl twists currently raise a range error.
+if present, has its own `centralFactor` over $\mathbb F_q$.
+
+For the other Weyl twists (families 7 through 15) use the
+Steinberg product $X=\prod x_i(a_i)n_i$ with the three arms
+first and the fixed node last. The commuting arm factors have
+$a_{\phi(i)}^q=a_i$. The three minuscule traces are $-a_i$ and
+the exterior-square trace is $-1-a_c$ for the central node $c$.
+Evaluate all four on the selected torus before descending to the
+cubic field. This determines the simply connected torus orbit
+and keeps the three representations in their marked order.
+The record `triality.steinberg` gives the parameters indexed by
+node, and the decimal exponent producing the semisimple part
+$S$ from $X$. For regular local unipotents take $U=S^{-1}X$.
+
+For the local `21` in family 9 the unitary A₂ acts on the
+natural three-space, its dual and two lines. Write $\xi$ for
+the first multiplicity-three eigenvalue of $S$. Choose
+$\delta=z^q-z$ with $z$ the compatible quadratic generator.
+Take $c=\delta/(\xi-\xi^{-1})$ and replace $U$ by
+$I+c(S-S^{-1})(U-I)^2$. This is the highest root element on
+the three-space, with its dual on the opposite summand. The
+trace-zero factor gives the unitary return, including at two.
+The field code of $c$ is `triality.steinberg.transvection`.
 
 **Type A.** All GL, GU and determinant families use their actual signed
 orbits. The `primary` turns are those of the expanded spectrum. In GL a
