@@ -88,15 +88,15 @@ displayed aliases or discard a central record when pairing.
 
 ## Mathematical labels
 
-| Setting                 | Example                     | Meaning                                                                 |
-| ----------------------- | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ |
-| GL or GU                | `(2,[1],theta),(1,[1],a)`   | A degree-two orbit and a degree-one orbit                               |
-| GL or GU                | `(1,[3])`                   | Row partition transposes to native data. On a class it is a three-chain |
-| GSp₄, odd square branch | `(1,[4],-rho,+)`            | A negative regular block, with multiplier derived from rho              |
-| GSp₄                    | `rho (+1,[1],a) (-1,[1],b)` | A reciprocal orbit and a norm-constrained orbit                         |
-| Classical rows          | `+S(0                       | ) (+1,[1],theta) (-1,[1],b) omega`                                      | A symbol, two signed primary blocks and the scalar character |
-| F₄ torus                | `T(1) {x1,x2,x3,x4}`        | The split torus with its four coordinates                               |
-| E₈ identity series      | `phi1,120`                  | A Weyl degree and b-invariant label                                     |
+| Setting                 | Example                                   | Meaning                                                                 |
+| ----------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| GL or GU                | `(2,[1],theta),(1,[1],a)`                 | A degree-two orbit and a degree-one orbit                               |
+| GL or GU                | `(1,[3])`                                 | Row partition transposes to native data. On a class it is a three-chain |
+| GSp₄, odd square branch | `(1,[4],-rho,+)`                          | A negative regular block, with multiplier derived from rho              |
+| GSp₄                    | `rho (+1,[1],a) (-1,[1],b)`               | A reciprocal orbit and a norm-constrained orbit                         |
+| Classical rows          | `+S(0\|) (+1,[1],theta) (-1,[1],b) omega` | A symbol, two signed primary blocks and the scalar character            |
+| F₄ torus                | `T(1) {x1,x2,x3,x4}`                      | The split torus with its four coordinates                               |
+| E₈ identity series      | `phi1,120`                                | A Weyl degree and b-invariant label                                     |
 
 A signed orbit uses `(+d,[partition],variable)` or
 `(-d,[partition],variable)`. Fixed spaces use an unsigned degree,
