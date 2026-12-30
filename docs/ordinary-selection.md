@@ -596,8 +596,33 @@ ones and commas, the long-root unipotent, both rank-one regular
 Levi families and regular unipotents above characteristic three.
 In F₄ they also give regular local classes in Levi subgroups of
 type A₂, the two-component A types with long and short factors,
-and, in odd characteristic, B₂, B₃ and C₃. Other local F₄
-labels, including unresolved rational packets, raise a RangeError.
+and, in odd characteristic, B₂, B₃ and C₃. A characteristic-$p$
+power of a regular chain of length $n$ has parts
+$\lceil(n-j)/p\rceil$ for $0\le j<\min(n,p)$. Use this on the
+unipotent part alone when the resulting local partition has a
+single rational label. The recorded exponent still reproduces
+the whole matrix.
+
+For an F₄ unipotent with connected centralizer in odd characteristic,
+the additional principal Levi words are as follows.
+
+| Bala–Carter label | Simple nodes |
+| --- | --- |
+| `A1+~A1` | 0, 3 |
+| `~A2` | 2, 3 |
+| `A2+~A1` | 0, 1, 3 |
+| `~A2+A1` | 0, 2, 3 |
+| `B3` | 0, 1, 2 |
+| `C3` | 1, 2, 3 |
+
+At two, the exceptional isogeny exchanges the long-root class
+with `(~A1)2`. Use node 2 for this smaller short orbit.
+For split mixed classes in type A factors of distinct root lengths
+use the first $k-1$ consecutive ambient simple roots for a single
+nontrivial part $k$ when available. The odd split cases also
+include B₂ `211`, B₃ `22111` and `322`, and C₃ `21111`, `33`,
+`222` and `411`. Other local F₄ labels, including unresolved
+rational packets, raise a RangeError.
 
 **Rational G₂ packets.** The seven-space also covers the remaining
 G₂ local labels. For a product beyond the simple word at one, read

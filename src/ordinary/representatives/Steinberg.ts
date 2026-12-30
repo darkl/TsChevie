@@ -29,7 +29,7 @@ export function steinbergRepresentative(
   x: readonly Rational[],
   point: OrdinaryFamilyPoint,
   q: number,
-  mixed: boolean,
+  localPower: number,
 ): OrdinaryMatrixRepresentative {
   const tower = fields(q, false),
     b = tower.base,
@@ -49,9 +49,15 @@ export function steinbergRepresentative(
   const semisimple = power(section, e);
   let matrix: Matrix = semisimple,
     exponent = String(e);
-  if (mixed) {
+  if (localPower === 1) {
     matrix = section;
     exponent = '1';
+  } else if (localPower > 1) {
+    // Keep the semisimple factor, and raise only the unipotent
+    // to characteristic p. The displayed exponent reproduces both.
+    const p = BigInt(localPower);
+    matrix = a.times(semisimple, power(a.times(section, a.solve(semisimple).inverse), p));
+    exponent = String(p + e * (BigInt(data.period) + 1n - p));
   }
   if (!equal(power(semisimple, BigInt(data.period)), identity(n))) {
     throw new Error('Wrong semisimple period');
@@ -62,7 +68,7 @@ export function steinbergRepresentative(
   if (
     determinant !== 1 ||
     !equal(matrix, a.times(semisimple, unipotent)) ||
-    equal(unipotent, unit) === mixed ||
+    equal(unipotent, unit) === localPower > 0 ||
     !equal(power(unipotent, e), unit)
   ) {
     throw new Error('Incorrect regular Jordan factors');

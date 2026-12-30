@@ -1,4 +1,5 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../index.js';
+import { f4LeviExponent, f4LeviWord } from './F4Levi.js';
 import { g2Chart } from './G2.js';
 import { naturalStrings } from './NaturalStrings.js';
 import { steinbergRepresentative } from './Steinberg.js';
@@ -63,39 +64,6 @@ export const models = {
     ],
   },
 } as const;
-/** Unique regular classes in Levi subgroups with connected centre.
- * The marked non-Levi subsystems have separate component charts. */
-function regularLevi(f: OrdinaryFamily, p: number) {
-  if (f.domain.kind !== 'smith') {
-    return false;
-  }
-  const t = f.domain.centralizerType;
-  if (
-    p !== 2 &&
-    ((t === 'B2' && f.label === '4') ||
-      (t === 'B3' && f.label === '7') ||
-      (t === 'C3' && f.label === '6'))
-  ) {
-    return true;
-  }
-  if (t === 'A1' || t === '~A1') {
-    return f.label === '2';
-  }
-  if (t === 'A2' || t === '~A2') {
-    return f.label === '3';
-  }
-  if (t === 'A1+~A1') {
-    return f.label === '2,2';
-  }
-  if (t === 'A2+~A1') {
-    return f.label === '3,2';
-  }
-  if (t === 'A1+~A2') {
-    return f.label === '2,3';
-  }
-  return false;
-}
-
 function word(kind: keyof typeof models, f: OrdinaryFamily, p: number): number[] {
   const { series, label } = f;
   if (/^1+(,1+)*$/.test(label)) {
@@ -124,14 +92,12 @@ function word(kind: keyof typeof models, f: OrdinaryFamily, p: number): number[]
       return [1];
     }
   } else {
-    if (f.domain.kind === 'smith' && f.domain.centralizerType === 'F4' && label === 'A1') {
-      return [0];
-    }
-    if (f.domain.kind === 'smith' && f.domain.centralizerType === 'F4' && label === 'F4' && p > 3) {
-      return [0, 1, 2, 3];
+    const local = f4LeviWord(f, p);
+    if (local !== undefined) {
+      return local;
     }
     if (
-      regularLevi(f, p) &&
+      f4LeviExponent(f, p) === 1 &&
       f.domain.kind === 'smith' &&
       f.domain.embedding !== undefined &&
       f.domain.embedding.roots.every((i) => i < 4)
@@ -163,19 +129,22 @@ export function exceptionalRepresentative(
   if (kind === 'g2') {
     local = g2Chart(model, f, tower);
   }
-  const mixed =
-    (kind === 'g2' &&
-      f.label === '2' &&
-      (f.series === 'long-nonsplit' || f.series === 'short-nonsplit')) ||
-    regularLevi(f, b.data.characteristic);
+  let exponent = f4LeviExponent(f, b.data.characteristic);
+  if (
+    kind === 'g2' &&
+    f.label === '2' &&
+    (f.series === 'long-nonsplit' || f.series === 'short-nonsplit')
+  ) {
+    exponent = 1;
+  }
   if (local === undefined && x.some((t) => t.mul(q - 1).denominator !== 1n)) {
-    if (/^1+(,1+)*$/.test(f.label) || mixed) {
-      return steinbergRepresentative(model, x, point, q, mixed);
+    if (/^1+(,1+)*$/.test(f.label) || exponent > 0) {
+      return steinbergRepresentative(model, x, point, q, exponent);
     }
     throw new RangeError('Natural matrix unavailable for this nonsplit local class');
   }
-  if (mixed && f.domain.kind === 'smith' && f.domain.embedding?.roots.some((i) => i >= 4)) {
-    return steinbergRepresentative(model, x, point, q, true);
+  if (exponent > 0 && f.domain.kind === 'smith' && f.domain.embedding?.roots.some((i) => i >= 4)) {
+    return steinbergRepresentative(model, x, point, q, exponent);
   }
   let indices: number[] = [];
   if (local === undefined) {
