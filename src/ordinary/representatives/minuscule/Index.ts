@@ -1,6 +1,7 @@
 import type { OrdinaryFamily, OrdinaryFamilyPoint } from '../../index.js';
 import type { OrdinaryMatrixRepresentative } from '../Types.js';
 import { modularInverse } from '../../../algebra/Rational.js';
+import { reference } from './Primitive.js';
 import { orderFour, coxeter } from './Coxeter.js';
 import { orthogonal } from './Orthogonal.js';
 import { levi } from './Levi.js';
@@ -48,7 +49,7 @@ export function exceptionalE(
   });
   let chart: NonNullable<OrdinaryMatrixRepresentative['minuscule']>['section'];
   let semisimple: Matrix,
-    unipotent = identity(n);
+    unipotent: Matrix = identity(n);
   let product;
   if (split) {
     product = diagonal(m, g, f, b, q, maxFixedBorels) ?? localWord(m, g, f, b, q);
@@ -93,15 +94,24 @@ export function exceptionalE(
     const values = t.turns.map(b.at);
     semisimple = table(n, (i, j) => Number(i === j) * values[i]);
   } else {
-    const digits = parameters(m, b, t.scalar, data);
+    let base;
+    if (fourth?.position !== undefined) {
+      base = reference(m, t);
+    }
+    const origin = base?.origin ?? t;
+    let source = data;
+    if (base !== undefined) {
+      source = traces(m, b, origin);
+    }
+    const digits = parameters(m, b, t.scalar, source);
     const diagonal = scales(m, b, t.scalar);
     const regular = section(m, b, digits, diagonal);
-    checkSpectrum(b, regular, data.e);
+    checkSpectrum(b, regular, source.e);
     let p = BigInt(b.data.characteristic);
     while (p < BigInt(n)) {
       p *= BigInt(b.data.characteristic);
     }
-    const e = p * modularInverse(p, data.order);
+    const e = p * modularInverse(p, source.order);
     semisimple = a.power(regular, e);
     if (local !== 0) {
       const u = a.times(regular, a.solve(semisimple).inverse);
@@ -110,10 +120,11 @@ export function exceptionalE(
         throw new Error('Invalid unipotent power of the regular section');
       }
     }
-    const exponent = e + BigInt(local) * (1n + e * (data.order - 1n));
+    const exponent = e + BigInt(local) * (1n + e * (source.order - 1n));
     chart = { nodes: m.order.slice(), digits, diagonal, exponent: String(exponent) };
     if (fourth !== undefined) {
-      const packet = coxeter(m, b, t, semisimple, unipotent, fourth);
+      const packet = coxeter(m, b, origin, semisimple, unipotent, fourth, base?.turn);
+      semisimple = packet.semisimple;
       unipotent = packet.unipotent;
       chart = { ...chart, exponent: String(e), coxeter: packet.chart };
     }

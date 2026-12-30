@@ -344,16 +344,16 @@ The constructions use the following models, subject to the
 finite-field size bounds below. Parameter selection and label
 parsing are independent of matrix availability.
 
-| Family                                                             | Construction and coverage                                                                                                                                                                                                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                                                                         |
-| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                                                                              |
-| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.                                                         |
-| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                                                                               |
-| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                                                                       |
-| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below.                                                    |
-| Mixed E₆ and E₇                                                    | Linear and unitary cycles with factorizable returns, D₄ through D₆, cubic marks in characteristic two and E₆ factors in E₇, including involutions. Some additional component choices and Weyl returns remain unsupported. |
-| E₈                                                                 | No matrix constructor.                                                                                                                                                                                                    |
+| Family                                                             | Construction and coverage                                                                                                                                              |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tori, GL, GU, type A isogenies                                     | Power-basis operators and Jordan chains. The determinant chart keeps the central lift and the rational class cut.                                                      |
+| Classical vector groups, planes, similitudes and projective images | Reciprocal primaries with Witt forms, multiplier, component and orientation where applicable. A projective matrix is a lift.                                           |
+| Spin, Ω, half-spin and central extensions                          | The vector projection and Clifford word specify the lift over odd fields. Use `ordinarySpinMatrix` for exterior matrices. At two use the rational vector isogeny.      |
+| Triality                                                           | The eight-dimensional model with its Frobenius return and the specified central correction.                                                                            |
+| G₂, F₄, Suzuki, both Ree families and Tits                         | Natural matrices for the full family catalogs, including nontrivial rational marks.                                                                                    |
+| E₆, ²E₆ and E₇                                                     | Semisimple classes in all four central forms. Pure classes and central translates in E₆ and in even E₇. In odd E₇ the derived groups have the comparison bounds below. |
+| Mixed E₆ and E₇                                                    | Linear and unitary cycles, D₄ through D₆, E₆ factors in E₇ and marked cubic, quadratic and order-four packets. The descent and comparison requirements below apply.    |
+| E₈                                                                 | No matrix constructor.                                                                                                                                                 |
 
 **Field arithmetic.** Start with ordinary residues modulo
 `field.characteristic`. A tower step with base size $b$ and polynomial
@@ -558,6 +558,76 @@ or one, according to the quadratic mark. In each sector the
 first lift at this index has positive primitive sign. Only the
 ordinary A₁ Green multiplier changes. The flag `omitA1` in
 `section.coxeter` records this deletion.
+
+For the remaining [primitive positions](e7-odd.md#primitive-order-four-differences)
+take this same pair and write $β=α_2$. The weight-lattice
+coordinate in these alcoves is $ω_4^\vee/4+hβ$ modulo coroots.
+Keep $h$ modulo one, since adding a half-period can change the
+lift. Let $a$ have turn $h$, and write $R$ for the semisimple
+factor of the order-four reference. In the perpendicular SL₂
+the 56 consists of twelve doublets and 32 trivial lines.
+Recover the negative arrow by inverting the positive one on
+the two weight spaces. Use a companion of determinant one and
+trace $a+a^{-1}$ on each doublet in a lifting A₃² position.
+It commutes with both A₃ factors and preserves the Spin projection.
+
+At $h=1/4$ use the quarter turn with infinitesimal operator
+$J=X-Y$ on the doublets. Here $X,Y$ are the two root arrows.
+Write $V$ for $R$ times this quarter turn. Then $V^2=-I$ and
+its connected centralizer has type A₇. The pair gives partition
+$44$ on its natural eight-space, and $J$ acts there with
+eigenvalues $±i/2$, where $i$ has turn $1/4$. Put
+$τ=(-1)^{(q-1)/2}$. This torus has return $τ$.
+
+To obtain the position with the two blocks exchanged, take the
+15-dimensional Lie centralizer of the pair in the A₇ algebra.
+On the eight-space over the algebraic closure it is the
+trace-zero part of the two-by-two matrices over $k[t]/(t^4)$ with trace taken on the eight-space.
+Project to the off-diagonal blocks by bracketing with $J$.
+The product of their two constant coefficients is a nonzero
+quadratic form. Test basis vectors and pairwise sums, taking a
+large $q^2$-power of the matrix to remove nilpotent parts.
+For a resulting nonzero semisimple operator $W$ on the 56,
+$W^3=dW$. Replacing it by $W+c[J,W]$ multiplies $d$ by
+$1+c^2$. Choose $d$ of square character $-τ$. Then
+$H=W/\sqrt d$ is conjugate to $J/i$ in the connected
+centralizer of the pair. Indeed its two eigenspaces on the
+eight-space are free rank-one summands over the local ring.
+Rescale one generator to give determinant one on the
+multiplicity space. This realizes the block interchange
+comparison in the [primitive orientation proof](https://github.com/darkl/TsChevie/blob/486a3d9adca8ea3f5f49138ad17f5a3a3723eac7/papers/exceptional/e7-odd/primitive-orientation.tex).
+The local sign changes. Accordingly start from the opposite
+diagonal lift for a nonlifting A₃² column.
+
+Remove the new quarter turn $I-H^2+iH$ from $V$. The
+resulting Spin factor and the replacement line factor have
+the same central Frobenius defect. For either return $δ$ the
+replacement has eigenvalues $a,a^{-1}$ with $a^{q-δ}=-1$.
+When the required return differs from $-τ$, change the torus
+in this perpendicular SL₂. Project the ambient Lie algebra onto
+maps between the two opposite nonzero weight spaces using
+$Z\mapsto H^2 Z H^2-HZH$. This isolates both arrows even at
+three. A linear combination of the new arrows gives the
+other square class, without changing the Spin factor. Both
+quadratic choices exist by surjectivity of the norm on the
+split or nonsplit quadratic algebra.
+
+For partition $8$ choose the split line in the same finite
+orbit of the $44$ pair. The weight-one space of the Lie
+centralizer of $V$ is the 16-dimensional radical of the
+four-space parabolic. Append $1+X+X^2/2$ for the first basis
+vector giving centralizer dimension seven in this Lie algebra.
+This is the exterior square and its dual of the elementary
+extension on the eight-space. Joining the two Jordan chains
+requires a single nonzero linear coefficient. There is a
+successful basis vector and projection to the pair preserves
+the primitive component.
+
+In these cases `section.exponent` gives $R$. Right multiply
+by `section.coxeter.primitive.change` for the requested
+semisimple matrix. The field `turn` gives $h$, `returnSign`
+the line return in the stated position, and `step` the extra
+factor on the right of the unipotent pair for partition $8$.
 
 In odd E₇ a proper Levi can carry one or two active triples.
 The negative half-sum of each triple is a weight of the 56. On
@@ -822,6 +892,19 @@ at least linearly in that count, which can exceed the safe-integer
 range for large fields. This bound is unnecessary on the proper
 Levi supports above.
 
+At $q=3$ the first point of each nonempty adjoint family
+round-trips through the fixed notation and the matrix constructor.
+This checks 263 families in E₆, 335 in ²E₆ and 1,543 in E₇.
+A family may contain several specializations. The checks do not
+bound the splitting field needed for other points.
+
+In the odd simple and simply connected E₇ groups the traversal
+bound applies to the distinguished classes $E_7(a_i)$,
+$1\leq i\leq5$. At three the three $E_7(a_5)$ columns
+require 3,027,262, 1,051,294 and 338,872 fixed Borels. At
+five the two $E_7(a_4)$ columns already require 744,711 and
+650,961. The count is independent of the central translate.
+
 On the connected E₆ factor the 56 restricts to the 27, its
 contragredient and two fixed lines for the derived group. The `minuscule.levi` chart
 records the matrix on the 27, the embedded nodes, their
@@ -839,9 +922,7 @@ same. The graph component fixes every unipotent column, including
 the order-three marks at three, and conjugates $S$ to $-S$.
 Thus its factor two in the centralizer order survives on the
 adjoint and simple quotients. In the simply connected and regular
-groups it identifies the scalar translates. Other component
-packets, unresolved diagonal splittings and mixed classes outside
-these constructions remain unsupported.
+groups it identifies the scalar translates. A mixed input outside the listed constructions raises a range error if the required return cannot be factored or calibrated.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the

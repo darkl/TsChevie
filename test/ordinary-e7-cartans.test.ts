@@ -114,6 +114,8 @@ for (const q of [3, 5, 7, 9]) {
           const { unipotent, chart } = coxeter(m, b, t, S, U, {
             sets,
             omitA1: false,
+            position: undefined,
+            regular: false,
             exponent,
             relative,
             want: 1,

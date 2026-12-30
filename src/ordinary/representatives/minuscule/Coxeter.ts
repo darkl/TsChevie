@@ -6,6 +6,7 @@ import type { Group, lift } from './Lift.js';
 import type { Module } from './Module.js';
 import { borel, lie } from './Lie.js';
 import { chains } from './Chains.js';
+import { primitive, type Position } from './Primitive.js';
 import { wallTriple } from './Wall.js';
 
 /** One rational section per similitude. Keep only the last two
@@ -29,7 +30,7 @@ export function orderFour(m: Module, g: Group, f: OrdinaryFamily) {
     g.kind !== 'e7' ||
     g.characteristic === 2 ||
     f.domain.kind !== 'exceptional-centre' ||
-    f.domain.centralizerType !== 'A1+A3+A3'
+    !['A1+A3+A3', 'A3+A3', 'A7'].includes(f.domain.centralizerType)
   ) {
     return undefined;
   }
@@ -38,12 +39,19 @@ export function orderFour(m: Module, g: Group, f: OrdinaryFamily) {
   if (col === undefined) {
     return undefined;
   }
+  let position: Position | undefined;
+  if (f.domain.centralizerType !== 'A1+A3+A3') {
+    if (!derived || col.reference.halfSpin === undefined) {
+      return undefined;
+    }
+    position = col.reference.halfSpin;
+  }
   let exponent = col.reference.coxeter,
     relative = col.reference.tripleComparison;
   const omitA1 = exponent === undefined;
   if (omitA1) {
     const k = col.reference.quadratic;
-    if (!derived || k === undefined || col.reference.halfSpin !== 'lifting') {
+    if (!derived || k === undefined || col.reference.halfSpin === undefined) {
       return undefined;
     }
     // At indices 0 and 1 the first lift has positive primitive
@@ -56,7 +64,11 @@ export function orderFour(m: Module, g: Group, f: OrdinaryFamily) {
   }
   const sets: number[][] = [];
   if (derived) {
-    const nodes = f.domain.embedding!.roots;
+    let nodes = f.domain.embedding!.roots;
+    if (position !== undefined) {
+      // Use the complete order-four frame, including the deleted α₂.
+      nodes = [0, 1, 2, 4, 5, 6, 60];
+    }
     for (const I of col.reference.triples) {
       sets.push(I.map((i) => nodes[i]));
     }
@@ -84,7 +96,11 @@ export function orderFour(m: Module, g: Group, f: OrdinaryFamily) {
     exponent,
     omitA1,
     sets,
-    want: 1 - 2 * col.lift,
+    position,
+    regular: position === 'both' && f.label.startsWith('8'),
+    // In the same finite orbit the nonlifting projection has the
+    // opposite local sign. On A7 the lifting position is primary.
+    want: (1 - 2 * col.lift) * (1 - 2 * Number(position === 'nonlifting')),
     relative,
   };
 }
@@ -180,6 +196,7 @@ export function coxeter(
   S: Matrix,
   U: Matrix,
   mark: NonNullable<ReturnType<typeof orderFour>>,
+  turn?: Rational,
 ) {
   const q = b.size,
     E = splittingField(b, 2);
@@ -244,9 +261,18 @@ export function coxeter(
     p,
     c.paths.filter((path) => !mark.omitA1 || path.length > 1).flat(),
   );
+  let moved;
+  if (mark.position !== undefined) {
+    if (turn === undefined) {
+      throw new Error('Missing primitive line coordinate');
+    }
+    moved = primitive(m, b, S, unipotent, c, turn, mark.position, mark.regular);
+  }
   return {
-    unipotent,
+    semisimple: moved?.semisimple ?? S,
+    unipotent: moved?.unipotent ?? unipotent,
     chart: {
+      ...(moved !== undefined && { primitive: moved.chart }),
       exponent: mark.exponent,
       ...(mark.omitA1 && { omitA1: true }),
       translation,

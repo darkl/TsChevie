@@ -87,17 +87,11 @@ export function lie(b: Field) {
   return { difference, bracket, product, combine, subspace };
 }
 
-/** Find a rational Cartan of the connected A₃²A₁ centralizer
- * inside the unique Borel of its regular unipotent. On the 56
- * the four simple summands are two tensor products of natural
- * fours and two exterior squares tensored with a doublet.
- * The joint kernel of the regular centralizer consists of their
- * highest lines. Their simultaneous stabilizer is a Borel. */
-export function borel(m: Module, b: Field, S: Matrix, U: Matrix) {
-  const a = matrices(b),
-    { bracket, subspace, product } = lie(b);
+/** Chevalley generators of the ambient Lie algebra in End(V). */
+export function generators(m: Module, b: Field) {
+  const a = matrices(b);
   const n = m.weights.length;
-  const generators = m.K.map((_, i) =>
+  const basis = m.K.map((_, i) =>
     table(n, (j, k) => {
       if (j !== k) {
         return 0;
@@ -111,14 +105,24 @@ export function borel(m: Module, b: Field, S: Matrix, U: Matrix) {
   for (const R of arrows(m)) {
     const X = table(n, () => 0);
     for (const { high, low, sign } of R) {
-      X[high][low] = 1;
-      if (sign < 0) {
-        X[high][low] = b.neg(1);
-      }
+      X[high][low] = [1, b.neg(1)][Number(sign < 0)];
     }
-    generators.push(X, a.star(X));
+    basis.push(X, a.star(X));
   }
-  const h = subspace(generators, (x) => bracket(x, S).flat());
+  return basis;
+}
+
+/** Find a rational Cartan of the connected A₃²A₁ centralizer
+ * inside the unique Borel of its regular unipotent. On the 56
+ * the four simple summands are two tensor products of natural
+ * fours and two exterior squares tensored with a doublet.
+ * The joint kernel of the regular centralizer consists of their
+ * highest lines. Their simultaneous stabilizer is a Borel. */
+export function borel(m: Module, b: Field, S: Matrix, U: Matrix) {
+  const a = matrices(b),
+    { bracket, subspace, product } = lie(b);
+  const n = m.weights.length;
+  const h = subspace(generators(m, b), (x) => bracket(x, S).flat());
   const c = subspace(h, (x) => bracket(x, U).flat());
   const lines = span(
     b,

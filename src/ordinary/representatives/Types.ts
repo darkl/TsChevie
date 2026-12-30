@@ -206,7 +206,8 @@ export interface OrdinaryMatrixRepresentative {
     readonly section?: {
       /** Raise the scaled section to this power before diagonal
        * translation. For the Coxeter packet this gives the semisimple
-       * factor. The unipotent factor uses the indicated Lang twist. */
+       * reference before any primitive line correction. The unipotent
+       * factor uses the indicated Lang twist. */
       readonly exponent: string;
       /** On (3A₁)″ compare the moving-space determinant before
        * applying the indicated adjoint diagonal to both factors. */
@@ -218,6 +219,15 @@ export interface OrdinaryMatrixRepresentative {
         readonly translation: number;
         /** Use the regular packet as reference but omit the A1 root group. */
         readonly omitA1?: boolean;
+        /** Right multiply the semisimple reference by change.
+         * On the regular A₇ class append step to the unipotent pair. */
+        readonly primitive?: {
+          readonly position: 'lifting' | 'nonlifting' | 'both';
+          readonly turn: string;
+          readonly returnSign: 1 | -1;
+          readonly change: Matrix;
+          readonly step?: Matrix;
+        };
         readonly centre: readonly number[];
         readonly paths: readonly (readonly number[])[];
         readonly image: readonly number[];

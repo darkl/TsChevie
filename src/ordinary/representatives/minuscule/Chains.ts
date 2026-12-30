@@ -146,5 +146,13 @@ export function chains(b: Field, E: Field, B: ReturnType<typeof borel>, U: Matri
     }
     return j;
   });
-  return { paths, simple, image, highest };
+  const one = paths.find((p) => p.length === 1)![0];
+  const perpendicular = ag.combine(
+    coroot.map((r) => r[one]),
+    torus,
+  );
+  if (perpendicular.some((r) => r.some((v) => v >= b.size))) {
+    throw new Error('Nonrational A1 coroot');
+  }
+  return { paths, simple, image, highest, perpendicular };
 }
