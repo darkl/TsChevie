@@ -340,8 +340,8 @@ integer with these coefficient codes as its base-$b$ digits, constant
 coefficient first. In prime fields choose the least primitive residue.
 In extensions choose the first primitive polynomial in coefficient-code
 order with the prescribed norm of the generator. The algorithm checks
-the full multiplicative order and compatibility on intermediate fields
-over the entry field. The exact search uses trial division and requires
+the full multiplicative order. Towers built for several primary factors
+also check compatibility on intermediate fields over the entry field. The exact search uses trial division and requires
 each **individual** extension order to fit a safe integer. Large degrees
 or large fields can therefore be expensive or out of range.
 
@@ -418,6 +418,27 @@ consists of pairs of 3 by 3 matrices. The three singular members
 of the pencil carry the S₃ action. A symmetric pencil gives
 graph descent as well. Use the specified cubic factorization even
 when two centralizer orders coincide.
+
+For E₆(a₃) use diagram 200202. In the tensor product of three
+standard two-spaces take two decomposable summands, either rational
+or exchanged by Frobenius. Choose an outside vector on each arm
+away from both lines. This records the sign by the action on the
+pair of summands. For E₆(a₁) use diagram 222022 with three distinct
+lines at node four, choosing the outside pair conjugate in the
+twisted case. Symmetric simple products and the graded charts
+choose the graph-inverse origin for the cubic translation.
+For the twisted A₂+A₁ and A₄ charts conjugate by a single mirror
+over the quadratic field and solve the trace equation in the
+middle A₂. These constructions cover the pure unipotent classes
+and their central translates in both forms of E₆. As a check,
+the tests count rational Borels on the E₆(a₃) pair and on E₆(a₁)
+at $q=2,3,5$ by walking the Bruhat cells.
+
+E₇ has charts for singleton supports and the four regular classes
+in characteristic two. At odd primes the simple products cover
+selected unsplit singleton supports. Other component packets,
+unresolved diagonal splittings and mixed classes outside the
+type A constructions above remain unsupported.
 
 **Rational tori.** In the input basis write the point as
 $t=(qF-I)^{-1}j$ in turns. In increasing coordinate order take the

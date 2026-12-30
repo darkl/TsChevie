@@ -4,7 +4,7 @@ import { modularInverse } from '../../../algebra/Rational.js';
 import { localWord } from './Unipotent.js';
 import { localPower } from './Local.js';
 import { fields } from '../Field.js';
-import { identity, matrices, equal, table } from '../Matrix.js';
+import { identity, matrices, equal, table, type Matrix } from '../Matrix.js';
 import { checkSpectrum } from '../Spectrum.js';
 import { minuscule, section, form } from './Module.js';
 import { lift, type Group } from './Lift.js';
@@ -35,14 +35,17 @@ export function exceptionalE(
     return u.mul(q - 1).denominator === 1n;
   });
   let chart: NonNullable<OrdinaryMatrixRepresentative['minuscule']>['section'];
-  let semisimple,
+  let semisimple: Matrix,
     unipotent = identity(n);
   let product;
   if (split) {
     product = localWord(m, g, f, b, q);
   }
+  if (local === undefined && product === undefined) {
+    throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
+  }
   const data = traces(m, b, t);
-  if (split && (local === 0 || product !== undefined)) {
+  if (local === undefined || (split && (local === 0 || product !== undefined))) {
     if (product !== undefined) {
       unipotent = product.matrix;
     }
@@ -50,9 +53,6 @@ export function exceptionalE(
     const values = t.turns.map(b.at);
     semisimple = table(n, (i, j) => Number(i === j) * values[i]);
   } else {
-    if (local === undefined) {
-      throw new RangeError('Unsupported rational E-type unipotent label ' + f.label);
-    }
     const digits = parameters(m, b, t.scalar, data);
     const diagonal = scales(m, b, t.scalar);
     const regular = section(m, b, digits, diagonal);

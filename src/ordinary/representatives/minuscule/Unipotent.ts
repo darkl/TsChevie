@@ -7,6 +7,7 @@ import type { Field } from '../Field.js';
 import type { Module } from './Module.js';
 import type { Group } from './Lift.js';
 import { action, type Factor } from './Roots.js';
+import { graded } from './Graded.js';
 import { packet } from './Packet.js';
 import { lang } from './Lang.js';
 import { factors, marked, trivial } from './Local.js';
@@ -25,6 +26,7 @@ const symmetric = new Map<string, number[]>([
   ['A5', [1, 6, 3, 5, 4]],
   ['D4', [4, 3, 5, 2]],
   ['D4:+', [4, 3, 5, 2]],
+  ['D4:-', [4, 3, 5, 2]],
   ['E6', [6, 1, 2, 5, 3, 4]],
   ['E6:+', [6, 1, 2, 5, 3, 4]],
   ['E6:-', [6, 1, 2, 5, 3, 4]],
@@ -34,21 +36,12 @@ const split6 = new Map<string, number[]>([
   ['A2+2A1', [1, 3, 2, 5]],
   ['A3+A1', [1, 3, 4, 6]],
   ['A4', [1, 3, 4, 5]],
-  ['A4+A1', [1, 3, 4, 2, 6]],
-  ['D5(a1)', [2, 3, 8, 10, 6]],
   ['D5', [1, 2, 3, 4, 5]],
-  ['E6(a1)', [1, 2, 9, 10, 5, 6]],
 ]);
 function six(name: string, twisted: boolean, two: boolean) {
   if (two) {
-    if (name === 'D5:+') {
+    if (name === 'D5:+' || name === 'D5:-') {
       return [2, 4, 3, 5, 4, 3, 5, 1, 6];
-    }
-    if (twisted && name === 'A2+2A1') {
-      return [4, 2, 1, 6];
-    }
-    if (twisted && name === 'A3+A1') {
-      return [4, 3, 5, 4, 3, 5, 1, 6];
     }
   }
   if (twisted) {
@@ -153,7 +146,7 @@ function ambient(g: Group, f: OrdinaryFamily) {
   }
   const roots = six(name, g.form === 'twisted', g.characteristic === 2);
   if (roots !== undefined) {
-    return { roots, j: Number(name === 'E6:-') };
+    return { roots, j: Number(name.endsWith(':-')) };
   }
   return undefined;
 }
@@ -198,8 +191,13 @@ export function localWord(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: n
   if (result !== undefined) {
     return { ...result, translation: 0, descent: undefined };
   }
-  let product;
-  if (d.centralizerType.toLowerCase() === g.kind) {
+  let product, gradedWord;
+  if (g.kind === 'e6' && d.centralizerType === 'E6') {
+    gradedWord = graded(m, b, q, g, e6Class(g, Number(f.label.slice(1))) ?? '');
+  }
+  if (gradedWord !== undefined) {
+    product = { roots: [], j: 0 };
+  } else if (d.centralizerType.toLowerCase() === g.kind) {
     product = ambient(g, f);
   } else {
     product = chains(m, g, f);
@@ -207,7 +205,7 @@ export function localWord(m: Module, g: Group, f: OrdinaryFamily, b: Field, q: n
   if (product === undefined) {
     return undefined;
   }
-  const word: Factor[] = product.roots.map((r) => ({ root: r - 1, parameter: 1 }));
+  const word: Factor[] = gradedWord ?? product.roots.map((r) => ({ root: r - 1, parameter: 1 }));
   const origin = action(m, b).word(word);
   let matrix = origin,
     descent;

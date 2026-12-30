@@ -27,6 +27,10 @@ const e6 = new Map<string, string>([
   ['u11', '1 2^3 4^5'],
   ['u15', '1^2 3 5^3 7'],
   ['u16', '1^3 2^3 6^3'],
+  ['u17', '1^3 2^3 6^3'],
+  ['u21', '1 5^2 8^2'],
+  ['u22', '1 5^2 8^2'],
+  ['u24', '1 2 8^3'],
   ['u18', '2 3 4 5 6 7'],
   ['u19', '1 6^3 8'],
   ['u20', '1 4^3 6 8'],
@@ -61,8 +65,9 @@ const e7 = new Map<string, string>([
   ["(A5+A1)'':1", '2^2 6^6 8^2'],
   ...Array.from({ length: 4 }, (_, i): [string, string] => ['E7:y1@' + i, '2 10 18 26']),
 ]);
-function check(u: Matrix, shape: string) {
-  const a = matrices(fields(2, false).base),
+function check(u: Matrix, shape: string, twisted: boolean) {
+  const b = fields(2, twisted).base;
+  const a = matrices(b),
     n = u.length;
   const parts = shape.split(' ').flatMap((c) => {
     const [k, h = 1] = c.split('^').map(Number);
@@ -81,7 +86,8 @@ function check(u: Matrix, shape: string) {
       [rows[i], rows[rank]] = [rows[rank], rows[i]];
       for (let l = rank + 1; l < n; l++) {
         if (rows[l][j] !== 0) {
-          rows[l] = rows[l].map((x, c) => x ^ rows[rank][c]);
+          const factor = b.mul(rows[l][j], b.inverse(rows[rank][j]));
+          rows[l] = rows[l].map((x, c) => b.add(x, b.mul(factor, rows[rank][c])));
         }
       }
       rank++;
@@ -102,11 +108,7 @@ for (const g of groups) {
     async () => {
       const s = await open(g);
       const cases = new Map(g.kind === 'e6' ? e6 : e7);
-      if (g.kind === 'e6' && g.form === 'twisted') {
-        for (const k of ['u6', 'u15', 'u18', 'u20', 'u25']) {
-          cases.delete(k);
-        }
-      }
+
       let offset: number | null = 0;
       while (offset !== null) {
         const page = s.classes({ limit: 256, offset });
@@ -123,7 +125,7 @@ for (const g of groups) {
           const x = matrix(s, f.id, 2);
           expect(x.matrix).toEqual(x.unipotent);
           expect(x.semisimple).toEqual(identity(x.matrix.length));
-          check(x.unipotent, shape);
+          check(x.unipotent, shape, x.field.order !== 2);
           cases.delete(f.label);
         }
       }
